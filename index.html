@@ -397,8 +397,8 @@ b.addEventListener('click',()=>{const r=1+Math.floor(Math.random()*100);let k=0;
  const spin=setInterval(()=>{n.textContent=1+Math.floor(Math.random()*100);if(++k>12||reduce){clearInterval(spin);done(r)}},55)});
 function done(r){sec.classList.remove('rolling');b.disabled=false;n.textContent=r===100?'00':r;
  const w=W.find(x=>r<=x[0]);rn.textContent=w[1];
- if(w[2]){out.className='tile out';out.innerHTML='<img src="'+w[2]+'" alt="'+w[1]+'">';rt.textContent=w[3]}
- else{out.className='tile out quote';out.innerHTML='<p>'+w[3]+'</p>';rt.textContent=r===99?'Te quedas donde estabas, con el equipo humeando. Vuelve a tirar.':'Esta tesela aún no tiene imagen pública. Lo demás, lo descubres cruzando.'}
+ if(w[2]){out.className='tile out is-in';out.innerHTML='<img src="'+w[2]+'" alt="'+w[1]+'">';rt.textContent=w[3]}
+ else{out.className='tile out quote is-in';out.innerHTML='<p>'+w[3]+'</p>';rt.textContent=r===99?'Te quedas donde estabas, con el equipo humeando. Vuelve a tirar.':'Esta tesela aún no tiene imagen pública. Lo demás, lo descubres cruzando.'}
  b.textContent='Tirar otra vez'}})();
 </script>
 </body>
