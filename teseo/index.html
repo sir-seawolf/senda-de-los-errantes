@@ -255,7 +255,7 @@ const DEC={}; ['cables','carteles_mort','graffiti','rejilla','sombra_suelo','tub
 function decal(k,x,z,y,w,h,ry,flat){ const p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),DEC[k]); p.position.set(x,y,z); if(flat){ p.rotation.x=-Math.PI/2; p.rotation.z=ry||0; } else p.rotation.y=ry||0; (cur||grp).add(p); return p; }
 const GL=window.THREE&&THREE.GLTFLoader?new THREE.GLTFLoader():null, GLB={};
 function glb(file,x,y,z,ry,len,tilt){ if(!GL) return; const target=cur||grp; const put=src=>{ const o=src.clone(true); const bb=new THREE.Box3().setFromObject(o), sz=new THREE.Vector3(); bb.getSize(sz); const k=len/Math.max(sz.x,sz.y,sz.z); o.scale.setScalar(k); o.position.set(x,y,z); o.rotation.set(tilt||0,ry,0); target.add(o); return o; };
-  if(GLB[file]){ const o=put(GLB[file]); if(file==='enemy-flying.glb') hover.push(o); return o; } GL.load('models/'+file,g=>{ GLB[file]=g.scene; const o=put(g.scene); if(file==='enemy-flying.glb') hover.push(o); },undefined,()=>{}); }
+  if(GLB[file]){ const o=put(GLB[file]); if(file==='enemy-flying.json') hover.push(o); return o; } GL.load('models/'+file,g=>{ GLB[file]=g.scene; const o=put(g.scene); if(file==='enemy-flying.json') hover.push(o); },undefined,()=>{}); }
 let hover=[];
 // cápsulas de dormir empotradas: frente curvo con dos huecos redondeados, cajones, luz de lectura y cortina
 function rrPath(w,h,r,y0){ const p=new THREE.Path(); p.moveTo(-w/2+r,y0); p.lineTo(w/2-r,y0); p.quadraticCurveTo(w/2,y0,w/2,y0+r); p.lineTo(w/2,y0+h-r); p.quadraticCurveTo(w/2,y0+h,w/2-r,y0+h); p.lineTo(-w/2+r,y0+h); p.quadraticCurveTo(-w/2,y0+h,-w/2,y0+h-r); p.lineTo(-w/2,y0+r); p.quadraticCurveTo(-w/2,y0,-w/2+r,y0); return p; }
@@ -406,7 +406,7 @@ function furniture(P){
  box(14.0,4.35,14.95,5.3,0,0.06,M.white); box(14.0,5.3,14.95,5.32,0.06,2.1,M.glass); obst[0].push([14.0,4.35,14.95,5.3]);
  // 13 carga de droides
  [15.1,16.05,17.0].forEach(x=>{ box(x,6.7,x+0.85,7.25,0,2.2,M.frame,{lvl:0}); box(x+0.1,6.72,x+0.75,6.74,0.2,2.0,P?M.red:M.cyan); box(x,6.4,x+0.85,6.7,0,0.04,M.amb); });
- box(17.45,4.5,17.95,6.4,0,1.4,M.metal,{lvl:0}); glb('enemy-flying.glb',16.0,1.7,5.6,Math.PI,0.75); glb('blaster-repeater.glb',13.0,U+0.82,0.45,0.2,0.55,Math.PI/2);
+ box(17.45,4.5,17.95,6.4,0,1.4,M.metal,{lvl:0}); glb('blaster-repeater.json',13.0,U+0.82,0.45,0.2,0.55,Math.PI/2);
 
  // placas con nombres
  const plate=(x,z,y,ry,l1,l2)=>{ const t=ctex(320,96,(g,w,h)=>{ g.fillStyle='#16191c'; g.fillRect(0,0,w,h); g.strokeStyle='#ffb648'; g.lineWidth=4; g.strokeRect(3,3,w-6,h-6); g.fillStyle='#ffb648'; g.font='700 26px Inter,sans-serif'; g.textAlign='center'; g.fillText(l1,w/2,38); g.fillStyle='#e8eef2'; let fz=22; do{ g.font='600 '+fz+'px Inter,sans-serif'; fz--; }while(g.measureText(l2).width>w-16&&fz>12); g.fillText(l2,w/2,74); }); plane(x,z,y,0.55,0.16,new THREE.MeshBasicMaterial({map:t}),ry); };
@@ -442,7 +442,7 @@ function furniture(P){
  crate(6.6,6.55,0,0.7,0.65,0.55,0x46586b,0); crate(6.65,6.6,0.55,0.6,0.55,0.45,0xb07a2a); crate(11.0,2.3,U,0.8,0.6,0.5,0x46586b,1); crate(17.0,4.4,U,0.8,0.7,0.6,0x8a5a32,1);
  crate(5.0,6.5,0,0.8,0.6,0.5,0x5f6b45,0);
  box(25.3,7.0,27.0,7.25,0.9,2.2,M.frame); for(let k=0;k<4;k++) box(25.45+k*0.4,7.0,25.51+k*0.4,7.2,1.2,1.7,M.steel); box(25.3,6.5,27.0,7.25,0,0.9,M.steel,{lvl:0}); box(25.3,6.5,27.0,7.25,0.9,0.94,M.dark);
- glb('blaster.glb',25.8,0.97,6.85,0.4,0.55,Math.PI/2); glb('blaster-repeater.glb',26.5,0.97,6.8,-0.3,0.6,Math.PI/2);
+ glb('blaster.json',25.8,0.97,6.85,0.4,0.55,Math.PI/2); glb('blaster-repeater.json',26.5,0.97,6.8,-0.3,0.6,Math.PI/2);
  mecha(27.4,3.7,P); decal('sombra_suelo',27.6,3.7,0.012,4.2,4.4,0,true);
  box(26.9,0.25,27.1,7.05,HH-0.4,HH-0.25,M.amb); box(26.8,5.65,27.2,6.15,HH-0.7,HH-0.4,M.dark); pointL(28.2,3.4,1.6,P?0xff3a1a:0xffc070,0.9,7);
 }
