@@ -47,7 +47,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#05070a;font:15px/1.4 
 <div id="tog" class="card">
  <div class="seg" role="group" aria-label="Cubierta"><button data-deck="1" aria-pressed="false">Superior</button><button data-deck="0" aria-pressed="true">Vida</button><button data-deck="h" aria-pressed="false">Hangar</button></div>
  <div class="seg" role="group" aria-label="Versión"><button data-v="ok" aria-pressed="true">Operativo</button><button data-v="pecio" aria-pressed="false">Pecio (cap. 75)</button></div>
- <div class="seg"><button id="bfurn" aria-pressed="true">Muebles</button><button id="bbp" aria-pressed="false">Plano</button></div>
+ <div class="seg"><button id="bfurn" aria-pressed="true">Muebles</button><button id="bbp" aria-pressed="false">Plano</button><button id="bext" aria-pressed="false">Por fuera</button></div>
 </div>
 <button id="lad" type="button">Subir</button>
 <div id="help" class="card">W A S D o flechas para andar · arrastra para mirar · E en la escalera de mano · toca el minimapa para saltar · versión 0, medidas supuestas</div>
@@ -59,7 +59,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#05070a;font:15px/1.4 
 // ===== datos del barco (metros; x = eslora, proa en 0; z = manga, babor en 0) =====
 const FL=[0,2.9], CH=[2.66,5.56], HH=5.6, R0=0.28;
 const ROOMS=[
- ['mando',1,'Mando',1,0,0,4,7.3,'Piloto, copiloto y dos traspuestos · dados colgando · 4 × 7,3 m'],
+ ['mando',1,'Mando',1,0,0,4,7.3,'Piloto, copiloto y dos traspuestos · dados colgando · Robogato de copiloto · 4 × 7,3 m'],
  ['comms',2,'Comunicaciones',1,4,0,10.5,3.05,'Puesto de carga de Robogato (Luis) · 6,5 × 3 m'],
  ['seg',3,'Seguridad',1,10.5,0,18,3.05,'Vigilancia, armero y mini celda · a cargo de Isthar · 7,5 × 3 m'],
  ['pasU',0,'Pasillo superior',1,4,3.05,18,4.25,'1,2 m de ancho'],
@@ -212,6 +212,18 @@ function pipe(x0,x1,z,y,r,mat){ const c=new THREE.Mesh(new THREE.CylinderGeometr
   for(let x=x0+0.6;x<x1;x+=1.2) box(x-0.03,z-r-0.02,x+0.03,z+r+0.02,y-r-0.02,y+r+0.02,M.frame); }
 function lamp(x,z,y,nz,P){ box(x-0.25,z,x+0.25,z+0.06*nz,y,y+0.12,M.frame); box(x-0.2,z+0.06*nz-0.005,x+0.2,z+0.065*nz,y+0.03,y+0.09,P?M.red:M.amb); }
 function beam(x,z0,z1,y0,y1){ box(x-0.06,z0,x+0.06,z1,y0,y1,M.frame); box(x-0.12,z0,x+0.12,z1,y0,y0+0.04,M.frame); box(x-0.12,z0,x+0.12,z1,y1-0.04,y1,M.frame); }
+function robogato(x,z,y,ry,sit){ const g=new THREE.Group(), W2=S(0xe8e4dc,0.3,0.45,W), D=M.dark, add=(m,a,b,c)=>{m.position.set(a,b,c); g.add(m); return m;};
+  const legH=sit?0.0:0.32; add(new THREE.Mesh(new THREE.BoxGeometry(0.34,0.26,0.24),W2),0,legH+0.2,0); add(new THREE.Mesh(new THREE.BoxGeometry(0.2,0.08,0.18),D),0,legH+0.36,0);
+  const hd=add(new THREE.Mesh(new THREE.BoxGeometry(0.24,0.2,0.22),W2),-0.2,legH+0.46,0);
+  [0.07,-0.07].forEach(zz=>{ const e=add(new THREE.Mesh(new THREE.ConeGeometry(0.05,0.12,4),W2),-0.2,legH+0.61,zz); e.rotation.y=Math.PI/4; add(new THREE.Mesh(new THREE.SphereGeometry(0.028,10,8),M.red),-0.325,legH+0.48,zz); });
+  add(new THREE.Mesh(new THREE.BoxGeometry(0.05,0.04,0.1),D),-0.33,legH+0.41,0);
+  if(!sit) [[0.12,0.08],[0.12,-0.08],[-0.12,0.08],[-0.12,-0.08]].forEach(([a,c])=>add(new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.025,0.34,8),D),a,0.17,c));
+  else [[-0.12,0.08],[-0.12,-0.08]].forEach(([a,c])=>{ const l=add(new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.025,0.3,8),D),-0.22,0.02,c); l.rotation.z=1.2; });
+  const t=add(new THREE.Mesh(new THREE.CylinderGeometry(0.02,0.015,0.38,8),D),0.24,legH+0.38,0); t.rotation.z=-0.5;
+  g.position.set(x,y,z); g.rotation.y=ry; (cur||grp).add(g); }
+function crt(x,z,y,ry,w){ const g=new THREE.Group(); const b=new THREE.Mesh(new THREE.BoxGeometry(w,w*0.75,w*0.8),M.dark); b.position.set(0,w*0.375,-w*0.4); g.add(b);
+  const back=new THREE.Mesh(new THREE.BoxGeometry(w*0.6,w*0.5,w*0.4),M.dark); back.position.set(0,w*0.375,-w); g.add(back);
+  const sc=new THREE.Mesh(new THREE.PlaneGeometry(w*0.82,w*0.6),M.screen); sc.position.set(0,w*0.375,0.002); g.add(sc); g.position.set(x,y,z); g.rotation.y=ry; (cur||grp).add(g); }
 function details(P){
   // pasillos: tuberías, bandeja de cables y apliques
   [[0,6],[1,4]].forEach(([l,x0])=>{ const top=CH[l]; pipe(x0+0.1,17.9,3.25,top-0.13,0.045,M.steel); pipe(x0+0.1,17.9,3.42,top-0.11,0.03,M.bronze); pipe(x0+0.1,17.9,4.05,top-0.14,0.05,P?M.rust:M.dark);
@@ -237,7 +249,13 @@ function locker(x0,z0,x1,z1,lvl,h){ const y=FL[lvl]; box(x0,z0,x1,z1,y,y+(h||2.0
 function furniture(P){
  const U=FL[1];
  // 1 mando
- box(0.25,0.6,1.1,6.7,U,U+0.9,M.metal,{lvl:1}); for(let k=0;k<4;k++) screenOn(1.1,1.3+k*1.5,U+1.0,1.0,0.5,Math.PI/2);
+ box(0.25,0.6,1.1,6.7,U,U+0.9,M.metal,{lvl:1}); [1.3,2.75,4.55,6.0].forEach(z=>crt(0.95,z,U+0.95,Math.PI/2,0.48));
+ // estilo cap. 19: paredes en chaflán, tuberías y panel de techo, cajas por el suelo, Robogato sentado
+ [[0.42,1],[6.88,-1]].forEach(([z,sg])=>{ const p=new THREE.Mesh(new THREE.BoxGeometry(3.8,0.06,1.0),M.wall); p.position.set(2.0,CH[1]-0.32,z); p.rotation.x=sg*Math.PI/4; cur.add(p); });
+ pipe(0.2,3.9,1.4,CH[1]-0.12,0.05,M.steel); pipe(0.2,3.9,5.9,CH[1]-0.12,0.05,M.steel); pipe(0.2,3.9,3.65,CH[1]-0.1,0.035,M.bronze);
+ box(1.4,2.4,2.6,4.9,CH[1]-0.32,CH[1]-0.2,M.frame); for(let k=0;k<10;k++) box(1.5+(k%5)*0.22,2.6+(k>4?1.2:0),1.55+(k%5)*0.22,2.68+(k>4?1.2:0),CH[1]-0.335,CH[1]-0.32,k%3?M.amb:M.green);
+ crate(2.5,0.7,U,0.6,0.45,0.4,0x56664a,1); crate(2.55,0.75,U+0.4,0.5,0.35,0.3,0x56664a); crate(2.5,5.9,U,0.55,0.45,0.38,0x8a2f25,1);
+ robogato(2.8,0.92,U+0.7,Math.PI*0.75,true);
  box(0.25,0.6,1.1,6.7,U+0.9,U+0.95,M.dark); seat(2.0,2.6,U,Math.PI/2); seat(2.0,4.7,U,Math.PI/2); seat(3.1,3.65,U,Math.PI/2,M.blanket);
  // traspuestos detrás de los pilotos, para quien eche una mano
  seat(3.1,2.0,U,Math.PI/2,M.olive); seat(3.1,5.3,U,Math.PI/2,M.olive);
@@ -256,6 +274,7 @@ function furniture(P){
  box(4.3,0.05,9.2,0.75,U,U+0.85,M.metal,{lvl:1}); for(let k=0;k<4;k++) screenOn(4.95+k*1.2,0.12,U+1.45,1.05,0.65,0); seat(5.6,1.3,U,0); seat(7.8,1.3,U,0);
  { const x=9.95; box(x-0.55,0.05,x+0.55,0.6,U,U+0.05,M.dark,{lvl:1}); box(x-0.55,0.05,x+0.55,0.15,U,U+2.2,M.frame); box(x-0.4,0.15,x+0.4,0.17,U+0.2,U+2.0,P?M.red:M.cyan); box(x-0.55,0.05,x-0.45,0.6,U,U+2.2,M.frame); box(x+0.45,0.05,x+0.55,0.6,U,U+2.2,M.frame); box(x-0.55,0.05,x+0.55,0.6,U+2.2,U+2.3,M.frame);
    for(let k=0;k<3;k++) cyl(x-0.3+k*0.3,0.45,0.02,U+1.3,U+1.32,M.amb,'z'); }
+ robogato(9.95,0.75,U+0.05,-Math.PI/2,false);
  // 3 seguridad
  for(let i=0;i<3;i++) for(let j=0;j<2;j++) screenOn(11.3+i*1.0,0.12,U+1.25+j*0.6,0.9,0.5,0); box(10.8,0.05,14.2,0.7,U,U+0.8,M.metal,{lvl:1}); seat(12.3,1.3,U,0);
  // armero blindado, cerrado con llave
@@ -359,6 +378,40 @@ function wreck(){ cur=grp; for(let i=0;i<40;i++){ const lvl=i%3===0?1:0, rs=ROOM
    const b=box(x,z,x+0.2+Math.random()*0.5,z+0.1+Math.random()*0.4,FL[lvl],FL[lvl]+0.04+Math.random()*0.12,Math.random()<.5?M.rubble:M.metal); b.rotation.y=Math.random()*3; }
  for(let i=0;i<14;i++){ const x=1+Math.random()*28, z=0.5+Math.random()*6.3, top=x>18?HH:(Math.random()<.5?CH[0]:CH[1]); const c=cyl(x,z,0.015,top-0.6-Math.random()*0.9,top,M.dark); c.rotation.z=(Math.random()-0.5)*0.5; }
  [[4.5,1],[12,0],[16,1]].forEach(([x,l])=>{ const p=box(x,3.1,x+1.1,3.14,CH[l]-0.9,CH[l],M.metal); p.rotation.x=0.6; }); cur=null; }
+// ===== casco exterior (bloque de contenedores con chapas parcheadas) =====
+let hull=null;
+function buildHull(){ hull=new THREE.Group(); cur=hull; SEED=99; const X0=-1.8,X1=31.6,Z0=-1.9,Z1=9.2,Y0=-1.6,Y1=7.4;
+  const PAL=[0x7a4a2a,0x4b6372,0x56664a,0x6b6b66,0x8a6a4a,0x3f4a52,0x6e3b24,0x5c6b70];
+  const PM=PAL.map(c=>S(c,0.5,0.6,{map:texPlate,bumpMap:bumpPlate,bumpScale:0.02})), VM=S(0x8a9096,0.7,0.45,{map:texGrate,bumpMap:bumpGrate,bumpScale:0.03});
+  box(X0,Z0,X1,Z1,Y0,Y1,PM[3]);
+  const face=(ax,sg,c,u0,u1,v0,v1,n)=>{ for(let i=0;i<n;i++){ const w=0.8+rnd()*3.2, hh=0.6+rnd()*2.6, u=u0+rnd()*Math.max(0.01,u1-u0-w), v=v0+rnd()*Math.max(0.01,v1-v0-hh), t=0.04+rnd()*0.35, m=rnd()<0.12?VM:PM[(rnd()*PM.length)|0];
+      const a=sg>0?c:c-t, b=sg>0?c+t:c;
+      if(ax==='z') box(u,a,u+w,b,v,v+hh,m); else if(ax==='y') box(u,v,u+w,v+hh,a,b,m); else box(a,u,b,u+w,v,v+hh,m); } };
+  face('z',-1,Z0,X0,X1,Y0,Y1,150); face('z',1,Z1,X0,X1,Y0,Y1,150); face('y',1,Y1,X0,X1,Z0,Z1,110); face('y',-1,Y0,X0,X1,Z0,Z1,90); face('x',-1,X0,Z0,Z1,Y0,Y1,40); face('x',1,X1,Z0,Z1,Y0,Y1,30);
+  // proa: dos toberas redondas y la cristalera del mando
+  [1.9,5.4].forEach(z=>{ const t=new THREE.Mesh(new THREE.CylinderGeometry(1.05,1.15,1.2,24),M.frame); t.rotation.z=Math.PI/2; t.position.set(X0-0.6,1.2,z); hull.add(t);
+    const r=new THREE.Mesh(new THREE.TorusGeometry(0.95,0.12,8,24),M.steel); r.rotation.y=Math.PI/2; r.position.set(X0-1.21,1.2,z); hull.add(r);
+    const d=new THREE.Mesh(new THREE.CircleGeometry(0.85,24),M.dark); d.rotation.y=-Math.PI/2; d.position.set(X0-1.22,1.2,z); hull.add(d);
+    for(let k=0;k<6;k++){ const v=new THREE.Mesh(new THREE.BoxGeometry(0.05,0.08,1.6),M.steel); v.position.set(X0-1.23,0.65+k*0.22,z); hull.add(v); } });
+  box(X0-0.35,0.7,X0-0.05,6.6,FL[1]+0.9,FL[1]+2.3,M.frame); box(X0-0.37,0.8,X0-0.34,6.5,FL[1]+1.0,FL[1]+2.2,S(0x6fd3ff,0.2,0.1,{emissive:0x1d5f7a}));
+  // superestructura con antenas y parabólica
+  box(18.5,0.6,28.5,6.7,Y1,Y1+2.2,PM[1]); box(20.5,1.6,26.5,5.7,Y1+2.2,Y1+3.6,PM[5]); box(19,6.2,22,7.2,Y1+2.2,Y1+3.0,PM[0]);
+  face('y',1,Y1+2.2,18.5,28.5,0.6,6.7,14); face('z',-1,0.6,18.5,28.5,Y1,Y1+2.2,10); face('z',1,6.7,18.5,28.5,Y1,Y1+2.2,10);
+  [[22,2.5,4.5],[24.5,4.6,3.2],[25.6,2.2,5.5]].forEach(([x,z,hgt])=>{ cyl(x,z,0.05,Y1+3.6,Y1+3.6+hgt,M.steel); box(x-0.4,z-0.02,x+0.4,z+0.02,Y1+3.6+hgt*0.7,Y1+3.62+hgt*0.7,M.steel); });
+  { const dsh=new THREE.Mesh(new THREE.SphereGeometry(1.0,18,8,0,Math.PI*2,0,Math.PI/3),M.white); dsh.rotation.x=Math.PI*0.7; dsh.position.set(21,Y1+4.3,4.2); hull.add(dsh); }
+  // módulos colgados y motores de sustentación bajo el casco
+  [[2,1,10,4],[12,4.5,17,8.2],[3,5,8,8.5]].forEach(([a,b,c,d])=>{ box(a,b,c,d,Y0-1.1,Y0,PM[(a|0)%PM.length]); face('y',-1,Y0-1.1,a,c,b,d,6); });
+  [[5,2],[5,6.5],[24,2],[24,6.5]].forEach(([x,z])=>{ cyl(x,z,0.9,Y0-0.9,Y0,M.frame); const g=new THREE.Mesh(new THREE.CircleGeometry(0.75,20),M.amb); g.rotation.x=Math.PI/2; g.position.set(x,Y0-0.91,z); hull.add(g); });
+  // alas pequeñas con motor y tuberías laterales
+  [[Z0,-1],[Z1,1]].forEach(([z,sg])=>{ box(20,sg>0?z:z-2.4,27,sg>0?z+2.4:z,1.4,1.9,PM[2]); const e=new THREE.Mesh(new THREE.CylinderGeometry(0.55,0.65,4.5,16),M.frame); e.rotation.z=Math.PI/2; e.position.set(24.5,1.65,z+sg*2.6); hull.add(e);
+    const gl=new THREE.Mesh(new THREE.CircleGeometry(0.45,16),M.amb); gl.rotation.y=Math.PI/2; gl.position.set(26.76,1.65,z+sg*2.6); hull.add(gl);
+    [1.0,2.4,5.6].forEach(y=>{ const pp=new THREE.Mesh(new THREE.CylinderGeometry(0.12,0.12,28,10),M.steel); pp.rotation.z=Math.PI/2; pp.position.set(14,y,z+sg*0.45); hull.add(pp); }); });
+  // popa: rampa con franjas
+  box(X1,1.0,X1+0.2,6.3,-0.2,4.8,M.frame); box(X1+0.2,1.3,X1+0.24,6.0,0.2,0.5,M.haz); box(X1+0.2,1.3,X1+0.24,6.0,3.9,4.2,M.haz);
+  const big=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.4,1.6,20),M.frame); big.rotation.z=Math.PI/2; big.position.set(X1+0.8,5.8,3.65); hull.add(big);
+  const bg=new THREE.Mesh(new THREE.CircleGeometry(1.0,20),M.amb); bg.rotation.y=Math.PI/2; bg.position.set(X1+1.61,5.8,3.65); hull.add(bg);
+  cur=null; hull.visible=false; scene.add(hull); }
+let EXT=false, eth=-2.3, eph=-0.08, er=34; const extL=new THREE.DirectionalLight(0xfff1dc,1.3); extL.position.set(-40,30,-30); const extF=new THREE.DirectionalLight(0x9fc4ff,0.5); extF.position.set(40,-10,40); extL.visible=extF.visible=false; scene.add(extL,extF);
 // ===== jugador y colisiones =====
 let FURN=true, ver='ok', lvl=0, px=7.2, pz=3.65, py=0, yaw=-Math.PI/2, pitch=0;
 function inR(x,z,r){ return x>=r[0]&&x<=r[2]&&z>=r[1]&&z<=r[3]; }
@@ -409,6 +462,9 @@ function spawnIn(r){ const cands=[[(r[4]+r[6])/2,(r[5]+r[7])/2]]; const d=DOORS.
 function goHangar(){ lvl=0; py=0; px=19.3; pz=3.0; yaw=-Math.PI/2-0.25; pitch=0.05; lastRoom=''; }
 document.querySelectorAll('[data-deck]').forEach(b=>b.addEventListener('click',()=>{ const d=b.dataset.deck; if(d==='h') goHangar(); else { lvl=+d; py=FL[lvl]; px=lvl?4.8:6.6; pz=3.65; yaw=-Math.PI/2; pitch=0; lastRoom=''; } }));
 document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>{ ver=b.dataset.v; document.querySelectorAll('[data-v]').forEach(q=>q.setAttribute('aria-pressed',String(q===b))); build(ver); }));
+const bext=document.getElementById('bext');
+bext.addEventListener('click',()=>{ EXT=!EXT; bext.setAttribute('aria-pressed',String(EXT)); if(EXT&&!hull) buildHull(); hull.visible=EXT; grp.visible=!EXT; extL.visible=extF.visible=EXT; hemi.intensity=EXT?0.9:(ver==='pecio'?0.22:0.5); document.getElementById('map').style.display=EXT?'none':''; lad.style.display='none'; if(EXT){ rn.textContent='El Teseo por fuera'; ra.textContent='Arrastra para girar · rueda o dos dedos para acercar · imagen de referencia: blog'; scene.fog=null; } else { lastRoom=''; build(ver); } });
+addEventListener('wheel',e=>{ if(EXT){ er=Math.max(18,Math.min(110,er*(1+e.deltaY*0.001))); } },{passive:true});
 const bf=document.getElementById('bfurn'); bf.addEventListener('click',()=>{ FURN=!FURN; bf.setAttribute('aria-pressed',String(FURN)); fgrp.visible=FURN; });
 // ===== plano tipo blueprint =====
 const bp=document.getElementById('bp'), bpc=document.getElementById('bpc'), bbp=document.getElementById('bbp');
@@ -453,8 +509,9 @@ bbp.addEventListener('click',()=>{ bp.style.display='block'; bbp.setAttribute('a
 document.getElementById('bpx').addEventListener('click',()=>{ bp.style.display='none'; bbp.setAttribute('aria-pressed','false'); });
 // ===== controles =====
 const keys={}; addEventListener('keydown',e=>{ keys[e.code]=true; if(e.code==='KeyE'){ climb(); lastRoom=''; } if(e.code==='Escape'&&bp.style.display==='block') document.getElementById('bpx').click(); }); addEventListener('keyup',e=>keys[e.code]=false);
+const ptrs=new Map(); let pinch=0; cv.addEventListener('pointerdown',e=>{ ptrs.set(e.pointerId,[e.clientX,e.clientY]); }); cv.addEventListener('pointerup',e=>{ ptrs.delete(e.pointerId); pinch=0; }); cv.addEventListener('pointercancel',e=>{ ptrs.delete(e.pointerId); pinch=0; });
 let drag=null; cv.addEventListener('pointerdown',e=>{ drag={x:e.clientX,y:e.clientY,id:e.pointerId}; cv.setPointerCapture(e.pointerId); cv.style.cursor='grabbing'; });
-cv.addEventListener('pointermove',e=>{ if(!drag||drag.id!==e.pointerId) return; yaw-=(e.clientX-drag.x)*0.005; pitch=Math.max(-1.2,Math.min(1.2,pitch-(e.clientY-drag.y)*0.004)); drag.x=e.clientX; drag.y=e.clientY; });
+cv.addEventListener('pointermove',e=>{ if(ptrs.has(e.pointerId)) ptrs.set(e.pointerId,[e.clientX,e.clientY]); if(EXT&&ptrs.size===2){ const [a,b]=[...ptrs.values()], dd=Math.hypot(a[0]-b[0],a[1]-b[1]); if(pinch) er=Math.max(18,Math.min(110,er*pinch/dd)); pinch=dd; return; } if(!drag||drag.id!==e.pointerId) return; if(EXT){ eth-=(e.clientX-drag.x)*0.006; eph=Math.max(-1.2,Math.min(1.3,eph+(e.clientY-drag.y)*0.004)); drag.x=e.clientX; drag.y=e.clientY; return; } yaw-=(e.clientX-drag.x)*0.005; pitch=Math.max(-1.2,Math.min(1.2,pitch-(e.clientY-drag.y)*0.004)); drag.x=e.clientX; drag.y=e.clientY; });
 const endDrag=()=>{ drag=null; cv.style.cursor='grab'; }; cv.addEventListener('pointerup',endDrag); cv.addEventListener('pointercancel',endDrag);
 const joy=document.getElementById('joy'), knob=document.getElementById('knob'); let jv=[0,0], jid=null;
 joy.addEventListener('pointerdown',e=>{ jid=e.pointerId; joy.setPointerCapture(jid); jm(e); }); joy.addEventListener('pointermove',e=>{ if(e.pointerId===jid) jm(e); });
@@ -467,6 +524,7 @@ build('ok');
 document.getElementById('load').remove(); drawMap();
 let last=performance.now(), t0=0;
 function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt;
+  if(EXT){ eth+=dt*0.05; cam.position.set(15+er*Math.cos(eph)*Math.sin(eth),2.8+er*Math.sin(eph),3.65+er*Math.cos(eph)*Math.cos(eth)); cam.lookAt(15,2.8,3.65); ren.render(scene,cam); requestAnimationFrame(loop); return; }
   let f=0,s=0; if(keys.KeyW||keys.ArrowUp)f+=1; if(keys.KeyS||keys.ArrowDown)f-=1; if(keys.KeyA)s-=1; if(keys.KeyD)s+=1; if(keys.ArrowLeft)yaw+=1.8*dt; if(keys.ArrowRight)yaw-=1.8*dt;
   f-=jv[1]; s+=jv[0]; const sp=(keys.ShiftLeft?3.2:1.9)*dt, L=Math.hypot(f,s); if(L>1){f/=L;s/=L;}
   if(f||s){ const fx=-Math.sin(yaw), fz=-Math.cos(yaw), rx=Math.cos(yaw), rz=-Math.sin(yaw); tryMove((fx*f+rx*s)*sp,(fz*f+rz*s)*sp); }
