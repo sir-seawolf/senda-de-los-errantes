@@ -208,7 +208,7 @@ function build(ver){ if(grp) scene.remove(grp); grp=new THREE.Group(); scene.add
   [[2,0,3.6],[12,0,3.65],[10.5,0,5.8],[9,0,1.5],[15,0,1.5],[2,1,3.6],[11,1,3.65],[7.2,1,1.5],[14.2,1,1.5],[10.7,1,5.8],[15.5,1,5.8],[6.2,1,5.8]].forEach(([x,l,z])=>{ const lt=pointL(x,CH[l]-0.35,z,LC,LI,7); if(P&&Math.random()<.4) flick.push(lt); });
   [[21,2.4],[26,2.4],[21,5.4],[26,5.4]].forEach(([x,z],i)=>{ if(i%3===0) pointL(x,HH-0.5,z,P?0xff2a1a:0xfff0d0,P?0.8:1.3,14); box(x-0.6,z-0.12,x+0.6,z+0.12,HH-0.06,HH-0.03,P?M.red:M.amb); });
   hemi.intensity=P?0.22:0.5; scene.fog=P?new THREE.Fog(0x1a0a08,4,26):null;
-  obst[0].nS=obst[0].length; obst[1].nS=obst[1].length; cur=fgrp; furniture(P); cur=null; if(P) wreck();
+  obst[0].nS=obst[0].length; obst[1].nS=obst[1].length; cur=fgrp; furniture(P); retro(P); cur=null; if(P) wreck();
   fgrp.visible=FURN; }
 // ===== piezas reutilizables (cambian tamaño y color) =====
 const CMAT={}; const cm=c=>CMAT[c]||(CMAT[c]=S(c,0.45,0.6,W));
@@ -298,6 +298,91 @@ function mecha(x,z,P){ const g=new THREE.Group(), add=(geo,mat,px,py,pz,rx,ry,rz
   obst[0].push([x-0.9,z-1.95,sx1+0.05,z+1.95],[x-0.8,z+1.8,x+0.1,z+2.6]); }
 function rail(pts,y){ for(let i=0;i<pts.length-1;i++){ const [a,b]=pts[i],[c,d]=pts[i+1]; box(Math.min(a,c)-0.025,Math.min(b,d)-0.025,Math.max(a,c)+0.025,Math.max(b,d)+0.025,y+0.95,y+1.0,M.amb); box(Math.min(a,c)-0.015,Math.min(b,d)-0.015,Math.max(a,c)+0.015,Math.max(b,d)+0.015,y+0.5,y+0.53,M.steel);
   const n=Math.max(1,Math.round(Math.hypot(c-a,d-b)/0.9)); for(let k=0;k<=n;k++){ const x=a+(c-a)*k/n, z=b+(d-b)*k/n; box(x-0.025,z-0.025,x+0.025,z+0.025,y,y+0.98,M.steel); } } }
+// ===== estilo retrofuturista parcheado para toda la nave (curvas, piezas de otras naves, continuidad) =====
+function rrc(w,d,r){ r=Math.min(r,w/2-0.001,d/2-0.001); const s=new THREE.Shape(), a=w/2, b=d/2; s.moveTo(-a+r,-b); s.lineTo(a-r,-b); s.quadraticCurveTo(a,-b,a,-b+r); s.lineTo(a,b-r); s.quadraticCurveTo(a,b,a-r,b); s.lineTo(-a+r,b); s.quadraticCurveTo(-a,b,-a,b-r); s.lineTo(-a,-b+r); s.quadraticCurveTo(-a,-b,-a+r,-b); return s; }
+// caja de cantos redondeados (en planta): muebles que no parecen cajas
+function rbox(x0,z0,x1,z1,y0,y1,mat,r,lvl){ const m=new THREE.Mesh(new THREE.ExtrudeGeometry(rrc(x1-x0,z1-z0,r||0.08),{depth:y1-y0,bevelEnabled:false,curveSegments:6}),mat); m.rotation.x=-Math.PI/2; m.position.set((x0+x1)/2,y0,(z0+z1)/2); (cur||grp).add(m); if(lvl!=null) obst[lvl].push([x0,z0,x1,z1]); return m; }
+function rod(x,y,z,r,len,axis,mat){ const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,14),mat); m.position.set(x,y,z); if(axis==='x') m.rotation.z=Math.PI/2; if(axis==='z') m.rotation.x=Math.PI/2; (cur||grp).add(m); return m; }
+// chapa de otra nave atornillada encima (n = hacia dónde mira: 'x+','x-','z+','z-')
+function patch(x,z,y,w,h,n,col){ const t=0.012, m=cm(col), bolt=(a,b,c)=>{ const k=new THREE.Mesh(new THREE.SphereGeometry(0.012,6,4),M.steel); k.position.set(a,b,c); (cur||grp).add(k); };
+  const s=n[1]==='+'?1:-1, dx=w/2-0.035, dy=h/2-0.035;
+  if(n[0]==='z'){ box(x-w/2,z,x+w/2,z+t*s,y-h/2,y+h/2,m); [[-dx,-dy],[dx,-dy],[-dx,dy],[dx,dy]].forEach(([a,b])=>bolt(x+a,y+b,z+t*s*1.3)); }
+  else { box(x,z-w/2,x+t*s,z+w/2,y-h/2,y+h/2,m); [[-dx,-dy],[dx,-dy],[-dx,dy],[dx,dy]].forEach(([a,b])=>bolt(x+t*s*1.3,y+b,z+a)); } }
+// cinta americana: tiras sobre una junta
+function tape(x,z,y,len,n,ang){ const p=new THREE.Mesh(new THREE.PlaneGeometry(len,0.05),cm(0x8f8b78)); p.position.set(x,y,z); if(n[0]==='z'){ p.rotation.y=n[1]==='+'?0:Math.PI; } else p.rotation.y=n[1]==='+'?Math.PI/2:-Math.PI/2; p.rotateZ(ang||0); (cur||grp).add(p); }
+// marco redondeado con hueco (bisel de pantallas, nichos de cama)
+function bezel(x,z,y0,W,H,hw,hh,hy,r,n,mat){ const sh=new THREE.Shape(); sh.moveTo(-W/2,0); sh.lineTo(W/2,0); sh.lineTo(W/2,H); sh.lineTo(-W/2,H); sh.lineTo(-W/2,0); sh.holes.push(rrPath(hw,hh,r,hy));
+  const m=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:0.05,bevelEnabled:true,bevelSize:0.015,bevelThickness:0.015,bevelSegments:2}),mat); m.position.set(x,y0,z); m.rotation.y={'z+':0,'z-':Math.PI,'x+':Math.PI/2,'x-':-Math.PI/2}[n]; (cur||grp).add(m); return m; }
+function plantG(x,z,y,k){ cyl(x,z,0.12*k,y,y+0.25*k,cm(0xb8673f)); const lf=S(0x3f7a3a,0,0.8,{side:THREE.DoubleSide}); for(let i=0;i<12;i++){ const a=i*2.4, r=0.05+0.12*k*((i*7)%5)/4, l=new THREE.Mesh(new THREE.CircleGeometry(0.06*k,8),lf); l.scale.set(0.7,1.4,1); l.position.set(x+Math.cos(a)*r,y+0.3*k+((i*3)%5)*0.07*k,z+Math.sin(a)*r); l.rotation.set(-0.6,a,0); (cur||grp).add(l); } }
+function books(x0,x1,z0,z1,y,seed){ const BK=[0x8e3b2f,0x2f5f8f,0xd9b35b,0x3f6b3a,0x6c3483,0xc8762f,0x34495e]; let x=x0, k=seed||0; while(x<x1-0.06){ k++; if(k%5===4){ x+=0.12; continue; } const w=0.04+(k%3)*0.015; box(x,z0,x+w,z1,y,y+0.18+((k*5)%3)*0.04,cm(BK[k%7])); x+=w+0.012; } }
+function retro(P){
+ const U=FL[1], TU=CH[1], TL=CH[0];
+ // --- 1 mando: labio redondeado en la consola, visera de techo, chapas de otra nave y mazos de cables
+ rod(1.1,U+0.9,3.65,0.07,6.1,'z',M.frame);
+ rbox(1.3,1.9,2.1,5.4,TU-0.5,TU-0.34,M.dark,0.25); for(let k=0;k<6;k++) box(1.45+(k%3)*0.2,2.2+Math.floor(k/3)*2.6,1.55+(k%3)*0.2,2.4+Math.floor(k/3)*2.6,TU-0.51,TU-0.5,k%2?M.green:M.amb);
+ [2.2,5.1].forEach(z=>{ box(1.68,z-0.03,1.72,z+0.03,TU-0.34,TU,M.steel); });
+ patch(1.1,1.2,U+0.45,0.8,0.55,'x+',0x8a6a2a); for(let k=0;k<5;k++) box(1.112,0.95+k*0.11,1.12,1.0+k*0.11,U+0.3,U+0.6,M.dark);
+ patch(1.1,5.3,U+0.5,0.6,0.5,'x+',0x3f5f6f); tape(1.115,4.98,U+0.5,0.5,'x+',1.3); tape(1.115,3.2,U+0.62,0.6,'x+',0.1);
+ [1.3,2.75,4.55,6.0].forEach((z,i)=>{ const sd=z<3.65?0.5:6.8; cable([[0.5,U+1.1,z],[0.38,U+0.98,z+(sd-z)*0.3],[0.32,U+0.98,sd],[0.3,U+0.5,sd+(sd<3?-0.1:0.1)],[0.35,U+0.03,sd]],0.022,CAB[i%4]); });
+ cable([[0.3,U+0.92,0.62],[0.2,U+0.6,0.4],[0.15,U+0.05,0.3],[1.4,U+0.03,0.25]],0.02,CAB[3]);
+ // paneles laterales redondeados que unen la consola con las paredes
+ [[0.05,0.65,'z+'],[6.65,7.25,'z-']].forEach(([a,b])=>{ rbox(1.4,a,3.2,b,U+0.85,U+0.92,M.frame,0.1); });
+ // --- 2 comunicaciones: balda curva sobre las pantallas que baja hasta el suelo por los lados; radios viejas encima
+ rbox(4.3,0.05,9.2,0.5,U+1.9,U+1.96,M.bronze,0.1); [4.3,9.1].forEach(x=>rbox(x,0.05,x+0.1,0.75,U,U+1.96,M.frame,0.04));
+ [[4.6,0x4a4a3a],[5.6,0x2f3a44],[7.3,0x5a3322],[8.4,0x3f4d55]].forEach(([x,c],i)=>{ rbox(x,0.1,x+0.55+(i%2)*0.2,0.42,U+1.96,U+2.2+(i%2)*0.06,cm(c),0.05); cyl(x+0.15,0.43,0.03,U+2.05,U+2.07,M.amb,'z'); box(x+0.28,0.42,x+0.45,0.43,U+2.03,U+2.1,M.cyan); });
+ rod(6.5,U+2.4,0.25,0.004,0.8,null,M.steel);
+ for(let k=0;k<4;k++) cable([[4.95+k*1.2,U+1.1,0.1],[4.9+k*1.2,U+0.6,0.15],[5.0+k*1.2,U+0.05,0.25],[5.6+k*1.2,U+0.03,0.5]],0.016,CAB[k%4]);
+ cable([[5.2,U+0.03,0.6],[7.5,U+0.03,0.85],[9.4,U+0.03,0.75],[9.6,U+0.2,0.62]],0.03,CAB[0]);
+ patch(6.6,0.75,U+0.45,0.9,0.5,'z+',0x7a3a2a); tape(8.4,0.762,U+0.5,0.6,'z+',0.5);
+ // --- 3 seguridad: bisel redondeado alrededor del muro de pantallas, cables al techo y hacia la celda
+ bezel(12.3,0.1,U+0.9,3.3,1.45,3.05,1.25,0.08,0.22,'z+',M.frame);
+ for(let k=0;k<3;k++) cable([[11.3+k,U+2.35,0.12],[11.4+k,TU-0.2,0.3],[12+k,TU-0.12,0.6]],0.02,CAB[(k+1)%4]);
+ pipe(12,17.9,0.6,TU-0.12,0.03,M.bronze); patch(13.9,0.7,U+0.4,0.6,0.45,'z+',0x48513f);
+ // --- 4 camarote del hacedor: cama en nicho con arco, balda corrida hasta la mesa, lámpara de lectura
+ bezel(5.15,6.28,U,2.2,TU-U-0.05,2.0,1.9,0.04,0.3,'z-',cm(0x5a4a3a)); rbox(6.13,6.26,6.25,7.25,U,TU-0.05,cm(0x5a4a3a),0.03); box(4.1,6.3,6.15,7.25,U+1.95,U+2.0,cm(0x5a4a3a));
+ box(4.3,7.1,4.6,7.2,U+0.9,U+0.98,M.amb);
+ box(6.25,6.95,8.4,7.25,U+1.75,U+1.78,M.bronze); books(6.35,7.05,6.98,7.22,U+1.78,3); books(7.5,8.3,6.98,7.22,U+1.78,6);
+ [7.1,8.36].forEach(x=>rbox(x,6.6,x+0.04,7.22,U,U+1.75,M.frame,0.015));
+ cable([[4.45,U+0.98,7.15],[4.3,U+1.5,7.2],[4.6,U+1.94,7.1]],0.014,CAB[3]); cable([[6.3,U+1.9,7.2],[6.9,U+2.3,7.2],[7.5,U+2.0,7.2],[7.75,U+1.62,7.18]],0.014,CAB[2]);
+ patch(4.45,5.0,U+1.0,0.5,0.6,'z+',0x3f5f6f);
+ // --- 5 observación: banco con brazos redondos, cojines de otro color, planta y cableado de la torreta
+ [9.12,12.2].forEach(x=>rbox(x,6.5,x+0.18,7.15,U,U+0.7,M.frame,0.08)); [[9.4,0x2f5f8f],[10.4,0x8a5438],[11.3,0x5f6b45]].forEach(([x,c])=>rbox(x,6.6,x+0.8,6.98,U+0.45,U+0.55,cm(c),0.1));
+ plantG(8.85,6.95,U,1.3); cable([[12.45,TU-0.05,5.3],[12.7,TU-0.3,5.6],[12.92,U+1.8,6.0],[12.92,U+0.3,6.4]],0.025,CAB[0]);
+ patch(8.55,5.6,U+1.3,0.6,0.7,'x+',0x8a6a2a); tape(8.565,5.3,U+1.0,0.5,'x+',0.7);
+ // --- 6 ciberlab: panel de herramientas, flexo articulado, un brazo cibernético a medias y bajadas de corriente
+ rod(15.5,U+0.95,6.45,0.05,4.4,'x',M.frame);
+ box(13.4,7.18,15.3,7.22,U+1.65,U+2.35,cm(0x3a3f35)); for(let k=0;k<9;k++){ const x=13.55+k*0.2; box(x,7.12,x+0.03,7.18,U+1.75+(k%3)*0.1,U+2.05+(k%2)*0.15,k%3?M.steel:cm(0x8a2f25)); }
+ rod(14.0,U+1.3,7.0,0.025,0.7,null,M.steel); { const a=rod(14.15,U+1.75,6.9,0.02,0.5,'x',M.steel); a.rotation.z=1.1; box(14.25,6.75,14.5,6.95,U+1.82,U+1.92,M.dark); box(14.28,6.78,14.47,6.92,U+1.81,U+1.82,M.amb); }
+ { const ar=[[15.75,6.85,0.09,0.42,M.steel],[16.23,6.85,0.07,0.38,M.dark],[16.6,6.85,0.06,0.2,M.steel]]; ar.forEach(([x,z,r,l,m])=>rod(x,U+1.05,z,r,l,'x',m)); [16.0,16.45].forEach(x=>{ const j=new THREE.Mesh(new THREE.SphereGeometry(0.08,12,8),M.frame); j.position.set(x,U+1.05,6.85); cur.add(j); });
+   for(let k=0;k<4;k++) rod(16.75,U+1.03+(k-1.5)*0.03,6.85,0.012,0.14,'x',M.steel); cable([[15.6,U+1.05,6.85],[15.4,U+1.0,6.65],[15.3,U+0.97,6.55]],0.012,CAB[1]); cable([[15.62,U+1.08,6.9],[15.4,U+1.0,7.05],[15.3,U+0.97,7.12]],0.012,CAB[2]); }
+ [14.4,16.0,17.4].forEach((x,i)=>cable([[x,TU-0.02,6.6+i*0.1],[x+0.05,U+2.0,6.7],[x,U+1.1,6.9]],0.016,CAB[i%4]));
+ rbox(13.4,4.35,14.4,4.9,U+1.9,U+1.98,M.frame,0.06); patch(13.9,4.9,U+1.2,0.5,0.7,'z+',0x7a3a2a); tape(13.65,4.915,U+0.6,0.4,'z+',0.8);
+ cable([[13.9,U+0.1,4.9],[14.2,U+0.03,5.5],[14.8,U+0.03,6.2],[15.0,U+0.5,6.45]],0.02,CAB[0]);
+ // --- 7 comedor: respaldos curvos, armario alto redondeado sobre la barra que nace de los replicadores, lámpara colgante
+ [[2.15,2.22],[5.08,5.15]].forEach(([a,b])=>rbox(1.6,a,4.0,b,0.45,0.95,cm(0x6d5a40),0.035));
+ rbox(0.5,0.05,5.7,0.42,2.1,2.2,M.frame,0.1); rbox(2.4,0.05,5.7,0.4,1.65,2.1,cm(0x6d5a40),0.1); for(let k=0;k<4;k++) box(2.55+k*0.8,0.4,3.1+k*0.8,0.41,1.7,2.05,k===2?cm(0x2f5f8f):M.dark);
+ patch(0.9,0.655,1.6,0.6,0.5,'z+',0x2f5f8f); tape(0.9,0.67,1.6,0.6,'z+',0.6); tape(0.9,0.67,1.6,0.6,'z+',-0.6);
+ cable([[1.1,0.9,0.66],[1.4,0.5,0.7],[2.0,0.1,0.72],[2.5,0.4,0.66]],0.02,CAB[2]); cable([[1.95,1.5,0.66],[2.15,1.3,0.7],[2.45,1.05,0.66]],0.016,CAB[1]);
+ cable([[2.8,TL,3.65],[2.8,TL-0.4,3.65],[2.8,TL-0.8,3.65]],0.01,CAB[0]); { const sh=new THREE.Mesh(new THREE.ConeGeometry(0.28,0.22,18,1,true),cm(0x8a5a32)); sh.position.set(2.8,TL-0.9,3.65); cur.add(sh); const b=new THREE.Mesh(new THREE.SphereGeometry(0.08,10,8),M.amb); b.position.set(2.8,TL-0.98,3.65); cur.add(b); }
+ [4.0,4.4,4.8,5.2].forEach((x,i)=>{ box(x,0.43,x+0.012,0.45,1.48,1.65,M.steel); cyl(x+0.006,0.5,0.045,1.38,1.48,cm([0xc8372d,0xe9dcc2,0x2f5f8f,0xd9b35b][i])); });
+ plantG(5.4,0.35,0.94,0.6);
+ // --- 10 nevera: puerta de otra cámara atornillada al lado, junta parcheada
+ patch(7.25,7.25,1.2,0.8,1.5,'z-',0xd6dad0); tape(7.25,7.23,1.2,0.8,'z-',1.57);
+ // --- 11 sala médica: armario redondeado con cruz, brazo con monitor sobre la camilla, gotero
+ rbox(9.9,6.95,11.4,7.25,1.35,2.1,M.white,0.08); box(10.6,6.94,10.7,6.95,1.58,1.88,M.red); box(10.5,6.94,10.8,6.95,1.68,1.78,M.red);
+ rod(12.1,1.92,5.05,0.03,0.75,'x',M.steel); rod(11.73,1.91,5.05,0.012,0.04,null,M.steel); box(11.7,4.85,11.75,5.25,1.6,1.9,M.dark); plane(11.69,5.05,1.75,0.35,0.26,M.screen,-Math.PI/2);
+ cable([[11.72,1.6,5.05],[11.5,1.2,5.3],[11.0,0.9,5.6]],0.012,CAB[2]);
+ cyl(9.4,5.4,0.015,0,1.85,M.steel); box(9.3,5.3,9.5,5.5,0,0.04,M.dark); { const bag=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.2,0.05),S(0xcfe8ff,0.1,0.2,{transparent:true,opacity:.6})); bag.position.set(9.4,1.72,5.4); cur.add(bag); } cable([[9.4,1.6,5.4],[9.6,1.1,5.55],[9.9,0.9,5.7]],0.006,CAB[0]); obst[0].push([9.3,5.3,9.5,5.5]);
+ patch(8.55,5.0,1.4,0.5,0.6,'x+',0x48513f);
+ // --- 12 baño: espejo con marco redondeado y toalla
+ bezel(13.95,7.15,1.0,0.9,0.8,0.72,0.62,0.09,0.18,'z-',M.frame); box(12.55,6.6,12.6,7.1,1.1,1.6,cm(0x2f5f8f));
+ // --- 13 carga de droides: mazos de cables de cada nicho a una canaleta curva en el techo; un nicho reparado con chapa ajena
+ rod(16.5,TL-0.15,7.05,0.08,2.9,'x',M.frame); [15.5,16.45,17.4].forEach((x,i)=>cable([[x,2.2,7.0],[x+0.1,2.35,6.95],[x+0.2,TL-0.2,7.0]],0.025,CAB[i%4]));
+ patch(16.475,6.7,1.95,0.7,0.4,'z-',0x8a6a2a); tape(16.475,6.685,1.75,0.6,'z-',0.3);
+ // --- pasillos: chapas parcheadas y algún mazo de cables que cruza hacia las puertas
+ [[0,7.6,'z+'],[0,12.2,'z-'],[1,9.5,'z+'],[1,16.8,'z-']].forEach(([l,x,n],i)=>{ const z=n==='z+'?3.06:4.24; patch(x,z,FL[l]+1.2,0.7,0.5,n,[0x8a6a2a,0x3f5f6f,0x7a3a2a,0x48513f][i]); });
+ [[0,9],[0,15],[1,7.25],[1,14.25]].forEach(([l,x],i)=>cable([[x+0.75,FL[l]+2.25,3.1],[x+0.9,CH[l]-0.45,3.3],[x+1.2,CH[l]-0.36,3.3]],0.02,CAB[(i+1)%4]));
+}
 // ===== mobiliario =====
 function seat(x,z,y,ry,mat){ const g=new THREE.Group(); const s=(a,b,c,d,e,f,m)=>{ const o=new THREE.Mesh(new THREE.BoxGeometry(c-a,f-e,d-b),m); o.position.set((a+c)/2,(e+f)/2,(b+d)/2); g.add(o); };
   s(-0.28,-0.28,0.28,0.28,0.42,0.55,mat||M.fab); s(-0.28,0.22,0.28,0.34,0.55,1.25,mat||M.fab); s(-0.05,-0.05,0.05,0.05,0,0.42,M.dark); s(-0.3,-0.3,0.3,0.3,0,0.04,M.dark);
@@ -403,7 +488,7 @@ function furniture(P){
  box(8.6,6.7,9.4,7.25,0,1.9,M.white,{lvl:0}); screenOn(12.0,7.18,1.5,0.9,0.6,Math.PI,IMGS.cap31);
  // 12 baño
  box(12.6,6.5,13.1,7.2,0,0.45,M.white,{lvl:0}); box(13.6,6.85,14.3,7.25,0.75,0.9,M.white,{lvl:0}); box(13.6,7.15,14.3,7.2,1.1,1.7,M.cyan);
- box(14.0,4.35,14.95,5.3,0,0.06,M.white); box(14.0,5.3,14.95,5.32,0.06,2.1,M.glass); obst[0].push([14.0,4.35,14.95,5.3]);
+ box(14.1,4.35,14.95,5.3,0,0.06,M.white); box(14.1,5.3,14.95,5.32,0.06,2.1,M.glass); obst[0].push([14.1,4.35,14.95,5.3]);
  // 13 carga de droides
  [15.1,16.05,17.0].forEach(x=>{ box(x,6.7,x+0.85,7.25,0,2.2,M.frame,{lvl:0}); box(x+0.1,6.72,x+0.75,6.74,0.2,2.0,P?M.red:M.cyan); box(x,6.4,x+0.85,6.7,0,0.04,M.amb); });
  box(17.45,4.5,17.95,6.4,0,1.4,M.metal,{lvl:0}); glb('blaster-repeater.json',13.0,U+0.82,0.45,0.2,0.55,Math.PI/2);
