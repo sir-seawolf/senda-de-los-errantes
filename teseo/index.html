@@ -36,6 +36,12 @@ body.cb #map{display:none}body.cb #hud{top:76px}body.cb #tog{z-index:30}
 #fire{position:fixed;right:16px;bottom:128px;display:none;font:700 15px Inter,sans-serif;min-height:48px;padding:10px 16px;border-radius:10px;border:0;background:#d8452f;color:#fff;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.5)}
 #hud{top:12px;left:50%;transform:translateX(-50%);padding:8px 14px;font:600 14px Inter,sans-serif;color:#e8f3ff;z-index:25;text-align:center;max-width:calc(100% - 24px)}
 #hud b{color:#ffb648}#hud button{margin-top:6px;font:700 14px Inter,sans-serif;padding:8px 14px;border-radius:8px;border:0;background:var(--amb);color:#1a1205;cursor:pointer;min-height:40px}
+#radar{top:12px;right:12px;padding:6px;z-index:24;text-align:center}#radar canvas{display:block;width:150px;height:150px}#radar span{display:block;font:600 12px Inter,sans-serif;color:#9fb0bb;margin-top:3px}
+@media(max-width:600px){#radar canvas{width:112px;height:112px}#radar span{font-size:11px;max-width:112px}body.cb #hud{left:12px;transform:none;max-width:calc(100% - 150px)}}
+.sc{margin-top:8px;font:600 13px Inter,sans-serif}.sc big{display:block;font:700 22px "Barlow Condensed",Inter,sans-serif;color:#ffb648;letter-spacing:.04em}
+.ini{display:flex;gap:8px;justify-content:center;margin:8px 0}.ini div{display:flex;flex-direction:column;align-items:center;gap:2px}.ini b{font:700 30px "Courier New",monospace;color:#ffb648;width:40px;text-align:center;border-bottom:3px solid #ffb648}
+.ini button,.sc button{min-width:44px;min-height:36px!important;margin:0!important;padding:4px 10px!important;background:#1c242c!important;color:#e8f3ff!important;border:1px solid #3a4652!important}
+.sc .ok{background:var(--amb)!important;color:#1a1205!important}.sc ol{margin:6px auto 0;padding:0 0 0 1.6em;text-align:left;font:600 14px "Courier New",monospace;max-width:220px}.sc li.me{color:#ffb648}
 #ret{position:fixed;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border:2px solid rgba(255,96,64,.85);border-radius:50%;pointer-events:none;z-index:15}#ret::after{content:'';position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;background:#ff6040;border-radius:50%}
 #bout{position:fixed;left:16px;bottom:16px;font:700 14px Inter,sans-serif;min-height:44px;padding:8px 14px;border-radius:10px;border:0;background:#1b2228;color:#e8f3ff;cursor:pointer;z-index:25;box-shadow:0 4px 18px rgba(0,0,0,.5)}
 #dmg{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(255,40,20,.55));opacity:0;transition:opacity .35s;z-index:14}
@@ -68,7 +74,7 @@ body.cb #map{display:none}body.cb #hud{top:76px}body.cb #tog{z-index:30}
 </div>
 <button id="lad" type="button">Subir</button><button id="fire" type="button">Disparar</button>
 <div id="help" class="card">W A S D o flechas para andar · arrastra para mirar · E en la escalera de mano · toca el minimapa para saltar · desde la cabina, pilotar y combatir · torreta en Observación · versión 0, medidas supuestas · música: La Senda de los Errantes · modelos: Kenney (MIT)</div>
-<div id="hud" class="card" hidden></div><div id="ret" hidden></div><button id="bout" type="button" hidden>✕ Volver a la cabina</button><div id="dmg"></div>
+<div id="hud" class="card" hidden></div><div id="radar" class="card" hidden><canvas id="rdc" width="300" height="300" aria-label="Radar: drones en rojo, arcanitas en dorado"></canvas><span id="rdt"></span></div><div id="ret" hidden></div><button id="bout" type="button" hidden>✕ Volver a la cabina</button><div id="dmg"></div>
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <div id="bp" role="dialog" aria-label="Plano tipo blueprint de las dos cubiertas"><canvas id="bpc"></canvas><button id="bpx" type="button">Volver al recorrido</button></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -876,12 +882,54 @@ function cbStart(){ cbStop(); WORLD.visible=true; cam.far=1600; cam.updateProjec
   for(let i=0;i<CB.na;i++){ const m=mkAngel(); m.position.set(-420-rnd()*60,40+rnd()*30,-120+i*40); WORLD.add(m); CB.en.push({m,k:'a',hp:4,cd:4+rnd()*3,ph:rnd()*6}); }
   hudDraw(); }
 function cbStop(){ if(hull&&hull.parent===WORLD){ scene.add(hull); hull.position.set(0,0,0); } if(!CB&&!WORLD.children.length) return; CB=null; while(WORLD.children.length) WORLD.remove(WORLD.children[0]); WORLD.visible=false; PB.clear(); cam.far=400; cam.updateProjectionMatrix();
-  shipQ.identity(); shipP.set(0,0,0); updWorld(); document.body.classList.remove('cb'); hudE.hidden=true; retE.hidden=true; dmgE.style.opacity=0; if(SHM) SHM.opacity=0.1; }
-function hudDraw(msg){ if(!CB) return; if(!document.body.classList.contains('cb')){ document.body.classList.add('cb'); const bm=document.getElementById('bmenu'); if(bm&&!document.body.classList.contains('min')) bm.click(); } hudE.hidden=false; hudE.innerHTML=`Drones <b>${CB.kd}/${CB.nd}</b> · Arcanitas <b>${CB.ka}/${CB.na}</b> · `+(CZ?`Caza <b>${Math.max(0,CB.hp)|0} %</b>`:`Escudo <b>${Math.max(0,CB.sh)|0} %</b> · Casco <b>${Math.max(0,CB.hp)|0} %</b>`)+(msg?`<br>${msg}<br><button type="button" id="again">Otra vez</button>`:'');
+  shipQ.identity(); shipP.set(0,0,0); updWorld(); document.body.classList.remove('cb'); hudE.hidden=true; rdE.hidden=true; INI=null; retE.hidden=true; dmgE.style.opacity=0; if(SHM) SHM.opacity=0.1; }
+function hudDraw(msg){ if(!CB) return; if(CB.over&&!msg&&hudE.querySelector('.sc')) return; if(!document.body.classList.contains('cb')){ document.body.classList.add('cb'); const bm=document.getElementById('bmenu'); if(bm&&!document.body.classList.contains('min')) bm.click(); } hudE.hidden=false; hudE.innerHTML=`Drones <b>${CB.kd}/${CB.nd}</b> · Arcanitas <b>${CB.ka}/${CB.na}</b> · `+(CZ?`Caza <b>${Math.max(0,CB.hp)|0} %</b>`:`Escudo <b>${Math.max(0,CB.sh)|0} %</b> · Casco <b>${Math.max(0,CB.hp)|0} %</b>`)+(msg?`<br>${msg}<br><button type="button" id="again">Otra vez</button>`:'');
   const ag=document.getElementById('again'); if(ag) ag.addEventListener('click',()=>{ const f=FLY; cbStart(); if(f){ speed=CZ?24:14; if(CZ) cazaSetup(); } }); }
+
+// ===== radar de combate =====
+const rdE=document.getElementById('radar'), rdc=document.getElementById('rdc'), rdg=rdc.getContext('2d'), rdt=document.getElementById('rdt'); let rdk=0;
+function radarDraw(){ if(!CB||!(FLY||TFLY)){ rdE.hidden=true; return; } rdE.hidden=false; if((rdk++)%2) return; const W=300, C=150, R=140, RNG=320;
+  const f=cam.getWorldDirection(new THREE.Vector3()); f.y=0; if(f.lengthSq()<1e-6) f.set(-1,0,0); f.normalize(); const r=new THREE.Vector3(-f.z,0,f.x);
+  rdg.clearRect(0,0,W,W); rdg.fillStyle='rgba(4,20,28,.92)'; rdg.beginPath(); rdg.arc(C,C,R+6,0,7); rdg.fill();
+  rdg.strokeStyle='rgba(111,211,255,.35)'; rdg.lineWidth=2; [1,2/3,1/3].forEach(k=>{ rdg.beginPath(); rdg.arc(C,C,R*k,0,7); rdg.stroke(); }); rdg.beginPath(); rdg.moveTo(C,C-R); rdg.lineTo(C,C+R); rdg.moveTo(C-R,C); rdg.lineTo(C+R,C); rdg.stroke();
+  const a=(performance.now()/1000)*2.2; const gr=rdg.createConicGradient?rdg.createConicGradient(a-Math.PI/2,C,C):null; if(gr){ gr.addColorStop(0,'rgba(111,211,255,.35)'); gr.addColorStop(0.12,'rgba(111,211,255,0)'); gr.addColorStop(1,'rgba(111,211,255,0)'); rdg.fillStyle=gr; rdg.beginPath(); rdg.arc(C,C,R,0,7); rdg.fill(); }
+  let near=null; CB.en.forEach(e=>{ const p=toLocal(e.m.position).sub(cam.position), d=p.length(); if(!near||d<near.d) near={d,k:e.k};
+    let x=p.dot(r), y=p.dot(f), h=p.y, L=Math.hypot(x,y), k=Math.min(1,L/RNG)*R/(L||1); const out=L>RNG; const sx=C+x*k, sy=C-y*k;
+    rdg.fillStyle=e.k==='d'?'#ff4a30':'#ffd86a'; rdg.globalAlpha=out?0.55:1; rdg.beginPath(); if(e.k==='d') rdg.arc(sx,sy,out?5:7,0,7); else { rdg.moveTo(sx,sy-9); rdg.lineTo(sx+7,sy); rdg.lineTo(sx,sy+9); rdg.lineTo(sx-7,sy); } rdg.fill(); rdg.globalAlpha=1;
+    if(Math.abs(h)>12&&!out){ rdg.strokeStyle=rdg.fillStyle; rdg.lineWidth=2; rdg.beginPath(); rdg.moveTo(sx,sy); rdg.lineTo(sx,sy+(h>0?-14:14)); rdg.stroke(); } });
+  rdg.fillStyle='#ffb648'; rdg.beginPath(); rdg.moveTo(C,C-11); rdg.lineTo(C+8,C+8); rdg.lineTo(C,C+3); rdg.lineTo(C-8,C+8); rdg.fill();
+  rdt.textContent=near?`${near.k==='d'?'Dron':'Arcanita'} más cercano: ${near.d|0} m`:'Sin contactos'; }
+// ===== récords: tres iniciales como en las recreativas, guardados en JSON =====
+// SCORE_URL: si se publica el script de Google (ver teseo/marcador_google_apps_script.txt), la tabla es compartida entre todos los jugadores.
+const SCORE_URL='';
+const LKEY='teseoRecords';
+function loadLocal(){ try{ const j=JSON.parse(localStorage.getItem(LKEY)||'{}'); return (j&&typeof j==='object')?j:{}; }catch(e){ return {}; } }
+function saveLocal(j){ try{ localStorage.setItem(LKEY,JSON.stringify(j)); }catch(e){} }
+async function loadScores(mode){ let list=(loadLocal()[mode]||[]); if(SCORE_URL){ try{ const r=await fetch(SCORE_URL+'?mode='+encodeURIComponent(mode)); const j=await r.json(); if(Array.isArray(j)) list=j; }catch(e){} } return list.filter(x=>x&&typeof x.n==='string'&&isFinite(x.s)).sort((a,b)=>b.s-a.s).slice(0,10); }
+async function saveScore(mode,rec){ const j=loadLocal(); const l=(j[mode]||[]).concat([rec]).sort((a,b)=>b.s-a.s).slice(0,10); j[mode]=l; saveLocal(j);
+  if(SCORE_URL){ try{ await fetch(SCORE_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(Object.assign({mode},rec))}); }catch(e){} } }
+function roundScore(won){ const b=CB.kd*100+CB.ka*350; if(!won) return b; return b+Math.round(Math.max(0,CB.hp)*5+Math.max(0,CB.sh||0)*2+Math.max(0,300-CB.t)*3); }
+function esc(t){ return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+let INI=null;
+async function finishRound(won,msg){ hudDraw(msg); const mode=CZ?'caza':'teseo', sc=roundScore(won), box=document.createElement('div'); box.className='sc'; hudE.appendChild(box);
+  box.innerHTML=`<big>${sc.toLocaleString('es')} puntos</big>Cargando récords…`; const list=await loadScores(mode); if(!CB||!box.isConnected) return;
+  const qual=sc>0&&(list.length<10||sc>list[list.length-1].s);
+  const table=(l,meIdx)=>'<ol>'+l.map((x,i)=>`<li class="${i===meIdx?'me':''}">${esc(x.n)} · ${(+x.s).toLocaleString('es')}</li>`).join('')+'</ol>';
+  const titulo=mode==='caza'?'Récords del caza':'Récords del Teseo';
+  if(!qual){ box.innerHTML=`<big>${sc.toLocaleString('es')} puntos</big>${titulo}`+(list.length?table(list,-1):'<br>Aún no hay récords.'); return; }
+  INI={c:[0,0,0],i:0}; const L='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const draw=()=>{ box.innerHTML=`<big>${sc.toLocaleString('es')} puntos · ¡nuevo récord!</big>Pon tus iniciales<div class="ini">`+INI.c.map((c,k)=>`<div><button type="button" data-k="${k}" data-d="-1" aria-label="Letra anterior">▲</button><b style="${k===INI.i?'background:rgba(255,182,72,.18)':''}">${L[c]}</b><button type="button" data-k="${k}" data-d="1" aria-label="Letra siguiente">▼</button></div>`).join('')+`</div><button type="button" class="ok">Guardar</button>`;
+    box.querySelectorAll('[data-k]').forEach(b=>b.addEventListener('click',()=>{ const k=+b.dataset.k; INI.i=k; INI.c[k]=(INI.c[k]+(+b.dataset.d)+26)%26; draw(); }));
+    box.querySelector('.ok').addEventListener('click',save); };
+  const save=async()=>{ if(!INI) return; const n=INI.c.map(c=>L[c]).join(''); INI=null; const rec={n,s:sc,d:CB.kd,a:CB.ka,f:new Date().toLocaleDateString('es')}; box.innerHTML='Guardando…'; await saveScore(mode,rec);
+    const l2=await loadScores(mode); if(!box.isConnected) return; box.innerHTML=`<big>${sc.toLocaleString('es')} puntos</big>${titulo}`+table(l2,l2.findIndex(x=>x.n===n&&x.s===sc)); };
+  INI.save=save; INI.draw=draw; draw(); }
+addEventListener('keydown',e=>{ if(!INI) return; const L='ABCDEFGHIJKLMNOPQRSTUVWXYZ'; const k=e.key.toUpperCase();
+  if(k.length===1&&L.includes(k)){ INI.c[INI.i]=L.indexOf(k); INI.i=Math.min(2,INI.i+1); INI.draw(); e.stopPropagation(); }
+  else if(e.key==='Backspace'){ INI.i=Math.max(0,INI.i-1); INI.draw(); e.stopPropagation(); } else if(e.key==='Enter'){ INI.save(); e.stopPropagation(); } },true);
 // disparo: proyectiles que viajan por el mundo; el impacto se comprueba en cada fotograma
 function hitEnemy(e){ e.hp--; boom(e.m.position,e.hp>0?1.5:(e.k==='d'?7:9),e.hp>0?0xfff0c0:(e.k==='d'?0xff8030:0xffe080));
-  if(e.hp<=0){ WORLD.remove(e.m); CB.en=CB.en.filter(q=>q!==e); if(e.k==='d') CB.kd++; else CB.ka++; if(!CB.en.length){ CB.over=true; hudDraw('Zona despejada: ni un dron ni una arcanita a la vista.'); return; } } hudDraw(); }
+  if(e.hp<=0){ WORLD.remove(e.m); CB.en=CB.en.filter(q=>q!==e); if(e.k==='d') CB.kd++; else CB.ka++; if(!CB.en.length){ CB.over=true; finishRound(true,'Zona despejada: ni un dron ni una arcanita a la vista.'); return; } } hudDraw(); }
 const SHOTG=new THREE.CylinderGeometry(0.32,0.32,12,6), FLASHG=new THREE.SphereGeometry(1,10,8);
 function spawnShot(o,d,col){ if(!CB||CB.over) return; const Mi=WORLD.matrix.clone().invert(), p=o.clone().applyMatrix4(Mi), v=d.clone().transformDirection(Mi);
   const m=new THREE.Mesh(SHOTG,new THREE.MeshBasicMaterial({color:col})); m.position.copy(p); m.quaternion.setFromUnitVectors(AY,v); WORLD.add(m); CB.shots.push({m,v,t:2.2});
@@ -902,7 +950,7 @@ function cbUpdate(dt){ if(!CB) return; CB.t+=dt; pcool=Math.max(0,pcool-dt); upd
     e.cd-=dt; if(e.cd<=0&&d<170&&!CB.over){ e.cd=(e.k==='d'?3.5:2.2)+Math.random()*2.5; const b=new THREE.Mesh(new THREE.SphereGeometry(e.k==='d'?0.5:0.6,8,6),e.k==='d'?RED:GLOW); b.position.copy(e.m.position); WORLD.add(b); CB.bolts.push({m:b,v:to.clone().multiplyScalar(e.k==='d'?55:70),t:4,dm:e.k==='d'?7:11}); } });
   CB.bolts=CB.bolts.filter(b=>{ b.t-=dt; b.m.position.addScaledVector(b.v,dt); if(b.t<=0){ WORLD.remove(b.m); return false; }
     if(b.m.position.distanceTo(shipP)<(CZ?4:14)&&!CB.over){ WORLD.remove(b.m); const lx=toLocal(b.m.position).x; if(!CZ&&lx<24&&CB.sh>0){ CB.sh-=b.dm; if(SHM) SHM.opacity=0.5; } else { CB.hp-=b.dm; dmgE.style.opacity=1; setTimeout(()=>dmgE.style.opacity=0,250); }
-      if(CB.hp<=0){ CB.over=true; hudDraw(CZ?'Caza derribado. Los PD ya están buscando piezas.':'El Teseo ha caído. Hestia ya está calculando la próxima vez.'); } else hudDraw(); return false; } return true; }); }
+      if(CB.hp<=0){ CB.over=true; finishRound(false,CZ?'Caza derribado. Los PD ya están buscando piezas.':'El Teseo ha caído. Hestia ya está calculando la próxima vez.'); } else hudDraw(); return false; } return true; }); }
 // pilotar: cámara de persecución detrás de la nave
 const helpE=document.getElementById('help');
 // el caza del hangar: un utilitario del espacio de una plaza (la misma pieza que hay en el hangar)
@@ -932,12 +980,12 @@ function flyUpdate(dt){ let yr=0, pr=0; if(keys.KeyA||keys.ArrowLeft) yr+=1; if(
   shipQ.multiply(_q.setFromAxisAngle(AY,ya)); shipQ.multiply(_q.setFromAxisAngle(AZ,pa)); shipQ.normalize();
   shipP.addScaledVector(new THREE.Vector3(-1,0,0).applyQuaternion(shipQ),speed*dt); updWorld();
   if(CZ){ cam.position.set(9,2.6,0); cam.lookAt(-14,1.6,0); } else { cam.position.set(SC.x+34,SC.y+16,SC.z); cam.lookAt(SC.x-40,SC.y+9.5,SC.z); } }
-window.__S={caza:()=>enterFly('caza'), out:()=>exitFly(), dbg:()=>CB&&CB.en.map(e=>{ const p=toLocal(e.m.position).sub(cam.position), d=cam.getWorldDirection(new THREE.Vector3()); return [p.length()|0,(p.angleTo(d)*57)|0]; }), fly:()=>enterFly(), tur:()=>toTurret(), get cb(){ return CB&&{n:CB.en.length,sh:CB.sh,hp:CB.hp,kd:CB.kd}; }, shoot:()=>fire(), set:(l,x,z,y,p)=>{ lvl=l; py=FL[l]; px=x; pz=z; yaw=y; pitch=p||0; lastRoom=''; }, turret:()=>turret(), fire:()=>fire(), ext:()=>bext.click()};
+window.__S={end:w=>{ if(CB){ CB.kd=5; CB.ka=1; CB.over=true; finishRound(w,'Prueba'); } }, caza:()=>enterFly('caza'), out:()=>exitFly(), dbg:()=>CB&&CB.en.map(e=>{ const p=toLocal(e.m.position).sub(cam.position), d=cam.getWorldDirection(new THREE.Vector3()); return [p.length()|0,(p.angleTo(d)*57)|0]; }), fly:()=>enterFly(), tur:()=>toTurret(), get cb(){ return CB&&{n:CB.en.length,sh:CB.sh,hp:CB.hp,kd:CB.kd}; }, shoot:()=>fire(), set:(l,x,z,y,p)=>{ lvl=l; py=FL[l]; px=x; pz=z; yaw=y; pitch=p||0; lastRoom=''; }, turret:()=>turret(), fire:()=>fire(), ext:()=>bext.click()};
 drawMap();
 let last=performance.now(), t0=0;
 function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt;
   if(EXT){ if(SHM) SHM.opacity=0.08+Math.sin(t0*2.2)*0.035; eth+=dt*0.05; cam.position.set(17+er*Math.cos(eph)*Math.sin(eth),2.8+er*Math.sin(eph),3.65+er*Math.cos(eph)*Math.cos(eth)); cam.lookAt(17,2.8,3.65); ren.render(scene,cam); requestAnimationFrame(loop); return; }
-  if(CB) cbUpdate(dt); if((fireHeld||keys.Space)&&(FLY||TURM)) fire();
+  if(CB) cbUpdate(dt); radarDraw(); if((fireHeld||keys.Space)&&(FLY||TURM)) fire();
   if(FLY){ flyUpdate(dt); ren.render(scene,cam); requestAnimationFrame(loop); return; }
   if(TURM&&TUR){ if(keys.ArrowLeft||keys.KeyA)yaw+=1.2*dt; if(keys.ArrowRight||keys.KeyD)yaw-=1.2*dt; if(keys.ArrowUp||keys.KeyW)pitch+=dt; if(keys.ArrowDown||keys.KeyS)pitch-=dt; pitch=Math.max(-0.3,Math.min(1.2,pitch));
     TUR.H.rotation.y=yaw-Math.PI/2; TUR.G.rotation.z=-pitch; tcool=Math.max(0,tcool-dt); TUR.beam.visible=tcool>0.22; TUR.beam.material.opacity=0.5+Math.random()*0.5;

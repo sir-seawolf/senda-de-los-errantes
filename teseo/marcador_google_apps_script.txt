@@ -1,0 +1,26 @@
+// Marcador compartido del Teseo (Google Apps Script) — opcional
+// 1. Crea una Hoja de cálculo de Google vacía llamada "Récords Teseo".
+// 2. Menú Extensiones → Apps Script. Borra lo que haya y pega este código.
+// 3. Implementar → Nueva implementación → tipo "Aplicación web".
+//    Ejecutar como: tú. Quién tiene acceso: cualquier usuario.
+// 4. Copia la URL que termina en /exec y pégala en teseo/index.html, en la línea
+//    const SCORE_URL='';   →   const SCORE_URL='https://script.google.com/macros/s/…/exec';
+// Los récords se guardan en la hoja y se devuelven como JSON a todos los jugadores.
+
+function hoja_(){ return SpreadsheetApp.getActiveSpreadsheet().getSheets()[0]; }
+
+function doGet(e){
+  const mode = (e.parameter.mode || 'teseo').slice(0,10);
+  const rows = hoja_().getDataRange().getValues().filter(r => r[0] === mode);
+  const list = rows.map(r => ({ n:String(r[1]).slice(0,3), s:Number(r[2]), d:Number(r[3]), a:Number(r[4]), f:String(r[5]) }))
+                   .sort((a,b) => b.s - a.s).slice(0,10);
+  return ContentService.createTextOutput(JSON.stringify(list)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e){
+  const r = JSON.parse(e.postData.contents);
+  const n = String(r.n || '').toUpperCase().replace(/[^A-Z]/g,'').slice(0,3);
+  const s = Math.max(0, Math.min(1000000, Math.floor(Number(r.s) || 0)));
+  if (n.length === 3) hoja_().appendRow([String(r.mode || 'teseo').slice(0,10), n, s, Number(r.d)||0, Number(r.a)||0, String(r.f||'').slice(0,12)]);
+  return ContentService.createTextOutput('{"ok":true}').setMimeType(ContentService.MimeType.JSON);
+}
