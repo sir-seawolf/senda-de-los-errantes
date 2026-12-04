@@ -26,6 +26,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#05070a;font:15px/1.4 
 #tog button{font:600 14px Inter,system-ui,sans-serif;min-height:40px;padding:7px 10px;border-radius:8px;border:1px solid #3a4652;background:#1c242c;color:var(--ink);cursor:pointer}
 #vol{flex:1.2;accent-color:var(--amb);min-height:40px}
 #tog button[aria-pressed=true]{background:var(--amb);color:#1a1205;border-color:var(--amb)}
+#tog #bep7{background:#0d3b66;border-color:#6fd3ff;color:#e8f3ff}
 #tog button:focus-visible,#lad:focus-visible,#bpx:focus-visible{outline:3px solid #6fd3ff;outline-offset:2px}
 .seg{display:flex;gap:4px}.seg button{flex:1;padding-inline:4px!important}
 #lad{position:fixed;right:16px;bottom:70px;display:none;font:700 15px Inter,sans-serif;min-height:48px;padding:10px 16px;border-radius:10px;border:0;background:var(--amb);color:#1a1205;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.5)}
@@ -50,10 +51,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#05070a;font:15px/1.4 
  <div class="seg" role="group" aria-label="Versión"><button data-v="ok" aria-pressed="true">Operativo</button><button data-v="pecio" aria-pressed="false">Pecio (cap. 75)</button></div>
  <div class="seg"><button id="bfurn" aria-pressed="true">Muebles</button><button id="bbp" aria-pressed="false">Plano</button><button id="bext" aria-pressed="false">Por fuera</button></div>
  <div class="seg"><button id="bmus" aria-pressed="false">♪ Música</button><button id="bamb" aria-pressed="false">Sonido</button><input id="vol" type="range" min="0" max="1" step="0.05" value="0.5" aria-label="Volumen de la música"></div>
+ <button id="bep7" type="button">⟶ Viaje rápido a EP-7</button>
  <audio id="mus" src="audio/senda_game_zone.mp3" loop preload="none"></audio>
 </div>
 <button id="lad" type="button">Subir</button>
-<div id="help" class="card">W A S D o flechas para andar · arrastra para mirar · E en la escalera de mano · toca el minimapa para saltar · versión 0, medidas supuestas · música: La Senda de los Errantes · modelos: Kenney (MIT)</div>
+<div id="help" class="card">W A S D o flechas para andar · arrastra para mirar · E en la escalera de mano · toca el minimapa para saltar · desde la cabina, viaje rápido a EP-7 · versión 0, medidas supuestas · música: La Senda de los Errantes · modelos: Kenney (MIT)</div>
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <div id="bp" role="dialog" aria-label="Plano tipo blueprint de las dos cubiertas"><canvas id="bpc"></canvas><button id="bpx" type="button">Volver al recorrido</button></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -660,9 +662,19 @@ function whereAmI(){ if(inStair(px,pz)) return [0,'Escalera del hangar','Baja de
   const r=ROOMS.find(r=>r[3]===lvl&&px>=r[4]&&px<=r[6]&&pz>=r[5]&&pz<=r[7]); return r?[r[1],r[2],r[8]]:[0,'',''] }
 let lastRoom='';
 function ui(){ let [n,nm,note]=whereAmI(); const arm=lvl===1&&Math.hypot(px-17.2,pz-2.35)<1.3; if(arm) note='Armero blindado: cerrado con llave · la llave la guarda Isthar'; const key=n+nm+lvl+arm; if(key!==lastRoom){ lastRoom=key; rn.innerHTML=''; const i=document.createElement('i'); i.textContent=n||'·'; rn.append(i,document.createTextNode(nm)); ra.textContent=(lvl?'Cubierta superior':'Cubierta de vida')+(px>=18&&px<30&&lvl===0?' · hangar':'')+' · '+note; drawMap(); }
-  const nl=nearLadder(); lad.style.display=nl?'block':'none'; if(nl) lad.textContent=lvl?'Bajar al comedor':'Subir al mando';
+  const nl=nearLadder(), nc=!nl&&nearCockpit(); lad.style.display=(nl||nc)?'block':'none'; if(nl) lad.textContent=lvl?'Bajar al comedor':'Subir al mando'; else if(nc) lad.textContent='⟶ Saltar a EP-7';
   document.querySelectorAll('[data-deck]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.deck===(px>=18&&lvl===0?'h':String(lvl))))); }
-lad.addEventListener('click',()=>{ climb(); lastRoom=''; });
+lad.addEventListener('click',()=>{ if(nearLadder()){ climb(); lastRoom=''; } else if(nearCockpit()) goEP7(); });
+// ===== viaje rápido a EP-7: desde la cabina o con el botón =====
+const nearCockpit=()=>lvl===1&&px<2.7&&!nearLadder();
+function warpFX(dir,done){ const w=document.createElement('canvas'); w.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:60;pointer-events:none'; document.body.appendChild(w);
+  const W=w.width=innerWidth, H=w.height=innerHeight, g=w.getContext('2d'), D=Math.hypot(W,H)/2, st=[...Array(320)].map(()=>({a:Math.random()*6.283,r:0.04+Math.random()*0.9,s:0.4+Math.random()})), T=dir>0?1700:1400, t0=performance.now();
+  (function f(now){ const k=Math.min(1,(now-t0)/T), p=dir>0?k*k:Math.pow(1-k,1.6); g.clearRect(0,0,W,H); g.fillStyle=`rgba(2,6,14,${Math.min(1,p*1.6)})`; g.fillRect(0,0,W,H);
+    g.lineCap='round'; st.forEach(s=>{ const r0=s.r*D*(0.3+p*0.9), len=p*p*D*0.9*s.s+2; g.strokeStyle=`rgba(${170+s.s*50|0},${210+s.s*30|0},255,${Math.min(1,p*1.5)})`; g.lineWidth=1+s.s*1.6*p; g.beginPath(); g.moveTo(W/2+Math.cos(s.a)*r0,H/2+Math.sin(s.a)*r0); g.lineTo(W/2+Math.cos(s.a)*(r0+len),H/2+Math.sin(s.a)*(r0+len)); g.stroke(); });
+    if(p>0.82){ g.fillStyle=`rgba(220,240,255,${(p-0.82)/0.18*0.95})`; g.fillRect(0,0,W,H); }
+    if(k<1) requestAnimationFrame(f); else { if(dir<0) w.remove(); if(done) done(); } })(t0); }
+function goEP7(){ warpFX(1,()=>{ location.href='ep7.html#llegada'; }); }
+document.getElementById('bep7').addEventListener('click',goEP7);
 // minimapa (proa arriba)
 const mc=document.getElementById('mc'), mg=mc.getContext('2d'), MS=22, MO=10;
 function mp(x,z){ return [MO+z*MS, MO+x*MS]; }
@@ -763,7 +775,7 @@ function drawBP(){ const W=bpc.clientWidth, H=bpc.clientHeight, dpr=Math.min(dev
 bbp.addEventListener('click',()=>{ bp.style.display='block'; bbp.setAttribute('aria-pressed','true'); drawBP(); document.getElementById('bpx').focus(); });
 document.getElementById('bpx').addEventListener('click',()=>{ bp.style.display='none'; bbp.setAttribute('aria-pressed','false'); });
 // ===== controles =====
-const keys={}; addEventListener('keydown',e=>{ keys[e.code]=true; if(e.code==='KeyE'){ climb(); lastRoom=''; } if(e.code==='Escape'&&bp.style.display==='block') document.getElementById('bpx').click(); }); addEventListener('keyup',e=>keys[e.code]=false);
+const keys={}; addEventListener('keydown',e=>{ keys[e.code]=true; if(e.code==='KeyE'){ if(nearLadder()){ climb(); lastRoom=''; } else if(nearCockpit()) goEP7(); } if(e.code==='Escape'&&bp.style.display==='block') document.getElementById('bpx').click(); }); addEventListener('keyup',e=>keys[e.code]=false);
 const ptrs=new Map(); let pinch=0; cv.addEventListener('pointerdown',e=>{ ptrs.set(e.pointerId,[e.clientX,e.clientY]); }); cv.addEventListener('pointerup',e=>{ ptrs.delete(e.pointerId); pinch=0; }); cv.addEventListener('pointercancel',e=>{ ptrs.delete(e.pointerId); pinch=0; });
 let drag=null; cv.addEventListener('pointerdown',e=>{ drag={x:e.clientX,y:e.clientY,id:e.pointerId}; cv.setPointerCapture(e.pointerId); cv.style.cursor='grabbing'; });
 cv.addEventListener('pointermove',e=>{ if(ptrs.has(e.pointerId)) ptrs.set(e.pointerId,[e.clientX,e.clientY]); if(EXT&&ptrs.size===2){ const [a,b]=[...ptrs.values()], dd=Math.hypot(a[0]-b[0],a[1]-b[1]); if(pinch) er=Math.max(18,Math.min(110,er*pinch/dd)); pinch=dd; return; } if(!drag||drag.id!==e.pointerId) return; if(EXT){ eth-=(e.clientX-drag.x)*0.006; eph=Math.max(-1.2,Math.min(1.3,eph+(e.clientY-drag.y)*0.004)); drag.x=e.clientX; drag.y=e.clientY; return; } yaw-=(e.clientX-drag.x)*0.005; pitch=Math.max(-1.2,Math.min(1.2,pitch-(e.clientY-drag.y)*0.004)); drag.x=e.clientX; drag.y=e.clientY; });
@@ -776,7 +788,9 @@ function jm(e){ const r=joy.getBoundingClientRect(); let dx=e.clientX-r.left-r.w
 function resize(){ const w=innerWidth,h=innerHeight; ren.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); if(bp.style.display==='block') drawBP(); }
 addEventListener('resize',resize); resize();
 build('ok');
-document.getElementById('load').remove(); drawMap();
+document.getElementById('load').remove();
+if(location.hash==='#hangar'){ lvl=0; py=0; px=33.2; pz=3.65; yaw=Math.PI/2; pitch=0; lastRoom=''; warpFX(-1); try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} }
+drawMap();
 let last=performance.now(), t0=0;
 function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt;
   if(EXT){ eth+=dt*0.05; cam.position.set(17+er*Math.cos(eph)*Math.sin(eth),2.8+er*Math.sin(eph),3.65+er*Math.cos(eph)*Math.cos(eth)); cam.lookAt(17,2.8,3.65); ren.render(scene,cam); requestAnimationFrame(loop); return; }
