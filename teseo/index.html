@@ -52,6 +52,7 @@ body.cb #map{display:none}body.cb #hud{top:76px}body.cb #tog{z-index:30}
 #knob{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:rgba(255,182,72,.85)}
 #bp{position:fixed;inset:0;display:none;background:var(--bp)}
 #bp canvas{position:absolute;inset:0;width:100%;height:100%}
+#bpdl{position:absolute;bottom:12px;right:12px;font:700 15px Inter,sans-serif;min-height:44px;padding:8px 16px;border-radius:8px;border:0;background:#ffb648;color:#1a1205;cursor:pointer}#bpdl:focus-visible{outline:3px solid #6fd3ff;outline-offset:2px}
 #bpx{position:absolute;top:12px;right:12px;font:700 15px Inter,sans-serif;min-height:44px;padding:8px 16px;border-radius:8px;border:2px solid #cfe6ff;background:transparent;color:#fff;cursor:pointer}
 #start{position:fixed;inset:0;z-index:80;display:grid;place-items:end center;padding:24px 16px max(28px,env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(5,7,10,.15) 0%,rgba(5,7,10,.55) 45%,#05070a 82%),url(img/portada_teseo.jpg) center 18%/cover no-repeat #05070a;transition:opacity .6s}
 #start.out{opacity:0;pointer-events:none}
@@ -98,7 +99,7 @@ body.cb #map{display:none}body.cb #hud{top:76px}body.cb #tog{z-index:30}
 <div id="help" class="card">W A S D o flechas para andar · arrastra para mirar · E en la escalera de mano · toca el minimapa para saltar · desde la cabina, pilotar y combatir · torreta en Observación · versión 0, medidas supuestas · música: La Senda de los Errantes · modelos: Kenney (MIT)</div>
 <div id="hud" class="card" hidden></div><div id="radar" class="card" hidden><canvas id="rdc" width="300" height="300" aria-label="Radar: drones en rojo, arcanitas en dorado"></canvas><span id="rdt"></span></div><div id="ret" hidden></div><button id="bout" type="button" hidden>✕ Volver a la cabina</button><div id="dmg"></div>
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
-<div id="bp" role="dialog" aria-label="Plano tipo blueprint de las dos cubiertas"><canvas id="bpc"></canvas><button id="bpx" type="button">Volver al recorrido</button></div>
+<div id="bp" role="dialog" aria-label="Plano tipo blueprint de las dos cubiertas"><canvas id="bpc"></canvas><button id="bpx" type="button">Volver al recorrido</button><button id="bpdl" type="button">Descargar imagen</button></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
@@ -838,8 +839,10 @@ function drawBP(){ const W=bpc.clientWidth, H=bpc.clientHeight, dpr=Math.min(dev
     g.fillStyle='#ffb648'; g.font='700 '+(port?13:15)+'px Inter,sans-serif'; g.textAlign='left'; g.textBaseline='bottom'; g.fillText(t,a,b-6);
     R(d,0,0,34,7.3,null,3);
     ROOMS.filter(r=>r[3]===L).forEach(r=>{ R(d,r[4],r[5],r[6],r[7]); label(d,r[4],r[5],r[6],r[7],r[1],r[1]?r[2]:'',r[1]?fmt(r[6]-r[4])+' × '+fmt(r[7]-r[5])+' m':''); });
-    if(L===0){ R(d,18,0,30,7.3); R(d,21.4,2.8,25.8,5.8,[4,4],1); label(d,18,1.2,30,7.3,14,'Hangar · doble altura','12 × 7,3 m · 5,6 m de alto'); }
-    else { R(d,15.0,0.1,17.2,1.6,[3,3],1); label(d,15.0,0.1,17.2,1.6,'','celda',''); R(d,18,0,20,4.25); R(d,20,0,30,7.3,[8,6],1.5); label(d,18,0,20,4.25,'','Plataforma',''); label(d,20,1.2,30,7.3,'','Vacío del hangar',''); }
+    if(L===0){ R(d,18,0,30,7.3); label(d,18,0.3,30,1.9,14,'Hangar · doble altura','12 × 7,3 m · 5,6 m de alto');
+      R(d,20.2,3.3,25.0,6.6,[4,4],1); label(d,20.2,3.3,25.0,6.6,'','caza',''); R(d,26.5,1.75,29.45,5.65,[4,4],1); label(d,26.5,1.75,29.45,5.65,'','mecha de Juanda','');
+      [[6.15,'cápsulas'],[9.85,'cápsulas'],[12.15,'cápsulas']].forEach(([x,t])=>{ R(d,x,0.1,x+2,1.05,[3,3],1); }); R(d,15.1,0.12,17.85,0.8,[3,3],1); R(d,8.2,0.1,9.8,0.7,[3,3],1); }
+    else { R(d,15.0,0.1,17.2,1.6,[3,3],1); label(d,15.0,0.1,17.2,1.6,'','celda',''); R(d,17.4,1.75,17.95,2.95,null,1); { const [a,b]=map(d,12.45,5.0); g.strokeStyle='#ffb648'; g.lineWidth=2; g.beginPath(); g.arc(a,b,Math.max(5,0.42*S),0,7); g.stroke(); } R(d,18,0,20,4.25); R(d,20,0,30,7.3,[8,6],1.5); label(d,18,0,20,4.25,'','Plataforma',''); label(d,20,1.2,30,7.3,'','Vacío del hangar',''); }
     // escalera del hangar
     for(let i=0;i<=20;i++){ const [a,b]=map(d,20+i*0.3,0.15),[c,e]=map(d,20+i*0.3,1.15); g.strokeStyle='rgba(232,243,255,.7)'; g.lineWidth=1; g.beginPath(); g.moveTo(a,b); g.lineTo(c,e); g.stroke(); }
     // escalera de mano
@@ -856,6 +859,7 @@ function drawBP(){ const W=bpc.clientWidth, H=bpc.clientHeight, dpr=Math.min(dev
     g.fillStyle='#ffb648'; g.fillText('┅ puerta 1 × 2 m, esquinas redondeadas   ⊠ escalera de mano   ║ escalera del hangar   ━ ventana (cian)',14,36); }
   else { const y0=66; g.fillText('EL TESEO · versión 0 · proa arriba',14,y0); g.fillText('34 × 7,3 m · medidas supuestas',14,y0+17); g.fillStyle='#ffb648'; g.font='600 12px Inter,sans-serif'; g.fillText('┅ puerta  ⊠ escalera de mano  ━ ventana',14,y0+35); } }
 bbp.addEventListener('click',()=>{ bp.style.display='block'; bbp.setAttribute('aria-pressed','true'); drawBP(); document.getElementById('bpx').focus(); });
+document.getElementById('bpdl').addEventListener('click',()=>{ try{ bpc.toBlob(bl=>{ if(!bl) return; const a=document.createElement('a'); a.href=URL.createObjectURL(bl); a.download='Plano_Teseo.png'; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1500); },'image/png'); }catch(e){} });
 document.getElementById('bpx').addEventListener('click',()=>{ bp.style.display='none'; bbp.setAttribute('aria-pressed','false'); });
 // ===== controles =====
 const keys={}; addEventListener('keydown',e=>{ keys[e.code]=true; if(e.code==='Space'&&(TURM||FLY)){ e.preventDefault(); fire(); } if(e.code==='KeyE'){ if(FLY){ if(!CZ) toTurret(); return; } if(nearCaza()){ enterFly('caza'); return; } if(TURM||nearTurret()){ turret(); return; } if(nearLadder()){ climb(); lastRoom=''; } else if(nearCockpit()) enterFly(); } if(e.code==='Escape'&&bp.style.display==='block') document.getElementById('bpx').click(); }); addEventListener('keyup',e=>keys[e.code]=false);
