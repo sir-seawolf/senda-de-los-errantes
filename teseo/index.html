@@ -19,6 +19,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#05070a;font:15px/1.4 
 #bmenu{position:absolute;top:6px;right:6px;width:36px;height:36px;border-radius:8px;border:1px solid #3a4652;background:#1c242c;color:var(--ink);font:700 18px/1 Inter,sans-serif;cursor:pointer}
 #bmenu:focus-visible{outline:3px solid #6fd3ff;outline-offset:2px}
 body.min #tog,body.min #room span{display:none}
+body.cb #map{display:none}body.cb #hud{top:76px}body.cb #tog{z-index:30}
 #room b{display:block;font:600 21px/1.1 "Barlow Condensed",Inter,sans-serif;letter-spacing:.01em}
 #room span{font-size:13px;color:var(--mut)}
 #room i{display:inline-block;margin-right:6px;min-width:22px;padding:0 5px;border-radius:11px;background:var(--amb);color:#1a1205;font:700 13px/22px Inter,sans-serif;text-align:center;font-style:normal}
@@ -875,8 +876,8 @@ function cbStart(){ cbStop(); WORLD.visible=true; cam.far=1600; cam.updateProjec
   for(let i=0;i<CB.na;i++){ const m=mkAngel(); m.position.set(-420-rnd()*60,40+rnd()*30,-120+i*40); WORLD.add(m); CB.en.push({m,k:'a',hp:4,cd:4+rnd()*3,ph:rnd()*6}); }
   hudDraw(); }
 function cbStop(){ if(hull&&hull.parent===WORLD){ scene.add(hull); hull.position.set(0,0,0); } if(!CB&&!WORLD.children.length) return; CB=null; while(WORLD.children.length) WORLD.remove(WORLD.children[0]); WORLD.visible=false; PB.clear(); cam.far=400; cam.updateProjectionMatrix();
-  shipQ.identity(); shipP.set(0,0,0); updWorld(); hudE.hidden=true; retE.hidden=true; dmgE.style.opacity=0; if(SHM) SHM.opacity=0.1; }
-function hudDraw(msg){ if(!CB) return; hudE.hidden=false; hudE.innerHTML=`Drones <b>${CB.kd}/${CB.nd}</b> · Arcanitas <b>${CB.ka}/${CB.na}</b> · `+(CZ?`Caza <b>${Math.max(0,CB.hp)|0} %</b>`:`Escudo <b>${Math.max(0,CB.sh)|0} %</b> · Casco <b>${Math.max(0,CB.hp)|0} %</b>`)+(msg?`<br>${msg}<br><button type="button" id="again">Otra vez</button>`:'');
+  shipQ.identity(); shipP.set(0,0,0); updWorld(); document.body.classList.remove('cb'); hudE.hidden=true; retE.hidden=true; dmgE.style.opacity=0; if(SHM) SHM.opacity=0.1; }
+function hudDraw(msg){ if(!CB) return; if(!document.body.classList.contains('cb')){ document.body.classList.add('cb'); const bm=document.getElementById('bmenu'); if(bm&&!document.body.classList.contains('min')) bm.click(); } hudE.hidden=false; hudE.innerHTML=`Drones <b>${CB.kd}/${CB.nd}</b> · Arcanitas <b>${CB.ka}/${CB.na}</b> · `+(CZ?`Caza <b>${Math.max(0,CB.hp)|0} %</b>`:`Escudo <b>${Math.max(0,CB.sh)|0} %</b> · Casco <b>${Math.max(0,CB.hp)|0} %</b>`)+(msg?`<br>${msg}<br><button type="button" id="again">Otra vez</button>`:'');
   const ag=document.getElementById('again'); if(ag) ag.addEventListener('click',()=>{ const f=FLY; cbStart(); if(f){ speed=CZ?24:14; if(CZ) cazaSetup(); } }); }
 // disparo: proyectiles que viajan por el mundo; el impacto se comprueba en cada fotograma
 function hitEnemy(e){ e.hp--; boom(e.m.position,e.hp>0?1.5:(e.k==='d'?7:9),e.hp>0?0xfff0c0:(e.k==='d'?0xff8030:0xffe080));
