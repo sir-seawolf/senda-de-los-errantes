@@ -577,7 +577,7 @@ function furniture(P){
  { const t=ctex(256,64,(g,w,h)=>{ g.fillStyle='#04141c'; g.fillRect(0,0,w,h); g.fillStyle='#6fd3ff'; g.font='700 30px Inter,sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('ROBOGATO · LUIS',w/2,h/2); }); plane(9.95,0.62,U+2.45,0.8,0.2,new THREE.MeshBasicMaterial({map:t}),0); }
  // maqueta del Teseo en la mesa del hacedor
  box(7.4,6.75,7.9,7.05,U+0.76,U+0.86,M.steel); box(7.75,6.75,7.95,7.05,U+0.76,U+0.95,M.steel); box(7.3,6.85,7.4,6.95,U+0.76,U+0.82,M.amb);
- // 14 hangar: caza, banco del fondo, cajas, grúa y la Mecha (Becky transformada) en reparación
+ // 14 hangar: caza, banco del fondo, cajas, grúa y la Mecha de Juanda en reparación
  // caza: un "utilitario del espacio" de una plaza, lo mínimo capaz de volar (diseño original)
  { const g=new THREE.Group(), add=(m,x,y,z)=>{m.position.set(x,y,z); g.add(m); return m;}, PA=S(0xb9b09a,0.45,0.5,W), RU=M.rust;
    add(new THREE.Mesh(new THREE.BoxGeometry(2.6,0.85,1.1),PA),0,1.0,0);

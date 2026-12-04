@@ -399,29 +399,57 @@ function liftDoor(x,l,state){ const y=FL[l], z=ZB-0.06; box(x-0.75,z-0.1,x+0.75,
   if(state==='weld'){ [[0.6],[1.3],[2.0]].forEach(([h])=>box(x-0.62,z-0.14,x+0.62,z-0.13,y+h,y+h+0.025,cm(0x5a3322))); for(let k=0;k<4;k++) box(x-0.6+k*0.4,z-0.15,x-0.45+k*0.4,z-0.14,y+0.2+k*0.5,y+0.26+k*0.5,M.haz);
     sign(['B-2 ▼ B-6','SIN PLANOS'],x,z-0.16,y+1.2,Math.PI,0.9,0.45,'#2a1208','#ff6a3a'); } }
 
-// Becky: vehículo vectorial de tres ruedas y varias plazas que se transforma en la Mecha (los brazos y piernas van plegados en los costados)
+// Becky: vehículo vectorial de tres ruedas y varias plazas que se transforma en mecha (el suyo propio; brazos y piernas plegados en los costados)
+// Becky según las imágenes del blog (moto "antes del salto" y cap. 47): blindaje gris pistola con remaches, filetes de latón, BECKY estarcido en el morro, toberas de luz azul
+const BKC=()=>({A:cm(0x34393e), D:cm(0x1d2023), L:cm(0x9c7a3c), P:cm(0x50575d)});
+const bkPlate=(add,w,h,a,b,c,ry)=>{ const t=txt(['BECKY'],256,64,'#24282c','#d8dde0','700 50px "Barlow Condensed",Inter,sans-serif'); return add(new THREE.PlaneGeometry(w,h),S(0xffffff,0,0.7,{map:t}),a,b,c,0,ry,0); };
 function becky(x,z,ry){ const g=new THREE.Group(), add=(geo,m,a,b,c,rx,ry2,rz)=>{ const o=new THREE.Mesh(geo,m); o.position.set(a,b,c); o.rotation.set(rx||0,ry2||0,rz||0); g.add(o); return o; };
-  const A=cm(0x6a5442), Bm=cm(0x3f4d55), Gm=cm(0x48513f), Cm=cm(0x5a3322), Bx=(a,b,c)=>new THREE.BoxGeometry(a,b,c);
-  // ruedas: una delante en horquilla carenada, dos grandes detrás en brazos oscilantes
-  add(new THREE.TorusGeometry(0.42,0.16,10,24),M.dark,-1.95,0.58,0); add(new THREE.CylinderGeometry(0.22,0.22,0.24,14),M.steel,-1.95,0.58,0,Math.PI/2);
-  [-0.2,0.2].forEach(c=>add(Bx(0.9,0.1,0.06),M.frame,-1.6,0.85,c,0,0,-0.5)); add(new THREE.SphereGeometry(0.55,14,10,0,Math.PI*2,0,Math.PI/2),A,-1.95,0.86,0).scale.set(1.1,0.45,0.55);
-  [1,-1].forEach(sg=>{ add(new THREE.TorusGeometry(0.56,0.22,10,26),M.dark,1.25,0.78,1.12*sg); add(new THREE.CylinderGeometry(0.3,0.3,0.3,14),M.steel,1.25,0.78,1.12*sg,Math.PI/2); add(Bx(1.2,0.16,0.14),M.frame,0.75,0.9,0.85*sg,0,0,0.15);
-    add(new THREE.SphereGeometry(0.62,14,8,0,Math.PI*2,0,Math.PI/2),Bm,1.25,1.0,1.12*sg).scale.set(1.1,0.5,0.45);
-    // toberas vectoriales: góndolas orientables a los lados
-    const n=add(new THREE.CylinderGeometry(0.3,0.36,1.3,16),M.frame,0.35,1.55,1.32*sg,0,0,Math.PI/2+0.25); add(new THREE.TorusGeometry(0.36,0.05,8,20),M.steel,0.98,1.39,1.32*sg,0,Math.PI/2,0);
-    const gl=add(new THREE.CircleGeometry(0.28,16),M.cyan,1.0,1.38,1.32*sg,0,Math.PI/2,0); add(Bx(0.5,0.12,0.4),M.dark,0.3,1.45,1.05*sg);
-    // la Mecha plegada: brazo junto al costado, pierna recogida sobre la rueda
-    add(Bx(1.5,0.42,0.34),Gm,-0.5,0.95,0.98*sg,0,0,0.05); add(new THREE.SphereGeometry(0.22,12,8),M.steel,0.25,1.0,0.98*sg); add(Bx(0.5,0.3,0.36),M.dark,-1.35,0.92,0.98*sg);
-    add(Bx(0.95,0.45,0.42),A,1.45,1.55,0.72*sg,0,0,-0.3); add(new THREE.CylinderGeometry(0.2,0.2,0.46,12),M.steel,0.95,1.4,0.72*sg,Math.PI/2); });
-  // casco: cuerpo bajo y cabina de cristal para cuatro (dos y dos)
-  add(Bx(3.0,0.6,1.6),A,-0.05,1.05,0); add(new THREE.SphereGeometry(0.8,18,10),A,-1.45,1.05,0).scale.set(0.75,0.4,1.0); add(Bx(1.0,0.9,1.5),Bm,1.35,1.3,0);
-  add(Bx(3.0,0.06,1.62),M.haz,-0.05,0.78,0); add(Bx(0.6,0.5,0.05),Cm,-0.6,1.1,0.81); add(Bx(0.5,0.4,0.05),Gm,0.4,1.15,-0.81);
-  const can=add(new THREE.SphereGeometry(1,20,12,0,Math.PI*2,0,Math.PI/2),M.glass,-0.25,1.35,0); can.scale.set(1.25,0.62,0.72); add(new THREE.TorusGeometry(0.7,0.04,6,20,Math.PI),M.frame,-0.25,1.35,0,0,Math.PI/2,0);
-  [[-0.75,0.32],[-0.75,-0.32],[0.15,0.32],[0.15,-0.32]].forEach(([a,c])=>{ add(Bx(0.42,0.1,0.42),M.fab,a,1.42,c); add(Bx(0.08,0.5,0.42),M.fab,a+0.22,1.67,c); });
-  add(new THREE.CircleGeometry(0.12,14),M.amb,-2.08,1.05,0.3,0,-Math.PI/2,0); add(new THREE.CircleGeometry(0.12,14),M.amb,-2.08,1.05,-0.3,0,-Math.PI/2,0);
-  { const t=txt(['BECKY'],256,64,'#2a1e12','#ffb648','700 46px "Barlow Condensed",Inter,sans-serif'); add(new THREE.PlaneGeometry(0.7,0.18),S(0xffffff,0,0.6,{map:t}),1.86,1.45,0,0,Math.PI/2,0); }
+  const {A,D,L,P}=BKC(), Bx=(a,b,c)=>new THREE.BoxGeometry(a,b,c);
+  // rueda delantera gorda dentro de un carenado blindado (la de la moto original), dos traseras en brazos oscilantes
+  add(new THREE.TorusGeometry(0.46,0.24,12,26),M.dark,-2.0,0.7,0); add(new THREE.CylinderGeometry(0.3,0.3,0.4,16),L,-2.0,0.7,0,Math.PI/2);
+  for(let k=0;k<10;k++){ const a=k/10*Math.PI*2; add(Bx(0.1,0.08,0.5),D,-2.0+Math.cos(a)*0.69,0.7+Math.sin(a)*0.69,0,0,0,a); }
+  [-0.32,0.32].forEach(c=>add(Bx(1.3,0.5,0.1),A,-1.85,1.05,c,0,0,-0.15)); add(Bx(1.4,0.16,0.76),A,-1.9,1.32,0,0,0,-0.12);
+  [1,-1].forEach(sg=>{ add(new THREE.TorusGeometry(0.55,0.24,12,26),M.dark,1.3,0.8,1.18*sg); add(new THREE.CylinderGeometry(0.34,0.34,0.36,16),L,1.3,0.8,1.18*sg,Math.PI/2); add(Bx(1.3,0.2,0.16),D,0.75,0.95,0.88*sg,0,0,0.12);
+    add(Bx(1.4,0.18,0.62),A,1.3,1.42,1.18*sg,0,0,0.08);
+    // toberas vectoriales a los lados, con fuego azul
+    add(new THREE.CylinderGeometry(0.3,0.38,1.4,8),P,0.5,1.6,1.3*sg,0,0,Math.PI/2); add(new THREE.TorusGeometry(0.38,0.05,6,16),L,1.2,1.6,1.3*sg,0,Math.PI/2,0);
+    add(new THREE.CircleGeometry(0.31,14),M.cyan,1.22,1.6,1.3*sg,0,Math.PI/2,0); add(Bx(0.5,0.12,0.38),D,0.3,1.55,1.05*sg);
+    // patas de garra plegadas a los costados: se despliegan en modo mecha
+    add(Bx(1.6,0.34,0.28),P,-0.3,0.95,0.98*sg,0,0,0.06); add(Bx(0.8,0.26,0.26),D,-1.25,0.82,1.0*sg,0,0,-0.2);
+    [-0.08,0.08].forEach(o=>add(new THREE.ConeGeometry(0.06,0.4,6),L,-1.65,0.75,1.0*sg+o,0,0,Math.PI/2+0.3));
+    for(let k=0;k<5;k++) add(new THREE.SphereGeometry(0.03,6,4),L,-1.0+k*0.55,1.2,0.82*sg); });
+  // casco: placas angulosas superpuestas, filete de latón y cabina tintada para cuatro
+  add(Bx(3.2,0.7,1.7),A,-0.05,1.1,0); add(Bx(3.0,0.08,1.74),L,-0.05,1.47,0); add(Bx(1.1,1.0,1.6),A,1.35,1.4,0); add(Bx(1.15,0.08,1.64),L,1.35,1.92,0);
+  add(Bx(1.0,0.36,1.5),A,-1.25,1.5,0,0,0,0.32); add(Bx(0.5,0.3,1.2),D,0.8,1.95,0);
+  const can=add(new THREE.SphereGeometry(1,8,6,0,Math.PI*2,0,Math.PI/2),M.glass,-0.2,1.5,0); can.scale.set(1.15,0.55,0.7); add(Bx(0.06,0.6,1.3),A,-0.2,1.62,0);
+  [[-0.7,0.3],[-0.7,-0.3],[0.2,0.3],[0.2,-0.3]].forEach(([a,c])=>{ add(Bx(0.4,0.1,0.4),M.fab,a,1.55,c); add(Bx(0.08,0.45,0.4),M.fab,a+0.2,1.78,c); });
+  // morro: faros de luz fría y BECKY estarcido en los costados y detrás
+  [0.3,-0.3].forEach(c=>{ add(Bx(0.06,0.12,0.26),M.cyan,-1.86,1.62,c); });
+  bkPlate(add,0.9,0.22,-0.6,1.12,0.86,0); bkPlate(add,0.9,0.22,-0.6,1.12,-0.86,Math.PI); bkPlate(add,0.8,0.2,1.91,1.4,0,Math.PI/2);
+  add(new THREE.CircleGeometry(0.22,14),M.cyan,1.92,1.1,0.5,0,Math.PI/2,0); add(new THREE.CircleGeometry(0.22,14),M.cyan,1.92,1.1,-0.5,0,Math.PI/2,0);
   g.position.set(x,0,z); g.rotation.y=ry; (cur||grp).add(g); return g; }
 let BK=null;
+// Becky en modo mecha (cap. 47): el casco queda arriba como lomo con el asiento del piloto, despliega dos patas de garra hacia atrás y dos brazos con garras delante; toberas azules detrás. No es la Mecha de Juanda.
+function beckyMech(x,z,ry){ const g=new THREE.Group(), add=(geo,m,a,b,c,rx,ry2,rz)=>{ const o=new THREE.Mesh(geo,m); o.position.set(a,b,c); o.rotation.set(rx||0,ry2||0,rz||0); g.add(o); return o; };
+  const {A,D,L,P}=BKC(), Bx=(a,b,c)=>new THREE.BoxGeometry(a,b,c), claw=(a,b,c,dir)=>[-0.14,0,0.14].forEach(o=>add(new THREE.ConeGeometry(0.07,0.5,6),L,a+dir*0.2,b,c+o,0,0,dir*(Math.PI/2+0.5)));
+  [1,-1].forEach(sg=>{ const zz=0.62*sg;
+    // patas traseras de rodilla invertida, con la rueda trasera en el tobillo y garras de tres dedos
+    add(Bx(1.2,0.55,0.5),P,0.9,2.55,zz,0,0,-0.7); add(new THREE.SphereGeometry(0.26,10,8),L,1.25,2.0,zz);
+    add(Bx(0.36,1.3,0.36),A,0.95,1.35,zz,0,0,0.45); add(new THREE.TorusGeometry(0.32,0.14,10,20),M.dark,0.75,0.6,zz+0.28*sg); add(new THREE.CylinderGeometry(0.2,0.2,0.22,12),L,0.75,0.6,zz+0.28*sg,Math.PI/2);
+    add(Bx(0.3,0.7,0.3),D,0.6,0.42,zz,0,0,-0.3); claw(0.35,0.12,zz,-1); add(new THREE.ConeGeometry(0.07,0.45,6),L,0.95,0.1,zz,0,0,-Math.PI/2-0.4);
+    // brazos delanteros con garras
+    add(new THREE.SphereGeometry(0.24,10,8),L,-1.1,2.4,0.85*sg); add(Bx(0.32,1.0,0.32),A,-1.4,1.95,0.9*sg,0,0,-0.45); add(Bx(0.28,0.9,0.28),P,-1.75,1.15,0.92*sg,0,0,0.2); claw(-1.75,0.55,0.92*sg,-1);
+    // toberas en los costados
+    add(new THREE.CylinderGeometry(0.26,0.34,1.2,8),P,1.4,3.05,0.9*sg,0,0,Math.PI/2+0.15); add(new THREE.CircleGeometry(0.27,14),M.cyan,2.01,3.15,0.9*sg,0,Math.PI/2,0);
+    for(let k=0;k<4;k++) add(new THREE.SphereGeometry(0.03,6,4),L,-0.9+k*0.6,3.05,0.86*sg); });
+  // lomo: el casco del vehículo, con el morro BECKY delante y el asiento abierto encima (como en la imagen del ataque)
+  add(Bx(3.0,0.75,1.6),A,0,2.85,0); add(Bx(2.9,0.08,1.64),L,0,3.25,0); add(Bx(1.0,0.55,1.4),A,-1.65,2.75,0,0,0,0.35); add(Bx(0.8,0.7,1.5),A,1.3,3.2,0);
+  add(new THREE.TorusGeometry(0.42,0.2,10,22),M.dark,-1.2,3.55,0,0,0,0); add(new THREE.CylinderGeometry(0.24,0.24,0.42,12),L,-1.2,3.55,0,Math.PI/2);
+  add(Bx(0.9,0.16,0.6),M.fab,0.05,3.35,0); add(Bx(0.14,0.6,0.6),M.fab,0.5,3.6,0); add(Bx(0.5,0.08,0.06),L,-0.55,3.55,0.32); add(Bx(0.5,0.08,0.06),L,-0.55,3.55,-0.32);
+  [0.35,-0.35].forEach(c=>add(Bx(0.06,0.12,0.3),M.cyan,-2.06,2.65,c));
+  bkPlate(add,1.0,0.25,-0.4,2.85,0.81,0); bkPlate(add,1.0,0.25,-0.4,2.85,-0.81,Math.PI);
+  add(new THREE.CircleGeometry(0.25,14),M.cyan,1.71,3.0,0.4,0,Math.PI/2,0); add(new THREE.CircleGeometry(0.25,14),M.cyan,1.71,3.0,-0.4,0,Math.PI/2,0);
+  g.position.set(x,0,z); g.rotation.y=ry; (cur||grp).add(g); return g; }
 const RR=id=>{ const r=ROOMS.find(q=>q[0]===id); return {x0:r[4],x1:r[6],y:FL[r[3]],l:r[3]}; };
 function build(){ if(grp) scene.remove(grp); grp=new THREE.Group(); scene.add(grp); fgrp=new THREE.Group(); grp.add(fgrp); cur=null; obst={}; lights=[]; doorObjs=[]; flick=[]; breath=[]; spin=[]; lightsL={all:[]}; FL.forEach((_,l)=>{ obst[l]=[]; lightsL[l]=[]; });
   // hangar: suelo, techo, paredes; compuerta al espacio con campo de fuerza
@@ -444,7 +472,7 @@ function build(){ if(grp) scene.remove(grp); grp=new THREE.Group(); scene.add(gr
   { const L=Math.hypot(4.6,2.6); const g=new THREE.Mesh(new THREE.BoxGeometry(L,0.1,5.1),M.metal); g.position.set(43.6+2.3,1.3,12.65); g.rotation.z=-Math.atan2(2.6,4.6); grp.add(g);
     for(let k=0;k<6;k++){ const s=new THREE.Mesh(new THREE.BoxGeometry(0.08,0.04,5.0),M.haz); s.position.set(44.2+k*0.7,2.32-k*0.4+0.05,12.65); s.rotation.z=-Math.atan2(2.6,4.6); grp.add(s); }
     obst[0].push([43.4,10.1,47.6,15.2]); lt(47,3.4,12.65,0xffe2b0,1.1,9,0); }
-  cur=fgrp; { const bk=new THREE.Group(), mk=new THREE.Group(); fgrp.add(bk,mk); cur=bk; becky(50.6,20.3,-0.35); cur=mk; mecha(50.2,20.3,false); mk.visible=false; BK={bk,mk,mode:0,t:1}; obst[0].push([48.3,18.3,53.2,22.6]); cur=fgrp; } steelfang(51,6);
+  cur=fgrp; { const bk=new THREE.Group(), mk=new THREE.Group(); fgrp.add(bk,mk); cur=bk; becky(50.6,20.3,-0.35); cur=mk; beckyMech(50.6,20.3,-0.35); mk.visible=false; BK={bk,mk,mode:0,t:1}; obst[0].push([48.3,18.3,53.2,22.6]); cur=fgrp; } steelfang(51,6);
   [[49.8,9.3,1],[50.3,16.2,4],[54.6,9.6,10]].forEach(([x,z,n])=>pd(x,z,0,Math.PI,n));
   box(53.5,15,55.8,17.8,0,0.9,M.steel,{lvl:0}); box(53.5,15,55.8,17.8,0.9,0.95,M.dark); crt(55.5,16.4,0.95,-Math.PI/2,0.45);
   [[2.5,1.2,1.6,1.2,1.2,0x5a3e2c],[4.3,1.0,1.2,1.2,0.9,0x3f4d55],[2.6,1.3,1.2,1.0,0.9,0x6a5442,1.2],[53,24.1,2,1.2,1.1,0x48513f],[50.5,24.2,1.4,1.1,0.9,0x343b40]].forEach(([x,z,w,d,h,c,y])=>crate(x,z,y||0,w,d,h,c,(y?null:0)));
@@ -659,7 +687,7 @@ let lastRoom='';
 function ui(){ let [n,nm,note,id]=whereAmI(); if(lvl===2&&pz<ZR&&Math.hypot(px-45.1,pz-28.3)<1.8){ note='Azul, el gato, enroscado en un hueco entre dos paneles'; }
   if(lvl===0&&Math.hypot(px-31.7,pz-35.4)<1.4){ note='Ascensor soldado: baja a las plantas B-2 a B-6, que no salen en ningún plano (cortado en el cap. 35)'; }
   if(OFF(lvl)&&DOORS.some(d=>d[0]===lvl&&SEALED(d)&&Math.abs(px-d[3])<0.9&&pz>27.6)){ const r=ROOMS.find(q=>q[3]===lvl&&q[5]===ZR&&px>q[4]&&px<q[6]); note='Puerta sellada'+(r?': '+r[2].toLowerCase():'')+' · sin energía, Hestia no la abre'; }
-  if(nearBecky()) note=BK.mode?'La Mecha: Becky transformada, en reparación · casi 5 m · pilota Juanda':'Becky: vehículo vectorial de tres ruedas para varios, casi tan grande como el caza · se transforma en la Mecha';
+  if(nearBecky()) note=BK.mode?'Becky en modo mecha · unos 4 m · no confundir con la Mecha de Juanda, que está en el Teseo':'Becky: vehículo vectorial de tres ruedas para varios, casi tan grande como el caza · se transforma en mecha';
   const key=n+nm+lvl+note; if(key!==lastRoom){ lastRoom=key; rn.innerHTML=''; const i=document.createElement('i'); i.textContent=n||'·'; rn.append(i,document.createTextNode(nm)); ra.textContent=LVLN[lvl]+' · '+note; drawMap();
     document.querySelectorAll('[data-lv]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.lv===lvl))); liftUI.querySelectorAll('[data-go]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.go===lvl))); document.getElementById('liftT').textContent='Ascensor · ahora en el '+LVLN[lvl].split(' · ')[0].toLowerCase(); }
   const nb=nearBoard(), nk=nearBecky(); lad.style.display=(nb||nk)&&!EXT?'block':'none'; if(nb) lad.textContent='Subir al Teseo'; else if(nk) lad.textContent=BK.mode?'Plegar en vehículo':'Transformar en mecha';
