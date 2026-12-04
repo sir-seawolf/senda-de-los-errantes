@@ -701,20 +701,20 @@ function tryMove(dx,dz){ const go=(nx,nz)=>{ const was=inStair(px,pz), now=inSta
   go(px+dx,pz); go(px,pz+dz); }
 const nearTurret=()=>lvl===1&&!TURM&&Math.hypot(px-12.45,pz-5.0)<1.1;
 function turret(){ if(TURM&&TFLY){ backToFly(); return; } TURM=!TURM; if(TURM){ yaw=Math.PI/2; pitch=0.08; if(!CB){ speed=0; cbStart(); } } else { yaw=-Math.PI/2; pitch=0; cbStop(); } lastRoom=''; fireB.style.display=TURM?'block':'none'; }
-function fire(){ if(FLY){ pilotShoot(); return; } if(!TURM||!TUR||tcool>0) return; tcool=0.35; TUR.beam.visible=true; if(CB) cbShoot(cam.position.clone(),cam.getWorldDirection(new THREE.Vector3())); }
+function fire(){ if(FLY){ pilotShoot(); return; } if(!TURM||!TUR||tcool>0) return; tcool=0.3; TUR.beam.visible=true; if(CB){ const d=cam.getWorldDirection(new THREE.Vector3()); spawnShot(cam.position.clone().addScaledVector(d,3.2),d,0xff5030); } }
 function nearLadder(){ return Math.hypot(px-LADDER[0],pz-LADDER[1])<1.1 && !inStair(px,pz) && px<4.2; }
 function climb(){ if(!nearLadder()) return; const L2=1-lvl; const C=[[2.8,6.0],[2.6,5.6],[3.0,5.4],[2.2,6.2],[2.4,5.0],[1.9,5.6]]; const c=C.find(([x,z])=>free(x,z,L2)); if(!c) return; lvl=L2; py=FL[lvl]; px=c[0]; pz=c[1]; yaw=lvl?Math.PI/2:-Math.PI/2; pitch=0; }
 // ===== interfaz =====
-const rn=document.getElementById('rn'), ra=document.getElementById('ra'), lad=document.getElementById('lad'), fireB=document.getElementById('fire'); fireB.addEventListener('click',()=>fire());
+const rn=document.getElementById('rn'), ra=document.getElementById('ra'), lad=document.getElementById('lad'), fireB=document.getElementById('fire'); let fireHeld=false; fireB.addEventListener('click',()=>fire()); fireB.addEventListener('pointerdown',e=>{ e.preventDefault(); fireHeld=true; fire(); }); ['pointerup','pointercancel','pointerleave'].forEach(ev=>fireB.addEventListener(ev,()=>fireHeld=false));
 function whereAmI(){ if(TURM) return [5,'Torreta dorsal','Cañón láser ligero, artillería de la nave · arrastra para apuntar · Disparar o espacio']; if(inStair(px,pz)) return [0,'Escalera del hangar','Baja de la plataforma al suelo del hangar'];
   if(px>=18&&px<30&&lvl===0) return [14,HANG.name,HANG.note]; if(px>=18&&lvl===1) return [0,'Plataforma del hangar','Pasarela a 2,9 m sobre el hangar'];
   const r=ROOMS.find(r=>r[3]===lvl&&px>=r[4]&&px<=r[6]&&pz>=r[5]&&pz<=r[7]); return r?[r[1],r[2],r[8]]:[0,'',''] }
 let lastRoom='';
 function ui(){ let [n,nm,note]=whereAmI(); const arm=lvl===1&&Math.hypot(px-17.2,pz-2.35)<1.3; if(arm) note='Armero blindado: cerrado con llave · la llave la guarda Isthar'; const key=n+nm+lvl+arm; if(key!==lastRoom){ lastRoom=key; rn.innerHTML=''; const i=document.createElement('i'); i.textContent=n||'·'; rn.append(i,document.createTextNode(nm)); ra.textContent=(lvl?'Cubierta superior':'Cubierta de vida')+(px>=18&&px<30&&lvl===0?' · hangar':'')+' · '+note; drawMap(); }
   if(TURM&&TFLY){ lad.style.display='block'; lad.textContent='✈ Volver a pilotar'; return; }
-  const nl=!TURM&&nearLadder(), nt=TURM||nearTurret(), nc=!nl&&!nt&&nearCockpit(); lad.style.display=(nl||nc||nt)?'block':'none'; if(nl) lad.textContent=lvl?'Bajar al comedor':'Subir al mando'; else if(nt) lad.textContent=TURM?'Bajar de la torreta':'Subir a la torreta'; else if(nc) lad.textContent='✈ Pilotar el Teseo';
+  const nl=!TURM&&nearLadder(), nt=TURM||nearTurret(), nc=!nl&&!nt&&nearCockpit(), nz=!nl&&!nt&&!nc&&nearCaza(); lad.style.display=(nl||nc||nt||nz)?'block':'none'; if(nz) lad.textContent='✈ Pilotar el caza'; if(nl) lad.textContent=lvl?'Bajar al comedor':'Subir al mando'; else if(nt) lad.textContent=TURM?'Bajar de la torreta':'Subir a la torreta'; else if(nc) lad.textContent='✈ Pilotar el Teseo';
   document.querySelectorAll('[data-deck]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.deck===(px>=18&&lvl===0?'h':String(lvl))))); }
-lad.addEventListener('click',()=>{ if(FLY){ toTurret(); return; } if(TURM||nearTurret()){ turret(); return; } if(nearLadder()){ climb(); lastRoom=''; } else if(nearCockpit()) enterFly(); });
+lad.addEventListener('click',()=>{ if(FLY){ if(!CZ) toTurret(); return; } if(nearCaza()){ enterFly('caza'); return; } if(TURM||nearTurret()){ turret(); return; } if(nearLadder()){ climb(); lastRoom=''; } else if(nearCockpit()) enterFly(); });
 // ===== viaje rápido a EP-7: desde la cabina o con el botón =====
 const nearCockpit=()=>lvl===1&&px<2.7&&!nearLadder();
 function warpFX(dir,done){ const w=document.createElement('canvas'); w.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:60;pointer-events:none'; document.body.appendChild(w);
@@ -825,7 +825,7 @@ function drawBP(){ const W=bpc.clientWidth, H=bpc.clientHeight, dpr=Math.min(dev
 bbp.addEventListener('click',()=>{ bp.style.display='block'; bbp.setAttribute('aria-pressed','true'); drawBP(); document.getElementById('bpx').focus(); });
 document.getElementById('bpx').addEventListener('click',()=>{ bp.style.display='none'; bbp.setAttribute('aria-pressed','false'); });
 // ===== controles =====
-const keys={}; addEventListener('keydown',e=>{ keys[e.code]=true; if(e.code==='Space'&&(TURM||FLY)){ e.preventDefault(); fire(); } if(e.code==='KeyE'){ if(FLY){ toTurret(); return; } if(TURM||nearTurret()){ turret(); return; } if(nearLadder()){ climb(); lastRoom=''; } else if(nearCockpit()) enterFly(); } if(e.code==='Escape'&&bp.style.display==='block') document.getElementById('bpx').click(); }); addEventListener('keyup',e=>keys[e.code]=false);
+const keys={}; addEventListener('keydown',e=>{ keys[e.code]=true; if(e.code==='Space'&&(TURM||FLY)){ e.preventDefault(); fire(); } if(e.code==='KeyE'){ if(FLY){ if(!CZ) toTurret(); return; } if(nearCaza()){ enterFly('caza'); return; } if(TURM||nearTurret()){ turret(); return; } if(nearLadder()){ climb(); lastRoom=''; } else if(nearCockpit()) enterFly(); } if(e.code==='Escape'&&bp.style.display==='block') document.getElementById('bpx').click(); }); addEventListener('keyup',e=>keys[e.code]=false);
 const ptrs=new Map(); let pinch=0; cv.addEventListener('pointerdown',e=>{ ptrs.set(e.pointerId,[e.clientX,e.clientY]); }); cv.addEventListener('pointerup',e=>{ ptrs.delete(e.pointerId); pinch=0; }); cv.addEventListener('pointercancel',e=>{ ptrs.delete(e.pointerId); pinch=0; });
 let drag=null; cv.addEventListener('pointerdown',e=>{ drag={x:e.clientX,y:e.clientY,id:e.pointerId}; cv.setPointerCapture(e.pointerId); cv.style.cursor='grabbing'; });
 cv.addEventListener('pointermove',e=>{ if(ptrs.has(e.pointerId)) ptrs.set(e.pointerId,[e.clientX,e.clientY]); if(EXT&&ptrs.size===2){ const [a,b]=[...ptrs.values()], dd=Math.hypot(a[0]-b[0],a[1]-b[1]); if(pinch) er=Math.max(18,Math.min(110,er*pinch/dd)); pinch=dd; return; } if(!drag||drag.id!==e.pointerId) return; if(EXT){ eth-=(e.clientX-drag.x)*0.006; eph=Math.max(-1.2,Math.min(1.3,eph+(e.clientY-drag.y)*0.004)); drag.x=e.clientX; drag.y=e.clientY; return; } if(FLY){ fdrag[0]+=e.clientX-drag.x; fdrag[1]+=e.clientY-drag.y; drag.x=e.clientX; drag.y=e.clientY; return; } yaw-=(e.clientX-drag.x)*0.005; pitch=Math.max(-1.2,Math.min(1.2,pitch-(e.clientY-drag.y)*0.004)); drag.x=e.clientX; drag.y=e.clientY; });
@@ -868,58 +868,75 @@ function mkArc(){ const g=new THREE.Group(), a=(geo,m,x,y,z,rz)=>{ const o=new T
   a(new THREE.BoxGeometry(2,6,40),GLOW,-20,0,0); a(new THREE.CircleGeometry(14,8),GLOW,86,0,0).rotation.y=Math.PI/2; return g; }
 function boom(p,sz,col){ const m=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),new THREE.MeshBasicMaterial({color:col||0xffa040,transparent:true,opacity:0.9})); m.position.copy(p); WORLD.add(m); CB.fx.push({m,t:0,sz}); }
 function cbStart(){ cbStop(); WORLD.visible=true; cam.far=1600; cam.updateProjectionMatrix(); scene.fog=null; shipP.set(0,0,0); shipQ.identity(); updWorld();
-  CB={en:[],bolts:[],fx:[],sh:100,hp:100,kd:0,ka:0,nd:8,na:3,over:false,t:0};
+  CB={en:[],bolts:[],shots:[],fx:[],sh:100,hp:100,kd:0,ka:0,nd:8,na:3,over:false,t:0};
   SEED=4242; for(let i=0;i<110;i++){ const r=55+rnd()*480, th=rnd()*6.283, ph=(rnd()-0.5)*1.6, m=new THREE.Mesh(new THREE.DodecahedronGeometry(1.5+rnd()*rnd()*12,0),ROCK); m.position.set(-Math.cos(th)*Math.cos(ph)*r,Math.sin(ph)*r*0.5,Math.sin(th)*Math.cos(ph)*r); m.rotation.set(rnd()*3,rnd()*3,0); WORLD.add(m); }
   const arc=mkArc(); arc.position.set(-620,70,-180); arc.rotation.y=0.5; WORLD.add(arc); const al=new THREE.PointLight(0xffd27a,1.2,500,1); al.position.set(-560,90,-150); WORLD.add(al);
   for(let i=0;i<CB.nd;i++){ const m=mkDrone(); m.position.set(-90-rnd()*160,(rnd()-0.5)*60,(rnd()-0.5)*160); WORLD.add(m); CB.en.push({m,k:'d',hp:2,cd:2+rnd()*4,ph:rnd()*6}); }
   for(let i=0;i<CB.na;i++){ const m=mkAngel(); m.position.set(-420-rnd()*60,40+rnd()*30,-120+i*40); WORLD.add(m); CB.en.push({m,k:'a',hp:4,cd:4+rnd()*3,ph:rnd()*6}); }
   hudDraw(); }
-function cbStop(){ if(!CB&&!WORLD.children.length) return; CB=null; while(WORLD.children.length) WORLD.remove(WORLD.children[0]); WORLD.visible=false; PB.clear(); cam.far=400; cam.updateProjectionMatrix();
+function cbStop(){ if(hull&&hull.parent===WORLD){ scene.add(hull); hull.position.set(0,0,0); } if(!CB&&!WORLD.children.length) return; CB=null; while(WORLD.children.length) WORLD.remove(WORLD.children[0]); WORLD.visible=false; PB.clear(); cam.far=400; cam.updateProjectionMatrix();
   shipQ.identity(); shipP.set(0,0,0); updWorld(); hudE.hidden=true; retE.hidden=true; dmgE.style.opacity=0; if(SHM) SHM.opacity=0.1; }
-function hudDraw(msg){ if(!CB) return; hudE.hidden=false; hudE.innerHTML=`Drones <b>${CB.kd}/${CB.nd}</b> · Arcanitas <b>${CB.ka}/${CB.na}</b> · Escudo <b>${Math.max(0,CB.sh)|0} %</b> · Casco <b>${Math.max(0,CB.hp)|0} %</b>`+(msg?`<br>${msg}<br><button type="button" id="again">Otra vez</button>`:'');
-  const ag=document.getElementById('again'); if(ag) ag.addEventListener('click',()=>{ const f=FLY; cbStart(); if(f) speed=14; }); }
-// disparo: rayo desde la cámara, en coordenadas de la nave; devuelve la distancia del impacto
-function cbShoot(o,d){ if(!CB||CB.over) return 0; let best=null, bt=1e9;
-  CB.en.forEach(e=>{ const p=toLocal(e.m.position), v=p.clone().sub(o), t=v.dot(d); if(t<0) return; const miss=v.sub(d.clone().multiplyScalar(t)).length(), rad=e.k==='d'?3.2:3.0; if(miss<rad+t*0.04&&t<bt){ bt=t; best=e; } });
-  if(!best) return 0; best.hp--; boom(best.m.position,best.hp>0?1.5:(best.k==='d'?7:9),best.hp>0?0xfff0c0:(best.k==='d'?0xff8030:0xffe080));
-  if(best.hp<=0){ WORLD.remove(best.m); CB.en=CB.en.filter(e=>e!==best); if(best.k==='d') CB.kd++; else CB.ka++; if(!CB.en.length){ CB.over=true; hudDraw('Zona despejada: ni un dron ni una arcanita a la vista.'); return bt; } }
-  hudDraw(); return bt; }
+function hudDraw(msg){ if(!CB) return; hudE.hidden=false; hudE.innerHTML=`Drones <b>${CB.kd}/${CB.nd}</b> · Arcanitas <b>${CB.ka}/${CB.na}</b> · `+(CZ?`Caza <b>${Math.max(0,CB.hp)|0} %</b>`:`Escudo <b>${Math.max(0,CB.sh)|0} %</b> · Casco <b>${Math.max(0,CB.hp)|0} %</b>`)+(msg?`<br>${msg}<br><button type="button" id="again">Otra vez</button>`:'');
+  const ag=document.getElementById('again'); if(ag) ag.addEventListener('click',()=>{ const f=FLY; cbStart(); if(f){ speed=CZ?24:14; if(CZ) cazaSetup(); } }); }
+// disparo: proyectiles que viajan por el mundo; el impacto se comprueba en cada fotograma
+function hitEnemy(e){ e.hp--; boom(e.m.position,e.hp>0?1.5:(e.k==='d'?7:9),e.hp>0?0xfff0c0:(e.k==='d'?0xff8030:0xffe080));
+  if(e.hp<=0){ WORLD.remove(e.m); CB.en=CB.en.filter(q=>q!==e); if(e.k==='d') CB.kd++; else CB.ka++; if(!CB.en.length){ CB.over=true; hudDraw('Zona despejada: ni un dron ni una arcanita a la vista.'); return; } } hudDraw(); }
+const SHOTG=new THREE.CylinderGeometry(0.32,0.32,12,6), FLASHG=new THREE.SphereGeometry(1,10,8);
+function spawnShot(o,d,col){ if(!CB||CB.over) return; const Mi=WORLD.matrix.clone().invert(), p=o.clone().applyMatrix4(Mi), v=d.clone().transformDirection(Mi);
+  const m=new THREE.Mesh(SHOTG,new THREE.MeshBasicMaterial({color:col})); m.position.copy(p); m.quaternion.setFromUnitVectors(AY,v); WORLD.add(m); CB.shots.push({m,v,t:2.2});
+  const f=new THREE.Mesh(FLASHG,new THREE.MeshBasicMaterial({color:0xfff0c0,transparent:true,opacity:0.9})); f.position.copy(o); f.scale.setScalar(CZ?0.4:0.9); f.userData.t=0.08; PB.add(f); }
 let pcool=0;
-function pilotShoot(){ if(pcool>0||!CB) return; pcool=0.2; const o=cam.position.clone(), d=cam.getWorldDirection(new THREE.Vector3()), hit=cbShoot(o,d), tgt=o.clone().add(d.multiplyScalar(hit||420));
-  [1.9,5.4].forEach(z=>{ const a=new THREE.Vector3(-2.6,1.2,z), L=a.distanceTo(tgt), m=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.09,L,6),RED); m.position.copy(a).add(tgt).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(AY,tgt.clone().sub(a).normalize()); m.userData.t=0.09; PB.add(m); }); }
+// cañones: en el Teseo, dos sobre la proa (a la vista de la cámara); en el caza, los de las alas. Convergen en el centro de la mira
+function pilotShoot(){ if(pcool>0||!CB) return; pcool=CZ?0.13:0.2; const o=cam.position.clone(), d=cam.getWorldDirection(new THREE.Vector3()), tgt=o.clone().addScaledVector(d,300);
+  (CZ?[[-1.2,1.0,0.75],[-1.2,1.0,-0.75]]:[[4,10.2,1.6],[4,10.2,5.7]]).forEach(([x,y,z])=>{ const a=new THREE.Vector3(x,y,z); spawnShot(a,tgt.clone().sub(a).normalize(),CZ?0x7fe8ff:0xff5030); }); }
 function cbUpdate(dt){ if(!CB) return; CB.t+=dt; pcool=Math.max(0,pcool-dt); updWorld();
   PB.children.slice().forEach(m=>{ m.userData.t-=dt; if(m.userData.t<=0) PB.remove(m); });
   CB.fx=CB.fx.filter(f=>{ f.t+=dt; const k=f.t/0.6; f.m.scale.setScalar(f.sz*(0.3+k)); f.m.material.opacity=0.9*(1-k); if(k>=1){ WORLD.remove(f.m); return false; } return true; });
   if(SHM) SHM.opacity=Math.max(0.05,SHM.opacity-dt*0.4);
+  CB.shots=CB.shots.filter(q=>{ q.t-=dt; q.m.position.addScaledVector(q.v,230*dt); const e=CB.en.find(e=>e.m.position.distanceTo(q.m.position)<(e.k==='d'?4.2:4.6)); if(e||q.t<=0){ WORLD.remove(q.m); if(e) hitEnemy(e); return false; } return true; });
   const tmp=new THREE.Vector3();
   CB.en.forEach(e=>{ const to=tmp.copy(shipP).sub(e.m.position), d=to.length(); to.normalize();
     if(e.k==='d'){ const side=new THREE.Vector3().crossVectors(to,AY).normalize(); const v=d>70?to.clone().multiplyScalar(24):side.multiplyScalar(13).add(to.clone().multiplyScalar((d-45)*0.35)); e.m.position.addScaledVector(v,dt); e.m.lookAt(shipP); e.m.children[1].rotation.z+=dt*3; }
     else { e.ph+=dt; const tg=shipP.clone().add(new THREE.Vector3(Math.sin(e.ph*0.7)*60,Math.cos(e.ph*0.9)*28,Math.cos(e.ph*0.6)*60)); const v=tg.sub(e.m.position); const L=v.length(); if(L>1){ v.multiplyScalar(Math.min(40,L*1.5)/L); e.m.position.addScaledVector(v,dt); e.m.lookAt(e.m.position.clone().add(v)); e.m.rotateX(Math.PI/2); } }
     e.cd-=dt; if(e.cd<=0&&d<170&&!CB.over){ e.cd=(e.k==='d'?3.5:2.2)+Math.random()*2.5; const b=new THREE.Mesh(new THREE.SphereGeometry(e.k==='d'?0.5:0.6,8,6),e.k==='d'?RED:GLOW); b.position.copy(e.m.position); WORLD.add(b); CB.bolts.push({m:b,v:to.clone().multiplyScalar(e.k==='d'?55:70),t:4,dm:e.k==='d'?7:11}); } });
   CB.bolts=CB.bolts.filter(b=>{ b.t-=dt; b.m.position.addScaledVector(b.v,dt); if(b.t<=0){ WORLD.remove(b.m); return false; }
-    if(b.m.position.distanceTo(shipP)<14&&!CB.over){ WORLD.remove(b.m); const lx=toLocal(b.m.position).x; if(lx<24&&CB.sh>0){ CB.sh-=b.dm; if(SHM) SHM.opacity=0.5; } else { CB.hp-=b.dm; dmgE.style.opacity=1; setTimeout(()=>dmgE.style.opacity=0,250); }
-      if(CB.hp<=0){ CB.over=true; hudDraw('El Teseo ha caído. Hestia ya está calculando la próxima vez.'); } else hudDraw(); return false; } return true; }); }
+    if(b.m.position.distanceTo(shipP)<(CZ?4:14)&&!CB.over){ WORLD.remove(b.m); const lx=toLocal(b.m.position).x; if(!CZ&&lx<24&&CB.sh>0){ CB.sh-=b.dm; if(SHM) SHM.opacity=0.5; } else { CB.hp-=b.dm; dmgE.style.opacity=1; setTimeout(()=>dmgE.style.opacity=0,250); }
+      if(CB.hp<=0){ CB.over=true; hudDraw(CZ?'Caza derribado. Los PD ya están buscando piezas.':'El Teseo ha caído. Hestia ya está calculando la próxima vez.'); } else hudDraw(); return false; } return true; }); }
 // pilotar: cámara de persecución detrás de la nave
 const helpE=document.getElementById('help');
-function showOutside(on){ helpE.style.visibility=(on||TFLY)?'hidden':''; ensureHull(); hull.visible=on; grp.visible=!on; extL.visible=extF.visible=on; hemi.intensity=on?0.9:(ver==='pecio'?0.22:0.5); mapE.style.display=on?'none':''; }
-function enterFly(){ FLY=true; TFLY=false; showOutside(true); if(!CB) cbStart(); speed=14; retE.hidden=false; boutE.hidden=false; fireB.style.display='block'; lad.style.display='block'; lad.textContent='Ir a la torreta';
-  rn.textContent='Pilotando el Teseo'; ra.textContent='W/S potencia · A/D o flechas para virar · arrastra para dirigir · Disparar o espacio · la nave arcanita espera al fondo'; hudDraw(); }
-function exitFly(){ FLY=false; TFLY=false; TURM=false; cbStop(); showOutside(false); helpE.style.visibility=''; boutE.hidden=true; retE.hidden=true; fireB.style.display='none'; lvl=1; py=FL[1]; px=2.2; pz=3.65; yaw=Math.PI/2; pitch=0; lastRoom=''; }
+// el caza del hangar: un utilitario del espacio de una plaza (la misma pieza que hay en el hangar)
+function mkCaza(){ const g=new THREE.Group(), add=(m,x,y,z)=>{m.position.set(x,y,z); g.add(m); return m;}, PA=S(0xb9b09a,0.45,0.5,W), RU=M.rust;
+  add(new THREE.Mesh(new THREE.BoxGeometry(2.6,0.85,1.1),PA),0,0,0); const nose=add(new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.55,1.0,8),PA),-1.75,0,0); nose.rotation.z=Math.PI/2; add(new THREE.Mesh(new THREE.SphereGeometry(0.42,16,10),PA),-2.25,0,0).scale.set(0.6,0.95,1.2);
+  const can=add(new THREE.Mesh(new THREE.SphereGeometry(0.45,18,10,0,Math.PI*2,0,Math.PI/2),M.glass),-0.7,0.42,0); can.scale.set(1.5,0.8,0.95);
+  const ws=new THREE.Shape(); ws.moveTo(-0.6,0); ws.lineTo(0.9,0); ws.lineTo(0.9,1.05); ws.lineTo(0.45,1.05); ws.lineTo(-0.6,0.12); const wg=new THREE.ExtrudeGeometry(ws,{depth:0.07,bevelEnabled:false});
+  [1,-1].forEach(sg=>{ const w=add(new THREE.Mesh(wg,PA),0.3,-0.15,0.5*sg); w.rotation.x=sg>0?Math.PI/2:-Math.PI/2; add(new THREE.Mesh(new THREE.BoxGeometry(0.5,0.08,0.06),RU),1.0,-0.12,1.45*sg); add(new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,0.7,6),M.dark),-0.2,-0.1,0.75*sg).rotation.z=Math.PI/2; });
+  [0.3,-0.3].forEach(z=>{ const e=add(new THREE.Mesh(new THREE.CylinderGeometry(0.24,0.3,0.9,14),M.dark),1.6,0,z); e.rotation.z=Math.PI/2; const gl=add(new THREE.Mesh(new THREE.CircleGeometry(0.2,14),M.amb),2.06,0,z); gl.rotation.y=Math.PI/2; });
+  const fin=new THREE.Shape(); fin.moveTo(0,0); fin.lineTo(0.8,0); fin.lineTo(0.8,0.6); fin.lineTo(0.5,0.6); add(new THREE.Mesh(new THREE.ExtrudeGeometry(fin,{depth:0.05,bevelEnabled:false}),RU),0.5,0.42,-0.025);
+  const L=new THREE.PointLight(0xffe2b0,0.8,12,2); L.position.set(2,3,2); g.add(L); return g; }
+let CZ=false; const CAZA=mkCaza(); CAZA.visible=false; scene.add(CAZA);
+const nearCaza=()=>lvl===0&&!FLY&&Math.hypot(px-22.6,pz-4.95)<3.0&&!inStair(px,pz);
+// el Teseo pasa a ser parte del mundo; el caza sale por la rampa de popa
+function cazaSetup(){ ensureHull(); WORLD.add(hull); hull.position.set(-17,-3,-3.65); hull.visible=true; shipP.set(26,-2,16); shipQ.identity(); updWorld(); }
+function showOutside(on){ helpE.style.visibility=(on||TFLY)?'hidden':''; ensureHull(); hull.visible=on; CAZA.visible=on&&CZ; grp.visible=!on; extL.visible=extF.visible=on; hemi.intensity=on?0.9:(ver==='pecio'?0.22:0.5); mapE.style.display=on?'none':''; }
+function enterFly(mode){ if(mode==='caza'){ CZ=true; SC.set(0,0,0); } FLY=true; TFLY=false; showOutside(true); if(!CB) cbStart(); if(CZ) cazaSetup(); speed=CZ?24:14; retE.hidden=false; boutE.hidden=false; fireB.style.display='block'; lad.style.display=CZ?'none':'block'; lad.textContent='Ir a la torreta';
+  rn.textContent=CZ?'Pilotando el caza':'Pilotando el Teseo'; ra.textContent='W/S potencia · A/D o flechas para virar · arrastra para dirigir · Disparar o espacio · la nave arcanita espera al fondo'; hudDraw(); }
+function exitFly(){ const wasC=CZ; FLY=false; TFLY=false; TURM=false; cbStop(); CZ=false; SC.set(17,3,3.65); updWorld(); showOutside(false); helpE.style.visibility=''; boutE.hidden=true; retE.hidden=true; fireB.style.display='none'; fireHeld=false;
+  if(wasC){ lvl=0; py=0; px=22.6; pz=2.85; yaw=0; } else { lvl=1; py=FL[1]; px=2.2; pz=3.65; yaw=Math.PI/2; } pitch=0; lastRoom=''; }
 function toTurret(){ FLY=false; TFLY=true; showOutside(false); TURM=true; yaw=Math.PI/2; pitch=0.08; retE.hidden=false; helpE.style.visibility='hidden'; fireB.style.display='block'; lastRoom=''; }
 function backToFly(){ TURM=false; TFLY=false; enterFly(); }
 boutE.addEventListener('click',exitFly);
 function flyUpdate(dt){ let yr=0, pr=0; if(keys.KeyA||keys.ArrowLeft) yr+=1; if(keys.KeyD||keys.ArrowRight) yr-=1; if(keys.ArrowUp) pr+=1; if(keys.ArrowDown) pr-=1; yr-=jv[0]; pr-=jv[1];
-  if(keys.KeyW) speed=Math.min(45,speed+22*dt); if(keys.KeyS) speed=Math.max(0,speed-22*dt);
-  const ya=yr*0.9*dt-fdrag[0]*0.004, pa=-(pr*0.8*dt-fdrag[1]*0.004); fdrag[0]=fdrag[1]=0;
+  const vmax=CZ?75:45, tr=CZ?1.7:0.9; if(keys.KeyW) speed=Math.min(vmax,speed+(CZ?35:22)*dt); if(keys.KeyS) speed=Math.max(0,speed-(CZ?35:22)*dt);
+  const ya=yr*tr*dt-fdrag[0]*0.004, pa=-(pr*tr*0.9*dt-fdrag[1]*0.004); fdrag[0]=fdrag[1]=0;
   shipQ.multiply(_q.setFromAxisAngle(AY,ya)); shipQ.multiply(_q.setFromAxisAngle(AZ,pa)); shipQ.normalize();
   shipP.addScaledVector(new THREE.Vector3(-1,0,0).applyQuaternion(shipQ),speed*dt); updWorld();
-  cam.position.set(SC.x+34,SC.y+16,SC.z); cam.lookAt(SC.x-40,SC.y+9.5,SC.z); }
-window.__S={dbg:()=>CB&&CB.en.map(e=>{ const p=toLocal(e.m.position).sub(cam.position), d=cam.getWorldDirection(new THREE.Vector3()); return [p.length()|0,(p.angleTo(d)*57)|0]; }), fly:()=>enterFly(), tur:()=>toTurret(), get cb(){ return CB&&{n:CB.en.length,sh:CB.sh,hp:CB.hp,kd:CB.kd}; }, shoot:()=>fire(), set:(l,x,z,y,p)=>{ lvl=l; py=FL[l]; px=x; pz=z; yaw=y; pitch=p||0; lastRoom=''; }, turret:()=>turret(), fire:()=>fire(), ext:()=>bext.click()};
+  if(CZ){ cam.position.set(9,2.6,0); cam.lookAt(-14,1.6,0); } else { cam.position.set(SC.x+34,SC.y+16,SC.z); cam.lookAt(SC.x-40,SC.y+9.5,SC.z); } }
+window.__S={caza:()=>enterFly('caza'), out:()=>exitFly(), dbg:()=>CB&&CB.en.map(e=>{ const p=toLocal(e.m.position).sub(cam.position), d=cam.getWorldDirection(new THREE.Vector3()); return [p.length()|0,(p.angleTo(d)*57)|0]; }), fly:()=>enterFly(), tur:()=>toTurret(), get cb(){ return CB&&{n:CB.en.length,sh:CB.sh,hp:CB.hp,kd:CB.kd}; }, shoot:()=>fire(), set:(l,x,z,y,p)=>{ lvl=l; py=FL[l]; px=x; pz=z; yaw=y; pitch=p||0; lastRoom=''; }, turret:()=>turret(), fire:()=>fire(), ext:()=>bext.click()};
 drawMap();
 let last=performance.now(), t0=0;
 function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt;
   if(EXT){ if(SHM) SHM.opacity=0.08+Math.sin(t0*2.2)*0.035; eth+=dt*0.05; cam.position.set(17+er*Math.cos(eph)*Math.sin(eth),2.8+er*Math.sin(eph),3.65+er*Math.cos(eph)*Math.cos(eth)); cam.lookAt(17,2.8,3.65); ren.render(scene,cam); requestAnimationFrame(loop); return; }
-  if(CB) cbUpdate(dt);
+  if(CB) cbUpdate(dt); if((fireHeld||keys.Space)&&(FLY||TURM)) fire();
   if(FLY){ flyUpdate(dt); ren.render(scene,cam); requestAnimationFrame(loop); return; }
   if(TURM&&TUR){ if(keys.ArrowLeft||keys.KeyA)yaw+=1.2*dt; if(keys.ArrowRight||keys.KeyD)yaw-=1.2*dt; if(keys.ArrowUp||keys.KeyW)pitch+=dt; if(keys.ArrowDown||keys.KeyS)pitch-=dt; pitch=Math.max(-0.3,Math.min(1.2,pitch));
     TUR.H.rotation.y=yaw-Math.PI/2; TUR.G.rotation.z=-pitch; tcool=Math.max(0,tcool-dt); TUR.beam.visible=tcool>0.22; TUR.beam.material.opacity=0.5+Math.random()*0.5;
