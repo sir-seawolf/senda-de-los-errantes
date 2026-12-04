@@ -122,7 +122,7 @@ const ROOMS=[
  ['cap',4,'Camarote del capitán',1,4,4.25,8.5,7.3,'El hacedor · 4,5 × 3 m'],
  ['obs',5,'Observación',1,8.5,4.25,13,7.3,'Ventanal y acceso a la torreta dorsal · 4,5 × 3 m'],
  ['cyb',6,'Ciberlab',1,13,4.25,18,7.3,'Taller fino de cibertecnología · 5 × 3 m'],
- ['com',7,'Comedor',0,0,0,6,7.3,'Replicadores y cocina rápida · 6 × 7,3 m'],
+ ['com',7,'Comedor',0,0,0,6,7.3,'Cocina rápida · el replicador se quedó en EP-7 · 6 × 7,3 m'],
  ['camA',8,'Camarote A',0,6,0,12,3.05,'4 literas · Saúl, Juanda, Miguel y Declan · 6 × 3 m'],
  ['camB',9,'Camarote de Isthar y Kais',0,12,0,18,3.05,'Litera doble, mesa, estanterías y recuerdos · 6 × 3 m'],
  ['pasL',0,'Pasillo de la cubierta de vida',0,6,3.05,18,4.25,'1,2 m de ancho'],
@@ -573,7 +573,8 @@ function furniture(P){
  // 7 comedor
  box(1.6,2.7,4.0,4.6,0.72,0.78,M.metal,{lvl:0}); box(2.7,3.5,2.9,3.8,0,0.72,M.dark);
  box(1.6,2.15,4.0,2.5,0,0.45,M.fab,{lvl:0}); box(1.6,4.8,4.0,5.15,0,0.45,M.fab,{lvl:0});
- [0.5,1.4].forEach(x=>{ box(x,0.05,x+0.8,0.65,0,2.1,M.steel,{lvl:0}); box(x+0.15,0.64,x+0.65,0.66,0.95,1.35,P?M.red:M.cyan); box(x+0.15,0.6,x+0.65,0.66,0.9,0.95,M.dark); });
+ [0.5,1.4].forEach(x=>{ box(x,0.05,x+0.8,0.12,0.2,0.28,M.dark,{lvl:0}); box(x,0.05,x+0.8,0.12,1.9,1.98,M.dark); [x+0.08,x+0.72].forEach(bx=>cyl(bx,0.14,0.04,0.2,1.98,M.frame)); });
+  { const t=ctex(256,64,(g,w,h)=>{ g.fillStyle='#e6ead8'; g.fillRect(0,0,w,h); g.fillStyle='#5a3322'; g.font='700 24px Inter,sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('REPLICADOR → EP-7',w/2,h*0.38); g.font='16px Inter,sans-serif'; g.fillText('(quedan los anclajes)',w/2,h*0.75); }); plane(1.25,0.13,0.72,1.4,0.35,new THREE.MeshBasicMaterial({map:t}),0); }
  box(2.4,0.05,5.7,0.65,0,0.9,M.metal,{lvl:0}); box(2.4,0.05,5.7,0.65,0.9,0.94,M.dark); box(3.0,0.1,3.55,0.5,0.94,1.25,M.white); box(3.05,0.49,3.4,0.51,0.98,1.2,M.dark); box(4.5,0.1,5.2,0.55,0.94,1.04,M.steel);
  screenOn(2.0,7.18,1.6,1.8,1.0,Math.PI,IMGS.cap62);
  // 8-9 camarotes
