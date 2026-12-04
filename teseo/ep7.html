@@ -139,10 +139,10 @@ const LVLN=['Nivel 1 · hangar','Nivel 2 · camarotes','Nivel 3 · zonas comunes
 const OFF=l=>l>=PW; // nivel sin energía
 // salas por nivel: [id, nombre, x0, x1, nota]; los ascensores (28-33) y el corredor se añaden solos
 const LAY=[
- [['pds','Taller de los PD',0,10,'Donde se reparan y cargan los droides de la estación'],['enf','Enfermería',10,20,'Tecnología médica de hace un siglo: vieja pero terca'],['cha','Chatarrería',20,28,'Restos de la estación: materia prima para el replicador'],['vai','Bahía de la vaina',33,40,'La única vaina de salvamento de toda la estación'],['alm','Almacén',40,56,'Repuestos, cajas del Vertedero y piezas para la Mecha']],
+ [['pds','Taller de los PD',0,10,'Donde se reparan y cargan los droides de la estación'],['enf','Enfermería',10,20,'Tecnología médica de hace un siglo: vieja pero terca'],['cha','Chatarrería',20,28,'Restos de la estación: materia prima para el taller'],['vai','Bahía de la vaina',33,40,'La única vaina de salvamento de toda la estación'],['alm','Almacén',40,56,'Repuestos, cajas del Vertedero y piezas para la Mecha']],
  [['cMJ','Camarote de Miguel Jr.',0,4.6,'Piloto del Teseo · el Ballestor colgado en la pared'],['cSa','Camarote de Saúl',4.6,9.2,'Implantes compartidos con Miguel Jr. · mesa llena de piezas'],['cJu','Camarote de Juanda',9.2,13.8,'Planos de la Mecha por todas partes'],['cDe','Camarote de Declan',13.8,18.4,'Austero: cama, libros y la puerta siempre entornada'],['cEn','Camarote de Entrerríos',18.4,23,'Tercio del siglo XVI: morrión, espada y nada que sobre'],['duc','Aseos y duchas',23,28,'Agua reciclada · se acaba si se ducha todo el mundo seguido'],
   ['cIK','Camarote de Isthar y Kais',33,40.5,'Cama doble, armero con llave de Isthar y el bate de Kais'],['cAr','Camarote de Archi',40.5,45,'Libros apilados y la cafetera del peor café de EP-7'],['lui','Puesto de Luis',45,48,'Aquí carga Robogato (Luis) cuando está en la estación'],['lib','Camarote libre',48,52.5,'Para quien llegue: siempre llega alguien'],['lav','Lavandería',52.5,56,'Dos lavadoras de hospital, ruidosas como motores']],
- [['com','Comedor',0,12,'Con el replicador que salió del Teseo · café de Ladino'],['sal','Sala común',12,22,'Sofás, pantalla grande y la mesa donde se juega a todo'],['cap','Capilla de Declan',22,28,'Nadie entra sin llamar primero'],['gim','Gimnasio',33,41,'Pesas soldadas a mano y un saco que ha visto cosas'],['inv','Invernadero',41,49,'Hidroponía: lo único verde de la estación'],['bib','Biblioteca',49,56,'Archivo médico viejo y libros traídos de cada tesela']],
+ [['com','Comedor',0,12,'Cocina vieja del hospital · café de Ladino · el replicador viaja en el Teseo'],['sal','Sala común',12,22,'Sofás, pantalla grande y la mesa donde se juega a todo'],['cap','Capilla de Declan',22,28,'Nadie entra sin llamar primero'],['gim','Gimnasio',33,41,'Pesas soldadas a mano y un saco que ha visto cosas'],['inv','Invernadero',41,49,'Hidroponía: lo único verde de la estación'],['bib','Biblioteca',49,56,'Archivo médico viejo y libros traídos de cada tesela']],
  [['hac','Habitación del Hacedor',0,8,'La vaina de la cristalización · los PD guardan la puerta'],['urd','Sala de la máquina',8,14,'Lanza mensajes por la urdimbre de las teselas: llegan, no se sabe cuándo'],['rec','Sala de recuperación',14,24,'Aquí volvieron a andar Juanda e Isthar después de Edivan'],['cib','Taller de ciber',24,28,'Implantes, prótesis y piezas finas'],['fri','Cámara frigorífica',33,41,'Aquí esperaban los cuerpos nuevos · dos cápsulas, ya abiertas'],['far','Farmacia vieja',41,56,'Estanterías de hace un siglo: la mitad caducado, la otra mitad milagroso']],
  [['pte','Puente de control',0,12,'Desde aquí se defendió EP-7 del ataque de TecnoSteel'],['hes','Núcleo de Hestia',12,20,'Hestia nunca habla: enciende luces, abre cajones, mueve a los PD'],['cmm','Comunicaciones',20,28,'Escucha del espacio profundo · el puesto de Saúl durante el ataque'],['esc','Esclusa al casco',33,46,'Salida al anillo de mantenimiento: el campo de béisbol de Kais'],['arm','Armería',46,56,'Cerrada con llave · la llave la guarda Isthar']],
  [['qa','Quirófano A',0,14,'Sin energía · las lámparas cubiertas con sábanas'],['qb','Quirófano B',14,28,'Sin energía · nadie ha entrado desde que llegaron'],['est','Esterilización',33,44,'Sin energía'],['rea','Reanimación',44,56,'Sin energía']],
@@ -328,7 +328,25 @@ function buildTeseo(){ const hull=new THREE.Group(), prev=cur; cur=hull; SEED=99
   box(X1+0.2,1.3,X1+0.24,6.0,0.2,0.5,M.haz); box(X1+0.2,1.3,X1+0.24,6.0,3.9,4.2,M.haz);
   const big=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.4,1.6,20),M.frame); big.rotation.z=Math.PI/2; big.position.set(X1+0.8,5.8,3.65); hull.add(big);
   const bg=new THREE.Mesh(new THREE.CircleGeometry(1.0,20),M.amb); bg.rotation.y=Math.PI/2; bg.position.set(X1+1.61,5.8,3.65); hull.add(bg);
+    turretTop(Y1);
   cur=prev; return hull; }
+// torreta dorsal: cúpula de cristal con un cañón láser ligero; la cabeza gira (devuelve la cabeza y el cañón)
+function turretTop(Y){ const X=12.45, Z=5.0, P=cur||grp, add=(o,a,b,c,par)=>{ o.position.set(a,b,c); (par||P).add(o); return o; };
+  const base=add(new THREE.Mesh(new THREE.CylinderGeometry(1.55,1.75,0.38,28),M.frame),X,Y+0.19,Z); const rg=add(new THREE.Mesh(new THREE.TorusGeometry(1.5,0.06,8,32),M.bronze),X,Y+0.38,Z); rg.rotation.x=Math.PI/2;
+  for(let k=0;k<12;k++){ const a=k/12*Math.PI*2; add(new THREE.Mesh(new THREE.BoxGeometry(0.12,0.1,0.12),M.steel),X+Math.cos(a)*1.66,Y+0.3,Z+Math.sin(a)*1.66); }
+  const H=add(new THREE.Group(),X,Y+0.38,Z);
+  const dome=new THREE.Mesh(new THREE.SphereGeometry(1.3,24,12,0,Math.PI*2,0,Math.PI/2),M.glass); H.add(dome);
+  [Math.PI/4,-Math.PI/4].forEach(r=>{ const b=new THREE.Mesh(new THREE.TorusGeometry(1.31,0.045,6,28,Math.PI),M.frame); b.rotation.y=r; H.add(b); });
+  const cr=new THREE.Mesh(new THREE.TorusGeometry(1.31,0.06,6,28),M.frame); cr.rotation.x=Math.PI/2; cr.position.y=0.05; H.add(cr);
+  // cañón: sale por el frente de la cúpula, con aletas de refrigeración y boca roja
+  const G=new THREE.Group(); G.position.set(-0.6,0.55,0); H.add(G);
+  const m=(geo,mat,a,b,c,rz)=>{ const o=new THREE.Mesh(geo,mat); o.position.set(a,b,c); o.rotation.z=rz||0; G.add(o); return o; };
+  m(new THREE.BoxGeometry(0.9,0.42,0.5),M.dark,0.2,0,0); m(new THREE.CylinderGeometry(0.13,0.16,3.0,12),M.steel,-1.6,0,0,Math.PI/2); m(new THREE.CylinderGeometry(0.07,0.07,3.0,8),M.frame,-1.6,0.2,0,Math.PI/2);
+  for(let k=0;k<5;k++) m(new THREE.CylinderGeometry(0.22,0.22,0.05,14),M.frame,-0.9-k*0.28,0,0,Math.PI/2);
+  [-2.6,-3.05].forEach(x=>m(new THREE.TorusGeometry(0.16,0.04,6,14),M.bronze,x,0,0).rotation.y=Math.PI/2);
+  const tip=m(new THREE.CircleGeometry(0.1,12),S(0xff3a20,0,1,{emissive:0xff2a10,emissiveIntensity:1.2}),-3.11,0,0); tip.rotation.y=-Math.PI/2;
+  const beam=m(new THREE.CylinderGeometry(0.06,0.06,80,8),new THREE.MeshBasicMaterial({color:0xff5030,transparent:true,opacity:0.85}),-43.1,0,0,Math.PI/2); beam.visible=false;
+  return {H,G,beam,base}; }
 
 // ===== EP-7: materiales propios (estación médica de hace un siglo, blanca y amarillenta, parcheada con chatarra) =====
 const texTile=ctex(256,256,(g,w,h)=>{ SEED=41; g.fillStyle='#cfd6cf'; g.fillRect(0,0,w,h); speckle(g,w,h,18); for(let y=0;y<h;y+=32) for(let x=0;x<w;x+=32){ g.fillStyle=`rgba(${120+rnd()*40|0},${140+rnd()*40|0},${125+rnd()*30|0},${0.05+rnd()*0.12})`; g.fillRect(x+2,y+2,28,28); }
@@ -519,7 +537,7 @@ function furniture(){ const y0=FL[0];
   cable([[16,y0+3.1,31],[16.2,y0+2.4,31.4],[16.6,y0+1.9,31.6]],0.05,M.steel); box(16.4,31.4,16.9,31.9,y0+1.6,y0+1.9,M.white); sign(['MÉDICA · NIVEL 1','reconvertida'],19.88,32.2,y0+1.8,-Math.PI/2,1.3,0.5,'#e6ead8','#2c5a44'); lt(15,y0+2.8,32,0xd8fff0,0.9,11,0);
   // chatarrería
   SEED=77; for(let i=0;i<26;i++){ const x=20.5+rnd()*6.8, z=30.5+rnd()*5, w=0.3+rnd()*0.9, d=0.2+rnd()*0.7, h=0.1+rnd()*0.6; const b=box(x,z,x+w,z+d,y0,y0+h,rnd()<0.5?M.rust:M.metal); b.rotation.y=rnd()*3; }
-  obst[0].push([20.4,30.4,27.8,35.9]); box(21,29.2,23,29.6,y0,y0+0.8,M.steel); sign(['MATERIA PRIMA','→ REPLICADOR · NIVEL 3'],24,35.9,y0+2,Math.PI,2.2,0.6,'#1b2228','#ffb648'); lt(24,y0+2.8,32,0xffe2b0,0.6,9,0);
+  obst[0].push([20.4,30.4,27.8,35.9]); box(21,29.2,23,29.6,y0,y0+0.8,M.steel); sign(['MATERIA PRIMA','→ TALLER DE CIBER · NIVEL 4'],24,35.9,y0+2,Math.PI,2.2,0.6,'#1b2228','#ffb648'); lt(24,y0+2.8,32,0xffe2b0,0.6,9,0);
   // bahía de la vaina y almacén
   pod(36.5,34.6); sign(['VAINA DE SALVAMENTO','1 de 1'],36.5,35.92,y0+2.45,Math.PI,2,0.5,'#2a1208','#ff6a3a',true); box(33.2,35.5,33.6,35.9,y0,y0+1.4,M.red); lt(36.5,y0+2.8,32,0xff7a50,0.7,9,0);
   for(let k=0;k<3;k++){ const x=41+k*5; [0.05,0.95,1.85].forEach(h=>box(x,34.4,x+3.6,35.9,y0+h,y0+h+0.06,M.frame)); [[x,34.4],[x+3.55,34.4],[x,35.85],[x+3.55,35.85]].forEach(([a,b])=>box(a,b,a+0.05,b+0.05,y0,y0+2.5,M.frame)); obst[0].push([x,34.4,x+3.6,35.9]);
@@ -550,8 +568,9 @@ function furniture(){ const y0=FL[0];
     box(x0+0.1,31,x1-0.1,31.02,y+2.4,y+2.42,M.steel); [x0+0.8,x0+1.6,x0+2.4].forEach((x,i)=>box(x-0.25,30.98,x+0.25,31.04,y+1.7,y+2.4,cm([0xdcd3c1,0x8a5438,0x2f5f8f][i]))); lt((x0+x1)/2,y+2.8,32,0xfff0d0,0.6,7,l); }
 
   // ===== nivel 3 · zonas comunes =====
-  { const y1=FL[2]; rbox(0.4,33.8,3.2,35.8,y1,y1+2.3,cm(0x8a9096),0.25,2); bezel(1.8,33.78,y1+0.9,1.4,0.9,1.0,0.6,0.15,0.08,'z-',M.frame); box(1.3,33.76,2.3,33.77,y1+1.05,y1+1.45,M.cyan);
-    sign(['TESEO'],1.8,33.75,y1+2.05,Math.PI,1.1,0.26,'#5a3322','#f0d9b0'); patch(0.9,33.79,y1+0.5,0.6,0.4,'z-',0x5a3322);
+  { const y1=FL[2]; // cocina vieja del hospital: fogones, campana y pasaplatos (el replicador se quedó en el Teseo)
+    box(0.3,34.6,3.4,35.9,y1,y1+0.9,M.steel,{lvl:2}); box(0.3,34.6,3.4,35.9,y1+0.9,y1+0.95,M.dark); [0.9,1.7,2.5].forEach(x=>cyl(x,35.2,0.22,y1+0.95,y1+0.98,M.dark)); box(0.3,35.0,3.4,35.9,y1+2.0,y1+2.5,M.frame);
+    bezel(1.8,34.55,y1+1.3,1.6,0.8,1.3,0.5,0.1,0.06,'z-',M.frame); sign(['COCINA · EP-7','menú de hospital, con cariño'],1.8,34.5,y1+2.25,Math.PI,1.7,0.4,'#e6ead8','#2c5a44'); patch(0.9,34.57,y1+0.4,0.6,0.4,'z-',0x5a3322);
     [[3.8,31],[7.6,31],[7.6,34]].forEach(([x,z])=>{ rbox(x,z,x+2.6,z+1.2,y1+0.72,y1+0.78,M.bronze,0.3,null); box(x+1.2,z+0.5,x+1.4,z+0.7,y1,y1+0.72,M.dark); obst[2].push([x,z,x+2.6,z+1.2]);
       [[x+0.6,z-0.45,0],[x+2,z-0.45,0],[x+0.6,z+1.65,Math.PI],[x+2,z+1.65,Math.PI]].forEach(([a,b,r])=>seat(a,b,y1,r)); });
     box(9.6,34.8,11.8,35.9,y1,y1+0.9,M.steel,{lvl:2}); box(9.6,34.8,11.8,35.9,y1+0.9,y1+0.95,M.dark); cyl(10.2,35.3,0.12,y1+0.95,y1+1.25,M.dark); cyl(11,35.3,0.1,y1+0.95,y1+1.2,cm(0x6b4a30));

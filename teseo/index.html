@@ -32,6 +32,7 @@ body.min #tog,body.min #room span{display:none}
 #tog #bep7{background:#0d3b66;border-color:#6fd3ff;color:#e8f3ff}
 #tog button:focus-visible,#lad:focus-visible,#bpx:focus-visible{outline:3px solid #6fd3ff;outline-offset:2px}
 .seg{display:flex;gap:4px}.seg button{flex:1;padding-inline:4px!important}
+#fire{position:fixed;right:16px;bottom:128px;display:none;font:700 15px Inter,sans-serif;min-height:48px;padding:10px 16px;border-radius:10px;border:0;background:#d8452f;color:#fff;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.5)}
 #lad{position:fixed;right:16px;bottom:70px;display:none;font:700 15px Inter,sans-serif;min-height:48px;padding:10px 16px;border-radius:10px;border:0;background:var(--amb);color:#1a1205;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.5)}
 #joy{position:fixed;left:20px;bottom:20px;width:118px;height:118px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,182,72,.5);display:none;touch-action:none}
 #knob{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:rgba(255,182,72,.85)}
@@ -39,7 +40,7 @@ body.min #tog,body.min #room span{display:none}
 #bp canvas{position:absolute;inset:0;width:100%;height:100%}
 #bpx{position:absolute;top:12px;right:12px;font:700 15px Inter,sans-serif;min-height:44px;padding:8px 16px;border-radius:8px;border:2px solid #cfe6ff;background:transparent;color:#fff;cursor:pointer}
 #load{position:fixed;inset:0;display:grid;place-items:center;color:#cfd8de;font:600 18px "Barlow Condensed",Inter,sans-serif;letter-spacing:.04em}
-@media (pointer:coarse){#joy{display:block}#help{display:none}#lad{bottom:150px}}
+@media (pointer:coarse){#joy{display:block}#help{display:none}#lad{bottom:150px}#fire{bottom:208px}}
 @media(max-width:600px){#room b{font-size:18px}#tog button{font-size:13px;min-height:38px}#map canvas{width:66px}}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
@@ -57,7 +58,7 @@ body.min #tog,body.min #room span{display:none}
  <button id="bep7" type="button">⟶ Viaje rápido a EP-7</button>
  <audio id="mus" src="audio/senda_game_zone.mp3" loop preload="none"></audio>
 </div>
-<button id="lad" type="button">Subir</button>
+<button id="lad" type="button">Subir</button><button id="fire" type="button">Disparar</button>
 <div id="help" class="card">W A S D o flechas para andar · arrastra para mirar · E en la escalera de mano · toca el minimapa para saltar · desde la cabina, viaje rápido a EP-7 · versión 0, medidas supuestas · música: La Senda de los Errantes · modelos: Kenney (MIT)</div>
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <div id="bp" role="dialog" aria-label="Plano tipo blueprint de las dos cubiertas"><canvas id="bpc"></canvas><button id="bpx" type="button">Volver al recorrido</button></div>
@@ -516,7 +517,12 @@ function furniture(P){
  // 5 observación + torreta
  box(9.3,6.55,12.2,7.0,U,U+0.45,M.fab,{lvl:1}); box(9.3,6.9,12.2,7.1,U+0.45,U+0.9,M.fab);
  [12.45].forEach(x=>{ [4.75,5.25].forEach(z=>box(x-0.02,z-0.02,x+0.02,z+0.02,U,CH[1],M.steel)); for(let y=0.3;y<2.6;y+=0.3) box(x-0.02,4.75,x+0.02,5.25,U+y,U+y+0.03,M.steel); });
- cyl(12.45,5.0,0.42,CH[1]-0.02,CH[1]+0.05,M.dark); obst[1].push([12.2,4.6,12.7,5.4]);
+ { const tr=new THREE.Mesh(new THREE.TorusGeometry(0.5,0.07,8,24),M.frame); tr.rotation.x=Math.PI/2; tr.position.set(12.45,CH[1]-0.03,5.0); grp.add(tr);
+   const sh=new THREE.Mesh(new THREE.CylinderGeometry(0.55,0.55,7.78-CH[1],20,1,true),S(0x3a3f45,0.4,0.7,{side:THREE.BackSide})); sh.position.set(12.45,(CH[1]+7.78)/2,5.0); grp.add(sh);
+   [4.75,5.25].forEach(z=>box(12.43,z-0.02,12.47,z+0.02,CH[1],7.7,M.steel)); for(let y=CH[1]+0.2;y<7.7;y+=0.3) box(12.43,4.75,12.47,5.25,y,y+0.03,M.steel);
+   box(6,-0.5,19,8.5,7.3,7.4,M.hull); box(11.6,4.4,13.3,5.6,7.4,7.42,M.dark);
+   const sw=cur; cur=grp; TUR=turretTop(7.4); cur=sw; seat(12.75,5.0,7.78,Math.PI/2); }
+ obst[1].push([12.2,4.6,12.7,5.4]);
  // 6 ciberlab
  box(13.3,6.45,17.7,7.25,U,U+0.9,M.steel,{lvl:1}); box(13.3,6.45,17.7,7.25,U+0.9,U+0.95,M.dark);
  { const tr=box(14.6,6.6,15.2,7.1,U+0.95,U+1.5,M.white); box(14.75,6.7,15.05,7.0,U+1.5,U+1.75,M.white); box(14.82,6.65,14.98,6.7,U+1.58,U+1.64,M.cyan); }
@@ -601,6 +607,15 @@ function furniture(P){
  crate(5.0,6.5,0,0.8,0.6,0.5,0x5f6b45,0);
  box(21.5,7.0,23.2,7.25,0.9,2.2,M.frame); for(let k=0;k<4;k++) box(21.65+k*0.4,7.0,21.71+k*0.4,7.2,1.2,1.7,M.steel); box(21.5,6.65,23.2,7.25,0,0.9,M.steel,{lvl:0}); box(21.5,6.65,23.2,7.25,0.9,0.94,M.dark);
  glb('blaster.json',22.0,0.97,6.95,0.4,0.55,Math.PI/2); glb('blaster-repeater.json',22.7,0.97,6.9,-0.3,0.6,Math.PI/2);
+ // generador de escudo robado en EP-9: colgado del techo del hangar, atornillado con lo que había a mano
+ { const X=24.6,Z=1.75,Y=4.3, core=new THREE.Mesh(new THREE.SphereGeometry(0.34,18,12),S(0x9fe8ff,0,0.2,{emissive:0x39c6ff,emissiveIntensity:P?0.25:1.1})); core.position.set(X,Y,Z); cur.add(core);
+   [[-0.5,-0.5],[0.5,-0.5],[0,0.6]].forEach(([a,b])=>cyl(X+a,Z+b,0.05,Y+0.35,HH-0.05,M.steel)); box(X-0.75,Z-0.75,X+0.75,Z+0.85,Y+0.3,Y+0.42,M.frame);
+   box(X-0.6,Z-0.6,X+0.6,Z+0.7,Y-0.62,Y-0.5,M.frame); cyl(X,Z,0.12,Y-0.85,Y-0.5,M.dark); box(X-0.55,Z+0.68,X+0.55,Z+0.72,Y-0.48,Y+0.28,cm(0x6d7f8c));
+   [0,1].forEach(i=>{ const r=new THREE.Mesh(new THREE.TorusGeometry(0.62+i*0.14,0.045,8,32),i?M.bronze:M.steel); r.position.set(X,Y,Z); r.rotation.y=i*1.2; cur.add(r); spinners.push(r); });
+   const pl=new THREE.Mesh(new THREE.PlaneGeometry(1.0,0.32),new THREE.MeshBasicMaterial({map:ctex(256,82,(g,w,h)=>{ g.fillStyle='#1b2228'; g.fillRect(0,0,w,h); g.fillStyle='#6fd3ff'; g.font='700 26px Inter,sans-serif'; g.textAlign='center'; g.fillText('ESCUDO · EP-9',w/2,34); g.fillStyle='#ffb648'; g.font='600 18px Inter,sans-serif'; g.fillText('cubre 2/3 de la nave',w/2,64); })}));
+   pl.position.set(X,Y-0.1,Z+0.735); cur.add(pl);
+   cable([[X+0.4,Y-0.5,Z+0.4],[X+1.2,Y-0.2,Z+0.9],[X+2.4,HH-0.3,Z+0.2],[X+3.6,HH-0.2,0.15]],0.05,CAB[0]); cable([[X-0.4,Y-0.5,Z-0.2],[X-1.5,Y-0.1,0.6],[X-2.6,HH-0.4,0.2]],0.04,CAB[2]);
+   if(!P) pointL(X,Y-0.6,Z,0x6fd3ff,0.9,6); }
  mecha(27.4,5.0,P); decal('sombra_suelo',27.6,5.0,0.012,4.2,4.4,0,true);
  box(26.9,0.25,27.1,7.05,HH-0.4,HH-0.25,M.amb); box(26.8,5.65,27.2,6.15,HH-0.7,HH-0.4,M.dark); pointL(28.2,3.4,2.9,P?0xff3a1a:0xffc070,0.9,7);
 }
@@ -640,10 +655,28 @@ function buildHull(){ hull=new THREE.Group(); cur=hull; SEED=99; const X0=-1.8,X
   box(X1,1.0,X1+0.2,6.3,-0.2,4.8,M.frame); box(X1+0.2,1.3,X1+0.24,6.0,0.2,0.5,M.haz); box(X1+0.2,1.3,X1+0.24,6.0,3.9,4.2,M.haz);
   const big=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.4,1.6,20),M.frame); big.rotation.z=Math.PI/2; big.position.set(X1+0.8,5.8,3.65); hull.add(big);
   const bg=new THREE.Mesh(new THREE.CircleGeometry(1.0,20),M.amb); bg.rotation.y=Math.PI/2; bg.position.set(X1+1.61,5.8,3.65); hull.add(bg);
+    turretTop(Y1);
   cur=null; hull.visible=false; scene.add(hull); }
-let EXT=false, eth=-2.3, eph=-0.08, er=34; const extL=new THREE.DirectionalLight(0xffe6c8,1.0); extL.position.set(-40,30,-30); const extF=new THREE.DirectionalLight(0x9fc4ff,0.5); extF.position.set(40,-10,40); extL.visible=extF.visible=false; scene.add(extL,extF);
+// torreta dorsal: cúpula de cristal con un cañón láser ligero; la cabeza gira (devuelve la cabeza y el cañón)
+function turretTop(Y){ const X=12.45, Z=5.0, P=cur||grp, add=(o,a,b,c,par)=>{ o.position.set(a,b,c); (par||P).add(o); return o; };
+  const base=add(new THREE.Mesh(new THREE.CylinderGeometry(1.55,1.75,0.38,28),M.frame),X,Y+0.19,Z); const rg=add(new THREE.Mesh(new THREE.TorusGeometry(1.5,0.06,8,32),M.bronze),X,Y+0.38,Z); rg.rotation.x=Math.PI/2;
+  for(let k=0;k<12;k++){ const a=k/12*Math.PI*2; add(new THREE.Mesh(new THREE.BoxGeometry(0.12,0.1,0.12),M.steel),X+Math.cos(a)*1.66,Y+0.3,Z+Math.sin(a)*1.66); }
+  const H=add(new THREE.Group(),X,Y+0.38,Z);
+  const dome=new THREE.Mesh(new THREE.SphereGeometry(1.3,24,12,0,Math.PI*2,0,Math.PI/2),M.glass); H.add(dome);
+  [Math.PI/4,-Math.PI/4].forEach(r=>{ const b=new THREE.Mesh(new THREE.TorusGeometry(1.31,0.045,6,28,Math.PI),M.frame); b.rotation.y=r; H.add(b); });
+  const cr=new THREE.Mesh(new THREE.TorusGeometry(1.31,0.06,6,28),M.frame); cr.rotation.x=Math.PI/2; cr.position.y=0.05; H.add(cr);
+  // cañón: sale por el frente de la cúpula, con aletas de refrigeración y boca roja
+  const G=new THREE.Group(); G.position.set(-0.6,0.55,0); H.add(G);
+  const m=(geo,mat,a,b,c,rz)=>{ const o=new THREE.Mesh(geo,mat); o.position.set(a,b,c); o.rotation.z=rz||0; G.add(o); return o; };
+  m(new THREE.BoxGeometry(0.9,0.42,0.5),M.dark,0.2,0,0); m(new THREE.CylinderGeometry(0.13,0.16,3.0,12),M.steel,-1.6,0,0,Math.PI/2); m(new THREE.CylinderGeometry(0.07,0.07,3.0,8),M.frame,-1.6,0.2,0,Math.PI/2);
+  for(let k=0;k<5;k++) m(new THREE.CylinderGeometry(0.22,0.22,0.05,14),M.frame,-0.9-k*0.28,0,0,Math.PI/2);
+  [-2.6,-3.05].forEach(x=>m(new THREE.TorusGeometry(0.16,0.04,6,14),M.bronze,x,0,0).rotation.y=Math.PI/2);
+  const tip=m(new THREE.CircleGeometry(0.1,12),S(0xff3a20,0,1,{emissive:0xff2a10,emissiveIntensity:1.2}),-3.11,0,0); tip.rotation.y=-Math.PI/2;
+  const beam=m(new THREE.CylinderGeometry(0.06,0.06,80,8),new THREE.MeshBasicMaterial({color:0xff5030,transparent:true,opacity:0.85}),-43.1,0,0,Math.PI/2); beam.visible=false;
+  return {H,G,beam,base}; }
+let SHM=null, EXT=false, eth=-2.3, eph=-0.08, er=34; const extL=new THREE.DirectionalLight(0xffe6c8,1.0); extL.position.set(-40,30,-30); const extF=new THREE.DirectionalLight(0x9fc4ff,0.5); extF.position.set(40,-10,40); extL.visible=extF.visible=false; scene.add(extL,extF);
 // ===== jugador y colisiones =====
-let FURN=true, ver='ok', lvl=0, px=7.2, pz=3.65, py=0, yaw=-Math.PI/2, pitch=0;
+let TUR=null, TURM=false, tcool=0, FURN=true, ver='ok', lvl=0, px=7.2, pz=3.65, py=0, yaw=-Math.PI/2, pitch=0;
 function inR(x,z,r){ return x>=r[0]&&x<=r[2]&&z>=r[1]&&z<=r[3]; }
 function walkRects(l){ const out=ROOMS.filter(r=>r[3]===l).map(r=>[r[4]+R0,r[5]+R0,r[6]-R0,r[7]-R0]);
   DOORS.filter(d=>d[0]===l).forEach(([,a,at,c])=>out.push(a==='x'?[at-0.4,c-0.27,at+0.4,c+0.27]:[c-0.27,at-0.4,c+0.27,at+0.4]));
@@ -658,18 +691,21 @@ function tryMove(dx,dz){ const go=(nx,nz)=>{ const was=inStair(px,pz), now=inSta
     if(was){ const l=nx>=25.9?0:(nx<=20.1?1:-1); if(l<0) return false; if(!free(nx,nz,l)) return false; lvl=l; py=FL[l]; px=nx; pz=nz; return true; }
     if(free(nx,nz,lvl)){ px=nx; pz=nz; return true; } return false; };
   go(px+dx,pz); go(px,pz+dz); }
+const nearTurret=()=>lvl===1&&!TURM&&Math.hypot(px-12.45,pz-5.0)<1.1;
+function turret(){ TURM=!TURM; if(TURM){ yaw=Math.PI/2; pitch=0.08; } else { yaw=-Math.PI/2; pitch=0; } lastRoom=''; fireB.style.display=TURM?'block':'none'; }
+function fire(){ if(!TURM||!TUR||tcool>0) return; tcool=0.35; TUR.beam.visible=true; }
 function nearLadder(){ return Math.hypot(px-LADDER[0],pz-LADDER[1])<1.1 && !inStair(px,pz) && px<4.2; }
 function climb(){ if(!nearLadder()) return; const L2=1-lvl; const C=[[2.8,6.0],[2.6,5.6],[3.0,5.4],[2.2,6.2],[2.4,5.0],[1.9,5.6]]; const c=C.find(([x,z])=>free(x,z,L2)); if(!c) return; lvl=L2; py=FL[lvl]; px=c[0]; pz=c[1]; yaw=lvl?Math.PI/2:-Math.PI/2; pitch=0; }
 // ===== interfaz =====
-const rn=document.getElementById('rn'), ra=document.getElementById('ra'), lad=document.getElementById('lad');
-function whereAmI(){ if(inStair(px,pz)) return [0,'Escalera del hangar','Baja de la plataforma al suelo del hangar'];
+const rn=document.getElementById('rn'), ra=document.getElementById('ra'), lad=document.getElementById('lad'), fireB=document.getElementById('fire'); fireB.addEventListener('click',()=>fire());
+function whereAmI(){ if(TURM) return [5,'Torreta dorsal','Cañón láser ligero, artillería de la nave · arrastra para apuntar · Disparar o espacio']; if(inStair(px,pz)) return [0,'Escalera del hangar','Baja de la plataforma al suelo del hangar'];
   if(px>=18&&px<30&&lvl===0) return [14,HANG.name,HANG.note]; if(px>=18&&lvl===1) return [0,'Plataforma del hangar','Pasarela a 2,9 m sobre el hangar'];
   const r=ROOMS.find(r=>r[3]===lvl&&px>=r[4]&&px<=r[6]&&pz>=r[5]&&pz<=r[7]); return r?[r[1],r[2],r[8]]:[0,'',''] }
 let lastRoom='';
 function ui(){ let [n,nm,note]=whereAmI(); const arm=lvl===1&&Math.hypot(px-17.2,pz-2.35)<1.3; if(arm) note='Armero blindado: cerrado con llave · la llave la guarda Isthar'; const key=n+nm+lvl+arm; if(key!==lastRoom){ lastRoom=key; rn.innerHTML=''; const i=document.createElement('i'); i.textContent=n||'·'; rn.append(i,document.createTextNode(nm)); ra.textContent=(lvl?'Cubierta superior':'Cubierta de vida')+(px>=18&&px<30&&lvl===0?' · hangar':'')+' · '+note; drawMap(); }
-  const nl=nearLadder(), nc=!nl&&nearCockpit(); lad.style.display=(nl||nc)?'block':'none'; if(nl) lad.textContent=lvl?'Bajar al comedor':'Subir al mando'; else if(nc) lad.textContent='⟶ Saltar a EP-7';
+  const nl=!TURM&&nearLadder(), nt=TURM||nearTurret(), nc=!nl&&!nt&&nearCockpit(); lad.style.display=(nl||nc||nt)?'block':'none'; if(nl) lad.textContent=lvl?'Bajar al comedor':'Subir al mando'; else if(nt) lad.textContent=TURM?'Bajar de la torreta':'Subir a la torreta'; else if(nc) lad.textContent='⟶ Saltar a EP-7';
   document.querySelectorAll('[data-deck]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.deck===(px>=18&&lvl===0?'h':String(lvl))))); }
-lad.addEventListener('click',()=>{ if(nearLadder()){ climb(); lastRoom=''; } else if(nearCockpit()) goEP7(); });
+lad.addEventListener('click',()=>{ if(TURM||nearTurret()){ turret(); return; } if(nearLadder()){ climb(); lastRoom=''; } else if(nearCockpit()) goEP7(); });
 // ===== viaje rápido a EP-7: desde la cabina o con el botón =====
 const nearCockpit=()=>lvl===1&&px<2.7&&!nearLadder();
 function warpFX(dir,done){ const w=document.createElement('canvas'); w.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:60;pointer-events:none'; document.body.appendChild(w);
@@ -703,7 +739,8 @@ function goHangar(){ lvl=0; py=0; px=19.6; pz=2.6; yaw=-Math.PI/2-0.15; pitch=0.
 document.querySelectorAll('[data-deck]').forEach(b=>b.addEventListener('click',()=>{ const d=b.dataset.deck; if(d==='h') goHangar(); else { lvl=+d; py=FL[lvl]; px=lvl?4.8:6.6; pz=3.65; yaw=-Math.PI/2; pitch=0; lastRoom=''; } }));
 document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>{ ver=b.dataset.v; document.querySelectorAll('[data-v]').forEach(q=>q.setAttribute('aria-pressed',String(q===b))); build(ver); }));
 const bext=document.getElementById('bext');
-bext.addEventListener('click',()=>{ EXT=!EXT; bext.setAttribute('aria-pressed',String(EXT)); if(EXT&&!hull) buildHull(); hull.visible=EXT; grp.visible=!EXT; extL.visible=extF.visible=EXT; hemi.intensity=EXT?0.9:(ver==='pecio'?0.22:0.5); document.getElementById('map').style.display=EXT?'none':''; lad.style.display='none'; if(EXT){ rn.textContent='El Teseo por fuera'; ra.textContent='Arrastra para girar · rueda o dos dedos para acercar · imagen de referencia: blog'; scene.fog=null; } else { lastRoom=''; build(ver); } });
+bext.addEventListener('click',()=>{ EXT=!EXT; bext.setAttribute('aria-pressed',String(EXT)); if(EXT&&!hull){ buildHull(); const sm=new THREE.MeshBasicMaterial({color:0x6fd3ff,transparent:true,opacity:0.1,depthWrite:false,side:THREE.DoubleSide}), sw=new THREE.MeshBasicMaterial({color:0x9fe8ff,transparent:true,opacity:0.16,wireframe:true,depthWrite:false});
+    [sm,sw].forEach(m=>{ const b=new THREE.Mesh(new THREE.SphereGeometry(1,40,20),m); b.scale.set(14.5,7.2,7.6); b.position.set(10.5,3.0,3.65); hull.add(b); }); SHM=sm; } hull.visible=EXT; grp.visible=!EXT; extL.visible=extF.visible=EXT; hemi.intensity=EXT?0.9:(ver==='pecio'?0.22:0.5); document.getElementById('map').style.display=EXT?'none':''; lad.style.display='none'; if(EXT){ rn.textContent='El Teseo por fuera'; ra.textContent='Arrastra para girar · rueda o dos dedos para acercar · imagen de referencia: blog'; scene.fog=null; } else { lastRoom=''; build(ver); } });
 addEventListener('wheel',e=>{ if(EXT){ er=Math.max(18,Math.min(110,er*(1+e.deltaY*0.001))); } },{passive:true});
 const mus=document.getElementById('mus'), bmus=document.getElementById('bmus'), bamb=document.getElementById('bamb'), vol=document.getElementById('vol');
 try{ const v=localStorage.getItem('teseoVol'); if(v!==null) vol.value=v; }catch(e){}
@@ -780,7 +817,7 @@ function drawBP(){ const W=bpc.clientWidth, H=bpc.clientHeight, dpr=Math.min(dev
 bbp.addEventListener('click',()=>{ bp.style.display='block'; bbp.setAttribute('aria-pressed','true'); drawBP(); document.getElementById('bpx').focus(); });
 document.getElementById('bpx').addEventListener('click',()=>{ bp.style.display='none'; bbp.setAttribute('aria-pressed','false'); });
 // ===== controles =====
-const keys={}; addEventListener('keydown',e=>{ keys[e.code]=true; if(e.code==='KeyE'){ if(nearLadder()){ climb(); lastRoom=''; } else if(nearCockpit()) goEP7(); } if(e.code==='Escape'&&bp.style.display==='block') document.getElementById('bpx').click(); }); addEventListener('keyup',e=>keys[e.code]=false);
+const keys={}; addEventListener('keydown',e=>{ keys[e.code]=true; if(e.code==='Space'&&TURM){ e.preventDefault(); fire(); } if(e.code==='KeyE'){ if(TURM||nearTurret()){ turret(); return; } if(nearLadder()){ climb(); lastRoom=''; } else if(nearCockpit()) goEP7(); } if(e.code==='Escape'&&bp.style.display==='block') document.getElementById('bpx').click(); }); addEventListener('keyup',e=>keys[e.code]=false);
 const ptrs=new Map(); let pinch=0; cv.addEventListener('pointerdown',e=>{ ptrs.set(e.pointerId,[e.clientX,e.clientY]); }); cv.addEventListener('pointerup',e=>{ ptrs.delete(e.pointerId); pinch=0; }); cv.addEventListener('pointercancel',e=>{ ptrs.delete(e.pointerId); pinch=0; });
 let drag=null; cv.addEventListener('pointerdown',e=>{ drag={x:e.clientX,y:e.clientY,id:e.pointerId}; cv.setPointerCapture(e.pointerId); cv.style.cursor='grabbing'; });
 cv.addEventListener('pointermove',e=>{ if(ptrs.has(e.pointerId)) ptrs.set(e.pointerId,[e.clientX,e.clientY]); if(EXT&&ptrs.size===2){ const [a,b]=[...ptrs.values()], dd=Math.hypot(a[0]-b[0],a[1]-b[1]); if(pinch) er=Math.max(18,Math.min(110,er*pinch/dd)); pinch=dd; return; } if(!drag||drag.id!==e.pointerId) return; if(EXT){ eth-=(e.clientX-drag.x)*0.006; eph=Math.max(-1.2,Math.min(1.3,eph+(e.clientY-drag.y)*0.004)); drag.x=e.clientX; drag.y=e.clientY; return; } yaw-=(e.clientX-drag.x)*0.005; pitch=Math.max(-1.2,Math.min(1.2,pitch-(e.clientY-drag.y)*0.004)); drag.x=e.clientX; drag.y=e.clientY; });
@@ -795,10 +832,14 @@ addEventListener('resize',resize); resize();
 build('ok');
 document.getElementById('load').remove();
 if(location.hash==='#hangar'){ lvl=0; py=0; px=33.2; pz=3.65; yaw=Math.PI/2; pitch=0; lastRoom=''; warpFX(-1); try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} }
+window.__S={set:(l,x,z,y,p)=>{ lvl=l; py=FL[l]; px=x; pz=z; yaw=y; pitch=p||0; lastRoom=''; }, turret:()=>turret(), fire:()=>fire(), ext:()=>bext.click()};
 drawMap();
 let last=performance.now(), t0=0;
 function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt;
-  if(EXT){ eth+=dt*0.05; cam.position.set(17+er*Math.cos(eph)*Math.sin(eth),2.8+er*Math.sin(eph),3.65+er*Math.cos(eph)*Math.cos(eth)); cam.lookAt(17,2.8,3.65); ren.render(scene,cam); requestAnimationFrame(loop); return; }
+  if(EXT){ if(SHM) SHM.opacity=0.08+Math.sin(t0*2.2)*0.035; eth+=dt*0.05; cam.position.set(17+er*Math.cos(eph)*Math.sin(eth),2.8+er*Math.sin(eph),3.65+er*Math.cos(eph)*Math.cos(eth)); cam.lookAt(17,2.8,3.65); ren.render(scene,cam); requestAnimationFrame(loop); return; }
+  if(TURM&&TUR){ if(keys.ArrowLeft||keys.KeyA)yaw+=1.2*dt; if(keys.ArrowRight||keys.KeyD)yaw-=1.2*dt; if(keys.ArrowUp||keys.KeyW)pitch+=dt; if(keys.ArrowDown||keys.KeyS)pitch-=dt; pitch=Math.max(-0.3,Math.min(1.2,pitch));
+    TUR.H.rotation.y=yaw-Math.PI/2; TUR.G.rotation.z=-pitch; tcool=Math.max(0,tcool-dt); TUR.beam.visible=tcool>0.22; TUR.beam.material.opacity=0.5+Math.random()*0.5;
+    cam.position.set(12.45+Math.sin(yaw)*0.35,8.75,5.0+Math.cos(yaw)*0.35); cam.rotation.set(pitch,yaw,0); ambUpdate(); ui(); ren.render(scene,cam); requestAnimationFrame(loop); return; }
   let f=0,s=0; if(keys.KeyW||keys.ArrowUp)f+=1; if(keys.KeyS||keys.ArrowDown)f-=1; if(keys.KeyA)s-=1; if(keys.KeyD)s+=1; if(keys.ArrowLeft)yaw+=1.8*dt; if(keys.ArrowRight)yaw-=1.8*dt;
   f-=jv[1]; s+=jv[0]; const sp=(keys.ShiftLeft?3.2:1.9)*dt, L=Math.hypot(f,s); if(L>1){f/=L;s/=L;}
   if(f||s){ const fx=-Math.sin(yaw), fz=-Math.cos(yaw), rx=Math.cos(yaw), rz=-Math.sin(yaw); tryMove((fx*f+rx*s)*sp,(fz*f+rz*s)*sp); }
