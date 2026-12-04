@@ -83,7 +83,7 @@ body.min #tog,body.min #room span{display:none}
 // ===== three =====
 const cv=document.getElementById('c');
 const ren=new THREE.WebGLRenderer({canvas:cv,antialias:true}); ren.setPixelRatio(Math.min(devicePixelRatio,2));
-const scene=new THREE.Scene(); const cam=new THREE.PerspectiveCamera(72,1,0.05,6000); cam.rotation.order='YXZ';
+let SKYM=null, PLNM=null; const scene=new THREE.Scene(); const cam=new THREE.PerspectiveCamera(72,1,0.05,6000); cam.rotation.order='YXZ';
 const TS=1.6;
 function ctex(w,h,draw,rep){ const c=document.createElement('canvas'); c.width=w; c.height=h; draw(c.getContext('2d'),w,h); const t=new THREE.CanvasTexture(c); if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;} t.anisotropy=8; return t; }
 let SEED=7; const rnd=()=>{ SEED=(SEED*16807)%2147483647; return SEED/2147483647; };
@@ -123,9 +123,9 @@ const M={wall:S(0xa3abb1,0.45,0.55,{map:texPlate,bumpMap:bumpPlate,bumpScale:0.0
   [[0,3.9,0,10,0.6,0xffe2b0],[-9.9,2,0,0.2,1.2,0xffb648],[9.9,2,3,0.2,1,0x6fd3ff],[4,3.9,-6,3,0.5,0xfff2dc]].forEach(([x,y,z,w,h,c])=>{ const p=new THREE.Mesh(new THREE.BoxGeometry(w,h,Math.max(w,0.6)),new THREE.MeshBasicMaterial({color:c})); p.position.set(x,y,z); es.add(p); });
   const pm=new THREE.PMREMGenerator(ren); scene.environment=pm.fromScene(es,0.03).texture; }
 // cielo exterior y planeta
-{ const sky=new THREE.Mesh(new THREE.SphereGeometry(2600,32,16),new THREE.MeshBasicMaterial({map:texStars,side:THREE.BackSide})); scene.add(sky);
+{ const sky=new THREE.Mesh(new THREE.SphereGeometry(2600,32,16),new THREE.MeshBasicMaterial({map:texStars,side:THREE.BackSide,depthWrite:false})); sky.renderOrder=-1; scene.add(sky); SKYM=sky;
   const pt=ctex(512,256,(g,w,h)=>{ g.fillStyle='#2f5d3a'; g.fillRect(0,0,w,h); for(let i=0;i<60;i++){g.fillStyle=`rgba(${20+Math.random()*60|0},${80+Math.random()*60|0},${60+Math.random()*40|0},.6)`; g.beginPath(); g.ellipse(Math.random()*w,Math.random()*h,20+Math.random()*60,8+Math.random()*20,0,0,7); g.fill();} g.fillStyle='rgba(255,255,255,.35)'; for(let i=0;i<40;i++){g.fillRect(Math.random()*w,Math.random()*h,30+Math.random()*80,3);} });
-  const pl=new THREE.Mesh(new THREE.SphereGeometry(420,40,24),new THREE.MeshLambertMaterial({map:pt})); pl.position.set(-1400,-500,900); scene.add(pl);
+  const pl=new THREE.Mesh(new THREE.SphereGeometry(420,40,24),new THREE.MeshLambertMaterial({map:pt})); pl.position.set(-1400,-500,900); scene.add(pl); PLNM=pl;
   const sun=new THREE.DirectionalLight(0xfff1d8,0.55); sun.position.set(-500,400,600); scene.add(sun); }
 const hemi=new THREE.HemisphereLight(0xdde6ee,0x2a2218,0.55); scene.add(hemi);
 // imágenes del blog (portadas) como pantallas de a bordo
