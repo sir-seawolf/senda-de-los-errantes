@@ -53,14 +53,36 @@ body.cb #map{display:none}body.cb #hud{top:76px}body.cb #tog{z-index:30}
 #bp{position:fixed;inset:0;display:none;background:var(--bp)}
 #bp canvas{position:absolute;inset:0;width:100%;height:100%}
 #bpx{position:absolute;top:12px;right:12px;font:700 15px Inter,sans-serif;min-height:44px;padding:8px 16px;border-radius:8px;border:2px solid #cfe6ff;background:transparent;color:#fff;cursor:pointer}
-#load{position:fixed;inset:0;display:grid;place-items:center;color:#cfd8de;font:600 18px "Barlow Condensed",Inter,sans-serif;letter-spacing:.04em}
+#start{position:fixed;inset:0;z-index:80;display:grid;place-items:end center;padding:24px 16px max(28px,env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(5,7,10,.15) 0%,rgba(5,7,10,.55) 45%,#05070a 82%),url(img/portada_teseo.jpg) center 18%/cover no-repeat #05070a;transition:opacity .6s}
+#start.out{opacity:0;pointer-events:none}
+.st-box{width:min(460px,100%);text-align:center}
+.st-k{margin:0;font:600 13px Inter,sans-serif;letter-spacing:.04em;color:#ffb648}
+#start h1{margin:4px 0 2px;font:600 clamp(52px,14vw,84px)/0.95 "Barlow Condensed",Inter,sans-serif;color:#f3efe6;text-shadow:0 4px 24px rgba(0,0,0,.7)}
+.st-s{margin:0 0 18px;color:#cfd8de;font-size:15px}
+.st-bar{height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}.st-bar i{display:block;height:100%;width:0;background:#ffb648;transition:width .25s}
+#stmsg{margin:8px 0 16px;font-size:13px;color:#9fb0bb;min-height:18px}
+#stgo{width:100%;min-height:54px;border:0;border-radius:12px;background:#ffb648;color:#1a1205;font:700 19px Inter,sans-serif;cursor:pointer;box-shadow:0 6px 24px rgba(255,182,72,.25)}
+#stgo:disabled{background:#3a4652;color:#9fb0bb;box-shadow:none;cursor:default}#stgo:focus-visible{outline:3px solid #6fd3ff;outline-offset:3px}
+.st-m{display:inline-flex;align-items:center;gap:8px;margin-top:12px;font-size:14px;color:#cfd8de;min-height:44px}.st-m input{width:20px;height:20px;accent-color:#ffb648}
+.st-c{margin:6px 0 0;font-size:12px;color:#7d8a93}
 @media (pointer:coarse){#joy{display:block}#help{display:none}#lad{bottom:150px}#fire{bottom:208px}}
 @media(max-width:600px){#room b{font-size:18px}#tog button{font-size:13px;min-height:38px}#map canvas{width:66px}}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
-<div id="load">Encendiendo el Teseo…</div>
+<div id="start" role="dialog" aria-modal="true" aria-labelledby="sttl">
+ <div class="st-box">
+  <p class="st-k">La Senda de los Errantes · El Pecio de Seawolf</p>
+  <h1 id="sttl">El Teseo</h1>
+  <p class="st-s">Recorrido por la nave · versión 0.3</p>
+  <div class="st-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="stpb"><i id="stbar"></i></div>
+  <p id="stmsg">Encendiendo el Teseo…</p>
+  <button id="stgo" type="button" disabled>Subir a bordo</button>
+  <label class="st-m"><input type="checkbox" id="stmus" checked> Con música</label>
+  <p class="st-c">Música: La Senda de los Errantes · Imágenes: blog El Pecio de Seawolf · Modelos: Kenney (MIT) · Medidas supuestas</p>
+ </div>
+</div>
 <canvas id="c" aria-label="Vista en primera persona del interior del Teseo"></canvas>
 <div id="room" class="card"><b id="rn"><i>·</i>Pasillo</b><span id="ra">Cubierta de vida</span><button id="bmenu" type="button" aria-expanded="true">«</button></div>
 <div id="map" class="card"><canvas id="mc" width="180" height="770" aria-label="Minimapa de la cubierta actual: toca una estancia para ir a ella"></canvas></div>
@@ -81,6 +103,10 @@ body.cb #map{display:none}body.cb #hud{top:76px}body.cb #tog{z-index:30}
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
 {
+// pantalla de carga: progreso real de imágenes, texturas y modelos
+const ST={l:0,t:0,ok:false}; { const bar=document.getElementById('stbar'), pb=document.getElementById('stpb'), msg=document.getElementById('stmsg');
+  ST.show=()=>{ const k=ST.t?ST.l/ST.t:0, pct=Math.round((ST.ok?1:k)*100); bar.style.width=pct+'%'; pb.setAttribute('aria-valuenow',pct); msg.textContent=ST.ok?'Todo a bordo. Cuando quieras.':`Cargando piezas de la nave… ${ST.l} de ${ST.t||'?'}`; };
+  THREE.DefaultLoadingManager.onProgress=(u,l,t)=>{ ST.l=l; ST.t=t; ST.show(); }; }
 // menús plegables: en el móvil empiezan recogidos para dejar ver la escena
 { const bm=document.getElementById('bmenu'), set=m=>{ document.body.classList.toggle('min',m); bm.setAttribute('aria-expanded',String(!m)); bm.textContent=m?'☰':'«'; bm.setAttribute('aria-label',m?'Mostrar menús':'Recoger menús'); };
   let m=matchMedia('(max-width:700px),(pointer:coarse)').matches; try{ const v=localStorage.getItem('teseoMenu'); if(v!==null) m=v==='1'; }catch(e){} set(m);
@@ -845,7 +871,13 @@ function jm(e){ const r=joy.getBoundingClientRect(); let dx=e.clientX-r.left-r.w
 function resize(){ const w=innerWidth,h=innerHeight; ren.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); if(bp.style.display==='block') drawBP(); }
 addEventListener('resize',resize); resize();
 build('ok');
-document.getElementById('load').remove();
+{ const st=document.getElementById('start'), go=document.getElementById('stgo'), cb=document.getElementById('stmus');
+  try{ const m=localStorage.getItem('teseoMusica'); if(m!==null) cb.checked=m==='1'; }catch(e){}
+  const ready=()=>{ if(ST.ok) return; ST.ok=true; ST.show(); go.disabled=false; go.focus(); if(skip) enter(false); };
+  const enter=withMusic=>{ st.classList.add('out'); setTimeout(()=>st.remove(),650); if(withMusic&&cb.checked&&mus.paused) bmus.click(); };
+  const skip=location.hash==='#hangar';
+  THREE.DefaultLoadingManager.onLoad=ready; setTimeout(ready,9000); requestAnimationFrame(()=>{ if(ST.t&&ST.l>=ST.t) ready(); else if(!ST.t) setTimeout(()=>{ if(!ST.t) ready(); },1500); });
+  go.addEventListener('click',()=>{ try{ localStorage.setItem('teseoMusica',cb.checked?'1':'0'); }catch(e){} enter(true); }); }
 if(location.hash==='#hangar'){ lvl=0; py=0; px=33.2; pz=3.65; yaw=Math.PI/2; pitch=0; lastRoom=''; warpFX(-1); try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} }
 // ===== vuelo y combate: pilotar desde la cabina o disparar desde la torreta =====
 // el Teseo se queda quieto en sus coordenadas; lo que se mueve es el mundo (WORLD), al revés
