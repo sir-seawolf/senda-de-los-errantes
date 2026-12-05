@@ -698,8 +698,32 @@ function buildHull(){ hull=new THREE.Group(); cur=hull; SEED=99; const X0=-1.8,X
   box(X1,1.0,X1+0.2,6.3,-0.2,4.8,M.frame); box(X1+0.2,1.3,X1+0.24,6.0,0.2,0.5,M.haz); box(X1+0.2,1.3,X1+0.24,6.0,3.9,4.2,M.haz);
   const big=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.4,1.6,20),M.frame); big.rotation.z=Math.PI/2; big.position.set(X1+0.8,5.8,3.65); hull.add(big);
   const bg=new THREE.Mesh(new THREE.CircleGeometry(1.0,20),M.amb); bg.rotation.y=Math.PI/2; bg.position.set(X1+1.61,5.8,3.65); hull.add(bg);
-    turretTop(Y1);
+    turretTop(Y1); grafitis(X0,X1,Z0,Z1,PM);
   cur=null; hull.visible=false; scene.add(hull); }
+// grafitis del casco: lo que la gente pintó mientras la nave estaba posada, solo hasta donde llega un brazo (unos 2,5 m sobre el suelo)
+// estilos de los mundos visitados (Oasis, Kawalapiti, el Vertedero, EP-7 y EP-9), runas de los errantes y símbolos de las corporaciones; algunos tapados por chapas nuevas o desconchados
+const GROUND=-2.75;
+function grafitis(X0,X1,Z0,Z1,PM){ const tl=new THREE.TextureLoader(), mats={};
+  const gm=k=>mats[k]||(mats[k]=(()=>{ const m=S(0xffffff,0,0.85,{transparent:true,alphaTest:0.04,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}); tl.load('img/grafitis/'+k+'.png',t=>{ t.anisotropy=8; m.map=t; m.needsUpdate=true; }); m.visible=true; return m; })());
+  const yb=-1.55, H=1.3, T=0.42; // banda pintable: del bajo del casco a unos 2,5 m del suelo
+  const side=(sg,list)=>{ const z=sg<0?Z0:Z1;
+    list.forEach(([k,x0,x1,cov])=>{ const pl=PM[(Math.abs(x0*7)|0)%PM.length];
+      box(x0-0.12,sg<0?z-T:z,x1+0.12,sg<0?z:z+T,yb-0.05,yb+H+0.1,pl); // chapa lisa donde pintaron
+      const p=new THREE.Mesh(new THREE.PlaneGeometry(x1-x0,H),gm(k)); p.position.set((x0+x1)/2,yb+H/2,z+sg*(T+0.012)); if(sg<0) p.rotation.y=Math.PI; p.renderOrder=2; hull.add(p);
+      if(cov){ const [a,b,c,d]=cov; box(x0+(x1-x0)*a,sg<0?z-T-0.06:z+T,x0+(x1-x0)*b,sg<0?z-T:z+T+0.06,yb+H*c,yb+H*d,PM[(PM.length-1-(Math.abs(x0|0)%PM.length))]); // chapa nueva encima
+        for(let u=x0+(x1-x0)*a+0.12;u<x0+(x1-x0)*b-0.05;u+=0.35) [c,d].forEach(v=>{ const r=new THREE.Mesh(new THREE.CylinderGeometry(0.025,0.025,0.03,6),M.steel); r.rotation.x=Math.PI/2; r.position.set(u,yb+H*v+(v===c?0.06:-0.06),z+sg*(T+0.075)); hull.add(r); }); } }); };
+  side(-1,[['kaw1',-1.2,4.4],['oas1',5.0,10.2,[0.66,1.0,0.0,0.82]],['run1',10.8,14.0],['tec',14.8,19.8,[0.0,0.22,0.15,1.0]],['sta',20.6,26.0],['chaf',26.6,29.6],['run3',30.2,34.8,[0.55,0.8,0.3,1.0]]]);
+  side(1,[['mort',-1.0,2.6,[0.62,1.0,0.5,1.05]],['kaw2',3.2,7.4,[0.38,0.6,0.0,1.05]],['prim',8.0,10.6],['oas2',11.2,15.8,[0.0,0.3,0.0,0.7]],['run2',16.4,19.6],['run1',24.2,27.4],['kaw1',28.6,34.2,[0.7,1.0,0.2,1.0]]]);
+  // el nombre, pintado como en un barco, a los dos lados junto a la proa
+  [-1,1].forEach(sg=>{ const z=sg<0?Z0:Z1; box(1.4,sg<0?z-T:z,14.6,sg<0?z:z+T,2.58,5.32,PM[5]);
+    const p=new THREE.Mesh(new THREE.PlaneGeometry(11,2.6),gm('nom')); p.position.set(8,3.95,z+sg*(T+0.012)); if(sg<0) p.rotation.y=Math.PI; p.renderOrder=2; hull.add(p); }); }
+// suelo donde está posada (solo en la vista de fuera)
+let ground=null;
+function ensureGround(){ if(ground) return ground; const t=ctex(512,512,(g,w,h)=>{ SEED=404; const gr=g.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2); gr.addColorStop(0,'rgba(78,68,56,1)'); gr.addColorStop(0.55,'rgba(66,58,48,1)'); gr.addColorStop(1,'rgba(40,36,32,0)'); g.fillStyle=gr; g.fillRect(0,0,w,h);
+    for(let i=0;i<1800;i++){ const x=rnd()*w,y=rnd()*h,d=Math.hypot(x-w/2,y-h/2)/(w/2); if(d>0.95) continue; g.fillStyle=rnd()<0.5?'rgba(40,34,28,.25)':'rgba(170,150,120,.2)'; g.fillRect(x,y,1+rnd()*4,1+rnd()*3); }
+    g.fillStyle='rgba(30,26,22,.35)'; g.beginPath(); g.ellipse(w/2,h/2,w*0.29,h*0.1,0,0,Math.PI*2); g.fill(); });
+  ground=new THREE.Mesh(new THREE.CircleGeometry(60,48),new THREE.MeshStandardMaterial({map:t,transparent:true,roughness:1,metalness:0,depthWrite:false})); ground.rotation.x=-Math.PI/2; ground.position.set(17,GROUND,3.65); ground.renderOrder=-1; ground.visible=false; scene.add(ground); return ground; }
+
 // torreta dorsal: cúpula de cristal con un cañón láser ligero; la cabeza gira (devuelve la cabeza y el cañón)
 function turretTop(Y){ const X=12.45, Z=5.0, P=cur||grp, add=(o,a,b,c,par)=>{ o.position.set(a,b,c); (par||P).add(o); return o; };
   const base=add(new THREE.Mesh(new THREE.CylinderGeometry(1.55,1.75,0.38,28),M.frame),X,Y+0.19,Z); const rg=add(new THREE.Mesh(new THREE.TorusGeometry(1.5,0.06,8,32),M.bronze),X,Y+0.38,Z); rg.rotation.x=Math.PI/2;
@@ -783,7 +807,7 @@ function goHangar(){ lvl=0; py=0; px=19.6; pz=2.6; yaw=-Math.PI/2-0.15; pitch=0.
 document.querySelectorAll('[data-deck]').forEach(b=>b.addEventListener('click',()=>{ const d=b.dataset.deck; if(d==='h') goHangar(); else { lvl=+d; py=FL[lvl]; px=lvl?4.8:6.6; pz=3.65; yaw=-Math.PI/2; pitch=0; lastRoom=''; } }));
 document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>{ ver=b.dataset.v; document.querySelectorAll('[data-v]').forEach(q=>q.setAttribute('aria-pressed',String(q===b))); build(ver); }));
 const bext=document.getElementById('bext');
-bext.addEventListener('click',()=>{ if(FLY||CB) return; EXT=!EXT; bext.setAttribute('aria-pressed',String(EXT)); if(EXT) ensureHull(); hull.visible=EXT; grp.visible=!EXT; extL.visible=extF.visible=EXT; hemi.intensity=EXT?0.9:(ver==='pecio'?0.22:0.5); document.getElementById('map').style.display=EXT?'none':''; lad.style.display='none'; if(EXT){ rn.textContent='El Teseo por fuera'; ra.textContent='Arrastra para girar · rueda o dos dedos para acercar · imagen de referencia: blog'; scene.fog=null; } else { lastRoom=''; build(ver); } });
+bext.addEventListener('click',()=>{ if(FLY||CB) return; EXT=!EXT; bext.setAttribute('aria-pressed',String(EXT)); if(EXT) ensureHull(); hull.visible=EXT; ensureGround().visible=EXT; grp.visible=!EXT; extL.visible=extF.visible=EXT; hemi.intensity=EXT?0.9:(ver==='pecio'?0.22:0.5); document.getElementById('map').style.display=EXT?'none':''; lad.style.display='none'; if(EXT){ rn.textContent='El Teseo por fuera'; ra.textContent='Posada en tierra: grafitis de los mundos que ha pisado, hasta donde llega un brazo · arrastra para girar · rueda o dos dedos para acercar'; scene.fog=null; } else { lastRoom=''; build(ver); } });
 addEventListener('wheel',e=>{ if(EXT){ er=Math.max(18,Math.min(110,er*(1+e.deltaY*0.001))); } },{passive:true});
 const mus=document.getElementById('mus'), bmus=document.getElementById('bmus'), bamb=document.getElementById('bamb'), vol=document.getElementById('vol');
 try{ const v=localStorage.getItem('teseoVol'); if(v!==null) vol.value=v; }catch(e){}
@@ -1021,7 +1045,7 @@ window.__S={end:w=>{ if(CB){ CB.kd=5; CB.ka=1; CB.over=true; finishRound(w,'Prue
 drawMap();
 let last=performance.now(), t0=0;
 function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt;
-  if(EXT){ if(SHM) SHM.opacity=0.08+Math.sin(t0*2.2)*0.035; eth+=dt*0.05; cam.position.set(17+er*Math.cos(eph)*Math.sin(eth),2.8+er*Math.sin(eph),3.65+er*Math.cos(eph)*Math.cos(eth)); cam.lookAt(17,2.8,3.65); ren.render(scene,cam); requestAnimationFrame(loop); return; }
+  if(EXT){ if(SHM) SHM.opacity=0.08+Math.sin(t0*2.2)*0.035; eth+=dt*0.05; eph=Math.max(eph,Math.asin(Math.max(-1,(GROUND+0.6-1.2)/er))); cam.position.set(17+er*Math.cos(eph)*Math.sin(eth),1.2+er*Math.sin(eph),3.65+er*Math.cos(eph)*Math.cos(eth)); cam.lookAt(17,1.2,3.65); ren.render(scene,cam); requestAnimationFrame(loop); return; }
   if(CB) cbUpdate(dt); radarDraw(); if((fireHeld||keys.Space)&&(FLY||TURM)) fire();
   if(FLY){ flyUpdate(dt); ren.render(scene,cam); requestAnimationFrame(loop); return; }
   if(TURM&&TUR){ if(keys.ArrowLeft||keys.KeyA)yaw+=1.2*dt; if(keys.ArrowRight||keys.KeyD)yaw-=1.2*dt; if(keys.ArrowUp||keys.KeyW)pitch+=dt; if(keys.ArrowDown||keys.KeyS)pitch-=dt; pitch=Math.max(-0.3,Math.min(1.2,pitch));
