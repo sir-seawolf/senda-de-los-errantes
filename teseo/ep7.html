@@ -644,37 +644,57 @@ function furniture(){ const y0=FL[0];
 { const bm=document.getElementById('bmenu'), set=m=>{ document.body.classList.toggle('min',m); bm.setAttribute('aria-expanded',String(!m)); bm.textContent=m?'☰':'«'; bm.setAttribute('aria-label',m?'Mostrar menús':'Recoger menús'); };
   let m=matchMedia('(max-width:700px),(pointer:coarse)').matches; try{ const v=localStorage.getItem('teseoMenu'); if(v!==null) m=v==='1'; }catch(e){} set(m);
   bm.addEventListener('click',()=>{ const n=!document.body.classList.contains('min'); set(n); try{ localStorage.setItem('teseoMenu',n?'1':'0'); }catch(e){} }); }
-// ===== el colmillo por fuera: casco curvo de ~300 m, anillo de mantenimiento y la boca del hangar encendida =====
-let fang=null, eth=-2.5, eph=0.22, er=290; const extL=new THREE.DirectionalLight(0xffe6c8,1.1); extL.position.set(-300,260,-200); const extF=new THREE.DirectionalLight(0x9fc4ff,0.45); extF.position.set(300,-100,300); extL.visible=extF.visible=false; scene.add(extL,extF);
+// ===== el colmillo por fuera: estación vertical de ~300 m, ancha arriba (corona con los nueve niveles y el hangar) y cada vez más estrecha hacia la punta =====
+let fang=null, eth=-2.75, eph=0.12, er=360; const extL=new THREE.DirectionalLight(0xffe6c8,1.1); extL.position.set(-300,260,-200); const extF=new THREE.DirectionalLight(0x9fc4ff,0.45); extF.position.set(300,-100,300); extL.visible=extF.visible=false; scene.add(extL,extF);
 const texFang=ctex(1024,256,(g,w,h)=>{ SEED=303; g.fillStyle='#b9b4a2'; g.fillRect(0,0,w,h); speckle(g,w,h,20);
   for(let i=0;i<260;i++){ const x=rnd()*w,y=rnd()*h,a=10+rnd()*70,b=6+rnd()*30, c=rnd(); g.fillStyle=c<0.25?'rgba(60,55,45,.35)':c<0.4?'rgba(140,90,50,.35)':'rgba(255,255,255,.08)'; g.fillRect(x,y,a,b); g.strokeStyle='rgba(30,30,30,.35)'; g.strokeRect(x,y,a,b); }
   for(let i=0;i<w;i+=64){ g.fillStyle='rgba(30,30,30,.4)'; g.fillRect(i,0,2,h); }
   for(let i=0;i<120;i++){ const x=rnd()*w,y=h*0.35+rnd()*h*0.3; g.fillStyle=rnd()<0.18?'#ffd38a':'#2a2e33'; g.fillRect(x,y,4,3); } },true);
 texFang.repeat.set(10,3);
-function buildFang(){ fang=new THREE.Group(); const N=90, Mr=40, ctr=t=>new THREE.Vector3(-30+t*330,95*t*t,-55*t*t*t), rad=t=>Math.max(0.5,34*Math.pow(1-t,0.8));
-  const pos=[], uv=[], idx=[], UP=new THREE.Vector3(0,1,0), frame=t=>{ const T=ctr(Math.min(1,t+0.005)).sub(ctr(Math.max(0,t-0.005))).normalize(), S=new THREE.Vector3().crossVectors(T,UP).normalize(), U=new THREE.Vector3().crossVectors(S,T); return [T,S,U]; };
-  for(let i=0;i<=N;i++){ const t=i/N, c=ctr(t), r=rad(t), [,S,U]=frame(t); for(let j=0;j<=Mr;j++){ const a=j/Mr*Math.PI*2, k=1+0.06*Math.sin(a*3)*(1-t); const p=c.clone().addScaledVector(S,Math.cos(a)*r*k).addScaledVector(U,Math.sin(a)*r*0.78*k); pos.push(p.x,p.y,p.z); uv.push(t,j/Mr); } }
-  for(let i=0;i<N;i++) for(let j=0;j<Mr;j++){ const a=i*(Mr+1)+j, b=a+Mr+1; idx.push(a,b,a+1,b,b+1,a+1); }
+function buildFang(){ fang=new THREE.Group();
+  // EP-7 en vertical: corona ancha arriba (los nueve niveles y el hangar) y el colmillo que se estrecha hacia abajo, con una ligera curva
+  const TOP=48, TIP=-255, RC=50, OV=0.82, bx=y=>y>=0?0:30*Math.pow(-y/(-TIP),2.2);
+  const rad=y=>{ if(y>TOP) return Math.sqrt(Math.max(0,1-Math.pow((y-TOP)/12,2)))*RC*0.96+ (y<TOP+11?0:0);
+    if(y>=0) return RC*(1+0.04*Math.sin(Math.PI*y/TOP));
+    if(y>-6) return RC+3.5*Math.sin(Math.PI*(-y)/6); // reborde bajo la corona
+    const s=(y-TIP)/(-TIP); return Math.max(0.4,RC*0.96*Math.pow(s,0.62)); };
+  const YS=[]; for(let y=TOP+12;y>TOP;y-=1.5) YS.push(y); for(let y=TOP;y>=-6;y-=2) YS.push(y); for(let y=-8;y>TIP;y-=6) YS.push(y); YS.push(TIP);
+  const Mr=64, pos=[], uv=[], idx=[];
+  YS.forEach((y,i)=>{ const r=rad(y), cx=bx(y); for(let j=0;j<=Mr;j++){ const a=j/Mr*Math.PI*2, k=1+0.035*Math.sin(a*5)*(y<0?1:0); pos.push(cx+Math.sin(a)*r*k,y,Math.cos(a)*r*OV*k); uv.push(j/Mr,(y-TIP)/(TOP+12-TIP)); } });
+  for(let i=0;i<YS.length-1;i++) for(let j=0;j<Mr;j++){ const ym=(YS[i]+YS[i+1])/2, am=(j+0.5)/Mr*Math.PI*2; if(ym>0&&ym<22.5&&Math.cos(am)<0&&Math.abs(Math.sin(am)*rad(ym))<28.5) continue; // hueco de la boca del hangar
+    const a=i*(Mr+1)+j, b=a+Mr+1; idx.push(a,a+1,b,b,a+1,b+1); }
   const geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2)); geo.setIndex(idx); geo.computeVertexNormals();
-  const HM=S(0xffffff,0.55,0.55,{map:texFang,side:THREE.DoubleSide}); fang.add(new THREE.Mesh(geo,HM));
-  // raíz: tapa ancha con la boca del hangar y su campo de fuerza azul
-  { const cap=new THREE.Mesh(new THREE.CircleGeometry(34,48),S(0x8f8a7a,0.5,0.6,{map:texPlate})); cap.scale.set(1,0.78,1); cap.rotation.y=-Math.PI/2; cap.position.set(-30.2,0,0); fang.add(cap);
-    const mouth=new THREE.Mesh(new THREE.PlaneGeometry(22,13),new THREE.MeshBasicMaterial({color:0x4fb8ff,transparent:true,opacity:0.75})); mouth.rotation.y=-Math.PI/2; mouth.position.set(-30.6,-8,0); fang.add(mouth);
-    const glow=new THREE.Mesh(new THREE.PlaneGeometry(18,10),new THREE.MeshBasicMaterial({color:0xffd9a0})); glow.rotation.y=-Math.PI/2; glow.position.set(-30.5,-8.6,0); fang.add(glow);
-    const fr=new THREE.Mesh(new THREE.TorusGeometry(13,0.8,6,4),M.frame); fr.rotation.y=Math.PI/2; fr.rotation.x=Math.PI/4; fr.scale.set(1,0.62,1); fr.position.set(-30.7,-8,0); fang.add(fr);
-    for(let k=0;k<7;k++){ const l=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.5,1.2),M.amb); l.position.set(-30.9,-15.5,-10+k*3.3); fang.add(l); } }
-  // costillas: bandas oscuras a lo largo
-  for(let k=1;k<9;k++){ const t=k*0.1, c=ctr(t), [T]=frame(t), b=new THREE.Mesh(new THREE.TorusGeometry(rad(t)*1.01,0.9*(1-t)+0.2,8,48),M.frame); b.position.copy(c); b.lookAt(c.clone().add(T)); b.scale.set(1,0.78,1); fang.add(b); }
-  // anillo de mantenimiento con gravedad parcial (el campo de béisbol de Kais) y radios
-  { const t=0.2, c=ctr(t), [T]=frame(t), R=rad(t)+16, ring=new THREE.Group(); ring.position.copy(c); ring.lookAt(c.clone().add(T)); fang.add(ring);
-    const tor=new THREE.Mesh(new THREE.TorusGeometry(R,2.4,10,72),S(0x9a9484,0.6,0.5,{map:texPlate})); ring.add(tor);
-    for(let k=0;k<6;k++){ const a=k*Math.PI/3, s=new THREE.Mesh(new THREE.CylinderGeometry(0.8,0.8,16,8),M.frame); s.position.set(Math.cos(a)*(R-8),Math.sin(a)*(R-8),0); s.rotation.z=a+Math.PI/2; ring.add(s); }
-    for(let k=0;k<24;k++){ const a=k*Math.PI/12, l=new THREE.Mesh(new THREE.BoxGeometry(0.8,0.8,0.8),k%4?M.amb:M.green); l.position.set(Math.cos(a)*(R+2.4),Math.sin(a)*(R+2.4),0); ring.add(l); } }
-  // antenas y parabólicas del lomo, cerca de comunicaciones
-  [[0.12,22],[0.16,30],[0.3,18]].forEach(([t,hh])=>{ const c=ctr(t), r=rad(t), m=new THREE.Mesh(new THREE.CylinderGeometry(0.35,0.35,hh,8),M.steel); m.position.set(c.x,c.y+r*0.78+hh/2,c.z); fang.add(m); });
-  { const c=ctr(0.08), d=new THREE.Mesh(new THREE.SphereGeometry(7,20,8,0,Math.PI*2,0,Math.PI/3),M.white); d.rotation.x=Math.PI*0.75; d.position.set(c.x,c.y+rad(0.08)*0.78+3,c.z+8); fang.add(d); }
-  // luces de posición en la punta
-  { const c=ctr(1), l=new THREE.Mesh(new THREE.SphereGeometry(1.2,10,8),M.red); l.position.copy(c); fang.add(l); }
+  texFang.repeat.set(8,9); fang.add(new THREE.Mesh(geo,S(0xffffff,0.55,0.55,{map:texFang,side:THREE.DoubleSide})));
+  // costillas oscuras a lo largo del colmillo
+  for(let y=-20;y>TIP+30;y-=22){ const r=rad(y), b=new THREE.Mesh(new THREE.TorusGeometry(r*1.012,0.5+r*0.025,8,64),M.frame); b.rotation.x=Math.PI/2; b.scale.set(1,OV,1); b.position.set(bx(y),y,0); fang.add(b); }
+  [0,TOP].forEach(y=>{ const b=new THREE.Mesh(new THREE.TorusGeometry(RC*1.04,1.1,8,72),M.frame); b.rotation.x=Math.PI/2; b.scale.set(1,OV,1); b.position.set(0,y,0); fang.add(b); });
+  // ventanas de la corona: los cinco niveles de abajo con luz, los cuatro de arriba apagados (alguna luz de emergencia)
+  { SEED=77; const lit=new THREE.MeshBasicMaterial({color:0xffd38a}), off=new THREE.MeshBasicMaterial({color:0x22272b}), em=new THREE.MeshBasicMaterial({color:0xff4a3a}), wg=new THREE.BoxGeometry(1.6,1.1,0.4);
+    FL.forEach((fy,l)=>{ if(l===0) return; const y=fy+1.8; for(let k=0;k<70;k++){ const a=k/70*Math.PI*2; if(y<24&&Math.abs(Math.sin(a))<0.62&&Math.cos(a)<0) continue; // la boca del hangar
+        const pw=!OFF(l), m=pw?(rnd()<0.62?lit:off):(rnd()<0.05?em:off), w=new THREE.Mesh(wg,m), r=rad(y)*1.003; w.position.set(Math.sin(a)*r,y,Math.cos(a)*r*OV); w.lookAt(Math.sin(a)*r*2,y,Math.cos(a)*r*OV*2); fang.add(w); } }); }
+  // boca del hangar (56 × 22 m) con su campo de fuerza azul y el Teseo dentro, encendida
+  { const zf=-RC*OV*Math.sqrt(1-Math.pow(28/RC,2))-0.5;
+    const back=new THREE.Mesh(new THREE.BoxGeometry(56,22,26),new THREE.MeshBasicMaterial({color:0x4a3826,side:THREE.BackSide})); back.position.set(0,11,zf+13); fang.add(back);
+    const glow=new THREE.Mesh(new THREE.PlaneGeometry(54,20),new THREE.MeshBasicMaterial({color:0xffd9a0})); glow.position.set(0,12,zf+25.8); glow.material.side=THREE.DoubleSide; fang.add(glow);
+    const ship=new THREE.Mesh(new THREE.BoxGeometry(36,7,9),new THREE.MeshBasicMaterial({color:0x4a3c30})); ship.position.set(-3,4.5,zf+13); fang.add(ship);
+    const ff=new THREE.Mesh(new THREE.PlaneGeometry(56,22),new THREE.MeshBasicMaterial({color:0x4fb8ff,transparent:true,opacity:0.16,depthWrite:false,side:THREE.DoubleSide})); ff.position.set(0,11,zf); fang.add(ff);
+    [[0,22.6,58,1.4],[0,-0.6,58,1.4]].forEach(([x,y,w,h])=>{ const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,3),M.frame); b.position.set(x,y,zf-0.6); fang.add(b); });
+    [-28.6,28.6].forEach(x=>{ const b=new THREE.Mesh(new THREE.BoxGeometry(1.4,24,3),M.frame); b.position.set(x,11,zf-0.6); fang.add(b); });
+    for(let k=0;k<11;k++){ const l=new THREE.Mesh(new THREE.BoxGeometry(1.2,0.6,0.6),M.amb); l.position.set(-25+k*5,-1.6,zf-2.2); fang.add(l); } }
+  // el nombre en el casco, grande, para quien quiera verlo
+  { const t=ctex(1024,256,(g,w,h)=>{ g.clearRect(0,0,w,h); g.fillStyle='rgba(235,226,205,.92)'; g.font='900 190px "Barlow Condensed",Inter,sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('EP-7',w/2,h/2+8);
+      g.globalCompositeOperation='destination-out'; SEED=5; for(let i=0;i<260;i++){ g.fillStyle=`rgba(0,0,0,${0.3+rnd()*0.7})`; g.fillRect(rnd()*w,rnd()*h,2+rnd()*14,1+rnd()*5); } });
+    const nm=new THREE.Mesh(new THREE.CylinderGeometry(RC*1.06,RC*1.06,15,40,1,true,Math.PI-0.55,1.1),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,side:THREE.DoubleSide})); nm.scale.set(1,1,OV); nm.position.set(0,35,0); fang.add(nm); }
+  // anillo de mantenimiento con gravedad parcial (el campo de béisbol de Kais), abrazando el colmillo bajo la corona
+  { const y=-34, R=rad(y)+20, ring=new THREE.Group(); ring.position.set(bx(y),y,0); fang.add(ring);
+    const tor=new THREE.Mesh(new THREE.TorusGeometry(R,2.8,10,80),S(0x9a9484,0.6,0.5,{map:texPlate})); tor.rotation.x=Math.PI/2; ring.add(tor);
+    for(let k=0;k<6;k++){ const a=k*Math.PI/3, s=new THREE.Mesh(new THREE.CylinderGeometry(0.9,0.9,20,8),M.frame); s.position.set(Math.cos(a)*(R-10),0,Math.sin(a)*(R-10)); s.rotation.z=Math.PI/2; s.rotation.y=-a; ring.add(s); }
+    for(let k=0;k<28;k++){ const a=k*Math.PI/14, l=new THREE.Mesh(new THREE.BoxGeometry(0.9,0.9,0.9),k%4?M.amb:M.green); l.position.set(Math.cos(a)*(R+2.8),0,Math.sin(a)*(R+2.8)); ring.add(l); } }
+  // antenas y parabólicas sobre la cúpula (nivel 9)
+  [[-14,8,26],[10,-12,34],[22,10,20],[-24,-6,16]].forEach(([x,z,hh])=>{ const yb=TOP+10*Math.sqrt(Math.max(0,1-(x*x+z*z)/(RC*RC))), m=new THREE.Mesh(new THREE.CylinderGeometry(0.4,0.6,hh,8),M.steel); m.position.set(x,yb+hh/2,z); fang.add(m); const tip=new THREE.Mesh(new THREE.SphereGeometry(0.8,8,6),M.red); tip.position.set(x,yb+hh,z); fang.add(tip); });
+  { const d=new THREE.Mesh(new THREE.SphereGeometry(9,20,8,0,Math.PI*2,0,Math.PI/3),M.white); d.rotation.x=-0.6; d.position.set(-6,TOP+14,-18); fang.add(d); }
+  // la punta del colmillo con su luz roja
+  { const l=new THREE.Mesh(new THREE.SphereGeometry(1.6,10,8),M.red); l.position.set(bx(TIP),TIP,0); fang.add(l); }
   fang.visible=false; scene.add(fang); }
 // ===== jugador y colisiones =====
 let lvl=0, px=ARR[0], pz=ARR[1], py=0, yaw=Math.PI/2-0.12, pitch=0.2, EXT=false, FURN=true;
@@ -738,8 +758,8 @@ function spawnIn(r){ if(r[0]==='han'){ setLvl(0); px=ARR[0]; pz=ARR[1]; yaw=Math
   const cx=(r[4]+r[6])/2-px, cz=(r[5]+r[7])/2-pz; if(Math.hypot(cx,cz)>0.2) yaw=Math.atan2(-cx,-cz); pitch=0; }
 const bext=document.getElementById('bext');
 bext.addEventListener('click',()=>{ EXT=!EXT; bext.setAttribute('aria-pressed',String(EXT)); if(EXT&&!fang) buildFang(); fang.visible=EXT; grp.visible=!EXT; extL.visible=extF.visible=EXT; hemi.intensity=EXT?0.7:(OFF(lvl)?0.1:0.45); document.getElementById('map').style.display=EXT?'none':''; lad.style.display='none'; liftUI.style.display='none';
-  if(EXT){ rn.textContent='EP-7 por fuera'; ra.textContent='El colmillo: unos 300 m de casco curvo · arrastra para girar · rueda o dos dedos para acercar · forma supuesta a partir del blog'; } else lastRoom=''; });
-addEventListener('wheel',e=>{ if(EXT){ er=Math.max(120,Math.min(900,er*(1+e.deltaY*0.001))); } },{passive:true});
+  if(EXT){ rn.textContent='EP-7 por fuera'; ra.textContent='El colmillo: unos 300 m en vertical, ancho arriba y afilado hacia abajo · arrastra para girar · rueda o dos dedos para acercar · forma supuesta a partir del blog'; } else lastRoom=''; });
+addEventListener('wheel',e=>{ if(EXT){ er=Math.max(110,Math.min(1100,er*(1+e.deltaY*0.001))); } },{passive:true});
 // ===== sonido: música del juego y ambiente sintetizado por zonas =====
 const mus=document.getElementById('mus'), bmus=document.getElementById('bmus'), bamb=document.getElementById('bamb'), vol=document.getElementById('vol');
 try{ const v=localStorage.getItem('teseoVol'); if(v!==null) vol.value=v; }catch(e){}
@@ -813,7 +833,7 @@ document.getElementById('bpx').addEventListener('click',()=>{ bp.style.display='
 const keys={}; addEventListener('keydown',e=>{ keys[e.code]=true; if(e.code==='KeyE'){ if(nearBoard()) goTeseo(); else if(nearBecky()) transform(); } if(e.code==='Escape'&&bp.style.display==='block') document.getElementById('bpx').click(); }); addEventListener('keyup',e=>keys[e.code]=false);
 const ptrs=new Map(); let pinch=0; cv.addEventListener('pointerdown',e=>{ ptrs.set(e.pointerId,[e.clientX,e.clientY]); }); cv.addEventListener('pointerup',e=>{ ptrs.delete(e.pointerId); pinch=0; }); cv.addEventListener('pointercancel',e=>{ ptrs.delete(e.pointerId); pinch=0; });
 let drag=null; cv.addEventListener('pointerdown',e=>{ drag={x:e.clientX,y:e.clientY,id:e.pointerId}; cv.setPointerCapture(e.pointerId); cv.style.cursor='grabbing'; });
-cv.addEventListener('pointermove',e=>{ if(ptrs.has(e.pointerId)) ptrs.set(e.pointerId,[e.clientX,e.clientY]); if(EXT&&ptrs.size===2){ const [a,b]=[...ptrs.values()], dd=Math.hypot(a[0]-b[0],a[1]-b[1]); if(pinch) er=Math.max(120,Math.min(900,er*pinch/dd)); pinch=dd; return; } if(!drag||drag.id!==e.pointerId) return; if(EXT){ eth-=(e.clientX-drag.x)*0.006; eph=Math.max(-1.2,Math.min(1.3,eph+(e.clientY-drag.y)*0.004)); drag.x=e.clientX; drag.y=e.clientY; return; } yaw-=(e.clientX-drag.x)*0.005; pitch=Math.max(-1.2,Math.min(1.2,pitch-(e.clientY-drag.y)*0.004)); drag.x=e.clientX; drag.y=e.clientY; });
+cv.addEventListener('pointermove',e=>{ if(ptrs.has(e.pointerId)) ptrs.set(e.pointerId,[e.clientX,e.clientY]); if(EXT&&ptrs.size===2){ const [a,b]=[...ptrs.values()], dd=Math.hypot(a[0]-b[0],a[1]-b[1]); if(pinch) er=Math.max(110,Math.min(1100,er*pinch/dd)); pinch=dd; return; } if(!drag||drag.id!==e.pointerId) return; if(EXT){ eth-=(e.clientX-drag.x)*0.006; eph=Math.max(-1.2,Math.min(1.3,eph+(e.clientY-drag.y)*0.004)); drag.x=e.clientX; drag.y=e.clientY; return; } yaw-=(e.clientX-drag.x)*0.005; pitch=Math.max(-1.2,Math.min(1.2,pitch-(e.clientY-drag.y)*0.004)); drag.x=e.clientX; drag.y=e.clientY; });
 const endDrag=()=>{ drag=null; cv.style.cursor='grab'; }; cv.addEventListener('pointerup',endDrag); cv.addEventListener('pointercancel',endDrag);
 const joy=document.getElementById('joy'), knob=document.getElementById('knob'); let jv=[0,0], jid=null;
 joy.addEventListener('pointerdown',e=>{ jid=e.pointerId; joy.setPointerCapture(jid); jm(e); }); joy.addEventListener('pointermove',e=>{ if(e.pointerId===jid) jm(e); });
@@ -830,7 +850,7 @@ function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt;
   breath.forEach((b,i)=>{ const s=0.5+0.5*Math.sin(t0*b.f*6.283+i*1.7); if(b.col){ if(!b.c0) b.c0=b.m.color.clone(); b.m.color.copy(b.c0).multiplyScalar(0.3+0.7*s); } else if(b.em){ b.m.emissiveIntensity=0.5+1.3*s; } else b.m.opacity=b.base+b.amp*s; });
   spin.forEach(([o,a,s])=>o.rotation[a]+=dt*s);
   if(BK&&BK.p!=null){ BK.p+=dt*1.8; const A=BK.mode?BK.mk:BK.bk, Bg=BK.mode?BK.bk:BK.mk; if(BK.p<1){ A.scale.y=Math.max(0.02,1-BK.p); } else { if(A.visible){ A.visible=false; A.scale.y=1; Bg.visible=true; } Bg.scale.y=Math.min(1,Math.max(0.02,BK.p-1)); if(BK.p>=2){ Bg.scale.y=1; BK.mode=1-BK.mode; BK.p=null; lastRoom=''; } } }
-  if(EXT){ eth+=dt*0.03; cam.position.set(110+er*Math.cos(eph)*Math.sin(eth),20+er*Math.sin(eph),er*Math.cos(eph)*Math.cos(eth)); cam.lookAt(110,20,0); ren.render(scene,cam); requestAnimationFrame(loop); return; }
+  if(EXT){ eth+=dt*0.03; cam.position.set(er*Math.cos(eph)*Math.sin(eth),-70+er*Math.sin(eph),er*Math.cos(eph)*Math.cos(eth)); cam.lookAt(0,-70,0); ren.render(scene,cam); requestAnimationFrame(loop); return; }
   let f=0,s=0; if(keys.KeyW||keys.ArrowUp)f+=1; if(keys.KeyS||keys.ArrowDown)f-=1; if(keys.KeyA)s-=1; if(keys.KeyD)s+=1; if(keys.ArrowLeft)yaw+=1.8*dt; if(keys.ArrowRight)yaw-=1.8*dt;
   f-=jv[1]; s+=jv[0]; const sp=(keys.ShiftLeft?4.2:2.3)*dt, L=Math.hypot(f,s); if(L>1){f/=L;s/=L;}
   if(f||s){ const fx=-Math.sin(yaw), fz=-Math.cos(yaw), rx=Math.cos(yaw), rz=-Math.sin(yaw); tryMove((fx*f+rx*s)*sp,(fz*f+rz*s)*sp); }
