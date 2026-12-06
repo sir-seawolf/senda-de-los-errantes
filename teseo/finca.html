@@ -126,7 +126,11 @@ function slab(x0,z0,x1,z1){ box(x0,z0,x1,z1,H1,UF-0.03,M.cream); box(x0,z0,x1,z1
 slab(X0,Z0,ST.x0-0.2,Z1); slab(ST.x1+0.2,Z0,73,Z1); slab(ST.x0-0.2,Z0,ST.x1+0.2,ST.z0); slab(ST.x0-0.2,ST.z1+0.2,ST.x1+0.2,Z1); GAL.forEach(g=>slab(...g));
 box(X0,Z0,X1,Z1,H2-0.02,H2,M.cream); // techo de la planta alta
 // por dentro, las paredes exteriores llevan papel pintado, no la tablilla de fuera (la biblioteca ya va forrada de libros)
-box(X0+0.125,Z0,X0+0.135,Z1,0.36,H2,M.paper); box(X0,Z0+0.125,73,Z0+0.135,0.36,H2,M.paper); box(X0,Z1-0.135,73,Z1-0.125,0.36,H2,M.paper);
+box(X0+0.125,Z0,X0+0.135,Z1,0.36,H2,M.paper);
+// forro con hueco en las puertas (principal al sur, trasera al norte) y su marco por dentro
+const lining=(z,zs,gx0,gx1)=>{ box(X0,z-zs*0.005,gx0,z+zs*0.005,0.36,H2,M.paper); box(gx1,z-zs*0.005,73,z+zs*0.005,0.36,H2,M.paper); box(gx0,z-zs*0.005,gx1,z+zs*0.005,2.85,H2,M.paper);
+  box(gx0-0.12,z-zs*0.03,gx0,z+zs*0.03,0.36,2.97,M.trim); box(gx1,z-zs*0.03,gx1+0.12,z+zs*0.03,0.36,2.97,M.trim); box(gx0-0.12,z-zs*0.03,gx1+0.12,z+zs*0.03,2.85,2.97,M.trim); };
+lining(Z1-0.13,1,66.5,69.5); lining(Z0+0.13,1,69,70.5);
 [[X0-0.15,Z0,X0+0.15,Z1],[X1-0.15,Z0,X1+0.15,Z1],[X0,Z0-0.15,X1,Z0+0.15],[X0,Z1-0.15,X1,Z1+0.15]].forEach(r=>obst1.push(r));
 // cornisas y molduras blancas
 [0.35,H1+0.1,H2].forEach(y=>{ box(X0-0.15,Z1-0.1,X1+0.15,Z1+0.18,y,y+0.18,M.trim); box(X0-0.15,Z0-0.18,X1+0.15,Z0+0.1,y,y+0.18,M.trim); box(X0-0.18,Z0,X0+0.1,Z1,y,y+0.18,M.trim); box(X1-0.1,Z0,X1+0.18,Z1,y,y+0.18,M.trim); });
