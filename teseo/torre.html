@@ -148,7 +148,11 @@ for(let k=0;k<LV;k++) for(let i=0;i<9;i++){ container(i,k,0,!!OPEN[i+','+k]); co
 const MAST={x:4,z:-6,top:YR+26};
 { const g=new THREE.Group(); g.position.set(MAST.x,0,MAST.z); grp.add(g); const s=2.2, h=MAST.top;
   [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([a,b])=>{ const m=new THREE.Mesh(C(0.09,0.12,h,6),M.rust); m.position.set(a*s*(1-0.3*0)/1,h/2,b*s); g.add(m); });
-  for(let y=1;y<h;y+=1.6){ const w=s*2; [[0,s,0],[0,-s,0],[s,0,Math.PI/2],[-s,0,Math.PI/2]].forEach(([dx,dz,r])=>{ const m=new THREE.Mesh(B(w,0.06,0.06),M.rust); m.position.set(dx,y,dz); m.rotation.y=r; g.add(m); const d=new THREE.Mesh(B(Math.hypot(w,1.6),0.05,0.05),M.rust); d.position.set(dx,y+0.8,dz); d.rotation.set(0,r,(y/1.6)%2<1?0.67:-0.67); g.add(d); }); }
+  // celosía: travesaños horizontales en las cuatro caras y diagonales en zigzag (cruz de San Andrés alterna), bien alineadas
+  const st=1.6, w=s*2, L=Math.hypot(w,st), an=Math.atan2(st,w);
+  for(let y=0.8,n=0;y<h-0.5;y+=st,n++){ const sg=n%2?1:-1;
+    [s,-s].forEach(dz=>{ const m=new THREE.Mesh(B(w,0.06,0.06),M.rust); m.position.set(0,y,dz); g.add(m); const d=new THREE.Mesh(B(L,0.05,0.05),M.rust); d.position.set(0,y+st/2,dz); d.rotation.z=sg*an; g.add(d); });
+    [s,-s].forEach(dx=>{ const m=new THREE.Mesh(B(0.06,0.06,w),M.rust); m.position.set(dx,y,0); g.add(m); const d=new THREE.Mesh(B(0.05,0.05,L),M.rust); d.position.set(dx,y+st/2,0); d.rotation.x=sg*an; g.add(d); }); }
   const aw=[]; [h,h-8].forEach(y=>{ const l=new THREE.Mesh(new THREE.SphereGeometry(0.22,8,6),M.lampR); l.position.set(0,y+0.2,0); g.add(l); aw.push(l); }); MAST.lights=aw;
   for(let k=0;k<4;k++){ const a=new THREE.Mesh(C(0.04,0.04,4,5),M.metal); a.position.set((k%2?1:-1)*1.2,h+2,(k<2?1:-1)*1.2); g.add(a); } }
 // ===== la azotea: la caseta de control, la parabólica, el huerto de macetas, la mesa =====
