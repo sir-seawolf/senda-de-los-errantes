@@ -573,6 +573,8 @@ function furniture(P){
      const gem=new THREE.Mesh(new THREE.OctahedronGeometry(0.014),S(0x7a1020,0.2,0.15,{emissive:0x4a0610})); gem.position.set(-0.122,0,0.02); d.add(gem);
      [-0.04,0.25].forEach(x=>{ const h=new THREE.Mesh(new THREE.BoxGeometry(0.02,0.02,0.05),M.steel); h.position.set(x,-0.03,-0.02); d.add(h); }); }
    { const l=new THREE.PointLight(0x9b6bff,0.25,1.2); l.position.set(4.35,U+1.42,5.7); g.add(l); }
+   { const t=ctex(256,48,(gg,w,h)=>{ gg.fillStyle='#b08a3e'; gg.fillRect(0,0,w,h); gg.strokeStyle='#5a4220'; gg.lineWidth=3; gg.strokeRect(3,3,w-6,h-6); gg.fillStyle='#2a1c0c'; gg.font='700 24px Georgia,serif'; gg.textAlign='center'; gg.textBaseline='middle'; gg.fillText('DAGA DEL LORD',w/2,h/2+1); });
+     plane(4.165,5.7,U+1.235,0.3,0.056,new THREE.MeshBasicMaterial({map:t}),Math.PI/2); }
    // el bastón oculto, apoyado en la esquina junto a la puerta
    add(new THREE.CylinderGeometry(0.016,0.02,1.15,10),wood,8.33,U+0.57,4.45,0.06,0,-0.07);
    add(new THREE.SphereGeometry(0.03,10,8),gold,8.37,U+1.15,4.48); add(new THREE.CylinderGeometry(0.021,0.021,0.06,10),M.steel,8.3,U+0.3,4.44,0.06,0,-0.07);
