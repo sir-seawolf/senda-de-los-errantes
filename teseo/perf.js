@@ -14,7 +14,9 @@
   const amb=new THREE.AmbientLight(0xfff1dc,0); scene.add(amb);
   const lay1=o=>o.traverse(c=>c.layers.set(1)), lay0=o=>o.traverse(c=>c.layers.set(0));
   let lastG=null, items=[], tAcc=0;
-  function lightsOn(on){ const grp=G.grp(); if(!grp) return; grp.traverse(o=>{ if(o.isPointLight) o.visible=on; }); /* apagarlas de verdad: el sombreador deja de calcularlas */ amb.intensity=on?0:0.32; }
+  // en baja se apagan las luces puntuales (el sombreador deja de calcularlas); en alta se devuelven solo las que apagamos nosotros
+  function lightsOn(on){ const grp=G.grp(); if(!grp) return; grp.traverse(o=>{ if(!o.isPointLight) return; if(!on){ if(o.visible){ o.visible=false; o.userData.qOff=true; } } else if(o.userData.qOff){ o.userData.qOff=false; o.visible=true; } });
+    if(on&&G.relight) G.relight(); amb.intensity=on?0:0.32; }
   // fusionar piezas: todo lo que no se mueve y comparte material se junta en una sola malla por celda de 8 m,
   // así el móvil dibuja decenas de veces en vez de cientos. Lo que la página marca como vivo (puertas, Becky...) no se toca.
   function merge(root,keep){ root.updateMatrixWorld(true); const prot=new Set(); keep.forEach(o=>o&&o.traverse&&o.traverse(c=>prot.add(c)));
@@ -35,9 +37,9 @@
     return [n0,n1]; }
   function scan(){ items=[]; const grp=G.grp(); if(!grp) return;
     if(G.keep&&!grp.userData.merged){ grp.userData.merged=true; try{ const r=merge(grp,G.keep()); console.info('Fusionadas '+r[0]+' piezas en '+r[1]+' mallas'); }catch(e){ console.warn('fusión',e); } }
-    grp.updateMatrixWorld(true); grp.traverse(o=>{ if(!o.isMesh) return; const g=o.geometry; if(!g.boundingSphere) g.computeBoundingSphere(); const sp=g.boundingSphere.clone().applyMatrix4(o.matrixWorld); items.push({o,c:sp.center,r:sp.radius,f:true}); }); }
-  function cull(){ const R=Q==='alta'?34:15, p=cam.getWorldPosition(new THREE.Vector3());
-    items.forEach(it=>{ const near=p.distanceTo(it.c)-it.r<R; if(near!==it.f){ it.f=near; it.o.layers.set(near?0:1); } }); }
+    grp.updateMatrixWorld(true); grp.traverse(o=>{ if(!o.isMesh) return; const g=o.geometry; if(!g.boundingSphere) g.computeBoundingSphere(); const sp=g.boundingSphere.clone().applyMatrix4(o.matrixWorld); items.push({o,c:sp.center,r:sp.radius,f:true,big:o.userData.merged||sp.radius>2.5}); }); } // lo grande (paredes, suelos, casco) siempre se dibuja
+  function cull(){ const R=Q==='alta'?40:22, p=cam.getWorldPosition(new THREE.Vector3());
+    items.forEach(it=>{ const near=it.big||p.distanceTo(it.c)-it.r<R; if(near!==it.f){ it.f=near; it.o.layers.set(near?0:1); } }); }
   function uncullAll(){ items.forEach(it=>{ if(!it.f){ it.f=true; it.o.layers.set(0); } }); }
   function apply(){ ren.setPixelRatio(Math.min(devicePixelRatio,Q==='alta'?2:1)); dispatchEvent(new Event('resize')); lightsOn(Q==='alta');
     const b=$('bq'); if(b){ b.textContent='Calidad: '+Q; b.setAttribute('aria-pressed',String(Q==='alta')); } }
@@ -51,7 +53,7 @@
   function tick(now){ const dt=Math.min(0.25,(now-prev)/1000); prev=now;
     if(G.grp()!==lastG){ lastG=G.grp(); scan(); lightsOn(Q==='alta'); }
     const out=on('EXT')||on('FLY')||on('TURM'), st=$('start'), waiting=st&&!st.hidden&&getComputedStyle(st).display!=='none';
-    if(out) uncullAll(); else if((tAcc+=dt)>0.25){ tAcc=0; cull(); }
+    if(out) uncullAll(); else if((tAcc+=dt)>0.25){ tAcc=0; cull(); if(Q==='baja') lightsOn(false); }
     if(auto&&!measured&&!waiting&&!out&&!document.hidden){ ft+=dt; if(ft>3){ fr++; if(ft>8){ measured=true; const fps=fr/(ft-3); if(fps<30&&Q==='alta'){ Q='baja'; apply(); toast('Iba a '+Math.round(fps)+' imágenes por segundo: paso a calidad baja (puedes cambiarlo en el menú)'); } } } }
     requestAnimationFrame(tick); }
   apply(); requestAnimationFrame(tick);

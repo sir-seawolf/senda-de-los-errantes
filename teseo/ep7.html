@@ -466,7 +466,7 @@ function becky(x,z,ry){ const g=new THREE.Group(), hb=new THREE.Group(), add=(ge
   // morro: faros fríos y BECKY estarcido
   [0.35,-0.35].forEach(c=>add(Bx(0.06,0.12,0.3),M.cyan,-2.7,1.12,c));
   bkPlate(add,0.9,0.22,-0.7,0.98,0.95,0); bkPlate(add,0.9,0.22,-0.7,0.98,-0.95,Math.PI); bkPlate(add,0.8,0.2,1.98,1.45,0,Math.PI/2);
-  g.position.set(x,0,z); g.rotation.y=ry; (cur||grp).add(g); return g; }
+  g.scale.setScalar(0.8); g.position.set(x,0,z); g.rotation.y=ry; (cur||grp).add(g); return g; } // Becky es algo más pequeña: escala 0,8
 let BK=null;
 // Becky en modo mecha: humanoide de unos 4,3 m, a lo «transformer». Los ventiladores pasan a ser pies y mochila, las toberas hombreras,
 // y la cabina queda en el pecho con el piloto dentro. Brazos con garras (cap. 47).
@@ -492,7 +492,7 @@ function beckyMech(x,z,ry){ const g=new THREE.Group(), add=(geo,m,a,b,c,rx,ry2,r
   add(Bx(0.08,0.14,1.5),L,-0.5,2.95,0); bkPlate(add,0.8,0.2,-0.56,2.85,0,-Math.PI/2);
   // cabeza: el morro, con visera azul y antena
   add(Bx(0.5,0.42,0.55),A,0,4.5,0); add(Bx(0.06,0.1,0.42),M.cyan,-0.26,4.52,0); add(Bx(0.32,0.12,0.6),L,0.05,4.74,0); add(new THREE.CylinderGeometry(0.015,0.015,0.5,6),M.steel,0.15,4.95,0.2);
-  g.position.set(x,0,z); g.rotation.y=ry; (cur||grp).add(g); return g; }
+  g.scale.setScalar(0.8); g.position.set(x,0,z); g.rotation.y=ry; (cur||grp).add(g); return g; } // Becky es algo más pequeña: escala 0,8
 const RR=id=>{ const r=ROOMS.find(q=>q[0]===id); return {x0:r[4],x1:r[6],y:FL[r[3]],l:r[3]}; };
 function build(){ if(grp) scene.remove(grp); grp=new THREE.Group(); scene.add(grp); fgrp=new THREE.Group(); grp.add(fgrp); cur=null; obst={}; lights=[]; doorObjs=[]; flick=[]; breath=[]; spin=[]; lightsL={all:[]}; BKBOB.length=0; FL.forEach((_,l)=>{ obst[l]=[]; lightsL[l]=[]; });
   // hangar: suelo, techo, paredes; compuerta al espacio con campo de fuerza
@@ -515,7 +515,7 @@ function build(){ if(grp) scene.remove(grp); grp=new THREE.Group(); scene.add(gr
   { const L=Math.hypot(4.6,2.6); const g=new THREE.Mesh(new THREE.BoxGeometry(L,0.1,5.1),M.metal); g.position.set(43.6+2.3,1.3,12.65); g.rotation.z=-Math.atan2(2.6,4.6); grp.add(g);
     for(let k=0;k<6;k++){ const s=new THREE.Mesh(new THREE.BoxGeometry(0.08,0.04,5.0),M.haz); s.position.set(44.2+k*0.7,2.32-k*0.4+0.05,12.65); s.rotation.z=-Math.atan2(2.6,4.6); grp.add(s); }
     obst[0].push([43.4,10.1,47.6,15.2]); lt(47,3.4,12.65,0xffe2b0,1.1,9,0); }
-  cur=fgrp; { const bk=new THREE.Group(), mk=new THREE.Group(); fgrp.add(bk,mk); cur=bk; becky(50.6,20.3,-0.35); cur=mk; beckyMech(50.6,20.3,-0.35); mk.visible=false; BK={bk,mk,mode:0,t:1}; obst[0].push([48.3,18.3,53.2,22.6]); cur=fgrp; } steelfang(51,6);
+  cur=fgrp; { const bk=new THREE.Group(), mk=new THREE.Group(); fgrp.add(bk,mk); cur=bk; becky(50.6,20.3,-0.35); cur=mk; beckyMech(50.6,20.3,-0.35); mk.visible=false; BK={bk,mk,mode:0,t:1}; obst[0].push([48.8,18.7,52.6,21.9]); cur=fgrp; } steelfang(51,6);
   [[49.8,9.3,1],[50.3,16.2,4],[54.6,9.6,10]].forEach(([x,z,n])=>pd(x,z,0,Math.PI,n));
   box(53.5,15,55.8,17.8,0,0.9,M.steel,{lvl:0}); box(53.5,15,55.8,17.8,0.9,0.95,M.dark); crt(55.5,16.4,0.95,-Math.PI/2,0.45);
   [[2.5,1.2,1.6,1.2,1.2,0x5a3e2c],[4.3,1.0,1.2,1.2,0.9,0x3f4d55],[2.6,1.3,1.2,1.0,0.9,0x6a5442,1.2],[53,24.1,2,1.2,1.1,0x48513f],[50.5,24.2,1.4,1.1,0.9,0x343b40]].forEach(([x,z,w,d,h,c,y])=>crate(x,z,y||0,w,d,h,c,(y?null:0)));
@@ -750,7 +750,7 @@ let lastRoom='';
 function ui(){ let [n,nm,note,id]=whereAmI(); if(lvl===2&&pz<ZR&&Math.hypot(px-45.1,pz-28.3)<1.8){ note='Azul, el gato, enroscado en un hueco entre dos paneles'; }
   if(lvl===0&&Math.hypot(px-31.7,pz-35.4)<1.4){ note='Ascensor soldado: baja a las plantas B-2 a B-6, que no salen en ningún plano (cortado en el cap. 35)'; }
   if(OFF(lvl)&&DOORS.some(d=>d[0]===lvl&&SEALED(d)&&Math.abs(px-d[3])<0.9&&pz>27.6)){ const r=ROOMS.find(q=>q[3]===lvl&&q[5]===ZR&&px>q[4]&&px<q[6]); note='Puerta sellada'+(r?': '+r[2].toLowerCase():'')+' · sin energía, Hestia no la abre'; }
-  if(nearBecky()) note=BK.mode?'Becky en modo mecha · unos 4,3 m · se pilota desde la cabina del pecho · no confundir con la Mecha de Juanda, que está en el Teseo':'Becky: vehículo aerosustentado para varios, flota sobre cuatro ventiladores · se transforma en un mecha humanoide pilotado desde el pecho';
+  if(nearBecky()) note=BK.mode?'Becky en modo mecha · unos 3,5 m · se pilota desde la cabina del pecho · no confundir con la Mecha de Juanda, que está en el Teseo':'Becky: vehículo aerosustentado para varios, flota sobre cuatro ventiladores · se transforma en un mecha humanoide pilotado desde el pecho';
   const key=n+nm+lvl+note; if(key!==lastRoom){ lastRoom=key; rn.innerHTML=''; const i=document.createElement('i'); i.textContent=n||'·'; rn.append(i,document.createTextNode(nm)); ra.textContent=LVLN[lvl]+' · '+note; drawMap();
     document.querySelectorAll('[data-lv]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.lv===lvl))); liftUI.querySelectorAll('[data-go]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.go===lvl))); document.getElementById('liftT').textContent='Ascensor · ahora en el '+LVLN[lvl].split(' · ')[0].toLowerCase(); }
   const nb=nearBoard(), nk=nearBecky(); lad.style.display=(nb||nk)&&!EXT?'block':'none'; if(nb) lad.textContent='Subir al Teseo'; else if(nk) lad.textContent=BK.mode?'Plegar en vehículo':'Transformar en mecha';
@@ -887,7 +887,7 @@ function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt;
 requestAnimationFrame(loop);
 window.__T={get s(){return {lvl,px,pz,py,yaw}}, get bk(){return BK&&{mode:BK.mode,p:BK.p,v:BK.bk.visible}}, set(l,x,z,y){ setLvl(l); px=x; pz=z; if(y!=null) yaw=y; }, spawnIn, ROOMS, free, obst};
 
-window.SENDA={ren:()=>ren,scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>EXT,keep:()=>[...doorObjs.map(d=>d.leaf),...spin.map(q=>q[0]),...hover,...BKBOB,BK&&BK.bk,BK&&BK.mk]}; // para perf.js (calidad, distancia de dibujo y caché)
+window.SENDA={ren:()=>ren,scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>EXT,relight:()=>setLevelLights(),keep:()=>[...doorObjs.map(d=>d.leaf),...spin.map(q=>q[0]),...hover,...BKBOB,BK&&BK.bk,BK&&BK.mk]}; // para perf.js (calidad, distancia de dibujo y caché)
 }
 </script>
 <script src="perf.js"></script>
