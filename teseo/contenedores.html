@@ -58,6 +58,7 @@ button:focus-visible{outline:3px solid #6fd3ff;outline-offset:2px}
 <div id="joy"><div id="knob"></div></div>
 <audio id="mus" src="audio/senda_game_zone.mp3" loop preload="none"></audio>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="vida.js"></script>
 <script>
 {
 // ===== base =====
@@ -308,8 +309,17 @@ function robogato(x,y,z,ry,par,o){ o=o||{}; const g=new THREE.Group(); g.positio
   a(new THREE.CircleGeometry(0.024,10),OR,0,hy+0.11,-0.13,-0.6,Math.PI,0); a(new THREE.ConeGeometry(0.014,0.02,3),PI2,0,hy-0.05,-0.145,Math.PI/2,0,0); a(new THREE.CircleGeometry(0.03,10),OX,-0.08,hy+0.03,-0.127,0,Math.PI+0.5,0);
   g.userData.ojos=OJ; return g; }
 // el bar: Crix tras la barra; Nadine en la mesa junto al ventanal
-const CRIX=person(26,15.6,Math.PI,{body:0x3a4a32,skin:0xc8a088,eyes:0x333333,bionic:true}); // calvo, camisa verde, ojo biónico cian (referencia del bar)
-const NADINE=person(29.25,25,-Math.PI/2,{sit:true,body:0x6a2e22,legs:0x1a1a1e,skin:0xd8b898,hair:0x1e1a1a,long:true,ears:true,eyes:0xffd23a,glow:true});
+// el bar vive: cada parroquiano tiene sed, ganas de hablar e inquietud, y elige taburete, mesa, ventanal o salir a la calle;
+// Crix atiende los pedidos, limpia la barra y da conversación. Nadine está en la barra, charlando, cuando llegas (vida.js)
+const BARV=(()=>{ const P=[]; [22.5,24.5,26.5,28.5,30.5].forEach((x,i)=>P.push({id:'b'+i,tipo:'taburete',barra:i,sit:true,alto:0.83,x,z:18.1,ry:0,ax:x,az:18.9,efecto:{sed:1,social:0.4},dur:[35,80],vecino:['b'+(i-1),'b'+(i+1)]}));
+  [[22.5,25],[25,25],[30,25],[32.4,25],[23.5,21.5],[30.5,21.5]].forEach(([x,z],i)=>[[-0.75,-Math.PI/2,'l'],[0.75,Math.PI/2,'r']].forEach(([dx,ry,k])=>P.push({id:'t'+i+k,tipo:'silla',sit:true,alto:0.475,x:x+dx,z,ry,ax:x+dx,az:z>23?z-0.8:z+0.8,efecto:{social:0.9,sed:0.15},dur:[40,90],vecino:['t'+i+(k==='l'?'r':'l')]})));
+  P.push({id:'v1',tipo:'ventana',x:23.6,z:26.35,ry:Math.PI,efecto:{inq:1},dur:[8,18]},{id:'v2',tipo:'ventana',x:31.6,z:26.35,ry:Math.PI,efecto:{inq:1},dur:[8,18]},{id:'salir',tipo:'salir',x:27,z:28.8,ry:0,efecto:{inq:0.8,sed:-0.3}});
+  const OB=[[21,16.6,31,17.4],[20,14,20.3,27],[33.7,14,34,27],[20,26.7,26.2,27],[27.8,26.7,34,27],...[[22.5,25],[25,25],[30,25],[32.4,25],[23.5,21.5],[30.5,21.5]].map(([x,z])=>[x-0.45,z-0.45,x+0.45,z+0.45])];
+  return VIDA.mundo({par:dyn,obst:OB,pois:P,nodos:[[27,28.6],[27,26.2],[27,23.3],[21.2,23.3],[33,23.3],[27,19.4],[21.2,19.4],[33,19.4],[32.4,17.0],[32.4,15.7],[26,15.7],[21.6,15.7],[28.3,26.2],[20.8,26.2],[33.2,26.2]],
+    camarero:{x0:21.6,x1:30.4,z:15.75,ry:Math.PI},jugador:()=>({x:px,z:pz})}); })();
+window.__BAR=BARV; const CRIX=BARV.persona({body:0x3a4a32,skin:0xc8a088,eyes:0x333333,bionic:true},{rol:'camarero',x:28.4,z:15.75,ry:Math.PI}); // calvo, camisa verde, ojo biónico cian (referencia del bar)
+const NADINE=BARV.persona({body:0x6a2e22,legs:0x1a1a1e,skin:0xd8b898,hair:0x1e1a1a,long:true,ears:true,tail:true,eyes:0xffd23a,glow:true},{fija:true,anclas:['b3','t2l'],en:'b3'});
+BARV.persona({body:0x5a4a3a,skin:0xc8a080,hair:0x2a2a2a,coat:0x3a3430},{en:'b1'}); BARV.persona({body:0x3a4a5a,skin:0x8a6040,hair:0x1a1a1a},{en:'t4r'}); BARV.persona({body:0x6a3a3a,skin:0xe0c0a0,hair:0xa0a0a0,s:0.95},{en:'t4l'}); BARV.persona({body:0x4a5a3a,skin:0xd8b494,hair:0x5a3a20,long:true,visor:true},{en:'t1l'});
 const MIGUEL=person(0,0,0,{body:0x4a5a6a,skin:0xd8b494,hair:0x3a2a1a,eyes:0x2a2a2a}); MIGUEL.visible=false;
 const ILLU=person(0,0,0,{body:0x4a5a6a,skin:0xd8b494,hair:0x3a2a1a,eyes:0x2a2a2a}); ILLU.visible=false; // Luis con la máscara de ilusión
 const ISTHAR=person(0,0,0,{s:0.92,body:0x6a3a5a,skin:0xe0c0a8,hair:0x6a3a20,eyes:0x2a2a2a}); ISTHAR.visible=false;
@@ -443,7 +453,7 @@ function ui(){ const z=zoneAt(px,pz), name=z?z[0]:'Oasis'; if(name!==lastZ){ las
         say('Con la base de la palma, en el punto exacto. El disruptor de Luis hace saltar los grilletes. «Agacha la cabeza. Corre.»'); setObj(); }; }
     else if(ST===6&&px>28&&px<34&&pz>45){ txt='Bajar a los niveles bajos'; act=()=>{ ST=7; setObj(); emit('mision','rescate',{resultado:'cumplida'}); blackout('Los agentes descubren el engaño, pero Luis e Isthar los entretienen casi una hora. Esa noche, Nadine os da refugio en su casa: té de especias, lluvia en la ventana, y nadie hace preguntas.',5200,()=>startEp(2)); }; }
     else if(inBar()&&Math.hypot(px-26,pz-17.9)<1.6){ txt='Hablar con Crix'; act=()=>say(ST<4?'Crix: «Otra vez. Otra maldita vez esos cabrones detienen a alguien. Cinco desaparecidos en dos semanas… y aparecen sin implantes.»':'Crix te mira con su ojo biónico. No dice nada. Es más que suficiente.'); }
-    else if(NADINE.visible&&Math.hypot(px-29.25,pz-23.8)<1.8){ txt='Hablar con Nadine'; act=()=>say(ST===0?'Nadine: «¿Nuevo en la ciudad? Aquí todo el mundo es nuevo… o está de paso.» Sus orejas se mueven al escucharte. «Ten cuidado ahí fuera.»':'Nadine: «Ten cuidado. La ciudad no perdona a los descuidados.»'); }
+    else if(NADINE.visible&&Math.hypot(px-NADINE.position.x,pz-NADINE.position.z)<1.9){ txt='Hablar con Nadine'; act=()=>say(ST===0?'Nadine: «¿Nuevo en la ciudad? Aquí todo el mundo es nuevo… o está de paso.» Sus orejas se mueven al escucharte. «Ten cuidado ahí fuera.»':'Nadine: «Ten cuidado. La ciudad no perdona a los descuidados.»'); }
     else if(ST===0&&inBar()&&Math.hypot(px-29.5,pz-16.9)<1.8){ txt='Coger sobres de azúcar'; act=()=>say('Te llenas los bolsillos de sobres de azúcar. Crix te observa con el ojo biónico, sin decir nada.'); }
   } else {
     if(ST===0&&Math.hypot(px-52,pz-63.8)<1.8){ txt='Asomarte a la autocaravana'; act=()=>{ ST=1; px=51.8; pz=65.4; yaw=Math.PI/2+0.3; window.SFX&&SFX('door'); say('Huele a cobre. Todo revuelto, y el vendedor ya no venderá nada a nadie: alguien se le adelantó. La sangre llega hasta una trampilla en el suelo.'); setObj(); obj('Baja por la trampilla'); }; }
