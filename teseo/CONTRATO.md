@@ -112,5 +112,6 @@ Cómo llega el evento a un motor que carga el recorrido en un `iframe`:
 
 - Formato, escala, nombres de nodos y animaciones: `modelos/LEEME.md`.
 - Entrega: el archivo en `teseo/modelos/` y su alta en `modelos/indice.json` (añadir, no reescribir). Una página solo pide los GLB que figuran en el índice.
+- Orientación: el GLB mira a +Z (estándar glTF); `teseo/` lo gira 180° al colocarlo. Nodos `ojos` y `paneles` (el grupo entero se llama exactamente `paneles`). Si se usan animaciones de la biblioteca compartida de QS, sus pistas de posición se escalan por `userData.senda.rigScale` del modelo.
 - Son siempre opcionales: si un GLB falta, tarda más de 4 s o falla, la página usa su figura sencilla y no muestra errores.
 - `modelos.js` es interno de los recorridos; la integración en cada escena la hace la línea de los recorridos.

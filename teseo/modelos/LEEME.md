@@ -5,7 +5,7 @@ Las páginas de `teseo/` dibujan sus personajes con figuras sencillas. Si aquí 
 ## Requisitos de cada GLB
 
 - glTF 2.0 binario (`.glb`), sin Draco ni KTX2 por ahora.
-- Y arriba, 1 unidad = 1 m, origen en los pies, mirando a −Z.
+- Y arriba, 1 unidad = 1 m, origen en los pies, mirando a +Z (el estándar glTF). `modelos.js` lo gira 180° al colocarlo, porque las figuras de `teseo/` miran a −Z; con `{frente:'-z'}` no lo gira.
 - Como máximo 10 000 triángulos; objetivo, 1 MB en total; una sola textura de hasta 1024 px.
 - Nodos o materiales con nombre (en minúsculas):
   - `ojos…`: material con emisión; la página lo enciende y lo apaga.
