@@ -176,7 +176,7 @@ function person(x,z,ry,o){ const g=new THREE.Group(); g.position.set(x,0.35,z); 
   if(o.eyes) [0.045,-0.045].forEach(e=>a(B(0.03*s,0.015*s,0.01),new THREE.MeshBasicMaterial({color:o.eyes}),e,(sit?1.15:1.4)*s,-0.125*s));
   obst.push([x-0.35,z-0.35,x+0.35,z+0.35]); return g; }
 person(60.0,47.0,-Math.PI/2-0.3,{sit:true,body:0x5a4a8a,skin:0xd8b898,hair:0xe0e0e0,beard:0xe8e8e8}); // Totovía, en su sillón con la tetera
-person(58.0,48.2,Math.PI/2+0.3,{sit:true,s:0.82,body:0x3a3f46,skin:0xe6e1dc,hair:0xd8dde4,eyes:0x7fe3ff}); // Kais
+const KAISG=person(58.0,48.2,Math.PI/2+0.3,{sit:true,s:0.82,body:0x3a3f46,skin:0xe6e1dc,hair:0xd8dde4,eyes:0x7fe3ff}); // Kais
 // ===== la casita de servicio (x 92–104, z 58–66), una planta: cocina-comedor, dos habitaciones y un baño pequeño =====
 { const x0=92,x1=104,z0=58,z1=66,h=3; box(x0-0.3,z0-0.3,x1+0.3,z1+0.3,-0.2,0.12,M.stone); box(x0,z0,x1,z1,0.12,0.15,M.floor);
   box(x0,z0,x1,z1,h,h+0.06,M.wall); // techo
@@ -339,13 +339,16 @@ function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt;
     if(Math.random()<dt*0.08){ hemi.intensity=2.2; setTimeout(()=>hemi.intensity=0.45,90); } }
   DOORS.forEach(d=>{ const near=Math.hypot(px-d.cx,pz-d.cz)<1.8; if(near&&!d.near&&d.o<0.2) window.SFX&&SFX('door'); d.near=near; d.o+=((near?1:0)-d.o)*Math.min(1,dt*5); d.piv.rotation.y=d.sw*d.o*1.45; });
   birds(dt); ui(); if((mapT+=dt)>0.15){ mapT=0; drawMap(); } ren.render(scene,cam); requestAnimationFrame(loop); }
-document.getElementById('load').remove(); requestAnimationFrame(loop); if(window.llegada) llegada();
-window.SENDA={ren:()=>ren,scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>false,keep:()=>DOORS.map(d=>d.piv),audio:()=>({AC,master}),audioInit:()=>audioInit()};
+document.getElementById('load').remove(); requestAnimationFrame(loop);
+// figura GLB opcional de Kais, sentada y convaleciente (caps. 10–11); sin el archivo se queda la sencilla
+addEventListener('load',()=>{ window.SENDA_MODELO&&SENDA_MODELO.poner('modelos/kais.glb',[KAISG],{altura:1.38,paneles:false,ojos:true,anim:'sit'}); }); if(window.llegada) llegada();
+window.SENDA={ren:()=>ren,scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>false,keep:()=>[...DOORS.map(d=>d.piv),KAISG],audio:()=>({AC,master}),audioInit:()=>audioInit()};
 window.__F={set(x,z,y,p){ px=x; pz=z; if(y!=null) yaw=y; if(p!=null) pitch=p; }, get s(){ return {px,pz,yaw}; }};
 }
 </script>
 <script src="viaje.js"></script>
 <script src="sfx.js"></script>
+<script src="modelos.js"></script>
 <script src="perf.js"></script>
 </body>
 </html>

@@ -308,7 +308,7 @@ function setObj(){ const T={1:['Dibuja runas de explosión en el azúcar y escó
 function startEp(n){ TRAIL.length=0; EP=n; ST=0; UNDER=false; ROOFED=false; VIT=100; holdT=0; SMOKE.pts.visible=false; alarm.style.opacity='0';
   RUNES.forEach(r=>{ r.set=false; r.boom=false; r.gl.material.opacity=0; r.lid.position.set(0,1.24,0); r.lid.rotation.set(0,0,0); r.lv=null; });
   VAN.visible=false; VAN.position.set(-20,0,34); VAN.userData.doors.forEach(d=>d.rotation.y=0); VAN.userData.lock.material=M.green; GUARD.rotation.set(0,Math.PI,0); GUARD.position.set(-1.6,0.4,0.7); MIGV.visible=true; vanT=0;
-  AGENTS.forEach(a=>a.visible=false); ILLU.visible=false; [MIGUEL,ISTHAR,LUIS,NAD2,KAISF].forEach(f=>f.visible=false); LUISU.visible=false; KAIS.visible=true; KAIS.eyesM.color.set(0x1a2a33);
+  AGENTS.forEach(a=>a.visible=false); ILLU.visible=false; [MIGUEL,ISTHAR,LUIS,NAD2,KAISF].forEach(f=>f.visible=false); LUISU.visible=false; KAIS.visible=true; KAIS.eyesM.color.set(0x1a2a33); if(window.SENDA_MODELO){ SENDA_MODELO.ojos(KAIS,false); SENDA_MODELO.anim(KAIS,'idle'); }
   PARTS.forEach(p=>{ p.taken=false; p.m.visible=true; }); NADINE.visible=n===1; CAP.visible=false;
   if(n===1){ px=6; pz=33; yaw=-Math.PI/2; say('Lluvia fina en los niveles medios de Oasis. Desde el ventanal del bar acabas de ver a Miguel esposado en un furgón. Tienes azúcar en los bolsillos y la tinta rúnica de Totovía.'); }
   else { px=31; pz=45; yaw=Math.PI; say('A la mañana siguiente. Nadine os guía hasta los niveles bajos: «Un tipo que vende componentes. No hace preguntas». Algo va mal: la puerta de la autocaravana se mueve sin brisa.');
@@ -344,7 +344,7 @@ function ui(){ const z=zoneAt(px,pz), name=z?z[0]:'Oasis'; if(name!==lastZ){ las
       if(p){ txt='Coger '+p.n; act=()=>{ p.taken=true; p.m.visible=false; window.SFX&&SFX('beep'); if(!LUISU.visible){ LUISU.visible=true; say('Luis baja cuando lo llamas. Escanea a la droide: «Modelo avanzado, clase Alpha. Incompleta. Con las piezas de aquí… sería una chapuza, pero funcional.»'); } if(PARTS.every(q=>q.taken)) ST=2; setObj(); }; }
       else if(Math.hypot(px-(UG.x+6),pz-(UG.z+21.2))<1.6){ txt='Mirar a la droide'; act=()=>{ LUISU.visible=true; say('Una droide del tamaño de una niña de diez años, encajada entre la nevera y la pared, con los paneles abiertos. No puedes dejarla aquí.'); }; }
       else if(pz>UG.z+18&&pz<UG.z+20.6&&px>UG.x-2.4&&px<UG.x+3.2){ txt='Levantar la sábana'; act=()=>say('No. Mejor no. Los contenedores etiquetados ya lo cuentan todo: el vendedor no revendía piezas, las extraía. Las desapariciones de las que hablaba Crix eran esto.'); } }
-    else if(UNDER&&ST===2&&Math.hypot(px-(UG.x+5.4),pz-(UG.z+20.6))<1.8){ txt='Darle las piezas a Luis'; act=()=>{ blackout('Luis se conecta a una terminal y te va pidiendo piezas. Conectar, soldar, calibrar. Pasa una hora. Luego otra.',3600,()=>{ KAIS.eyesM.color.set(0x7fe3ff); KAIS.rotation.y=Math.atan2(-(px-KAIS.position.x),-(pz-KAIS.position.z))+Math.PI; window.SFX&&SFX('transform');
+    else if(UNDER&&ST===2&&Math.hypot(px-(UG.x+5.4),pz-(UG.z+20.6))<1.8){ txt='Darle las piezas a Luis'; act=()=>{ blackout('Luis se conecta a una terminal y te va pidiendo piezas. Conectar, soldar, calibrar. Pasa una hora. Luego otra.',3600,()=>{ KAIS.eyesM.color.set(0x7fe3ff); if(window.SENDA_MODELO){ SENDA_MODELO.ojos(KAIS,true); SENDA_MODELO.anim(KAIS,'despertar'); } KAIS.rotation.y=Math.atan2(-(px-KAIS.position.x),-(pz-KAIS.position.z))+Math.PI; window.SFX&&SFX('transform');
         say('Sus ojos se iluminan de un azul suave. Te mira. —Papá.'); setTimeout(()=>say('—Sistema de reconocimiento facial… error. Modo básico activado. Esperando instrucciones.'),4200); ST=3; setObj(); emit('personaje','kais',{estado:'activada'}); }); }; }
     else if(UNDER&&ST===3&&pz<UG.z+3){ txt='Subir con la droide'; act=()=>{ UNDER=false; KAIS.visible=false; KAISF.visible=true; px=51.8; pz=65.6; yaw=-Math.PI/2; scene.fog.color.set(0x1a1428); scene.background.set(0x0c0a1a); ST=4; window.SFX&&SFX('hatch'); setObj(); say('Miguel reparte los bidones de líquido inflamable por el taller. Las familias de esas víctimas merecen no saber cómo acabaron.'); }; }
     else if(ST===4&&Math.hypot(px-51,pz-66.3)<1.7){ txt='Arrojar la tea por la trampilla'; act=()=>{ SMOKE.pts.visible=true; ST=5; window.SFX&&SFX('alarm'); boom(51,0,66,false); say('El fuego se extiende demasiado rápido. Suenan las alarmas antiincendios del nivel. Nadine: «Tenemos que irnos. Ya.»'); setObj(); }; }
@@ -360,7 +360,7 @@ let last=performance.now(), t0=0, stepT=0, mapT=0, flT=0;
 // los que te siguen van por tus huellas (puntos por los que tú ya pasaste) y chocan con las paredes como tú
 const TRAIL=[]; function trail(){ const l=TRAIL[TRAIL.length-1]; if(UNDER||ROOFED) return; if(!l||Math.hypot(px-l[0],pz-l[1])>0.45){ TRAIL.push([px,pz]); if(TRAIL.length>80) TRAIL.shift(); } }
 function follow(f,i,dt){ if(!TRAIL.length) return; const k=Math.max(0,TRAIL.length-1-(3+i*2)), t=TRAIL[k]; const dx=t[0]-f.position.x, dz=t[1]-f.position.z, d=Math.hypot(dx,dz);
-  if(d>12){ f.position.set(t[0],0,t[1]); return; } if(d<0.25) return; const sp=Math.min(d,(d>3?4.2:2.4)*dt), mx=dx/d*sp, mz=dz/d*sp;
+  if(d>12){ f.position.set(t[0],0,t[1]); return; } if(d<0.25){ window.SENDA_MODELO&&SENDA_MODELO.anim(f,'idle'); return; } window.SENDA_MODELO&&SENDA_MODELO.anim(f,'walk'); const sp=Math.min(d,(d>3?4.2:2.4)*dt), mx=dx/d*sp, mz=dz/d*sp;
   if(free(f.position.x+mx,f.position.z)) f.position.x+=mx; if(free(f.position.x,f.position.z+mz)) f.position.z+=mz; f.rotation.y=Math.atan2(-dx,-dz); }
 function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt;
   let f=0,s=0; if(keys.KeyW||keys.ArrowUp)f+=1; if(keys.KeyS||keys.ArrowDown)f-=1; if(keys.KeyA)s-=1; if(keys.KeyD)s+=1; if(keys.ArrowLeft)yaw+=1.8*dt; if(keys.ArrowRight)yaw-=1.8*dt;
@@ -388,13 +388,16 @@ function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt;
   if(MIGUEL.visible&&(EP===1&&ST>=6)) follow(MIGUEL,0,dt);
   if(EP===2&&!UNDER){ let i=0; [MIGUEL,NAD2,ISTHAR,LUIS,KAISF].forEach(f=>{ if(f.visible&&(ST>=4||f!==KAISF)) { if(ST>=1&&f!==KAISF&&ST<4){ return; } follow(f,i++,dt); } }); }
   trail(); holdT-=dt; city(dt); ui(); if((mapT+=dt)>0.15){ mapT=0; drawMap(); } ren.render(scene,cam); requestAnimationFrame(loop); }
-document.getElementById('load').remove(); startEp(1); requestAnimationFrame(loop); if(window.llegada) llegada();
+document.getElementById('load').remove(); startEp(1);
+// figura GLB opcional de Kais (si no está o no carga, se queda la sencilla)
+addEventListener('load',()=>{ if(!window.SENDA_MODELO) return; SENDA_MODELO.poner('modelos/kais.glb',[KAIS],{altura:1.38,paneles:true,ojos:false,anim:'idle'}); SENDA_MODELO.poner('modelos/kais.glb',[KAISF],{altura:1.38,paneles:true,ojos:true,anim:'idle'}); }); requestAnimationFrame(loop); if(window.llegada) llegada();
 window.SENDA={ren:()=>ren,scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>false,keep:()=>[...NEON,...LAMPS,...YLIGHTS],audio:()=>({AC,master}),audioInit:()=>audioInit()};
 window.__C={set(x,z,y,p){ px=x; pz=z; if(y!=null) yaw=y; if(p!=null) pitch=p; }, get s(){ return {px,pz,yaw,EP,ST,VIT,ROOFED,UNDER,chase,van:VAN.position.x}; }, act:()=>ladAct&&ladAct(), get lad(){ return lad.style.display==='block'?lad.textContent:''; }, ep:startEp, get obj(){ return bag.textContent; }};
 }
 </script>
 <script src="viaje.js"></script>
 <script src="sfx.js"></script>
+<script src="modelos.js"></script>
 <script src="perf.js"></script>
 </body>
 </html>

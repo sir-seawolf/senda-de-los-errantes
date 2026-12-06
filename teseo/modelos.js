@@ -1,0 +1,37 @@
+/* modelos.js — figuras GLB opcionales para los recorridos (interno, no es contrato).
+   Uso desde una página, cuando ya ha cargado todo:
+     SENDA_MODELO.poner('modelos/kais.glb', [grupo1, grupo2], {altura:1.38, paneles:true, anim:'idle'})
+   Cada grupo es la figura sencilla que la página ya dibuja. Si el GLB carga, se esconde la figura sencilla y se pone el modelo
+   dentro del mismo grupo (misma posición y giro). Si no carga en 4 s, o falla, no pasa nada: se queda la figura sencilla.
+   Convenciones del GLB: glTF 2.0, Y arriba, 1 unidad = 1 m, origen en los pies, mirando a −Z; nodo o material «ojos»; nodo «paneles»;
+   animaciones «idle», «walk», «sit» y, opcional, «despertar». */
+(function(){
+  if(!window.THREE) return;
+  const CDN='https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/';
+  const cache={}, vivos=[]; let reloj=null;
+  const script=src=>new Promise((ok,ko)=>{ const s=document.createElement('script'); s.src=src; s.onload=ok; s.onerror=ko; document.head.appendChild(s); });
+  let libs=null; const cargarLibs=()=>libs||(libs=(THREE.GLTFLoader?Promise.resolve():script(CDN+'loaders/GLTFLoader.js')).then(()=>THREE.SkeletonUtils?0:script(CDN+'utils/SkeletonUtils.js').catch(()=>0)));
+  // solo se pide un GLB si figura en modelos/indice.json (así no aparecen 404 en la consola cuando aún no existe)
+  let indice=null; const enIndice=url=>(indice||(indice=fetch('modelos/indice.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{modelos:[]}).catch(()=>({modelos:[]}))))
+    .then(j=>(j.modelos||[]).some(m=>url.endsWith('/'+(m.archivo||m))));
+  function cargar(url,ms){ if(cache[url]) return cache[url];
+    return cache[url]=enIndice(url).then(si=>!si?null:Promise.race([ cargarLibs().then(()=>new Promise((ok,ko)=>new THREE.GLTFLoader().load(url,ok,undefined,ko))), new Promise(ok=>setTimeout(()=>ok(null),ms||4000)) ])
+      ).then(g=>g||null).catch(e=>{ console.info('Modelo opcional no disponible, sigo con la figura sencilla:',url); return null; }); }
+  function bucle(){ if(reloj) return; reloj=new THREE.Clock(); const f=()=>{ const dt=Math.min(0.05,reloj.getDelta()); vivos.forEach(v=>v.mixer.update(dt)); requestAnimationFrame(f); }; requestAnimationFrame(f); }
+  function clonar(sc){ let skinned=false; sc.traverse(o=>{ if(o.isSkinnedMesh) skinned=true; }); return skinned&&THREE.SkeletonUtils?THREE.SkeletonUtils.clone(sc):sc.clone(true); }
+  function poner(url,grupos,o){ o=o||{}; return cargar(url,o.ms).then(g=>{ if(!g) return false;
+    grupos.forEach(G=>{ if(!G||G.userData.modelo) return; const m=clonar(g.scene);
+      // escala: se respeta la del archivo; solo se corrige si se aleja más de un 15 % de la altura pedida
+      if(o.altura){ const b=new THREE.Box3().setFromObject(m), h=b.max.y-b.min.y; if(h>0&&Math.abs(h/o.altura-1)>0.15) m.scale.multiplyScalar(o.altura/h); }
+      let ojos=[], paneles=null; m.traverse(c=>{ const n=(c.name||'').toLowerCase(); if(n.indexOf('paneles')===0) paneles=c;
+        if(c.isMesh){ const arr=Array.isArray(c.material), ms=arr?c.material:[c.material]; const nm=ms.map(mt=>{ if(n.indexOf('ojos')===0||((mt&&mt.name)||'').toLowerCase().indexOf('ojos')===0){ const k=mt.clone(); ojos.push(k); return k; } return mt; }); c.material=arr?nm:nm[0]; } });
+      G.children.forEach(c=>c.visible=false); G.add(m);
+      const mixer=new THREE.AnimationMixer(m), acc={}; (g.animations||[]).forEach(cl=>acc[cl.name]=mixer.clipAction(cl));
+      const d={m,mixer,acc,ojos,paneles,actual:null}; G.userData.modelo=d; vivos.push(d); bucle();
+      if(paneles&&o.paneles===false) paneles.visible=false; anim(G,o.anim||'idle'); if(o.ojos!=null) verOjos(G,o.ojos); });
+    return true; }); }
+  function anim(G,n){ const d=G&&G.userData.modelo; if(!d||d.actual===n) return; const a=d.acc[n]||d.acc.idle; if(!a) return; const prev=d.actual&&d.acc[d.actual]; a.reset().fadeIn(0.25).play(); if(prev&&prev!==a) prev.fadeOut(0.25); d.actual=n; }
+  function verOjos(G,on){ const d=G&&G.userData.modelo; if(!d) return; d.ojos.forEach(mt=>{ if(mt.emissive){ mt.emissive.set(on?0x7fe3ff:0x000000); mt.emissiveIntensity=on?1.6:0; } }); }
+  function paneles(G,on){ const d=G&&G.userData.modelo; if(d&&d.paneles) d.paneles.visible=!!on; }
+  window.SENDA_MODELO={poner,anim,ojos:verOjos,paneles,cargar};
+})();

@@ -89,3 +89,10 @@ Cómo llega el evento a un motor que carga el recorrido en un `iframe`:
 - **Cambiar o quitar** algo de este documento: se coordina antes entre las dos líneas de trabajo y se mantiene el alias antiguo al menos una versión.
 - Las propuestas de la línea de integración se hacen como comentario o PR sobre este archivo, no editándolo directamente hasta acordarlo.
 - Pruebas: cada recorrido tiene las suyas (Playwright, ganchos `__T`/`__S`/`__F`/`__R`, internos). Las de integración prueban solo lo que figura aquí.
+
+## 6. Figuras GLB (entrega de la línea de QS)
+
+- Formato, escala, nombres de nodos y animaciones: `modelos/LEEME.md`.
+- Entrega: el archivo en `teseo/modelos/` y su alta en `modelos/indice.json` (añadir, no reescribir). Una página solo pide los GLB que figuran en el índice.
+- Son siempre opcionales: si un GLB falta, tarda más de 4 s o falla, la página usa su figura sencilla y no muestra errores.
+- `modelos.js` es interno de los recorridos; la integración en cada escena la hace la línea de los recorridos.
