@@ -23,13 +23,15 @@
     const eyes=new T.MeshBasicMaterial({color:o.eyes||0x222222}); if(o.glow) eyes.toneMapped=false; [0.045,-0.045].forEach(e=>add(head,B(0.03,0.018,0.01),eyes,e*s,hy+0.01*s,-0.135*s));
     if(o.bionic){ const bm=new T.MeshBasicMaterial({color:0x5fe0ff}); bm.toneMapped=false; const r=add(head,new T.TorusGeometry(0.035*s,0.01*s,6,14),bm,0.05*s,hy+0.01*s,-0.135*s); }
     if(o.visor){ const vm=new T.MeshBasicMaterial({color:0x5fe0ff}); vm.toneMapped=false; add(head,B(0.26,0.07,0.05),vm,0,hy+0.01*s,-0.13*s); }
+    if(o.paraguas){ const pg=piv(torso,0.22*s,0.9*s,-0.12*s); add(pg,new T.CylinderGeometry(0.012*s,0.012*s,0.8*s,5),M(0x1a1a1a),0,0.2*s,0); const c=add(pg,new T.ConeGeometry(0.55*s,0.25*s,10,1,true),new T.MeshStandardMaterial({color:o.paraguas,roughness:0.6,side:T.DoubleSide}),0,0.6*s,0); }
     const cup=add(L.elr,new T.CylinderGeometry(0.04*s,0.035*s,0.1*s,10),M(0xe8e0d0),0,-0.34*s,-0.04*s); cup.visible=false;
     const bub=(()=>{ const c=document.createElement('canvas'); c.width=64; c.height=32; const x=c.getContext('2d'); x.fillStyle='rgba(20,20,26,.8)'; x.beginPath(); x.ellipse(32,14,28,12,0,0,TAU); x.fill(); x.fillStyle='#ffd9a0'; [20,32,44].forEach(px=>{ x.beginPath(); x.arc(px,14,3.5,0,TAU); x.fill(); });
       const sp=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false})); sp.scale.set(0.36,0.18,1); sp.position.set(0,0.42*s,0); sp.visible=false; head.add(sp); return sp; })();
     Object.assign(g.userData,{rig:{hips,torso,head,cup,bub,...L},s}); (par||null)&&par.add(g); return g; }
   // pose: mezcla suave hacia los ángulos objetivo de cada articulación
   function pose(g,st,t,dt,ph){ const r=g.userData.rig, s=g.userData.s, k=Math.min(1,dt*8), A={thl:0,thr:0,knl:0,knr:0,shl:0,shr:0,ell:0,elr:0,shlz:0,shrz:0,hy:0.92*s,tor:0,hd:0,hdx:0};
-    if(st==='walk'){ const w=Math.sin(ph); A.thl=w*0.5; A.thr=-w*0.5; A.knl=-Math.max(0,-Math.sin(ph-0.6))*0.7; A.knr=-Math.max(0,Math.sin(ph-0.6))*0.7; A.shl=-w*0.35; A.shr=w*0.35; A.ell=-0.25; A.elr=-0.25; A.hy=0.92*s+Math.abs(Math.cos(ph))*0.03*s; }
+    if(st==='run'){ const w=Math.sin(ph); A.thl=w*0.8; A.thr=-w*0.8; A.knl=-Math.max(0,-Math.sin(ph-0.6))*1.1; A.knr=-Math.max(0,Math.sin(ph-0.6))*1.1; A.shl=-1.6; A.shr=-1.6; A.ell=-1.2; A.elr=-1.2; A.tor=0.25; A.hy=0.9*s+Math.abs(Math.cos(ph))*0.05*s; } // huye cubriéndose la cabeza
+    else if(st==='walk'){ const w=Math.sin(ph); A.thl=w*0.5; A.thr=-w*0.5; A.knl=-Math.max(0,-Math.sin(ph-0.6))*0.7; A.knr=-Math.max(0,Math.sin(ph-0.6))*0.7; A.shl=-w*0.35; A.shr=w*0.35; A.ell=-0.25; A.elr=-0.25; A.hy=0.92*s+Math.abs(Math.cos(ph))*0.03*s; }
     else if(st==='sit'||st==='sittalk'||st==='sitdrink'){ A.thl=A.thr=Math.PI/2; A.knl=A.knr=-Math.PI/2+0.1; A.hy=g.userData.seat||0.5; A.tor=-0.08; A.shl=A.shr=-0.25; A.ell=A.elr=-0.6; }
     if(st==='talk'||st==='sittalk'){ A.shr=-0.5+Math.sin(t*3.1)*0.25; A.elr=-0.9+Math.sin(t*2.3)*0.3; A.shrz=0.15; if(Math.sin(t*0.9)>0){ A.shl=-0.3+Math.sin(t*2.7)*0.2; A.ell=-0.7; } A.hdx=Math.sin(t*2.1)*0.08; }
     if(st==='drink'||st==='sitdrink'){ A.shr=-1.0; A.elr=-1.9; A.hdx=-0.25; }
@@ -44,36 +46,37 @@
   // ---------- el mundo: red de paso y sitios ----------
   function mundo(cfg){ const P=cfg.pois.map((p,i)=>Object.assign({id:p.id||('p'+i),occ:null},p)), N=cfg.nodos.map(([x,z])=>({x,z})), OB=cfg.obst||[], gente=[];
     const libre=(ax,az,bx,bz)=>{ const L=Math.hypot(bx-ax,bz-az), n=Math.max(2,Math.ceil(L/0.25)); for(let i=1;i<n;i++){ const x=ax+(bx-ax)*i/n, z=az+(bz-az)*i/n; if(OB.some(([a,b,c,d])=>x>a-0.28&&x<c+0.28&&z>b-0.28&&z<d+0.28)) return false; } return true; };
-    N.forEach((a,i)=>{ a.v=[]; N.forEach((b,j)=>{ if(i!==j&&libre(a.x,a.z,b.x,b.z)) a.v.push(j); }); });
-    function ruta(ax,az,bx,bz){ if(libre(ax,az,bx,bz)) return [[bx,bz]]; const s=N.map((n,i)=>i).filter(i=>libre(ax,az,N[i].x,N[i].z)), e=new Set(N.map((n,i)=>i).filter(i=>libre(N[i].x,N[i].z,bx,bz)));
+    const ME=cfg.maxArista||1e9; N.forEach((a,i)=>{ a.v=[]; N.forEach((b,j)=>{ if(i!==j&&Math.hypot(a.x-b.x,a.z-b.z)<ME&&libre(a.x,a.z,b.x,b.z)) a.v.push(j); }); });
+    function ruta(ax,az,bx,bz){ if(libre(ax,az,bx,bz)) return [[bx,bz]]; const near=(x,z)=>N.map((n,i)=>i).filter(i=>Math.hypot(N[i].x-x,N[i].z-z)<ME), s=near(ax,az).filter(i=>libre(ax,az,N[i].x,N[i].z)), e=new Set(near(bx,bz).filter(i=>libre(N[i].x,N[i].z,bx,bz)));
       const d=N.map(()=>1e9), pr=N.map(()=>-1), Q=[]; s.forEach(i=>{ d[i]=Math.hypot(N[i].x-ax,N[i].z-az); Q.push(i); });
       while(Q.length){ Q.sort((a,b)=>d[a]-d[b]); const u=Q.shift(); for(const v of N[u].v){ const nd=d[u]+Math.hypot(N[v].x-N[u].x,N[v].z-N[u].z); if(nd<d[v]){ d[v]=nd; pr[v]=u; Q.push(v); } } }
       let best=-1, bd=1e9; e.forEach(i=>{ const t=d[i]+Math.hypot(bx-N[i].x,bz-N[i].z); if(t<bd){ bd=t; best=i; } }); if(best<0) return [[bx,bz]];
       const out=[[bx,bz]]; for(let i=best;i>=0;i=pr[i]) out.unshift([N[i].x,N[i].z]); return out; }
     const camarero=()=>gente.find(p=>p.rol==='camarero'&&p.g.visible);
-    function persona(o,b){ b=b||{}; const g=figura(o,cfg.par); const p={g,rol:b.rol||'cliente',anclas:b.anclas||[],fija:!!b.fija,need:{sed:R()*0.6,social:R()*0.6,inq:R()*0.4},st:'idle',t:R()*3,ph:0,path:[],poi:null,want:null,cup:0,pedido:false,habla:0,fuera:false,zona:b.zona};
+    function persona(o,b){ b=b||{}; const g=figura(o,cfg.par); const p={g,vel:b.vel||(0.95+R()*0.4),rol:b.rol||'cliente',anclas:b.anclas||[],fija:!!b.fija,need:{sed:R()*0.6,social:R()*0.6,inq:R()*0.4},st:'idle',t:R()*3,ph:0,path:[],poi:null,want:null,cup:0,pedido:false,habla:0,fuera:false,zona:b.zona};
       const ini=b.en?P.find(q=>q.id===b.en):null; if(ini){ sentar(p,ini,true); } else { g.position.set(b.x||0,0,b.z||0); g.rotation.y=b.ry||0; }
       gente.push(p); return g; }
     function sentar(p,q,ya){ if(p.poi) p.poi.occ=null; p.poi=q; q.occ=p; if(ya){ p.g.position.set(q.x,0,q.z); p.g.rotation.y=q.ry; p.g.userData.seat=q.alto!=null?q.alto+0.08:0.92; p.st=q.sit?'sit':'idle'; p.t=q.dur?q.dur[0]+R()*(q.dur[1]-q.dur[0]):20; } }
-    function elegir(p){ const pref=P.filter(q=>!q.occ&&(!q.rol||q.rol===p.rol)&&(!p.zona||q.zona===p.zona)); let best=null, bs=-1e9;
+    function elegir(p){ const pref=P.filter(q=>(!q.occ||q.tipo==='salir')&&(p.rol==='cliente'?!q.rol:q.rol===p.rol)&&(!p.zona||q.zona===p.zona)); let best=null, bs=-1e9;
       pref.forEach(q=>{ const e=q.efecto||{}; let sc=(e.sed||0)*p.need.sed+(e.social||0)*p.need.social+(e.inq||0)*p.need.inq-Math.hypot(q.x-p.g.position.x,q.z-p.g.position.z)*0.02+R()*0.15;
         if(q.tipo==='salir'&&p.fija) sc=-1e9; if(p.anclas.includes(q.id)) sc+=0.5; if(q.vecino&&P.some(o=>q.vecino.includes(o.id)&&o.occ)) sc+=0.3*p.need.social; if(sc>bs){ bs=sc; best=q; } }); return best; }
     function ir(p,q){ if(p.poi&&p.poi!==q){ p.poi.occ=null; } p.poi=null; p.servido=false; p.cup=0; p.pedido=false; q.occ=p; p.want=q; const ax=q.ax!=null?q.ax:q.x, az=q.az!=null?q.az:q.z; p.path=ruta(p.g.position.x,p.g.position.z,ax,az); if(ax!==q.x||az!==q.z) p.path.push([q.x,q.z]); p.st='walk'; } // el último paso, del pasillo al asiento, andando
     let last=performance.now(), T=0;
     function tick(){ const now=performance.now(), dt=Math.min(0.05,(now-last)/1000)*(window.VIDA.vel||1); last=now; T+=dt; const J=cfg.jugador?cfg.jugador():null;
-      for(const p of gente){ const g=p.g; if(!g.visible) continue; p.t-=dt; const n=p.need; n.sed=Math.min(1,n.sed+dt*0.006); n.social=Math.min(1,n.social+dt*0.005); n.inq=Math.min(1,n.inq+dt*0.004);
+      for(const p of gente){ const g=p.g; if(!g.visible) continue; p.t-=dt; if(p.miedo>0) p.miedo-=dt; const lejos=J&&Math.hypot(J.x-g.position.x,J.z-g.position.z)>(cfg.lejos||60); const n=p.need; n.sed=Math.min(1,n.sed+dt*0.006); n.social=Math.min(1,n.social+dt*0.005); n.inq=Math.min(1,n.inq+dt*0.004);
         if(p.st==='walk'){ const w=p.path[0]; if(!w){ llegar(p); } else { const dx=w[0]-g.position.x, dz=w[1]-g.position.z, d=Math.hypot(dx,dz);
-            const bloqueo=J&&Math.hypot(J.x-g.position.x,J.z-g.position.z)<0.7&&((J.x-g.position.x)*dx+(J.z-g.position.z)*dz)>0; // no atraviesa al jugador: espera
-            if(d<0.08) p.path.shift(); else if(!bloqueo){ const sp=Math.min(d,1.15*dt); g.position.x+=dx/d*sp; g.position.z+=dz/d*sp; p.ph+=dt*7.5; const a=Math.atan2(-dx,-dz); let da=a-g.rotation.y; da=Math.atan2(Math.sin(da),Math.cos(da)); g.rotation.y+=da*Math.min(1,dt*8); } } }
+            const bloqueo=J&&Math.hypot(J.x-g.position.x,J.z-g.position.z)<0.7&&((J.x-g.position.x)*dx+(J.z-g.position.z)*dz)>0; // no atraviesa al jugador: espera…
+            if(bloqueo){ p.espera=(p.espera||0)+dt; if(p.espera>1.6){ p.espera=0; p.path.unshift([g.position.x-dz/d*0.9,g.position.z+dx/d*0.9]); } } else p.espera=0; // …y si no te apartas, te rodea
+            if(d<0.08) p.path.shift(); else if(!bloqueo){ const sp=Math.min(d,(p.miedo>0?3.2:p.vel||1.15)*dt); g.position.x+=dx/d*sp; g.position.z+=dz/d*sp; p.ph+=dt*(p.miedo>0?13:7.5); const a=Math.atan2(-dx,-dz); let da=a-g.rotation.y; da=Math.atan2(Math.sin(da),Math.cos(da)); g.rotation.y+=da*Math.min(1,dt*8); } } }
         else rutina(p,dt);
         // mirar al jugador cuando pasa cerca (y no está bebiendo)
         const h=g.userData.rig.head; let ly=0; if(J){ const dx=J.x-g.position.x, dz=J.z-g.position.z, d=Math.hypot(dx,dz); if(d<3.2&&p.st!=='walk'){ let a=Math.atan2(-dx,-dz)-g.rotation.y; a=Math.atan2(Math.sin(a),Math.cos(a)); if(Math.abs(a)<1.6) ly=Math.max(-1,Math.min(1,a)); } }
         if(p.mira&&!ly){ const dx=p.mira.g.position.x-g.position.x, dz=p.mira.g.position.z-g.position.z; let a=Math.atan2(-dx,-dz)-g.rotation.y; a=Math.atan2(Math.sin(a),Math.cos(a)); if(Math.abs(a)<1.6) ly=Math.max(-1,Math.min(1,a)); }
         h.rotation.y+=(ly-h.rotation.y)*Math.min(1,dt*4); g.userData.rig.bub.visible=p.habla>0&&Math.sin(T*6)>-0.6; if(p.habla>0) p.habla-=dt;
-        pose(g,p.st,T+(p.seed||(p.seed=R()*9)),dt,p.ph); }
+        if(!lejos) pose(g,p.miedo>0&&p.st==='walk'?'run':p.st,T+(p.seed||(p.seed=R()*9)),dt,p.ph); }
       requestAnimationFrame(tick); }
     function llegar(p){ const q=p.want; p.want=null; if(!q) { p.st='idle'; p.t=2; return; }
-      if(q.tipo==='salir'){ p.g.visible=false; q.occ=null; p.fuera=true; setTimeout(()=>{ if(!p.fuera) return; p.fuera=false; const e=P.find(o=>o.tipo==='salir'); p.g.position.set(e.x,0,e.z); p.g.visible=true; p.need={sed:0.7+R()*0.3,social:R(),inq:0}; p.st='idle'; p.t=0.1; },20000+R()*30000); return; }
+      if(q.tipo==='salir'){ p.g.visible=false; q.occ=null; p.miedo=0; p.fuera=true; setTimeout(()=>{ if(!p.fuera) return; p.fuera=false; const ex=P.filter(o=>o.tipo==='salir'), e=ex[(R()*ex.length)|0]; p.g.position.set(e.x,0,e.z); p.g.visible=true; p.need={sed:0.7+R()*0.3,social:R(),inq:0}; p.st='idle'; p.t=0.1; },20000+R()*30000); return; }
       p.poi=q; p.g.position.set(q.x,0,q.z); p.g.rotation.y=q.ry; p.g.userData.seat=q.alto!=null?q.alto+0.08:0.92; p.st=q.sit?'sit':'idle'; p.t=q.dur?q.dur[0]+R()*(q.dur[1]-q.dur[0]):20; p.pedido=false; }
     function rutina(p,dt){ const q=p.poi, sit=q&&q.sit;
       if(p.rol==='camarero'){ const pend=gente.find(o=>o.pedido&&o.poi&&o.poi.barra!=null&&!o.servido);
@@ -97,6 +100,10 @@
     // el camarero al llegar a su punto
     const llegar0=llegar; llegar=function(p){ if(p.rol==='camarero'&&p.want){ const w=p.want; p.want=null; p.g.rotation.y=w.ry; if(w.serv){ p.st='idle'; } else if(w.charla){ p.st='talk'; p.habla=3; p.mira=w.charla; p.t=4+R()*4; } else { p.st=w.tarea||'idle'; p.t=5+R()*6; } return; } llegar0(p); };
     requestAnimationFrame(tick);
-    return {persona,gente,pois:P,ruta,get estado(){ return gente.map(p=>({st:p.st,poi:p.poi&&p.poi.id,x:+p.g.position.x.toFixed(1),z:+p.g.position.z.toFixed(1),v:p.g.visible,pedido:p.pedido,servido:!!p.servido})); }}; }
+    // susto: una explosión cerca y salen corriendo hacia la salida que les aleja del estallido (los fijos se agachan y se tapan)
+    function susto(x,z,r){ gente.forEach(p=>{ if(!p.g.visible) return; const d=Math.hypot(p.g.position.x-x,p.g.position.z-z); if(d>r) return; p.miedo=6+R()*3; p.habla=2.5; p.dr=0;
+        if(p.fija||p.rol==='camarero'){ p.t=Math.max(p.t,4); return; } const ex=P.filter(o=>o.tipo==='salir'); let best=null, bs=-1e9; ex.forEach(o=>{ const sc=Math.hypot(o.x-x,o.z-z)-0.6*Math.hypot(o.x-p.g.position.x,o.z-p.g.position.z); if(sc>bs){ bs=sc; best=o; } });
+        if(best){ if(p.poi) p.poi.occ=null; p.poi=null; p.want=best; p.path=ruta(p.g.position.x,p.g.position.z,best.x,best.z); p.st='walk'; } }); }
+    return {persona,gente,pois:P,ruta,susto,get estado(){ return gente.map(p=>({st:p.st,poi:p.poi&&p.poi.id,x:+p.g.position.x.toFixed(1),z:+p.g.position.z.toFixed(1),v:p.g.visible,pedido:p.pedido,servido:!!p.servido})); }}; }
   window.VIDA={mundo,figura};
 })();
