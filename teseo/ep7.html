@@ -919,6 +919,7 @@ addEventListener('resize',resize); resize();
 build();
 document.getElementById('load').remove(); drawMap();
 if(CASCO_FROM_TESEO){ try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} setTimeout(()=>cmbStart('casco'),300); }
+if(location.hash==='#vuelo'){ try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} setTimeout(()=>cmbStart('fly'),300); } // episodio desde el lanzador
 if(location.hash==='#llegada'){ warpFX(-1); try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} }
 // ===== El ataque (cap. 47): una fragata de TecnoSteel y cuatro cazas Steelfang teledirigidos contra EP-7 =====
 // · Becky sale al espacio (en vehículo o en modo mecha) y pelea con los Steelfang. Disparan para incapacitar, no para destruir.
@@ -1075,6 +1076,7 @@ window.__T={get s(){return {lvl,px,pz,py,yaw}}, get bk(){return BK&&{mode:BK.mod
 window.SENDA={ren:()=>ren,scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>EXT,relight:()=>setLevelLights(),audio:()=>({AC,master}),audioInit:()=>audioInit(),keep:()=>[...doorObjs.map(d=>d.leaf),...spin.map(q=>q[0]),...hover,...BKBOB,BK&&BK.bk,BK&&BK.mk]}; // para perf.js (calidad, distancia de dibujo y caché)
 }
 </script>
+<script src="viaje.js"></script>
 <script src="sfx.js"></script>
 <script src="perf.js"></script>
 </body>

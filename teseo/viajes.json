@@ -1,0 +1,25 @@
+{
+  "nota": "Lista de zonas y episodios del lanzador. Cada entrada es independiente: la página que abre funciona sola. estado: disponible | pronto. tipo: zona | episodio | juego.",
+  "mundos": [
+    { "id": "oasis", "nombre": "Oasis", "epoca": "caps. 5–13", "texto": "Donde empezó todo: la jungla, la mansión de Totovía y la capital, Oasis.",
+      "destinos": [
+        { "id": "finca", "tipo": "zona", "nombre": "La finca de Totovía", "caps": "5, 6, 10, 11, 13", "url": "finca.html", "estado": "disponible", "texto": "La mansión victoriana en el claro, la casita de servicio, el taller donde nació Becky y la cuadra de Orange y Flash." },
+        { "id": "ruinas", "tipo": "zona", "nombre": "Las ruinas y los búnkeres", "caps": "7", "url": "", "estado": "pronto", "texto": "Al oeste de la finca, por el sendero del bosque." },
+        { "id": "contenedores", "tipo": "zona", "nombre": "Oasis: la zona de contenedores", "caps": "8, 9", "url": "", "estado": "pronto", "texto": "Callejones de contenedores apilados en la capital." }
+      ] },
+    { "id": "teseo", "nombre": "El Teseo", "epoca": "hoy", "texto": "La nave de contenedores que se reconstruye a sí misma.",
+      "destinos": [
+        { "id": "teseo", "tipo": "zona", "nombre": "El Teseo por dentro", "caps": "", "url": "./#hangar", "estado": "disponible", "texto": "Dos cubiertas, el hangar, la mecha de Juanda y tu camarote." }
+      ] },
+    { "id": "ep7", "nombre": "EP-7", "epoca": "caps. 32–47", "texto": "La vieja estación hospital, el colmillo vertical.",
+      "destinos": [
+        { "id": "ep7", "tipo": "zona", "nombre": "La estación EP-7", "caps": "32–47", "url": "ep7.html#llegada", "estado": "disponible", "texto": "Nueve niveles, el hangar donde atraca el Teseo y Becky." },
+        { "id": "cap47-vuelo", "tipo": "episodio", "nombre": "Cap. 47 · Becky contra la fragata", "caps": "47", "url": "ep7.html#vuelo", "estado": "disponible", "texto": "Kais saca a Becky al espacio contra cuatro Steelfang." },
+        { "id": "cap47-casco", "tipo": "episodio", "nombre": "Cap. 47 · La mecha sobre el casco", "caps": "47", "url": "ep7.html#casco", "estado": "disponible", "texto": "Juanda salta, abraza un Steelfang y lo estrella contra el casco." }
+      ] },
+    { "id": "rol", "nombre": "El juego de rol", "epoca": "", "texto": "El motor de partidas con reglas d100: funciona por su cuenta.",
+      "destinos": [
+        { "id": "predator", "tipo": "juego", "nombre": "Predator N-5.2 · Las guerras secretas", "caps": "", "url": "../juego_qs/index.html", "estado": "disponible", "texto": "El módulo de ejemplo del Kit de Inicio." }
+      ] }
+  ]
+}
