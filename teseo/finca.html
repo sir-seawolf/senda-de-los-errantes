@@ -303,9 +303,9 @@ const KAISG=person(58.0,48.2,Math.PI/2+0.3,{sit:true,s:0.82,body:0x3a3f46,skin:0
 // ===== la casita de servicio (x 92–104, z 58–66), una planta: cocina-comedor, dos habitaciones y un baño pequeño =====
 { const x0=92,x1=104,z0=58,z1=66,h=3; box(x0-0.3,z0-0.3,x1+0.3,z1+0.3,-0.2,0.12,M.stone); box(x0,z0,x1,z1,0.12,0.15,M.floor);
   box(x0,z0,x1,z1,h,h+0.06,M.wall); // techo
-  wallX(z1,x0,x1,0.15,h,M.plank,[[94,95.4]]); wallX(z0,x0,x1,0.15,h,M.plank); wallZ(x0,z0,z1,0.15,h,M.plank,[[61,62.4]]); wallZ(x1,z0,z1,0.15,h,M.plank,[[61.5,62.9]]);
+  wallX(z1,x0,x1,0.15,h,M.plank,[[94,95.4]]); wallX(z0,x0,x1,0.15,h,M.plank); wallZ(x0,z0,z1,0.15,h,M.plank,[[61,62.4]]); wallZ(x1,z0,z1,0.15,h,M.plank,[[64.6,65.8]]);
   wallZ(98,z0,z1,0.15,h,M.wall,[[64.5,65.5]]); wallX(62,98,x1,0.15,h,M.wall,[[99.4,100.4],[101.65,102.45]]); wallZ(101.5,z0,62,0.15,h,M.wall);
-  door(94,z1,1.4,2.5,'x',{w:1,s:-1},MD,0.15); door(x0,61,1.4,2.5,'z',{w:1,s:-1},MD,0.15); door(x1,61.5,1.4,2.5,'z',{w:1,s:1},MD,0.15); door(98,64.5,1,2.5,'z',{w:1,s:1},MDw,0.15); door(99.4,62,1,2.5,'x',{w:1,s:-1},MDw,0.15); door(101.65,62,0.8,2.5,'x',{w:1,s:-1},MDw,0.15);
+  door(94,z1,1.4,2.5,'x',{w:1,s:-1},MD,0.15); door(x0,61,1.4,2.5,'z',{w:1,s:-1},MD,0.15); door(x1,64.6,1.2,2.5,'z',{w:1,s:1},MD,0.15); door(98,64.5,1,2.5,'z',{w:1,s:1},MDw,0.15); door(99.4,62,1,2.5,'x',{w:1,s:-1},MDw,0.15); door(101.65,62,0.8,2.5,'x',{w:1,s:-1},MDw,0.15);
   // tejado a dos aguas con musgo y la vegetación comiéndosela
   { const sh=new THREE.Shape(); sh.moveTo(-4.7,0); sh.lineTo(0,2.2); sh.lineTo(4.7,0); sh.lineTo(-4.7,0); const g=new THREE.ExtrudeGeometry(sh,{depth:13,bevelEnabled:false}); g.translate(0,0,-6.5); const m=new THREE.Mesh(g,S(0x5a6a3a,0,0.95,{map:rep(tSlate,3,2)})); m.position.set(98,h+0.06,62); m.rotation.y=Math.PI/2; grp.add(m); // apoyado sobre el techo, no en el mismo plano (parpadeaba)
     SEED=33; for(let i=0;i<40;i++){ const x=x0+rnd()*12, z=rnd()<0.5?z0-0.75:z1+0.75; add(new THREE.IcosahedronGeometry(0.3+rnd()*0.4,0),M.leaf,x,0.3+rnd()*2.2,z); } }
@@ -319,7 +319,7 @@ const KAISG=person(58.0,48.2,Math.PI/2+0.3,{sit:true,s:0.82,body:0x3a3f46,skin:0
     else { box(x0+0.55,z0+0.05,x1-0.04,z1-0.05,y+0.52,y+0.57,cm(col)); box(x0+0.1,z0+0.2,x0+0.48,z1-0.2,y+0.52,y+0.66,cm(0xf4f0e8)); box(x0-0.06,z0,x0+0.04,z1,y,y+1.05,M.wood); } };
   const mesita=(x,z)=>{ box(x-0.25,z-0.22,x+0.25,z+0.22,0.15,0.7,M.wood,true); add(C(0.05,0.08,0.25,8),M.metal,x,0.83,z); add(new THREE.SphereGeometry(0.1,8,6),M.warm,x,1.0,z); };
   // tu habitación (noreste): cama contra la pared este, mesita, mesa con piezas de robot a medio arreglar, baúl, alfombra
-  camita(102.6,62.35,103.85,64.6,0x3a4a6a,true); mesita(103.5,65.3); box(98.3,62.4,99.0,64.2,0.15,0.92,M.wood,true); box(98.25,62.4,99.05,64.2,0.92,0.96,M.wood);
+  camita(102.6,62.35,103.85,64.3,0x3a4a6a,true); add(C(0.05,0.08,0.25,8),M.metal,100.6,0.83,65.5); add(new THREE.SphereGeometry(0.1,8,6),M.warm,100.6,1.0,65.5); // la lámpara, sobre el baúl box(98.3,62.4,99.0,64.2,0.15,0.92,M.wood,true); box(98.25,62.4,99.05,64.2,0.92,0.96,M.wood);
   add(new THREE.SphereGeometry(0.16,10,8),M.metal,98.6,1.12,62.9); add(B(0.3,0.08,0.5),M.dark,98.6,1.0,63.6); add(C(0.03,0.03,0.4,6),M.rust,98.7,1.0,63.2,Math.PI/2,0.4,0);
   box(100.3,65.2,101.5,65.85,0.15,0.6,cm(0x5a3a24),true); box(99.6,63.3,101.6,65.0,0.15,0.16,cm(0x6a3a2a));
   // segunda habitación (sureste, x 98–101,5): cama, armario, sillita y alfombra
