@@ -205,18 +205,25 @@ const KAISG=person(58.0,48.2,Math.PI/2+0.3,{sit:true,s:0.82,body:0x3a3f46,skin:0
   [107,111].forEach(x=>{ add(C(0.08,0.08,3.8,8),M.metal,x,1.9,60.6,0,0,x<109?0.1:-0.1); add(C(0.08,0.08,3.8,8),M.metal,x,1.9,63.4,0,0,x<109?0.1:-0.1); });
   add(C(0.08,0.08,4.6,8),M.metal,109,3.8,60.6,0,0,Math.PI/2); add(C(0.08,0.08,4.6,8),M.metal,109,3.8,63.4,0,0,Math.PI/2); add(C(0.1,0.1,3.0,8),M.metal,109,3.85,62,Math.PI/2);
   add(C(0.18,0.18,0.12,14),M.rust,109,3.6,62,Math.PI/2); for(let k=0;k<16;k++) add(new THREE.TorusGeometry(0.04,0.012,4,8),M.metal,109,3.45-k*0.09,62,0,k%2?Math.PI/2:0);
-  // Becky en Oasis: moto rebelde muy modificada (concepto), con depósito rojo, horquilla de chopper, propulsores antigravedad y el sidecar (cap. 11)
-  { const g=new THREE.Group(); g.position.set(109,0.55,62); g.rotation.y=Math.PI/2; grp.add(g); const a=(ge,m,px,py,pz,rx,ry,rz)=>{ const q=new THREE.Mesh(ge,m); q.position.set(px,py,pz); q.rotation.set(rx||0,ry||0,rz||0); g.add(q); return q; };
-    a(B(1.9,0.35,0.4),M.dark,0,0.4,0); const t=a(new THREE.SphereGeometry(1,16,10),M.red,-0.45,0.75,0); t.scale.set(0.45,0.2,0.24);
-    const tx=ctex(256,96,(g2,w,h2)=>{ g2.fillStyle='#8a2c1e'; g2.fillRect(0,0,w,h2); g2.fillStyle='#f2ece0'; g2.font='italic 700 60px Georgia,serif'; g2.textAlign='center'; g2.textBaseline='middle'; g2.fillText('Becky',w/2,h2/2); });
-    [1,-1].forEach(s=>a(new THREE.PlaneGeometry(0.42,0.15),S(0xffffff,0.3,0.6,{map:tx}),-0.45,0.77,0.235*s,0,s>0?0:Math.PI,0));
-    a(B(0.9,0.12,0.42),cm(0x4a2a1a),0.45,0.7,0); [0.12,-0.12].forEach(z=>a(C(0.035,0.035,1.3,8),M.metal,-1.25,0.55,z,0,0,0.75));
-    a(B(0.5,0.08,0.5),M.red,-1.75,0.05,0,0,0,0.2); a(C(0.16,0.2,0.55,12),M.rust,-1.6,0.12,0,0,0,Math.PI/2); a(B(0.06,0.06,0.8),M.metal,-0.9,1.12,0); a(new THREE.SphereGeometry(0.12,10,8),M.warm,-1.0,0.95,0);
-    [0.22,-0.22].forEach(z=>{ a(C(0.17,0.2,0.6,12),M.rust,0.95,0.32,z,0,0,Math.PI/2); a(new THREE.CircleGeometry(0.15,12),new THREE.MeshBasicMaterial({color:0x7fd8ff}),1.26,0.32,z,0,Math.PI/2,0); });
-    a(B(0.55,0.35,0.32),cm(0x707068),0.55,0.95,0.32); a(B(0.55,0.35,0.32),cm(0x707068),0.55,0.95,-0.32);
-    // sidecar
-    a(B(1.2,0.45,0.6),M.red,0.1,0.3,0.85); a(new THREE.SphereGeometry(0.32,12,8,0,Math.PI*2,0,Math.PI/2),M.red,-0.55,0.3,0.85).scale.set(1,0.8,0.95); a(B(0.6,0.08,0.5),cm(0x4a2a1a),0.25,0.56,0.85); a(C(0.04,0.04,0.7,6),M.metal,0.1,0.2,0.48,Math.PI/2);
-    [-1.3,0.95].forEach(x=>a(B(0.15,0.55,0.15),M.wood,x,-0.27,0)); a(B(0.15,0.55,0.15),M.wood,0.1,-0.27,0.85);
+  // Becky cuando aún tenía ruedas (referencia de Miguel): moto pesada blindada, ruedas de taco, asiento largo de cuero,
+  // alforjas, parabrisas y el núcleo naranja en la horquilla; con el sidecar que pidió Miguel. La versión aerodeslizadora llega en la torre (cap. 11)
+  { const g=new THREE.Group(); g.position.set(109,0.08,62); g.rotation.y=Math.PI/2; grp.add(g); const a=(ge,m,px,py,pz,rx,ry,rz)=>{ const q=new THREE.Mesh(ge,m); q.position.set(px,py,pz); q.rotation.set(rx||0,ry||0,rz||0); g.add(q); return q; };
+    const PL=S(0x5a5248,0.7,0.5), PL2=S(0x6a5a48,0.6,0.6), CU=cm(0x2a1c14), NU=new THREE.MeshBasicMaterial({color:0xffa040}); NU.toneMapped=false;
+    // ruedas gruesas con tacos y llantas de chapa
+    [[-1.05,0],[1.0,0]].forEach(([x])=>{ a(C(0.46,0.46,0.3,20),cm(0x18181a),x,0.46,0,Math.PI/2); a(C(0.3,0.3,0.32,14),PL,x,0.46,0,Math.PI/2); for(let k=0;k<12;k++){ const t=k/12*Math.PI*2; a(B(0.08,0.06,0.32),cm(0x101012),x+Math.cos(t)*0.47,0.46+Math.sin(t)*0.47,0,0,0,t); } a(new THREE.TorusGeometry(0.33,0.025,6,20,Math.PI*0.6),NU,x,0.46,0.17,0,0,Math.PI*0.2); });
+    // guardabarros blindados, chasis de placas remachadas, alforjas
+    a(new THREE.CylinderGeometry(0.56,0.56,0.38,16,1,true,Math.PI*0.05,Math.PI*0.95),PL2,1.0,0.46,0,Math.PI/2,0,0); a(new THREE.CylinderGeometry(0.56,0.56,0.4,16,1,true,Math.PI*0.05,Math.PI*0.9),PL2,-1.05,0.46,0,Math.PI/2,0,0);
+    a(B(1.5,0.5,0.46),PL,0,0.82,0); a(B(1.1,0.18,0.5),PL2,-0.05,1.12,0); a(B(0.5,0.3,0.36),M.metal,0.15,0.55,0);
+    [1,-1].forEach(sd=>{ a(B(0.6,0.42,0.2),PL2,-0.75,0.86,0.34*sd); a(B(0.6,0.06,0.21),cm(0x3a3028),-0.75,1.08,0.34*sd); a(B(0.04,0.18,0.2),cm(0x18120e),-0.6,0.86,0.45*sd); });
+    // asiento largo de cuero (dos plazas) y respaldo
+    a(B(1.0,0.12,0.4),CU,-0.45,1.27,0); a(B(0.12,0.4,0.38),CU,-1.0,1.45,0);
+    // horquilla, núcleo naranja, faro y parabrisas
+    [0.15,-0.15].forEach(z=>a(C(0.045,0.045,1.1,8),M.metal,0.95,0.95,z,0,0,0.35)); const nu=a(new THREE.SphereGeometry(0.17,14,10),NU,0.95,1.0,0); a(new THREE.TorusGeometry(0.22,0.04,8,18),PL,0.95,1.0,0,0,Math.PI/2,0);
+    a(B(0.1,0.12,0.28),new THREE.MeshBasicMaterial({color:0xfff0d0}),1.32,1.12,0); a(B(0.04,0.5,0.5),new THREE.MeshStandardMaterial({color:0xaaccdd,transparent:true,opacity:0.35,roughness:0.05}),1.1,1.55,0,0,0,0.35); a(C(0.025,0.025,0.8,6),M.metal,0.85,1.42,0,Math.PI/2);
+    const tx=ctex(256,96,(g2,w,h2)=>{ g2.fillStyle='#5a5248'; g2.fillRect(0,0,w,h2); g2.fillStyle='#e8a050'; g2.font='italic 700 60px Georgia,serif'; g2.textAlign='center'; g2.textBaseline='middle'; g2.fillText('Becky',w/2,h2/2); });
+    [1,-1].forEach(sd=>a(new THREE.PlaneGeometry(0.42,0.15),S(0xffffff,0.3,0.6,{map:tx}),0.2,0.85,0.235*sd,0,sd>0?0:Math.PI,0));
+    // sidecar de chapa
+    a(B(1.2,0.45,0.6),PL2,0.0,0.55,0.95); a(new THREE.SphereGeometry(0.32,12,8,0,Math.PI*2,0,Math.PI/2),PL2,0.6,0.55,0.95,0,0,-Math.PI/2).scale.set(1,0.8,0.95); a(B(0.55,0.1,0.5),CU,-0.15,0.82,0.95); a(C(0.28,0.28,0.2,16),cm(0x18181a),0.1,0.28,1.15,Math.PI/2); a(C(0.04,0.04,0.7,6),M.metal,0.0,0.45,0.6,Math.PI/2);
     obst.push([107.7,61,110.3,63.6]); }
   // Luis en su cuerpo de robogato (caps. 7–11), sentado sobre el banco catalogando piezas
   { const g=new THREE.Group(); g.position.set(106.2,0.95,58.75); g.rotation.y=0.4; grp.add(g); const a=(ge,m,px,py,pz,rx,ry,rz)=>{ const q=new THREE.Mesh(ge,m); q.position.set(px,py,pz); q.rotation.set(rx||0,ry||0,rz||0); g.add(q); return q; };
@@ -323,7 +330,7 @@ function ui(){ const z=zoneAt(px,pz), name=z?z[0]:'El claro'; if(name!==lastZ){ 
   let act=null, txt='';
   if(Math.hypot(px-60,pz-47)<2.2){ txt='Hablar con Totovía'; act=()=>{ note.style.display='block'; note.textContent='Totovía: «Usa la tinta rúnica con cuidado. Y recuerda que toda magia tiene un precio.» (cap. 8)'; }; }
   else if(Math.hypot(px-58,pz-48.2)<2){ txt='Sentarte con Kais'; act=()=>{ note.style.display='block'; note.textContent='Kais aún pita de vez en cuando; sus articulaciones silban, sin calibrar del todo. Te mira y dice: «Papá» (caps. 9–10).'; }; }
-  else if(Math.hypot(px-109,pz-64.5)<2.6){ txt='Mirar a Becky'; act=()=>{ note.style.display='block'; note.textContent='Becky todavía es una moto: depósito rojo, horquilla de chopper, propulsores antigravedad… y el sidecar que te pidió Miguel. Su IA parece reírse.'; }; }
+  else if(Math.hypot(px-109,pz-64.5)<2.6){ txt='Mirar a Becky'; act=()=>{ note.style.display='block'; note.textContent='Becky todavía rueda: chasis blindado de placas, ruedas de taco, el núcleo naranja latiendo en la horquilla… y el sidecar que te pidió Miguel. Su IA ya sugiere sus propias mejoras (cap. 11).'; }; }
   else if(px>116&&nearPath(px,pz,3)){ txt='🧭 Viajar (Oasis, pronto)'; act=()=>go('viajes.html'); }
   else if(px<34&&nearPath(px,pz,3)){ txt='🧭 Ir a las ruinas del Antiguo Oasis'; act=()=>go('ruinas.html'); }
   else if(Math.hypot(px-75,pz-26)<7){ txt='🧭 Llamar al transporte: viajes'; act=()=>go('viajes.html'); }
