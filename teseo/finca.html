@@ -129,9 +129,9 @@ function win(x,z,y,face){ const w=1.2,h=2.0, g=new THREE.Group(); g.position.set
 [57.5,61,64,72.5,76,79].forEach(x=>{ win(x,Z1+0.02,2.1,0); win(x,Z1+0.02,6.0,0); win(x,Z0-0.02,2.1,Math.PI); win(x,Z0-0.02,6.0,Math.PI); });
 [38,43,48].forEach(z=>{ win(X0-0.02,z,2.1,-Math.PI/2); win(X0-0.02,z,6.0,-Math.PI/2); win(X1+0.02,z,2.1,Math.PI/2); win(X1+0.02,z,6.0,Math.PI/2); });
 // tejado a dos aguas muy inclinado, con hastial sobre la entrada
-{ const roof=(cx,cz,w,d,h,ry)=>{ const sh=new THREE.Shape(); sh.moveTo(-w/2-0.6,0); sh.lineTo(0,h); sh.lineTo(w/2+0.6,0); sh.lineTo(-w/2-0.6,0); const g=new THREE.ExtrudeGeometry(sh,{depth:d+1.2,bevelEnabled:false}); g.translate(0,0,-(d+1.2)/2); const m=new THREE.Mesh(g,M.slate); m.position.set(cx,H2,cz); m.rotation.y=ry; grp.add(m);
+{ const roof=(cx,cz,w,d,h,ry,dy)=>{ const sh=new THREE.Shape(); sh.moveTo(-w/2-0.6,0); sh.lineTo(0,h); sh.lineTo(w/2+0.6,0); sh.lineTo(-w/2-0.6,0); const g=new THREE.ExtrudeGeometry(sh,{depth:d+1.2,bevelEnabled:false}); g.translate(0,0,-(d+1.2)/2); const m=new THREE.Mesh(g,M.slate); m.position.set(cx,H2+(dy||0),cz); m.rotation.y=ry; grp.add(m);
     const gb=new THREE.Shape(); gb.moveTo(-w/2,0); gb.lineTo(0,h-0.4); gb.lineTo(w/2,0); [1,-1].forEach(s=>{ const p=new THREE.Mesh(new THREE.ShapeGeometry(gb),M.siding); p.position.set(cx,H2,cz); p.rotation.y=ry; p.translateZ(s*(d/2)); if(s<0) p.rotateY(Math.PI); grp.add(p); }); };
-  roof(68,44,18,26,6,Math.PI/2); roof(68,50,8,6,5.2,0); // cuerpo principal y hastial delantero
+  roof(68,44,18,26,6,Math.PI/2); roof(68,50,8,6,5.2,0,0.03); // cuerpo principal y hastial delantero
   box(64,49.5,72,53.1,H2-0.01,H2,M.wall); // base del hastial
   // buhardillas
   [61,75].forEach(x=>{ box(x-1,51,x+1,52.6,H2,H2+1.6,M.siding); add(new THREE.ConeGeometry(1.5,1.2,4),M.slate,x,H2+2.2,51.8,0,Math.PI/4,0).scale.set(1,1,0.8); add(B(1.0,1.0,0.05),M.warm,x,H2+0.8,52.63); });
@@ -184,7 +184,7 @@ const KAISG=person(58.0,48.2,Math.PI/2+0.3,{sit:true,s:0.82,body:0x3a3f46,skin:0
   wallZ(98,z0,z1,0.15,h,M.wall,[[63,64]]); wallX(62,98,x1,0.15,h,M.wall,[[100.2,101.2]]); wallZ(101.5,z0,62,0.15,h,M.wall,[[59.2,60.2]]);
   door(94,z1,1.4,2.5,'x',{w:1,s:-1},MD,0.15); door(x0,61,1.4,2.5,'z',{w:1,s:-1},MD,0.15); door(x1,61.5,1.4,2.5,'z',{w:1,s:1},MD,0.15); door(98,63,1,2.5,'z',{w:1,s:1},MDw,0.15); door(100.2,62,1,2.5,'x',{w:1,s:-1},MDw,0.15); door(101.5,59.2,1,2.5,'z',{w:1,s:-1},MDw,0.15);
   // tejado a dos aguas con musgo y la vegetación comiéndosela
-  { const sh=new THREE.Shape(); sh.moveTo(-4.7,0); sh.lineTo(0,2.2); sh.lineTo(4.7,0); sh.lineTo(-4.7,0); const g=new THREE.ExtrudeGeometry(sh,{depth:13,bevelEnabled:false}); g.translate(0,0,-6.5); const m=new THREE.Mesh(g,S(0x5a6a3a,0,0.95,{map:rep(tSlate,3,2)})); m.position.set(98,h,62); m.rotation.y=Math.PI/2; grp.add(m);
+  { const sh=new THREE.Shape(); sh.moveTo(-4.7,0); sh.lineTo(0,2.2); sh.lineTo(4.7,0); sh.lineTo(-4.7,0); const g=new THREE.ExtrudeGeometry(sh,{depth:13,bevelEnabled:false}); g.translate(0,0,-6.5); const m=new THREE.Mesh(g,S(0x5a6a3a,0,0.95,{map:rep(tSlate,3,2)})); m.position.set(98,h+0.06,62); m.rotation.y=Math.PI/2; grp.add(m); // apoyado sobre el techo, no en el mismo plano (parpadeaba)
     SEED=33; for(let i=0;i<40;i++){ const x=x0+rnd()*12, z=rnd()<0.5?z0-0.75:z1+0.75; add(new THREE.IcosahedronGeometry(0.3+rnd()*0.4,0),M.leaf,x,0.3+rnd()*2.2,z); } }
   [[93,z1+0.02,0],[96.6,z1+0.02,0],[102,z1+0.02,0],[100,z0-0.02,Math.PI],[94,z0-0.02,Math.PI]].forEach(([x,z,f])=>win(x,z,1.6,f));
   // cocina-comedor (oeste): mesa, cocina de leña, chatarra por todas partes
