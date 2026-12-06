@@ -91,7 +91,7 @@ body.cbt #lad,body.cbt #cab,body.cbt #cgo,body.cbt #lift,body.cbt #help,body.cbt
 {
 // ===== three =====
 const cv=document.getElementById('c');
-const ren=new THREE.WebGLRenderer({canvas:cv,antialias:true}); ren.setPixelRatio(Math.min(devicePixelRatio,2));
+const ren=new THREE.WebGLRenderer({canvas:cv,antialias:true,logarithmicDepthBuffer:true}); ren.setPixelRatio(Math.min(devicePixelRatio,2));
 let SKYM=null, PLNM=null; const scene=new THREE.Scene(); const cam=new THREE.PerspectiveCamera(72,1,0.05,6000); cam.rotation.order='YXZ';
 const TS=1.6;
 function ctex(w,h,draw,rep){ const c=document.createElement('canvas'); c.width=w; c.height=h; draw(c.getContext('2d'),w,h); const t=new THREE.CanvasTexture(c); if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;} t.anisotropy=8; return t; }

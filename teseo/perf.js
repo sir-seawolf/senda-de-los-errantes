@@ -35,7 +35,22 @@
       const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(P,3)); g.setAttribute('normal',new THREE.BufferAttribute(N,3)); g.setAttribute('uv',new THREE.BufferAttribute(U,2)); g.setIndex(new THREE.BufferAttribute(I,1)); g.computeBoundingSphere();
       const mm=new THREE.Mesh(g,m); mm.userData.merged=true; top.add(mm); });
     return [n0,n1]; }
+  // despegar caras que coinciden: dos piezas alineadas con una cara en el mismo plano y mirando al mismo lado parpadean
+  // (el ordenador no sabe cuál pintar encima). La más pequeña es el detalle (alfombra, moldura, placa): se adelanta 4 mm.
+  function dezf(root){ root.updateMatrixWorld(true); const F=new Map(), bb=new THREE.Box3(), e=new THREE.Vector3(), q=new THREE.Quaternion(), sc=new THREE.Vector3(), ps=new THREE.Vector3(); let n=0;
+    const aligned=m=>{ m.matrixWorld.decompose(ps,q,sc); const R=new THREE.Matrix4().makeRotationFromQuaternion(q).elements; for(let c=0;c<3;c++){ const a=Math.abs(R[c*4]),b=Math.abs(R[c*4+1]),d=Math.abs(R[c*4+2]); if(Math.max(a,b,d)<0.999) return false; } return true; };
+    root.traverse(o=>{ if(!o.isMesh||!o.visible||!o.geometry) return; const t=o.geometry.type; if(t!=='BoxGeometry'&&t!=='BoxBufferGeometry'&&t!=='PlaneGeometry'&&t!=='PlaneBufferGeometry') return; if(!aligned(o)) return;
+      bb.setFromObject(o); const mn=bb.min.toArray(), mx=bb.max.toArray(); const flat=t.indexOf('Plane')===0;
+      for(let a=0;a<3;a++){ const ext=mx[a]-mn[a]; const sides=flat?(ext<0.002?[0]:[]):[-1,1];
+        if(flat&&ext<0.002){ const nrm=new THREE.Vector3(0,0,1).applyQuaternion(q).toArray(); sides[0]=Math.sign(nrm[a])||1; }
+        sides.forEach(sd=>{ const pos=sd<0?mn[a]:mx[a], b=(a+1)%3, c=(a+2)%3, area=(mx[b]-mn[b])*(mx[c]-mn[c]); const key=a+'|'+sd+'|'+Math.round(pos*500);
+          const f={o,a,sd,pos,b0:mn[b],b1:mx[b],c0:mn[c],c1:mx[c],area}; for(const k of [key,a+'|'+sd+'|'+(Math.round(pos*500)+1),a+'|'+sd+'|'+(Math.round(pos*500)-1)]){ const L=F.get(k); if(!L) continue;
+            for(const g of L){ if(g.o===o||Math.abs(g.pos-pos)>0.0015) continue; const ob=Math.min(f.b1,g.b1)-Math.max(f.b0,g.b0), oc=Math.min(f.c1,g.c1)-Math.max(f.c0,g.c0); if(ob<0.05||oc<0.05) continue;
+              const mv=f.area<=g.area?f:g; if(mv.o.userData.zfDone) continue; mv.o.userData.zfDone=true; const w=mv.o.getWorldPosition(e); w.setComponent(a,w.getComponent(a)+sd*0.004); mv.o.position.copy(mv.o.parent.worldToLocal(w)); mv.o.updateMatrixWorld(true); n++; } }
+          if(!F.has(key)) F.set(key,[]); F.get(key).push(f); }); } });
+    return n; }
   function scan(){ items=[]; const grp=G.grp(); if(!grp) return;
+    if(!grp.userData.zf){ grp.userData.zf=true; try{ const n=dezf(grp); grp.userData.zfN=n; console.info('Caras despegadas: '+n); }catch(e){ console.warn('dezf',e); } }
     if(G.keep&&!grp.userData.merged){ grp.userData.merged=true; try{ const r=merge(grp,G.keep()); console.info('Fusionadas '+r[0]+' piezas en '+r[1]+' mallas'); }catch(e){ console.warn('fusión',e); } }
     grp.updateMatrixWorld(true); grp.traverse(o=>{ if(!o.isMesh) return; const g=o.geometry; if(!g.boundingSphere) g.computeBoundingSphere(); const sp=g.boundingSphere.clone().applyMatrix4(o.matrixWorld); items.push({o,c:sp.center,r:sp.radius,f:true,big:o.userData.merged||sp.radius>2.5}); }); } // lo grande (paredes, suelos, casco) siempre se dibuja
   function cull(){ const R=Q==='alta'?40:22, p=cam.getWorldPosition(new THREE.Vector3());
