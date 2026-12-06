@@ -479,7 +479,8 @@ function becky(x,z,ry){ const g=new THREE.Group(), hb=new THREE.Group(), add=(ge
   [0.2,-0.2].forEach(c=>add(Bx(0.08,0.75,0.06),M.steel,-1.6,0.92,c,0,0,0.45)); add(Bx(0.5,0.08,0.5),L,-1.85,0.8,0);
   [1,-1].forEach(s=>{ add(Bx(1.1,0.14,0.12),A,0.85,0.78,0.42*s,0,0.42*s,0); add(Bx(0.5,0.08,0.5),L,1.3,0.8,0.72*s); });
   // cuerpo: espina, depósito, carenado delantero y colín
-  add(Bx(2.8,0.42,0.56),A,0.05,0.98,0); add(Bx(2.7,0.05,0.6),L,0.05,1.2,0); add(Bx(0.85,0.36,0.62),A,-0.65,1.35,0); add(Bx(0.9,0.5,0.6),A,-1.3,1.25,0,0,0,0.35);
+  add(Bx(2.8,0.42,0.56),A,0.05,0.98,0); add(Bx(2.7,0.05,0.6),L,0.05,1.2,0); { const red=S(0x8a2c1e,0.35,0.55), t=add(new THREE.SphereGeometry(1,18,12),red,-0.62,1.4,0); t.scale.set(0.5,0.2,0.3); // depósito rojo, como en los conceptos de Oasis
+    const tx=txt(['BECKY'],256,96,'#8a2c1e','#f2ece0','italic 700 64px Georgia,serif'); [1,-1].forEach(s=>{ const pl=add(new THREE.PlaneGeometry(0.42,0.15),S(0xffffff,0.3,0.6,{map:tx}),-0.62,1.42,0.285*s,0,s>0?0:Math.PI,0); pl.rotation.x=-0.25*s; }); } add(Bx(0.9,0.5,0.6),A,-1.3,1.25,0,0,0,0.35);
   add(Bx(0.5,0.3,0.62),P,1.45,1.25,0,0,0,-0.15); for(let k=0;k<7;k++) [0.29,-0.29].forEach(c=>add(new THREE.SphereGeometry(0.022,6,4),L,-1.0+k*0.4,1.05,c*1.01));
   // asiento largo para varios, con asideros
   add(Bx(1.75,0.14,0.48),M.fab,0.45,1.3,0); [0.0,0.6,1.15].forEach(a=>add(Bx(0.05,0.05,0.5),M.fab,a,1.39,0)); [1,-1].forEach(s=>add(new THREE.TorusGeometry(0.1,0.02,6,12,Math.PI),M.steel,1.0,1.33,0.27*s,Math.PI/2*s*0,0,0));
@@ -493,6 +494,10 @@ function becky(x,z,ry){ const g=new THREE.Group(), hb=new THREE.Group(), add=(ge
   // brazos plegados a los costados (se despliegan al transformarse) y toberas vectoriales de empuje
   [1,-1].forEach(sg=>{ add(Bx(1.2,0.16,0.12),D,-0.1,0.86,0.33*sg); [-0.05,0.05].forEach(o=>add(new THREE.ConeGeometry(0.04,0.26,6),L,-0.78,0.86,0.33*sg+o,0,0,Math.PI/2));
     add(new THREE.CylinderGeometry(0.17,0.22,0.8,10),P,1.55,1.05,0.36*sg,0,0,Math.PI/2); add(new THREE.CircleGeometry(0.18,14),M.cyan,1.96,1.05,0.36*sg,0,Math.PI/2,0); });
+  // portaequipajes con dos baúles de chatarra a los lados del asiento y el repetidor ligero en su soporte giratorio
+  { const box=cm(0x6e6a62), rail=M.steel; [1,-1].forEach(s=>{ add(Bx(0.62,0.36,0.26),box,1.15,1.22,0.53*s); add(Bx(0.64,0.04,0.28),cm(0x4a4640),1.15,1.41,0.53*s); add(Bx(0.05,0.36,0.27),cm(0x8a2c1e),0.86,1.22,0.53*s);
+      add(Bx(0.9,0.03,0.03),rail,1.15,1.46,0.68*s); }); add(Bx(0.03,0.03,1.36),rail,1.6,1.46,0); add(Bx(0.03,0.03,1.36),rail,0.7,1.46,0);
+    add(new THREE.CylinderGeometry(0.03,0.03,0.18,8),rail,1.45,1.55,0.53); add(Bx(0.5,0.08,0.07),M.dark,1.3,1.66,0.53); add(Bx(0.2,0.12,0.06),M.dark,1.55,1.64,0.53); add(Bx(0.05,0.14,0.04),M.dark,1.42,1.58,0.53); }
   bkPlate(add,0.75,0.2,0.0,0.98,0.29,0); bkPlate(add,0.75,0.2,0.0,0.98,-0.29,Math.PI); bkPlate(add,0.45,0.13,1.71,1.27,0,Math.PI/2);
   g.userData.pil=bkPilot(add,-0.35,1.38,0,'ride');
   g.scale.setScalar(0.8); g.position.set(x,0,z); g.rotation.y=ry; (cur||grp).add(g); return g; } // Becky es algo más pequeña: escala 0,8
