@@ -140,7 +140,7 @@ ruin(96,14,116,30,1,{door:['s',106],roof:true,screens:[[96.2,1.6,20,Math.PI/2,1.
 // escombrera con la trampilla oculta A; garaje hundido con la B (bloqueada)
 { SEED=53; for(let i=0;i<36;i++){ const x=15+rnd()*18, z=53+rnd()*16; if(Math.hypot(x-24,z-62)<2.2) continue; const s=0.6+rnd()*1.6; add(B(s*1.6,s,s*1.2),M.conc2,x,s*0.35,z,rnd()*0.5,rnd()*3,rnd()*0.5); if(s>1.2) obst.push([x-s*0.6,z-s*0.5,x+s*0.6,z+s*0.5]); }
   ruin(38,54,54,68,1,{door:['n',46]}); box(39,55,53,67,0.0,0.03,M.dark); }
-const HATCH=[]; function hatch(x,z,kind){ const g=new THREE.Group(); g.position.set(x,0.07,z); grp.add(g); const fr=new THREE.Mesh(B(1.4,0.08,1.4),M.metal); g.add(fr); const lid=new THREE.Mesh(B(1.2,0.06,1.2),M.rust); lid.position.y=0.05; g.add(lid);
+const HATCH=[], FLOOD=[]; function hatch(x,z,kind){ const g=new THREE.Group(); g.position.set(x,0.07,z); grp.add(g); const fr=new THREE.Mesh(B(1.4,0.08,1.4),M.metal); g.add(fr); const lid=new THREE.Mesh(B(1.2,0.06,1.2),M.rust); lid.position.y=0.05; g.add(lid);
   for(let k=0;k<3;k++){ const r=new THREE.Mesh(B(1.1,0.02,0.05),M.dark); r.position.set(0,0.09,-0.4+k*0.4); g.add(r); } HATCH.push({x,z,kind,lid,open:false}); }
 hatch(24,62,'A'); hatch(46,61,'B'); hatch(86,66,'fed');
 // el campamento de los federales: tienda, cajas, generador, dos torres de focos y la trampilla vigilada
@@ -150,6 +150,9 @@ hatch(24,62,'A'); hatch(46,61,'B'); hatch(86,66,'fed');
   SEED=61; for(let i=0;i<10;i++){ const x=74+rnd()*20, z=68+rnd()*7; if(Math.hypot(x-86,z-66)<3) continue; box(x,z,x+1,z+0.8,0,0.7+(i%3)*0.6,M.crate,true); }
   box(80,70,82,71.4,0,1.2,M.fed,true); add(C(0.15,0.15,1,8),M.dark,81,1.6,70.7);
   window.__FL=[]; [[73,65],[98,72]].forEach(([x,z])=>{ add(C(0.08,0.12,5,8),M.metal,x,2.5,z); add(B(0.7,0.5,0.4),M.dark,x,5.1,z); const l=add(new THREE.PlaneGeometry(0.6,0.4),M.lamp,x+(x<86?0.21:-0.21),5.1,z,0,x<86?Math.PI/2:-Math.PI/2,0);
+    const dir=x<86?1:-1, beam=new THREE.Mesh(new THREE.ConeGeometry(3.2,8,20,1,true),new THREE.MeshBasicMaterial({color:0xffe8c0,transparent:true,opacity:0.09,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));
+    beam.position.set(x+dir*3.4,3.0,z); beam.rotation.z=dir*(Math.PI/2-0.55); grp.add(beam); FLOOD.push(beam);
+    const fp=new THREE.Mesh(new THREE.CircleGeometry(4.2,28),new THREE.MeshBasicMaterial({color:0xffe8c0,transparent:true,opacity:0.2,depthWrite:false,blending:THREE.AdditiveBlending})); fp.rotation.x=-Math.PI/2; fp.position.set(x+dir*7,0.05,z); grp.add(fp); FLOOD.push(fp);
     const pl=new THREE.PointLight(0xffe8c0,2.2,26,1.6); pl.position.set(x+(x<86?1:-1),4.8,z); grp.add(pl); window.__FL.push(pl); obst.push([x-0.3,z-0.3,x+0.3,z+0.3]); });
   box(84.6,64.6,87.4,67.4,0.01,0.06,cm(0x3a3a30)); }
 // parque infantil oxidado
@@ -176,9 +179,10 @@ const BK={x:300,z:0}; { const X=BK.x, Z=BK.z, W=24, D=30, h=3; box(X,Z,X+W,Z+D,-
 const GUARDS=[]; function fed(path,speed){ const g=new THREE.Group(); grp.add(g); const a=(ge,m,px,py,pz,rx,ry,rz)=>{ const q=new THREE.Mesh(ge,m); q.position.set(px,py,pz); q.rotation.set(rx||0,ry||0,rz||0); g.add(q); return q; };
   a(B(0.45,0.6,0.3),M.fed,0,1.25,0); a(B(0.42,0.12,0.32),cm(0x2a2e30),0,0.95,0); [0.11,-0.11].forEach(x=>{ a(B(0.15,0.85,0.17),cm(0x2a2e30),x,0.45,0); a(B(0.13,0.55,0.13),M.fed,x*2.5,1.25,0); });
   a(new THREE.SphereGeometry(0.15,12,10),cm(0xc8a888),0,1.72,0); a(new THREE.SphereGeometry(0.17,12,10,0,Math.PI*2,0,Math.PI/2),M.fed,0,1.76,0); a(B(0.22,0.05,0.04),M.glow,0,1.73,-0.15);
-  a(B(0.08,0.08,0.7),M.dark,0.2,1.2,-0.3); const lamp=a(new THREE.ConeGeometry(2.8,9,20,1,true),new THREE.MeshBasicMaterial({color:0xfff2c0,transparent:true,opacity:0.08,depthWrite:false,side:THREE.DoubleSide}),0,1.3,-4.6,-Math.PI/2);
+  a(B(0.08,0.08,0.7),M.dark,0.2,1.2,-0.3); const lamp=a(new THREE.ConeGeometry(2.8,9,20,1,true),new THREE.MeshBasicMaterial({color:0xfff2c0,transparent:true,opacity:0.15,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}),0,1.3,-4.6,-Math.PI/2);
+  const pool=a(new THREE.CircleGeometry(1.6,20),new THREE.MeshBasicMaterial({color:0xfff2c0,transparent:true,opacity:0.22,depthWrite:false,blending:THREE.AdditiveBlending}),0,0.04,-6,-Math.PI/2); pool.scale.set(1,1.8,1);
   const sp=new THREE.SpotLight(0xfff2c0,2.4,16,0.42,0.6,1.5); sp.position.set(0,1.4,-0.2); g.add(sp); const tg=new THREE.Object3D(); tg.position.set(0,0.2,-6); g.add(tg); sp.target=tg;
-  const G={g,path,seg:0,t:0,speed,down:false,lamp,sp}; g.position.set(path[0][0],0,path[0][1]); GUARDS.push(G); return G; }
+  const G={g,path,seg:0,t:0,speed,down:false,lamp,sp,pool}; g.position.set(path[0][0],0,path[0][1]); GUARDS.push(G); return G; }
 fed([[71,53],[100,53],[100,80],[71,80]],1.35); fed([[84,63],[89,63],[89,69],[84,69]],0.9);
 // ===== zonas =====
 const ZONES=[['La torre caída',14,12,43,34,'Tres plantas en pie y un trozo entero tumbado: la torre no aguantó a su red'],['La tienda de interfaces',36,14,52,30,'Pantallas incrustadas en los muros; alguna, cien años después, aún parpadea'],
@@ -235,7 +239,7 @@ vol.addEventListener('input',()=>{ audioInit(); if(master) master.gain.value=+vo
 // ===== día / noche =====
 let DAY=false; const bday=document.getElementById('bday');
 function setDay(on){ DAY=on; bday.setAttribute('aria-pressed',String(on)); bday.textContent=on?'De noche':'De día'; scene.background.set(on?0x9fb4b8:0x0b1424); scene.fog.color.set(on?0x8fa4a4:0x0d1828); scene.fog.density=on?0.016:0.028;
-  hemi.intensity=on?0.8:0.32; moon.intensity=on?1.1:0.45; moon.color.set(on?0xfff2d8:0xa8c0ff); GUARDS.forEach(G=>{ G.lamp.visible=!on; G.sp.intensity=on?0:2.4; }); }
+  hemi.intensity=on?0.8:0.32; moon.intensity=on?1.1:0.45; moon.color.set(on?0xfff2d8:0xa8c0ff); GUARDS.forEach(G=>{ G.lamp.visible=G.pool.visible=!on&&!G.down; G.sp.intensity=on?0:2.4; }); FLOOD.forEach(m=>m.visible=!on); }
 bday.addEventListener('click',()=>setDay(!DAY));
 // ===== sigilo: conos de visión, sospecha, alarma; derribo por la espalda =====
 const HALF=0.55, VR=()=>(DAY?17:11)*(keys.ControlLeft||keys.KeyC?0.6:1);
@@ -250,7 +254,7 @@ function updGuards(dt){ GUARDS.forEach(G=>{ if(G.down) return; const p=G.path, a
   if(seen&&SUSP>0.25&&Math.random()<dt*2) window.SFX&&SFX('beep');
   if(SUSP>=1){ SUSP=0; CAUGHT++; window.SFX&&SFX('alarm'); say('¡Alto! ¡Federales! Te han visto. Huyes a la jungla y vuelves a intentarlo desde el sendero.'); px=126; pz=44; yaw=Math.PI/2; } }
 function behind(G){ const gx=G.g.position.x, gz=G.g.position.z, dx=px-gx, dz=pz-gz, d=Math.hypot(dx,dz); if(d>1.7) return false; const fx=-Math.sin(G.g.rotation.y), fz=-Math.cos(G.g.rotation.y); return (dx*fx+dz*fz)/d<-0.3; }
-function takedown(G){ G.down=true; G.g.rotation.set(-Math.PI/2,G.g.rotation.y,0); G.g.position.y=0.18; G.lamp.visible=false; G.sp.intensity=0; window.SFX&&SFX('hit'); say('Un golpe seco y el federal cae sin un ruido. Dormirá un buen rato.'); }
+function takedown(G){ G.down=true; G.g.rotation.set(-Math.PI/2,G.g.rotation.y,0); G.g.position.y=0.18; G.lamp.visible=G.pool.visible=false; G.sp.intensity=0; window.SFX&&SFX('hit'); say('Un golpe seco y el federal cae sin un ruido. Dormirá un buen rato.'); }
 // ===== incursión: trampillas, búnker, botín =====
 const NEED={energía:2,comunicaciones:2}, BAG={energía:0,comunicaciones:0}; const bag=document.getElementById('bag'); let DONE=false;
 function drawBag(){ bag.style.display=UNDER||BAG.energía||BAG.comunicaciones?'block':'none'; bag.textContent=`🎒 Energía ${BAG.energía}/${NEED.energía} · Comunicaciones ${BAG.comunicaciones}/${NEED.comunicaciones}`; }
@@ -261,7 +265,7 @@ function leave(){ UNDER=false; px=87.6; pz=66; yaw=-Math.PI/2; setDay(DAY); wind
     try{ const r=JSON.parse(localStorage.getItem('ruinasRecords')||'{}'); r.hechas=(r.hechas||0)+1; if(!CAUGHT) r.limpias=(r.limpias||0)+1; localStorage.setItem('ruinasRecords',JSON.stringify(r)); }catch(e){}
     window.dispatchEvent(new CustomEvent('senda:evento',{detail:{lugar:'ruinas',tipo:'mision',id:'bunker_federal',resultado:CAUGHT?'cumplida':'limpia',vistas:CAUGHT}})); }
   else say('Vuelves a la superficie. Ojo con las linternas.'); }
-function reset(){ GUARDS.forEach((G,i)=>{ G.down=false; G.seg=0; G.t=0; G.wait=0; G.g.rotation.set(0,0,0); G.g.position.set(G.path[0][0],0,G.path[0][1]); G.lamp.visible=!DAY; G.sp.intensity=DAY?0:2.4; });
+function reset(){ GUARDS.forEach((G,i)=>{ G.down=false; G.seg=0; G.t=0; G.wait=0; G.g.rotation.set(0,0,0); G.g.position.set(G.path[0][0],0,G.path[0][1]); G.lamp.visible=G.pool.visible=!DAY; G.sp.intensity=DAY?0:2.4; });
   BK.loot.forEach(l=>{ l.taken=false; l.m.visible=true; }); BAG.energía=BAG.comunicaciones=0; DONE=false; CAUGHT=0; SUSP=0; UNDER=false; setDay(DAY); px=126; pz=44; yaw=Math.PI/2; drawBag(); say('El sendero de la finca desemboca en las ruinas. Al fondo, las luces del campamento federal.'); }
 document.getElementById('breset').addEventListener('click',reset);
 // ===== interfaz =====
@@ -273,8 +277,9 @@ function ui(){ const z=zoneAt(px,pz), name=z?z[0]:'Las ruinas'; if(name!==lastZ)
   let act=null, txt='';
   const G=GUARDS.find(g=>!g.down&&behind(g));
   if(G){ txt='Derribar al federal'; act=()=>takedown(G); }
-  else if(UNDER){ const l=BK.loot.find(l=>!l.taken&&Math.hypot(px-l.x,pz-l.z)<1.3);
+  else if(UNDER){ const near=BK.loot.find(l=>!l.taken&&Math.hypot(px-l.x,pz-l.z)<1.3), l=near&&BAG[near.it]<NEED[near.it]?near:null;
     if(l){ txt='Coger '+(l.it==='energía'?'una célula de energía':'un módulo de comunicaciones'); act=()=>{ l.taken=true; l.m.visible=false; BAG[l.it]++; window.SFX&&SFX('beep'); drawBag(); if(full()) say('La mochila ya pesa. Hora de subir antes de que amanezca.'); }; }
+    else if(near){ txt=near.it==='energía'?'Ya llevas las células que necesitas':'Ya llevas los módulos que necesitas'; act=()=>say('No cabe más en la mochila: llevas justo lo que hace falta. '+(full()?'Hora de subir.':'Te falta '+(BAG.energía<NEED.energía?'energía':'comunicaciones')+'.')); }
     else if(Math.hypot(px-(BK.x+12),pz-(BK.z+2))<2.4){ txt='Subir a la superficie'; act=leave; }
     else if(px<BK.x+4&&pz>BK.z+18){ txt='Mirar las consolas'; act=()=>say('Las consolas registran frecuencias federales y un mensaje en bucle: «Refugio 3 operativo. Que nadie conecte nada a la red.»'); } }
   else { const h=HATCH.find(h=>Math.hypot(px-h.x,pz-h.z)<1.6);
@@ -295,7 +300,7 @@ function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt;
   if((flT+=dt)>0.09){ flT=0; FLICK.forEach(m=>{ m.visible=Math.random()>0.12; }); }
   holdT-=dt; updGuards(dt); night(dt); ui(); if((mapT+=dt)>0.15){ mapT=0; drawMap(); } ren.render(scene,cam); requestAnimationFrame(loop); }
 document.getElementById('load').remove(); setDay(false); reset(); requestAnimationFrame(loop); if(window.llegada) llegada();
-window.SENDA={ren:()=>ren,scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>false,keep:()=>[...GUARDS.map(G=>G.g),...HATCH.map(h=>h.lid),...BK.loot.map(l=>l.m),...FLICK,...(window.__FL||[])],audio:()=>({AC,master}),audioInit:()=>audioInit()};
+window.SENDA={ren:()=>ren,scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>false,keep:()=>[...GUARDS.map(G=>G.g),...HATCH.map(h=>h.lid),...BK.loot.map(l=>l.m),...FLICK,...(window.__FL||[]),...FLOOD],audio:()=>({AC,master}),audioInit:()=>audioInit()};
 window.__R={set(x,z,y,p){ px=x; pz=z; if(y!=null) yaw=y; if(p!=null) pitch=p; }, get s(){ return {px,pz,yaw,UNDER,SUSP,BAG,DONE,CAUGHT,guards:GUARDS.map(G=>({x:G.g.position.x,z:G.g.position.z,down:G.down}))}; }, enter, leave, act:()=>ladAct&&ladAct(), get lad(){ return lad.style.display==='block'?lad.textContent:''; }, day:setDay, G:GUARDS};
 }
 </script>

@@ -1,6 +1,6 @@
 # Contrato público de los recorridos 3D (`teseo/`)
 
-Borrador 1 · 2026-12-06. Lo que aquí figura es lo único en lo que otro sistema (el motor narrativo y táctico, `juego_qs`, el lanzador) puede apoyarse. Todo lo demás es interno y puede cambiar sin aviso.
+Borrador 2 · 2026-12-06. Lo que aquí figura es lo único en lo que otro sistema (el motor narrativo y táctico, `juego_qs`, el lanzador) puede apoyarse. Todo lo demás es interno y puede cambiar sin aviso.
 
 ## 1. Garantía de independencia
 
@@ -69,7 +69,12 @@ Emitidos hoy (solo `ruinas.html`):
 - `{lugar:'ruinas', tipo:'zona', id:<nombre de la zona>}` al entrar en una zona.
 - `{lugar:'ruinas', tipo:'mision', id:'bunker_federal', resultado:'limpia'|'cumplida', vistas:<n>}` al salir del búnker con la mochila llena.
 
-Los demás recorridos los irán emitiendo con la misma forma. Como cada página es un documento aparte, el bus solo llega a scripts cargados en esa misma página (por ejemplo, un adaptador en un `iframe` padre que reenvíe con `postMessage`). Eso le toca al adaptador, no a los recorridos.
+Los demás recorridos los irán emitiendo con la misma forma.
+
+Cómo llega el evento a un motor que carga el recorrido en un `iframe`:
+
+- **Mismo origen** (motor y recorrido servidos desde el mismo dominio): el padre puede escuchar directamente en la ventana del iframe, `iframe.contentWindow.addEventListener('senda:evento', …)`, una vez cargado. No hace falta nada en el recorrido.
+- **Orígenes distintos**: el padre no puede tocar la ventana del iframe. Hará falta un pequeño relé dentro del recorrido que, solo si está dentro de un iframe (`window.parent !== window`), reenvíe cada `senda:evento` con `parent.postMessage({senda:detail}, '*')`; el padre filtra por `event.origin`. **No está implementado todavía**; cuando se añada, será opcional y no cambiará nada al abrir el recorrido suelto.
 
 ## 5. Política de compatibilidad
 
