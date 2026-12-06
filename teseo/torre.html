@@ -233,12 +233,35 @@ function person(x,y,z,ry,o,par){ const g=new THREE.Group(); g.position.set(x,y,z
   const eyes=bm(o.eyes||0x222222,!!o.glow); [0.045,-0.045].forEach(e=>a(B(0.03*s,0.018*s,0.01),eyes,e*s,hy+0.01*s,-0.135*s));
   if(o.cane) a(C(0.022,0.022,1.0,8),cm(0x5a3220),0.3*s,0.5,-0.1);
   return g; }
-function robogato(x,y,z,ry,par){ const g=new THREE.Group(); g.position.set(x,y,z); g.rotation.y=ry; (par||dyn).add(g); const a=(ge,m,px,py2,pz)=>{ const q=new THREE.Mesh(ge,m); q.position.set(px,py2,pz); g.add(q); return q; };
-  const MT=S(0xeceef0,0.25,0.35), DK=S(0x3a3f44,0.6,0.45), RJ=cm(0xc83a2a), EY=bm(0x7dff9a,true); a(new THREE.SphereGeometry(0.16,14,10),MT,0,0.26,0).scale.set(1.5,0.9,0.9); a(new THREE.SphereGeometry(0.12,14,10),MT,-0.24,0.42,0);
-  [0.06,-0.06].forEach(zz=>{ a(new THREE.ConeGeometry(0.045,0.1,4),RJ,-0.24,0.55,zz); a(new THREE.SphereGeometry(0.022,8,6),EY,-0.34,0.44,zz); }); [[-0.12,0.08],[-0.12,-0.08],[0.12,0.08],[0.12,-0.08]].forEach(([px2,pz])=>a(C(0.025,0.025,0.2,8),DK,px2,0.1,pz)); return g; }
+// Luis en su cuerpo de robogato (referencia de Miguel, «DummyBot»): bípedo de ~1,15 m, placas color crema con óxido y manchas naranjas,
+// máscara de gato con ojos grandes ámbar que brillan, articulaciones negras, antebrazos hidráulicos con garras retráctiles.
+function robogato(x,y,z,ry,par,o){ o=o||{}; const g=new THREE.Group(); g.position.set(x,y,z); g.rotation.y=ry; (par||dyn).add(g);
+  const a=(ge,m,px,py2,pz,rx,ryy,rz,p2)=>{ const q=new THREE.Mesh(ge,m); q.position.set(px,py2,pz); q.rotation.set(rx||0,ryy||0,rz||0); (p2||g).add(q); return q; };
+  const CR=new THREE.MeshStandardMaterial({color:0xe6d9c2,metalness:0.35,roughness:0.55}), NG=new THREE.MeshStandardMaterial({color:0x1a1a1e,metalness:0.5,roughness:0.5}), OR=new THREE.MeshStandardMaterial({color:0xd8703a,roughness:0.7}),
+    OX=new THREE.MeshStandardMaterial({color:0x8a4a22,roughness:0.9}), AC=new THREE.MeshStandardMaterial({color:0xd0d4d8,metalness:0.9,roughness:0.2}), OJ=new THREE.MeshBasicMaterial({color:0xffb030}), PI2=new THREE.MeshStandardMaterial({color:0x6a3a2a,roughness:0.7}), PEC=new THREE.MeshBasicMaterial({color:0x3aff9a});
+  OJ.toneMapped=false; PEC.toneMapped=false; const sit=o.pose==='sit';
+  // piernas (de pie o sentado)
+  [0.09,-0.09].forEach(sx=>{ if(sit){ a(new THREE.CylinderGeometry(0.06,0.055,0.32,10),CR,sx,0.5,-0.15,Math.PI/2); a(new THREE.SphereGeometry(0.055,8,6),NG,sx,0.5,-0.32); a(new THREE.CylinderGeometry(0.05,0.045,0.38,10),CR,sx,0.3,-0.34); a(new THREE.BoxGeometry(0.1,0.05,0.15),CR,sx,0.09,-0.38); }
+    else { a(new THREE.CylinderGeometry(0.06,0.055,0.3,10),CR,sx,0.62,0); a(new THREE.SphereGeometry(0.055,8,6),NG,sx,0.45,0); a(new THREE.CylinderGeometry(0.05,0.045,0.34,10),CR,sx,0.27,0); a(new THREE.BoxGeometry(0.11,0.06,0.17),CR,sx,0.04,-0.03); } });
+  const y0=sit?0.52:0.78; // cadera
+  a(new THREE.CylinderGeometry(0.1,0.12,0.12,12),NG,0,y0,0); for(let k=0;k<3;k++) a(new THREE.CylinderGeometry(0.1-k*0.005,0.1,0.04,12),NG,0,y0+0.09+k*0.05,0);
+  const pecho=a(new THREE.SphereGeometry(0.17,14,10),CR,0,y0+0.33,0); pecho.scale.set(1,1.05,0.75); a(new THREE.TorusGeometry(0.05,0.012,6,14),NG,0,y0+0.33,-0.125); a(new THREE.SphereGeometry(0.018,6,4),PEC,0.09,y0+0.42,-0.1);
+  [[0.07,y0+0.24],[-0.1,y0+0.4]].forEach(([px2,py2])=>{ const m=a(new THREE.CircleGeometry(0.025,10),OX,px2,py2,-0.128,0,Math.PI,0); });
+  // brazos: hombro negro, brazo crema, antebrazo hidráulico con pistón rojo y tres garras
+  [1,-1].forEach(sd=>{ a(new THREE.SphereGeometry(0.06,8,6),NG,sd*0.2,y0+0.43,0); a(new THREE.CylinderGeometry(0.045,0.04,0.22,8),CR,sd*0.23,y0+0.3,0,0,0,sd*0.1);
+    a(new THREE.SphereGeometry(0.04,8,6),NG,sd*0.25,y0+0.18,0); a(new THREE.CylinderGeometry(0.05,0.045,0.2,8),CR,sd*0.26,y0+0.07,-0.04,0.3,0,0); a(new THREE.CylinderGeometry(0.012,0.012,0.16,6),new THREE.MeshStandardMaterial({color:0x9a2a1a,metalness:0.6,roughness:0.4}),sd*0.3,y0+0.08,-0.03,0.3,0,0);
+    for(let k=0;k<3;k++) a(new THREE.ConeGeometry(0.008,0.13,4),AC,sd*0.26+(k-1)*0.022,y0-0.07,-0.1,0.5,0,0); });
+  // cabeza: máscara de gato con orejas, ojos ámbar, manchas naranjas y óxido
+  a(new THREE.CylinderGeometry(0.035,0.04,0.06,8),NG,0,y0+0.55,0); const hy=y0+0.7;
+  const cab=a(new THREE.SphereGeometry(0.15,16,12),CR,0,hy,0); cab.scale.set(1.05,0.95,0.95);
+  [1,-1].forEach(sd=>{ a(new THREE.ConeGeometry(0.06,0.14,4),CR,sd*0.09,hy+0.15,0.01,0,Math.PI/4,-sd*0.25); a(new THREE.ConeGeometry(0.035,0.09,4),PI2,sd*0.09,hy+0.14,-0.015,0,Math.PI/4,-sd*0.25);
+    const e=a(new THREE.SphereGeometry(0.05,12,8),NG,sd*0.06,hy+0.01,-0.115); e.scale.set(1,0.8,0.5); a(new THREE.SphereGeometry(0.022,8,6),OJ,sd*0.06,hy+0.01,-0.135);
+    a(new THREE.CircleGeometry(0.022,10),OR,sd*0.1,hy+0.08,-0.115,-0.5,Math.PI+sd*0.5,0); a(new THREE.CircleGeometry(0.018,10),OR,sd*0.11,hy-0.06,-0.1,0,Math.PI+sd*0.7,0); });
+  a(new THREE.CircleGeometry(0.024,10),OR,0,hy+0.11,-0.13,-0.6,Math.PI,0); a(new THREE.ConeGeometry(0.014,0.02,3),PI2,0,hy-0.05,-0.145,Math.PI/2,0,0); a(new THREE.CircleGeometry(0.03,10),OX,-0.08,hy+0.03,-0.127,0,Math.PI+0.5,0);
+  g.userData.ojos=OJ; return g; }
 const PEOPLE={
   isthar:person(-2.6,YR,-6.0,0,{sit:true,body:0x3a4a5a,skin:0xe0c0a8,hair:0x6a3a20,long:true,eyes:0x2a2a2a}),
-  luis:robogato(5.0,YR+0.78,3.9,-1.2),
+  luis:robogato(3.4,YR,3.6,-Math.PI/2),
   kais:person(6.8,YR,3.8,Math.PI/2,{sit:true,s:0.72,body:0x5a6068,skin:0xd8d8dc,hair:0xd8dde4,eyes:0x7fe3ff,glow:true}),
   nadine:person(-6.5,2*H,8.7,Math.PI*0.9,{body:0x6a2e22,skin:0xd8b898,hair:0x1e1a1a,long:true,ears:true,tail:true,eyes:0xffd23a,glow:true}),
   miguel:person(25.2,0,13.6,-0.6,{body:0x4a5a6a,skin:0xd8b494,hair:0x3a2a1a,eyes:0x2a2a2a}),

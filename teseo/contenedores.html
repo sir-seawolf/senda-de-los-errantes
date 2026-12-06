@@ -257,7 +257,15 @@ const UG={x:300,z:0}; const PARTS=[]; let KAIS=null, LUISU=null;
   // Kais, la droide a medio montar, encajada entre la nevera y la pared
   KAIS=person(X+6.0,Z+21.2,Math.PI/2+0.4,{s:0.72,body:0x5a6068,skin:0xd8d8dc,hair:0xd8dde4,eyes:0x1a2a33},dyn); KAIS.eyesM=KAIS.userData.eyes;
   add(B(0.18,0.3,0.02),M.dark,0,0.62,-0.17,0,0,0,KAIS); // panel abierto
-  LUISU=robogato(X+5.2,0,Z+20.5,-0.8,dyn); LUISU.visible=false; }
+  LUISU=robogato(X+5.2,0,Z+20.5,-0.8,dyn); LUISU.visible=false;
+  // la camilla reclinable, monitores y el cable de neón cian (referencia de Miguel: Kais en la camilla con Luis detrás)
+  box(X+1.7,Z+21.7,X+2.7,Z+22.4,0,0.5,M.dark,true); const mat=add(B(2.0,0.12,0.8),S(0x2a3034,0.6,0.4),X+2.2,0.6,Z+22.05,0,0,-0.12); add(B(0.6,0.1,0.7),cm(0xd8dcd8),X+1.45,0.74,Z+22.05,0,0,-0.35);
+  [[X+0.6,0x5fe0ff],[X+1.6,0xffa040],[X+2.6,0x5fe0ff]].forEach(([x,c])=>{ add(B(0.7,0.5,0.06),M.dark,x,1.75,Z+23.88); const sc=add(P(0.6,0.4),bm(c),x,1.75,Z+23.84,0,Math.PI,0); sc.material.toneMapped=false; FLICKR.push(sc); });
+  box(X+0.2,Z+23.4,X+3.1,Z+23.95,0,1.1,M.metal,true);
+  { const cur=new THREE.CatmullRomCurve3([new THREE.Vector3(X+0.9,1.0,Z+23.5),new THREE.Vector3(X+1.0,0.05,Z+23.0),new THREE.Vector3(X+1.6,0.05,Z+22.9),new THREE.Vector3(X+2.3,0.4,Z+22.6),new THREE.Vector3(X+2.4,0.72,Z+22.2)]);
+    const cm2=bm(0x5ff0e8); cm2.toneMapped=false; add(new THREE.TubeGeometry(cur,40,0.018,6),cm2,0,0,0); }
+  const tubo=add(B(1.6,0.05,0.12),bm(0x9ff8f0),X+2.2,h-0.05,Z+22.05); tubo.material.toneMapped=false; const tl2=new THREE.PointLight(0x6fe8e0,1.0,7,1.8); tl2.position.set(X+2.2,h-0.4,Z+22.05); grp.add(tl2);
+  UG.camilla=new THREE.Vector3(X+2.25,0.66,Z+22.05); }
 // ===== personas (figuras sencillas, originales) =====
 function person(x,z,ry,o,par){ const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=ry; (par||dyn).add(g); const a=(ge,m,px,py,pz,rx,ryy,rz)=>{ const q=new THREE.Mesh(ge,m); q.position.set(px,py,pz); q.rotation.set(rx||0,ryy||0,rz||0); g.add(q); return q; };
   const s=o.s||1, body=cm(o.body), skin=cm(o.skin), sit=o.sit;
@@ -272,9 +280,32 @@ function person(x,z,ry,o,par){ const g=new THREE.Group(); g.position.set(x,0,z);
   if(o.bionic) a(new THREE.TorusGeometry(0.035*s,0.01*s,6,14),M.cyan,0.05*s,hy+0.01*s,-0.135*s); // el ojo biónico de Crix
   if(o.coat) a(B(0.46*s,0.5*s,0.3*s),cm(o.coat),0,0.9*s,0);
   g.userData.s=s; return g; }
-function robogato(x,y,z,ry,par){ const g=new THREE.Group(); g.position.set(x,y,z); g.rotation.y=ry; (par||dyn).add(g); const a=(ge,m,px,py,pz)=>{ const q=new THREE.Mesh(ge,m); q.position.set(px,py,pz); g.add(q); return q; };
-  const MT=S(0xeceef0,0.25,0.35), DK=S(0x3a3f44,0.6,0.45), RJ=cm(0xc83a2a), EY=bm(0x7dff9a); // blanco, orejas rojas (referencia: la torre de comunicaciones) a(new THREE.SphereGeometry(0.16,14,10),MT,0,0.26,0).scale.set(1.5,0.9,0.9); a(new THREE.SphereGeometry(0.12,14,10),MT,-0.24,0.42,0);
-  [0.06,-0.06].forEach(zz=>{ a(new THREE.ConeGeometry(0.045,0.1,4),RJ,-0.24,0.55,zz); a(new THREE.SphereGeometry(0.022,8,6),EY,-0.34,0.44,zz); }); [[-0.12,0.08],[-0.12,-0.08],[0.12,0.08],[0.12,-0.08]].forEach(([px,pz])=>a(C(0.025,0.025,0.2,8),DK,px,0.1,pz)); return g; }
+// Luis en su cuerpo de robogato (referencia de Miguel, «DummyBot»): bípedo de ~1,15 m, placas color crema con óxido y manchas naranjas,
+// máscara de gato con ojos grandes ámbar que brillan, articulaciones negras, antebrazos hidráulicos con garras retráctiles.
+function robogato(x,y,z,ry,par,o){ o=o||{}; const g=new THREE.Group(); g.position.set(x,y,z); g.rotation.y=ry; (par||dyn).add(g);
+  const a=(ge,m,px,py2,pz,rx,ryy,rz,p2)=>{ const q=new THREE.Mesh(ge,m); q.position.set(px,py2,pz); q.rotation.set(rx||0,ryy||0,rz||0); (p2||g).add(q); return q; };
+  const CR=new THREE.MeshStandardMaterial({color:0xe6d9c2,metalness:0.35,roughness:0.55}), NG=new THREE.MeshStandardMaterial({color:0x1a1a1e,metalness:0.5,roughness:0.5}), OR=new THREE.MeshStandardMaterial({color:0xd8703a,roughness:0.7}),
+    OX=new THREE.MeshStandardMaterial({color:0x8a4a22,roughness:0.9}), AC=new THREE.MeshStandardMaterial({color:0xd0d4d8,metalness:0.9,roughness:0.2}), OJ=new THREE.MeshBasicMaterial({color:0xffb030}), PI2=new THREE.MeshStandardMaterial({color:0x6a3a2a,roughness:0.7}), PEC=new THREE.MeshBasicMaterial({color:0x3aff9a});
+  OJ.toneMapped=false; PEC.toneMapped=false; const sit=o.pose==='sit';
+  // piernas (de pie o sentado)
+  [0.09,-0.09].forEach(sx=>{ if(sit){ a(new THREE.CylinderGeometry(0.06,0.055,0.32,10),CR,sx,0.5,-0.15,Math.PI/2); a(new THREE.SphereGeometry(0.055,8,6),NG,sx,0.5,-0.32); a(new THREE.CylinderGeometry(0.05,0.045,0.38,10),CR,sx,0.3,-0.34); a(new THREE.BoxGeometry(0.1,0.05,0.15),CR,sx,0.09,-0.38); }
+    else { a(new THREE.CylinderGeometry(0.06,0.055,0.3,10),CR,sx,0.62,0); a(new THREE.SphereGeometry(0.055,8,6),NG,sx,0.45,0); a(new THREE.CylinderGeometry(0.05,0.045,0.34,10),CR,sx,0.27,0); a(new THREE.BoxGeometry(0.11,0.06,0.17),CR,sx,0.04,-0.03); } });
+  const y0=sit?0.52:0.78; // cadera
+  a(new THREE.CylinderGeometry(0.1,0.12,0.12,12),NG,0,y0,0); for(let k=0;k<3;k++) a(new THREE.CylinderGeometry(0.1-k*0.005,0.1,0.04,12),NG,0,y0+0.09+k*0.05,0);
+  const pecho=a(new THREE.SphereGeometry(0.17,14,10),CR,0,y0+0.33,0); pecho.scale.set(1,1.05,0.75); a(new THREE.TorusGeometry(0.05,0.012,6,14),NG,0,y0+0.33,-0.125); a(new THREE.SphereGeometry(0.018,6,4),PEC,0.09,y0+0.42,-0.1);
+  [[0.07,y0+0.24],[-0.1,y0+0.4]].forEach(([px2,py2])=>{ const m=a(new THREE.CircleGeometry(0.025,10),OX,px2,py2,-0.128,0,Math.PI,0); });
+  // brazos: hombro negro, brazo crema, antebrazo hidráulico con pistón rojo y tres garras
+  [1,-1].forEach(sd=>{ a(new THREE.SphereGeometry(0.06,8,6),NG,sd*0.2,y0+0.43,0); a(new THREE.CylinderGeometry(0.045,0.04,0.22,8),CR,sd*0.23,y0+0.3,0,0,0,sd*0.1);
+    a(new THREE.SphereGeometry(0.04,8,6),NG,sd*0.25,y0+0.18,0); a(new THREE.CylinderGeometry(0.05,0.045,0.2,8),CR,sd*0.26,y0+0.07,-0.04,0.3,0,0); a(new THREE.CylinderGeometry(0.012,0.012,0.16,6),new THREE.MeshStandardMaterial({color:0x9a2a1a,metalness:0.6,roughness:0.4}),sd*0.3,y0+0.08,-0.03,0.3,0,0);
+    for(let k=0;k<3;k++) a(new THREE.ConeGeometry(0.008,0.13,4),AC,sd*0.26+(k-1)*0.022,y0-0.07,-0.1,0.5,0,0); });
+  // cabeza: máscara de gato con orejas, ojos ámbar, manchas naranjas y óxido
+  a(new THREE.CylinderGeometry(0.035,0.04,0.06,8),NG,0,y0+0.55,0); const hy=y0+0.7;
+  const cab=a(new THREE.SphereGeometry(0.15,16,12),CR,0,hy,0); cab.scale.set(1.05,0.95,0.95);
+  [1,-1].forEach(sd=>{ a(new THREE.ConeGeometry(0.06,0.14,4),CR,sd*0.09,hy+0.15,0.01,0,Math.PI/4,-sd*0.25); a(new THREE.ConeGeometry(0.035,0.09,4),PI2,sd*0.09,hy+0.14,-0.015,0,Math.PI/4,-sd*0.25);
+    const e=a(new THREE.SphereGeometry(0.05,12,8),NG,sd*0.06,hy+0.01,-0.115); e.scale.set(1,0.8,0.5); a(new THREE.SphereGeometry(0.022,8,6),OJ,sd*0.06,hy+0.01,-0.135);
+    a(new THREE.CircleGeometry(0.022,10),OR,sd*0.1,hy+0.08,-0.115,-0.5,Math.PI+sd*0.5,0); a(new THREE.CircleGeometry(0.018,10),OR,sd*0.11,hy-0.06,-0.1,0,Math.PI+sd*0.7,0); });
+  a(new THREE.CircleGeometry(0.024,10),OR,0,hy+0.11,-0.13,-0.6,Math.PI,0); a(new THREE.ConeGeometry(0.014,0.02,3),PI2,0,hy-0.05,-0.145,Math.PI/2,0,0); a(new THREE.CircleGeometry(0.03,10),OX,-0.08,hy+0.03,-0.127,0,Math.PI+0.5,0);
+  g.userData.ojos=OJ; return g; }
 // el bar: Crix tras la barra; Nadine en la mesa junto al ventanal
 const CRIX=person(26,15.6,Math.PI,{body:0x3a4a32,skin:0xc8a088,eyes:0x333333,bionic:true}); // calvo, camisa verde, ojo biónico cian (referencia del bar)
 const NADINE=person(29.25,25,-Math.PI/2,{sit:true,body:0x6a2e22,legs:0x1a1a1e,skin:0xd8b898,hair:0x1e1a1a,long:true,ears:true,eyes:0xffd23a,glow:true});
@@ -380,7 +411,7 @@ function setObj(){ const T={1:['Dibuja runas de explosión en el azúcar y escó
 function startEp(n){ TRAIL.length=0; EP=n; ST=0; UNDER=false; setHora(HORA); ROOFED=false; VIT=100; holdT=0; SMOKE.pts.visible=false; alarm.style.opacity='0';
   RUNES.forEach(r=>{ r.set=false; r.boom=false; r.gl.material.opacity=0; r.lid.position.set(0,1.24,0); r.lid.rotation.set(0,0,0); r.lv=null; });
   VAN.visible=false; VAN.position.set(-20,0,34); VAN.userData.doors.forEach(d=>d.rotation.y=0); VAN.userData.lock.material=M.green; GUARD.rotation.set(0,Math.PI,0); GUARD.position.set(-1.6,0.4,0.7); MIGV.visible=true; vanT=0;
-  AGENTS.forEach(a=>a.visible=false); ILLU.visible=false; [MIGUEL,ISTHAR,LUIS,NAD2,KAISF].forEach(f=>f.visible=false); LUISU.visible=false; KAIS.visible=true; KAIS.eyesM.color.set(0x1a2a33); if(window.SENDA_MODELO){ SENDA_MODELO.ojos(KAIS,false); SENDA_MODELO.anim(KAIS,'idle'); }
+  AGENTS.forEach(a=>a.visible=false); ILLU.visible=false; [MIGUEL,ISTHAR,LUIS,NAD2,KAISF].forEach(f=>f.visible=false); LUISU.visible=false; KAIS.visible=true; KAIS.position.set(UG.x+6.0,0,UG.z+21.2); KAIS.rotation.set(0,Math.PI/2+0.4,0); KAIS.eyesM.color.set(0x1a2a33); if(window.SENDA_MODELO){ SENDA_MODELO.ojos(KAIS,false); SENDA_MODELO.anim(KAIS,'idle'); }
   PARTS.forEach(p=>{ p.taken=false; p.m.visible=true; }); NADINE.visible=n===1; CAP.visible=false;
   if(n===1){ px=6; pz=33; yaw=-Math.PI/2; say('Lluvia fina en los niveles medios de Oasis. Desde el ventanal del bar acabas de ver a Miguel esposado en un furgón. Tienes azúcar en los bolsillos y la tinta rúnica de Totovía.'); }
   else { px=31; pz=45; yaw=Math.PI; say('A la mañana siguiente. Nadine os guía hasta los niveles bajos: «Un tipo que vende componentes. No hace preguntas». Algo va mal: la puerta de la autocaravana se mueve sin brisa.');
@@ -416,7 +447,7 @@ function ui(){ const z=zoneAt(px,pz), name=z?z[0]:'Oasis'; if(name!==lastZ){ las
       if(p){ txt='Coger '+p.n; act=()=>{ p.taken=true; p.m.visible=false; window.SFX&&SFX('beep'); if(!LUISU.visible){ LUISU.visible=true; say('Luis baja cuando lo llamas. Escanea a la droide: «Modelo avanzado, clase Alpha. Incompleta. Con las piezas de aquí… sería una chapuza, pero funcional.»'); } if(PARTS.every(q=>q.taken)) ST=2; setObj(); }; }
       else if(Math.hypot(px-(UG.x+6),pz-(UG.z+21.2))<1.6){ txt='Mirar a la droide'; act=()=>{ LUISU.visible=true; say('Una droide del tamaño de una niña de diez años, encajada entre la nevera y la pared, con los paneles abiertos. No puedes dejarla aquí.'); }; }
       else if(pz>UG.z+18&&pz<UG.z+20.6&&px>UG.x-2.4&&px<UG.x+3.2){ txt='Levantar la sábana'; act=()=>say('No. Mejor no. Los contenedores etiquetados ya lo cuentan todo: el vendedor no revendía piezas, las extraía. Las desapariciones de las que hablaba Crix eran esto.'); } }
-    else if(UNDER&&ST===2&&Math.hypot(px-(UG.x+5.4),pz-(UG.z+20.6))<1.8){ txt='Darle las piezas a Luis'; act=()=>{ blackout('Luis se conecta a una terminal y te va pidiendo piezas. Conectar, soldar, calibrar. Pasa una hora. Luego otra.',3600,()=>{ KAIS.eyesM.color.set(0x7fe3ff); if(window.SENDA_MODELO){ SENDA_MODELO.ojos(KAIS,true); SENDA_MODELO.anim(KAIS,'despertar'); } KAIS.rotation.y=Math.atan2(-(px-KAIS.position.x),-(pz-KAIS.position.z))+Math.PI; window.SFX&&SFX('transform');
+    else if(UNDER&&ST===2&&Math.hypot(px-(UG.x+5.4),pz-(UG.z+20.6))<1.8){ txt='Darle las piezas a Luis'; act=()=>{ blackout('Luis se conecta a una terminal y te va pidiendo piezas. Conectar, soldar, calibrar. Pasa una hora. Luego otra.',3600,()=>{ KAIS.eyesM.color.set(0x7fe3ff); { const m=new THREE.Matrix4().makeBasis(new THREE.Vector3(0,0,1),new THREE.Vector3(-1,0,0),new THREE.Vector3(0,-1,0)); const q=new THREE.Quaternion().setFromRotationMatrix(m), t=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),-0.35); KAIS.quaternion.copy(t.multiply(q)); KAIS.position.copy(UG.camilla).add(new THREE.Vector3(0.45,0,0)); } if(window.SENDA_MODELO){ SENDA_MODELO.ojos(KAIS,true); SENDA_MODELO.anim(KAIS,'despertar'); }  window.SFX&&SFX('transform');
         say('Sus ojos se iluminan de un azul suave. Te mira. —Papá.'); setTimeout(()=>say('—Sistema de reconocimiento facial… error. Modo básico activado. Esperando instrucciones.'),4200); ST=3; setObj(); emit('personaje','kais',{estado:'activada'}); }); }; }
     else if(UNDER&&ST===3&&pz<UG.z+3){ txt='Subir con la droide'; act=()=>{ UNDER=false; KAIS.visible=false; KAISF.visible=true; px=51.8; pz=65.6; yaw=-Math.PI/2; setHora(HORA); ST=4; window.SFX&&SFX('hatch'); setObj(); say('Miguel reparte los bidones de líquido inflamable por el taller. Las familias de esas víctimas merecen no saber cómo acabaron.'); }; }
     else if(ST===4&&Math.hypot(px-51,pz-66.3)<1.7){ txt='Arrojar la tea por la trampilla'; act=()=>{ SMOKE.pts.visible=true; ST=5; window.SFX&&SFX('alarm'); boom(51,0,66,false); say('El fuego se extiende demasiado rápido. Suenan las alarmas antiincendios del nivel. Nadine: «Tenemos que irnos. Ya.»'); setObj(); }; }
