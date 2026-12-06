@@ -318,6 +318,10 @@ function robogato(x,y,z,ry,par,o){ o=o||{}; const g=new THREE.Group(); g.positio
     a(new THREE.CircleGeometry(0.022,10),OR,sd*0.1,hy+0.08,-0.115,-0.5,Math.PI+sd*0.5,0); a(new THREE.CircleGeometry(0.018,10),OR,sd*0.11,hy-0.06,-0.1,0,Math.PI+sd*0.7,0); });
   a(new THREE.CircleGeometry(0.024,10),OR,0,hy+0.11,-0.13,-0.6,Math.PI,0); a(new THREE.ConeGeometry(0.014,0.02,3),PI2,0,hy-0.05,-0.145,Math.PI/2,0,0); a(new THREE.CircleGeometry(0.03,10),OX,-0.08,hy+0.03,-0.127,0,Math.PI+0.5,0);
   g.userData.ojos=OJ; return g; }
+// cuadros y fotos con las ilustraciones de Miguel e Isthar (img/oasis/): el mundo lleva vuestra propia imagen
+function cuadro(n,w,h,x,y,z,ry,marco){ const g=new THREE.Group(); g.position.set(x,y,z); g.rotation.y=ry; grp.add(g); const f=new THREE.Mesh(new THREE.BoxGeometry(w+0.1,h+0.1,0.04),new THREE.MeshStandardMaterial({color:marco||0x2a1e16,roughness:0.6}));
+  g.add(f); const t=TXL.load('img/oasis/'+n+'.jpg'); t.encoding=THREE.sRGBEncoding; t.anisotropy=8; const p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:t,roughness:0.45})); p.position.z=0.022; g.add(p); return g; }
+cuadro('robogato_lamina',0.9,0.93,111.3,2.0,58.12,0,0x4a4a4a); cuadro('kais_camilla',0.8,0.83,56.9,2.0,42.22,0);
 // ===== jugador =====
 let px=68, pz=66, yaw=0, pitch=0.02; if(location.hash==='#ruinas'){ px=30; pz=37; yaw=-Math.PI/2; } const R=0.3;
 function free(x,z){ if(!inClear(x,z,1.02)&&!nearPath(x,z,1.6)) return false; if(x<-2||x>152||z<-2||z>112) return false; return !obst.some(([a,b,c,d])=>x>a-R&&x<c+R&&z>b-R&&z<d+R); }

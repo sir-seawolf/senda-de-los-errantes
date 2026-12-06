@@ -282,6 +282,11 @@ const roomName=r=>r.k===4?'Vuestra casa':r.k===0?'La tienda de la planta baja':'
 const roomNote=r=>r.k===4?'Dos contenedores unidos: catres, una mesa, piezas por todas partes. Olor a pintura fresca sobre el óxido':r.k===0?'Ropa tendida que huele a jabón barato y una radio que no deja de sonar':'Demasiadas vidas apiñadas en poco espacio; te saludan sin dejar de cocinar';
 // dentro de vuestra casa
 { const r=ROOMS.find(q=>q.k===4); if(r){ box(r.x+0.2,r.z0+0.3,r.x+1.1,r.z0+2.3,r.y,r.y+0.45,cm(0x6a5a4a)); box(r.x+0.25,r.z0+0.35,r.x+1.05,r.z0+2.25,r.y+0.45,r.y+0.55,cm(0xc8c0b0)); add(B(0.9,0.05,0.6),M.wood,r.x+1.6,r.y+0.75,r.z0+3.6); add(P(0.7,0.5),M.win,r.x+1.22,r.y+1.6,r.z0+0.08); const l=new THREE.PointLight(0xffc890,0.7,6,1.8); l.position.set(r.x+1.2,r.y+2.2,r.z0+3); grp.add(l); } }
+// cuadros y fotos con las ilustraciones de Miguel e Isthar (img/oasis/): el mundo lleva vuestra propia imagen
+function cuadro(n,w,h,x,y,z,ry,marco){ const g=new THREE.Group(); g.position.set(x,y,z); g.rotation.y=ry; grp.add(g); const f=new THREE.Mesh(new THREE.BoxGeometry(w+0.1,h+0.1,0.04),new THREE.MeshStandardMaterial({color:marco||0x2a1e16,roughness:0.6}));
+  g.add(f); const t=TXL.load('img/oasis/'+n+'.jpg'); t.encoding=THREE.sRGBEncoding; t.anisotropy=8; const p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:t,roughness:0.45})); p.position.z=0.022; g.add(p); return g; }
+{ const r=ROOMS.find(q=>q.k===4); if(r){ cuadro('torre_familia',0.8,0.8,r.x+0.09,r.y+1.55,r.z0+4.2,Math.PI/2); cuadro('federales_isthar_miguel',0.62,0.58,r.x+0.09,r.y+1.5,r.z0+5.4,Math.PI/2,0x5a4a3a); } }
+cuadro('becky_ruedas',1.6,1.0,26.5,2.3,10.18,0,0x3a3a3a);
 // ===== jugador =====
 let px=6, pz=28, yaw=0, pitch=0.12;
 function tryMove(dx,dz){ let h=free(px+dx,pz); if(h!=null){ px+=dx; py=h; } h=free(px,pz+dz); if(h!=null){ pz+=dz; py=h; } }
