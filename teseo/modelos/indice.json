@@ -1,4 +1,19 @@
 {
   "nota": "Figuras GLB opcionales. Una página solo pide un archivo si aparece aquí; si no está o falla, usa su figura sencilla. Ver modelos/LEEME.md.",
-  "modelos": []
+  "modelos": [
+    {
+      "archivo": "kais.glb",
+      "altura": 1.38,
+      "nota": "Kais (cap. 9 en adelante); animaciones idle, walk, sit, sit_enter, sit_exit, despertar"
+    },
+    {
+      "archivo": "soldado_prueba.glb",
+      "altura": 1.85,
+      "nota": "soldado de prueba; materiales uniforme, blindaje, ojos, mecanica, correaje, arma_metal"
+    },
+    {
+      "archivo": "anim_teseo.glb",
+      "nota": "solo animaciones de la biblioteca (escalar posiciones por rigScale)"
+    }
+  ]
 }

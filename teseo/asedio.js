@@ -45,6 +45,10 @@
   function soldier(x,y,z){ const g=new THREE.Group(); g.position.set(x,y,z); dyn.add(g); const a=(ge,m,px,py,pz)=>{ const o=new THREE.Mesh(ge,m); o.position.set(px,py,pz); g.add(o); return o; };
     const lg=[a(T.B(0.18,0.85,0.2),SB,0.12,0.43,0),a(T.B(0.18,0.85,0.2),SB,-0.12,0.43,0)]; a(T.B(0.5,0.62,0.32),SA,0,1.18,0); a(T.B(0.54,0.2,0.36),SB,0,0.86,0); a(new THREE.SphereGeometry(0.17,10,8),SA,0,1.66,0); a(T.B(0.26,0.07,0.06),SV,0,1.68,-0.15);
     a(T.B(0.08,0.1,0.75),SB,0.22,1.25,-0.35); g.userData.lg=lg; return g; }
+  // en la azotea, el soldado GLB de la otra línea (si carga): gris corporativo con visor rojo; si no, se queda la figura sencilla
+  const CORP={uniforme:0x2e3236,blindaje:0x45494e,mecanica:0x1a1c20,correaje:0x22201c,ojos:{color:0xff3040,emissive:0xff2030}};
+  function glb(g){ if(!window.SENDA_MODELO) return; SENDA_MODELO.poner('modelos/soldado_prueba.glb',[g],{altura:1.85,anim:'walk'}).then(ok=>{ if(ok) SENDA_MODELO.tinte(g,CORP); }); }
+  const ANI=(g,n)=>window.SENDA_MODELO&&g.userData.modelo&&SENDA_MODELO.anim(g,n);
   const BASE=[]; for(let i=0;i<12;i++){ const x=-8+R()*30, z=i<6?14+R()*12:10+R()*6; const g=soldier(x>12&&z<12?x+6:x,0,z); g.rotation.y=Math.PI+(R()-0.5); BASE.push(g); }
   // ---------- efectos ----------
   const BEAMS=[]; function beam(a,b,c,life){ const d=b.clone().sub(a), L=d.length(); const m=new THREE.Mesh(T.B(0.05,0.05,L),bm(c,{transparent:true,opacity:0.95,blending:THREE.AdditiveBlending,depthWrite:false})); m.position.copy(a).add(b).multiplyScalar(0.5); m.lookAt(b); dyn.add(m); BEAMS.push([m,life||0.12]); }
@@ -75,8 +79,8 @@
   function los(ax,az,bx,bz){ for(const [x0,z0,x1,z1] of BLK){ for(let k=1;k<10;k++){ const x=ax+(bx-ax)*k/10, z=az+(bz-az)*k/10; if(x>x0&&x<x1&&z>z0&&z<z1) return false; } } return true; }
   const roofFree=(x,z)=>x>-11.6&&x<11.9&&z>-9.8&&z<9.1&&!OB.some(o=>o[4]<YR+1&&o[5]>YR+0.2&&x>o[0]-0.3&&x<o[2]+0.3&&z>o[1]-0.3&&z<o[3]+0.3);
   const WP=[[15.5,YR-1.45,-2.2],[15.5,YR-1.45,-1.0],[15.5,YR,8.0],[14.4,YR,8.6],[11.4,YR,8.6]];
-  function spawn(){ spawnN++; if(!cut){ const g=soldier(...WP[0]); SOL.push({g,st:'climb',seg:0,u:0,cd:2+R()*2}); }
-    else { let z; do{ z=-8+R()*15; }while(z>-6.8&&z<-3.8); const g=soldier(12.7,YR-3.5,z); g.rotation.y=Math.PI/2; SOL.push({g,st:'hook',u:0,cd:2.5+R()*2}); const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new V3(12.3,YR+0.9,z),new V3(12.9,YR-12,z)]),new THREE.LineBasicMaterial({color:0x1a1a1a})); dyn.add(l); }
+  function spawn(){ spawnN++; if(!cut){ const g=soldier(...WP[0]); glb(g); SOL.push({g,st:'climb',seg:0,u:0,cd:2+R()*2}); }
+    else { let z; do{ z=-8+R()*15; }while(z>-6.8&&z<-3.8); const g=soldier(12.7,YR-3.5,z); glb(g); g.rotation.y=Math.PI/2; SOL.push({g,st:'hook',u:0,cd:2.5+R()*2}); const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new V3(12.3,YR+0.9,z),new V3(12.9,YR-12,z)]),new THREE.LineBasicMaterial({color:0x1a1a1a})); dyn.add(l); }
     if(spawnN===1) say('Han encontrado la escalera exterior: botas en la rejilla, cada vez más cerca. La soldadura preparada está en el último tramo; córtala con la vibroespada (E en el rellano de llegada).'); }
   function knock(s,dx,dz){ const L=Math.hypot(dx,dz)||1; s.kx=dx/L*6; s.kz=dz/L*6; s.st='down'; s.t=0; window.SFX&&SFX('hit'); window.SFX&&SFX('clang'); }
   function swing(){ if(swingCd>0||gone||lost) return; swingCd=0.45; swingT=0.3; const {px,pz,py,yaw}=T.p, fx=-Math.sin(yaw), fz=-Math.cos(yaw);
@@ -135,15 +139,16 @@
     // soldados
     if(!done&&!lost&&t>=nextSpawn&&spawnN<24){ const alive=SOL.filter(s=>['adv','climb','hook'].includes(s.st)).length; if(alive<5){ spawn(); if(t>130&&alive<4) setTimeout(()=>{ if(!done&&!lost) spawn(); },1500); } nextSpawn=t+Math.max(7,14-t/40); }
     for(let i=SOL.length-1;i>=0;i--){ const s=SOL[i], g=s.g, p=g.position, k=sf()*dt;
+      ANI(g,s.st==='climb'||s.st==='hook'?'walk':s.st==='adv'?(s.anda?'walk':(s.cd<0.4?'Pistol_Shoot':'Pistol_Aim_Neutral')):s.st==='down'||s.st==='fall'?'Death01':'idle');
       if(s.st==='climb'){ const a=WP[s.seg], b=WP[s.seg+1], L=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]); s.u+=k*1.7/L; if(s.u>=1){ s.u=0; s.seg++; if(s.seg>=WP.length-1){ s.st='adv'; continue; } } const A=WP[s.seg], Bq=WP[s.seg+1]; p.set(A[0]+(Bq[0]-A[0])*s.u,A[1]+(Bq[1]-A[1])*s.u,A[2]+(Bq[2]-A[2])*s.u); g.rotation.y=Math.atan2(-(Bq[0]-A[0]),-(Bq[2]-A[2])); }
       else if(s.st==='hook'){ s.u+=k/2.6; if(s.u<1) p.set(12.7,YR-3.5+3.5*s.u,p.z); else { p.set(11.4,YR,p.z); s.st='adv'; } }
-      else if(s.st==='adv'){ const dx=px-p.x, dz=pz-p.z, d=Math.hypot(dx,dz); g.rotation.y=Math.atan2(-dx,-dz); const want=d>6.5?1:0; // no retroceden: si te acercas, puedes alcanzarlos
+      else if(s.st==='adv'){ const dx=px-p.x, dz=pz-p.z, d=Math.hypot(dx,dz); g.rotation.y=Math.atan2(-dx,-dz); const want=d>6.5?1:0; s.anda=!!want; // no retroceden: si te acercas, puedes alcanzarlos
         if(want){ const sp=1.5*k*want, nx=p.x+dx/d*sp, nz=p.z+dz/d*sp; if(roofFree(nx,nz)) p.set(nx,YR,nz); else { const sx=p.x-dz/d*sp, sz=p.z+dx/d*sp; if(roofFree(sx,sz)) p.set(sx,YR,sz); } }
         const L=s.g.userData.lg; L[0].rotation.x=want?Math.sin(t*9)*0.5:0; L[1].rotation.x=-L[0].rotation.x;
         s.cd-=k; if(s.cd<=0&&d<24&&!gone&&!lost){ s.cd=2.8+R()*1.8; const a=p.clone().add(new V3(0,1.3,0)); if(los(p.x,p.z,px,pz)){ const mv=keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD, ph=Math.max(0.1,Math.min(0.4,0.42-d/50-(mv?0.15:0)))*(slow>0?0.5:1), hit=R()<ph;
             const b=new V3(px+(hit?0:(R()-0.5)*2.5),py+1.4+(hit?0:(R()-0.5)*1.2),pz+(hit?0:(R()-0.5)*2.5)); beam(a,b,0xff3040); window.SFX&&SFX('laser');
             if(hit){ hp-=7; lastHit=t; hurt.style.opacity=0.9; window.SFX&&SFX('impact'); if(!firstHit){ firstHit=true; rain.visible=true; say('Un martillazo en el hombro: el chaleco absorbe el disparo y huele a plástico fundido. Empieza a llover. Sigues vivo.'); } else if(!tipQ&&hp<70){ tipQ=true; say('Pulsa Q (o ⚡) para la aceleración nerviosa: todo se ralentiza unos segundos. F (o ⚔) para la vibroespada.'); } if(hp<=0) lose(); } } } }
-      else if(s.st==='down'){ s.t+=dt; if(s.t<0.4){ p.x+=s.kx*dt; p.z+=s.kz*dt; } g.rotation.x=Math.max(-Math.PI/2,g.rotation.x-dt*6);
+      else if(s.st==='down'){ s.t+=dt; if(s.t<0.4){ p.x+=s.kx*dt; p.z+=s.kz*dt; } if(!g.userData.modelo) g.rotation.x=Math.max(-Math.PI/2,g.rotation.x-dt*6); // con el GLB, ya cae él (Death01)
         if(p.x>11.9||p.x<-11.7||p.z<-9.9||p.z>9.2){ s.st='fall'; s.vy=1; } else if(s.t>10){ g.visible=false; SOL.splice(i,1); } }
       else if(s.st==='fall'){ s.vy=(s.vy||0)-9.8*dt; p.y+=s.vy*dt; g.rotation.x-=dt*3; if(p.y<-30){ dyn.remove(g); SOL.splice(i,1); } } }
     // la escalera cortada cae

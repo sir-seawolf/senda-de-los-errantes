@@ -1,0 +1,11 @@
+Entrega JUEGO_QS → teseo/ (modelos 3D)
+
+kais.glb — Modelo de Kais: generado por JUEGO_QS/tools/build_kais_glb.mjs (La Senda de los Errantes).
+  Esqueleto y animaciones: Quaternius, "Universal Animation Library" 1 y 2 (Standard). CC0 1.0.
+soldado_prueba.glb — Cuerpo: Quaternius, "Universal Base Characters" (Standard), Superhero_Male. CC0 1.0.
+  Blindaje, visor, pistola y montaje: JUEGO_QS/tools/build_soldado_glb.mjs.
+  Esqueleto y animaciones: Quaternius, "Universal Animation Library" 1 y 2 (Standard). CC0 1.0.
+anim_teseo.glb — Animaciones: Quaternius, "Universal Animation Library" 1 y 2 (Standard). CC0 1.0.
+
+CC0 1.0 (dominio público): https://creativecommons.org/publicdomain/zero/1.0/
+Quaternius: https://quaternius.com

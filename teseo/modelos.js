@@ -28,13 +28,15 @@
       if(o.altura){ const b=new THREE.Box3().setFromObject(m), h=b.max.y-b.min.y; if(h>0&&Math.abs(h/o.altura-1)>0.15) m.scale.multiplyScalar(o.altura/h); }
       let ojos=[], paneles=null; m.traverse(c=>{ const n=(c.name||'').toLowerCase(); if(n==='paneles') paneles=c; else if(!paneles&&n.indexOf('paneles')===0) paneles=c; /* el grupo, no la última pieza suelta (p. ej. paneles_espalda) */
         if(c.isMesh){ const arr=Array.isArray(c.material), ms=arr?c.material:[c.material]; const nm=ms.map(mt=>{ if(n.indexOf('ojos')===0||((mt&&mt.name)||'').toLowerCase().indexOf('ojos')===0){ const k=mt.clone(); ojos.push(k); return k; } return mt; }); c.material=arr?nm:nm[0]; } });
-      G.children.forEach(c=>c.visible=false); const piv=new THREE.Group(); piv.rotation.y=o.frente==='-z'?0:Math.PI; piv.add(m); G.add(piv);
+      G.children.forEach(c=>c.visible=false); const piv=new THREE.Group(); piv.rotation.y=o.frente==='-z'?0:Math.PI; if(o.dy) piv.position.y=o.dy; if(o.dz) piv.position.z=o.dz; piv.add(m); G.add(piv);
       const mixer=new THREE.AnimationMixer(m), acc={}; (g.animations||[]).forEach(cl=>acc[cl.name]=mixer.clipAction(cl));
       const d={m,mixer,acc,ojos,paneles,actual:null}; G.userData.modelo=d; vivos.push(d); bucle();
       if(paneles&&o.paneles===false) paneles.visible=false; anim(G,o.anim||'idle'); if(o.ojos!=null) verOjos(G,o.ojos); });
     return true; }); }
-  function anim(G,n){ const d=G&&G.userData.modelo; if(!d||d.actual===n) return; const a=d.acc[n]||d.acc.idle; if(!a) return; const prev=d.actual&&d.acc[d.actual]; a.reset().fadeIn(0.25).play(); if(prev&&prev!==a) prev.fadeOut(0.25); d.actual=n; }
+  const UNAVEZ=/^(Death|Hit_|Pistol_Shoot|Pistol_Reload|sit_enter|sit_exit|Sitting_Enter|Sitting_Exit|despertar|Interact)/; // se reproducen una vez y se quedan en la última pose
+  function anim(G,n){ const d=G&&G.userData.modelo; if(!d||d.actual===n) return; const a=d.acc[n]||d.acc.idle; if(!a) return; if(UNAVEZ.test(n)){ a.setLoop(THREE.LoopOnce,1); a.clampWhenFinished=true; } const prev=d.actual&&d.acc[d.actual]; a.reset().fadeIn(0.25).play(); if(prev&&prev!==a) prev.fadeOut(0.25); d.actual=n; }
   function verOjos(G,on){ const d=G&&G.userData.modelo; if(!d) return; d.ojos.forEach(mt=>{ if(mt.emissive){ mt.emissive.set(on?0x7fe3ff:0x000000); mt.emissiveIntensity=on?1.6:0; } }); }
   function paneles(G,on){ const d=G&&G.userData.modelo; if(d&&d.paneles) d.paneles.visible=!!on; }
-  window.SENDA_MODELO={poner,anim,ojos:verOjos,paneles,cargar};
+  function tinte(G,mapa){ const d=G&&G.userData.modelo; if(!d) return; d.m.traverse(c=>{ if(!c.isMesh) return; (Array.isArray(c.material)?c.material:[c.material]).forEach(mt=>{ const t=mapa[mt.name]; if(t==null) return; if(typeof t==='object'){ if(t.color!=null) mt.color.set(t.color); if(t.emissive!=null&&mt.emissive) mt.emissive.set(t.emissive); } else mt.color.set(t); }); }); } // recolorear por material (p. ej. el soldado por bando)
+  window.SENDA_MODELO={poner,anim,ojos:verOjos,paneles,cargar,tinte};
 })();

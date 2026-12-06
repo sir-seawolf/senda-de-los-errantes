@@ -1,0 +1,51 @@
+# Entrega para teseo/ · modelos 3D
+
+Generada por `JUEGO_QS/tools/entrega_teseo.mjs`. Detalle completo: `JUEGO_QS/docs/MODELOS_3D_Y_ANIMACIONES.md`.
+Todo CC0. Metros, base en y = 0, **mirando a +Z**, izquierda del personaje en +X.
+
+| Archivo | Peso | Notas |
+|---|---|---|
+| `kais.glb` | 839 KB | 1,38 m · `rigScale` 0.75186 · animaciones `idle`, `walk`, `sit`, `sit_enter`, `sit_exit`, `despertar` |
+| `soldado_prueba.glb` | 631 KB | 1,85 m · `rigScale` 1.03486 · animaciones `idle`, `walk`, `Pistol_Idle_Loop`, `Pistol_Aim_Neutral`, `Pistol_Shoot`, `Pistol_Reload`, `Hit_Chest`, `Death01` |
+| `anim_teseo.glb` | 1169 KB | Solo esqueleto + animaciones, **a escala de referencia**: multiplicar las pistas `.position` por el `rigScale` de cada modelo (`userData.senda.rigScale` del nodo `<modelo>_root`). |
+
+## Animaciones de `anim_teseo.glb` (nombres fijos de la biblioteca)
+
+| Pediste | Animación |
+|---|---|
+| walk | `Walk_Loop` |
+| run | `Jog_Fwd_Loop` (trote) · `Sprint_Loop` (carrera) |
+| sit | `Sitting_Enter` → `Sitting_Idle_Loop` → `Sitting_Exit` |
+| talk | `Idle_Talking_Loop` |
+| interact | `Interact` |
+| cower | **No existe en la biblioteca.** Lo más cercano: `Crouch_Idle_Loop` (agachado en reposo). |
+| Hit_Chest · Death01 | `Hit_Chest` · `Death01` (termina tumbado boca arriba) |
+| Pistol_* | `Pistol_Idle_Loop` · `Pistol_Aim_Up` · `Pistol_Aim_Neutral` · `Pistol_Aim_Down` · `Pistol_Shoot` · `Pistol_Reload` |
+| (reposo) | `Idle_Loop` |
+
+Los sufijos `_Loop` y las poses `Pistol_Aim_*` se repiten en bucle; el resto se reproduce una vez.
+
+## Materiales (para recolorear por bando)
+
+Nombres exactos de material en `soldado_prueba.glb`:
+
+| Material | Qué es |
+|---|---|
+| `uniforme` | Traje integral (cuerpo). |
+| `blindaje` | Casco, peto, espaldar, placa abdominal, hombreras, rodilleras. |
+| `ojos` | Visor emisivo (nodo `ojos` → `ojos_visor`). |
+| `mecanica` | Guantes, botas, protectores de antebrazo, mentonera. |
+| `correaje` | Cinturón, bolsas y pistolera. |
+| `arma_metal` | Pistola. |
+
+Cada material es único dentro del archivo: cambiar su `color` (o `emissive` en `ojos`) recolorea todas las piezas que lo usan.
+Kais: `marfil_desgastado`, `mecanica_grafito`, `metal_expuesto`, `rostro_sintetico`, `pelo_plateado`, `ojos`, `cobre_interno`, `cuero_cinturon`.
+
+## Huesos de las manos (para enganchar taza, paraguas, arma)
+
+Los mismos en los dos modelos (esqueleto `quaternius-ual`):
+
+- Mano derecha: `hand_r` · mano izquierda: `hand_l`. El origen del hueso está en la **muñeca**.
+- Para el punto de agarre, usar el centro entre `hand_r` y `middle_01_r` (nudillos), desplazado hacia la palma;
+  la pistola del soldado está montada así (nodo `arma`, ocultable).
+- Dedos: `index_01_r`…`index_03_r`, `middle_*`, `ring_*`, `pinky_*`, `thumb_01_r`…`thumb_03_r` (`_l` para la izquierda).

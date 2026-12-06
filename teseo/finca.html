@@ -566,7 +566,7 @@ function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt;
   birds(dt); FANS.forEach(f=>f.rotation.y+=dt*2.2); ui(); if((mapT+=dt)>0.15){ mapT=0; drawMap(); } ren.render(scene,cam); requestAnimationFrame(loop); }
 document.getElementById('load').remove(); requestAnimationFrame(loop);
 // figura GLB opcional de Kais, sentada y convaleciente (caps. 10–11); sin el archivo se queda la sencilla
-addEventListener('load',()=>{ window.SENDA_MODELO&&SENDA_MODELO.poner('modelos/kais.glb',[KAISG],{altura:1.38,paneles:false,ojos:true,anim:'sit'}); }); if(window.llegada) llegada();
+addEventListener('load',()=>{ window.SENDA_MODELO&&SENDA_MODELO.poner('modelos/kais.glb',[KAISG],{altura:1.38,paneles:false,ojos:true,anim:'sit',dy:0.09}); }); if(window.llegada) llegada();
 window.SENDA={estetica:()=>({ // la finca: claro en la selva de Oasis, luz cálida de casa habitada (ESTILO.md)
   entorno:{base:0x1a2414,mate:0.3,brillante:1.0,paneles:[[0xbfd8e8,1.6,0,9,0,14,14],[0xffe0b0,2.4,-8,4,-4,6,3],[0x4a7a3a,1.2,6,1,6,10,2]]},
   brillo:{fuerza:0.5,radio:0.4,umbral:0.92}, sombras:()=>[[KAISG,0.4,0.37]] }),
