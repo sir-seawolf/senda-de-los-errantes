@@ -961,6 +961,7 @@ function inFang(p,m){ const r=fRad(p.y); if(!r) return false; const dx=p.x-fBend
   return !(p.y>0.5&&p.y<21.5&&Math.abs(p.x)<27.5&&p.z<-8.5&&p.z>-F_RC); } // la boca del hangar está abierta
 const mkB=(id,t)=>{ const b=document.createElement('button'); b.id=id; b.type='button'; b.textContent=t; b.hidden=true; document.body.appendChild(b); return b; };
 const cbtUI=document.createElement('div'); cbtUI.id='chud'; cbtUI.className='card'; cbtUI.hidden=true; document.body.appendChild(cbtUI);
+addEventListener('blur',()=>{ for(const k in keys) keys[k]=false; if(CMB){ CMB.tb=false; CMB.fh=false; CMB.mh=false; } });
 const cTurbo=mkB('cturbo','Turbo'), cFire=mkB('cfire','Disparar'), cOut=mkB('cout','Volver al hangar'), cJump=mkB('cjump','Saltar'), cBlock=mkB('cblock','Cubrirse');
 const cGo=document.createElement('button'); cGo.id='cgo'; cGo.type='button'; cGo.style.display='none'; document.body.appendChild(cGo);
 cFire.addEventListener('pointerdown',e=>{ e.preventDefault(); if(CMB) CMB.fh=true; cShoot(); }); ['pointerup','pointercancel','pointerleave'].forEach(t=>cFire.addEventListener(t,()=>{ if(CMB) CMB.fh=false; }));
@@ -1014,7 +1015,7 @@ function cmbUpdate(dt){ const c=CMB; c.t+=dt; c.cool=Math.max(0,c.cool-dt);
   const dy=yaw-c.ly, dp=pitch-c.lp; c.ly=yaw; c.lp=pitch; let tr=0, mv=0;
   if(keys.KeyA||keys.ArrowLeft) tr+=1; if(keys.KeyD||keys.ArrowRight) tr-=1; if(keys.KeyW||keys.ArrowUp) mv+=1; if(keys.KeyS||keys.ArrowDown) mv-=1; tr-=jv[0]; mv-=jv[1];
   if(c.k==='fly'){ if(keys.Space||c.fh||c.mh) cShoot();
-    c.yw+=dy+tr*1.3*dt; c.pt=Math.max(-1.3,Math.min(1.3,c.pt+dp+mv*1.0*dt)); const boost=(keys.ShiftLeft||c.tb)&&c.te>0; c.te=boost?Math.max(0,c.te-dt*30):Math.min(100,c.te+dt*14); cTurbo.textContent='Turbo '+(c.te|0)+' %'; cTurbo.classList.toggle('on',!!boost); if(boost&&!c.wasB) sfx('turbo'); c.wasB=boost; if(window.SFX) SFX.engine(c.hp>0?(c.mech?0.6:0.8):0,boost);
+    c.yw+=dy+tr*1.3*dt; c.pt=Math.max(-1.3,Math.min(1.3,c.pt+dp+mv*1.0*dt)); const want=keys.ShiftLeft||keys.ShiftRight||c.tb; if(c.te<=0) c.tlock=true; if(c.tlock&&!want&&c.te>=25) c.tlock=false; const boost=want&&!c.tlock&&c.te>0; c.te=boost?Math.max(0,c.te-dt*30):Math.min(100,c.te+dt*14); cTurbo.textContent=c.tlock?'Turbo '+(c.te|0)+' % · suelta':'Turbo '+(c.te|0)+' %'; cTurbo.classList.toggle('on',!!boost); if(boost&&!c.wasB) sfx('turbo'); c.wasB=boost; if(window.SFX) SFX.engine(c.hp>0?(c.mech?0.6:0.8):0,boost);
     const fv=boost?90:72; if(Math.abs(cam.fov-fv)>0.2){ cam.fov+=(fv-cam.fov)*Math.min(1,dt*5); cam.updateProjectionMatrix(); }
     const sp=22*(boost?1.9:1)*(c.mech?0.85:1)*(c.hp<=0?0:1), f=cFwd(), np=c.P.clone().addScaledVector(f,sp*dt);
     if(inFang(np,2.5)){ c.hp-=dt*30; cBoom(np.clone().addScaledVector(f,2),1.2,0xffd080); dmgFlash(); c.pt+=dt*6; } else c.P.copy(np);

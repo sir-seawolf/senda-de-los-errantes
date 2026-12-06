@@ -1090,13 +1090,13 @@ function toTurret(){ FLY=false; TFLY=true; showOutside(false); TURM=true; yaw=Ma
 function backToFly(){ TURM=false; TFLY=false; enterFly(); }
 boutE.addEventListener('click',exitFly);
 // turbo del caza (Mayús o botón): energía que se gasta y se recarga; la cámara se abre al acelerar
-let TBE=100, TBB=false, TBW=false; const tbE=document.createElement('button'); tbE.type='button'; tbE.id='tbo'; tbE.hidden=true; tbE.textContent='Turbo'; tbE.style.cssText='position:fixed;right:16px;bottom:182px;font:700 15px Inter,sans-serif;min-height:52px;min-width:110px;border-radius:12px;border:0;background:#6fd3ff;color:#06121a;z-index:26;touch-action:none';
+let TBE=100, TBB=false, TBW=false, TBL=false; addEventListener('blur',()=>{ for(const k in keys) keys[k]=false; TBB=false; }); const tbE=document.createElement('button'); tbE.type='button'; tbE.id='tbo'; tbE.hidden=true; tbE.textContent='Turbo'; tbE.style.cssText='position:fixed;right:16px;bottom:182px;font:700 15px Inter,sans-serif;min-height:52px;min-width:110px;border-radius:12px;border:0;background:#6fd3ff;color:#06121a;z-index:26;touch-action:none';
 if(matchMedia('(pointer:coarse)').matches) tbE.style.bottom='266px'; document.body.appendChild(tbE); tbE.addEventListener('pointerdown',e=>{ e.preventDefault(); TBB=true; }); ['pointerup','pointercancel','pointerleave'].forEach(t=>tbE.addEventListener(t,()=>{ TBB=false; }));
 function flyUpdate(dt){ let yr=0, pr=0; if(keys.KeyA||keys.ArrowLeft) yr+=1; if(keys.KeyD||keys.ArrowRight) yr-=1; if(keys.ArrowUp) pr+=1; if(keys.ArrowDown) pr-=1; yr-=jv[0]; pr-=jv[1];
   const vmax=CZ?75:45, tr=CZ?1.7:0.9; if(keys.KeyW) speed=Math.min(vmax,speed+(CZ?35:22)*dt); if(keys.KeyS) speed=Math.max(0,speed-(CZ?35:22)*dt);
   const ya=yr*tr*dt-fdrag[0]*0.004, pa=-(pr*tr*0.9*dt-fdrag[1]*0.004); fdrag[0]=fdrag[1]=0;
   shipQ.multiply(_q.setFromAxisAngle(AY,ya)); shipQ.multiply(_q.setFromAxisAngle(AZ,pa)); shipQ.normalize();
-  const boost=CZ&&(keys.ShiftLeft||TBB)&&TBE>0; TBE=boost?Math.max(0,TBE-dt*30):Math.min(100,TBE+dt*14); tbE.hidden=!CZ; tbE.textContent='Turbo '+(TBE|0)+' %'; tbE.style.background=boost?'#fff':'#6fd3ff'; if(boost&&!TBW) sfx('turbo'); TBW=boost; if(window.SFX) SFX.engine(CZ?Math.min(1,speed/75):Math.min(1,speed/45)*0.7,boost);
+  const want=keys.ShiftLeft||keys.ShiftRight||TBB; if(TBE<=0) TBL=true; if(TBL&&!want&&TBE>=25) TBL=false; const boost=CZ&&want&&!TBL&&TBE>0; TBE=boost?Math.max(0,TBE-dt*30):Math.min(100,TBE+dt*14); tbE.hidden=!CZ; tbE.textContent=TBL?'Turbo '+(TBE|0)+' % · suelta':'Turbo '+(TBE|0)+' %'; tbE.style.background=boost?'#fff':'#6fd3ff'; if(boost&&!TBW) sfx('turbo'); TBW=boost; if(window.SFX) SFX.engine(CZ?Math.min(1,speed/75):Math.min(1,speed/45)*0.7,boost);
   const fv=boost?90:72; if(Math.abs(cam.fov-fv)>0.2){ cam.fov+=(fv-cam.fov)*Math.min(1,dt*5); cam.updateProjectionMatrix(); }
   shipP.addScaledVector(new THREE.Vector3(-1,0,0).applyQuaternion(shipQ),speed*(boost?1.9:1)*dt); updWorld();
   if(CZ){ cam.position.set(9,2.6,0); cam.lookAt(-14,1.6,0); } else { cam.position.set(SC.x+34,SC.y+16,SC.z); cam.lookAt(SC.x-40,SC.y+9.5,SC.z); } }
