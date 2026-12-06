@@ -148,6 +148,8 @@ const YARD={x0:28,z0:48,x1:72,z1:78};
   for(let l=0;l<2;l++) cont(60,50,0,l); cont(38,50,0,0);                                                 // cierre del patio a medias
   // focos de obra parpadeantes
   [[40,74.8],[64,55]].forEach(([x,z])=>{ add(C(0.06,0.08,4,8),M.metal,x,2,z); add(B(0.6,0.4,0.3),M.dark,x,4,z); const l=new THREE.PointLight(0xd8e8ff,1.3,16,1.6); l.position.set(x,3.6,z); grp.add(l); YLIGHTS.push(l); }); }
+// referencias de luz en las rutas: bombillas colgadas en el callejón amplio, la entrada del patio y el callejón trasero del bar
+[[31,43.5,0xffc880],[31,47.5,0xffc880],[33,51.5,0xffb060],[44,60,0xd8e8ff],[35,24.5,0x9fd8ff],[35,17,0x9fd8ff]].forEach(([x,z,c])=>{ add(C(0.01,0.01,1.2,4),M.dark,x,3.6,z); add(new THREE.SphereGeometry(0.09,8,6),bm(c),x,2.95,z); const l=new THREE.PointLight(c,0.9,9,1.8); l.position.set(x,2.8,z); grp.add(l); YLIGHTS.push(l); });
 // la autocaravana convertida en puesto móvil
 const RV={x:50,z:66};
 { const g=new THREE.Group(); g.position.set(RV.x,0,RV.z); grp.add(g); const a=(ge,m,px,py,pz,rx,ry,rz)=>{ const q=new THREE.Mesh(ge,m); q.position.set(px,py,pz); q.rotation.set(rx||0,ry||0,rz||0); g.add(q); return q; };
@@ -303,7 +305,7 @@ function target(){ if(EP===1){ if(ST===0){ const r=RUNES.find(r=>!r.set); return
 function setObj(){ const T={1:['Dibuja runas de explosión en el azúcar y escóndelas en los contenedores de la ruta ('+RUNES.filter(r=>r.set).length+'/5)','Sube a la azotea baja por la escalera del lateral','Espera al furgón policial. Los carteles rotos te cubren','Activa las runas una a una ('+RUNES.filter(r=>r.boom).length+'/5)','Baja y abre el furgón con tu última runa','Deja fuera de combate al guardia y libera a Miguel','Huye con Miguel hacia los niveles bajos, por el callejón amplio',''],
   2:['Entra en la autocaravana del vendedor','Busca las piezas que pide Luis ('+PARTS.filter(p=>p.taken).length+'/3)','Lleva las piezas a Luis, junto a la droide','Sube con la droide por la escalera','Prende la tea: nadie debe encontrar este lugar','Corre al bar de Crix y sal por el callejón trasero','Despliega la cápsula que te dio Totovía','Oasis queda atrás']};
   obj(T[EP][ST]); }
-function startEp(n){ EP=n; ST=0; UNDER=false; ROOFED=false; VIT=100; holdT=0; SMOKE.pts.visible=false; alarm.style.opacity='0';
+function startEp(n){ TRAIL.length=0; EP=n; ST=0; UNDER=false; ROOFED=false; VIT=100; holdT=0; SMOKE.pts.visible=false; alarm.style.opacity='0';
   RUNES.forEach(r=>{ r.set=false; r.boom=false; r.gl.material.opacity=0; r.lid.position.set(0,1.24,0); r.lid.rotation.set(0,0,0); r.lv=null; });
   VAN.visible=false; VAN.position.set(-20,0,34); VAN.userData.doors.forEach(d=>d.rotation.y=0); VAN.userData.lock.material=M.green; GUARD.rotation.set(0,Math.PI,0); GUARD.position.set(-1.6,0.4,0.7); MIGV.visible=true; vanT=0;
   AGENTS.forEach(a=>a.visible=false); ILLU.visible=false; [MIGUEL,ISTHAR,LUIS,NAD2,KAISF].forEach(f=>f.visible=false); LUISU.visible=false; KAIS.visible=true; KAIS.eyesM.color.set(0x1a2a33);
@@ -355,8 +357,11 @@ function ui(){ const z=zoneAt(px,pz), name=z?z[0]:'Oasis'; if(name!==lastZ){ las
 // ===== bucle =====
 function resize(){ const w=innerWidth, h=innerHeight; ren.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); } addEventListener('resize',resize); resize();
 let last=performance.now(), t0=0, stepT=0, mapT=0, flT=0;
-function follow(f,i,dt){ const bx=px+Math.sin(yaw)*(1.4+i*0.7)+Math.cos(yaw)*(i%2?0.6:-0.6), bz=pz+Math.cos(yaw)*(1.4+i*0.7)-Math.sin(yaw)*(i%2?0.6:-0.6); const dx=bx-f.position.x, dz=bz-f.position.z, d=Math.hypot(dx,dz);
-  if(d>0.3){ const k=Math.min(1,dt*2.5); f.position.x+=dx*k; f.position.z+=dz*k; f.rotation.y=Math.atan2(-dx,-dz); } if(d>14){ f.position.x=bx; f.position.z=bz; } }
+// los que te siguen van por tus huellas (puntos por los que tú ya pasaste) y chocan con las paredes como tú
+const TRAIL=[]; function trail(){ const l=TRAIL[TRAIL.length-1]; if(UNDER||ROOFED) return; if(!l||Math.hypot(px-l[0],pz-l[1])>0.45){ TRAIL.push([px,pz]); if(TRAIL.length>80) TRAIL.shift(); } }
+function follow(f,i,dt){ if(!TRAIL.length) return; const k=Math.max(0,TRAIL.length-1-(3+i*2)), t=TRAIL[k]; const dx=t[0]-f.position.x, dz=t[1]-f.position.z, d=Math.hypot(dx,dz);
+  if(d>12){ f.position.set(t[0],0,t[1]); return; } if(d<0.25) return; const sp=Math.min(d,(d>3?4.2:2.4)*dt), mx=dx/d*sp, mz=dz/d*sp;
+  if(free(f.position.x+mx,f.position.z)) f.position.x+=mx; if(free(f.position.x,f.position.z+mz)) f.position.z+=mz; f.rotation.y=Math.atan2(-dx,-dz); }
 function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt;
   let f=0,s=0; if(keys.KeyW||keys.ArrowUp)f+=1; if(keys.KeyS||keys.ArrowDown)f-=1; if(keys.KeyA)s-=1; if(keys.KeyD)s+=1; if(keys.ArrowLeft)yaw+=1.8*dt; if(keys.ArrowRight)yaw-=1.8*dt;
   f-=jv[1]; s+=jv[0]; const tired=EP===1&&VIT<40, sp=(keys.ShiftLeft&&!tired?4.0:tired?1.6:2.2)*dt, L=Math.hypot(f,s); if(L>1){f/=L;s/=L;}
@@ -382,7 +387,7 @@ function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt;
   // los que te siguen
   if(MIGUEL.visible&&(EP===1&&ST>=6)) follow(MIGUEL,0,dt);
   if(EP===2&&!UNDER){ let i=0; [MIGUEL,NAD2,ISTHAR,LUIS,KAISF].forEach(f=>{ if(f.visible&&(ST>=4||f!==KAISF)) { if(ST>=1&&f!==KAISF&&ST<4){ return; } follow(f,i++,dt); } }); }
-  holdT-=dt; city(dt); ui(); if((mapT+=dt)>0.15){ mapT=0; drawMap(); } ren.render(scene,cam); requestAnimationFrame(loop); }
+  trail(); holdT-=dt; city(dt); ui(); if((mapT+=dt)>0.15){ mapT=0; drawMap(); } ren.render(scene,cam); requestAnimationFrame(loop); }
 document.getElementById('load').remove(); startEp(1); requestAnimationFrame(loop); if(window.llegada) llegada();
 window.SENDA={ren:()=>ren,scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>false,keep:()=>[...NEON,...LAMPS,...YLIGHTS],audio:()=>({AC,master}),audioInit:()=>audioInit()};
 window.__C={set(x,z,y,p){ px=x; pz=z; if(y!=null) yaw=y; if(p!=null) pitch=p; }, get s(){ return {px,pz,yaw,EP,ST,VIT,ROOFED,UNDER,chase,van:VAN.position.x}; }, act:()=>ladAct&&ladAct(), get lad(){ return lad.style.display==='block'?lad.textContent:''; }, ep:startEp, get obj(){ return bag.textContent; }};
