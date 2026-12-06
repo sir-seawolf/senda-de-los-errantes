@@ -69,8 +69,8 @@ function ctex(w,h,draw,rep){ const c=document.createElement('canvas'); c.width=w
 const S=(c,m,r,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,metalness:m,roughness:r},o||{}));
 const CM={}; const cm=c=>CM[c]||(CM[c]=S(c,0.05,0.85));
 const grp=new THREE.Group(); scene.add(grp);
-const obst=[]; // rectángulos [x0,z0,x1,z1] que no se pueden atravesar
-function box(x0,z0,x1,z1,y0,y1,mat,solid){ const m=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0),mat); m.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2); grp.add(m); if(solid) obst.push([x0,z0,x1,z1]); return m; }
+let RUNAS=null; const obst=[], obst1=[]; // rectángulos [x0,z0,x1,z1] que no se pueden atravesar (planta baja / planta alta de la mansión)
+function box(x0,z0,x1,z1,y0,y1,mat,solid){ const m=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0),mat); m.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2); grp.add(m); if(solid) (y0>3.9?obst1:obst).push([x0,z0,x1,z1]); return m; }
 function add(geo,mat,x,y,z,rx,ry,rz,par){ const m=new THREE.Mesh(geo,mat); m.position.set(x,y,z); m.rotation.set(rx||0,ry||0,rz||0); (par||grp).add(m); return m; }
 const B=(a,b,c)=>new THREE.BoxGeometry(a,b,c), C=(r1,r2,h,n)=>new THREE.CylinderGeometry(r1,r2,h,n||12);
 // ===== texturas =====
@@ -93,7 +93,7 @@ const MD=S(0xffffff,0.05,0.8,{map:tDoor}), MDw=S(0xffffff,0.05,0.8,{map:tDoor,co
 // door(x,z de la bisagra, ancho, alto, eje: 'x' si la puerta está en una pared que corre en x, sentido de apertura, material, suelo)
 function door(hx,hz,w,h,axis,dir,mat,y0){ const piv=new THREE.Group(); piv.position.set(hx,y0||0,hz); grp.add(piv); const leaf=new THREE.Mesh(B(axis==='x'?w:0.06,h,axis==='x'?0.06:w),mat||MD); leaf.position.set(axis==='x'?w/2*Math.sign(dir.w):0,h/2,axis==='x'?0:w/2*Math.sign(dir.w)); piv.add(leaf);
   const knob=new THREE.Mesh(new THREE.SphereGeometry(0.04,8,6),M.metal); knob.position.set(axis==='x'?(w-0.12)*Math.sign(dir.w):0.06,1.0,axis==='x'?0.06:(w-0.12)*Math.sign(dir.w)); piv.add(knob);
-  const cx=axis==='x'?hx+w/2*Math.sign(dir.w):hx, cz=axis==='x'?hz:hz+w/2*Math.sign(dir.w); DOORS.push({piv,cx,cz,o:0,sw:dir.s,near:false}); }
+  const cx=axis==='x'?hx+w/2*Math.sign(dir.w):hx, cz=axis==='x'?hz:hz+w/2*Math.sign(dir.w); DOORS.push({piv,cx,cz,y:y0||0,o:0,sw:dir.s,near:false}); }
 // ===== terreno: claro, caminos y la jungla alrededor =====
 { const g=new THREE.Mesh(new THREE.PlaneGeometry(320,280),S(0xffffff,0,1,{map:tGrass})); g.rotation.x=-Math.PI/2; g.position.set(75,0,55); scene.add(g); }
 const CL={x:75,z:56.5,a:50,b:38.5}; // el claro (elipse)
@@ -115,12 +115,19 @@ const inClear=(x,z,k)=>Math.pow((x-CL.x)/(CL.a*k),2)+Math.pow((z-CL.z)/(CL.b*k),
 // ===== la mansión victoriana (x 55–81, z 35–53): dos plantas, buhardilla, torre en la esquina, porche =====
 const X0=55,X1=81,Z0=35,Z1=53, H1=4, H2=8;
 // paredes exteriores con huecos: puerta principal al sur (x 66.5–69.5)
-function wallX(z,x0,x1,y0,y1,mat,gaps,th){ th=th||0.25; let x=x0; (gaps||[]).concat([[x1,x1]]).forEach(([a,b])=>{ if(a>x) box(x,z-th/2,a,z+th/2,y0,y1,mat,y0<1); if(b<x1){ box(a,z-th/2,b,z+th/2,y0+(y1-y0>3?2.5:y1-y0),y1,mat,false); } x=b; }); }
-function wallZ(x,z0,z1,y0,y1,mat,gaps,th){ th=th||0.25; let z=z0; (gaps||[]).concat([[z1,z1]]).forEach(([a,b])=>{ if(a>z) box(x-th/2,z,x+th/2,a,y0,y1,mat,y0<1); if(b<z1){ box(x-th/2,a,x+th/2,b,y0+(y1-y0>3?2.5:y1-y0),y1,mat,false); } z=b; }); }
+function wallX(z,x0,x1,y0,y1,mat,gaps,th){ th=th||0.25; let x=x0; (gaps||[]).concat([[x1,x1]]).forEach(([a,b])=>{ if(a>x) box(x,z-th/2,a,z+th/2,y0,y1,mat,y0<1||y0>3.9); if(b<x1){ box(a,z-th/2,b,z+th/2,y0+(y1-y0>3?2.5:y1-y0),y1,mat,false); } x=b; }); }
+function wallZ(x,z0,z1,y0,y1,mat,gaps,th){ th=th||0.25; let z=z0; (gaps||[]).concat([[z1,z1]]).forEach(([a,b])=>{ if(a>z) box(x-th/2,z,x+th/2,a,y0,y1,mat,y0<1||y0>3.9); if(b<z1){ box(x-th/2,a,x+th/2,b,y0+(y1-y0>3?2.5:y1-y0),y1,mat,false); } z=b; }); }
 box(X0-0.6,Z0-0.6,X1+0.6,Z1+0.6,-0.4,0.35,M.stone); // zócalo de piedra
 box(X0,Z0,X1,Z1,0.34,0.36,M.floor); // suelo
 wallX(Z1,X0,X1,0.35,H2,M.siding,[[66.5,69.5]]); wallX(Z0,X0,X1,0.35,H2,M.siding,[[69,70.5]]); wallZ(X0,Z0,Z1,0.35,H2,M.siding); wallZ(X1,Z0,Z1,0.35,H2,M.siding);
-box(X0,Z0,X1,Z1,H1,H1+0.25,M.wall); // forjado entre plantas
+const UF=H1+0.25, ST={x0:66.5,x1:69.5,z0:44,z1:50.2}; // planta alta y hueco de la escalera principal
+const GAL=[[73,35.2,74.8,52.8],[73,51,80.8,52.8],[79.2,39,80.8,52.8],[73,35.2,77.5,37]]; // galería de la biblioteca de doble altura
+function slab(x0,z0,x1,z1){ box(x0,z0,x1,z1,H1,UF-0.03,M.cream); box(x0,z0,x1,z1,UF-0.03,UF,M.floor); }
+slab(X0,Z0,ST.x0-0.2,Z1); slab(ST.x1+0.2,Z0,73,Z1); slab(ST.x0-0.2,Z0,ST.x1+0.2,ST.z0); slab(ST.x0-0.2,ST.z1+0.2,ST.x1+0.2,Z1); GAL.forEach(g=>slab(...g));
+box(X0,Z0,X1,Z1,H2-0.02,H2,M.cream); // techo de la planta alta
+// por dentro, las paredes exteriores llevan papel pintado, no la tablilla de fuera (la biblioteca ya va forrada de libros)
+box(X0+0.125,Z0,X0+0.135,Z1,0.36,H2,M.paper); box(X0,Z0+0.125,73,Z0+0.135,0.36,H2,M.paper); box(X0,Z1-0.135,73,Z1-0.125,0.36,H2,M.paper);
+[[X0-0.15,Z0,X0+0.15,Z1],[X1-0.15,Z0,X1+0.15,Z1],[X0,Z0-0.15,X1,Z0+0.15],[X0,Z1-0.15,X1,Z1+0.15]].forEach(r=>obst1.push(r));
 // cornisas y molduras blancas
 [0.35,H1+0.1,H2].forEach(y=>{ box(X0-0.15,Z1-0.1,X1+0.15,Z1+0.18,y,y+0.18,M.trim); box(X0-0.15,Z0-0.18,X1+0.15,Z0+0.1,y,y+0.18,M.trim); box(X0-0.18,Z0,X0+0.1,Z1,y,y+0.18,M.trim); box(X1-0.1,Z0,X1+0.18,Z1,y,y+0.18,M.trim); });
 // ventanas de guillotina con luz cálida (por fuera) en las dos plantas
@@ -143,30 +150,85 @@ function win(x,z,y,face){ const w=1.2,h=2.0, g=new THREE.Group(); g.position.set
   add(new THREE.ConeGeometry(3.6,6,20),M.slate,tx,H2+6,tz); add(C(0.04,0.04,1.6,6),M.metal,tx,H2+9.6,tz); add(B(0.8,0.05,0.25),M.metal,tx+0.2,H2+10,tz);
   for(let k=0;k<6;k++){ const a=k/6*Math.PI*2+0.3; add(B(0.9,1.6,0.05),M.warm,tx+Math.cos(a)*3.02,H2+1.4,tz+Math.sin(a)*3.02,0,-a+Math.PI/2,0); } }
 // porche con columnas torneadas, barandilla y escalones
-{ box(60,53,76,56,0,0.3,M.plank,false); for(let x=60.3;x<=76;x+=2.6){ add(C(0.14,0.14,3.4,10),M.trim,x,2,55.7); add(new THREE.TorusGeometry(0.18,0.05,6,12),M.trim,x,0.45,55.7,Math.PI/2); }
+{ box(60,53,76,56,0,0.3,M.plank,false); for(const x of [60.3,62.9,65.5,70.5,73.1,75.7]){ add(C(0.14,0.14,3.4,10),M.trim,x,2,55.7); /* ninguna columna delante de la puerta */ add(new THREE.TorusGeometry(0.18,0.05,6,12),M.trim,x,0.45,55.7,Math.PI/2); }
   box(59.8,53,76.2,56.2,3.6,3.8,M.trim); add(B(16.6,0.12,3.6),M.slate,68,4.0,54.6,-0.18);
   for(let x=60.4;x<76;x+=0.3){ if(x>66.5&&x<69.5) continue; add(C(0.03,0.03,0.8,6),M.trim,x,0.7,55.85); } box(60,55.8,66.5,55.9,1.08,1.16,M.trim); box(69.5,55.8,76,55.9,1.08,1.16,M.trim);
   [0,1].forEach(k=>box(66.5,56+k*0.4,69.5,56.4+k*0.4,0,0.2-k*0.1,M.stone)); }
 door(66.5,Z1,1.5,2.5,'x',{w:1,s:-1},MDw,0.35); door(69.5,Z1,1.5,2.5,'x',{w:-1,s:1},MDw,0.35); door(69,Z0,1.5,2.5,'x',{w:1,s:1},MD,0.35);
 // interior planta baja: vestíbulo (centro), salón del té (oeste), biblioteca (este), cocina (fondo)
 wallZ(63,Z0,Z1,0.35,H1,M.paper,[[48,49.6],[41,42.6]]); wallZ(73,Z0,Z1,0.35,H1,M.paper,[[48,49.6]]); wallX(42,63,73,0.35,H1,M.paper,[[67,69]]); wallX(42,X0,63,0.35,H1,M.paper,[[58,59.6]]);
-box(63,Z0,73,Z1,H1-0.01,H1,M.wall); box(X0,Z0,63,Z1,H1-0.01,H1,M.wall); box(73,Z0,X1,Z1,H1-0.01,H1,M.wall);
 door(63,48,1.6,2.5,'z',{w:1,s:1},MD,0.35); door(73,48,1.6,2.5,'z',{w:1,s:-1},MD,0.35); door(67,42,2,2.5,'x',{w:1,s:1},MD,0.35); door(58,42,1.6,2.5,'x',{w:1,s:1},MD,0.35);
-// vestíbulo: escalera (decorativa), alfombra, lámpara
-{ for(let k=0;k<12;k++) box(70.2,43+k*0.5,72.8,43.5+k*0.5,0.35,0.35+(k+1)*0.3,M.wood,k===0); obst.push([70.2,43,72.8,49]); box(70,42.2,73,49,0.35,0.36,M.cloth);
-  box(64.5,44,67.5,51,0.36,0.37,cm(0x6a2a2a)); add(new THREE.SphereGeometry(0.4,12,8),M.warm,68,3.3,47); }
+// vestíbulo: escalera principal (se sube de verdad) que arranca frente a la puerta, alfombra roja, araña en el hueco
+{ const N=13, tr=(ST.z1-ST.z0)/N, rs=(UF-0.35)/N, bal=cm(0x3a2416);
+  for(let k=0;k<N;k++){ const z1=ST.z1-k*tr; box(ST.x0,z1-tr,ST.x1,z1,0.35,0.35+(k+1)*rs,M.wood); box(ST.x0+0.5,z1-tr,ST.x1-0.5,z1,0.35+(k+1)*rs,0.36+(k+1)*rs,cm(0x7a1e22));
+    [ST.x0+0.06,ST.x1-0.06].forEach(x=>add(C(0.03,0.03,0.95,6),bal,x,0.35+(k+1)*rs+0.47,z1-tr/2)); }
+  const L=Math.hypot(ST.z1-ST.z0,UF-0.35), ang=Math.atan2(UF-0.35,ST.z1-ST.z0);
+  [ST.x0+0.06,ST.x1-0.06].forEach(x=>{ add(B(0.08,0.08,L),bal,x,(0.35+UF)/2+0.95,(ST.z0+ST.z1)/2,ang,0,0); add(C(0.09,0.11,1.3,10),bal,x,1.0,ST.z1+0.1); add(new THREE.SphereGeometry(0.11,10,8),M.trim,x,1.7,ST.z1+0.1); });
+  // barandilla del hueco en la planta alta
+  const rail=(x0,z0,x1,z1)=>{ box(x0,z0,x1,z1,UF+0.95,UF+1.03,bal); const L2=Math.max(x1-x0,z1-z0); for(let t=0;t<=L2;t+=0.3) add(C(0.025,0.025,0.95,6),bal,x1-x0>z1-z0?x0+t:(x0+x1)/2,UF+0.47,x1-x0>z1-z0?(z0+z1)/2:z0+t); obst1.push([x0,z0,x1,z1]); };
+  rail(ST.x0-0.25,ST.z0,ST.x0-0.15,ST.z1+0.3); rail(ST.x1+0.15,ST.z0,ST.x1+0.25,ST.z1+0.3); rail(ST.x0-0.25,ST.z1+0.2,ST.x1+0.25,ST.z1+0.3);
+  box(ST.x0,ST.z1+0.4,ST.x1,52.7,0.36,0.37,cm(0x6a2a2a)); // alfombra de la entrada
+  add(C(0.02,0.02,1.4,6),M.metal,68,H2-0.7,47); add(new THREE.TorusGeometry(0.6,0.04,6,24),M.metal,68,H2-1.4,47,Math.PI/2);
+  for(let k=0;k<8;k++){ const a=k/8*Math.PI*2; add(new THREE.SphereGeometry(0.07,8,6),M.warm,68+Math.cos(a)*0.6,H2-1.3,47+Math.sin(a)*0.6); }
+  const pl=new THREE.PointLight(0xffc880,0.9,14,2); pl.position.set(68,H2-1.6,47); grp.add(pl); }
 // salón del té: mesa redonda, tetera, tazas, sillones, chimenea; Totovía y Kais
 { add(C(1.1,1.1,0.08,24),M.wood,59,1.1,47.5); add(C(0.12,0.3,0.75,10),M.wood,59,0.7,47.5); add(new THREE.SphereGeometry(0.14,12,8),cm(0xe8e0d0),59,1.27,47.5); add(C(0.02,0.04,0.12,6),cm(0xe8e0d0),59.17,1.3,47.5,0,0,1.0);
   [[58.5,47.1],[59.5,47.9],[59.4,47.0]].forEach(([x,z])=>{ add(C(0.06,0.045,0.07,10),cm(0xf0e8d8),x,1.18,z); add(C(0.09,0.09,0.01,12),cm(0xf0e8d8),x,1.145,z); });
   const sofa=(x,z,ry,c)=>{ const g=new THREE.Group(); g.position.set(x,0.35,z); g.rotation.y=ry; grp.add(g); [[B(1.1,0.45,0.9),0,0.22,0],[B(1.1,0.7,0.2),0,0.6,0.4],[B(0.18,0.55,0.9),0.55,0.4,0],[B(0.18,0.55,0.9),-0.55,0.4,0]].forEach(([ge,x2,y2,z2])=>{ const o=new THREE.Mesh(ge,cm(c)); o.position.set(x2,y2,z2); g.add(o); }); obst.push([x-0.7,z-0.7,x+0.7,z+0.7]); };
   sofa(57,47.5,Math.PI/2,0x6a3040); sofa(61,47.5,-Math.PI/2,0x6a3040); obst.push([57.9,46.4,60.1,48.6]);
   box(X0+0.2,45.5,X0+0.8,49.5,0.35,2.4,M.stone,true); box(X0+0.15,46.4,X0+0.82,48.6,0.35,1.4,M.dark); add(B(0.1,0.5,1.4),new THREE.MeshBasicMaterial({color:0xff8a30}),X0+0.86,0.7,47.5); }
-// biblioteca: estanterías del suelo al techo
-{ for(const [x0,z0,x1,z1] of [[73.3,42.3,73.7,52.6],[80.3,36,80.7,52.6],[73.7,52.3,80.3,52.7]]) { box(x0,z0,x1,z1,0.35,H1-0.1,M.wood,true); const L=Math.max(x1-x0,z1-z0); SEED=(x0*7|0);
-    for(let k=1;k<5;k++) for(let t=0.2;t<L-0.2;t+=0.12+rnd()*0.06){ const hh=0.3+rnd()*0.25, col=[0x7a2a2a,0x2a4a6a,0x3a5a2a,0x8a6a2a,0x4a2a5a][rnd()*5|0], bx=x1-x0>z1-z0; box(bx?x0+t:x0-0.02,bx?z0-0.02:z0+t,bx?x0+t+0.08:x1+0.02,bx?z1+0.02:z0+t+0.08,0.35+k*0.7,0.35+k*0.7+hh,cm(col)); } }
-  add(C(0.6,0.6,0.05,20),M.wood,77,1.0,47); add(C(0.08,0.2,0.65,8),M.wood,77,0.65,47); obst.push([76.3,46.3,77.7,47.7]); add(B(0.5,0.05,0.35),cm(0xd8c8a0),77,1.05,47,0,0.4,0); }
+// biblioteca de doble altura con galería: estanterías del suelo al techo en las dos plantas (la puerta del vestíbulo queda libre)
+const SHW=cm(0x2a180c); function shelf(x0,z0,x1,z1,y0,y1){ box(x0,z0,x1,z1,y0,y1,SHW,true); const L=Math.max(x1-x0,z1-z0), bx=x1-x0>z1-z0; SEED=(x0*7+z0*3|0)+1;
+  for(let y=y0+0.35;y<y1-0.5;y+=0.7) for(let t=0.2;t<L-0.2;t+=0.12+rnd()*0.06){ if(rnd()<0.08){ t+=0.3; continue; } const hh=0.3+rnd()*0.25, col=[0x7a2a2a,0x2a4a6a,0x3a5a2a,0x8a6a2a,0x4a2a5a,0x2a2a2a][rnd()*6|0];
+    box(bx?x0+t:x0-0.02,bx?z0-0.02:z0+t,bx?x0+t+0.08:x1+0.02,bx?z1+0.02:z0+t+0.08,y,y+hh,cm(col)); } }
+{ [[73.3,35.3,73.7,47.6],[73.3,50,73.7,52.6],[73.7,52.3,80.6,52.7],[80.3,39.2,80.7,52.3],[73.7,35.3,77.3,35.7]].forEach(r=>shelf(...r,0.35,H1-0.05));
+  [[73.15,35.3,73.5,42.2],[73.15,44,73.5,52.6],[73.5,52.45,80.7,52.8],[80.45,39.2,80.8,52.45],[73.5,35.25,77.3,35.6]].forEach(r=>shelf(...r,UF,H2-0.1));
+  // columnas que sostienen la galería y barandilla
+  const bal=cm(0x3a2416); [[74.8,51],[79.2,51],[74.8,37],[79.2,39]].forEach(([x,z])=>{ add(C(0.14,0.18,H1-0.35,12),M.wood,x,(H1+0.35)/2,z); obst.push([x-0.25,z-0.25,x+0.25,z+0.25]); });
+  const rail=(x0,z0,x1,z1)=>{ box(x0,z0,x1,z1,UF+0.95,UF+1.03,bal); const L=Math.max(x1-x0,z1-z0); for(let t=0;t<=L;t+=0.3) add(C(0.025,0.025,0.95,6),bal,x1-x0>z1-z0?x0+t:(x0+x1)/2,UF+0.47,x1-x0>z1-z0?(z0+z1)/2:z0+t); obst1.push([x0,z0,x1,z1]); };
+  rail(74.75,37,74.85,51); rail(74.8,50.95,79.2,51.05); rail(79.15,39,79.25,51); rail(74.8,36.95,77.5,37.05); rail(77.45,35.2,77.55,37); rail(79.2,38.95,80.8,39.05);
+  // escalera de biblioteca apoyada en la estantería sur
+  [76.2,76.7].forEach(x=>add(B(0.05,3.4,0.05),M.wood,x,2.0,52.05,-0.12,0,0)); for(let y=0.7;y<3.6;y+=0.35) add(B(0.5,0.04,0.04),M.wood,76.45,y,52.25-(y-0.35)*0.12);
+  // mesa de lectura con lámpara y planos, globo terráqueo de un mundo que no es la Tierra
+  box(75.6,43.6,78.4,46.4,1.0,1.06,M.wood); [[75.8,43.8],[78.2,43.8],[75.8,46.2],[78.2,46.2]].forEach(([x,z])=>add(C(0.06,0.05,0.65,8),M.wood,x,0.68,z)); obst.push([75.4,43.4,78.6,46.6]);
+  add(B(1.2,0.01,0.8),cm(0xd8c8a0),76.6,1.07,45,0,0.3,0); add(B(0.3,0.25,0.22),cm(0x4a2a2a),77.8,1.19,44.2); add(C(0.03,0.08,0.4,8),M.metal,77.6,1.26,45.8); add(new THREE.SphereGeometry(0.15,12,8,0,Math.PI*2,0,Math.PI/2),cm(0x2a6a3a),77.6,1.45,45.8,Math.PI); add(new THREE.SphereGeometry(0.06,8,6),M.warm,77.6,1.38,45.8);
+  add(C(0.05,0.2,0.9,10),M.wood,76,0.8,39.5); add(new THREE.SphereGeometry(0.42,20,14),cm(0x3a6a7a),76,1.65,39.5,0,0,0.4); add(new THREE.TorusGeometry(0.47,0.025,6,32),M.metal,76,1.65,39.5,0,Math.PI/2,0.4); obst.push([75.5,39,76.5,40]);
+  // círculo de runas en el suelo (Totovía te enseñó a sentirlas, cap. 8): brilla apenas
+  const rt=ctex(512,512,(g,w)=>{ g.translate(w/2,w/2); g.strokeStyle='rgba(255,190,90,0.9)'; g.lineWidth=6; [230,200,120].forEach(r=>{ g.beginPath(); g.arc(0,0,r,0,7); g.stroke(); }); g.font='bold 30px serif'; g.fillStyle='rgba(255,200,110,0.95)'; g.textAlign='center';
+    const R='ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ'; for(let k=0;k<24;k++){ g.save(); g.rotate(k/24*Math.PI*2); g.fillText(R[k],0,-205); g.restore(); } for(let k=0;k<6;k++){ g.save(); g.rotate(k/6*Math.PI*2); g.beginPath(); g.moveTo(0,-120); g.lineTo(0,-30); g.stroke(); g.restore(); } });
+  const rc=new THREE.Mesh(new THREE.PlaneGeometry(3.2,3.2),new THREE.MeshBasicMaterial({map:rt,transparent:true,opacity:0.55,depthWrite:false,blending:THREE.AdditiveBlending})); rc.rotation.x=-Math.PI/2; rc.position.set(77,0.375,48.6); grp.add(rc); RUNAS=rc;
+  // araña de velas colgada sobre el vacío de la biblioteca
+  add(C(0.02,0.02,1.2,6),M.metal,77,H2-0.6,45); add(new THREE.TorusGeometry(0.8,0.04,6,24),M.metal,77,H2-1.2,45,Math.PI/2); for(let k=0;k<10;k++){ const a=k/10*Math.PI*2; add(C(0.03,0.03,0.18,6),cm(0xf0e8d8),77+Math.cos(a)*0.8,H2-1.08,45+Math.sin(a)*0.8); add(new THREE.SphereGeometry(0.04,6,5),M.warm,77+Math.cos(a)*0.8,H2-0.95,45+Math.sin(a)*0.8); }
+  const ll=new THREE.PointLight(0xffb870,1.1,16,2); ll.position.set(77,H2-1.6,45); grp.add(ll); }
 // cocina al fondo: hogar, mesa larga, alacena
-{ box(56,35.5,62,36.4,0.35,1.25,M.wood,true); box(64,36,72,37.2,0.35,1.1,M.wood,true); box(74,35.3,80,35.9,0.35,2.6,M.wood,true); for(let x=74.4;x<80;x+=0.6) add(C(0.12,0.1,0.25,10),cm(0xd8d0c0),x,1.5,35.95); }
+{ box(56,35.5,62,36.4,0.35,1.25,M.wood,true); box(64,36,72,37.2,0.35,1.1,M.wood,true); box(55.3,37,55.9,41.4,0.35,2.6,M.wood,true); for(let z=37.4;z<41.2;z+=0.6) add(C(0.12,0.1,0.25,10),cm(0xd8d0c0),55.95,1.5,z); }
+// ===== planta alta (antes inaccesible): pasillo, rellano sobre el vestíbulo, dormitorios, el cuarto de pensar y el estudio de Totovía =====
+wallX(42,X0,73,UF,H2,M.paper,[[60,61.4],[64,65.4]]); wallX(44,X0,63,UF,H2,M.paper,[[58,59.4]]); wallZ(63,44,Z1,UF,H2,M.paper,[[50,51.4]]); wallX(48.5,X0,63,UF,H2,M.paper);
+wallZ(63,Z0,42,UF,H2,M.paper); wallZ(73,Z0,Z1,UF,H2,M.paper,[[42.4,43.8]]);
+door(60,42,1.4,2.5,'x',{w:1,s:-1},MD,UF); door(64,42,1.4,2.5,'x',{w:1,s:-1},MD,UF); door(58,44,1.4,2.5,'x',{w:1,s:1},MD,UF); door(63,50,1.4,2.5,'z',{w:1,s:1},MD,UF); door(73,42.4,1.4,2.5,'z',{w:1,s:-1},MD,UF);
+// ventanas vistas desde dentro (luz gris de la jungla), donde no hay estanterías
+function winIn(x,z,y,ry){ const g=new THREE.Group(); g.position.set(x,y,z); g.rotation.y=ry; grp.add(g); [[B(1.4,2.25,0.06),M.trim,0,0,0],[B(1.1,1.9,0.02),new THREE.MeshBasicMaterial({color:0x9fb2aa}),0,0,0.04],[B(1.1,0.05,0.04),M.trim,0,0,0.06],[B(0.05,1.9,0.04),M.trim,0,0,0.06],[B(1.6,0.08,0.22),M.trim,0,-1.13,0.1]].forEach(([ge,m,a,b,c])=>{ const o=new THREE.Mesh(ge,m); o.position.set(a,b,c); g.add(o); }); }
+[57.5,61,64,72.5].forEach(x=>{ [2.1,6.0].forEach(y=>{ winIn(x,Z1-0.14,y,Math.PI); if(y<3||x<63) winIn(x,Z0+0.14,y,0); }); }); [38,43,48].forEach(z=>[2.1,6.0].forEach(y=>{ if(!(z===48&&y<3)) winIn(X0+0.14,z,y,Math.PI/2); }));
+// mobiliario sencillo reutilizable
+const bed=(x0,z0,x1,z1,col,hd)=>{ const y=hd||UF; box(x0,z0,x1,z1,y,y+0.45,M.wood,true); box(x0+0.05,z0+0.05,x1-0.05,z1-0.05,y+0.45,y+0.6,cm(0xe8e0d0)); box(x0+0.05,z0+0.6,x1-0.05,z1-0.05,y+0.6,y+0.66,cm(col)); box(x0,z0-0.08,x1,z0+0.05,y,y+1.2,M.wood); box(x0+0.2,z0+0.1,x1-0.2,z0+0.5,y+0.6,y+0.75,cm(0xf4f0e8)); };
+const tableU=(x0,z0,x1,z1,h)=>{ box(x0,z0,x1,z1,UF+h-0.05,UF+h,M.wood,true); [[x0+0.08,z0+0.08],[x1-0.08,z0+0.08],[x0+0.08,z1-0.08],[x1-0.08,z1-0.08]].forEach(([x,z])=>add(B(0.06,h-0.05,0.06),M.wood,x,UF+(h-0.05)/2,z)); };
+const lampU=(x,z,c,i)=>{ add(C(0.02,0.02,0.7,6),M.metal,x,H2-0.35,z); add(new THREE.SphereGeometry(0.18,12,8),M.warm,x,H2-0.8,z); if(i){ const l=new THREE.PointLight(c||0xffd0a0,i,9,2); l.position.set(x,H2-1.0,z); grp.add(l); } };
+const rug=(x0,z0,x1,z1,col)=>box(x0,z0,x1,z1,UF,UF+0.012,cm(col));
+// pasillo y rellano
+rug(56,42.4,72.6,43.6,0x3a1014); lampU(68,43,0xffd0a0,0.7); cuadro('torre_familia',1.0,0.7,63.14,UF+1.6,47,Math.PI/2);
+// el cuarto de pensar (cap. 6): «comida, agua, una cama cómoda»; no es una prisión, solo una pausa
+bed(55.4,35.4,57.2,37.6,0x4a6a5a); box(57.4,35.4,58.0,35.9,UF,UF+0.6,M.wood,true); add(C(0.08,0.06,0.25,10),M.glass,57.6,UF+0.73,35.65); add(C(0.15,0.15,0.03,14),cm(0xe8e0d0),57.85,UF+0.62,35.7); add(new THREE.SphereGeometry(0.07,8,6),cm(0xb08040),57.85,UF+0.68,35.7);
+{ const g=new THREE.Group(); g.position.set(61.2,UF,36.6); g.rotation.y=Math.PI*0.85; grp.add(g); [[B(0.9,0.45,0.8),0,0.22,0],[B(0.9,0.75,0.18),0,0.6,0.35],[B(0.15,0.55,0.8),0.42,0.4,0],[B(0.15,0.55,0.8),-0.42,0.4,0]].forEach(([ge,a,b,c])=>{ const o=new THREE.Mesh(ge,cm(0x6a5a3a)); o.position.set(a,b,c); g.add(o); }); obst1.push([60.6,36,61.8,37.2]); }
+add(C(0.18,0.14,0.22,10),cm(0x6a4a2a),62.4,UF+0.11,35.6); add(new THREE.SphereGeometry(0.22,8,6),M.leaf,62.4,UF+0.4,35.6); rug(58.2,37.4,61.8,40.6,0x1e2a1e); lampU(59,39,0xffc890,0.5);
+// estudio de Totovía: vitrinas de curiosidades de otros mundos, escritorio, telescopio en la ventana
+{ box(63.3,35.3,72.7,35.42,UF,UF+2.4,M.wood); box(63.3,35.3,72.7,36.0,UF+2.4,UF+2.5,M.wood); obst1.push([63.3,35.3,72.7,36.0]); for(let x=63.6;x<72.6;x+=1.2){ box(x,35.92,x+1.0,35.96,UF+0.1,UF+2.3,M.glass); box(x-0.08,35.42,x,35.96,UF,UF+2.4,M.wood); [0.5,1.2,1.9].forEach((h,k)=>{ const c=[0x7fe3ff,0xffb648,0xb080ff,0x8aff9a][(x*3+k)%4|0]; add(k%2?new THREE.OctahedronGeometry(0.09):new THREE.IcosahedronGeometry(0.08),new THREE.MeshBasicMaterial({color:c}),x+0.3+(k*0.2),UF+h+0.12,35.55); add(B(0.9,0.03,0.4),M.wood,x+0.5,UF+h,35.55); }); }
+  tableU(66,38.6,68.4,39.8,0.78); add(B(0.6,0.01,0.45),cm(0xd8c8a0),66.8,UF+0.79,39.2,0,0.2,0); add(C(0.03,0.03,0.18,6),cm(0x2a2a2a),67.9,UF+0.87,39.0); add(new THREE.SphereGeometry(0.1,10,8),cm(0x9a7a5a),67.3,UF+0.88,39.5);
+  add(C(0.06,0.09,1.0,8),M.metal,71.8,UF+0.5,40.8); add(C(0.06,0.09,1.1,10),cm(0x8a6a3a),71.8,UF+1.15,41.0,1.1,0,0); obst1.push([71.4,40.4,72.2,41.6]); rug(64,37,72,41.5,0x24122e); lampU(67,39,0xffd0a0,0.6); }
+// habitación de Miguel: cama, baúl, mesa con planos de Oasis (cap. 69, Juanda trazando rutas)
+bed(55.4,44.4,57.2,46.6,0x2a3a5a); box(55.4,46.8,56.4,47.4,UF,UF+0.5,cm(0x5a3a24),true); tableU(60.6,46.6,62.6,48.1,0.78); add(B(1.6,0.01,1.1),cm(0x9fb8c8),61.6,UF+0.79,47.35); rug(57.6,45,60.4,47.8,0x221414); lampU(59,46.2,0xffd0a0,0);
+// habitación de Isthar: cama, macetas (encuentra paz entre las plantas, cap. 7) y su mesa de dibujo
+bed(55.4,50.6,57.2,52.8,0x7a4a6a); tableU(60.8,51.4,62.6,52.7,0.8); add(B(0.9,0.01,0.6),cm(0xf0ece0),61.7,UF+0.81,52.0,0,-0.15,0); add(B(0.02,0.02,0.16),cm(0x3a5a8a),61.4,UF+0.82,51.8); cuadro('federales_isthar_miguel',0.8,0.6,62.3,UF+1.8,52.82,Math.PI);
+[[55.7,49.0],[56.3,49.0],[62.6,49.0]].forEach(([x,z],k)=>{ add(C(0.17,0.13,0.3,10),cm(0x8a4a2e),x,UF+0.15,z); add(new THREE.SphereGeometry(0.26+k*0.05,8,6),cm([0x4b7a30,0x3f6a2a,0x5a8a3a][k]),x,UF+0.5,z); obst1.push([x-0.2,z-0.2,x+0.2,z+0.2]); }); rug(57.6,49.4,60.4,52.2,0x3a2232); lampU(59,50.8,0xffd0a0,0);
 // ===== personas: Totovía (túnica, el té), Kais (aún convaleciente), Luis en su cuerpo DummyBot =====
 function person(x,z,ry,o){ const g=new THREE.Group(); g.position.set(x,0.35,z); g.rotation.y=ry; grp.add(g); const a=(ge,m,px,py,pz,rx,ryy,rz)=>{ const q=new THREE.Mesh(ge,m); q.position.set(px,py,pz); q.rotation.set(rx||0,ryy||0,rz||0); g.add(q); return q; };
   const sit=o.sit, s=o.s||1, body=cm(o.body), skin=cm(o.skin);
@@ -289,7 +351,8 @@ const ZONES=[['Salón del té',55,42,63,53,'Totovía siempre tiene té preparado
   ['Taller',104,58,113,66.4,'Aquí, entre poleas y soldaduras, Becky dejó de ser una moto normal; Luis, en su cuerpo de robogato, cataloga cada pieza (caps. 7 y 11)'],['Jardín de la casita',88,66.4,114,81,'El jardín que fuiste restaurando (caps. 5–6)'],['Cuadra de Orange y Flash',38,60,50,68,'Orange, el naranja, es tuyo; Flash, el amarillo, de Isthar (cap. 6)'],
   ['Huerto',28,70,50,82,''],['Jardín delantero',57,57,81,69,''],['Claro de aterrizaje',62,18,88,34,'Aquí desciende el transporte que llama Totovía (cap. 10); más tarde esconderéis el Teseo al borde del bosque'],
   ['Senda a Oasis',113,50,150,66,'La capital queda a varios días a lomos de Orange'],['Sendero a las ruinas',0,25,55,50,'Las ruinas del Antiguo Oasis y sus búnkeres; dicen que los federales rondan por allí']];
-const zoneAt=(x,z)=>ZONES.find(q=>x>=q[1]&&x<=q[3]&&z>=q[2]&&z<=q[4]);
+const UPZ=[['El cuarto de pensar',55,35,63,42,'«Tendrá todo lo que necesite: comida, agua, una cama cómoda» (Totovía, cap. 6)'],['Estudio de Totovía',63,35,73,42,'Vitrinas con cosas que no son de este mundo'],['Habitación de Miguel',55,44,63,48.5,''],['Habitación de Isthar',55,48.5,63,53,''],['Galería de la biblioteca',73,35,81,53,''],['Rellano',55,42,73,53,'']];
+const zoneAt=(x,z)=>(py>3&&UPZ.find(q=>x>=q[1]&&x<=q[3]&&z>=q[2]&&z<=q[4]))||ZONES.find(q=>x>=q[1]&&x<=q[3]&&z>=q[2]&&z<=q[4]);
 // bus opcional del contrato (CONTRATO.md §4): si nadie escucha, no pasa nada
 function sendaEv(tipo,id,extra){ try{ window.dispatchEvent(new CustomEvent('senda:evento',{detail:Object.assign({lugar:'finca',tipo,id},extra||{})})); }catch(e){} }
 // Luis en su cuerpo de robogato (referencia de Miguel, «DummyBot»): bípedo de ~1,15 m, placas color crema con óxido y manchas naranjas,
@@ -323,9 +386,16 @@ function cuadro(n,w,h,x,y,z,ry,marco){ const g=new THREE.Group(); g.position.set
   g.add(f); const t=TXL.load('img/oasis/'+n+'.jpg'); t.encoding=THREE.sRGBEncoding; t.anisotropy=8; const p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:t,roughness:0.45})); p.position.z=0.022; g.add(p); return g; }
 cuadro('robogato_lamina',0.9,0.93,111.3,2.0,58.12,0,0x4a4a4a); cuadro('kais_camilla',0.8,0.83,56.9,2.0,42.22,0);
 // ===== jugador =====
-let px=68, pz=66, yaw=0, pitch=0.02; if(location.hash==='#ruinas'){ px=30; pz=37; yaw=-Math.PI/2; } const R=0.3;
-function free(x,z){ if(!inClear(x,z,1.02)&&!nearPath(x,z,1.6)) return false; if(x<-2||x>152||z<-2||z>112) return false; return !obst.some(([a,b,c,d])=>x>a-R&&x<c+R&&z>b-R&&z<d+R); }
-function tryMove(dx,dz){ if(free(px+dx,pz)) px+=dx; if(free(px,pz+dz)) pz+=dz; }
+let px=68, pz=66, py=0, yaw=0, pitch=0.02; if(location.hash==='#ruinas'){ px=30; pz=37; yaw=-Math.PI/2; } const R=0.3;
+// alturas: suelo (0 / 0,35 en la mansión / 0,15 en la casita), escalera principal (rampa) y planta alta (UF) con la galería de la biblioteca
+const inHouse=(x,z)=>x>X0&&x<X1&&z>Z0&&z<Z1, inSt=(x,z)=>x>ST.x0&&x<ST.x1&&z>ST.z0&&z<ST.z1;
+const stH=z=>0.35+Math.max(0,Math.min(1,(ST.z1-z)/(ST.z1-ST.z0)))*(UF-0.35);
+const groundY=(x,z)=>inHouse(x,z)?0.35:(x>92&&x<104&&z>58&&z<66)?0.15:0;
+const inUp=(x,z)=>inHouse(x,z)&&(x<73.05?!inSt(x,z):GAL.some(([a,b,c,d])=>x>a&&x<c&&z>b&&z<d));
+function hAt(x,z,cy){ if(inSt(x,z)){ const h=stH(z); return Math.abs(h-cy)<0.6?h:null; } let b=null; [groundY(x,z)].concat(inUp(x,z)?[UF]:[]).forEach(h=>{ if(Math.abs(h-cy)<0.6&&(b==null||Math.abs(h-cy)<Math.abs(b-cy))) b=h; }); return b; }
+function free(x,z,y){ y=y||0; if(!inClear(x,z,1.02)&&!nearPath(x,z,1.6)) return false; if(x<-2||x>152||z<-2||z>112) return false; const L=y<2.2?obst:y>3.5?obst1:null; return !L||!L.some(([a,b,c,d])=>x>a-R&&x<c+R&&z>b-R&&z<d+R); }
+function tryMove(dx,dz){ let h=hAt(px+dx,pz,py); if(h!=null&&free(px+dx,pz,h)){ px+=dx; py=h; } h=hAt(px,pz+dz,py); if(h!=null&&free(px,pz+dz,h)){ pz+=dz; py=h; } }
+let camY=1.62;
 // ===== controles =====
 const keys={}; addEventListener('keydown',e=>{ keys[e.code]=true; if(e.code==='KeyE'&&ladAct) ladAct(); }); addEventListener('keyup',e=>{ keys[e.code]=false; });
 let drag=null; cv.addEventListener('pointerdown',e=>{ drag={x:e.clientX,y:e.clientY,id:e.pointerId}; cv.setPointerCapture(e.pointerId); cv.style.cursor='grabbing'; audioInit(); });
@@ -343,7 +413,7 @@ function drawMap(){ mg.fillStyle='#16301c'; mg.fillRect(0,0,300,220); mg.fillSty
   mg.fillStyle='rgba(230,240,255,.85)'; [[55,35,26,18],[92,58,12,8],[104,58,9,8],[38,60,12,8]].forEach(([x,z,w,d])=>mg.fillRect(x*MS,z*MS,w*MS,d*MS)); mg.strokeStyle='#ffb648'; mg.lineWidth=1; mg.strokeRect(62*MS,18*MS,26*MS,16*MS);
   mg.save(); mg.translate(px*MS,pz*MS); mg.rotate(-yaw); mg.fillStyle='#ffb648'; mg.beginPath(); mg.moveTo(0,-7); mg.lineTo(5,5); mg.lineTo(-5,5); mg.fill(); mg.restore(); }
 const JUMP=[['Porche',68,58],['Salón del té',61.5,49],['Biblioteca',75,49],['Casita',95,64.8],['Taller',106,64.5],['Jardín de la casita',100,72],['Cuadra',48,64],['Claro de aterrizaje',75,30],['Senda a Oasis',120,58],['Sendero a las ruinas',30,37]];
-mc.addEventListener('click',e=>{ const r=mc.getBoundingClientRect(), x=(e.clientX-r.left)/r.width*300/MS, z=(e.clientY-r.top)/r.height*220/MS; let best=null, bd=1e9; JUMP.forEach(j=>{ const d=Math.hypot(j[1]-x,j[2]-z); if(d<bd){ bd=d; best=j; } }); if(best){ px=best[1]; pz=best[2]; } });
+mc.addEventListener('click',e=>{ const r=mc.getBoundingClientRect(), x=(e.clientX-r.left)/r.width*300/MS, z=(e.clientY-r.top)/r.height*220/MS; let best=null, bd=1e9; JUMP.forEach(j=>{ const d=Math.hypot(j[1]-x,j[2]-z); if(d<bd){ bd=d; best=j; } }); if(best){ px=best[1]; pz=best[2]; py=groundY(px,pz); } });
 // ===== sonido: música y ambiente de jungla sintetizado (pájaros, viento, lluvia) =====
 const mus=document.getElementById('mus'), bmus=document.getElementById('bmus'), bamb=document.getElementById('bamb'), vol=document.getElementById('vol');
 try{ const v=localStorage.getItem('teseoVol'); if(v!==null) vol.value=v; }catch(e){}
@@ -384,11 +454,10 @@ function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt;
   let f=0,s=0; if(keys.KeyW||keys.ArrowUp)f+=1; if(keys.KeyS||keys.ArrowDown)f-=1; if(keys.KeyA)s-=1; if(keys.KeyD)s+=1; if(keys.ArrowLeft)yaw+=1.8*dt; if(keys.ArrowRight)yaw-=1.8*dt;
   f-=jv[1]; s+=jv[0]; const sp=(keys.ShiftLeft?4.0:2.2)*dt, L=Math.hypot(f,s); if(L>1){f/=L;s/=L;}
   if(f||s){ const fx=-Math.sin(yaw), fz=-Math.cos(yaw), rx=Math.cos(yaw), rz=-Math.sin(yaw); tryMove((fx*f+rx*s)*sp,(fz*f+rz*s)*sp); stepT+=sp; if(stepT>0.8){ stepT=0; window.SFX&&SFX('step'); } }
-  const inside=(px>X0&&px<X1&&pz>Z0&&pz<Z1)?0.35:(px>92&&px<104&&pz>58&&pz<66)?0.15:0;
-  cam.position.set(px,inside+1.62,pz); cam.rotation.set(pitch,yaw,0);
+  camY+=(py+1.62-camY)*Math.min(1,dt*12); { const k=inHouse(px,pz)?0.4:1, hb=(RAIN?0.45:0.75)*k, sb=(RAIN?0.35:1.0)*k; hemi.groundColor.setHex(k<1?0x3a2a1e:0x2c3a22); if(hemi.intensity<1.5) hemi.intensity+=(hb-hemi.intensity)*Math.min(1,dt*3); sun.intensity+=(sb-sun.intensity)*Math.min(1,dt*3); } cam.position.set(px,camY,pz); if(RUNAS) RUNAS.material.opacity=0.42+Math.sin(t0*1.3)*0.13; cam.rotation.set(pitch,yaw,0);
   if(RAIN){ rainM.position.set(px,0,pz); const a=rainG2.attributes.position.array; for(let i=0;i<rainN;i++){ let y=a[i*6+1]-dt*22; if(y<0) y+=25; a[i*6+1]=y; a[i*6+4]=y-0.6; } rainG2.attributes.position.needsUpdate=true;
-    if(Math.random()<dt*0.08){ hemi.intensity=2.2; setTimeout(()=>hemi.intensity=0.45,90); } }
-  DOORS.forEach(d=>{ const near=Math.hypot(px-d.cx,pz-d.cz)<1.8; if(near&&!d.near&&d.o<0.2) window.SFX&&SFX('door'); d.near=near; d.o+=((near?1:0)-d.o)*Math.min(1,dt*5); d.piv.rotation.y=d.sw*d.o*1.45; });
+    if(Math.random()<dt*0.08){ hemi.intensity=2.2; setTimeout(()=>hemi.intensity=0.45*(inHouse(px,pz)?0.4:1),90); } }
+  DOORS.forEach(d=>{ const near=Math.hypot(px-d.cx,pz-d.cz)<1.8&&Math.abs(py-d.y)<1.6; if(near&&!d.near&&d.o<0.2) window.SFX&&SFX('door'); d.near=near; d.o+=((near?1:0)-d.o)*Math.min(1,dt*5); d.piv.rotation.y=d.sw*d.o*1.45; });
   birds(dt); ui(); if((mapT+=dt)>0.15){ mapT=0; drawMap(); } ren.render(scene,cam); requestAnimationFrame(loop); }
 document.getElementById('load').remove(); requestAnimationFrame(loop);
 // figura GLB opcional de Kais, sentada y convaleciente (caps. 10–11); sin el archivo se queda la sencilla
@@ -397,7 +466,7 @@ window.SENDA={estetica:()=>({ // la finca: claro en la selva de Oasis, luz cáli
   entorno:{base:0x1a2414,mate:0.3,brillante:1.0,paneles:[[0xbfd8e8,1.6,0,9,0,14,14],[0xffe0b0,2.4,-8,4,-4,6,3],[0x4a7a3a,1.2,6,1,6,10,2]]},
   brillo:{fuerza:0.5,radio:0.4,umbral:0.92}, sombras:()=>[[KAISG,0.4,0.37]] }),
   ren:()=>ren,scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>false,keep:()=>[...DOORS.map(d=>d.piv),KAISG],audio:()=>({AC,master}),audioInit:()=>audioInit()};
-window.__F={set(x,z,y,p){ px=x; pz=z; if(y!=null) yaw=y; if(p!=null) pitch=p; }, get s(){ return {px,pz,yaw}; }};
+window.__F={hit(x,z,y){ const L=y<2.2?obst:obst1; return {h:hAt(x,z,y),f:free(x,z,y),ob:L.filter(([a,b,c,d])=>x>a-R&&x<c+R&&z>b-R&&z<d+R)}; }, set(x,z,y,p,h){ px=x; pz=z; py=h!=null?h:groundY(x,z); if(y!=null) yaw=y; if(p!=null) pitch=p; }, get s(){ return {px,pz,py,yaw}; }};
 }
 </script>
 <script src="viaje.js"></script>
