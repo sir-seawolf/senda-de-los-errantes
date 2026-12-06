@@ -44,6 +44,7 @@ Compatibilidad: se pueden **añadir** campos y entradas; no se quitan ni se camb
 | `ep7.html#vuelo` | Arranca directamente el combate de vuelo con Becky. |
 | `ep7.html#casco` | Combate de la mecha de Juanda sobre el casco (cap. 47); al terminar vuelve al Teseo. |
 | `finca.html#ruinas` | Aparece en el sendero oeste, viniendo de las ruinas. |
+| `contenedores.html` | Empieza el episodio 1 (el rescate). El 2 se elige desde el menú de la página; aún no tiene hash propio. |
 
 Sin hash, cada página arranca en su punto por defecto. Un hash desconocido se ignora. Algunos hashes se borran de la barra tras usarse (`replaceState`); eso no forma parte del contrato.
 
@@ -64,10 +65,16 @@ Estructura mínima de `detail`:
 | `id` | sí | `"El campamento federal"` · `"bunker_federal"` |
 | otros | no | `resultado`, `vistas`… según el tipo |
 
-Emitidos hoy (solo `ruinas.html`):
+Emitidos hoy:
 
 - `{lugar:'ruinas', tipo:'zona', id:<nombre de la zona>}` al entrar en una zona.
 - `{lugar:'ruinas', tipo:'mision', id:'bunker_federal', resultado:'limpia'|'cumplida', vistas:<n>}` al salir del búnker con la mochila llena.
+- `contenedores.html` (caps. 8–9):
+  - `{lugar:'contenedores', tipo:'episodio', id:'rescate'|'taller'}` al empezar cada episodio.
+  - `{lugar:'contenedores', tipo:'zona', id:<nombre de la zona>}`.
+  - `{lugar:'contenedores', tipo:'mision', id:'rescate', resultado:'cumplida'}` al huir con Miguel.
+  - `{lugar:'contenedores', tipo:'personaje', id:'kais', estado:'activada'}` cuando Kais dice «Papá».
+  - `{lugar:'contenedores', tipo:'mision', id:'taller', resultado:'cumplida', kais:true}` al desplegar la cápsula hotpoi.
 
 Los demás recorridos los irán emitiendo con la misma forma.
 
