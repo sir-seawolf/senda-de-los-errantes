@@ -549,9 +549,9 @@ function build(){ if(grp) scene.remove(grp); grp=new THREE.Group(); scene.add(gr
   { const T=buildTeseo(); T.position.set(TESEO.ox,TESEO.oy,TESEO.oz); grp.add(T); obst[0].push([5.6,4.3,45.4,21.7]);
     [[10,8],[10,17.5],[36,8],[36,17.5]].forEach(([x,z])=>{ box(x-0.15,z-0.15,x+0.15,z+0.15,0,TESEO.oy-1.6,M.frame); box(x-0.45,z-0.45,x+0.45,z+0.45,0,0.12,M.dark); });
     box(43.62,10.3,43.66,15.0,2.8,7.0,M.dark); box(43.66,10.3,43.7,15.0,6.9,7.0,M.amb); lt(44.4,4.2,12.65,0xffd9a0,0.9,7,0); }
-  { const L=Math.hypot(4.6,2.6); const g=new THREE.Mesh(new THREE.BoxGeometry(L,0.1,5.1),M.metal); g.position.set(43.6+2.3,1.3,12.65); g.rotation.z=-Math.atan2(2.6,4.6); grp.add(g);
+  { const L=Math.hypot(4.6,2.6); const g=new THREE.Mesh(new THREE.BoxGeometry(L,0.1,5.1),(()=>{ const m=M.metal.clone(); m.color.multiplyScalar(0.72); m.roughness=Math.max(m.roughness,0.55); return m; })()) /* rampa: algo más mate para que el foco no la queme */; g.position.set(43.6+2.3,1.3,12.65); g.rotation.z=-Math.atan2(2.6,4.6); grp.add(g);
     for(let k=0;k<6;k++){ const s=new THREE.Mesh(new THREE.BoxGeometry(0.08,0.04,5.0),M.haz); s.position.set(44.2+k*0.7,2.32-k*0.4+0.05,12.65); s.rotation.z=-Math.atan2(2.6,4.6); grp.add(s); }
-    obst[0].push([43.4,10.1,47.6,15.2]); lt(47,3.4,12.65,0xffe2b0,1.1,9,0); }
+    obst[0].push([43.4,10.1,47.6,15.2]); lt(47,5.4,12.65,0xffe2b0,0.6,10,0); }
   cur=fgrp; { const bk=new THREE.Group(), mk=new THREE.Group(); fgrp.add(bk,mk); cur=bk; const gv=becky(50.6,20.3,-0.35); cur=mk; const gm2=beckyMech(50.6,20.3,-0.35); mk.visible=false; BK={bk,mk,mode:0,t:1,pv:gv.userData.pil,pm:gm2.userData.pil}; obst[0].push([48.8,18.7,52.6,21.9]); cur=fgrp; } steelfang(51,6);
   [[49.8,9.3,1],[50.3,16.2,4],[54.6,9.6,10]].forEach(([x,z,n])=>pd(x,z,0,Math.PI,n));
   box(53.5,15,55.8,17.8,0,0.9,M.steel,{lvl:0}); box(53.5,15,55.8,17.8,0.9,0.95,M.dark); crt(55.5,16.4,0.95,-Math.PI/2,0.45);
@@ -1076,7 +1076,7 @@ function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt;
 requestAnimationFrame(loop);
 window.__T={get s(){return {lvl,px,pz,py,yaw}}, get bk(){return BK&&{mode:BK.mode,p:BK.p,v:BK.bk.visible}}, set(l,x,z,y){ setLvl(l); px=x; pz=z; if(y!=null) yaw=y; }, spawnIn, ROOMS, free, obst};
 
-window.SENDA={estetica:()=>({ // EP-7: estación médica centenaria reconvertida en hangar; acero frío y blanco clínico envejecido (ESTILO.md)
+window.SENDA={particulas:()=>({polvo:{color:0xd8e4ec},chispas:[[0.6,1.0,31.0]]}),estetica:()=>({ // EP-7: estación médica centenaria reconvertida en hangar; acero frío y blanco clínico envejecido (ESTILO.md)
   entorno:{base:0x0c1016,mate:0.2,brillante:1.0,paneles:[[0xd8e8f0,2.0,0,8,0,10,2],[0x5fd3ff,1.6,-8,3,4,3,1],[0xffb060,1.2,8,2,-5,2,1]]},
   brillo:{fuerza:0.6,radio:0.4,umbral:0.85,gamma:false} }),
   ren:()=>ren,scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>EXT,relight:()=>setLevelLights(),audio:()=>({AC,master}),audioInit:()=>audioInit(),keep:()=>[...doorObjs.map(d=>d.leaf),...spin.map(q=>q[0]),...hover,...BKBOB,BK&&BK.bk,BK&&BK.mk]}; // para perf.js (calidad, distancia de dibujo y caché)
@@ -1086,5 +1086,6 @@ window.SENDA={estetica:()=>({ // EP-7: estación médica centenaria reconvertida
 <script src="sfx.js"></script>
 <script src="estetica.js"></script>
 <script src="perf.js"></script>
+<script src="particulas.js"></script>
 </body>
 </html>
