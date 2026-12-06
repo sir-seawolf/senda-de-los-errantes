@@ -15,11 +15,30 @@
   const lay1=o=>o.traverse(c=>c.layers.set(1)), lay0=o=>o.traverse(c=>c.layers.set(0));
   let lastG=null, items=[], tAcc=0;
   function lightsOn(on){ const grp=G.grp(); if(!grp) return; grp.traverse(o=>{ if(o.isPointLight) o.visible=on; }); /* apagarlas de verdad: el sombreador deja de calcularlas */ amb.intensity=on?0:0.32; }
-  function scan(){ items=[]; const grp=G.grp(); if(!grp) return; const add=o=>{ const b=new THREE.Box3().setFromObject(o); if(b.isEmpty()) return; const s=b.getBoundingSphere(new THREE.Sphere()); items.push({o,c:s.center,r:s.radius,f:true}); };
-    grp.children.forEach(o=>{ if(o.isLight) return; if(o.isGroup&&o.children.length>40) o.children.forEach(c=>{ if(!c.isLight) add(c); }); else add(o); }); }
+  // fusionar piezas: todo lo que no se mueve y comparte material se junta en una sola malla por celda de 8 m,
+  // así el móvil dibuja decenas de veces en vez de cientos. Lo que la página marca como vivo (puertas, Becky...) no se toca.
+  function merge(root,keep){ root.updateMatrixWorld(true); const prot=new Set(); keep.forEach(o=>o&&o.traverse&&o.traverse(c=>prot.add(c)));
+    const B=new Map(), cell=8, v=new THREE.Vector3();
+    root.traverse(o=>{ if(!o.isMesh||prot.has(o)||!o.visible||o.renderOrder) return; const m=o.material, g=o.geometry;
+      if(Array.isArray(m)||m.transparent||!g.index||!g.attributes.uv||!g.attributes.normal) return;
+      let top=o, ok=true; while(top.parent&&top.parent!==root){ top=top.parent; if(!top.visible||prot.has(top)){ ok=false; break; } } if(!ok) return; if(top===o) top=root;
+      if(!g.boundingSphere) g.computeBoundingSphere(); v.copy(g.boundingSphere.center).applyMatrix4(o.matrixWorld);
+      const k=top.uuid+'|'+m.uuid+'|'+Math.floor(v.x/cell)+','+Math.floor(v.y/cell)+','+Math.floor(v.z/cell); if(!B.has(k)) B.set(k,{top,m,list:[]}); B.get(k).list.push(o); });
+    let n0=0, n1=0;
+    B.forEach(({top,m,list})=>{ if(list.length<2) return; n0+=list.length; n1++; let nv=0, ni=0; list.forEach(o=>{ nv+=o.geometry.attributes.position.count; ni+=o.geometry.index.count; });
+      const P=new Float32Array(nv*3), N=new Float32Array(nv*3), U=new Float32Array(nv*2), I=new Uint32Array(ni), inv=new THREE.Matrix4().copy(top.matrixWorld).invert(), M4=new THREE.Matrix4(), NM=new THREE.Matrix3(); let ov=0, oi=0;
+      list.forEach(o=>{ const g=o.geometry, pa=g.attributes.position, na=g.attributes.normal, ua=g.attributes.uv, ix=g.index; M4.multiplyMatrices(inv,o.matrixWorld); NM.getNormalMatrix(M4);
+        for(let i=0;i<pa.count;i++){ v.fromBufferAttribute(pa,i).applyMatrix4(M4); P[(ov+i)*3]=v.x; P[(ov+i)*3+1]=v.y; P[(ov+i)*3+2]=v.z; v.fromBufferAttribute(na,i).applyMatrix3(NM).normalize(); N[(ov+i)*3]=v.x; N[(ov+i)*3+1]=v.y; N[(ov+i)*3+2]=v.z; U[(ov+i)*2]=ua.getX(i); U[(ov+i)*2+1]=ua.getY(i); }
+        for(let i=0;i<ix.count;i++) I[oi+i]=ix.getX(i)+ov; ov+=pa.count; oi+=ix.count; o.parent.remove(o); });
+      const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(P,3)); g.setAttribute('normal',new THREE.BufferAttribute(N,3)); g.setAttribute('uv',new THREE.BufferAttribute(U,2)); g.setIndex(new THREE.BufferAttribute(I,1)); g.computeBoundingSphere();
+      const mm=new THREE.Mesh(g,m); mm.userData.merged=true; top.add(mm); });
+    return [n0,n1]; }
+  function scan(){ items=[]; const grp=G.grp(); if(!grp) return;
+    if(G.keep&&!grp.userData.merged){ grp.userData.merged=true; try{ const r=merge(grp,G.keep()); console.info('Fusionadas '+r[0]+' piezas en '+r[1]+' mallas'); }catch(e){ console.warn('fusión',e); } }
+    grp.updateMatrixWorld(true); grp.traverse(o=>{ if(!o.isMesh) return; const g=o.geometry; if(!g.boundingSphere) g.computeBoundingSphere(); const sp=g.boundingSphere.clone().applyMatrix4(o.matrixWorld); items.push({o,c:sp.center,r:sp.radius,f:true}); }); }
   function cull(){ const R=Q==='alta'?34:15, p=cam.getWorldPosition(new THREE.Vector3());
-    items.forEach(it=>{ const near=p.distanceTo(it.c)-it.r<R; if(near!==it.f){ it.f=near; (near?lay0:lay1)(it.o); } }); }
-  function uncullAll(){ items.forEach(it=>{ if(!it.f){ it.f=true; lay0(it.o); } }); }
+    items.forEach(it=>{ const near=p.distanceTo(it.c)-it.r<R; if(near!==it.f){ it.f=near; it.o.layers.set(near?0:1); } }); }
+  function uncullAll(){ items.forEach(it=>{ if(!it.f){ it.f=true; it.o.layers.set(0); } }); }
   function apply(){ ren.setPixelRatio(Math.min(devicePixelRatio,Q==='alta'?2:1)); dispatchEvent(new Event('resize')); lightsOn(Q==='alta');
     const b=$('bq'); if(b){ b.textContent='Calidad: '+Q; b.setAttribute('aria-pressed',String(Q==='alta')); } }
   // botón en el menú, junto a «Por fuera»
