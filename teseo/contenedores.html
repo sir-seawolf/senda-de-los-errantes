@@ -274,7 +274,7 @@ function person(x,z,ry,o,par){ const g=new THREE.Group(); g.position.set(x,0,z);
   else { a(B(0.42*s,0.6*s,0.26*s),body,0,1.15*s,0); [0.11,-0.11].forEach(e=>{ const l=a(B(0.15*s,0.82*s,0.16*s),cm(o.legs||0x2a2a30),e*s,0.41*s,0); g.userData['leg'+(e>0?1:2)]=l; a(B(0.12*s,0.55*s,0.12*s),body,e*2.4*s,1.15*s,0); }); }
   const hy=(sit?1.38:1.62)*s; a(new THREE.SphereGeometry(0.14*s,12,10),skin,0,hy,0);
   if(o.hair) a(new THREE.SphereGeometry(0.15*s,12,10,0,Math.PI*2,0,Math.PI*0.55),cm(o.hair),0,hy+0.03*s,0.01);
-  if(o.long) a(B(0.3*s,0.42*s,0.1*s),cm(o.hair||0x1e1a1a),0,hy-0.14*s,0.1*s); // melena larga
+  if(o.long){ const mh=a(new THREE.SphereGeometry(0.16*s,12,10),cm(o.hair||0x1e1a1a),0,hy-0.1*s,0.07*s); mh.scale.set(1,1.6,0.55); } // melena larga
   if(o.ears) [0.08,-0.08].forEach(e=>a(new THREE.ConeGeometry(0.05*s,0.12*s,4),cm(o.hair||0x2a2420),e*s,hy+0.16*s,0.01)); // orejas de gato (Nadine)
   if(o.visor) a(B(0.26*s,0.07*s,0.05),M.cyan,0,hy+0.01,-0.13*s);
   const eyes=new THREE.MeshBasicMaterial({color:o.eyes||0x222222}); if(o.glow) eyes.toneMapped=false; [0.045,-0.045].forEach(e=>a(B(0.03*s,0.018*s,0.01),eyes,e*s,hy+0.01*s,-0.135*s)); g.userData.eyes=eyes;
