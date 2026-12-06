@@ -1,0 +1,79 @@
+# Contrato público de los recorridos 3D (`teseo/`)
+
+Borrador 1 · 2026-12-06. Lo que aquí figura es lo único en lo que otro sistema (el motor narrativo y táctico, `juego_qs`, el lanzador) puede apoyarse. Todo lo demás es interno y puede cambiar sin aviso.
+
+## 1. Garantía de independencia
+
+- Cada recorrido (`index.html` Teseo, `ep7.html`, `finca.html`, `ruinas.html`) funciona solo, abierto por su URL, sin servidor propio, sin el motor del juego y sin ningún listener.
+- Los recorridos **no leen** nada de fuera salvo sus propios recursos (`img/`, `audio/`, `three.js` del CDN) y, opcionalmente, `localStorage` propio.
+- El bus de eventos (§4) es de solo emisión: si nadie escucha, no pasa nada. Ningún recorrido espera respuesta.
+- `window.SENDA`, `window.__T`, `__S`, `__F`, `__R` y los scripts compartidos (`perf.js`, `sfx.js`, `viaje.js`, `sw.js`) son **internos**. No forman parte del contrato.
+
+## 2. `viajes.json`
+
+```json
+{
+  "nota": "…",
+  "mundos": [
+    { "id": "oasis", "nombre": "Oasis", "epoca": "caps. 5–13", "texto": "…",
+      "destinos": [
+        { "id": "ruinas", "tipo": "zona", "nombre": "…", "caps": "7",
+          "url": "ruinas.html", "estado": "disponible", "texto": "…" }
+      ] }
+  ]
+}
+```
+
+| Campo | Valores | Notas |
+|---|---|---|
+| `mundos[].id` | texto estable | No se renombra. |
+| `destinos[].id` | texto estable, único en todo el archivo | Clave para enlazar desde fuera. |
+| `tipo` | `zona` · `episodio` · `juego` | |
+| `estado` | `disponible` · `pronto` | Con `pronto`, `url` puede ser `""`. |
+| `url` | relativa a `teseo/`, puede llevar hash (§3) | |
+| `caps` | texto libre ("5, 6, 10") | Capítulos del blog. |
+
+Compatibilidad: se pueden **añadir** campos y entradas; no se quitan ni se cambia el significado de los existentes. Un consumidor debe ignorar campos que no conozca.
+
+## 3. Hashes públicos (puntos de entrada)
+
+| URL | Efecto |
+|---|---|
+| `./#hangar` (Teseo) | Aparece en el hangar, junto a la rampa, con efecto de llegada. |
+| `ep7.html#llegada` | Entra en EP-7 con efecto de salto. |
+| `ep7.html#vuelo` | Arranca directamente el combate de vuelo con Becky. |
+| `ep7.html#casco` | Combate de la mecha de Juanda sobre el casco (cap. 47); al terminar vuelve al Teseo. |
+| `finca.html#ruinas` | Aparece en el sendero oeste, viniendo de las ruinas. |
+
+Sin hash, cada página arranca en su punto por defecto. Un hash desconocido se ignora. Algunos hashes se borran de la barra tras usarse (`replaceState`); eso no forma parte del contrato.
+
+## 4. Bus de eventos (opcional)
+
+Un único tipo de evento en `window`:
+
+```js
+window.addEventListener('senda:evento', e => console.log(e.detail));
+```
+
+Estructura mínima de `detail`:
+
+| Campo | Obligatorio | Ejemplo |
+|---|---|---|
+| `lugar` | sí | `"ruinas"` (= `id` de `viajes.json`) |
+| `tipo` | sí | `"zona"` · `"mision"` (más adelante: `"combate"`, `"objeto"`) |
+| `id` | sí | `"El campamento federal"` · `"bunker_federal"` |
+| otros | no | `resultado`, `vistas`… según el tipo |
+
+Emitidos hoy (solo `ruinas.html`):
+
+- `{lugar:'ruinas', tipo:'zona', id:<nombre de la zona>}` al entrar en una zona.
+- `{lugar:'ruinas', tipo:'mision', id:'bunker_federal', resultado:'limpia'|'cumplida', vistas:<n>}` al salir del búnker con la mochila llena.
+
+Los demás recorridos los irán emitiendo con la misma forma. Como cada página es un documento aparte, el bus solo llega a scripts cargados en esa misma página (por ejemplo, un adaptador en un `iframe` padre que reenvíe con `postMessage`). Eso le toca al adaptador, no a los recorridos.
+
+## 5. Política de compatibilidad
+
+- **Añadir** (destinos, campos, hashes, tipos de evento): libre, se anota aquí.
+- **Cambiar o quitar** algo de este documento: se coordina antes entre las dos líneas de trabajo y se mantiene el alias antiguo al menos una versión.
+- Las propuestas de la línea de integración se hacen como comentario o PR sobre este archivo, no editándolo directamente hasta acordarlo.
+- Pruebas: cada recorrido tiene las suyas (Playwright, ganchos `__T`/`__S`/`__F`/`__R`, internos). Las de integración prueban solo lo que figura aquí.

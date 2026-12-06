@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Antiguo Oasis: las ruinas y los búnkeres</title>
+<style>
+/* Antiguo Oasis (cap. 7): las ruinas «recientes» de la civilización que fundió todas sus redes en una y cayó.
+   Los federales (facciones del gobierno de Oasis) vigilan una trampilla. De noche, como en el capítulo. Medidas: suposición validada sobre plano. */
+:root{color-scheme:dark;--card:rgba(14,18,16,.86);--ink:#eef2f0;--mut:#a9bab0;--amb:#ffb648}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b120d;font:15px/1.4 Inter,system-ui,sans-serif;color:var(--ink)}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.card{position:fixed;background:var(--card);border:1px solid rgba(255,182,72,.25);border-radius:10px;box-shadow:0 4px 18px rgba(0,0,0,.4)}
+#left{position:fixed;top:12px;left:12px;display:flex;flex-direction:column;gap:8px;width:min(310px,calc(100% - 140px))}
+#left .card{position:static}
+#room{padding:9px 50px 9px 13px;position:relative;min-height:48px}
+#room b{display:block;font:600 21px/1.1 "Barlow Condensed",Inter,sans-serif}
+#room span{font-size:13px;color:var(--mut)}
+#bmenu{position:absolute;top:6px;right:6px;width:36px;height:36px;border-radius:8px;border:1px solid #3a4652;background:#1c242c;color:var(--ink);font:700 18px/1 Inter,sans-serif;cursor:pointer}
+body.min #tog,body.min #room span{display:none}
+#tog{padding:7px;display:flex;flex-direction:column;gap:6px}
+#tog button{font:600 14px Inter,system-ui,sans-serif;min-height:40px;padding:7px 10px;border-radius:8px;border:1px solid #3a4652;background:#1c242c;color:var(--ink);cursor:pointer}
+#tog button[aria-pressed=true]{background:var(--amb);color:#1a1205;border-color:var(--amb)}
+.seg{display:flex;gap:4px}.seg button{flex:1}
+#vol{flex:1.2;accent-color:var(--amb);min-height:40px}
+#map{top:12px;right:12px;padding:6px}#map canvas{display:block;width:150px;height:auto;cursor:pointer}
+#help{left:50%;bottom:12px;transform:translateX(-50%);padding:8px 13px;font-size:13px;color:var(--mut);text-align:center;max-width:calc(100% - 24px)}
+#note{left:50%;bottom:64px;transform:translateX(-50%);padding:8px 13px;font-size:14px;text-align:center;max-width:min(560px,calc(100% - 24px));display:none}
+#lad{position:fixed;right:16px;bottom:70px;display:none;font:700 15px Inter,sans-serif;min-height:48px;padding:10px 16px;border-radius:10px;border:0;background:var(--amb);color:#1a1205;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.5)}
+#joy{position:fixed;left:20px;bottom:20px;width:118px;height:118px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,182,72,.5);display:none;touch-action:none}
+#knob{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:rgba(255,182,72,.85)}
+#load{position:fixed;inset:0;display:grid;place-items:center;color:#cfd8d0;font:600 18px "Barlow Condensed",Inter,sans-serif;letter-spacing:.04em}
+button:focus-visible{outline:3px solid #6fd3ff;outline-offset:2px}
+@media (pointer:coarse){#joy{display:block}#help{display:none}#lad{bottom:150px}#note{bottom:150px;left:150px;transform:none;max-width:calc(100% - 300px)}}
+@media(max-width:600px){#room b{font-size:18px}#map canvas{width:100px}}
+</style>
+<style>#alarm{position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle,transparent 40%,rgba(255,30,20,.6));opacity:0;transition:opacity .3s;z-index:20}#bag{position:fixed;left:50%;top:12px;transform:translateX(-50%);padding:7px 12px;font:600 14px Inter,sans-serif;display:none}</style>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<div id="load">Siguiendo el sendero hasta el Antiguo Oasis…</div>
+<canvas id="c" aria-label="Vista en primera persona de las ruinas del Antiguo Oasis, de noche"></canvas>
+<div id="alarm"></div>
+<div id="bag" class="card"></div>
+<div id="map" class="card"><canvas id="mc" width="260" height="192" aria-label="Plano de las ruinas: toca una zona para ir a ella"></canvas></div>
+<div id="left">
+<div id="room" class="card"><b id="rn">Antiguo Oasis</b><span id="ra">Las ruinas y los búnkeres · cap. 7</span><button id="bmenu" type="button" aria-expanded="true" aria-label="Plegar el menú">«</button></div>
+<div id="tog" class="card">
+ <div class="seg"><button id="bmus" type="button" aria-pressed="false">♪ Música</button><button id="bamb" type="button" aria-pressed="true">Sonido</button><input id="vol" type="range" min="0" max="1" step="0.05" value="0.5" aria-label="Volumen"></div>
+ <div class="seg"><button id="bday" type="button" aria-pressed="false">De día</button><button id="breset" type="button">Reiniciar la incursión</button></div>
+</div>
+</div>
+<div id="note" class="card"></div>
+<div id="help" class="card">W A S D para andar · Mayús para correr · arrastra para mirar · acércate por la espalda a un federal y pulsa E · que no te vean sus linternas</div>
+<button id="lad" type="button">Acción</button>
+<div id="joy"><div id="knob"></div></div>
+<audio id="mus" src="audio/senda_game_zone.mp3" loop preload="none"></audio>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+// ===== base (como la finca) =====
+const cv=document.getElementById('c'), ren=new THREE.WebGLRenderer({canvas:cv,antialias:true,logarithmicDepthBuffer:true}); ren.setPixelRatio(Math.min(devicePixelRatio,2)); ren.outputEncoding=THREE.sRGBEncoding;
+ren.toneMapping=THREE.ACESFilmicToneMapping; ren.toneMappingExposure=1.1;
+const scene=new THREE.Scene(), cam=new THREE.PerspectiveCamera(72,1,0.1,420); cam.rotation.order='YXZ';
+scene.background=new THREE.Color(0x0b1424); scene.fog=new THREE.FogExp2(0x0d1828,0.028);
+const hemi=new THREE.HemisphereLight(0x5a6e98,0x141a10,0.32); scene.add(hemi);
+const moon=new THREE.DirectionalLight(0xa8c0ff,0.45); moon.position.set(30,60,-40); scene.add(moon);
+let SEED=7; const rnd=()=>{ SEED=(SEED*16807)%2147483647; return SEED/2147483647; };
+function ctex(w,h,draw,rep){ const c=document.createElement('canvas'); c.width=w; c.height=h; draw(c.getContext('2d'),w,h); const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; if(rep){ t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(rep[0],rep[1]); } t.anisotropy=8; return t; }
+const S=(c,m,r,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,metalness:m,roughness:r},o||{}));
+const CM={}; const cm=c=>CM[c]||(CM[c]=S(c,0.05,0.9));
+const grp=new THREE.Group(); scene.add(grp); const obst=[];
+function box(x0,z0,x1,z1,y0,y1,mat,solid){ const m=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0),mat); m.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2); grp.add(m); if(solid) obst.push([x0,z0,x1,z1]); return m; }
+function add(geo,mat,x,y,z,rx,ry,rz,par){ const m=new THREE.Mesh(geo,mat); m.position.set(x,y,z); m.rotation.set(rx||0,ry||0,rz||0); (par||grp).add(m); return m; }
+const B=(a,b,c)=>new THREE.BoxGeometry(a,b,c), C=(r1,r2,h,n)=>new THREE.CylinderGeometry(r1,r2,h,n||12);
+const rep=(t,a,b)=>{ const c=t.clone(); c.needsUpdate=true; c.wrapS=c.wrapT=THREE.RepeatWrapping; c.repeat.set(a,b); return c; };
+// ===== texturas: hormigón manchado, asfalto agrietado, suelo de escombros y hierba =====
+const tConc=ctex(256,256,(g,w,h)=>{ g.fillStyle='#7a7a74'; g.fillRect(0,0,w,h); for(let i=0;i<2500;i++){ const v=90+rnd()*60|0; g.fillStyle=`rgba(${v},${v},${v-6},.25)`; g.fillRect(rnd()*w,rnd()*h,1+rnd()*3,1+rnd()*3); }
+  for(let i=0;i<14;i++){ g.fillStyle=`rgba(40,36,30,${0.1+rnd()*0.2})`; const x=rnd()*w; g.fillRect(x,rnd()*h*0.5,3+rnd()*6,h); } g.strokeStyle='rgba(30,30,28,.6)'; for(let i=0;i<6;i++){ g.beginPath(); let x=rnd()*w,y=rnd()*h; g.moveTo(x,y); for(let k=0;k<8;k++){ x+=rnd()*30-15; y+=rnd()*30; g.lineTo(x,y); } g.stroke(); } },[1,1]);
+const tAsph=ctex(256,256,(g,w,h)=>{ g.fillStyle='#2e2f31'; g.fillRect(0,0,w,h); for(let i=0;i<3000;i++){ const v=40+rnd()*40|0; g.fillStyle=`rgb(${v},${v},${v})`; g.fillRect(rnd()*w,rnd()*h,1,1); } g.strokeStyle='rgba(10,10,10,.8)'; g.lineWidth=2;
+  for(let i=0;i<10;i++){ g.beginPath(); let x=rnd()*w,y=rnd()*h; g.moveTo(x,y); for(let k=0;k<6;k++){ x+=rnd()*40-20; y+=rnd()*40-20; g.lineTo(x,y); } g.stroke(); } g.fillStyle='rgba(70,100,40,.5)'; for(let i=0;i<120;i++) g.fillRect(rnd()*w,rnd()*h,2,4); },[1,1]);
+const tGround=ctex(256,256,(g,w,h)=>{ g.fillStyle='#3a3a2a'; g.fillRect(0,0,w,h); for(let i=0;i<4000;i++){ const v=rnd(); g.fillStyle=v<0.5?`rgba(70,90,40,.5)`:`rgba(${90+rnd()*40|0},${85+rnd()*30|0},70,.5)`; g.fillRect(rnd()*w,rnd()*h,1+rnd()*2,1+rnd()*3); } },[50,40]);
+const tScreen=ctex(128,96,(g,w,h)=>{ g.fillStyle='#05080a'; g.fillRect(0,0,w,h); g.strokeStyle='rgba(200,230,255,.5)'; g.lineWidth=1; const cx=w*rnd(), cy=h*rnd(); for(let i=0;i<9;i++){ g.beginPath(); g.moveTo(cx,cy); g.lineTo(cx+Math.cos(i)*90,cy+Math.sin(i*1.7)*70); g.stroke(); } },[1,1]);
+const M={ conc:S(0xffffff,0,0.95,{map:rep(tConc,2,2)}), conc2:S(0xb8b0a0,0,0.95,{map:rep(tConc,3,1)}), asph:S(0xffffff,0,0.95,{map:rep(tAsph,30,3)}), asphV:S(0xffffff,0,0.95,{map:rep(tAsph,3,30)}),
+  rebar:S(0x6a4a30,0.6,0.6), rust:S(0x7a4a2e,0.5,0.7), metal:S(0x7a8088,0.7,0.45), dark:cm(0x1e1f22), screen:S(0x111418,0.3,0.4,{map:tScreen}), glow:new THREE.MeshBasicMaterial({color:0x5fd3ff}), glowR:new THREE.MeshBasicMaterial({color:0xff4a3a}),
+  leaf:cm(0x2f4a22), khaki:cm(0x6a6a48), fed:S(0x3a4248,0.4,0.6), cable:cm(0x151515), lamp:new THREE.MeshBasicMaterial({color:0xfff0c8}), crate:cm(0x55553c) };
+// ===== terreno y selva =====
+{ const g=new THREE.Mesh(new THREE.PlaneGeometry(320,280),S(0xffffff,0,1,{map:tGround})); g.rotation.x=-Math.PI/2; g.position.set(65,0,48); scene.add(g);
+  const av=new THREE.Mesh(new THREE.PlaneGeometry(108,8),M.asph); av.rotation.x=-Math.PI/2; av.position.set(64,0.03,44); scene.add(av);
+  const ca=new THREE.Mesh(new THREE.PlaneGeometry(8,80),M.asphV); ca.rotation.x=-Math.PI/2; ca.position.set(62,0.045,48); scene.add(ca);
+  const pl=new THREE.Mesh(new THREE.CircleGeometry(10,32),S(0x8a8478,0,0.95,{map:rep(tConc,4,4)})); pl.rotation.x=-Math.PI/2; pl.position.set(62,0.06,44); scene.add(pl);
+  const se=new THREE.Mesh(new THREE.PlaneGeometry(14,2.4),S(0x8c8272,0,1)); se.rotation.x=-Math.PI/2; se.position.set(125,0.03,44); scene.add(se); }
+const inArea=(x,z)=>x>3&&x<131&&z>3&&z<93;
+{ const N=700, tr=new THREE.InstancedMesh(C(0.35,0.55,1,7),cm(0x2e2418),N), cp=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),cm(0x1f3a1a),N), o=new THREE.Object3D(); let n=0; SEED=17;
+  for(let i=0;i<6000&&n<N;i++){ const x=-70+rnd()*270, z=-60+rnd()*220; if(x>1&&x<133&&z>1&&z<95) continue; if(x>120&&Math.abs(z-44)<3) continue; const h=9+rnd()*14, s=0.8+rnd()*0.7;
+    o.position.set(x,h/2,z); o.scale.set(s,h,s); o.rotation.set(0,rnd()*6,0); o.updateMatrix(); tr.setMatrixAt(n,o.matrix); o.position.set(x,h+1,z); const k=3+rnd()*4; o.scale.set(k,k*0.8,k); o.updateMatrix(); cp.setMatrixAt(n,o.matrix); n++; }
+  tr.count=cp.count=n; scene.add(tr,cp);
+  // árboles que ya crecen entre las ruinas
+  [[8,8],[34,36],[56,72],[100,40],[120,30],[10,80],[68,90],[34,88],[122,70]].forEach(([x,z])=>{ add(C(0.3,0.45,9,8),cm(0x2e2418),x,4.5,z); const c=add(new THREE.IcosahedronGeometry(3.2,1),cm(0x22401c),x,10,z); obst.push([x-0.5,z-0.5,x+0.5,z+0.5]); }); }
+// ===== ruinas: muros de hormigón con huecos, forjados rotos, varillas, cables y pantallas reventadas =====
+function ruin(x0,z0,x1,z1,fl,o){ o=o||{}; const H=3.2, th=0.3; SEED=(x0*13+z0*7)|0;
+  for(let f=0;f<fl;f++){ const y0=f*H, y1=y0+H, keep=f===0?1:(o.collapse?0.55:0.8);
+    // muros por tramos de 2 m; en la planta baja, sólidos salvo la puerta; arriba, al azar (agujeros y ventanas)
+    const side=(ax,a0,a1,c,face)=>{ for(let t=a0;t<a1-0.01;t+=2){ const t1=Math.min(a1,t+2), door=f===0&&o.door&&o.door[0]===face&&t<=o.door[1]&&t1>=o.door[1]; if(f>0&&rnd()>keep) continue; if(o.open&&o.open===face&&f>0) continue;
+        if(door){ const [x_0,z_0,x_1,z_1]=ax==='x'?[t,c-th/2,t1,c+th/2]:[c-th/2,t,c+th/2,t1]; box(x_0,z_0,x_1,z_1,2.4,y1,M.conc,false); continue; }
+        const win=f>0||rnd()<0.4, top=f===fl-1?y0+H*(0.35+rnd()*0.65):y1, [x_0,z_0,x_1,z_1]=ax==='x'?[t,c-th/2,t1,c+th/2]:[c-th/2,t,c+th/2,t1];
+        if(win){ box(x_0,z_0,x_1,z_1,y0,y0+0.9,M.conc,f===0); if(top>y0+2.2) box(x_0,z_0,x_1,z_1,y0+2.2,top,M.conc,false); const mid=ax==='x'?[(t+t1)/2,c]:[c,(t+t1)/2]; box(ax==='x'?t:c-th/2,ax==='x'?c-th/2:t,ax==='x'?t+0.25:c+th/2,ax==='x'?c+th/2:t+0.25,y0+0.9,Math.min(top,y0+2.2),M.conc,f===0); }
+        else box(x_0,z_0,x_1,z_1,y0,top,M.conc,f===0); } };
+    side('x',x0,x1,z0,'n'); side('x',x0,x1,z1,'s'); side('z',z0,z1,x0,'w'); side('z',z0,z1,x1,'e');
+    // forjado con huecos y varillas al aire
+    if(f>0){ for(let gx=x0;gx<x1-0.01;gx+=3) for(let gz=z0;gz<z1-0.01;gz+=3){ if(rnd()<(o.collapse?0.45:0.2)){ for(let k=0;k<3;k++) add(C(0.015,0.015,0.8+rnd()*0.8,4),M.rebar,gx+rnd()*3,y0+0.2,gz+rnd()*3,rnd()-0.5,0,rnd()-0.5); continue; } box(gx,gz,Math.min(x1,gx+3),Math.min(z1,gz+3),y0-0.25,y0,M.conc2,false); } } }
+  if(o.roof) box(x0,z0,x1,z1,fl*H,fl*H+0.25,M.conc2,false);
+  // cables colgando de los bordes, pantallas rotas y alguna que aún parpadea
+  for(let i=0;i<(o.cables||6);i++){ const x=x0+rnd()*(x1-x0), z=rnd()<0.5?z1+0.2:z0-0.2, y=Math.min(fl*3.2-0.5,2.5+rnd()*fl*3.2), L=1+rnd()*2.5; add(C(0.02,0.02,L,4),M.cable,x,y-L/2,z,rnd()*0.3,0,rnd()*0.3); }
+  (o.screens||[]).forEach(([x,y,z,ry,w,h,live])=>{ add(B(w+0.12,h+0.12,0.08),M.dark,x,y,z,0,ry,0); const s=add(new THREE.PlaneGeometry(w,h),live?M.glow:M.screen,x+Math.sin(ry)*0.05,y,z+Math.cos(ry)*0.05,0,ry,0); if(live) FLICK.push(s); }); }
+const FLICK=[];
+ruin(14,12,32,34,3,{door:['s',22],collapse:true,cables:10,screens:[[20,1.6,34.2,0,2.4,1.4,false],[26,1.6,34.2,0,1.6,1.0,true]]});           // torre caída
+{ SEED=3; for(let k=0;k<7;k++) box(33+k*1.6,16+k*0.6,34.6+k*1.6,24+k*0.4,0,0.9+rnd()*1.4,M.conc2,true); add(B(9,3,6),M.conc,38,1.2,26,0.2,0.4,-0.3); obst.push([33,23,43,29]); } // el trozo de torre que cayó
+ruin(36,14,52,30,1,{door:['s',44],roof:true,screens:[[37.2,1.6,20,Math.PI/2,1.8,1.1,true],[37.2,1.6,24,Math.PI/2,1.8,1.1,false],[50.8,1.6,22,-Math.PI/2,2.2,1.3,true],[44,1.7,14.2,Math.PI,3,1.6,false]]}); // tienda con interfaces
+{ for(let i=0;i<5;i++) box(39+i*2.4,24.5,40.6+i*2.4,25.3,0,1.0,M.dark,true); for(let i=0;i<5;i++) add(new THREE.PlaneGeometry(1.2,0.5),i%2?M.glow:M.screen,39.8+i*2.4,1.03,24.9,-Math.PI/2+0.4); } // mostradores con terminales
+ruin(70,12,92,30,4,{door:['s',80],open:'s',cables:14,screens:[[75,4.8,30.2,0,1.4,0.9,false]]});  // bloque de viviendas con la fachada caída
+{ SEED=29; for(let i=0;i<18;i++) add(B(1+rnd()*2,0.4+rnd()*0.8,0.8+rnd()*1.6),M.conc2,71+rnd()*20,0.3,31+rnd()*4,rnd()*0.4,rnd()*3,rnd()*0.4); obst.push([71,31,91,34.6]); }
+ruin(96,14,116,30,1,{door:['s',106],roof:true,screens:[[96.2,1.6,20,Math.PI/2,1.6,1,true]]}); // centro de datos
+{ for(let r=0;r<3;r++) for(let k=0;k<5;k++){ const x=98+k*3.4, z=17+r*4; box(x,z,x+0.8,z+2.6,0,2.2,M.dark,true); for(let l=0;l<6;l++) add(B(0.05,0.04,0.04),(l+k+r)%3?M.glowR:M.glow,x-0.03,0.4+l*0.3,z+0.4+((l*7)%5)*0.4); }
+  // la antena: mástil de celosía partido, el trozo superior caído hacia el este
+  const mast=(x,z,h,y0,rz)=>{ const g=new THREE.Group(); g.position.set(x,y0,z); g.rotation.z=rz||0; grp.add(g); for(let k=0;k<4;k++){ const m=new THREE.Mesh(C(0.08,0.08,h,6),M.metal); m.position.set((k%2?0.8:-0.8),h/2,(k<2?0.8:-0.8)); g.add(m); } for(let y=1;y<h;y+=1.5){ const m=new THREE.Mesh(B(1.7,0.06,0.06),M.metal); m.position.set(0,y,0.8); m.rotation.z=0.7; g.add(m); const m2=m.clone(); m2.position.z=-0.8; g.add(m2); } return g; };
+  mast(110,34,24,0); mast(117,36,14,0,-1.35); add(C(1.4,1.4,0.15,16),M.metal,112,23.5,34,0.5,0,0.3); add(new THREE.SphereGeometry(0.2,8,6),M.glowR,110,24.2,34); obst.push([108.8,32.8,111.2,35.2]); }
+// coches calcinados en la avenida
+{ SEED=41; [[24,42.3,0.2],[40,46,-0.4],[78,42.5,3.0],[94,45.7,0.1],[108,43,2.6]].forEach(([x,z,r])=>{ const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=r; grp.add(g); const a=(ge,m,px,py,pz)=>{ const q=new THREE.Mesh(ge,m); q.position.set(px,py,pz); g.add(q); };
+  a(B(4,0.8,1.8),M.rust,0,0.6,0); a(B(2.2,0.6,1.6),M.rust,0.2,1.3,0); a(B(2.1,0.5,1.62),M.dark,0.2,1.3,0); [[-1.3,0.9],[1.3,0.9],[-1.3,-0.9],[1.3,-0.9]].forEach(([dx,dz])=>a(C(0.3,0.3,0.25,10),M.dark,dx,0.25,dz)); obst.push([x-2.1,z-1.4,x+2.1,z+1.4]); }); }
+// la plaza: el cartel gigante corroído de la red única
+{ const t=ctex(512,256,(g,w,h)=>{ const gr=g.createLinearGradient(0,0,w,h); gr.addColorStop(0,'#2a4a8a'); gr.addColorStop(1,'#8a2a6a'); g.fillStyle=gr; g.fillRect(0,0,w,h);
+    g.fillStyle='#f0f0ff'; g.beginPath(); g.arc(110,128,70,0,7); g.lineWidth=14; g.strokeStyle='#f0f0ff'; g.stroke(); g.beginPath(); g.arc(110,128,30,0,7); g.fill();
+    g.font='700 46px "Barlow Condensed",Inter,sans-serif'; g.fillText('CONÉCTATE.',210,90); g.fillText('COMPARTE.',210,145); g.fillText('EXISTE.',210,200);
+    g.globalCompositeOperation='destination-out'; SEED=9; for(let i=0;i<500;i++){ g.fillStyle=`rgba(0,0,0,${0.4+rnd()*0.6})`; g.beginPath(); g.arc(rnd()*w,rnd()*h,2+rnd()*14,0,7); g.fill(); }
+    g.globalCompositeOperation='source-over'; g.fillStyle='rgba(90,50,20,.45)'; for(let i=0;i<60;i++) g.fillRect(rnd()*w,rnd()*h*0.6,3+rnd()*5,40+rnd()*90); });
+  [57,67].forEach(x=>{ add(C(0.3,0.35,9,10),M.metal,x,4.5,36.5); obst.push([x-0.4,36.1,x+0.4,36.9]); }); box(55.5,36.2,68.5,36.6,5,11,M.dark); add(new THREE.PlaneGeometry(12.6,5.6),S(0xffffff,0,0.9,{map:t,emissive:0x222244,emissiveMap:t}),62,8,36.62);
+  add(C(1.2,1.4,0.6,16),M.conc2,62,0.3,47); obst.push([60.8,45.8,63.2,48.2]); add(C(0.35,0.5,1.8,10),M.conc2,62,1.5,47); } // pedestal de una estatua desaparecida
+// escombrera con la trampilla oculta A; garaje hundido con la B (bloqueada)
+{ SEED=53; for(let i=0;i<36;i++){ const x=15+rnd()*18, z=53+rnd()*16; if(Math.hypot(x-24,z-62)<2.2) continue; const s=0.6+rnd()*1.6; add(B(s*1.6,s,s*1.2),M.conc2,x,s*0.35,z,rnd()*0.5,rnd()*3,rnd()*0.5); if(s>1.2) obst.push([x-s*0.6,z-s*0.5,x+s*0.6,z+s*0.5]); }
+  ruin(38,54,54,68,1,{door:['n',46]}); box(39,55,53,67,0.0,0.03,M.dark); }
+const HATCH=[]; function hatch(x,z,kind){ const g=new THREE.Group(); g.position.set(x,0.07,z); grp.add(g); const fr=new THREE.Mesh(B(1.4,0.08,1.4),M.metal); g.add(fr); const lid=new THREE.Mesh(B(1.2,0.06,1.2),M.rust); lid.position.y=0.05; g.add(lid);
+  for(let k=0;k<3;k++){ const r=new THREE.Mesh(B(1.1,0.02,0.05),M.dark); r.position.set(0,0.09,-0.4+k*0.4); g.add(r); } HATCH.push({x,z,kind,lid,open:false}); }
+hatch(24,62,'A'); hatch(46,61,'B'); hatch(86,66,'fed');
+// el campamento de los federales: tienda, cajas, generador, dos torres de focos y la trampilla vigilada
+{ const tent=(x,z,ry)=>{ const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=ry; grp.add(g); const sh=new THREE.Shape(); sh.moveTo(-2.5,0); sh.lineTo(0,2.6); sh.lineTo(2.5,0); sh.lineTo(-2.5,0); const ge=new THREE.ExtrudeGeometry(sh,{depth:5,bevelEnabled:false}); ge.translate(0,0,-2.5); g.add(new THREE.Mesh(ge,M.khaki));
+    const t=ctex(128,64,(gg,w,h)=>{ gg.fillStyle='#6a6a48'; gg.fillRect(0,0,w,h); gg.fillStyle='#d8d0b0'; gg.font='700 34px "Barlow Condensed",Inter,sans-serif'; gg.textAlign='center'; gg.fillText('FED',w/2,44); }); const p=new THREE.Mesh(new THREE.PlaneGeometry(1.2,0.6),new THREE.MeshBasicMaterial({map:t})); p.position.set(0,1.2,2.52); g.add(p); };
+  tent(77,58,0); obst.push([74.5,55.5,79.5,60.5]); tent(92,60,Math.PI/2); obst.push([89.5,57.5,94.5,62.5]);
+  SEED=61; for(let i=0;i<10;i++){ const x=74+rnd()*20, z=68+rnd()*7; if(Math.hypot(x-86,z-66)<3) continue; box(x,z,x+1,z+0.8,0,0.7+(i%3)*0.6,M.crate,true); }
+  box(80,70,82,71.4,0,1.2,M.fed,true); add(C(0.15,0.15,1,8),M.dark,81,1.6,70.7);
+  window.__FL=[]; [[73,65],[98,72]].forEach(([x,z])=>{ add(C(0.08,0.12,5,8),M.metal,x,2.5,z); add(B(0.7,0.5,0.4),M.dark,x,5.1,z); const l=add(new THREE.PlaneGeometry(0.6,0.4),M.lamp,x+(x<86?0.21:-0.21),5.1,z,0,x<86?Math.PI/2:-Math.PI/2,0);
+    const pl=new THREE.PointLight(0xffe8c0,2.2,26,1.6); pl.position.set(x+(x<86?1:-1),4.8,z); grp.add(pl); window.__FL.push(pl); obst.push([x-0.3,z-0.3,x+0.3,z+0.3]); });
+  box(84.6,64.6,87.4,67.4,0.01,0.06,cm(0x3a3a30)); }
+// parque infantil oxidado
+{ [[106,82],[112,82]].forEach(([x,z])=>{ [[-1,0],[1,0]].forEach(([dx])=>add(C(0.06,0.06,2.6,6),M.rust,x+dx*1.2,1.2,z,0,0,dx*0.2)); add(C(0.06,0.06,2.6,6),M.rust,x,2.5,z,0,0,Math.PI/2); add(B(0.5,0.05,0.2),M.rust,x+0.3,0.6,z,0,0,0.2); add(C(0.01,0.01,1.9,4),M.cable,x+0.1,1.5,z); });
+  add(B(0.6,0.05,3),M.rust,116,1.0,85,0.55); add(C(0.05,0.05,2,6),M.rust,116,1,83.4); }
+// el cráter de los explosivos de Miguel (cap. 7), junto al sendero
+{ const m=new THREE.Mesh(new THREE.CircleGeometry(3.2,24),cm(0x14120e)); m.rotation.x=-Math.PI/2; m.position.set(125,0.05,55); grp.add(m); const r=new THREE.Mesh(new THREE.TorusGeometry(3.2,0.45,6,24),cm(0x3a3020)); r.rotation.x=-Math.PI/2; r.position.set(125,0.1,55); grp.add(r); }
+// vegetación devorando las ruinas
+{ SEED=71; for(let i=0;i<120;i++){ const x=6+rnd()*120, z=6+rnd()*84; if(x>10&&x<118&&Math.abs(z-44)<4.5) continue; if(Math.abs(x-62)<4.5) continue; if(x>72&&x<98&&z>53&&z<78) continue; add(new THREE.IcosahedronGeometry(0.4+rnd()*0.8,0),M.leaf,x,0.3+rnd()*0.4,z); } }
+// ===== el búnker (bajo la trampilla vigilada): se construye aparte, a 300 m, y se llega bajando =====
+const BK={x:300,z:0}; { const X=BK.x, Z=BK.z, W=24, D=30, h=3; box(X,Z,X+W,Z+D,-0.1,0,M.conc2); box(X,Z,X+W,Z+D,h,h+0.2,M.conc2);
+  const wall=(x0,z0,x1,z1)=>box(x0,z0,x1,z1,0,h,M.conc,true); wall(X-0.3,Z-0.3,X+W+0.3,Z); wall(X-0.3,Z+D,X+W+0.3,Z+D+0.3); wall(X-0.3,Z,X,Z+D); wall(X+W,Z,X+W+0.3,Z+D);
+  wall(X,Z+16,X+9,Z+16.2); wall(X+13,Z+16,X+W,Z+16.2); wall(X+11,Z+16.2,X+11.2,Z+D-0); 
+  for(let k=0;k<8;k++) box(X+10,Z+0.2+k*0.45,X+14,Z+0.65+k*0.45,0,0.25+k*0.35,M.conc2,k>2); // escalera de bajada
+  // almacén: estanterías con comunicaciones y fuentes de energía compactas (brillan)
+  BK.loot=[]; SEED=81; for(let r=0;r<3;r++) for(let s=0;s<2;s++){ const x=X+2+r*7, z=Z+6+s*5; obst.push([x,z,x+5,z+0.8]); [x,x+4.9].forEach(xx=>box(xx,z,xx+0.1,z+0.8,0,2.4,M.metal)); for(let l=0;l<3;l++) box(x+0.1,z,x+4.9,z+0.8,0.4+l*0.7,0.45+l*0.7,M.metal);
+    for(let k=0;k<4;k++){ const it=rnd()<0.5?'energía':'comunicaciones', m=add(it==='energía'?C(0.1,0.1,0.35,8):B(0.4,0.25,0.3),it==='energía'?M.glow:M.fed,x+0.6+k*1.2,0.65+((k+r)%3)*0.7,z+0.4); BK.loot.push({m,x:x+0.6+k*1.2,z:z+0.4+(s?1:-1)*0.8,it,taken:false}); } }
+  // sala de comunicaciones: consolas que aún parpadean
+  for(let k=0;k<3;k++){ box(X+1,Z+19+k*3,X+3,Z+20.6+k*3,0,1,M.dark,true); const s=add(new THREE.PlaneGeometry(1.4,0.8),M.glow,X+3.02,1.4,Z+19.8+k*3,0,Math.PI/2,0); FLICK.push(s); }
+  // dormitorio de refugiados: literas vacías
+  for(let k=0;k<4;k++){ box(X+13+k*2.6,Z+25,X+15+k*2.6,Z+29.6,0,0.5,M.khaki,true); box(X+13+k*2.6,Z+25,X+15+k*2.6,Z+29.6,1.5,1.7,M.khaki); }
+  [[X+6,Z+10],[X+18,Z+10],[X+6,Z+24],[X+18,Z+24]].forEach(([x,z])=>{ add(B(0.8,0.1,0.8),M.lamp,x,h-0.06,z); const p=new THREE.PointLight(0xcfe8ff,0.9,14,1.8); p.position.set(x,h-0.5,z); grp.add(p); }); }
+// ===== los federales: patrulla con linterna; de espaldas se les puede dejar fuera de juego =====
+const GUARDS=[]; function fed(path,speed){ const g=new THREE.Group(); grp.add(g); const a=(ge,m,px,py,pz,rx,ry,rz)=>{ const q=new THREE.Mesh(ge,m); q.position.set(px,py,pz); q.rotation.set(rx||0,ry||0,rz||0); g.add(q); return q; };
+  a(B(0.45,0.6,0.3),M.fed,0,1.25,0); a(B(0.42,0.12,0.32),cm(0x2a2e30),0,0.95,0); [0.11,-0.11].forEach(x=>{ a(B(0.15,0.85,0.17),cm(0x2a2e30),x,0.45,0); a(B(0.13,0.55,0.13),M.fed,x*2.5,1.25,0); });
+  a(new THREE.SphereGeometry(0.15,12,10),cm(0xc8a888),0,1.72,0); a(new THREE.SphereGeometry(0.17,12,10,0,Math.PI*2,0,Math.PI/2),M.fed,0,1.76,0); a(B(0.22,0.05,0.04),M.glow,0,1.73,-0.15);
+  a(B(0.08,0.08,0.7),M.dark,0.2,1.2,-0.3); const lamp=a(new THREE.ConeGeometry(2.8,9,20,1,true),new THREE.MeshBasicMaterial({color:0xfff2c0,transparent:true,opacity:0.08,depthWrite:false,side:THREE.DoubleSide}),0,1.3,-4.6,-Math.PI/2);
+  const sp=new THREE.SpotLight(0xfff2c0,2.4,16,0.42,0.6,1.5); sp.position.set(0,1.4,-0.2); g.add(sp); const tg=new THREE.Object3D(); tg.position.set(0,0.2,-6); g.add(tg); sp.target=tg;
+  const G={g,path,seg:0,t:0,speed,down:false,lamp,sp}; g.position.set(path[0][0],0,path[0][1]); GUARDS.push(G); return G; }
+fed([[71,53],[100,53],[100,80],[71,80]],1.35); fed([[84,63],[89,63],[89,69],[84,69]],0.9);
+// ===== zonas =====
+const ZONES=[['La torre caída',14,12,43,34,'Tres plantas en pie y un trozo entero tumbado: la torre no aguantó a su red'],['La tienda de interfaces',36,14,52,30,'Pantallas incrustadas en los muros; alguna, cien años después, aún parpadea'],
+  ['El bloque de viviendas',70,12,92,35,'La fachada se vino abajo: se ven las casas por dentro, como un decorado'],['El centro de datos y la antena',96,14,118,37,'Aquí latía la red única. El mástil está partido'],
+  ['La plaza',52,34,72,54,'«Conéctate. Comparte. Existe.» Todo se fundió en una sola red… y luego cayó'],['La avenida',10,40,118,48,''],['La escombrera',14,52,34,70,'Entre los cascotes, una trampilla casi invisible'],['El garaje hundido',38,54,54,68,''],
+  ['El campamento federal',70,52,100,80,'Los federales, de las facciones del gobierno de Oasis, peinan la zona. ¿Buscan a Miguel?'],['El parque',102,76,122,92,''],['El sendero a la finca',118,38,132,60,'Por aquí se vuelve a la finca de Totovía; el cráter es obra de Miguel y su gorila (cap. 7)'],
+  ['El búnker',BK.x-1,BK.z-1,BK.x+25,BK.z+31,'Tecnología intacta: comunicaciones avanzadas y fuentes de energía compactas']];
+const zoneAt=(x,z)=>ZONES.find(q=>x>=q[1]&&x<=q[3]&&z>=q[2]&&z<=q[4]);
+// ===== jugador =====
+let px=126, pz=44, yaw=Math.PI/2, pitch=0, UNDER=false; const R=0.3;
+function free(x,z){ if(UNDER){ if(x<BK.x+0.3||x>BK.x+23.7||z<BK.z+0.3||z>BK.z+29.7) return false; } else if(!inArea(x,z)) return false; return !obst.some(([a,b,c,d])=>x>a-R&&x<c+R&&z>b-R&&z<d+R); }
+function tryMove(dx,dz){ if(free(px+dx,pz)) px+=dx; if(free(px,pz+dz)) pz+=dz; }
+// ===== controles =====
+let ladAct=null; const keys={}; addEventListener('keydown',e=>{ keys[e.code]=true; if(e.code==='KeyE'&&ladAct) ladAct(); }); addEventListener('keyup',e=>{ keys[e.code]=false; });
+let drag=null; cv.addEventListener('pointerdown',e=>{ drag={x:e.clientX,y:e.clientY,id:e.pointerId}; cv.setPointerCapture(e.pointerId); cv.style.cursor='grabbing'; audioInit(); });
+cv.addEventListener('pointermove',e=>{ if(!drag||drag.id!==e.pointerId) return; yaw-=(e.clientX-drag.x)*0.005; pitch=Math.max(-1.2,Math.min(1.2,pitch-(e.clientY-drag.y)*0.004)); drag.x=e.clientX; drag.y=e.clientY; });
+const endDrag=()=>{ drag=null; cv.style.cursor='grab'; }; cv.addEventListener('pointerup',endDrag); cv.addEventListener('pointercancel',endDrag);
+const joy=document.getElementById('joy'), knob=document.getElementById('knob'); let jv=[0,0], jid=null;
+const jm=e=>{ const r=joy.getBoundingClientRect(); let x=(e.clientX-r.left-r.width/2)/(r.width/2), y=(e.clientY-r.top-r.height/2)/(r.height/2); const L=Math.hypot(x,y); if(L>1){ x/=L; y/=L; } jv=[x,y]; knob.style.transform=`translate(${x*35}px,${y*35}px)`; };
+joy.addEventListener('pointerdown',e=>{ jid=e.pointerId; joy.setPointerCapture(jid); jm(e); audioInit(); }); joy.addEventListener('pointermove',e=>{ if(e.pointerId===jid) jm(e); });
+['pointerup','pointercancel'].forEach(t=>joy.addEventListener(t,()=>{ jid=null; jv=[0,0]; knob.style.transform=''; }));
+document.getElementById('bmenu').addEventListener('click',e=>{ const m=document.body.classList.toggle('min'); e.currentTarget.textContent=m?'»':'«'; e.currentTarget.setAttribute('aria-expanded',String(!m)); });
+// ===== plano =====
+const mc=document.getElementById('mc'), mg=mc.getContext('2d'), MS=2;
+function drawMap(){ mg.fillStyle='#14201a'; mg.fillRect(0,0,260,192);
+  if(UNDER){ const k=6, ox=60, oy=6; mg.fillStyle='#2a2a26'; mg.fillRect(ox,oy,24*k*0.95,30*k*0.95); mg.fillStyle='#55554c'; for(let r=0;r<3;r++) for(let s=0;s<2;s++) mg.fillRect(ox+(2+r*7)*k*0.95,oy+(6+s*5)*k*0.95,5*k*0.95,0.8*k*0.95);
+    mg.fillStyle='#5fd3ff'; BK.loot.forEach(l=>{ if(!l.taken) mg.fillRect(ox+(l.x-BK.x)*k*0.95-1.5,oy+(l.z-BK.z)*k*0.95-1.5,3,3); }); mg.save(); mg.translate(ox+(px-BK.x)*k*0.95,oy+(pz-BK.z)*k*0.95); }
+  else { mg.fillStyle='#2b2d30'; mg.fillRect(10*MS,40*MS,108*MS,8*MS); mg.fillRect(58*MS,8*MS,8*MS,80*MS); mg.fillStyle='rgba(200,196,180,.8)'; [[14,12,18,22],[36,14,16,16],[70,12,22,18],[96,14,20,16],[38,54,16,14]].forEach(([x,z,w,d])=>mg.fillRect(x*MS,z*MS,w*MS,d*MS));
+    mg.fillStyle='#6a6a4a'; mg.fillRect(14*MS,52*MS,20*MS,18*MS); mg.strokeStyle='#c84a3a'; mg.lineWidth=1; mg.strokeRect(72*MS,54*MS,24*MS,22*MS);
+    GUARDS.forEach(G=>{ if(G.down){ mg.fillStyle='#666'; mg.fillRect(G.g.position.x*MS-2,G.g.position.z*MS-2,4,4); return; } mg.fillStyle='rgba(255,240,170,.25)'; const a=G.g.rotation.y; mg.beginPath(); mg.moveTo(G.g.position.x*MS,G.g.position.z*MS);
+      mg.arc(G.g.position.x*MS,G.g.position.z*MS,VR()*MS,-Math.PI/2-a-HALF,-Math.PI/2-a+HALF); mg.fill(); mg.fillStyle='#ff5a3a'; mg.fillRect(G.g.position.x*MS-2,G.g.position.z*MS-2,4,4); });
+    mg.save(); mg.translate(px*MS,pz*MS); }
+  mg.rotate(-yaw); mg.fillStyle='#ffb648'; mg.beginPath(); mg.moveTo(0,-7); mg.lineTo(5,5); mg.lineTo(-5,5); mg.fill(); mg.restore(); }
+const JUMP=[['La torre caída',22,37],['La tienda',44,32],['El bloque',80,36],['El centro de datos',106,37],['La plaza',62,51],['La escombrera',28,60],['El garaje',46,52],['El parque',110,88],['El sendero',126,44]];
+mc.addEventListener('click',e=>{ if(UNDER) return; const r=mc.getBoundingClientRect(), x=(e.clientX-r.left)/r.width*260/MS, z=(e.clientY-r.top)/r.height*192/MS; let best=null, bd=1e9; JUMP.forEach(j=>{ const d=Math.hypot(j[1]-x,j[2]-z); if(d<bd){ bd=d; best=j; } }); if(best){ px=best[1]; pz=best[2]; } });
+// ===== sonido: viento y selva nocturna (grillos, ranas, algún aullido lejano) =====
+const mus=document.getElementById('mus'), bmus=document.getElementById('bmus'), bamb=document.getElementById('bamb'), vol=document.getElementById('vol');
+try{ const v=localStorage.getItem('teseoVol'); if(v!==null) vol.value=v; }catch(e){}
+let AC=null, master, ambG, NB;
+function audioInit(){ if(AC) return; const Cx=window.AudioContext||window.webkitAudioContext; if(!Cx) return; AC=new Cx(); master=AC.createGain(); master.gain.value=+vol.value; master.connect(AC.destination);
+  try{ const g2=AC.createGain(); AC.createMediaElementSource(mus).connect(g2); g2.connect(master); }catch(e){}
+  NB=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate); const d=NB.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
+  ambG=AC.createGain(); ambG.gain.value=bamb.getAttribute('aria-pressed')==='true'?1:0; ambG.connect(master);
+  const wind=AC.createBufferSource(), wf=AC.createBiquadFilter(), wg=AC.createGain(); wind.buffer=NB; wind.loop=true; wf.type='lowpass'; wf.frequency.value=300; wg.gain.value=0.1; wind.connect(wf).connect(wg).connect(ambG); wind.start(); }
+let crT=1; function night(dt){ if(!AC||!ambG||ambG.gain.value<0.01) return; crT-=dt; if(crT>0) return; const t=AC.currentTime, r=Math.random();
+  if(DAY){ crT=1+Math.random()*3; const o=AC.createOscillator(), g=AC.createGain(), f=2000+Math.random()*2000; o.frequency.setValueAtTime(f,t); o.frequency.exponentialRampToValueAtTime(f*0.8,t+0.1); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.04,t+0.01); g.gain.exponentialRampToValueAtTime(0.0001,t+0.12); o.connect(g).connect(ambG); o.start(t); o.stop(t+0.13); return; }
+  crT=0.25+Math.random()*0.9;
+  if(r<0.75){ const f=3800+Math.random()*1400, n=3+(Math.random()*5|0); for(let i=0;i<n;i++){ const o=AC.createOscillator(), g=AC.createGain(), s=t+i*0.055; o.type='triangle'; o.frequency.value=f; g.gain.setValueAtTime(0.0001,s); g.gain.exponentialRampToValueAtTime(0.018,s+0.005); g.gain.exponentialRampToValueAtTime(0.0001,s+0.035); o.connect(g).connect(ambG); o.start(s); o.stop(s+0.04); } }
+  else if(r<0.95){ const o=AC.createOscillator(), g=AC.createGain(), f=180+Math.random()*120; o.type='square'; o.frequency.setValueAtTime(f,t); o.frequency.exponentialRampToValueAtTime(f*0.6,t+0.15); const lp=AC.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=700; g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.035,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+0.18); o.connect(lp).connect(g).connect(ambG); o.start(t); o.stop(t+0.2); }
+  else { const o=AC.createOscillator(), g=AC.createGain(); o.frequency.setValueAtTime(420,t); o.frequency.linearRampToValueAtTime(620,t+0.6); o.frequency.linearRampToValueAtTime(380,t+1.6); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.02,t+0.3); g.gain.exponentialRampToValueAtTime(0.0001,t+1.7); o.connect(g).connect(ambG); o.start(t); o.stop(t+1.8); } }
+bmus.addEventListener('click',()=>{ audioInit(); if(mus.paused){ mus.play().catch(()=>{}); bmus.setAttribute('aria-pressed','true'); } else { mus.pause(); bmus.setAttribute('aria-pressed','false'); } });
+bamb.addEventListener('click',()=>{ audioInit(); const on=bamb.getAttribute('aria-pressed')!=='true'; bamb.setAttribute('aria-pressed',String(on)); if(ambG) ambG.gain.value=on?1:0; });
+vol.addEventListener('input',()=>{ audioInit(); if(master) master.gain.value=+vol.value; try{ localStorage.setItem('teseoVol',vol.value); }catch(e){} });
+// ===== día / noche =====
+let DAY=false; const bday=document.getElementById('bday');
+function setDay(on){ DAY=on; bday.setAttribute('aria-pressed',String(on)); bday.textContent=on?'De noche':'De día'; scene.background.set(on?0x9fb4b8:0x0b1424); scene.fog.color.set(on?0x8fa4a4:0x0d1828); scene.fog.density=on?0.016:0.028;
+  hemi.intensity=on?0.8:0.32; moon.intensity=on?1.1:0.45; moon.color.set(on?0xfff2d8:0xa8c0ff); GUARDS.forEach(G=>{ G.lamp.visible=!on; G.sp.intensity=on?0:2.4; }); }
+bday.addEventListener('click',()=>setDay(!DAY));
+// ===== sigilo: conos de visión, sospecha, alarma; derribo por la espalda =====
+const HALF=0.55, VR=()=>(DAY?17:11)*(keys.ControlLeft||keys.KeyC?0.6:1);
+function los(ax,az,bx,bz){ const d=Math.hypot(bx-ax,bz-az), n=Math.ceil(d/0.4); for(let i=1;i<n;i++){ const x=ax+(bx-ax)*i/n, z=az+(bz-az)*i/n; if(obst.some(([a,b,c,e])=>x>a&&x<c&&z>b&&z<e)) return false; } return true; }
+function sees(G){ if(G.down||UNDER) return false; const gx=G.g.position.x, gz=G.g.position.z, dx=px-gx, dz=pz-gz, d=Math.hypot(dx,dz); if(d<0.7) return true; if(d>VR()) return false;
+  const fx=-Math.sin(G.g.rotation.y), fz=-Math.cos(G.g.rotation.y); if((dx*fx+dz*fz)/d<Math.cos(HALF)) return false; return los(gx,gz,px,pz); }
+let SUSP=0, CAUGHT=0; const alarm=document.getElementById('alarm');
+function updGuards(dt){ GUARDS.forEach(G=>{ if(G.down) return; const p=G.path, a=p[G.seg], b=p[(G.seg+1)%p.length], L=Math.hypot(b[0]-a[0],b[1]-a[1]);
+    if(G.wait>0){ G.wait-=dt; G.g.rotation.y+=Math.sin(t0*1.3)*dt*0.9; } else { G.t+=G.speed*dt/L; if(G.t>=1){ G.t=0; G.seg=(G.seg+1)%p.length; G.wait=1.5+Math.random()*1.5; } const x=a[0]+(b[0]-a[0])*G.t, z=a[1]+(b[1]-a[1])*G.t;
+      const ty=Math.atan2(-(b[0]-a[0]),-(b[1]-a[1])); let dy=ty-G.g.rotation.y; dy=Math.atan2(Math.sin(dy),Math.cos(dy)); G.g.rotation.y+=dy*Math.min(1,dt*4); G.g.position.set(x,0,z); } });
+  const seen=GUARDS.some(sees); SUSP=Math.max(0,Math.min(1,SUSP+(seen?dt*(DAY?1.3:0.9):-dt*0.35))); alarm.style.opacity=String(SUSP*0.9);
+  if(seen&&SUSP>0.25&&Math.random()<dt*2) window.SFX&&SFX('beep');
+  if(SUSP>=1){ SUSP=0; CAUGHT++; window.SFX&&SFX('alarm'); say('¡Alto! ¡Federales! Te han visto. Huyes a la jungla y vuelves a intentarlo desde el sendero.'); px=126; pz=44; yaw=Math.PI/2; } }
+function behind(G){ const gx=G.g.position.x, gz=G.g.position.z, dx=px-gx, dz=pz-gz, d=Math.hypot(dx,dz); if(d>1.7) return false; const fx=-Math.sin(G.g.rotation.y), fz=-Math.cos(G.g.rotation.y); return (dx*fx+dz*fz)/d<-0.3; }
+function takedown(G){ G.down=true; G.g.rotation.set(-Math.PI/2,G.g.rotation.y,0); G.g.position.y=0.18; G.lamp.visible=false; G.sp.intensity=0; window.SFX&&SFX('hit'); say('Un golpe seco y el federal cae sin un ruido. Dormirá un buen rato.'); }
+// ===== incursión: trampillas, búnker, botín =====
+const NEED={energía:2,comunicaciones:2}, BAG={energía:0,comunicaciones:0}; const bag=document.getElementById('bag'); let DONE=false;
+function drawBag(){ bag.style.display=UNDER||BAG.energía||BAG.comunicaciones?'block':'none'; bag.textContent=`🎒 Energía ${BAG.energía}/${NEED.energía} · Comunicaciones ${BAG.comunicaciones}/${NEED.comunicaciones}`; }
+const full=()=>BAG.energía>=NEED.energía&&BAG.comunicaciones>=NEED.comunicaciones;
+function enter(){ UNDER=true; px=BK.x+12; pz=BK.z+5.5; yaw=Math.PI; pitch=0; SUSP=0; alarm.style.opacity='0'; hemi.intensity=0.12; moon.intensity=0; scene.background.set(0x050505); scene.fog.color.set(0x0a0a0a); scene.fog.density=0.03; window.SFX&&SFX('hatch'); say('Bajas por la escalerilla. Huele a polvo y a ozono: el búnker sigue teniendo corriente.'); drawBag(); }
+function leave(){ UNDER=false; px=87.6; pz=66; yaw=-Math.PI/2; setDay(DAY); window.SFX&&SFX('hatch');
+  if(full()&&!DONE){ DONE=true; window.SFX&&SFX('win'); say('Llenas la mochila y te escabulles antes del amanecer. Misión cumplida'+(CAUGHT?` (te vieron ${CAUGHT} ${CAUGHT===1?'vez':'veces'})`:' sin que nadie te viera')+'. Vuelve por el sendero a la finca.');
+    try{ const r=JSON.parse(localStorage.getItem('ruinasRecords')||'{}'); r.hechas=(r.hechas||0)+1; if(!CAUGHT) r.limpias=(r.limpias||0)+1; localStorage.setItem('ruinasRecords',JSON.stringify(r)); }catch(e){}
+    window.dispatchEvent(new CustomEvent('senda:evento',{detail:{lugar:'ruinas',tipo:'mision',id:'bunker_federal',resultado:CAUGHT?'cumplida':'limpia',vistas:CAUGHT}})); }
+  else say('Vuelves a la superficie. Ojo con las linternas.'); }
+function reset(){ GUARDS.forEach((G,i)=>{ G.down=false; G.seg=0; G.t=0; G.wait=0; G.g.rotation.set(0,0,0); G.g.position.set(G.path[0][0],0,G.path[0][1]); G.lamp.visible=!DAY; G.sp.intensity=DAY?0:2.4; });
+  BK.loot.forEach(l=>{ l.taken=false; l.m.visible=true; }); BAG.energía=BAG.comunicaciones=0; DONE=false; CAUGHT=0; SUSP=0; UNDER=false; setDay(DAY); px=126; pz=44; yaw=Math.PI/2; drawBag(); say('El sendero de la finca desemboca en las ruinas. Al fondo, las luces del campamento federal.'); }
+document.getElementById('breset').addEventListener('click',reset);
+// ===== interfaz =====
+const rn=document.getElementById('rn'), ra=document.getElementById('ra'), note=document.getElementById('note'), lad=document.getElementById('lad'); let lastZ='';
+lad.addEventListener('click',()=>{ if(ladAct) ladAct(); });
+let holdT=0; const say=(t,keep)=>{ note.style.display='block'; note.textContent=t; if(!keep) holdT=6; };
+const go=url=>{ if(window.viajar) viajar(url); else location.href=url; };
+function ui(){ const z=zoneAt(px,pz), name=z?z[0]:'Las ruinas'; if(name!==lastZ){ lastZ=name; rn.textContent=name; ra.textContent='Antiguo Oasis · cap. 7'; if(holdT<=0){ if(z&&z[5]) say(z[5],1); else note.style.display='none'; } window.dispatchEvent(new CustomEvent('senda:evento',{detail:{lugar:'ruinas',tipo:'zona',id:name}})); }
+  let act=null, txt='';
+  const G=GUARDS.find(g=>!g.down&&behind(g));
+  if(G){ txt='Derribar al federal'; act=()=>takedown(G); }
+  else if(UNDER){ const l=BK.loot.find(l=>!l.taken&&Math.hypot(px-l.x,pz-l.z)<1.3);
+    if(l){ txt='Coger '+(l.it==='energía'?'una célula de energía':'un módulo de comunicaciones'); act=()=>{ l.taken=true; l.m.visible=false; BAG[l.it]++; window.SFX&&SFX('beep'); drawBag(); if(full()) say('La mochila ya pesa. Hora de subir antes de que amanezca.'); }; }
+    else if(Math.hypot(px-(BK.x+12),pz-(BK.z+2))<2.4){ txt='Subir a la superficie'; act=leave; }
+    else if(px<BK.x+4&&pz>BK.z+18){ txt='Mirar las consolas'; act=()=>say('Las consolas registran frecuencias federales y un mensaje en bucle: «Refugio 3 operativo. Que nadie conecte nada a la red.»'); } }
+  else { const h=HATCH.find(h=>Math.hypot(px-h.x,pz-h.z)<1.6);
+    if(h&&h.kind==='fed'){ txt='Bajar al búnker'; act=enter; }
+    else if(h&&h.kind==='A'){ txt='Abrir la trampilla'; act=()=>{ window.SFX&&SFX('hatch'); say('Un refugio pequeño: mantas, latas y dibujos infantiles en la pared. Aquí sobrevivió alguien cuando cayó la red. Nada que llevarse.'); }; }
+    else if(h&&h.kind==='B'){ txt='Forzar la trampilla'; act=()=>{ window.SFX&&SFX('clang'); say('Está soldada desde dentro. Quien la cerró no quería visitas.'); }; }
+    else if(px>120&&Math.abs(pz-44)<4){ txt='🧭 Volver a la finca'; act=()=>go('finca.html#ruinas'); }
+    else if(Math.hypot(px-38,pz-24.9)<2.5){ txt='Tocar un terminal'; act=()=>say('La pantalla despierta un segundo: «SINCRONIZANDO CON LA RED ÚNICA… 0 %». Y se apaga.'); } }
+  ladAct=act; lad.style.display=act?'block':'none'; if(act) lad.textContent=txt; }
+// ===== bucle =====
+function resize(){ const w=innerWidth, h=innerHeight; ren.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); } addEventListener('resize',resize); resize();
+let last=performance.now(), t0=0, stepT=0, mapT=0, flT=0;
+function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt;
+  let f=0,s=0; if(keys.KeyW||keys.ArrowUp)f+=1; if(keys.KeyS||keys.ArrowDown)f-=1; if(keys.KeyA)s-=1; if(keys.KeyD)s+=1; if(keys.ArrowLeft)yaw+=1.8*dt; if(keys.ArrowRight)yaw-=1.8*dt;
+  f-=jv[1]; s+=jv[0]; const crouch=keys.ControlLeft||keys.KeyC, sp=(crouch?1.3:keys.ShiftLeft?4.0:2.2)*dt, L=Math.hypot(f,s); if(L>1){f/=L;s/=L;}
+  if(f||s){ const fx=-Math.sin(yaw), fz=-Math.cos(yaw), rx=Math.cos(yaw), rz=-Math.sin(yaw); tryMove((fx*f+rx*s)*sp,(fz*f+rz*s)*sp); stepT+=sp; if(stepT>(crouch?1.4:0.8)){ stepT=0; window.SFX&&SFX('step'); } }
+  cam.position.set(px,crouch?1.05:1.62,pz); cam.rotation.set(pitch,yaw,0);
+  if((flT+=dt)>0.09){ flT=0; FLICK.forEach(m=>{ m.visible=Math.random()>0.12; }); }
+  holdT-=dt; updGuards(dt); night(dt); ui(); if((mapT+=dt)>0.15){ mapT=0; drawMap(); } ren.render(scene,cam); requestAnimationFrame(loop); }
+document.getElementById('load').remove(); setDay(false); reset(); requestAnimationFrame(loop); if(window.llegada) llegada();
+window.SENDA={ren:()=>ren,scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>false,keep:()=>[...GUARDS.map(G=>G.g),...HATCH.map(h=>h.lid),...BK.loot.map(l=>l.m),...FLICK,...(window.__FL||[])],audio:()=>({AC,master}),audioInit:()=>audioInit()};
+window.__R={set(x,z,y,p){ px=x; pz=z; if(y!=null) yaw=y; if(p!=null) pitch=p; }, get s(){ return {px,pz,yaw,UNDER,SUSP,BAG,DONE,CAUGHT,guards:GUARDS.map(G=>({x:G.g.position.x,z:G.g.position.z,down:G.down}))}; }, enter, leave, act:()=>ladAct&&ladAct(), get lad(){ return lad.style.display==='block'?lad.textContent:''; }, day:setDay, G:GUARDS};
+}
+</script>
+<script src="viaje.js"></script>
+<script src="sfx.js"></script>
+<script src="perf.js"></script>
+</body>
+</html>

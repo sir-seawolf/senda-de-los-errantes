@@ -4,7 +4,7 @@
     { "id": "oasis", "nombre": "Oasis", "epoca": "caps. 5–13", "texto": "Donde empezó todo: la jungla, la mansión de Totovía y la capital, Oasis.",
       "destinos": [
         { "id": "finca", "tipo": "zona", "nombre": "La finca de Totovía", "caps": "5, 6, 10, 11, 13", "url": "finca.html", "estado": "disponible", "texto": "La mansión victoriana en el claro, la casita de servicio, el taller donde nació Becky y la cuadra de Orange y Flash." },
-        { "id": "ruinas", "tipo": "zona", "nombre": "Las ruinas y los búnkeres", "caps": "7", "url": "", "estado": "pronto", "texto": "Al oeste de la finca, por el sendero del bosque." },
+        { "id": "ruinas", "tipo": "zona", "nombre": "Antiguo Oasis: las ruinas y los búnkeres", "caps": "7", "url": "ruinas.html", "estado": "disponible", "texto": "Al oeste de la finca, por el sendero del bosque. De noche, entre federales: llena la mochila en su búnker sin que te vean." },
         { "id": "contenedores", "tipo": "zona", "nombre": "Oasis: la zona de contenedores", "caps": "8, 9", "url": "", "estado": "pronto", "texto": "Callejones de contenedores apilados en la capital." }
       ] },
     { "id": "teseo", "nombre": "El Teseo", "epoca": "hoy", "texto": "La nave de contenedores que se reconstruye a sí misma.",
