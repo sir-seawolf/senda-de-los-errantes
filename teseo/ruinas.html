@@ -82,11 +82,12 @@ const tAsph=ctex(256,256,(g,w,h)=>{ g.fillStyle='#2e2f31'; g.fillRect(0,0,w,h); 
   for(let i=0;i<10;i++){ g.beginPath(); let x=rnd()*w,y=rnd()*h; g.moveTo(x,y); for(let k=0;k<6;k++){ x+=rnd()*40-20; y+=rnd()*40-20; g.lineTo(x,y); } g.stroke(); } g.fillStyle='rgba(70,100,40,.5)'; for(let i=0;i<120;i++) g.fillRect(rnd()*w,rnd()*h,2,4); },[1,1]);
 const tGround=ctex(256,256,(g,w,h)=>{ g.fillStyle='#3a3a2a'; g.fillRect(0,0,w,h); for(let i=0;i<4000;i++){ const v=rnd(); g.fillStyle=v<0.5?`rgba(70,90,40,.5)`:`rgba(${90+rnd()*40|0},${85+rnd()*30|0},70,.5)`; g.fillRect(rnd()*w,rnd()*h,1+rnd()*2,1+rnd()*3); } },[50,40]);
 const tScreen=ctex(128,96,(g,w,h)=>{ g.fillStyle='#05080a'; g.fillRect(0,0,w,h); g.strokeStyle='rgba(200,230,255,.5)'; g.lineWidth=1; const cx=w*rnd(), cy=h*rnd(); for(let i=0;i<9;i++){ g.beginPath(); g.moveTo(cx,cy); g.lineTo(cx+Math.cos(i)*90,cy+Math.sin(i*1.7)*70); g.stroke(); } },[1,1]);
-const M={ conc:S(0xffffff,0,0.95,{map:rep(tConc,2,2)}), conc2:S(0xb8b0a0,0,0.95,{map:rep(tConc,3,1)}), asph:S(0xffffff,0,0.95,{map:rep(tAsph,30,3)}), asphV:S(0xffffff,0,0.95,{map:rep(tAsph,3,30)}),
+const TXL=new THREE.TextureLoader(); const tx=(n,r,lin)=>{ const t=TXL.load('img/tex/'+n+'.jpg'); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(r[0],r[1]); if(!lin) t.encoding=THREE.sRGBEncoding; t.anisotropy=8; return t; }; // texturas CC0 de Poly Haven (img/tex/LEEME.md)
+const M={ conc:S(0xb0aca4,0,0.95,{map:tx('concrete_wall_008_diff',[1,1]),normalMap:tx('concrete_wall_008_nor',[1,1],1)}), conc2:S(0x9a948a,0,0.95,{map:tx('concrete_wall_008_diff',[2,1]),normalMap:tx('concrete_wall_008_nor',[2,1],1)}), asph:S(0x8a8a8a,0.1,0.85,{map:tx('asphalt_02_diff',[18,2]),normalMap:tx('asphalt_02_nor',[18,2],1)}), asphV:S(0x8a8a8a,0.1,0.85,{map:tx('asphalt_02_diff',[2,18]),normalMap:tx('asphalt_02_nor',[2,18],1)}),
   rebar:S(0x6a4a30,0.6,0.6), rust:S(0x7a4a2e,0.5,0.7), metal:S(0x7a8088,0.7,0.45), dark:cm(0x1e1f22), screen:S(0x111418,0.3,0.4,{map:tScreen}), glow:new THREE.MeshBasicMaterial({color:0x5fd3ff}), glowR:new THREE.MeshBasicMaterial({color:0xff4a3a}),
   leaf:cm(0x2f4a22), khaki:cm(0x6a6a48), fed:S(0x1c1e22,0.55,0.45), fedA:S(0xc8902a,0.7,0.35,{emissive:0x3a2400}), cable:cm(0x151515), lamp:new THREE.MeshBasicMaterial({color:0xfff0c8}), crate:cm(0x55553c) };
 // ===== terreno y selva =====
-{ const g=new THREE.Mesh(new THREE.PlaneGeometry(320,280),S(0xffffff,0,1,{map:tGround})); g.rotation.x=-Math.PI/2; g.position.set(65,0,48); scene.add(g);
+{ const g=new THREE.Mesh(new THREE.PlaneGeometry(320,280),S(0x9a9a80,0,1,{map:tx('forest_leaves_02_diff',[60,52]),normalMap:tx('forest_leaves_02_nor',[60,52],1)})); g.rotation.x=-Math.PI/2; g.position.set(65,0,48); scene.add(g);
   const av=new THREE.Mesh(new THREE.PlaneGeometry(108,8),M.asph); av.rotation.x=-Math.PI/2; av.position.set(64,0.03,44); scene.add(av);
   const ca=new THREE.Mesh(new THREE.PlaneGeometry(8,80),M.asphV); ca.rotation.x=-Math.PI/2; ca.position.set(62,0.045,48); scene.add(ca);
   const pl=new THREE.Mesh(new THREE.CircleGeometry(10,32),S(0x8a8478,0,0.95,{map:rep(tConc,4,4)})); pl.rotation.x=-Math.PI/2; pl.position.set(62,0.06,44); scene.add(pl);
@@ -300,12 +301,16 @@ function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt;
   if((flT+=dt)>0.09){ flT=0; FLICK.forEach(m=>{ m.visible=Math.random()>0.12; }); }
   holdT-=dt; updGuards(dt); night(dt); ui(); if((mapT+=dt)>0.15){ mapT=0; drawMap(); } ren.render(scene,cam); requestAnimationFrame(loop); }
 document.getElementById('load').remove(); setDay(false); reset(); requestAnimationFrame(loop); if(window.llegada) llegada();
-window.SENDA={ren:()=>ren,scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>false,keep:()=>[...GUARDS.map(G=>G.g),...HATCH.map(h=>h.lid),...BK.loot.map(l=>l.m),...FLICK,...(window.__FL||[]),...FLOOD],audio:()=>({AC,master}),audioInit:()=>audioInit()};
+window.SENDA={estetica:()=>({ // Antiguo Oasis de noche: luna fría, selva, focos cálidos del campamento federal
+  entorno:{base:0x0a1018,mate:0.12,brillante:1.0,paneles:[[0x6a80b0,1.8,0,9,0,14,14],[0x2a4a2a,1.0,8,1,0,6,2],[0xffe8c0,2.2,-7,3,5,2,1]]},
+  brillo:{fuerza:0.6,radio:0.45,umbral:0.86}, sombras:()=>GUARDS.map(G=>[G.g,0.45]) }),
+  ren:()=>ren,scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>false,keep:()=>[...GUARDS.map(G=>G.g),...HATCH.map(h=>h.lid),...BK.loot.map(l=>l.m),...FLICK,...(window.__FL||[]),...FLOOD],audio:()=>({AC,master}),audioInit:()=>audioInit()};
 window.__R={set(x,z,y,p){ px=x; pz=z; if(y!=null) yaw=y; if(p!=null) pitch=p; }, get s(){ return {px,pz,yaw,UNDER,SUSP,BAG,DONE,CAUGHT,guards:GUARDS.map(G=>({x:G.g.position.x,z:G.g.position.z,down:G.down}))}; }, enter, leave, act:()=>ladAct&&ladAct(), get lad(){ return lad.style.display==='block'?lad.textContent:''; }, day:setDay, G:GUARDS};
 }
 </script>
 <script src="viaje.js"></script>
 <script src="sfx.js"></script>
+<script src="estetica.js"></script>
 <script src="perf.js"></script>
 </body>
 </html>

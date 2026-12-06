@@ -3,7 +3,7 @@
      entorno: {base, paneles:[[color, intensidad, x, y, z, ancho, alto], ...], mate, brillante}
         → luz por imagen: una «habitación» pequeña con paneles de color se convierte en mapa de entorno (PMREM).
           Metales, charcos y cascos reflejan la paleta del mundo. Se calcula una vez; luego cuesta casi nada.
-     brillo: {fuerza, radio, umbral}
+     brillo: {fuerza, radio, umbral, gamma}   (gamma:false en páginas que no usan salida sRGB: Teseo y EP-7)
         → resplandor solo en lo muy luminoso (neones, pantallas, motores). Solo en calidad alta y sin pantalla táctil;
           se dibuja a media resolución. Si las librerías no cargan, no pasa nada.
      sombras: () => [[objeto, radio], ...]
@@ -42,7 +42,7 @@
       .then(()=>Promise.all([script('postprocessing/RenderPass.js'),script('postprocessing/ShaderPass.js'),script('postprocessing/UnrealBloomPass.js')]))
       .then(()=>{ const w=innerWidth, h=innerHeight; comp=new THREE.EffectComposer(ren); comp.addPass(new THREE.RenderPass(scene,cam));
         comp.addPass(new THREE.UnrealBloomPass(new THREE.Vector2(w/2,h/2),B.fuerza||0.8,B.radio||0.5,B.umbral!=null?B.umbral:0.8));
-        comp.addPass(new THREE.ShaderPass(THREE.GammaCorrectionShader)); ajustar(); return true; })
+        if(B.gamma!==false) comp.addPass(new THREE.ShaderPass(THREE.GammaCorrectionShader)); ajustar(); return true; })
       .catch(e=>{ console.info('Resplandor no disponible; sigue sin él.'); comp=null; return false; }); }
   function ajustar(){ if(!comp) return; comp.setPixelRatio(Math.min(ren.getPixelRatio(),1)); comp.setSize(innerWidth,innerHeight); }
   addEventListener('resize',()=>setTimeout(ajustar,0));

@@ -1128,11 +1128,15 @@ function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt;
   ambUpdate();
   ui(); if(Math.round(t0*10)%2===0) drawMap(); ren.render(scene,cam); requestAnimationFrame(loop); }
 requestAnimationFrame(loop);
-window.SENDA={audio:()=>({AC,master}),audioInit:()=>audioInit(),ren:()=>ren,scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>EXT,FLY:()=>FLY,TURM:()=>TURM}; // para perf.js (calidad, distancia de dibujo y caché)
+window.SENDA={estetica:()=>({ // el Teseo: luz ámbar cálida de nave habitada (sin gramática canónica todavía; suposición)
+  entorno:{base:0x14100c,mate:0.2,brillante:1.0,paneles:[[0xffb060,2.0,0,7,0,10,3],[0xfff0d8,1.4,-8,3,0,3,2],[0x4fc8d8,1.0,8,2,4,2,1]]},
+  brillo:{fuerza:0.6,radio:0.4,umbral:0.85,gamma:false} }),
+  audio:()=>({AC,master}),audioInit:()=>audioInit(),ren:()=>ren,scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>EXT,FLY:()=>FLY,TURM:()=>TURM}; // para perf.js (calidad, distancia de dibujo y caché)
 }
 </script>
 <script src="viaje.js"></script>
 <script src="sfx.js"></script>
+<script src="estetica.js"></script>
 <script src="perf.js"></script>
 </body>
 </html>

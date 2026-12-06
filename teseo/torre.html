@@ -84,10 +84,11 @@ scene.fog=new THREE.FogExp2(0x8a6a70,0.0085);
 const tGrate=ctex(128,128,(g,w,h)=>{ g.fillStyle='#4a4644'; g.fillRect(0,0,w,h); g.strokeStyle='#2a2826'; g.lineWidth=3; for(let i=0;i<w;i+=16){ g.beginPath(); g.moveTo(i,0); g.lineTo(i,h); g.stroke(); g.beginPath(); g.moveTo(0,i); g.lineTo(w,i); g.stroke(); } SEED=3; for(let i=0;i<300;i++){ g.fillStyle=`rgba(${120+rnd()*60|0},70,40,.25)`; g.fillRect(rnd()*w,rnd()*h,3,3); } });
 const CCOL=['#8a3a2e','#2a5a6a','#3a6a4a','#7a6a3a','#6a3a4a','#2a3a5a'];
 const tCont=CCOL.map((c,i)=>ctex(128,64,(g,w,h)=>{ g.fillStyle=c; g.fillRect(0,0,w,h); g.fillStyle='rgba(0,0,0,.25)'; for(let x=0;x<w;x+=5) g.fillRect(x,0,2,h); SEED=7+i; g.fillStyle='rgba(120,60,20,.35)'; for(let k=0;k<14;k++) g.fillRect(rnd()*w,rnd()*h,3+rnd()*4,6+rnd()*14); }));
-const M={ grate:S(0xffffff,0.5,0.6,{map:rep(tGrate,30,24)}), grateS:S(0xffffff,0.5,0.6,{map:rep(tGrate,4,1)}), metal:S(0x6a6e74,0.7,0.45), rust:S(0x7a4a32,0.4,0.7), dark:cm(0x1c1c22),
+const TXL=new THREE.TextureLoader(); const tx=(n,r,lin)=>{ const t=TXL.load('img/tex/'+n+'.jpg'); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(r[0],r[1]); if(!lin) t.encoding=THREE.sRGBEncoding; t.anisotropy=8; return t; }; // texturas CC0 de Poly Haven (img/tex/LEEME.md)
+const M={ grate:S(0xb8b0a8,0.6,0.55,{map:tx('metal_plate_diff',[24,18]),normalMap:tx('metal_plate_nor',[24,18],1)}), grateS:S(0xffffff,0.6,0.5,{map:tx('metal_grate_rusty_diff',[6,1]),normalMap:tx('metal_grate_rusty_nor',[6,1],1)}), metal:S(0x6a6e74,0.7,0.45), rust:S(0x7a4a32,0.4,0.7), dark:cm(0x1c1c22),
   wood:cm(0x6a4a30), rail:S(0x3a3a3e,0.6,0.5), cloth:[0xd8d0c0,0x8a3a3a,0x3a6a8a,0xc8a040,0x6a8a4a].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:0.95,side:THREE.DoubleSide})),
   win:bm(0xffc880,true), winC:bm(0x9fd8ff,true), leaf:cm(0x3a6a2e), pot:cm(0x8a4a2a), tarp:S(0x4a5a3a,0,0.9), red:cm(0x8a2c1e), warm:bm(0xffd9a0,true), lampR:bm(0xff3020,true) };
-M.cont=tCont.map(t=>S(0xffffff,0.45,0.6,{map:t}));
+const CNOR=tx('container_side_nor',[2,1],1); M.cont=tCont.map(t=>S(0xffffff,0.45,0.6,{map:t,normalMap:CNOR}));
 // ===== andar por plataformas, balcones y escaleras =====
 // W: zonas pisables; cada una con su altura (o rampa). La altura del jugador es la de la zona más cercana a la que ya tenía (paso máx. 0,55 m).
 const W=[], OB=[]; let py=0;
