@@ -224,6 +224,7 @@ function windows(){ WINS.forEach(([id,,axis,at,a,b,yl,yh])=>{ const r=ROOMS.find
   axis==='x'?box(at-0.01,a,at+0.01,b,y+yl,y+yh,M.glass):box(a,at-0.01,b,at+0.01,y+yl,y+yh,M.glass);
   const k=axis==='x'; [[a,a+0.06],[b-0.06,b]].forEach(([p,q])=>k?box(at-0.08,p,at+0.08,q,y+yl,y+yh,M.frame):box(p,at-0.08,q,at+0.08,y+yl,y+yh,M.frame)); }); }
 function pointL(x,y,z,c,i,d){ const l=new THREE.PointLight(c,i,d||9,2); l.position.set(x,y,z); grp.add(l); lights.push(l); return l; }
+let MECHEYE=null, SEAT=false; // cabina de la mecha de Juanda
 function build(ver){ if(grp) scene.remove(grp); grp=new THREE.Group(); scene.add(grp); fgrp=new THREE.Group(); grp.add(fgrp); cur=null; obst={0:[],1:[]}; lights=[]; doorObjs=[]; flick=[];
   const P=ver==='pecio';
   // suelos y forjados
@@ -335,7 +336,13 @@ function mecha(x,z,P){ const g=new THREE.Group(), add=(geo,mat,px,py,pz,rx,ry,rz
   [-0.8,0.8].forEach((zz,i)=>{ add(B(1.1,0.32,0.75),Bm,-0.1,0.16,zz); add(B(0.35,0.2,0.3),M.dark,-0.75,0.1,zz); add(B(0.42,1.35,0.42),i?A:Gm,0.15,1.0,zz,0,0,-0.25); add(C(0.27,0.55),M.steel,-0.05,1.68,zz,Math.PI/2);
     add(B(0.5,1.25,0.5),i?Gm:A,0.1,2.25,zz,0,0,0.35); add(C(0.06,1.1),M.steel,0.42,1.4,zz,0,0,-0.2); add(C(0.33,0.6),M.dark,0.2,2.85,zz,Math.PI/2); });
   add(B(1.3,0.45,2.2),Bm,0.1,3.05,0); add(B(2.4,1.55,2.0),A,-0.05,3.95,0); add(C(0.78,2.0),A,-1.2,3.95,0,Math.PI/2);
-  add(B(0.5,0.9,1.6),M.glass,-1.55,4.1,0,0,0,0.5); add(B(0.05,0.12,2.02),M.haz,0.6,3.4,0); add(B(0.9,0.6,0.05),Cm,0.2,4.1,1.03); add(B(0.7,0.5,0.04),Gm,-0.4,3.7,-1.02);
+  add(B(0.5,0.9,1.6),M.glass,-1.55,4.1,0,0,0,0.5);
+  { const inn=new THREE.MeshStandardMaterial({color:0x3a3530,roughness:0.85,side:THREE.BackSide}), no=new THREE.MeshBasicMaterial({visible:false});
+    add(B(2.3,1.45,1.9),[inn,no,inn,inn,inn,inn],-0.05,3.95,0); // por dentro, sin pared delantera: se ve por el parabrisas
+    add(B(0.45,0.1,0.5),cm(0x5a3a28),-0.8,3.45,0); add(B(0.1,0.6,0.5),cm(0x5a3a28),-0.57,3.75,0); // asiento
+    add(B(0.3,0.3,1.3),M.dark,-1.62,3.5,0,0,0,0.3); [[-0.4,0xffb648],[0,0x6fd3ff],[0.4,0x7dff9a]].forEach(([o,c])=>add(B(0.02,0.16,0.26),new THREE.MeshBasicMaterial({color:c}),-1.5,3.7,o,0,0,0.3));
+    [-0.22,0.22].forEach(o=>{ add(C(0.02,0.3),M.dark,-1.2,3.5,o); add(new THREE.SphereGeometry(0.04,8,6),M.red,-1.2,3.66,o); });
+    const eye=new THREE.Object3D(); eye.position.set(-1.0,4.08,0); g.add(eye); MECHEYE=eye; } add(B(0.05,0.12,2.02),M.haz,0.6,3.4,0); add(B(0.9,0.6,0.05),Cm,0.2,4.1,1.03); add(B(0.7,0.5,0.04),Gm,-0.4,3.7,-1.02);
   const pan=add(B(0.8,0.7,0.04),Cm,0.3,3.95,-1.25,0,0.9,0); add(B(0.6,0.35,0.5),M.dark,0.3,4.85,0); add(B(0.2,0.12,0.25),M.amb,-0.1,4.85,0);
   [0.45,-0.45].forEach(zz=>{ add(C(0.11,1.1),M.dark,1.05,4.55,zz); add(C(0.22,0.6),M.frame,1.2,3.6,zz,0,0,1.2); });
   // brazo izquierdo montado (grande) y hombro derecho vacío con cables colgando
@@ -811,11 +818,14 @@ function whereAmI(){ if(TURM) return [5,'Torreta dorsal','Cañón láser ligero,
 let lastRoom='';
 function ui(){ let [n,nm,note]=whereAmI(); const arm=lvl===1&&Math.hypot(px-17.2,pz-2.35)<1.3; if(arm) note='Armero blindado: cerrado con llave · la llave la guarda Isthar'; const key=n+nm+lvl+arm; if(key!==lastRoom){ lastRoom=key; rn.innerHTML=''; const i=document.createElement('i'); i.textContent=n||'·'; rn.append(i,document.createTextNode(nm)); ra.textContent=(lvl?'Cubierta superior':'Cubierta de vida')+(px>=18&&px<30&&lvl===0?' · hangar':'')+' · '+note; drawMap(); }
   if(TURM&&TFLY){ lad.style.display='block'; lad.textContent='✈ Volver a pilotar'; return; }
-  const nl=!TURM&&nearLadder(), nt=TURM||nearTurret(), nc=!nl&&!nt&&nearCockpit(), nz=!nl&&!nt&&!nc&&nearCaza(); lad.style.display=(nl||nc||nt||nz)?'block':'none'; if(nz) lad.textContent='✈ Pilotar el caza'; if(nl) lad.textContent=lvl?'Bajar al comedor':'Subir al mando'; else if(nt) lad.textContent=TURM?'Bajar de la torreta':'Subir a la torreta'; else if(nc) lad.textContent='✈ Pilotar el Teseo';
+  const nl=!TURM&&nearLadder(), nt=TURM||nearTurret(), nc=!nl&&!nt&&nearCockpit(), nz=!nl&&!nt&&!nc&&nearCaza(); const nmc=SEAT||(!nl&&!nt&&!nc&&!nz&&nearMech()); lad.style.display=(nl||nc||nt||nz||nmc)?'block':'none'; if(nmc) lad.textContent=SEAT?'Bajar de la mecha':'🤖 Subir a la mecha de Juanda'; if(nz) lad.textContent='✈ Pilotar el caza'; if(nl) lad.textContent=lvl?'Bajar al comedor':'Subir al mando'; else if(nt) lad.textContent=TURM?'Bajar de la torreta':'Subir a la torreta'; else if(nc) lad.textContent='✈ Pilotar el Teseo';
   document.querySelectorAll('[data-deck]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.deck===(px>=18&&lvl===0?'h':String(lvl))))); }
-lad.addEventListener('click',()=>{ if(FLY){ if(!CZ) toTurret(); return; } if(nearCaza()){ enterFly('caza'); return; } if(TURM||nearTurret()){ turret(); return; } if(nearLadder()){ climb(); lastRoom=''; } else if(nearCockpit()) enterFly(); });
+lad.addEventListener('click',()=>{ if(SEAT||nearMech()){ mechSeat(!SEAT); return; } if(FLY){ if(!CZ) toTurret(); return; } if(nearCaza()){ enterFly('caza'); return; } if(TURM||nearTurret()){ turret(); return; } if(nearLadder()){ climb(); lastRoom=''; } else if(nearCockpit()) enterFly(); });
 // ===== viaje rápido a EP-7: desde la cabina o con el botón =====
+// sentarse en la cabina de la mecha de Juanda: se mira por el parabrisas hacia la proa del hangar
+function mechSeat(on){ SEAT=on; if(on){ yaw=Math.PI/2; pitch=-0.1; } }
 const nearCockpit=()=>lvl===1&&px<2.7&&!nearLadder();
+const nearMech=()=>lvl===0&&!EXT&&!FLY&&MECHEYE&&Math.hypot(px-27.4,pz-5.0)<3.4;
 function warpFX(dir,done){ const w=document.createElement('canvas'); w.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:60;pointer-events:none'; document.body.appendChild(w);
   const W=w.width=innerWidth, H=w.height=innerHeight, g=w.getContext('2d'), D=Math.hypot(W,H)/2, st=[...Array(320)].map(()=>({a:Math.random()*6.283,r:0.04+Math.random()*0.9,s:0.4+Math.random()})), T=dir>0?1700:1400, t0=performance.now();
   (function f(now){ const k=Math.min(1,(now-t0)/T), p=dir>0?k*k:Math.pow(1-k,1.6); g.clearRect(0,0,W,H); g.fillStyle=`rgba(2,6,14,${Math.min(1,p*1.6)})`; g.fillRect(0,0,W,H);
@@ -927,7 +937,7 @@ bbp.addEventListener('click',()=>{ bp.style.display='block'; bbp.setAttribute('a
 document.getElementById('bpdl').addEventListener('click',()=>{ try{ bpc.toBlob(bl=>{ if(!bl) return; const a=document.createElement('a'); a.href=URL.createObjectURL(bl); a.download='Plano_Teseo.png'; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1500); },'image/png'); }catch(e){} });
 document.getElementById('bpx').addEventListener('click',()=>{ bp.style.display='none'; bbp.setAttribute('aria-pressed','false'); });
 // ===== controles =====
-const keys={}; addEventListener('keydown',e=>{ keys[e.code]=true; if(e.code==='Space'&&(TURM||FLY)){ e.preventDefault(); fire(); } if(e.code==='KeyE'){ if(FLY){ if(!CZ) toTurret(); return; } if(nearCaza()){ enterFly('caza'); return; } if(TURM||nearTurret()){ turret(); return; } if(nearLadder()){ climb(); lastRoom=''; } else if(nearCockpit()) enterFly(); } if(e.code==='Escape'&&bp.style.display==='block') document.getElementById('bpx').click(); }); addEventListener('keyup',e=>keys[e.code]=false);
+const keys={}; addEventListener('keydown',e=>{ keys[e.code]=true; if(e.code==='Space'&&(TURM||FLY)){ e.preventDefault(); fire(); } if(e.code==='KeyE'&&(SEAT||nearMech())){ mechSeat(!SEAT); return; } if(e.code==='KeyE'){ if(FLY){ if(!CZ) toTurret(); return; } if(nearCaza()){ enterFly('caza'); return; } if(TURM||nearTurret()){ turret(); return; } if(nearLadder()){ climb(); lastRoom=''; } else if(nearCockpit()) enterFly(); } if(e.code==='Escape'&&bp.style.display==='block') document.getElementById('bpx').click(); }); addEventListener('keyup',e=>keys[e.code]=false);
 const ptrs=new Map(); let pinch=0; cv.addEventListener('pointerdown',e=>{ ptrs.set(e.pointerId,[e.clientX,e.clientY]); }); cv.addEventListener('pointerup',e=>{ ptrs.delete(e.pointerId); pinch=0; }); cv.addEventListener('pointercancel',e=>{ ptrs.delete(e.pointerId); pinch=0; });
 let drag=null; cv.addEventListener('pointerdown',e=>{ drag={x:e.clientX,y:e.clientY,id:e.pointerId}; cv.setPointerCapture(e.pointerId); cv.style.cursor='grabbing'; });
 cv.addEventListener('pointermove',e=>{ if(ptrs.has(e.pointerId)) ptrs.set(e.pointerId,[e.clientX,e.clientY]); if(EXT&&ptrs.size===2){ const [a,b]=[...ptrs.values()], dd=Math.hypot(a[0]-b[0],a[1]-b[1]); if(pinch) er=Math.max(18,Math.min(110,er*pinch/dd)); pinch=dd; return; } if(!drag||drag.id!==e.pointerId) return; if(EXT){ eth-=(e.clientX-drag.x)*0.006; eph=Math.max(-1.2,Math.min(1.3,eph+(e.clientY-drag.y)*0.004)); drag.x=e.clientX; drag.y=e.clientY; return; } if(FLY){ fdrag[0]+=e.clientX-drag.x; fdrag[1]+=e.clientY-drag.y; drag.x=e.clientX; drag.y=e.clientY; return; } yaw-=(e.clientX-drag.x)*0.005; pitch=Math.max(-1.2,Math.min(1.2,pitch-(e.clientY-drag.y)*0.004)); drag.x=e.clientX; drag.y=e.clientY; });
@@ -1093,8 +1103,9 @@ function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt;
     cam.position.set(12.45+Math.sin(yaw)*0.35,8.75,5.0+Math.cos(yaw)*0.35); cam.rotation.set(pitch,yaw,0); ambUpdate(); ui(); ren.render(scene,cam); requestAnimationFrame(loop); return; }
   let f=0,s=0; if(keys.KeyW||keys.ArrowUp)f+=1; if(keys.KeyS||keys.ArrowDown)f-=1; if(keys.KeyA)s-=1; if(keys.KeyD)s+=1; if(keys.ArrowLeft)yaw+=1.8*dt; if(keys.ArrowRight)yaw-=1.8*dt;
   f-=jv[1]; s+=jv[0]; const sp=(keys.ShiftLeft?3.2:1.9)*dt, L=Math.hypot(f,s); if(L>1){f/=L;s/=L;}
+  if(SEAT){ f=0; s=0; }
   if(f||s){ const fx=-Math.sin(yaw), fz=-Math.cos(yaw), rx=Math.cos(yaw), rz=-Math.sin(yaw); tryMove((fx*f+rx*s)*sp,(fz*f+rz*s)*sp); }
-  cam.position.set(px,py+1.62,pz); cam.rotation.set(pitch,yaw,0);
+  if(SEAT&&MECHEYE) MECHEYE.getWorldPosition(cam.position); else cam.position.set(px,py+1.62,pz); cam.rotation.set(pitch,yaw,0);
   doorObjs.forEach(d=>{ const near=d.lvl===lvl&&Math.hypot(px-d.x,pz-d.z)<1.7; d.open+=((near?1:0)-d.open)*Math.min(1,dt*6); d.leaf.position.x=d.open*1.02; d.leaf.visible=d.open<0.97; });
   hover.forEach((o,i)=>{ if(o.parent){ o.position.y=1.7+Math.sin(t0*1.6+i)*0.06; o.rotation.y+=dt*0.2; } });
   flick.forEach((l,i)=>{ l.intensity=Math.sin(t0*13+i*7)>0.6?0.05:0.55; });
