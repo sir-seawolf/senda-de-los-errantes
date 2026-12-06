@@ -1,6 +1,6 @@
 # Contrato público de los recorridos 3D (`teseo/`)
 
-Borrador 3 · 2026-12-06. Lo que aquí figura es lo único en lo que otro sistema (el motor narrativo y táctico, `juego_qs`, el lanzador) puede apoyarse. Todo lo demás es interno y puede cambiar sin aviso.
+Borrador 4 · 2026-12-06. Nota: en `viajes.json`, `contenedores` cambió solo de nombre visible («el rescate y el taller del carnicero»); su `id` y su `url` siguen igual. La «zona de contenedores» del canon es `torre`. Lo que aquí figura es lo único en lo que otro sistema (el motor narrativo y táctico, `juego_qs`, el lanzador) puede apoyarse. Todo lo demás es interno y puede cambiar sin aviso.
 
 ## 1. Garantía de independencia
 
@@ -46,6 +46,7 @@ Compatibilidad: se pueden **añadir** campos y entradas; no se quitan ni se camb
 | `finca.html#ruinas` | Aparece en el sendero oeste, viniendo de las ruinas. |
 | `contenedores.html` | Episodio 1, el rescate (cap. 8). |
 | `contenedores.html#taller` | Episodio 2, el taller del carnicero (cap. 9). |
+| `torre.html` | La torre de comunicaciones y su suburbio de contenedores (cap. 11). Sin hashes todavía. |
 
 Sin hash, cada página arranca en su punto por defecto. Un hash desconocido se ignora. Algunos hashes se borran de la barra tras usarse (`replaceState`); eso no forma parte del contrato.
 
@@ -78,6 +79,10 @@ Emitidos hoy:
   - `{lugar:'contenedores', tipo:'mision', id:'taller', resultado:'cumplida', kais:true}` al desplegar la cápsula hotpoi.
 
 - `finca.html`: `{lugar:'finca', tipo:'zona', id:<zona>}`.
+- `torre.html` (cap. 11, la zona de contenedores):
+  - `{lugar:'torre', tipo:'zona', id:<zona>, altura:<m>}`.
+  - `{lugar:'torre', tipo:'personaje', id:'becky', estado:'a-medio-convertir'}`.
+  - `{lugar:'torre', tipo:'vehiculo', id:'teseo', estado:'encendido'}` cuando se arranca el vehículo del taller.
 - `ep7.html`:
   - `{lugar:'ep7', tipo:'zona', id:<sala>, nivel:<n>}`.
   - `{lugar:'ep7', tipo:'combate', id:'cap47-vuelo'|'cap47-casco', fase:'inicio'}` y, al terminar, `fase:'fin', resultado:'victoria'|'derrota', puntos:<n>`. Los `id` coinciden con los de `viajes.json`.

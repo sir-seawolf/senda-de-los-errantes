@@ -5,8 +5,9 @@
       "destinos": [
         { "id": "finca", "tipo": "zona", "nombre": "La finca de Totovía", "caps": "5, 6, 10, 11, 13", "url": "finca.html", "estado": "disponible", "texto": "La mansión victoriana en el claro, la casita de servicio, el taller donde nació Becky y la cuadra de Orange y Flash." },
         { "id": "ruinas", "tipo": "zona", "nombre": "Antiguo Oasis: las ruinas y los búnkeres", "caps": "7", "url": "ruinas.html", "estado": "disponible", "texto": "Al oeste de la finca, por el sendero del bosque. De noche, entre federales: llena la mochila en su búnker sin que te vean." },
-        { "id": "contenedores", "tipo": "zona", "nombre": "Oasis: la zona de contenedores", "caps": "8, 9", "url": "contenedores.html", "estado": "disponible", "texto": "Lluvia y neón en la capital. Dos episodios: el rescate de Miguel con runas de azúcar y el taller del carnicero, donde aparece Kais." },
-        { "id": "cap09-taller", "tipo": "episodio", "nombre": "El taller del carnicero", "caps": "9", "url": "contenedores.html#taller", "estado": "disponible", "texto": "Bajo la autocaravana del vendedor, el taller del horror… y una droide a medio montar que te llama papá." }
+        { "id": "contenedores", "tipo": "zona", "nombre": "Oasis: el rescate y el taller del carnicero", "caps": "8, 9", "url": "contenedores.html", "estado": "disponible", "texto": "Lluvia y neón en la capital. Dos episodios: el rescate de Miguel con runas de azúcar y el taller del carnicero, donde aparece Kais." },
+        { "id": "cap09-taller", "tipo": "episodio", "nombre": "El taller del carnicero", "caps": "9", "url": "contenedores.html#taller", "estado": "disponible", "texto": "Bajo la autocaravana del vendedor, el taller del horror… y una droide a medio montar que te llama papá." },
+        { "id": "torre", "tipo": "zona", "nombre": "Oasis: la zona de contenedores (la torre)", "caps": "11", "url": "torre.html", "estado": "disponible", "texto": "El suburbio vertical de contenedores apilados alrededor de la vieja torre de comunicaciones: vuestra casa, la caseta de Isthar y el taller donde nació el Teseo." }
       ] },
     { "id": "teseo", "nombre": "El Teseo", "epoca": "hoy", "texto": "La nave de contenedores que se reconstruye a sí misma.",
       "destinos": [
