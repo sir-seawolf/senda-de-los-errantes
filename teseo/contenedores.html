@@ -99,8 +99,16 @@ tower(-30,-30,-6,10,80); tower(104,-20,130,20,90); tower(40,-40,70,-10,110); tow
 // neones verticales y carteles (textos inventados)
 const NEON=[]; [['NOODLES','#ff5ab4',8,26.9,12,0],['REPUESTOS','#5fe0ff',42,26.9,8,0],['HOTEL','#ffd25a',70,26.9,14,0],['CRÉDITO RÁPIDO','#7dff9a',90,26.9,10,0],['24 H','#ff5ab4',14,41.1,7,Math.PI],['FARMACIA','#7dff9a',86,41.1,9,Math.PI]].forEach(([t,c,x,z,y,ry])=>{
   const m=new THREE.MeshBasicMaterial({map:neonTex(t,c,256,64)}); const p=add(P(4,1),m,x,y,z+(ry?-0.02:0.02),0,ry); NEON.push(p); });
+NEON.forEach(n=>n.material.toneMapped=false);
 const vneon=(t,c,x,z,y,ry)=>{ const m=new THREE.MeshBasicMaterial({map:neonTex(t,c,64,256)}); NEON.push(add(P(1,4),m,x,y,z,0,ry)); };
-vneon('BAR','#ffb648',33.6,27.4,6.5,0); vneon('TALLER','#5fe0ff',64.6,27.4,7,0); vneon('BAÑOS','#ff7ad0',26.5,41.4,8,Math.PI);
+vneon('BAR','#ffb648',33.6,27.4,6.5,0); vneon('TALLER','#5fe0ff',64.6,27.4,7,0); vneon('BAÑOS','#ff7ad0',26.5,41.4,8,Math.PI); NEON.forEach(n=>n.material.toneMapped=false);
+// charcos (DLC Oasis: «un caramelo de neón reflejado en un charco»): casi espejo, reflejan la luz por imagen de estetica.js
+{ const pm=new THREE.MeshStandardMaterial({color:0x07060c,metalness:0.95,roughness:0.07,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}); SEED=97;
+  const charco=(x,z,a,b,y)=>{ const m=new THREE.Mesh(new THREE.CircleGeometry(1,18),pm); m.rotation.x=-Math.PI/2; m.rotation.z=rnd()*3; m.scale.set(a,b,1); m.position.set(x,y,z); grp.add(m); };
+  for(let i=0;i<16;i++) charco(3+rnd()*94,31+rnd()*6,0.6+rnd()*1.6,0.4+rnd()*0.9,0.028);
+  [[31,44,0.8,1.6],[36,56,1.4,0.9],[44,70,1.8,1.0],[58,60,1.2,0.8],[64,72,1.0,1.4]].forEach(([x,z,a,b])=>charco(x,z,a,b,0.035)); }
+// derrame de color de los neones sobre la calle mojada (dos luces, no una por cartel)
+[[8,29.5,0xff5ab4],[90,29.5,0x7dff9a]].forEach(([x,z,c])=>{ const l=new THREE.PointLight(c,1.1,12,1.8); l.position.set(x,4,z); grp.add(l); });
 // farolas
 const LAMPS=[]; [[18,27.6],[52,40.4],[74,27.6],[92,40.4]].forEach(([x,z])=>{ add(C(0.08,0.12,6,8),M.metal,x,3,z); add(B(1.2,0.15,0.3),M.dark,x+(z<34?0:0)-0.0,6,z+(z<34?0.5:-0.5)); add(P(1,0.25),bm(0xfff0d0),x,5.92,z+(z<34?0.5:-0.5),Math.PI/2);
   const l=new THREE.PointLight(0xffe0c0,1.4,18,1.6); l.position.set(x,5.6,z+(z<34?0.8:-0.8)); grp.add(l); LAMPS.push(l); obst.push([x-0.2,z-0.2,x+0.2,z+0.2]); });
@@ -391,13 +399,19 @@ function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt;
 document.getElementById('load').remove(); startEp(location.hash==='#taller'?2:1);
 // figura GLB opcional de Kais (si no está o no carga, se queda la sencilla)
 addEventListener('load',()=>{ if(!window.SENDA_MODELO) return; SENDA_MODELO.poner('modelos/kais.glb',[KAIS],{altura:1.38,paneles:true,ojos:false,anim:'idle'}); SENDA_MODELO.poner('modelos/kais.glb',[KAISF],{altura:1.38,paneles:true,ojos:true,anim:'idle'}); }); requestAnimationFrame(loop); if(window.llegada) llegada();
-window.SENDA={ren:()=>ren,scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>false,keep:()=>[...NEON,...LAMPS,...YLIGHTS],audio:()=>({AC,master}),audioInit:()=>audioInit()};
+window.SENDA={estetica:()=>({
+  // Oasis (DLC Oasis §12–13): neón difuminado por niebla y lluvia fina; niveles bajos con niebla, humedad y generadores
+  entorno:{base:0x0a0812,mate:0.25,brillante:1.4,paneles:[[0xff5ab4,3,-8,3,-6,6,1.2],[0x5fe0ff,3,8,4,5,5,1],[0xffb648,2.2,0,2,9,8,2],[0x6a4ac8,1.2,0,9,0,14,14],[0x7dff9a,1.5,-9,1.5,6,3,0.8]]},
+  brillo:{fuerza:0.85,radio:0.45,umbral:0.86},
+  sombras:()=>[...RUNES.map(r=>[r.g,1.3]),[VAN,3.2],...AGENTS.map(a=>[a,0.45]),[MIGUEL,0.45],[NAD2,0.45],[ISTHAR,0.42],[LUIS,0.35],[KAISF,0.38],[CRIX,0.45,0.075],[NADINE,0.5,0.075],[KAIS,0.4],[LUISU,0.35],[CAP,0.7],[ILLU,0.45]] }),
+  ren:()=>ren,scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>false,keep:()=>[...NEON,...LAMPS,...YLIGHTS],audio:()=>({AC,master}),audioInit:()=>audioInit()};
 window.__C={set(x,z,y,p){ px=x; pz=z; if(y!=null) yaw=y; if(p!=null) pitch=p; }, get s(){ return {px,pz,yaw,EP,ST,VIT,ROOFED,UNDER,chase,van:VAN.position.x}; }, act:()=>ladAct&&ladAct(), get lad(){ return lad.style.display==='block'?lad.textContent:''; }, ep:startEp, get obj(){ return bag.textContent; }};
 }
 </script>
 <script src="viaje.js"></script>
 <script src="sfx.js"></script>
 <script src="modelos.js"></script>
+<script src="estetica.js"></script>
 <script src="perf.js"></script>
 </body>
 </html>

@@ -57,7 +57,7 @@
     items.forEach(it=>{ const near=it.big||p.distanceTo(it.c)-it.r<R; if(near!==it.f){ it.f=near; it.o.layers.set(near?0:1); } }); }
   function uncullAll(){ items.forEach(it=>{ if(!it.f){ it.f=true; it.o.layers.set(0); } }); }
   function apply(){ ren.setPixelRatio(Math.min(devicePixelRatio,Q==='alta'?2:1)); dispatchEvent(new Event('resize')); lightsOn(Q==='alta');
-    const b=$('bq'); if(b){ b.textContent='Calidad: '+Q; b.setAttribute('aria-pressed',String(Q==='alta')); } }
+    const b=$('bq'); if(b){ b.textContent='Calidad: '+Q; b.setAttribute('aria-pressed',String(Q==='alta')); } try{ dispatchEvent(new CustomEvent('teseo-calidad',{detail:Q})); }catch(e){} }
   // botón en el menú, junto a «Por fuera»
   const be=$('bext'); if(be&&!$('bq')){ const b=document.createElement('button'); b.id='bq'; b.type='button'; be.parentNode.appendChild(b);
     b.addEventListener('click',()=>{ Q=Q==='alta'?'baja':'alta'; auto=false; try{ localStorage.setItem(KEY,Q); }catch(e){} apply(); toast(Q==='alta'?'Calidad alta: más luces y más distancia de dibujo':'Calidad baja: más fluido en móviles modestos'); }); }
