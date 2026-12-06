@@ -816,15 +816,17 @@ const rn=document.getElementById('rn'), ra=document.getElementById('ra'), lad=do
 function whereAmI(){ if(TURM) return [5,'Torreta dorsal','Cañón láser ligero, artillería de la nave · arrastra para apuntar · Disparar o espacio']; if(inStair(px,pz)) return [0,'Escalera del hangar','Baja de la plataforma al suelo del hangar'];
   if(px>=18&&px<30&&lvl===0) return [14,HANG.name,HANG.note]; if(px>=18&&lvl===1) return [0,'Plataforma del hangar','Pasarela a 2,9 m sobre el hangar'];
   const r=ROOMS.find(r=>r[3]===lvl&&px>=r[4]&&px<=r[6]&&pz>=r[5]&&pz<=r[7]); return r?[r[1],r[2],r[8]]:[0,'',''] }
-let lastRoom='';
-function ui(){ let [n,nm,note]=whereAmI(); const arm=lvl===1&&Math.hypot(px-17.2,pz-2.35)<1.3; if(arm) note='Armero blindado: cerrado con llave · la llave la guarda Isthar'; const key=n+nm+lvl+arm; if(key!==lastRoom){ lastRoom=key; rn.innerHTML=''; const i=document.createElement('i'); i.textContent=n||'·'; rn.append(i,document.createTextNode(nm)); ra.textContent=(lvl?'Cubierta superior':'Cubierta de vida')+(px>=18&&px<30&&lvl===0?' · hangar':'')+' · '+note; drawMap(); }
+// bus opcional del contrato (CONTRATO.md §4): si nadie escucha, no pasa nada
+function sendaEv(tipo,id,extra){ try{ window.dispatchEvent(new CustomEvent('senda:evento',{detail:Object.assign({lugar:'teseo',tipo,id},extra||{})})); }catch(e){} }
+let lastRoom='', tsZona='';
+function ui(){ let [n,nm,note]=whereAmI(); const arm=lvl===1&&Math.hypot(px-17.2,pz-2.35)<1.3; if(arm) note='Armero blindado: cerrado con llave · la llave la guarda Isthar'; const key=n+nm+lvl+arm; if(key!==lastRoom){ if(nm&&nm!==tsZona){ tsZona=nm; sendaEv('zona',nm,{cubierta:lvl}); } lastRoom=key; rn.innerHTML=''; const i=document.createElement('i'); i.textContent=n||'·'; rn.append(i,document.createTextNode(nm)); ra.textContent=(lvl?'Cubierta superior':'Cubierta de vida')+(px>=18&&px<30&&lvl===0?' · hangar':'')+' · '+note; drawMap(); }
   if(TURM&&TFLY){ lad.style.display='block'; lad.textContent='✈ Volver a pilotar'; return; }
   const nl=!TURM&&nearLadder(), nt=TURM||nearTurret(), nc=!nl&&!nt&&nearCockpit(), nz=!nl&&!nt&&!nc&&nearCaza(); const nmc=SEAT||(!nl&&!nt&&!nc&&!nz&&nearMech()); lad.style.display=(nl||nc||nt||nz||nmc)?'block':'none'; if(nmc) lad.textContent=SEAT?'Bajar de la mecha':'🤖 Subir a la mecha de Juanda'; if(nz) lad.textContent='✈ Pilotar el caza'; if(nl) lad.textContent=lvl?'Bajar al comedor':'Subir al mando'; else if(nt) lad.textContent=TURM?'Bajar de la torreta':'Subir a la torreta'; else if(nc) lad.textContent='✈ Pilotar el Teseo';
   document.querySelectorAll('[data-deck]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.deck===(px>=18&&lvl===0?'h':String(lvl))))); }
 lad.addEventListener('click',()=>{ if(SEAT||nearMech()){ mechSeat(!SEAT); return; } if(FLY){ if(!CZ) toTurret(); return; } if(nearCaza()){ enterFly('caza'); return; } if(TURM||nearTurret()){ turret(); return; } if(nearLadder()){ climb(); lastRoom=''; } else if(nearCockpit()) enterFly(); });
 // ===== viaje rápido a EP-7: desde la cabina o con el botón =====
 // sentarse en la cabina de la mecha de Juanda: se mira por el parabrisas hacia la proa del hangar
-function mechSeat(on){ SEAT=on; sfx('hatch'); if(on){ yaw=Math.PI/2; pitch=-0.1; } m47.hidden=!on; }
+function mechSeat(on){ SEAT=on; sfx('hatch'); sendaEv('personaje','mecha-juanda',{estado:on?'a-bordo':'fuera'}); if(on){ yaw=Math.PI/2; pitch=-0.1; } m47.hidden=!on; }
 // desde la cabina: revivir el cap. 47, cuando la mecha (aún entera) peleó sobre el casco de EP-7 y cazó el Steelfang
 const m47=document.createElement('button'); m47.type='button'; m47.id='m47'; m47.hidden=true; m47.textContent='⏪ Cap. 47: sobre el casco de EP-7'; m47.style.cssText='position:fixed;right:16px;bottom:126px;font:700 15px Inter,sans-serif;min-height:48px;padding:10px 16px;border-radius:10px;border:0;background:#ff7a50;color:#1a0804;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.5);z-index:20';
 if(matchMedia('(pointer:coarse)').matches) m47.style.bottom='206px'; document.body.appendChild(m47); m47.addEventListener('click',()=>warpFX(1,()=>{ location.href='ep7.html#casco'; }));
@@ -1026,7 +1028,7 @@ async function saveScore(mode,rec){ const j=loadLocal(); const l=(j[mode]||[]).c
 function roundScore(won){ const b=CB.kd*100+CB.ka*350; if(!won) return b; return b+Math.round(Math.max(0,CB.hp)*5+Math.max(0,CB.sh||0)*2+Math.max(0,300-CB.t)*3); }
 function esc(t){ return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 let INI=null;
-async function finishRound(won,msg){ hudDraw(msg); const mode=CZ?'caza':'teseo', sc=roundScore(won), box=document.createElement('div'); box.className='sc'; hudE.appendChild(box);
+async function finishRound(won,msg){ hudDraw(msg); const mode=CZ?'caza':'teseo', sc=roundScore(won); sendaEv('combate',mode,{fase:'fin',resultado:won?'victoria':'derrota',puntos:sc}); const box=document.createElement('div'); box.className='sc'; hudE.appendChild(box);
   box.innerHTML=`<big>${sc.toLocaleString('es')} puntos</big>Cargando récords…`; const list=await loadScores(mode); if(!CB||!box.isConnected) return;
   const qual=sc>0&&(list.length<10||sc>list[list.length-1].s);
   const table=(l,meIdx)=>'<ol>'+l.map((x,i)=>`<li class="${i===meIdx?'me':''}">${esc(x.n)} · ${(+x.s).toLocaleString('es')}</li>`).join('')+'</ol>';
@@ -1082,7 +1084,7 @@ const nearCaza=()=>lvl===0&&!FLY&&Math.hypot(px-22.6,pz-4.95)<3.0&&!inStair(px,p
 // el Teseo pasa a ser parte del mundo; el caza sale por la rampa de popa
 function cazaSetup(){ ensureHull(); WORLD.add(hull); hull.position.set(-17,-3,-3.65); hull.visible=true; shipP.set(26,-2,16); shipQ.identity(); updWorld(); }
 function showOutside(on){ helpE.style.visibility=(on||TFLY)?'hidden':''; ensureHull(); hull.visible=on; CAZA.visible=on&&CZ; grp.visible=!on; extL.visible=extF.visible=on; hemi.intensity=on?0.9:(ver==='pecio'?0.22:0.5); mapE.style.display=on?'none':''; }
-function enterFly(mode){ if(mode==='caza'){ CZ=true; SC.set(0,0,0); } FLY=true; TFLY=false; showOutside(true); if(!CB) cbStart(); if(CZ) cazaSetup(); speed=CZ?24:14; retE.hidden=false; boutE.hidden=false; fireB.style.display='block'; lad.style.display=CZ?'none':'block'; lad.textContent='Ir a la torreta';
+function enterFly(mode){ sendaEv('combate',mode==='caza'?'caza':'teseo',{fase:'inicio'}); if(mode==='caza'){ CZ=true; SC.set(0,0,0); } FLY=true; TFLY=false; showOutside(true); if(!CB) cbStart(); if(CZ) cazaSetup(); speed=CZ?24:14; retE.hidden=false; boutE.hidden=false; fireB.style.display='block'; lad.style.display=CZ?'none':'block'; lad.textContent='Ir a la torreta';
   rn.textContent=CZ?'Pilotando el caza':'Pilotando el Teseo'; ra.textContent='W/S potencia · A/D o flechas para virar · arrastra para dirigir · Disparar o espacio · la nave arcanita espera al fondo'; hudDraw(); }
 function exitFly(){ if(window.SFX) SFX.engine(0); tbE.hidden=true; cam.fov=72; cam.updateProjectionMatrix(); const wasC=CZ; FLY=false; TFLY=false; TURM=false; cbStop(); CZ=false; SC.set(17,3,3.65); updWorld(); showOutside(false); helpE.style.visibility=''; boutE.hidden=true; retE.hidden=true; fireB.style.display='none'; fireHeld=false;
   if(wasC){ lvl=0; py=0; px=22.6; pz=2.85; yaw=0; } else { lvl=1; py=FL[1]; px=2.2; pz=3.65; yaw=Math.PI/2; } pitch=0; lastRoom=''; }

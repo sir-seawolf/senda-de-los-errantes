@@ -1,6 +1,6 @@
 # Contrato público de los recorridos 3D (`teseo/`)
 
-Borrador 2 · 2026-12-06. Lo que aquí figura es lo único en lo que otro sistema (el motor narrativo y táctico, `juego_qs`, el lanzador) puede apoyarse. Todo lo demás es interno y puede cambiar sin aviso.
+Borrador 3 · 2026-12-06. Lo que aquí figura es lo único en lo que otro sistema (el motor narrativo y táctico, `juego_qs`, el lanzador) puede apoyarse. Todo lo demás es interno y puede cambiar sin aviso.
 
 ## 1. Garantía de independencia
 
@@ -44,7 +44,8 @@ Compatibilidad: se pueden **añadir** campos y entradas; no se quitan ni se camb
 | `ep7.html#vuelo` | Arranca directamente el combate de vuelo con Becky. |
 | `ep7.html#casco` | Combate de la mecha de Juanda sobre el casco (cap. 47); al terminar vuelve al Teseo. |
 | `finca.html#ruinas` | Aparece en el sendero oeste, viniendo de las ruinas. |
-| `contenedores.html` | Empieza el episodio 1 (el rescate). El 2 se elige desde el menú de la página; aún no tiene hash propio. |
+| `contenedores.html` | Episodio 1, el rescate (cap. 8). |
+| `contenedores.html#taller` | Episodio 2, el taller del carnicero (cap. 9). |
 
 Sin hash, cada página arranca en su punto por defecto. Un hash desconocido se ignora. Algunos hashes se borran de la barra tras usarse (`replaceState`); eso no forma parte del contrato.
 
@@ -76,7 +77,17 @@ Emitidos hoy:
   - `{lugar:'contenedores', tipo:'personaje', id:'kais', estado:'activada'}` cuando Kais dice «Papá».
   - `{lugar:'contenedores', tipo:'mision', id:'taller', resultado:'cumplida', kais:true}` al desplegar la cápsula hotpoi.
 
-Los demás recorridos los irán emitiendo con la misma forma.
+- `finca.html`: `{lugar:'finca', tipo:'zona', id:<zona>}`.
+- `ep7.html`:
+  - `{lugar:'ep7', tipo:'zona', id:<sala>, nivel:<n>}`.
+  - `{lugar:'ep7', tipo:'combate', id:'cap47-vuelo'|'cap47-casco', fase:'inicio'}` y, al terminar, `fase:'fin', resultado:'victoria'|'derrota', puntos:<n>`. Los `id` coinciden con los de `viajes.json`.
+  - `{lugar:'ep7', tipo:'personaje', id:'becky', estado:'moto'|'mecha'}` al empezar a transformarse (`estado` es la forma de partida).
+- `index.html` (Teseo):
+  - `{lugar:'teseo', tipo:'zona', id:<sala>, cubierta:<n>}`.
+  - `{lugar:'teseo', tipo:'combate', id:'caza'|'teseo', fase:'inicio'}` y `fase:'fin', resultado, puntos`.
+  - `{lugar:'teseo', tipo:'personaje', id:'mecha-juanda', estado:'a-bordo'|'fuera'}`.
+
+Una zona se emite solo cuando cambia de nombre (no por cada habitación con el mismo nombre ni por cada recarga del panel).
 
 Cómo llega el evento a un motor que carga el recorrido en un `iframe`:
 

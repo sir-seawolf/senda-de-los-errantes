@@ -768,6 +768,8 @@ function walkRects(l){ const out=ROOMS.filter(r=>r[3]===l&&OPENR(r)).map(r=>[r[4
 const WR={}; FL.forEach((_,l)=>WR[l]=walkRects(l));
 function free(x,z,l){ if(!WR[l].some(r=>inR(x,z,r))) return false; return !obst[l].some(o=>x>o[0]-R0&&x<o[2]+R0&&z>o[1]-R0&&z<o[3]+R0); }
 function tryMove(dx,dz){ if(free(px+dx,pz,lvl)) px+=dx; if(free(px,pz+dz,lvl)) pz+=dz; }
+// bus opcional del contrato (CONTRATO.md §4): si nadie escucha, no pasa nada
+function sendaEv(tipo,id,extra){ try{ window.dispatchEvent(new CustomEvent('senda:evento',{detail:Object.assign({lugar:'ep7',tipo,id},extra||{})})); }catch(e){} }
 function setLvl(l){ lvl=l; py=FL[l]; setLevelLights(); lastRoom=''; }
 function curRoom(){ return ROOMS.find(r=>r[3]===lvl&&px>=r[4]&&px<=r[6]&&pz>=r[5]&&pz<=r[7]); }
 // luces con sensor de presencia: las de una sala se encienden (con el parpadeo de un fluorescente) al entrar o al acercarte, y se apagan despacio al irte.
@@ -780,7 +782,7 @@ function sensorLights(dt){ const r=curRoom(), L=lightsL[lvl]; if(!L) return;
     p.intensity=u.i0*u.k; }); }
 const nearBoard=()=>lvl===0&&Math.hypot(px-BOARD[0],pz-BOARD[1])<2.6;
 const nearBecky=()=>lvl===0&&BK&&Math.hypot(px-50.6,pz-20.3)<4.6&&!nearBoard();
-function transform(){ if(BK&&BK.p==null){ BK.p=0; sfx('transform'); } }
+function transform(){ if(BK&&BK.p==null){ BK.p=0; sfx('transform'); sendaEv('personaje','becky',{estado:BK.mode?'moto':'mecha'}); } }
 // ===== viaje rápido (salto con estelas) =====
 function warpFX(dir,done){ const w=document.createElement('canvas'); w.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:60;pointer-events:none'; document.body.appendChild(w);
   const W=w.width=innerWidth, H=w.height=innerHeight, g=w.getContext('2d'), D=Math.hypot(W,H)/2, st=[...Array(320)].map(()=>({a:Math.random()*6.283,r:0.04+Math.random()*0.9,s:0.4+Math.random()})), T=dir>0?1700:1400, t0=performance.now();
@@ -792,12 +794,12 @@ function goTeseo(){ warpFX(1,()=>{ location.href='./#hangar'; }); }
 // ===== interfaz =====
 const rn=document.getElementById('rn'), ra=document.getElementById('ra'), lad=document.getElementById('lad'), liftUI=document.getElementById('lift');
 function whereAmI(){ const r=curRoom(); return r?[r[1],r[2],r[8],r[0]]:[0,'','','']; }
-let lastRoom='';
+let lastRoom='', ep7Zona='';
 function ui(){ let [n,nm,note,id]=whereAmI(); if(lvl===2&&pz<ZR&&Math.hypot(px-45.1,pz-28.3)<1.8){ note='Azul, el gato, enroscado en un hueco entre dos paneles'; }
   if(lvl===0&&Math.hypot(px-31.7,pz-35.4)<1.4){ note='Ascensor soldado: baja a las plantas B-2 a B-6, que no salen en ningún plano (cortado en el cap. 35)'; }
   if(OFF(lvl)&&DOORS.some(d=>d[0]===lvl&&SEALED(d)&&Math.abs(px-d[3])<0.9&&pz>27.6)){ const r=ROOMS.find(q=>q[3]===lvl&&q[5]===ZR&&px>q[4]&&px<q[6]); note='Puerta sellada'+(r?': '+r[2].toLowerCase():'')+' · sin energía, Hestia no la abre'; }
   if(nearBecky()) note=BK.mode?'Becky en modo mecha · unos 3,5 m · se pilota desde la cabina del pecho · no confundir con la Mecha de Juanda, que está en el Teseo':'Becky: moto aerosustentada de varias plazas, en triciclo: tres propulsores donde irían las ruedas · se transforma en un mecha humanoide · la pilota Kais';
-  const key=n+nm+lvl+note; if(key!==lastRoom){ lastRoom=key; rn.innerHTML=''; const i=document.createElement('i'); i.textContent=n||'·'; rn.append(i,document.createTextNode(nm)); ra.textContent=LVLN[lvl]+' · '+note; drawMap();
+  const key=n+nm+lvl+note; if(key!==lastRoom){ if(nm&&nm!==ep7Zona){ ep7Zona=nm; sendaEv('zona',nm,{nivel:lvl}); } lastRoom=key; rn.innerHTML=''; const i=document.createElement('i'); i.textContent=n||'·'; rn.append(i,document.createTextNode(nm)); ra.textContent=LVLN[lvl]+' · '+note; drawMap();
     document.querySelectorAll('[data-lv]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.lv===lvl))); liftUI.querySelectorAll('[data-go]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.go===lvl))); document.getElementById('liftT').textContent='Ascensor · ahora en el '+LVLN[lvl].split(' · ')[0].toLowerCase(); }
   const nb=nearBoard(), nk=nearBecky(); cab.style.display=(nk||SEAT)&&!EXT?'block':'none'; cGo.style.display=SEAT&&!EXT&&BK&&BK.p==null?'block':'none'; if(SEAT&&BK) cGo.textContent=BK.mode?'🚀 Salir al espacio en modo mecha':'🚀 Despegar: el ataque de la fragata'; cab.textContent=SEAT?'Bajar de Becky':'Subir a la cabina de Becky'; lad.style.display=(nb||nk)&&!EXT?'block':'none'; if(nb) lad.textContent='Subir al Teseo'; else if(nk) lad.textContent=BK.mode?'Plegar en vehículo':'Transformar en mecha';
   liftUI.style.display=(!EXT&&id&&id.startsWith('as'))?'flex':'none'; }
@@ -986,7 +988,7 @@ let radK=0; function radarDraw(){ const c=CMB; if(!c||(radK++)%2) return; const 
   if(c.fr) dot(c.fr.position,'#e8c25a',7,'fragata'); c.en.forEach(e=>{ if(e.st==='held') return; dot(e.m.position,e.st==='on'?'#ff4a32':'#7a8088',e.st==='on'?5:4); });
   g.fillStyle='#6fd3ff'; g.beginPath(); g.moveTo(C,C-8); g.lineTo(C-6,C+6); g.lineTo(C+6,C+6); g.fill(); }
 const REC='ep7Records'; const recGet=()=>{ try{ return JSON.parse(localStorage.getItem(REC))||{}; }catch(e){ return {}; } };
-function cmbStart(k){ if(CMB) cmbEnd(true); if(!fang) buildFang(); fang.visible=true; grp.visible=false; extL.visible=extF.visible=true; hemi.intensity=0.7; document.body.classList.add('cbt');
+function cmbStart(k){ if(CMB) cmbEnd(true); sendaEv('combate',k==='fly'?'cap47-vuelo':'cap47-casco',{fase:'inicio'}); if(!fang) buildFang(); fang.visible=true; grp.visible=false; extL.visible=extF.visible=true; hemi.intensity=0.7; document.body.classList.add('cbt');
   const G=new THREE.Group(); let m; if(k==='fly'){ const pc=cur; cur=G; m=(BK&&BK.mode)?beckyMech(0,0,0):becky(0,0,0); cur=pc; m.traverse(o=>{ if(o.material&&o.material.opacity===0.22) o.visible=false; }); } else { m=cJuanda(); G.add(m); }
   CW.add(G); SEED=777+(Date.now()%997);
   CMB={k,G,m,mech:k==='fly'&&!!(BK&&BK.mode),en:[],bolts:[],shots:[],fx:[],hp:100,down:0,cap:0,over:false,t:0,cool:0,P:new THREE.Vector3(),yw:-Math.PI/2,pt:0,ly:0,lp:0,vy:0,air:false,blk:false,ret:false};
@@ -1001,7 +1003,7 @@ function cScore(){ const c=CMB; return c.down*300+c.cap*1500+(c.over&&c.won?Math
 function cHud(msg,end){ const c=CMB, r=recGet()[c.k]||0;
   cbtUI.innerHTML=(c.k==='fly'?(c.mech?'Becky (mecha)':'Becky')+` · Steelfang neutralizados <b>${c.down}/2</b>`:`Mecha de Juanda · Steelfang cazados <b>${c.cap}</b>`)+` · Blindaje <b>${Math.max(0,c.hp)|0} %</b> · Puntos <b>${cScore()}</b> (récord ${r})`+(msg?`<br><span style="color:#ffd9a0">${msg}</span>`:'')+(end?`<br><button type="button" id="cagain">Otra vez</button>`:'');
   const ag=document.getElementById('cagain'); if(ag) ag.addEventListener('click',()=>cmbStart(c.k)); if(msg&&!end){ clearTimeout(cHud._t); cHud._t=setTimeout(()=>{ if(CMB===c&&!c.over) cHud(); },4200); } }
-function cFin(won,msg){ const c=CMB; if(c.over) return; c.over=true; c.won=won; sfx(won?'win':'lose'); if(window.SFX) SFX.engine(0); const sc=cScore(), R=recGet(), nr=sc>(R[c.k]||0); if(nr){ R[c.k]=sc; try{ localStorage.setItem(REC,JSON.stringify(R)); }catch(e){} } cHud(msg+(nr?' · ¡récord!':''),true); }
+function cFin(won,msg){ const c=CMB; if(c.over) return; c.over=true; c.won=won; sfx(won?'win':'lose'); if(window.SFX) SFX.engine(0); const sc=cScore(); sendaEv('combate',c.k==='fly'?'cap47-vuelo':'cap47-casco',{fase:'fin',resultado:won?'victoria':'derrota',puntos:sc}); const R=recGet(), nr=sc>(R[c.k]||0); if(nr){ R[c.k]=sc; try{ localStorage.setItem(REC,JSON.stringify(R)); }catch(e){} } cHud(msg+(nr?' · ¡récord!':''),true); }
 function cFwd(){ const c=CMB; return c.k==='fly'?new THREE.Vector3(-Math.cos(c.pt)*Math.cos(c.yw),Math.sin(c.pt),Math.cos(c.pt)*Math.sin(c.yw)):new THREE.Vector3(-Math.cos(c.yw),0,Math.sin(c.yw)); }
 function cBoom(p,sz,col){ const m=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),new THREE.MeshBasicMaterial({color:col||0xffa040,transparent:true,opacity:0.9})); m.position.copy(p); CW.add(m); CMB.fx.push({m,t:0,sz}); }
 function cShoot(){ const c=CMB; if(!c||c.k!=='fly'||c.over||c.cool>0) return; c.cool=0.13; sfx('laser'); /* igual que el caza */ let d=cFwd();

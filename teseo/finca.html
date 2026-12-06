@@ -271,6 +271,8 @@ const ZONES=[['Salón del té',55,42,63,53,'Totovía siempre tiene té preparado
   ['Huerto',28,70,50,82,''],['Jardín delantero',57,57,81,69,''],['Claro de aterrizaje',62,18,88,34,'Aquí desciende el transporte que llama Totovía (cap. 10); más tarde esconderéis el Teseo al borde del bosque'],
   ['Senda a Oasis',113,50,150,66,'La capital queda a varios días a lomos de Orange'],['Sendero a las ruinas',0,25,55,50,'Las ruinas del Antiguo Oasis y sus búnkeres; dicen que los federales rondan por allí']];
 const zoneAt=(x,z)=>ZONES.find(q=>x>=q[1]&&x<=q[3]&&z>=q[2]&&z<=q[4]);
+// bus opcional del contrato (CONTRATO.md §4): si nadie escucha, no pasa nada
+function sendaEv(tipo,id,extra){ try{ window.dispatchEvent(new CustomEvent('senda:evento',{detail:Object.assign({lugar:'finca',tipo,id},extra||{})})); }catch(e){} }
 // ===== jugador =====
 let px=68, pz=66, yaw=0, pitch=0.02; if(location.hash==='#ruinas'){ px=30; pz=37; yaw=-Math.PI/2; } const R=0.3;
 function free(x,z){ if(!inClear(x,z,1.02)&&!nearPath(x,z,1.6)) return false; if(x<-2||x>152||z<-2||z>112) return false; return !obst.some(([a,b,c,d])=>x>a-R&&x<c+R&&z>b-R&&z<d+R); }
@@ -317,7 +319,7 @@ brain.addEventListener('click',()=>{ audioInit(); RAIN=!RAIN; brain.setAttribute
 const rn=document.getElementById('rn'), ra=document.getElementById('ra'), note=document.getElementById('note'), lad=document.getElementById('lad'); let lastZ='', ladAct=null;
 lad.addEventListener('click',()=>{ if(ladAct) ladAct(); });
 const go=url=>{ if(window.viajar) viajar(url); else location.href=url; };
-function ui(){ const z=zoneAt(px,pz), name=z?z[0]:'El claro'; if(name!==lastZ){ lastZ=name; rn.textContent=name; ra.textContent='La finca de Totovía · Oasis, caps. 10–11'; note.style.display=z&&z[5]?'block':'none'; if(z&&z[5]) note.textContent=z[5]; }
+function ui(){ const z=zoneAt(px,pz), name=z?z[0]:'El claro'; if(name!==lastZ){ lastZ=name; sendaEv('zona',name); rn.textContent=name; ra.textContent='La finca de Totovía · Oasis, caps. 10–11'; note.style.display=z&&z[5]?'block':'none'; if(z&&z[5]) note.textContent=z[5]; }
   let act=null, txt='';
   if(Math.hypot(px-60,pz-47)<2.2){ txt='Hablar con Totovía'; act=()=>{ note.style.display='block'; note.textContent='Totovía: «Usa la tinta rúnica con cuidado. Y recuerda que toda magia tiene un precio.» (cap. 8)'; }; }
   else if(Math.hypot(px-58,pz-48.2)<2){ txt='Sentarte con Kais'; act=()=>{ note.style.display='block'; note.textContent='Kais aún pita de vez en cuando; sus articulaciones silban, sin calibrar del todo. Te mira y dice: «Papá» (caps. 9–10).'; }; }
