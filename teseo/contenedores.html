@@ -112,6 +112,16 @@ vneon('BAR','#ffb648',33.6,27.4,6.5,0); vneon('TALLER','#5fe0ff',64.6,27.4,7,0);
 // farolas
 const LAMPS=[]; [[18,27.6],[52,40.4],[74,27.6],[92,40.4]].forEach(([x,z])=>{ add(C(0.08,0.12,6,8),M.metal,x,3,z); add(B(1.2,0.15,0.3),M.dark,x+(z<34?0:0)-0.0,6,z+(z<34?0.5:-0.5)); add(P(1,0.25),bm(0xfff0d0),x,5.92,z+(z<34?0.5:-0.5),Math.PI/2);
   const l=new THREE.PointLight(0xffe0c0,1.4,18,1.6); l.position.set(x,5.6,z+(z<34?0.8:-0.8)); grp.add(l); LAMPS.push(l); obst.push([x-0.2,z-0.2,x+0.2,z+0.2]); });
+// cables colgando entre fachadas, toldos de puestos y aerodeslizadores en los niveles altos (referencia: la calle de mercado de Oasis)
+{ const lm=new THREE.LineBasicMaterial({color:0x0e0c12}); SEED=101; for(let i=0;i<22;i++){ const x0=2+rnd()*96, x1=x0+(rnd()-0.5)*14, y0=6+rnd()*9, y1=y0+(rnd()-0.5)*3, sag=0.8+rnd()*2;
+    const c=new THREE.QuadraticBezierCurve3(new THREE.Vector3(x0,y0,27),new THREE.Vector3((x0+x1)/2,Math.min(y0,y1)-sag,34),new THREE.Vector3(x1,y1,41)); grp.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(c.getPoints(14)),lm)); } }
+[[58,40.2,0xc86a2a],[63,40.2,0x2a6a8a],[84,27.8,0xc89a2a],[88.5,27.8,0x8a2a3a]].forEach(([x,z,c])=>{ const n=z>34?1:-1; box(x-1.8,z-0.5,x+1.8,z+0.5,0,0.9,cm(0x4a3a2a),true);
+  add(B(4,0.05,2),cm(c),x,2.4,z-n*0.6,n*0.25,0,0); [-1.7,1.7].forEach(dx=>add(C(0.03,0.03,2.4,6),M.metal,x+dx,1.2,z+n*0.2));
+  for(let k=0;k<5;k++) add(B(0.4,0.25,0.35),cm([0x6a8a3a,0xb84a2a,0xd8c060,0x8a6a4a][k%4]),x-1.4+k*0.7,1.03,z); const b=add(new THREE.SphereGeometry(0.06,8,6),bm(0xffd9a0),x,2.2,z-n*0.4); b.material.toneMapped=false; });
+const HOVER=[0,1,2].map(i=>{ const g=new THREE.Group(); dyn.add(g); const q=(ge,m,x,y,z)=>{ const k=new THREE.Mesh(ge,m); k.position.set(x,y,z); g.add(k); return k; };
+  q(B(3.2,0.6,1.6),cm([0x3a3a44,0x5a3a2a,0x2a3a4a][i]),0,0,0); q(B(1.4,0.45,1.3),M.dark,0.3,0.45,0); const L=new THREE.MeshBasicMaterial({color:i===1?0xffb648:0xff5ab4}); L.toneMapped=false;
+  q(B(3.0,0.06,0.06),L,0,-0.32,0.8); q(B(3.0,0.06,0.06),L,0,-0.32,-0.8); const W=new THREE.MeshBasicMaterial({color:0xfff0d0}); W.toneMapped=false; q(B(0.05,0.12,0.5),W,1.62,0,0);
+  g.userData={y:10+i*3.2,z:31.5+i*2.2,v:(i%2?-1:1)*(7+i*2),x:i*35}; return g; });
 // ===== el bar sin nombre (cap. 8): estrecho y alargado, ventanales empañados, carteles en capas =====
 const BAR={x0:20,z0:14,x1:34,z1:27};
 { const {x0,z0,x1,z1}=BAR, th=0.3, H=3.6; box(x0,z0,x1,z1,0,0.05,cm(0x3a2e24));
@@ -127,6 +137,11 @@ const BAR={x0:20,z0:14,x1:34,z1:27};
   [[22.5,25],[25,25],[30,25],[32.4,25],[23.5,21.5],[30.5,21.5]].forEach(([x,z],i)=>{ add(C(0.5,0.5,0.05,12),M.metal,x,0.75,z); add(C(0.05,0.05,0.75,6),M.metal,x,0.37,z); obst.push([x-0.45,z-0.45,x+0.45,z+0.45]);
     [[-0.75,0],[0.75,0]].forEach(([dx])=>{ add(B(0.42,0.05,0.42),cm([0x6a3a2a,0x2a4a6a,0x4a4a4a][(i+dx>0)%3]),x+dx,0.45,z); add(B(0.42,0.5,0.05),cm(0x3a3a3a),x+dx+(dx>0?0.2:-0.2),0.7,z,0,Math.PI/2); }); });
   add(C(0.07,0.06,0.1,10),cm(0xe8e0d0),30,0.82,25.1); // la taza de café
+  { const pato=new THREE.Group(); pato.position.set(30.15,0.78,24.75); grp.add(pato); const Y=cm(0xf2c81e); const q=(ge,m,x,y,z)=>{ const k=new THREE.Mesh(ge,m); k.position.set(x,y,z); pato.add(k); return k; };
+    q(new THREE.SphereGeometry(0.07,12,8),Y,0,0.03,0).scale.set(1.2,0.6,1); q(new THREE.SphereGeometry(0.035,10,8),Y,0.05,0.08,0); q(new THREE.ConeGeometry(0.012,0.03,6),cm(0xe86a1a),0.09,0.08,0).rotation.z=-Math.PI/2; q(C(0.004,0.004,0.07,4),cm(0xf0ece0),-0.03,0.07,0.02).rotation.z=1.1; } // el cenicero de patito
+  { const bas=add(C(0.022,0.022,0.92,8),cm(0x5a3220),30.6,0.46,25.62,0.12,0,0); add(new THREE.TorusGeometry(0.06,0.02,6,10,Math.PI),cm(0x5a3220),30.6,0.93,25.62+0.06,0,Math.PI/2,0); } // el bastón del Hacedor, apoyado
+  [22.5,26,29.5].forEach(x=>{ add(new THREE.ConeGeometry(0.28,0.22,16,1,true),cm(0x2a2a2a),x,2.85,17.6); const b=add(new THREE.SphereGeometry(0.07,8,6),bm(0xffd9a0),x,2.78,17.6); b.material.toneMapped=false; add(C(0.006,0.006,0.65,4),M.dark,x,3.25,17.6); });
+  { const n=add(B(10,0.04,0.04),bm(0x5fe0ff),27,2.65,14.85); n.material.toneMapped=false; NEON.push(n); }
   [[24,16],[30,16],[27,22]].forEach(([x,z])=>{ add(P(0.6,0.15),bm(0xffe0b0),x,3.52,z,Math.PI/2); });
   [[24,19.5],[30,22.5]].forEach(([x,z])=>{ const l=new THREE.PointLight(0xffc890,1.1,10,1.6); l.position.set(x,3.1,z); grp.add(l); }); }
 // callejón trasero del bar (entre el bar y la torre de al lado): para la cápsula de Totovía
@@ -206,22 +221,23 @@ function person(x,z,ry,o,par){ const g=new THREE.Group(); g.position.set(x,0,z);
   else { a(B(0.42*s,0.6*s,0.26*s),body,0,1.15*s,0); [0.11,-0.11].forEach(e=>{ const l=a(B(0.15*s,0.82*s,0.16*s),cm(o.legs||0x2a2a30),e*s,0.41*s,0); g.userData['leg'+(e>0?1:2)]=l; a(B(0.12*s,0.55*s,0.12*s),body,e*2.4*s,1.15*s,0); }); }
   const hy=(sit?1.38:1.62)*s; a(new THREE.SphereGeometry(0.14*s,12,10),skin,0,hy,0);
   if(o.hair) a(new THREE.SphereGeometry(0.15*s,12,10,0,Math.PI*2,0,Math.PI*0.55),cm(o.hair),0,hy+0.03*s,0.01);
+  if(o.long) a(B(0.3*s,0.42*s,0.1*s),cm(o.hair||0x1e1a1a),0,hy-0.14*s,0.1*s); // melena larga
   if(o.ears) [0.08,-0.08].forEach(e=>a(new THREE.ConeGeometry(0.05*s,0.12*s,4),cm(o.hair||0x2a2420),e*s,hy+0.16*s,0.01)); // orejas de gato (Nadine)
   if(o.visor) a(B(0.26*s,0.07*s,0.05),M.cyan,0,hy+0.01,-0.13*s);
-  const eyes=new THREE.MeshBasicMaterial({color:o.eyes||0x222222}); [0.045,-0.045].forEach(e=>a(B(0.03*s,0.018*s,0.01),eyes,e*s,hy+0.01*s,-0.135*s)); g.userData.eyes=eyes;
-  if(o.bionic) a(new THREE.TorusGeometry(0.035*s,0.01*s,6,14),M.red,0.05*s,hy+0.01*s,-0.135*s); // el ojo biónico de Crix
+  const eyes=new THREE.MeshBasicMaterial({color:o.eyes||0x222222}); if(o.glow) eyes.toneMapped=false; [0.045,-0.045].forEach(e=>a(B(0.03*s,0.018*s,0.01),eyes,e*s,hy+0.01*s,-0.135*s)); g.userData.eyes=eyes;
+  if(o.bionic) a(new THREE.TorusGeometry(0.035*s,0.01*s,6,14),M.cyan,0.05*s,hy+0.01*s,-0.135*s); // el ojo biónico de Crix
   if(o.coat) a(B(0.46*s,0.5*s,0.3*s),cm(o.coat),0,0.9*s,0);
   g.userData.s=s; return g; }
 function robogato(x,y,z,ry,par){ const g=new THREE.Group(); g.position.set(x,y,z); g.rotation.y=ry; (par||dyn).add(g); const a=(ge,m,px,py,pz)=>{ const q=new THREE.Mesh(ge,m); q.position.set(px,py,pz); g.add(q); return q; };
-  const MT=S(0x9aa0a6,0.75,0.35), DK=S(0x3a3f44,0.6,0.45), EY=bm(0x7dff9a); a(new THREE.SphereGeometry(0.16,14,10),MT,0,0.26,0).scale.set(1.5,0.9,0.9); a(new THREE.SphereGeometry(0.12,14,10),MT,-0.24,0.42,0);
-  [0.06,-0.06].forEach(zz=>{ a(new THREE.ConeGeometry(0.045,0.1,4),DK,-0.24,0.55,zz); a(new THREE.SphereGeometry(0.022,8,6),EY,-0.34,0.44,zz); }); [[-0.12,0.08],[-0.12,-0.08],[0.12,0.08],[0.12,-0.08]].forEach(([px,pz])=>a(C(0.025,0.025,0.2,8),DK,px,0.1,pz)); return g; }
+  const MT=S(0xeceef0,0.25,0.35), DK=S(0x3a3f44,0.6,0.45), RJ=cm(0xc83a2a), EY=bm(0x7dff9a); // blanco, orejas rojas (referencia: la torre de comunicaciones) a(new THREE.SphereGeometry(0.16,14,10),MT,0,0.26,0).scale.set(1.5,0.9,0.9); a(new THREE.SphereGeometry(0.12,14,10),MT,-0.24,0.42,0);
+  [0.06,-0.06].forEach(zz=>{ a(new THREE.ConeGeometry(0.045,0.1,4),RJ,-0.24,0.55,zz); a(new THREE.SphereGeometry(0.022,8,6),EY,-0.34,0.44,zz); }); [[-0.12,0.08],[-0.12,-0.08],[0.12,0.08],[0.12,-0.08]].forEach(([px,pz])=>a(C(0.025,0.025,0.2,8),DK,px,0.1,pz)); return g; }
 // el bar: Crix tras la barra; Nadine en la mesa junto al ventanal
-const CRIX=person(26,15.6,Math.PI,{body:0x3a3430,skin:0xc8a088,hair:0x8a8a88,eyes:0x333333,bionic:true});
-const NADINE=person(29.25,25,-Math.PI/2,{sit:true,body:0x4a3428,legs:0x1a1a1e,skin:0xd8b898,hair:0x1e1a1a,ears:true,eyes:0xffb030});
+const CRIX=person(26,15.6,Math.PI,{body:0x3a4a32,skin:0xc8a088,eyes:0x333333,bionic:true}); // calvo, camisa verde, ojo biónico cian (referencia del bar)
+const NADINE=person(29.25,25,-Math.PI/2,{sit:true,body:0x6a2e22,legs:0x1a1a1e,skin:0xd8b898,hair:0x1e1a1a,long:true,ears:true,eyes:0xffd23a,glow:true});
 const MIGUEL=person(0,0,0,{body:0x4a5a6a,skin:0xd8b494,hair:0x3a2a1a,eyes:0x2a2a2a}); MIGUEL.visible=false;
 const ILLU=person(0,0,0,{body:0x4a5a6a,skin:0xd8b494,hair:0x3a2a1a,eyes:0x2a2a2a}); ILLU.visible=false; // Luis con la máscara de ilusión
 const ISTHAR=person(0,0,0,{s:0.92,body:0x6a3a5a,skin:0xe0c0a8,hair:0x6a3a20,eyes:0x2a2a2a}); ISTHAR.visible=false;
-const LUIS=robogato(0,0,0,0); LUIS.visible=false; const NAD2=person(0,0,0,{body:0x4a3428,skin:0xd8b898,hair:0x1e1a1a,ears:true,eyes:0xffb030}); NAD2.visible=false;
+const LUIS=robogato(0,0,0,0); LUIS.visible=false; const NAD2=person(0,0,0,{body:0x6a2e22,skin:0xd8b898,hair:0x1e1a1a,long:true,ears:true,eyes:0xffd23a,glow:true}); NAD2.visible=false;
 const KAISF=person(0,0,0,{s:0.72,body:0x5a6068,skin:0xd8d8dc,hair:0xd8dde4,eyes:0x7fe3ff}); KAISF.visible=false;
 // el furgón blindado y los agentes
 const VAN=new THREE.Group(); dyn.add(VAN); { const a=(ge,m,px,py,pz)=>{ const q=new THREE.Mesh(ge,m); q.position.set(px,py,pz); VAN.add(q); return q; };
@@ -395,6 +411,7 @@ function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt;
   // los que te siguen
   if(MIGUEL.visible&&(EP===1&&ST>=6)) follow(MIGUEL,0,dt);
   if(EP===2&&!UNDER){ let i=0; [MIGUEL,NAD2,ISTHAR,LUIS,KAISF].forEach(f=>{ if(f.visible&&(ST>=4||f!==KAISF)) { if(ST>=1&&f!==KAISF&&ST<4){ return; } follow(f,i++,dt); } }); }
+  HOVER.forEach(h=>{ const u=h.userData; u.x+=u.v*dt; if(u.x>130) u.x=-30; if(u.x<-30) u.x=130; h.position.set(u.x,u.y+Math.sin(t0+u.z)*0.2,u.z); h.rotation.y=u.v>0?0:Math.PI; });
   trail(); holdT-=dt; city(dt); ui(); if((mapT+=dt)>0.15){ mapT=0; drawMap(); } ren.render(scene,cam); requestAnimationFrame(loop); }
 document.getElementById('load').remove(); startEp(location.hash==='#taller'?2:1);
 // figura GLB opcional de Kais (si no está o no carga, se queda la sencilla)

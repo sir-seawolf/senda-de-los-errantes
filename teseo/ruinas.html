@@ -84,7 +84,7 @@ const tGround=ctex(256,256,(g,w,h)=>{ g.fillStyle='#3a3a2a'; g.fillRect(0,0,w,h)
 const tScreen=ctex(128,96,(g,w,h)=>{ g.fillStyle='#05080a'; g.fillRect(0,0,w,h); g.strokeStyle='rgba(200,230,255,.5)'; g.lineWidth=1; const cx=w*rnd(), cy=h*rnd(); for(let i=0;i<9;i++){ g.beginPath(); g.moveTo(cx,cy); g.lineTo(cx+Math.cos(i)*90,cy+Math.sin(i*1.7)*70); g.stroke(); } },[1,1]);
 const M={ conc:S(0xffffff,0,0.95,{map:rep(tConc,2,2)}), conc2:S(0xb8b0a0,0,0.95,{map:rep(tConc,3,1)}), asph:S(0xffffff,0,0.95,{map:rep(tAsph,30,3)}), asphV:S(0xffffff,0,0.95,{map:rep(tAsph,3,30)}),
   rebar:S(0x6a4a30,0.6,0.6), rust:S(0x7a4a2e,0.5,0.7), metal:S(0x7a8088,0.7,0.45), dark:cm(0x1e1f22), screen:S(0x111418,0.3,0.4,{map:tScreen}), glow:new THREE.MeshBasicMaterial({color:0x5fd3ff}), glowR:new THREE.MeshBasicMaterial({color:0xff4a3a}),
-  leaf:cm(0x2f4a22), khaki:cm(0x6a6a48), fed:S(0x3a4248,0.4,0.6), cable:cm(0x151515), lamp:new THREE.MeshBasicMaterial({color:0xfff0c8}), crate:cm(0x55553c) };
+  leaf:cm(0x2f4a22), khaki:cm(0x6a6a48), fed:S(0x1c1e22,0.55,0.45), fedA:S(0xc8902a,0.7,0.35,{emissive:0x3a2400}), cable:cm(0x151515), lamp:new THREE.MeshBasicMaterial({color:0xfff0c8}), crate:cm(0x55553c) };
 // ===== terreno y selva =====
 { const g=new THREE.Mesh(new THREE.PlaneGeometry(320,280),S(0xffffff,0,1,{map:tGround})); g.rotation.x=-Math.PI/2; g.position.set(65,0,48); scene.add(g);
   const av=new THREE.Mesh(new THREE.PlaneGeometry(108,8),M.asph); av.rotation.x=-Math.PI/2; av.position.set(64,0.03,44); scene.add(av);
@@ -178,7 +178,7 @@ const BK={x:300,z:0}; { const X=BK.x, Z=BK.z, W=24, D=30, h=3; box(X,Z,X+W,Z+D,-
 // ===== los federales: patrulla con linterna; de espaldas se les puede dejar fuera de juego =====
 const GUARDS=[]; function fed(path,speed){ const g=new THREE.Group(); grp.add(g); const a=(ge,m,px,py,pz,rx,ry,rz)=>{ const q=new THREE.Mesh(ge,m); q.position.set(px,py,pz); q.rotation.set(rx||0,ry||0,rz||0); g.add(q); return q; };
   a(B(0.45,0.6,0.3),M.fed,0,1.25,0); a(B(0.42,0.12,0.32),cm(0x2a2e30),0,0.95,0); [0.11,-0.11].forEach(x=>{ a(B(0.15,0.85,0.17),cm(0x2a2e30),x,0.45,0); a(B(0.13,0.55,0.13),M.fed,x*2.5,1.25,0); });
-  a(new THREE.SphereGeometry(0.15,12,10),cm(0xc8a888),0,1.72,0); a(new THREE.SphereGeometry(0.17,12,10,0,Math.PI*2,0,Math.PI/2),M.fed,0,1.76,0); a(B(0.22,0.05,0.04),M.glow,0,1.73,-0.15);
+  a(new THREE.SphereGeometry(0.15,12,10),cm(0xc8a888),0,1.72,0); a(new THREE.SphereGeometry(0.17,12,10,0,Math.PI*2,0,Math.PI/2),M.fed,0,1.76,0); a(B(0.22,0.05,0.04),new THREE.MeshBasicMaterial({color:0xffb648}),0,1.73,-0.15); a(B(0.47,0.05,0.32),M.fedA,0,1.42,0); [0.28,-0.28].forEach(x=>a(B(0.16,0.06,0.2),M.fedA,x,1.5,0)); // remates ámbar del traje federal
   a(B(0.08,0.08,0.7),M.dark,0.2,1.2,-0.3); const lamp=a(new THREE.ConeGeometry(2.8,9,20,1,true),new THREE.MeshBasicMaterial({color:0xfff2c0,transparent:true,opacity:0.15,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}),0,1.3,-4.6,-Math.PI/2);
   const pool=a(new THREE.CircleGeometry(1.6,20),new THREE.MeshBasicMaterial({color:0xfff2c0,transparent:true,opacity:0.22,depthWrite:false,blending:THREE.AdditiveBlending}),0,0.04,-6,-Math.PI/2); pool.scale.set(1,1.8,1);
   const sp=new THREE.SpotLight(0xfff2c0,2.4,16,0.42,0.6,1.5); sp.position.set(0,1.4,-0.2); g.add(sp); const tg=new THREE.Object3D(); tg.position.set(0,0.2,-6); g.add(tg); sp.target=tg;
