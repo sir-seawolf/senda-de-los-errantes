@@ -241,6 +241,7 @@ function decal(k,x,z,y,w,h,ry,flat){ const p=new THREE.Mesh(new THREE.PlaneGeome
 const GL=window.THREE&&THREE.GLTFLoader?new THREE.GLTFLoader():null, GLB={};
 function glb(file,x,y,z,ry,len,tilt){ if(!GL) return; const target=cur||grp; const put=src=>{ const o=src.clone(true); const bb=new THREE.Box3().setFromObject(o), sz=new THREE.Vector3(); bb.getSize(sz); const k=len/Math.max(sz.x,sz.y,sz.z); o.scale.setScalar(k); o.position.set(x,y,z); o.rotation.set(tilt||0,ry,0); target.add(o); return o; };
   if(GLB[file]){ const o=put(GLB[file]); if(file==='enemy-flying.json') hover.push(o); return o; } GL.load('models/'+file,g=>{ GLB[file]=g.scene; const o=put(g.scene); if(file==='enemy-flying.json') hover.push(o); },undefined,()=>{}); }
+const sfx=(n,o)=>window.SFX&&window.SFX(n,o); // efectos de sonido (sfx.js)
 const CASCO_FROM_TESEO=location.hash==='#casco'; // llegar desde la cabina de la mecha del Teseo: directo al combate sobre el casco
 let hover=[]; let SEAT=false; const cab=document.getElementById('cab'); // ir dentro de Becky
 // cápsulas de dormir empotradas: frente curvo con dos huecos redondeados, cajones, luz de lectura y cortina
@@ -768,12 +769,12 @@ function curRoom(){ return ROOMS.find(r=>r[3]===lvl&&px>=r[4]&&px<=r[6]&&pz>=r[5
 function sensorLights(dt){ const r=curRoom(), L=lightsL[lvl]; if(!L) return;
   L.forEach(p=>{ if(flick.includes(p)) return; const u=p.userData; if(u.i0==null){ u.i0=p.intensity; u.k=0.08; const rr=ROOMS.find(q=>q[3]===lvl&&p.position.x>=q[4]&&p.position.x<=q[6]&&p.position.z>=q[5]&&p.position.z<=q[7]); u.room=rr&&!/^c\d|corredor|pasillo/i.test(rr[0]+' '+rr[2])?rr[0]:null; }
     const d=Math.hypot(px-p.position.x,pz-p.position.z), on=u.room?(r&&r[0]===u.room)||d<3.5:d<10;
-    if(on&&!u.on){ u.on=true; u.st=t0; } else if(!on&&u.on&&d>(u.room?4.5:12)) u.on=false;
+    if(on&&!u.on){ u.on=true; u.st=t0; if(d<9) sfx('fluo'); } else if(!on&&u.on&&d>(u.room?4.5:12)) u.on=false;
     if(u.on){ const e=t0-u.st; u.k=e<0.45?((Math.sin(e*90)>0.2||e>0.38)?Math.min(1,0.4+e*1.5):0.05):Math.min(1,u.k+dt*3); } else u.k=Math.max(0.08,u.k-dt*0.7);
     p.intensity=u.i0*u.k; }); }
 const nearBoard=()=>lvl===0&&Math.hypot(px-BOARD[0],pz-BOARD[1])<2.6;
 const nearBecky=()=>lvl===0&&BK&&Math.hypot(px-50.6,pz-20.3)<4.6&&!nearBoard();
-function transform(){ if(BK&&BK.p==null) BK.p=0; }
+function transform(){ if(BK&&BK.p==null){ BK.p=0; sfx('transform'); } }
 // ===== viaje rápido (salto con estelas) =====
 function warpFX(dir,done){ const w=document.createElement('canvas'); w.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:60;pointer-events:none'; document.body.appendChild(w);
   const W=w.width=innerWidth, H=w.height=innerHeight, g=w.getContext('2d'), D=Math.hypot(W,H)/2, st=[...Array(320)].map(()=>({a:Math.random()*6.283,r:0.04+Math.random()*0.9,s:0.4+Math.random()})), T=dir>0?1700:1400, t0=performance.now();
@@ -796,7 +797,7 @@ function ui(){ let [n,nm,note,id]=whereAmI(); if(lvl===2&&pz<ZR&&Math.hypot(px-4
   liftUI.style.display=(!EXT&&id&&id.startsWith('as'))?'flex':'none'; }
 lad.addEventListener('click',()=>{ if(nearBoard()) goTeseo(); else if(nearBecky()) transform(); });
 // ir dentro de Becky: la cámara se sienta en el puesto del piloto (en el vehículo o en el pecho del mecha) y puedes mirar alrededor; si la transformas estando dentro, subes con ella
-function seatBK(on){ SEAT=on; if(BK){ BK.pv.visible=!on; BK.pm.visible=!on; } if(on){ yaw=Math.PI/2-0.35; pitch=-0.08; } }
+function seatBK(on){ SEAT=on; sfx('hatch'); if(BK){ BK.pv.visible=!on; BK.pm.visible=!on; } if(on){ yaw=Math.PI/2-0.35; pitch=-0.08; } }
 cab.addEventListener('click',()=>{ if(SEAT) seatBK(false); else if(nearBecky()) seatBK(true); });
 { const lb=document.getElementById('liftB'), mk=(t,l,tt)=>{ const b=document.createElement('button'); b.type='button'; b.textContent=t; b.title=tt; if(l==null){ b.disabled=true; } else { b.dataset.go=l; if(OFF(l)) b.className='off'; b.addEventListener('click',()=>{ if(l!==lvl) warpLift(l); }); } lb.appendChild(b); };
   [6,7,8,3,4,5,0,1,2].forEach(l=>mk(String(l+1),l,LVLN[l]+(OFF(l)?' · sin energía':''))); mk('B ▼',null,'Plantas B-2 a B-6: sin planos, solo por el ascensor soldado');
@@ -969,27 +970,27 @@ function cmbStart(k){ if(CMB) cmbEnd(true); if(!fang) buildFang(); fang.visible=
   const fr=cFrig(); fr.position.set(-520,90,-260); fr.rotation.y=-0.45; CW.add(fr); CMB.fr=fr;
   for(let i=0;i<4;i++){ const s=cSteel(), th=-2.2+i*0.25; s.position.set(Math.cos(th)*260,40+i*8,Math.sin(th)*260); CW.add(s); CMB.en.push({m:s,hp:5,cd:(k==='casco'?6:2)+rnd()*3,ph:rnd()*6,st:'on',pass:null}); }
   cbtUI.hidden=cOut.hidden=false; cOut.textContent=(k==='casco'&&CASCO_FROM_TESEO)?'Volver al Teseo':'Volver al hangar'; cFire.hidden=cTurbo.hidden=k!=='fly'; CMB.te=100; cJump.hidden=cBlock.hidden=k!=='casco'; cHud(k==='fly'?'Cinco contactos: una fragata de TecnoSteel y cuatro Steelfang':'Juanda en la mecha, sobre el casco. Sin armas: salta y abrázalos'); }
-function cmbEnd(quiet){ if(!CMB) return; while(CW.children.length) CW.remove(CW.children[0]); const wasC=CMB.k==='casco'; CMB=null; fang.visible=EXT; grp.visible=!EXT; extL.visible=extF.visible=EXT; setLevelLights(); hemi.intensity=OFF(lvl)?0.1:0.45;
+function cmbEnd(quiet){ if(!CMB) return; if(window.SFX) SFX.engine(0); while(CW.children.length) CW.remove(CW.children[0]); const wasC=CMB.k==='casco'; CMB=null; fang.visible=EXT; grp.visible=!EXT; extL.visible=extF.visible=EXT; setLevelLights(); hemi.intensity=OFF(lvl)?0.1:0.45;
   document.body.classList.remove('cbt'); cbtUI.hidden=cFire.hidden=cTurbo.hidden=cOut.hidden=cJump.hidden=cBlock.hidden=true; cam.fov=72; cam.updateProjectionMatrix(); if(!quiet){ if(wasC&&CASCO_FROM_TESEO){ goTeseo(); return; } yaw=Math.PI/2-0.35; pitch=-0.08; } }
 function cScore(){ const c=CMB; return c.down*300+c.cap*1500+(c.over&&c.won?Math.round(Math.max(0,c.hp))*10:0); }
 function cHud(msg,end){ const c=CMB, r=recGet()[c.k]||0;
   cbtUI.innerHTML=(c.k==='fly'?(c.mech?'Becky (mecha)':'Becky')+` · Steelfang neutralizados <b>${c.down}/2</b>`:`Mecha de Juanda · Steelfang cazados <b>${c.cap}</b>`)+` · Blindaje <b>${Math.max(0,c.hp)|0} %</b> · Puntos <b>${cScore()}</b> (récord ${r})`+(msg?`<br><span style="color:#ffd9a0">${msg}</span>`:'')+(end?`<br><button type="button" id="cagain">Otra vez</button>`:'');
   const ag=document.getElementById('cagain'); if(ag) ag.addEventListener('click',()=>cmbStart(c.k)); if(msg&&!end){ clearTimeout(cHud._t); cHud._t=setTimeout(()=>{ if(CMB===c&&!c.over) cHud(); },4200); } }
-function cFin(won,msg){ const c=CMB; if(c.over) return; c.over=true; c.won=won; const sc=cScore(), R=recGet(), nr=sc>(R[c.k]||0); if(nr){ R[c.k]=sc; try{ localStorage.setItem(REC,JSON.stringify(R)); }catch(e){} } cHud(msg+(nr?' · ¡récord!':''),true); }
+function cFin(won,msg){ const c=CMB; if(c.over) return; c.over=true; c.won=won; sfx(won?'win':'lose'); if(window.SFX) SFX.engine(0); const sc=cScore(), R=recGet(), nr=sc>(R[c.k]||0); if(nr){ R[c.k]=sc; try{ localStorage.setItem(REC,JSON.stringify(R)); }catch(e){} } cHud(msg+(nr?' · ¡récord!':''),true); }
 function cFwd(){ const c=CMB; return c.k==='fly'?new THREE.Vector3(-Math.cos(c.pt)*Math.cos(c.yw),Math.sin(c.pt),Math.cos(c.pt)*Math.sin(c.yw)):new THREE.Vector3(-Math.cos(c.yw),0,Math.sin(c.yw)); }
 function cBoom(p,sz,col){ const m=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),new THREE.MeshBasicMaterial({color:col||0xffa040,transparent:true,opacity:0.9})); m.position.copy(p); CW.add(m); CMB.fx.push({m,t:0,sz}); }
-function cShoot(){ const c=CMB; if(!c||c.k!=='fly'||c.over||c.cool>0) return; c.cool=0.13; // igual que el caza let d=cFwd();
+function cShoot(){ const c=CMB; if(!c||c.k!=='fly'||c.over||c.cool>0) return; c.cool=0.13; sfx('laser'); // igual que el caza let d=cFwd();
   let best=null, bc=Math.cos(0.12); c.en.forEach(e=>{ if(e.st!=='on') return; const v=e.m.position.clone().sub(c.P).normalize(), k=v.dot(d); if(k>bc){ bc=k; best=v; } }); if(best) d=best; // ayuda de puntería
   const side=new THREE.Vector3(d.z,0,-d.x).normalize();
   [-1,1].forEach(s=>{ const m=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.07,2.2,6),cCYAN), o=c.P.clone().addScaledVector(side,s).add(new THREE.Vector3(0,c.mech?2.4:0.9,0)); m.position.copy(o); m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d); CW.add(m); c.shots.push({m,v:d.clone().multiplyScalar(140),t:0}); }); }
-function cJumpGo(){ const c=CMB; if(!c||c.k!=='casco'||c.over||c.air) return; c.air=true; c.vy=11; c.grab=null; }
-function steelDown(e,how){ const c=CMB; e.st=how; e.cd=99; (e.m.userData.eng||[]).forEach(x=>x.material=M.dark); c.down++; cHud(how==='cap'?'¡Lo ha abrazado y lo ha estrellado contra el casco! Ese caza es vuestro':'Steelfang desactivado: motores apagados, a la deriva');
-  if(c.k==='fly'&&c.down>=2&&!c.ret){ c.ret=true; c.retT=0; cHud('La fragata evalúa la situación… y se repliega'); } }
+function cJumpGo(){ const c=CMB; if(!c||c.k!=='casco'||c.over||c.air) return; c.air=true; c.vy=11; c.grab=null; sfx('thrust'); }
+function steelDown(e,how){ const c=CMB; sfx('boom',{big:how==='cap'}); if(how==='cap') sfx('slam'); e.st=how; e.cd=99; (e.m.userData.eng||[]).forEach(x=>x.material=M.dark); c.down++; cHud(how==='cap'?'¡Lo ha abrazado y lo ha estrellado contra el casco! Ese caza es vuestro':'Steelfang desactivado: motores apagados, a la deriva');
+  if(c.k==='fly'&&c.down>=2&&!c.ret){ c.ret=true; c.retT=0; sfx('alarm'); cHud('La fragata evalúa la situación… y se repliega'); } }
 function cmbUpdate(dt){ const c=CMB; c.t+=dt; c.cool=Math.max(0,c.cool-dt);
   const dy=yaw-c.ly, dp=pitch-c.lp; c.ly=yaw; c.lp=pitch; let tr=0, mv=0;
   if(keys.KeyA||keys.ArrowLeft) tr+=1; if(keys.KeyD||keys.ArrowRight) tr-=1; if(keys.KeyW||keys.ArrowUp) mv+=1; if(keys.KeyS||keys.ArrowDown) mv-=1; tr-=jv[0]; mv-=jv[1];
   if(c.k==='fly'){ if(keys.Space) cShoot();
-    c.yw+=dy+tr*1.3*dt; c.pt=Math.max(-1.3,Math.min(1.3,c.pt+dp+mv*1.0*dt)); const boost=(keys.ShiftLeft||c.tb)&&c.te>0; c.te=boost?Math.max(0,c.te-dt*30):Math.min(100,c.te+dt*14); cTurbo.textContent='Turbo '+(c.te|0)+' %'; cTurbo.classList.toggle('on',!!boost);
+    c.yw+=dy+tr*1.3*dt; c.pt=Math.max(-1.3,Math.min(1.3,c.pt+dp+mv*1.0*dt)); const boost=(keys.ShiftLeft||c.tb)&&c.te>0; c.te=boost?Math.max(0,c.te-dt*30):Math.min(100,c.te+dt*14); cTurbo.textContent='Turbo '+(c.te|0)+' %'; cTurbo.classList.toggle('on',!!boost); if(boost&&!c.wasB) sfx('turbo'); c.wasB=boost; if(window.SFX) SFX.engine(c.hp>0?(c.mech?0.6:0.8):0,boost);
     const fv=boost?90:72; if(Math.abs(cam.fov-fv)>0.2){ cam.fov+=(fv-cam.fov)*Math.min(1,dt*5); cam.updateProjectionMatrix(); }
     const sp=22*(boost?1.9:1)*(c.mech?0.85:1)*(c.hp<=0?0:1), f=cFwd(), np=c.P.clone().addScaledVector(f,sp*dt);
     if(inFang(np,2.5)){ c.hp-=dt*30; cBoom(np.clone().addScaledVector(f,2),1.2,0xffd080); dmgFlash(); c.pt+=dt*6; } else c.P.copy(np);
@@ -998,8 +999,8 @@ function cmbUpdate(dt){ const c=CMB; c.t+=dt; c.cool=Math.max(0,c.cool-dt);
     cam.position.copy(c.P).addScaledVector(f,-(c.mech?11:9)).add(new THREE.Vector3(0,c.mech?4:2.6,0)); cam.lookAt(c.P.clone().addScaledVector(f,12)); }
   else { c.blk=!!keys.KeyB||!!c.bb; if(keys.Space) cJumpGo(); c.yw+=dy+tr*1.6*dt; const f=cFwd(), sp=(keys.ShiftLeft?6:3.5)*dt*(c.blk?0.4:1); let np=c.P.clone().addScaledVector(f,mv*sp*(c.air?1.6:1)); const r=Math.hypot(np.x,np.z/F_OV);
     if(r>44){ np.x*=44/r; np.z*=44/r; } if([[-14,8],[10,-12],[22,10],[-24,-6]].some(([x,z])=>Math.hypot(np.x-x,np.z-z)<2)) { np.x=c.P.x; np.z=c.P.z; }
-    const gy=dh(np.x,np.z); if(c.air){ c.vy-=6*dt; np.y=c.P.y+c.vy*dt; if(np.y<=gy){ np.y=gy; c.air=false; c.vy=0; if(c.grab){ const e=c.grab; c.grab=null; e.m.position.set(np.x-Math.cos(c.yw)*2.2,gy+0.6,np.z+Math.sin(c.yw)*2.2); e.m.rotation.set(0.25,c.yw,0.3); cBoom(e.m.position,6,0xffd080); dmgFlash(); c.cap++; steelDown(e,'cap'); if(!c.over) cFin(true,'Juanda aterriza de pie con el Steelfang aplastado debajo. «¿Lo ha grabado alguien?» · '+cScore()+' puntos'); } } } else np.y=gy;
-    c.P.copy(np); const step=(mv&&!c.air)?Math.abs(Math.sin(c.t*6))*0.08:0;
+    const gy=dh(np.x,np.z); if(c.air){ c.vy-=6*dt; np.y=c.P.y+c.vy*dt; if(np.y<=gy){ np.y=gy; c.air=false; c.vy=0; sfx('mstep'); if(c.grab){ const e=c.grab; c.grab=null; e.m.position.set(np.x-Math.cos(c.yw)*2.2,gy+0.6,np.z+Math.sin(c.yw)*2.2); e.m.rotation.set(0.25,c.yw,0.3); cBoom(e.m.position,6,0xffd080); dmgFlash(); c.cap++; steelDown(e,'cap'); if(!c.over) cFin(true,'Juanda aterriza de pie con el Steelfang aplastado debajo. «¿Lo ha grabado alguien?» · '+cScore()+' puntos'); } } } else np.y=gy;
+    if(mv&&!c.air){ c.stT=(c.stT||0)+dt; if(c.stT>0.55){ c.stT=0; sfx('mstep'); } } c.P.copy(np); const step=(mv&&!c.air)?Math.abs(Math.sin(c.t*6))*0.08:0;
     c.G.position.set(c.P.x,c.P.y+step,c.P.z); c.G.rotation.set(0,c.yw,c.air?Math.sin(Math.min(1,(11-c.vy)/22)*Math.PI)*0.0:0);
     const [aL,aR]=c.m.userData.arms; [aL,aR].forEach((a,i)=>{ a.rotation.z=c.grab?1.4:(c.blk?(i?1.3:0.2):0.15); a.rotation.x=c.grab?(i?-0.5:0.5):0; }); c.m.userData.fl.forEach(x=>x.visible=c.air);
     if(c.grab){ c.grab.m.position.copy(c.P).add(new THREE.Vector3(-Math.cos(c.yw)*1.6,3.2,Math.sin(c.yw)*1.6)); c.grab.m.rotation.y=c.yw+Math.PI/2; }
@@ -1019,16 +1020,16 @@ function cmbUpdate(dt){ const c=CMB; c.t+=dt; c.cool=Math.max(0,c.cool-dt);
     if(e.cd<=0&&d<(c.k==='fly'?160:90)&&!c.over){ e.cd=(c.k==='fly'?2.2:1.6)+rnd()*1.8; const b=new THREE.Mesh(new THREE.SphereGeometry(0.35,8,6),cRED); b.position.copy(e.m.position); CW.add(b);
       const aim=c.P.clone().add(new THREE.Vector3(0,c.k==='casco'?3:0.8,0)).sub(e.m.position).normalize(); c.bolts.push({m:b,v:aim.multiplyScalar(48),t:0,dmg:c.k==='fly'?4:5}); } });
   c.shots=c.shots.filter(s=>{ s.t+=dt; s.m.position.addScaledVector(s.v,dt); if(s.t>2.2||inFang(s.m.position,0)){ CW.remove(s.m); return false; }
-    for(const e of c.en){ if(e.st!=='on') continue; if(s.m.position.distanceTo(e.m.position)<3.2){ e.hp--; cBoom(s.m.position,0.8,0x9fe8ff); CW.remove(s.m); if(e.hp<=0){ cBoom(e.m.position,3,0xffa040); steelDown(e,'off'); } return false; } } return true; });
+    for(const e of c.en){ if(e.st!=='on') continue; if(s.m.position.distanceTo(e.m.position)<3.2){ e.hp--; sfx('hit'); cBoom(s.m.position,0.8,0x9fe8ff); CW.remove(s.m); if(e.hp<=0){ cBoom(e.m.position,3,0xffa040); steelDown(e,'off'); } return false; } } return true; });
   c.bolts=c.bolts.filter(b=>{ b.t+=dt; b.m.position.addScaledVector(b.v,dt); if(b.t>4||inFang(b.m.position,0)){ CW.remove(b.m); return false; }
-    if(b.m.position.distanceTo(c.P.clone().add(new THREE.Vector3(0,c.k==='casco'?3:0.8,0)))<(c.k==='casco'?2.4:2.0)&&!c.over){ c.hp-=b.dmg*(c.blk?0.2:1); dmgFlash(); cBoom(b.m.position,c.blk?0.8:1.2,c.blk?0xffd080:0xff6040); CW.remove(b.m); if(!c.over) cHud(c.blk?'El antebrazo absorbe el impacto':''); return false; } return true; });
+    if(b.m.position.distanceTo(c.P.clone().add(new THREE.Vector3(0,c.k==='casco'?3:0.8,0)))<(c.k==='casco'?2.4:2.0)&&!c.over){ c.hp-=b.dmg*(c.blk?0.2:1); sfx(c.blk?'clang':'impact'); dmgFlash(); cBoom(b.m.position,c.blk?0.8:1.2,c.blk?0xffd080:0xff6040); CW.remove(b.m); if(!c.over) cHud(c.blk?'El antebrazo absorbe el impacto':''); return false; } return true; });
   c.fx=c.fx.filter(f=>{ f.t+=dt; const k=f.t/0.6; f.m.scale.setScalar(f.sz*(0.3+k)); f.m.material.opacity=0.9*(1-k); if(k>=1){ CW.remove(f.m); return false; } return true; });
   if(!c.over&&c.hp<=0) cFin(false,c.k==='fly'?'Becky queda incapacitada: no querían destruirla, querían algo intacto':'La mecha cae de rodillas: placas de chatarra al límite'); }
 let dmgT=0; function dmgFlash(){ dmgT=0.35; }
 
 
 
-let last=performance.now(), t0=0;
+let last=performance.now(), t0=0, stepT=0;
 function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt;
   breath.forEach((b,i)=>{ const s=0.5+0.5*Math.sin(t0*b.f*6.283+i*1.7); if(b.col){ if(!b.c0) b.c0=b.m.color.clone(); b.m.color.copy(b.c0).multiplyScalar(0.3+0.7*s); } else if(b.em){ b.m.emissiveIntensity=0.5+1.3*s; } else b.m.opacity=b.base+b.amp*s; });
   spin.forEach(([o,a,s])=>o.rotation[a]+=dt*s);
@@ -1039,18 +1040,19 @@ function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt;
   let f=0,s=0; if(keys.KeyW||keys.ArrowUp)f+=1; if(keys.KeyS||keys.ArrowDown)f-=1; if(keys.KeyA)s-=1; if(keys.KeyD)s+=1; if(keys.ArrowLeft)yaw+=1.8*dt; if(keys.ArrowRight)yaw-=1.8*dt;
   f-=jv[1]; s+=jv[0]; const sp=(keys.ShiftLeft?4.2:2.3)*dt, L=Math.hypot(f,s); if(L>1){f/=L;s/=L;}
   if(SEAT){ f=0; s=0; }
-  if(f||s){ const fx=-Math.sin(yaw), fz=-Math.cos(yaw), rx=Math.cos(yaw), rz=-Math.sin(yaw); tryMove((fx*f+rx*s)*sp,(fz*f+rz*s)*sp); }
+  if(f||s){ const fx=-Math.sin(yaw), fz=-Math.cos(yaw), rx=Math.cos(yaw), rz=-Math.sin(yaw); tryMove((fx*f+rx*s)*sp,(fz*f+rz*s)*sp); stepT+=sp; if(stepT>0.75){ stepT=0; sfx('step'); } }
   if(SEAT&&BK){ const P=(BK.mode?BK.mk:BK.bk).visible?(BK.mode?BK.pm:BK.pv):(BK.mode?BK.pv:BK.pm); P.userData.eye.getWorldPosition(cam.position); } else cam.position.set(px,py+1.62,pz); cam.rotation.set(pitch,yaw,0);
   sensorLights(dt);
   flick.forEach((p,i)=>{ p.intensity=Math.sin(t0*(2.3+i)+i*5)>-0.2?0.7:0.08; });
-  doorObjs.forEach(d=>{ const near=d.lvl===lvl&&Math.hypot(px-d.x,pz-d.z)<1.7; d.open+=((near?1:0)-d.open)*Math.min(1,dt*6); d.leaf.position.x=d.open*1.02; d.leaf.visible=d.open<0.97; });
+  doorObjs.forEach(d=>{ const near=d.lvl===lvl&&Math.hypot(px-d.x,pz-d.z)<1.7; if(near&&!d.sn&&d.open<0.2) sfx('door'); d.sn=near; d.open+=((near?1:0)-d.open)*Math.min(1,dt*6); d.leaf.position.x=d.open*1.02; d.leaf.visible=d.open<0.97; });
   ambUpdate(); ui(); if(Math.round(t0*10)%2===0) drawMap(); ren.render(scene,cam); requestAnimationFrame(loop); }
 requestAnimationFrame(loop);
 window.__T={get s(){return {lvl,px,pz,py,yaw}}, get bk(){return BK&&{mode:BK.mode,p:BK.p,v:BK.bk.visible}}, set(l,x,z,y){ setLvl(l); px=x; pz=z; if(y!=null) yaw=y; }, spawnIn, ROOMS, free, obst};
 
-window.SENDA={ren:()=>ren,scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>EXT,relight:()=>setLevelLights(),keep:()=>[...doorObjs.map(d=>d.leaf),...spin.map(q=>q[0]),...hover,...BKBOB,BK&&BK.bk,BK&&BK.mk]}; // para perf.js (calidad, distancia de dibujo y caché)
+window.SENDA={ren:()=>ren,scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>EXT,relight:()=>setLevelLights(),audio:()=>({AC,master}),audioInit:()=>audioInit(),keep:()=>[...doorObjs.map(d=>d.leaf),...spin.map(q=>q[0]),...hover,...BKBOB,BK&&BK.bk,BK&&BK.mk]}; // para perf.js (calidad, distancia de dibujo y caché)
 }
 </script>
+<script src="sfx.js"></script>
 <script src="perf.js"></script>
 </body>
 </html>
