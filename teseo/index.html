@@ -556,6 +556,43 @@ function furniture(P){
  box(4.1,6.3,6.2,7.22,U,U+0.45,M.metal,{lvl:1}); box(4.15,6.35,6.15,7.18,U+0.45,U+0.6,M.cream); box(4.8,6.35,6.15,7.18,U+0.6,U+0.66,M.blanket);
  box(7.1,6.6,8.4,7.22,U+0.72,U+0.76,M.bronze,{lvl:1}); seat(7.75,6.1,U,Math.PI); screenOn(7.75,7.18,U+1.35,0.9,0.5,Math.PI); locker(4.1,4.35,4.8,5.0,1);
  plane(8.38,5.6,U+1.5,1.2,0.75,IMGS.cap10,-Math.PI/2);
+ // el camarote del Hacedor: lo que recuerda que vive aquí
+ { const g=cur||grp, add=(geo,mat,x,y,z,rx,ry,rz)=>{ const m=new THREE.Mesh(geo,mat); m.position.set(x,y,z); m.rotation.set(rx||0,ry||0,rz||0); g.add(m); return m; };
+   const blade=S(0xd8dde2,0.95,0.18), gold=S(0xb08a3e,0.9,0.3), wood=cm(0x4a2f1e), leather=cm(0x3a2418);
+   // la Daga del Lord, en una placa en la pared, «donde no estorbara pero donde estuviera» (cap. 33)
+   box(4.1,5.22,4.16,6.18,U+1.18,U+1.62,wood);
+   { const d=new THREE.Group(); d.position.set(4.2,U+1.4,5.7); d.rotation.y=Math.PI/2; g.add(d);
+     const sh=new THREE.Shape(); sh.moveTo(0,-0.022); sh.lineTo(0.3,-0.016); sh.lineTo(0.37,0); sh.lineTo(0.3,0.016); sh.lineTo(0,0.022); sh.lineTo(0,-0.022);
+     const bl=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:0.006,bevelEnabled:true,bevelSize:0.003,bevelThickness:0.003,bevelSegments:1}),blade); bl.position.set(0.02,0,-0.003); d.add(bl);
+     const rl=new THREE.Mesh(new THREE.PlaneGeometry(0.2,0.012),new THREE.MeshBasicMaterial({color:0x9b6bff})); rl.position.set(0.15,0,0.008); d.add(rl); // runas encendidas en la hoja
+     const gd=new THREE.Mesh(new THREE.BoxGeometry(0.022,0.13,0.022),gold); gd.position.set(0.012,0,0); d.add(gd);
+     [-1,1].forEach(s=>{ const t=new THREE.Mesh(new THREE.SphereGeometry(0.016,10,8),gold); t.position.set(0.012,s*0.068,0); d.add(t); });
+     const gr=new THREE.Mesh(new THREE.CylinderGeometry(0.014,0.016,0.11,10),leather); gr.rotation.z=Math.PI/2; gr.position.set(-0.055,0,0); d.add(gr);
+     for(let k=0;k<5;k++){ const w=new THREE.Mesh(new THREE.TorusGeometry(0.016,0.003,6,12),gold); w.rotation.y=Math.PI/2; w.position.set(-0.1+k*0.022,0,0); d.add(w); }
+     const pm=new THREE.Mesh(new THREE.SphereGeometry(0.024,12,10),gold); pm.position.set(-0.122,0,0); d.add(pm);
+     const gem=new THREE.Mesh(new THREE.OctahedronGeometry(0.014),S(0x7a1020,0.2,0.15,{emissive:0x4a0610})); gem.position.set(-0.122,0,0.02); d.add(gem);
+     [-0.04,0.25].forEach(x=>{ const h=new THREE.Mesh(new THREE.BoxGeometry(0.02,0.02,0.05),M.steel); h.position.set(x,-0.03,-0.02); d.add(h); }); }
+   { const l=new THREE.PointLight(0x9b6bff,0.25,1.2); l.position.set(4.35,U+1.42,5.7); g.add(l); }
+   // el bastón oculto, apoyado en la esquina junto a la puerta
+   add(new THREE.CylinderGeometry(0.016,0.02,1.15,10),wood,8.33,U+0.57,4.45,0.06,0,-0.07);
+   add(new THREE.SphereGeometry(0.03,10,8),gold,8.37,U+1.15,4.48); add(new THREE.CylinderGeometry(0.021,0.021,0.06,10),M.steel,8.3,U+0.3,4.44,0.06,0,-0.07);
+   // en la balda, entre los libros: el cráneo de Nakel que hace de oráculo y los huevos raros de la subasta de MadCity (cap. 68)
+   { const sk=cm(0xd9cfb6); add(new THREE.SphereGeometry(0.1,14,10),sk,7.25,U+1.87,7.1).scale.set(1.15,0.85,0.9); add(new THREE.SphereGeometry(0.06,12,8),sk,7.37,U+1.82,7.08).scale.set(1.2,0.75,0.9);
+     [-0.035,0.035].forEach(dz=>add(new THREE.SphereGeometry(0.022,8,6),new THREE.MeshBasicMaterial({color:0x6ee0c8}),7.33,U+1.89,7.08+dz));
+     [-1,1].forEach(s=>add(new THREE.ConeGeometry(0.018,0.12,8),sk,7.15,U+1.95,7.1+s*0.06,s*0.5,0,0.7)); }
+   box(5.0,6.98,5.45,7.2,U+2.0,U+2.05,wood); // los huevos, en un nido sobre el nicho de la cama
+   [[5.08,0x6b8f7a],[5.2,0x8a6aa8],[5.32,0x4a6f8f]].forEach(([x,c])=>add(new THREE.SphereGeometry(0.045,12,10),S(c,0.5,0.25,{emissive:c,emissiveIntensity:0.15}),x,U+2.1,7.09).scale.set(0.85,1.25,0.85));
+   // sobre la mesa: el mechero con la runa, unos auriculares (alguien pone música en el canal) y un marco con una foto
+   box(7.25,6.75,7.31,6.79,U+0.76,U+0.85,M.steel); plane(7.28,6.745,U+0.81,0.035,0.035,new THREE.MeshBasicMaterial({color:0x222222}),Math.PI);
+   { const hp=add(new THREE.TorusGeometry(0.075,0.01,6,20,Math.PI),M.dark,8.1,U+0.79,6.8,-Math.PI/2,0,0.3); [-1,1].forEach(s=>add(new THREE.CylinderGeometry(0.035,0.035,0.025,12),M.dark,8.1+Math.cos(0.3)*s*0.075,U+0.79,6.8-Math.sin(0.3)*s*0.075)); }
+   box(7.5,7.05,7.72,7.08,U+0.76,U+0.93,wood); plane(7.61,7.045,U+0.845,0.18,0.13,IMGS.cap31,Math.PI);
+   // la hoja de runas aprendidas, clavada en la pared entre el nicho de la cama y la mesa
+   { const t=new THREE.TextureLoader().load('img/runas.png'); const pm=ctex(256,128,(gg,w,h)=>{ gg.fillStyle='#d9ccad'; gg.fillRect(0,0,w,h); gg.strokeStyle='rgba(90,60,30,.35)'; for(let i=0;i<6;i++){ gg.beginPath(); gg.moveTo(0,20*i+8); gg.lineTo(w,20*i+12); gg.stroke(); } });
+     plane(6.7,7.19,U+1.4,0.68,0.46,new THREE.MeshBasicMaterial({map:pm}),Math.PI);
+     const rm=new THREE.MeshBasicMaterial({map:t,transparent:true,color:0x2a1c10}); rm.map.offset.set(0,0); plane(6.7,7.185,U+1.4,0.62,0.23,rm,Math.PI);
+     [[6.4,U+1.6],[7.0,U+1.6]].forEach(([x,y])=>add(new THREE.SphereGeometry(0.012,6,4),M.red,x,y,7.18)); }
+   // el maletín, junto a la taquilla
+   box(4.85,4.4,5.3,4.52,U,U+0.34,leather,{lvl:1}); box(5.0,4.44,5.15,4.48,U+0.34,U+0.38,M.steel); [4.9,5.25].forEach(x=>box(x-0.015,4.395,x+0.015,4.4,U+0.15,U+0.2,gold)); }
  // 5 observación + torreta
  box(9.3,6.55,12.2,7.0,U,U+0.45,M.fab,{lvl:1}); box(9.3,6.9,12.2,7.1,U+0.45,U+0.9,M.fab);
  [12.45].forEach(x=>{ [4.75,5.25].forEach(z=>box(x-0.02,z-0.02,x+0.02,z+0.02,U,CH[1],M.steel)); for(let y=0.3;y<2.6;y+=0.3) box(x-0.02,4.75,x+0.02,5.25,U+y,U+y+0.03,M.steel); });
@@ -741,6 +778,7 @@ function turretTop(Y){ const X=12.45, Z=5.0, P=cur||grp, add=(o,a,b,c,par)=>{ o.
   const tip=m(new THREE.CircleGeometry(0.1,12),S(0xff3a20,0,1,{emissive:0xff2a10,emissiveIntensity:1.2}),-3.11,0,0); tip.rotation.y=-Math.PI/2;
   const beam=m(new THREE.CylinderGeometry(0.06,0.06,80,8),new THREE.MeshBasicMaterial({color:0xff5030,transparent:true,opacity:0.85}),-43.1,0,0,Math.PI/2); beam.visible=false;
   return {H,G,beam,base}; }
+const SHB=[]; // en tierra el escudo va apagado
 let SHM=null, EXT=false, eth=-2.3, eph=-0.08, er=34; const extL=new THREE.DirectionalLight(0xffe6c8,1.0); extL.position.set(-40,30,-30); const extF=new THREE.DirectionalLight(0x9fc4ff,0.5); extF.position.set(40,-10,40); extL.visible=extF.visible=false; scene.add(extL,extF);
 // ===== jugador y colisiones =====
 let TUR=null, TURM=false, tcool=0, FURN=true, ver='ok', lvl=0, px=7.2, pz=3.65, py=0, yaw=-Math.PI/2, pitch=0;
@@ -807,7 +845,7 @@ function goHangar(){ lvl=0; py=0; px=19.6; pz=2.6; yaw=-Math.PI/2-0.15; pitch=0.
 document.querySelectorAll('[data-deck]').forEach(b=>b.addEventListener('click',()=>{ const d=b.dataset.deck; if(d==='h') goHangar(); else { lvl=+d; py=FL[lvl]; px=lvl?4.8:6.6; pz=3.65; yaw=-Math.PI/2; pitch=0; lastRoom=''; } }));
 document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>{ ver=b.dataset.v; document.querySelectorAll('[data-v]').forEach(q=>q.setAttribute('aria-pressed',String(q===b))); build(ver); }));
 const bext=document.getElementById('bext');
-bext.addEventListener('click',()=>{ if(FLY||CB) return; EXT=!EXT; bext.setAttribute('aria-pressed',String(EXT)); if(EXT) ensureHull(); hull.visible=EXT; ensureGround().visible=EXT; grp.visible=!EXT; extL.visible=extF.visible=EXT; hemi.intensity=EXT?0.9:(ver==='pecio'?0.22:0.5); document.getElementById('map').style.display=EXT?'none':''; lad.style.display='none'; if(EXT){ rn.textContent='El Teseo por fuera'; ra.textContent='Posada en tierra: grafitis de los mundos que ha pisado, hasta donde llega un brazo · arrastra para girar · rueda o dos dedos para acercar'; scene.fog=null; } else { lastRoom=''; build(ver); } });
+bext.addEventListener('click',()=>{ if(FLY||CB) return; EXT=!EXT; bext.setAttribute('aria-pressed',String(EXT)); if(EXT) ensureHull(); hull.visible=EXT; ensureGround().visible=EXT; SHB.forEach(b=>b.visible=!EXT); grp.visible=!EXT; extL.visible=extF.visible=EXT; hemi.intensity=EXT?0.9:(ver==='pecio'?0.22:0.5); document.getElementById('map').style.display=EXT?'none':''; lad.style.display='none'; if(EXT){ rn.textContent='El Teseo por fuera'; ra.textContent='Posada en tierra: grafitis de los mundos que ha pisado, hasta donde llega un brazo · arrastra para girar · rueda o dos dedos para acercar'; scene.fog=null; } else { lastRoom=''; build(ver); } });
 addEventListener('wheel',e=>{ if(EXT){ er=Math.max(18,Math.min(110,er*(1+e.deltaY*0.001))); } },{passive:true});
 const mus=document.getElementById('mus'), bmus=document.getElementById('bmus'), bamb=document.getElementById('bamb'), vol=document.getElementById('vol');
 try{ const v=localStorage.getItem('teseoVol'); if(v!==null) vol.value=v; }catch(e){}
@@ -916,7 +954,7 @@ const hudE=document.getElementById('hud'), retE=document.getElementById('ret'), 
 const AY=new THREE.Vector3(0,1,0), AZ=new THREE.Vector3(0,0,1), _m=new THREE.Matrix4(), _t=new THREE.Matrix4(), _q=new THREE.Quaternion();
 const GOLD=S(0xd8b04a,0.9,0.28,{emissive:0x4a3408}), GLOW=new THREE.MeshBasicMaterial({color:0xffe9a0}), RED=new THREE.MeshBasicMaterial({color:0xff3a20}), ROCK=S(0x5b544c,0.1,0.95,{flatShading:true});
 function ensureHull(){ if(hull) return; buildHull(); const sm=new THREE.MeshBasicMaterial({color:0x6fd3ff,transparent:true,opacity:0.1,depthWrite:false,side:THREE.DoubleSide}), sw=new THREE.MeshBasicMaterial({color:0x9fe8ff,transparent:true,opacity:0.16,wireframe:true,depthWrite:false});
-  [sm,sw].forEach(m=>{ const b=new THREE.Mesh(new THREE.SphereGeometry(1,40,20),m); b.scale.set(14.5,7.2,7.6); b.position.set(10.5,3.0,3.65); hull.add(b); }); SHM=sm; }
+  [sm,sw].forEach(m=>{ const b=new THREE.Mesh(new THREE.SphereGeometry(1,40,20),m); b.scale.set(14.5,7.2,7.6); b.position.set(10.5,3.0,3.65); hull.add(b); SHB.push(b); }); SHM=sm; }
 function updWorld(){ _m.makeRotationFromQuaternion(shipQ); _m.setPosition(shipP); _t.makeTranslation(-SC.x,-SC.y,-SC.z); _m.multiply(_t); WORLD.matrix.copy(_m).invert(); WORLD.matrixWorldNeedsUpdate=true;
   _q.copy(shipQ).invert(); if(SKYM) SKYM.quaternion.copy(_q); if(PLNM) PLNM.position.copy(PLN0).applyQuaternion(_q); }
 const toLocal=v=>v.clone().applyMatrix4(WORLD.matrix);
