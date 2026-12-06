@@ -463,7 +463,7 @@ function bkPilot(add0,x0,y0,z0,pose){ const pg=add0(new THREE.BoxGeometry(0.01,0
     if(ride){ add(B(0.08,0.3,0.08),suit,-0.04,-0.06,0.15*s,0.35*s,0,0.5); add(B(0.07,0.32,0.07),suit,-0.12,-0.3,0.2*s,0.1*s,0,-0.2); add(B(0.14,0.05,0.08),M.dark,-0.16,-0.46,0.21*s); }
     else { add(B(0.3,0.08,0.08),suit,-0.15,0.0,z); add(B(0.07,0.32,0.07),suit,-0.3,-0.16,z); add(B(0.14,0.05,0.08),M.dark,-0.34,-0.32,z); } });
   const eye=new THREE.Object3D(); eye.position.set(-0.08+(ride?-0.15:0),0.6,0); pg.add(eye); pg.userData.eye=eye; return pg; }
-// Becky: la moto aerosustentada de varias plazas, en triciclo: donde irían las ruedas (una delante y dos detrás) lleva propulsores
+// Becky: la moto aerosustentada de varias plazas (una nave: siempre con cúpula), en triciclo: donde irían las ruedas (una delante y dos detrás) lleva propulsores
 // vectoriales con llamas de energía azul cristalina (cap. 33). Blindaje gris pistola con remaches, filetes de latón, BECKY estarcido.
 function becky(x,z,ry){ const g=new THREE.Group(), hb=new THREE.Group(), add=(geo,m,a,b,c,rx,ry2,rz)=>{ const o=new THREE.Mesh(geo,m); o.position.set(a,b,c); o.rotation.set(rx||0,ry2||0,rz||0); hb.add(o); return o; };
   const {A,D,L,P}=BKC(), Bx=(a,b,c)=>new THREE.BoxGeometry(a,b,c), glow=new THREE.MeshBasicMaterial({color:0x7fd8ff,transparent:true,opacity:0.22,depthWrite:false}),
@@ -483,8 +483,12 @@ function becky(x,z,ry){ const g=new THREE.Group(), hb=new THREE.Group(), add=(ge
   // asiento largo para varios, con asideros
   add(Bx(1.75,0.14,0.48),M.fab,0.45,1.3,0); [0.0,0.6,1.15].forEach(a=>add(Bx(0.05,0.05,0.5),M.fab,a,1.39,0)); [1,-1].forEach(s=>add(new THREE.TorusGeometry(0.1,0.02,6,12,Math.PI),M.steel,1.0,1.33,0.27*s,Math.PI/2*s*0,0,0));
   // manillar, pantalla y faro frío
-  add(Bx(0.06,0.06,0.78),M.steel,-0.85,1.6,0); [1,-1].forEach(s=>add(new THREE.CylinderGeometry(0.03,0.03,0.14,8),D,-0.85,1.6,0.42*s,Math.PI/2)); add(Bx(0.05,0.3,0.5),M.glass,-1.08,1.72,0,0,0,0.5);
+  add(Bx(0.06,0.06,0.78),M.steel,-0.85,1.6,0); [1,-1].forEach(s=>add(new THREE.CylinderGeometry(0.03,0.03,0.14,8),D,-0.85,1.6,0.42*s,Math.PI/2)); 
   add(Bx(0.05,0.12,0.22),M.dark,-0.92,1.62,0,0,0,0.4); add(Bx(0.06,0.14,0.34),M.cyan,-1.72,1.25,0);
+  // cúpula: Becky es una nave, siempre va cerrada (vuela en el espacio). Burbuja larga sobre el manillar y el asiento, con su marco de latón
+  { const cu=add(new THREE.SphereGeometry(1,24,12,0,Math.PI*2,0,Math.PI/2),M.glass,0.2,1.32,0); cu.scale.set(1.5,0.88,0.44);
+    const fr=add(new THREE.TorusGeometry(1,0.025,6,40),L,0.2,1.33,0,Math.PI/2); fr.scale.set(1.5,0.44,1);
+    [-0.55,0.2,0.95].forEach(x0=>{ const k=Math.sqrt(Math.max(0,1-Math.pow((x0-0.2)/1.5,2))), r=new THREE.Mesh(new THREE.TorusGeometry(1,0.018,6,24,Math.PI),M.frame); r.position.set(x0,1.32,0); r.rotation.y=Math.PI/2; r.scale.set(0.44*k,0.88*k,1); hb.add(r); }); }
   // brazos plegados a los costados (se despliegan al transformarse) y toberas vectoriales de empuje
   [1,-1].forEach(sg=>{ add(Bx(1.2,0.16,0.12),D,-0.1,0.86,0.33*sg); [-0.05,0.05].forEach(o=>add(new THREE.ConeGeometry(0.04,0.26,6),L,-0.78,0.86,0.33*sg+o,0,0,Math.PI/2));
     add(new THREE.CylinderGeometry(0.17,0.22,0.8,10),P,1.55,1.05,0.36*sg,0,0,Math.PI/2); add(new THREE.CircleGeometry(0.18,14),M.cyan,1.96,1.05,0.36*sg,0,Math.PI/2,0); });
