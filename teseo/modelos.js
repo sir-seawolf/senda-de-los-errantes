@@ -18,9 +18,12 @@
     return cache[url]=enIndice(url).then(si=>!si?null:Promise.race([ cargarLibs().then(()=>new Promise((ok,ko)=>new THREE.GLTFLoader().load(url,ok,undefined,ko))), new Promise(ok=>setTimeout(()=>ok(null),ms||4000)) ])
       ).then(g=>g||null).catch(e=>{ console.info('Modelo opcional no disponible, sigo con la figura sencilla:',url); return null; }); }
   function bucle(){ if(reloj) return; reloj=new THREE.Clock(); const f=()=>{ const dt=Math.min(0.05,reloj.getDelta()); vivos.forEach(v=>v.mixer.update(dt)); requestAnimationFrame(f); }; requestAnimationFrame(f); }
-  function clonar(sc){ let skinned=false; sc.traverse(o=>{ if(o.isSkinnedMesh) skinned=true; }); return skinned&&THREE.SkeletonUtils?THREE.SkeletonUtils.clone(sc):sc.clone(true); }
+  // con esqueleto hace falta SkeletonUtils para que cada copia tenga sus propios huesos; si no está, solo se usa el original una vez
+  // y las demás copias se quedan con la figura sencilla (mejor eso que dos figuras compartiendo huesos)
+  function clonar(sc){ let skinned=false; sc.traverse(o=>{ if(o.isSkinnedMesh) skinned=true; }); if(!skinned) return sc.clone(true);
+    if(THREE.SkeletonUtils) return THREE.SkeletonUtils.clone(sc); if(sc.userData.usado) return null; sc.userData.usado=true; return sc; }
   function poner(url,grupos,o){ o=o||{}; return cargar(url,o.ms).then(g=>{ if(!g) return false;
-    grupos.forEach(G=>{ if(!G||G.userData.modelo) return; const m=clonar(g.scene);
+    grupos.forEach(G=>{ if(!G||G.userData.modelo) return; const m=clonar(g.scene); if(!m) return;
       // escala: se respeta la del archivo; solo se corrige si se aleja más de un 15 % de la altura pedida
       if(o.altura){ const b=new THREE.Box3().setFromObject(m), h=b.max.y-b.min.y; if(h>0&&Math.abs(h/o.altura-1)>0.15) m.scale.multiplyScalar(o.altura/h); }
       let ojos=[], paneles=null; m.traverse(c=>{ const n=(c.name||'').toLowerCase(); if(n.indexOf('paneles')===0) paneles=c;
