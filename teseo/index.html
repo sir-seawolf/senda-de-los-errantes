@@ -823,7 +823,10 @@ function ui(){ let [n,nm,note]=whereAmI(); const arm=lvl===1&&Math.hypot(px-17.2
 lad.addEventListener('click',()=>{ if(SEAT||nearMech()){ mechSeat(!SEAT); return; } if(FLY){ if(!CZ) toTurret(); return; } if(nearCaza()){ enterFly('caza'); return; } if(TURM||nearTurret()){ turret(); return; } if(nearLadder()){ climb(); lastRoom=''; } else if(nearCockpit()) enterFly(); });
 // ===== viaje rápido a EP-7: desde la cabina o con el botón =====
 // sentarse en la cabina de la mecha de Juanda: se mira por el parabrisas hacia la proa del hangar
-function mechSeat(on){ SEAT=on; if(on){ yaw=Math.PI/2; pitch=-0.1; } }
+function mechSeat(on){ SEAT=on; if(on){ yaw=Math.PI/2; pitch=-0.1; } m47.hidden=!on; }
+// desde la cabina: revivir el cap. 47, cuando la mecha (aún entera) peleó sobre el casco de EP-7 y cazó el Steelfang
+const m47=document.createElement('button'); m47.type='button'; m47.id='m47'; m47.hidden=true; m47.textContent='⏪ Cap. 47: sobre el casco de EP-7'; m47.style.cssText='position:fixed;right:16px;bottom:126px;font:700 15px Inter,sans-serif;min-height:48px;padding:10px 16px;border-radius:10px;border:0;background:#ff7a50;color:#1a0804;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.5);z-index:20';
+if(matchMedia('(pointer:coarse)').matches) m47.style.bottom='206px'; document.body.appendChild(m47); m47.addEventListener('click',()=>warpFX(1,()=>{ location.href='ep7.html#casco'; }));
 const nearCockpit=()=>lvl===1&&px<2.7&&!nearLadder();
 const nearMech=()=>lvl===0&&!EXT&&!FLY&&MECHEYE&&Math.hypot(px-27.4,pz-5.0)<3.4;
 function warpFX(dir,done){ const w=document.createElement('canvas'); w.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:60;pointer-events:none'; document.body.appendChild(w);
@@ -1080,16 +1083,21 @@ function cazaSetup(){ ensureHull(); WORLD.add(hull); hull.position.set(-17,-3,-3
 function showOutside(on){ helpE.style.visibility=(on||TFLY)?'hidden':''; ensureHull(); hull.visible=on; CAZA.visible=on&&CZ; grp.visible=!on; extL.visible=extF.visible=on; hemi.intensity=on?0.9:(ver==='pecio'?0.22:0.5); mapE.style.display=on?'none':''; }
 function enterFly(mode){ if(mode==='caza'){ CZ=true; SC.set(0,0,0); } FLY=true; TFLY=false; showOutside(true); if(!CB) cbStart(); if(CZ) cazaSetup(); speed=CZ?24:14; retE.hidden=false; boutE.hidden=false; fireB.style.display='block'; lad.style.display=CZ?'none':'block'; lad.textContent='Ir a la torreta';
   rn.textContent=CZ?'Pilotando el caza':'Pilotando el Teseo'; ra.textContent='W/S potencia · A/D o flechas para virar · arrastra para dirigir · Disparar o espacio · la nave arcanita espera al fondo'; hudDraw(); }
-function exitFly(){ const wasC=CZ; FLY=false; TFLY=false; TURM=false; cbStop(); CZ=false; SC.set(17,3,3.65); updWorld(); showOutside(false); helpE.style.visibility=''; boutE.hidden=true; retE.hidden=true; fireB.style.display='none'; fireHeld=false;
+function exitFly(){ tbE.hidden=true; cam.fov=72; cam.updateProjectionMatrix(); const wasC=CZ; FLY=false; TFLY=false; TURM=false; cbStop(); CZ=false; SC.set(17,3,3.65); updWorld(); showOutside(false); helpE.style.visibility=''; boutE.hidden=true; retE.hidden=true; fireB.style.display='none'; fireHeld=false;
   if(wasC){ lvl=0; py=0; px=22.6; pz=2.85; yaw=0; } else { lvl=1; py=FL[1]; px=2.2; pz=3.65; yaw=Math.PI/2; } pitch=0; lastRoom=''; }
 function toTurret(){ FLY=false; TFLY=true; showOutside(false); TURM=true; yaw=Math.PI/2; pitch=0.08; retE.hidden=false; helpE.style.visibility='hidden'; fireB.style.display='block'; lastRoom=''; }
 function backToFly(){ TURM=false; TFLY=false; enterFly(); }
 boutE.addEventListener('click',exitFly);
+// turbo del caza (Mayús o botón): energía que se gasta y se recarga; la cámara se abre al acelerar
+let TBE=100, TBB=false; const tbE=document.createElement('button'); tbE.type='button'; tbE.id='tbo'; tbE.hidden=true; tbE.textContent='Turbo'; tbE.style.cssText='position:fixed;right:16px;bottom:182px;font:700 15px Inter,sans-serif;min-height:52px;min-width:110px;border-radius:12px;border:0;background:#6fd3ff;color:#06121a;z-index:26;touch-action:none';
+if(matchMedia('(pointer:coarse)').matches) tbE.style.bottom='266px'; document.body.appendChild(tbE); tbE.addEventListener('pointerdown',e=>{ e.preventDefault(); TBB=true; }); ['pointerup','pointercancel','pointerleave'].forEach(t=>tbE.addEventListener(t,()=>{ TBB=false; }));
 function flyUpdate(dt){ let yr=0, pr=0; if(keys.KeyA||keys.ArrowLeft) yr+=1; if(keys.KeyD||keys.ArrowRight) yr-=1; if(keys.ArrowUp) pr+=1; if(keys.ArrowDown) pr-=1; yr-=jv[0]; pr-=jv[1];
   const vmax=CZ?75:45, tr=CZ?1.7:0.9; if(keys.KeyW) speed=Math.min(vmax,speed+(CZ?35:22)*dt); if(keys.KeyS) speed=Math.max(0,speed-(CZ?35:22)*dt);
   const ya=yr*tr*dt-fdrag[0]*0.004, pa=-(pr*tr*0.9*dt-fdrag[1]*0.004); fdrag[0]=fdrag[1]=0;
   shipQ.multiply(_q.setFromAxisAngle(AY,ya)); shipQ.multiply(_q.setFromAxisAngle(AZ,pa)); shipQ.normalize();
-  shipP.addScaledVector(new THREE.Vector3(-1,0,0).applyQuaternion(shipQ),speed*dt); updWorld();
+  const boost=CZ&&(keys.ShiftLeft||TBB)&&TBE>0; TBE=boost?Math.max(0,TBE-dt*30):Math.min(100,TBE+dt*14); tbE.hidden=!CZ; tbE.textContent='Turbo '+(TBE|0)+' %'; tbE.style.background=boost?'#fff':'#6fd3ff';
+  const fv=boost?90:72; if(Math.abs(cam.fov-fv)>0.2){ cam.fov+=(fv-cam.fov)*Math.min(1,dt*5); cam.updateProjectionMatrix(); }
+  shipP.addScaledVector(new THREE.Vector3(-1,0,0).applyQuaternion(shipQ),speed*(boost?1.9:1)*dt); updWorld();
   if(CZ){ cam.position.set(9,2.6,0); cam.lookAt(-14,1.6,0); } else { cam.position.set(SC.x+34,SC.y+16,SC.z); cam.lookAt(SC.x-40,SC.y+9.5,SC.z); } }
 window.__S={end:w=>{ if(CB){ CB.kd=5; CB.ka=1; CB.over=true; finishRound(w,'Prueba'); } }, caza:()=>enterFly('caza'), out:()=>exitFly(), dbg:()=>CB&&CB.en.map(e=>{ const p=toLocal(e.m.position).sub(cam.position), d=cam.getWorldDirection(new THREE.Vector3()); return [p.length()|0,(p.angleTo(d)*57)|0]; }), fly:()=>enterFly(), tur:()=>toTurret(), get cb(){ return CB&&{n:CB.en.length,sh:CB.sh,hp:CB.hp,kd:CB.kd}; }, shoot:()=>fire(), set:(l,x,z,y,p)=>{ lvl=l; py=FL[l]; px=x; pz=z; yaw=y; pitch=p||0; lastRoom=''; }, turret:()=>turret(), fire:()=>fire(), ext:()=>bext.click()};
 drawMap();
