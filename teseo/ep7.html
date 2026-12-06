@@ -39,6 +39,11 @@ body.min #tog,body.min #room span{display:none}
 .lv.off button,#liftB button.off{border-color:#5a2a20;color:#ffb3a0}
 .lv.off::before{content:'sin energía';font:600 11px Inter,sans-serif;color:#ff8a70;align-self:center;margin-right:4px;white-space:nowrap}
 #lift button:disabled{opacity:.45;cursor:not-allowed}.seg button{flex:1;padding-inline:4px!important}
+#cgo{position:fixed;right:16px;bottom:182px;display:none;font:700 15px Inter,sans-serif;min-height:48px;padding:10px 16px;border-radius:10px;border:0;background:#ff7a50;color:#1a0804;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.5)}
+#chud{position:fixed;top:12px;left:50%;transform:translateX(-50%);padding:8px 14px;font:600 14px Inter,sans-serif;color:#e8f3ff;z-index:25;text-align:center;max-width:calc(100% - 24px)}#chud button{margin-top:6px;font:700 14px Inter,sans-serif;padding:8px 14px;border-radius:8px;border:0;background:var(--amb);cursor:pointer}
+#cfire{position:fixed;right:16px;bottom:126px;font:700 16px Inter,sans-serif;min-height:56px;min-width:120px;border-radius:12px;border:0;background:#ff5a3a;color:#fff;z-index:26;touch-action:none}#cout{position:fixed;right:16px;bottom:70px;font:700 14px Inter,sans-serif;min-height:44px;padding:8px 14px;border-radius:10px;border:0;background:#2a3036;color:#e8f3ff;z-index:26}
+#cdmg{position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle,transparent 45%,rgba(255,40,20,.55));opacity:0;z-index:20}
+body.cbt #lad,body.cbt #cab,body.cbt #cgo,body.cbt #lift,body.cbt #help,body.cbt #map,body.cbt #tog,body.cbt #room{display:none!important}
 #cab{position:fixed;right:16px;bottom:126px;display:none;font:700 15px Inter,sans-serif;min-height:48px;padding:10px 16px;border-radius:10px;border:0;background:#6fd3ff;color:#06121a;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.5)}
 #lad{position:fixed;right:16px;bottom:70px;display:none;font:700 15px Inter,sans-serif;min-height:48px;padding:10px 16px;border-radius:10px;border:0;background:var(--amb);color:#1a1205;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.5)}
 #lift{position:fixed;right:16px;bottom:70px;display:none;flex-direction:column;gap:6px;padding:8px}
@@ -52,7 +57,7 @@ body.min #tog,body.min #room span{display:none}
 #bp canvas{display:block;width:100%}
 #bpx{position:fixed;top:12px;right:12px;font:700 15px Inter,sans-serif;min-height:44px;padding:8px 16px;border-radius:8px;border:2px solid #cfe6ff;background:#0d3b66;color:#fff;cursor:pointer}
 #load{position:fixed;inset:0;display:grid;place-items:center;color:#cfd8de;font:600 18px "Barlow Condensed",Inter,sans-serif;letter-spacing:.04em}
-@media (pointer:coarse){#joy{display:block}#help{display:none}#lad,#lift{bottom:150px}#cab{bottom:206px}}
+@media (pointer:coarse){#joy{display:block}#help{display:none}#lad,#lift{bottom:150px}#cab{bottom:206px}#cgo{bottom:262px}#cfire{bottom:180px}#cout{bottom:120px}}
 @media(max-width:600px){#room b{font-size:18px}#tog button{font-size:13px;min-height:38px}#map canvas{width:84px}#lift button{min-width:44px}}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
@@ -72,7 +77,7 @@ body.min #tog,body.min #room span{display:none}
  <audio id="mus" src="audio/senda_game_zone.mp3" loop preload="none"></audio>
 </div>
 </div>
-<button id="lad" type="button">Subir al Teseo</button><button id="cab" type="button">Subir a la cabina de Becky</button>
+<div id="cdmg"></div><button id="lad" type="button">Subir al Teseo</button><button id="cab" type="button">Subir a la cabina de Becky</button>
 <div id="lift" class="card" role="group" aria-label="Ascensor"><span id="liftT">Ascensor</span><div id="liftB"></div></div>
 <div id="fade"></div>
 <div id="help" class="card">W A S D o flechas para andar · arrastra para mirar · en los ascensores eliges nivel (del 6 al 9, sin energía) · toca el minimapa para saltar · distribución supuesta a partir del blog · música: La Senda de los Errantes</div>
@@ -721,6 +726,7 @@ function buildFang(){ fang=new THREE.Group();
     const tor=new THREE.Mesh(new THREE.TorusGeometry(R,2.8,10,80),S(0x9a9484,0.6,0.5,{map:texPlate})); tor.rotation.x=Math.PI/2; ring.add(tor);
     for(let k=0;k<6;k++){ const a=k*Math.PI/3, s=new THREE.Mesh(new THREE.CylinderGeometry(0.9,0.9,20,8),M.frame); s.position.set(Math.cos(a)*(R-10),0,Math.sin(a)*(R-10)); s.rotation.z=Math.PI/2; s.rotation.y=-a; ring.add(s); }
     for(let k=0;k<28;k++){ const a=k*Math.PI/14, l=new THREE.Mesh(new THREE.BoxGeometry(0.9,0.9,0.9),k%4?M.amb:M.green); l.position.set(Math.cos(a)*(R+2.8),0,Math.sin(a)*(R+2.8)); ring.add(l); } }
+  { const t=texPlate.clone(); t.needsUpdate=true; t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(28,6); const cap=new THREE.Mesh(new THREE.SphereGeometry(1,64,16,0,Math.PI*2,0,Math.PI/2),S(0x8a8478,0.6,0.55,{map:t})); cap.scale.set(RC*0.962,12.05,RC*0.962*OV); cap.position.y=TOP; fang.add(cap); } // cubierta de chapa de la cúpula: por aquí anduvo Becky
   // antenas y parabólicas sobre la cúpula (nivel 9)
   [[-14,8,26],[10,-12,34],[22,10,20],[-24,-6,16]].forEach(([x,z,hh])=>{ const yb=TOP+10*Math.sqrt(Math.max(0,1-(x*x+z*z)/(RC*RC))), m=new THREE.Mesh(new THREE.CylinderGeometry(0.4,0.6,hh,8),M.steel); m.position.set(x,yb+hh/2,z); fang.add(m); const tip=new THREE.Mesh(new THREE.SphereGeometry(0.8,8,6),M.red); tip.position.set(x,yb+hh,z); fang.add(tip); });
   { const d=new THREE.Mesh(new THREE.SphereGeometry(9,20,8,0,Math.PI*2,0,Math.PI/3),M.white); d.rotation.x=-0.6; d.position.set(-6,TOP+14,-18); fang.add(d); }
@@ -767,7 +773,7 @@ function ui(){ let [n,nm,note,id]=whereAmI(); if(lvl===2&&pz<ZR&&Math.hypot(px-4
   if(nearBecky()) note=BK.mode?'Becky en modo mecha · unos 3,5 m · se pilota desde la cabina del pecho · no confundir con la Mecha de Juanda, que está en el Teseo':'Becky: vehículo aerosustentado para varios, flota sobre cuatro ventiladores · se transforma en un mecha humanoide pilotado desde el pecho';
   const key=n+nm+lvl+note; if(key!==lastRoom){ lastRoom=key; rn.innerHTML=''; const i=document.createElement('i'); i.textContent=n||'·'; rn.append(i,document.createTextNode(nm)); ra.textContent=LVLN[lvl]+' · '+note; drawMap();
     document.querySelectorAll('[data-lv]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.lv===lvl))); liftUI.querySelectorAll('[data-go]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.go===lvl))); document.getElementById('liftT').textContent='Ascensor · ahora en el '+LVLN[lvl].split(' · ')[0].toLowerCase(); }
-  const nb=nearBoard(), nk=nearBecky(); cab.style.display=(nk||SEAT)&&!EXT?'block':'none'; cab.textContent=SEAT?'Bajar de Becky':'Subir a la cabina de Becky'; lad.style.display=(nb||nk)&&!EXT?'block':'none'; if(nb) lad.textContent='Subir al Teseo'; else if(nk) lad.textContent=BK.mode?'Plegar en vehículo':'Transformar en mecha';
+  const nb=nearBoard(), nk=nearBecky(); cab.style.display=(nk||SEAT)&&!EXT?'block':'none'; cGo.style.display=SEAT&&!EXT&&BK&&BK.p==null?'block':'none'; if(SEAT&&BK) cGo.textContent=BK.mode?'🛡 Salir al casco a combatir':'🚀 Despegar: combate fuera'; cab.textContent=SEAT?'Bajar de Becky':'Subir a la cabina de Becky'; lad.style.display=(nb||nk)&&!EXT?'block':'none'; if(nb) lad.textContent='Subir al Teseo'; else if(nk) lad.textContent=BK.mode?'Plegar en vehículo':'Transformar en mecha';
   liftUI.style.display=(!EXT&&id&&id.startsWith('as'))?'flex':'none'; }
 lad.addEventListener('click',()=>{ if(nearBoard()) goTeseo(); else if(nearBecky()) transform(); });
 // ir dentro de Becky: la cámara se sienta en el puesto del piloto (en el vehículo o en el pecho del mecha) y puedes mirar alrededor; si la transformas estando dentro, subes con ella
@@ -887,12 +893,96 @@ addEventListener('resize',resize); resize();
 build();
 document.getElementById('load').remove(); drawMap();
 if(location.hash==='#llegada'){ warpFX(-1); try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} }
+// ===== Becky sale a combatir: en vuelo alrededor de EP-7 o, en modo mecha, sobre el casco de la corona (como en aquella partida) =====
+// Tercera persona. Enemigos: drones y arcanitas (los mismos que en el combate del Teseo). Récord por modo en el navegador.
+let CMB=null; const CW=new THREE.Group(); scene.add(CW);
+const cGOLD=S(0xd8b04a,0.9,0.28,{emissive:0x4a3408}), cGLOW=new THREE.MeshBasicMaterial({color:0xffe9a0}), cRED=new THREE.MeshBasicMaterial({color:0xff3a20}), cCYAN=new THREE.MeshBasicMaterial({color:0x7fe3ff});
+function cDrone(){ const g=new THREE.Group(), a=(geo,m,x,y,z)=>{ const o=new THREE.Mesh(geo,m); o.position.set(x,y,z); g.add(o); return o; };
+  a(new THREE.SphereGeometry(0.9,14,10),M.dark,0,0,0); a(new THREE.TorusGeometry(1.25,0.12,8,20),M.steel,0,0,0).rotation.x=Math.PI/2;
+  [[1,0],[-1,0],[0,1],[0,-1]].forEach(([x,z])=>{ a(new THREE.BoxGeometry(x?1.4:0.18,0.16,z?1.4:0.18),M.frame,x*1.6,0,z*1.6); a(new THREE.CylinderGeometry(0.5,0.5,0.06,12),M.steel,x*2.3,0.15,z*2.3); });
+  a(new THREE.SphereGeometry(0.32,10,8),cRED,0,0,0.8); return g; }
+function cAngel(){ const g=new THREE.Group(), a=(geo,m,x,y,z)=>{ const o=new THREE.Mesh(geo,m); o.position.set(x,y,z); g.add(o); return o; };
+  a(new THREE.CylinderGeometry(0.32,0.22,1.5,10),cGOLD,0,0,0); a(new THREE.SphereGeometry(0.24,10,8),cGOLD,0,0.95,0); a(new THREE.TorusGeometry(0.3,0.03,6,16),cGLOW,0,1.3,0).rotation.x=Math.PI/2;
+  [1,-1].forEach(sg=>{ const w=a(new THREE.BoxGeometry(0.06,0.9,2.4),cGOLD,0,0.4,sg*1.3); w.rotation.x=sg*0.5; a(new THREE.BoxGeometry(0.04,0.12,2.2),cGLOW,0.04,0.65,sg*1.35).rotation.x=sg*0.5; });
+  a(new THREE.ConeGeometry(0.22,0.9,8),cGLOW,0,-1.1,0).rotation.x=Math.PI; g.scale.setScalar(1.4); return g; }
+// forma del colmillo (la misma que su casco), para no atravesarlo y para andar por la cúpula
+const F_TOP=48, F_TIP=-255, F_RC=50, F_OV=0.82;
+const fBend=y=>y>=0?0:30*Math.pow(-y/(-F_TIP),2.2);
+function fRad(y){ if(y>F_TOP+12||y<F_TIP) return 0; if(y>F_TOP) return Math.sqrt(Math.max(0,1-Math.pow((y-F_TOP)/12,2)))*F_RC*0.96; if(y>=0) return F_RC*(1+0.04*Math.sin(Math.PI*y/F_TOP)); if(y>-6) return F_RC+3.5*Math.sin(Math.PI*(-y)/6); return Math.max(0.4,F_RC*0.96*Math.pow((y-F_TIP)/(-F_TIP),0.62)); }
+const domeH=r=>F_TOP+12*Math.sqrt(Math.max(0,1-Math.pow(r/(F_RC*0.96),2))), dh=(x,z)=>domeH(Math.hypot(x,z/F_OV)); // la corona es ovalada
+function inFang(p,m){ const r=fRad(p.y); if(!r) return false; const dx=p.x-fBend(p.y), dz=p.z/F_OV; if(Math.hypot(dx,dz)>r+m) return false;
+  return !(p.y>0.5&&p.y<21.5&&Math.abs(p.x)<27.5&&p.z<-8.5&&p.z>-F_RC); } // la boca del hangar está abierta
+const cbtUI=document.createElement('div'); cbtUI.id='chud'; cbtUI.className='card'; cbtUI.hidden=true; document.body.appendChild(cbtUI);
+const cFire=document.createElement('button'); cFire.id='cfire'; cFire.type='button'; cFire.textContent='Disparar'; cFire.hidden=true; document.body.appendChild(cFire);
+const cOut=document.createElement('button'); cOut.id='cout'; cOut.type='button'; cOut.textContent='Volver al hangar'; cOut.hidden=true; document.body.appendChild(cOut);
+const cGo=document.createElement('button'); cGo.id='cgo'; cGo.type='button'; cGo.style.display='none'; document.body.appendChild(cGo);
+cFire.addEventListener('pointerdown',e=>{ e.preventDefault(); cShoot(); }); cOut.addEventListener('click',()=>cmbEnd());
+cGo.addEventListener('click',()=>{ if(SEAT&&BK&&BK.p==null) cmbStart(BK.mode?'walk':'fly'); });
+const REC='ep7Records'; const recGet=()=>{ try{ return JSON.parse(localStorage.getItem(REC))||{}; }catch(e){ return {}; } };
+function cmbStart(k){ if(CMB) cmbEnd(true); if(!fang) buildFang(); fang.visible=true; grp.visible=false; extL.visible=extF.visible=true; hemi.intensity=0.7; document.getElementById('map').style.display='none'; document.body.classList.add('cbt');
+  const G=new THREE.Group(); const pc=cur; cur=G; const m=k==='fly'?becky(0,0,0):beckyMech(0,0,0); cur=pc; m.traverse(o=>{ if(o.material&&o.material.opacity===0.22) o.visible=false; }); CW.add(G);
+  CMB={k,G,en:[],bolts:[],shots:[],fx:[],hp:100,kd:0,ka:0,nd:k==='fly'?10:8,na:k==='fly'?3:2,over:false,t:0,cool:0,P:new THREE.Vector3(),yw:-Math.PI/2,pt:0,sp:k==='fly'?20:0,ly:yaw,lp:pitch};
+  if(k==='fly') CMB.P.set(0,9,-24); else { CMB.P.set(0,dh(0,-26),-26); CMB.yw=-Math.PI/2; }
+  yaw=0; pitch=k==='walk'?-0.15:0; CMB.ly=yaw; CMB.lp=pitch; SEED=777+(Date.now()%997);
+  const spawn=(a)=>{ const m=a?cAngel():cDrone(), th=rnd()*6.283, R=k==='fly'?(a?260:120+rnd()*120):(40+rnd()*30);
+    m.position.set(Math.cos(th)*R,k==='fly'?(a?60:-40+rnd()*120):F_TOP+18+rnd()*22,Math.sin(th)*R); CW.add(m); CMB.en.push({m,k:a?'a':'d',hp:a?4:2,cd:2+rnd()*3,ph:rnd()*6,on:!a}); };
+  for(let i=0;i<CMB.nd;i++) spawn(false); for(let i=0;i<CMB.na;i++) spawn(true);
+  cbtUI.hidden=cFire.hidden=cOut.hidden=false; cHud(); }
+function cmbEnd(quiet){ if(!CMB) return; while(CW.children.length) CW.remove(CW.children[0]); CMB=null; fang.visible=EXT; grp.visible=!EXT; extL.visible=extF.visible=EXT; setLevelLights(); hemi.intensity=OFF(lvl)?0.1:0.45; document.getElementById('map').style.display='';
+  document.body.classList.remove('cbt'); cbtUI.hidden=cFire.hidden=cOut.hidden=true; if(!quiet){ yaw=Math.PI/2-0.35; pitch=-0.08; } }
+function cHud(msg){ const c=CMB, r=recGet()[c.k]||0, sc=c.kd*100+c.ka*350;
+  cbtUI.innerHTML=(c.k==='fly'?'Becky en vuelo':'Becky sobre el casco')+` · Drones <b>${c.kd}/${c.nd}</b> · Arcanitas <b>${c.ka}/${c.na}</b> · Blindaje <b>${Math.max(0,c.hp)|0} %</b> · Puntos <b>${sc}</b> (récord ${r})`+(msg?`<br>${msg}<br><button type="button" id="cagain">Otra vez</button>`:'');
+  const ag=document.getElementById('cagain'); if(ag) ag.addEventListener('click',()=>cmbStart(c.k)); }
+function cFin(won,msg){ const c=CMB; if(c.over) return; c.over=true; const sc=c.kd*100+c.ka*350+(won?Math.round(Math.max(0,c.hp))*5:0), R=recGet(), nr=sc>(R[c.k]||0); if(nr){ R[c.k]=sc; try{ localStorage.setItem(REC,JSON.stringify(R)); }catch(e){} }
+  cHud(msg+` · ${sc} puntos`+(nr?' · ¡récord!':'')); }
+function cFwd(){ const c=CMB; return c.k==='fly'?new THREE.Vector3(-Math.cos(c.pt)*Math.cos(c.yw),Math.sin(c.pt),Math.cos(c.pt)*Math.sin(c.yw)):new THREE.Vector3(-Math.cos(c.yw),0,Math.sin(c.yw)); }
+function cBoom(p,sz,col){ const m=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),new THREE.MeshBasicMaterial({color:col||0xffa040,transparent:true,opacity:0.9})); m.position.copy(p); CW.add(m); CMB.fx.push({m,t:0,sz}); }
+function cShoot(){ const c=CMB; if(!c||c.over||c.cool>0) return; c.cool=0.22;
+  let d; if(c.k==='fly') d=cFwd(); else { d=new THREE.Vector3(); cam.getWorldDirection(d); }
+  // ayuda de puntería: si hay un enemigo cerca de la mira, el disparo va a él
+  let best=null, bc=Math.cos(0.12); c.en.forEach(e=>{ if(!e.on) return; const v=e.m.position.clone().sub(c.P).normalize(), k=v.dot(d); if(k>bc){ bc=k; best=v; } }); if(best) d=best;
+  const side=new THREE.Vector3(d.z,0,-d.x).normalize();
+  [-1,1].forEach(s=>{ const m=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.07,2.2,6),cCYAN); const o=c.P.clone().add(side.clone().multiplyScalar(s*(c.k==='fly'?1.0:1.0))).add(new THREE.Vector3(0,c.k==='fly'?0.9:2.6,0));
+    m.position.copy(o); m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d); CW.add(m); c.shots.push({m,v:d.clone().multiplyScalar(140),t:0}); }); }
+function cmbUpdate(dt){ const c=CMB; c.t+=dt; c.cool=Math.max(0,c.cool-dt);
+  // mando: arrastrar gira (yaw/pitch globales), teclado y joystick
+  const dy=yaw-c.ly, dp=pitch-c.lp; c.ly=yaw; c.lp=pitch; let tr=0, pr=0, mv=0, st=0;
+  if(keys.KeyA||keys.ArrowLeft) tr+=1; if(keys.KeyD||keys.ArrowRight) tr-=1; if(keys.KeyW||keys.ArrowUp) mv+=1; if(keys.KeyS||keys.ArrowDown) mv-=1; tr-=jv[0]; mv-=jv[1];
+  if(keys.Space) cShoot();
+  if(c.k==='fly'){ c.yw+=dy+tr*1.3*dt; c.pt=Math.max(-1.3,Math.min(1.3,c.pt+dp+mv*1.0*dt)); const sp=(keys.ShiftLeft?40:22)*(c.over&&c.hp<=0?0:1); const f=cFwd(), np=c.P.clone().addScaledVector(f,sp*dt);
+    if(inFang(np,2.5)){ c.hp-=dt*30; cBoom(np.clone().addScaledVector(f,2),1.2,0xffd080); dmgFlash(); c.pt+=0.6*dt*10; } else c.P.copy(np);
+    if(c.P.length()>900) c.P.multiplyScalar(900/c.P.length());
+    c.G.position.copy(c.P); c.G.rotation.order='YZX'; c.G.rotation.set(0,c.yw,-c.pt+tr*0.25);
+    const up=new THREE.Vector3(0,1,0); cam.position.copy(c.P).addScaledVector(f,-9).addScaledVector(up,2.6); cam.lookAt(c.P.clone().addScaledVector(f,12)); }
+  else { c.yw+=dy+tr*1.6*dt; const f=cFwd(), sp=(keys.ShiftLeft?7:4)*dt; let np=c.P.clone().addScaledVector(f,mv*sp); const r=Math.hypot(np.x,np.z/F_OV);
+    if(r>44){ np.x*=44/r; np.z*=44/r; } if([[-14,8],[10,-12],[22,10],[-24,-6]].some(([x,z])=>Math.hypot(np.x-x,np.z-z)<1.6)) np=c.P.clone();
+    np.y=dh(np.x,np.z); c.P.copy(np); const step=mv?Math.sin(c.t*7)*0.06:0;
+    c.G.position.set(c.P.x,c.P.y+Math.abs(step),c.P.z); c.G.rotation.set(0,c.yw,0);
+    const ap=Math.max(-0.5,Math.min(0.9,-pitch)); cam.position.copy(c.P).addScaledVector(f,-7).add(new THREE.Vector3(0,4.6+ap*3,0)); cam.lookAt(c.P.clone().addScaledVector(f,8).add(new THREE.Vector3(0,2.8-ap*4,0))); }
+  // enemigos: se acercan, rodean y disparan
+  const alive=c.en.filter(e=>e.on); if(c.kd>=Math.ceil(c.nd/2)) c.en.forEach(e=>{ if(e.k==='a') e.on=e.hp>0; });
+  c.en.forEach(e=>{ if(!e.on||e.hp<=0) return; e.ph+=dt; const to=c.P.clone().sub(e.m.position), d=to.length(), want=e.k==='a'?18:26;
+    const vel=to.normalize().multiplyScalar((d>want?1:-0.4)*(e.k==='a'?16:10)); vel.add(new THREE.Vector3(Math.sin(e.ph*1.3),Math.cos(e.ph)*0.5,Math.cos(e.ph*1.1)).multiplyScalar(5));
+    const np=e.m.position.clone().addScaledVector(vel,dt); if(c.k==='walk') np.y=Math.max(dh(np.x,np.z)+4,np.y); if(!inFang(np,3)) e.m.position.copy(np); e.m.lookAt(c.P);
+    e.cd-=dt; if(e.cd<=0&&d<140&&!c.over){ e.cd=(e.k==='a'?1.8:2.6)+rnd()*2; const b=new THREE.Mesh(new THREE.SphereGeometry(e.k==='a'?0.45:0.35,8,6),e.k==='a'?cGLOW:cRED); b.position.copy(e.m.position); CW.add(b);
+      const aim=c.P.clone().add(new THREE.Vector3(0,c.k==='walk'?2:0.8,0)).sub(e.m.position).normalize(); c.bolts.push({m:b,v:aim.multiplyScalar(e.k==='a'?55:42),t:0,dmg:e.k==='a'?10:6}); } });
+  c.shots=c.shots.filter(s=>{ s.t+=dt; s.m.position.addScaledVector(s.v,dt); if(s.t>2.2||inFang(s.m.position,0)){ CW.remove(s.m); return false; }
+    for(const e of c.en){ if(!e.on||e.hp<=0) continue; if(s.m.position.distanceTo(e.m.position)<(e.k==='a'?2.8:3.0)){ e.hp--; cBoom(s.m.position,0.8,0x9fe8ff); CW.remove(s.m);
+      if(e.hp<=0){ cBoom(e.m.position,e.k==='a'?5:4,e.k==='a'?0xffe08a:0xffa040); CW.remove(e.m); e.on=false; if(e.k==='a') c.ka++; else c.kd++; cHud(); } return false; } } return true; });
+  c.bolts=c.bolts.filter(b=>{ b.t+=dt; b.m.position.addScaledVector(b.v,dt); if(b.t>4||inFang(b.m.position,0)){ CW.remove(b.m); return false; }
+    if(b.m.position.distanceTo(c.P.clone().add(new THREE.Vector3(0,c.k==='walk'?2:0.8,0)))<(c.k==='walk'?2.2:2.0)&&!c.over){ c.hp-=b.dmg; dmgFlash(); cBoom(b.m.position,1.2,0xff6040); CW.remove(b.m); cHud(); return false; } return true; });
+  c.fx=c.fx.filter(f=>{ f.t+=dt; const k=f.t/0.6; f.m.scale.setScalar(f.sz*(0.3+k)); f.m.material.opacity=0.9*(1-k); if(k>=1){ CW.remove(f.m); return false; } return true; });
+  if(!c.over){ if(c.hp<=0) cFin(false,c.k==='fly'?'Becky ha caído: la remolcan al hangar':'Las botas magnéticas aguantan, pero Becky no puede más');
+    else if(c.kd>=c.nd&&c.ka>=c.na) cFin(true,'Zona despejada: EP-7 a salvo'); } }
+let dmgT=0; function dmgFlash(){ dmgT=0.35; }
+
 let last=performance.now(), t0=0;
 function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt;
   breath.forEach((b,i)=>{ const s=0.5+0.5*Math.sin(t0*b.f*6.283+i*1.7); if(b.col){ if(!b.c0) b.c0=b.m.color.clone(); b.m.color.copy(b.c0).multiplyScalar(0.3+0.7*s); } else if(b.em){ b.m.emissiveIntensity=0.5+1.3*s; } else b.m.opacity=b.base+b.amp*s; });
   spin.forEach(([o,a,s])=>o.rotation[a]+=dt*s);
   BKBOB.forEach((o,i)=>{ o.position.y=0.06+Math.sin(t0*1.7+i)*0.05; o.rotation.z=Math.sin(t0*0.9+i)*0.012; });
   if(BK&&BK.p!=null){ BK.p+=dt*1.8; const A=BK.mode?BK.mk:BK.bk, Bg=BK.mode?BK.bk:BK.mk; if(BK.p<1){ A.scale.y=Math.max(0.02,1-BK.p); } else { if(A.visible){ A.visible=false; A.scale.y=1; Bg.visible=true; } Bg.scale.y=Math.min(1,Math.max(0.02,BK.p-1)); if(BK.p>=2){ Bg.scale.y=1; BK.mode=1-BK.mode; BK.p=null; lastRoom=''; } } }
+  if(CMB){ cmbUpdate(dt); document.getElementById('cdmg').style.opacity=Math.max(0,(dmgT-=dt))*1.6; ren.render(scene,cam); requestAnimationFrame(loop); return; }
   if(EXT){ eth+=dt*0.03; cam.position.set(er*Math.cos(eph)*Math.sin(eth),-70+er*Math.sin(eph),er*Math.cos(eph)*Math.cos(eth)); cam.lookAt(0,-70,0); ren.render(scene,cam); requestAnimationFrame(loop); return; }
   let f=0,s=0; if(keys.KeyW||keys.ArrowUp)f+=1; if(keys.KeyS||keys.ArrowDown)f-=1; if(keys.KeyA)s-=1; if(keys.KeyD)s+=1; if(keys.ArrowLeft)yaw+=1.8*dt; if(keys.ArrowRight)yaw-=1.8*dt;
   f-=jv[1]; s+=jv[0]; const sp=(keys.ShiftLeft?4.2:2.3)*dt, L=Math.hypot(f,s); if(L>1){f/=L;s/=L;}
