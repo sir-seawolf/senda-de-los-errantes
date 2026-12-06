@@ -108,15 +108,21 @@ const PL={x0:-32,x1:36,z0:-16,z1:32};
   // pisable: toda la plataforma menos la pila de contenedores, la escalera y el taller (que tiene su propio suelo)
   walk(PL.x0+0.4,9.4,PL.x1-0.4,PL.z1-0.4,0); walk(-12.2,8.0,16.6,9.5,0); /* frente de la planta baja y pie de la escalera */ walk(PL.x0+0.4,PL.z0+0.4,-12.2,9.4,0); walk(16.8,PL.z0+0.4,PL.x1-0.4,9.4,0); walk(-12.2,PL.z0+0.4,16.8,-8.2,0); }
 // ===== la ciudad alrededor: torres que bajan a la bruma y suben al cielo =====
-const WIN=[]; { SEED=5; for(let fl=0;fl<2;fl++) for(let k=0;k<4;k++){ const r=rnd(); WIN.push([k*32+7,fl*64+20,18,26,r<0.58?null:r<0.9?['#e8c08a','#d8a868','#f0d8b0'][k%3]:r<0.96?'#bfe0f0':'#e88ac8',0.45+rnd()*0.5]); } }
-const tWin=ctex(128,128,(g,w,h)=>{ g.fillStyle='#3a3438'; g.fillRect(0,0,w,h); g.fillStyle='#2a2628'; g.fillRect(0,60,w,6); g.fillRect(0,124,w,4); WIN.forEach(([x,y,ww,hh,c])=>{ g.fillStyle='#16141a'; g.fillRect(x-1,y-1,ww+2,hh+2); g.fillStyle=c||'#1c1a20'; g.globalAlpha=c?0.85:1; g.fillRect(x,y,ww,hh); g.globalAlpha=1; }); });
-const tWinE=ctex(128,128,(g,w,h)=>{ g.fillStyle='#000'; g.fillRect(0,0,w,h); WIN.forEach(([x,y,ww,hh,c,k])=>{ if(!c) return; g.fillStyle=c; g.globalAlpha=k; g.fillRect(x,y,ww,hh); }); g.globalAlpha=1; });
+// fachadas: una tesela = 8 m × 6 m (dos plantas de 3 m). Ventanales grandes de cristal con montantes finos; pocos encendidos
+// y casi todos en luz cálida, alguno con la persiana a medias. El cristal es liso y algo metálico (refleja el entorno); el muro, mate.
+const WIN=[]; { SEED=5; for(let fl=0;fl<2;fl++) for(let k=0;k<4;k++){ const r=rnd(); WIN.push([k*32+2,fl*64+10,28,50,r<0.6?null:r<0.9?['#f0c890','#e0b070','#f6dcb4'][k%3]:r<0.96?'#c8e4f4':'#e890cc',0.5+rnd()*0.45,rnd()<0.4?rnd()*0.6:0]); } }
+const tWin=ctex(128,128,(g,w,h)=>{ g.fillStyle='#34323a'; g.fillRect(0,0,w,h); g.fillStyle='#2a282e'; g.fillRect(0,0,w,8); g.fillRect(0,64,w,8);
+  WIN.forEach(([x,y,ww,hh,c,k,bl])=>{ if(c){ g.fillStyle=c; g.globalAlpha=0.9; g.fillRect(x,y,ww,hh); g.globalAlpha=1; if(bl){ g.fillStyle='rgba(60,46,36,.85)'; g.fillRect(x,y,ww,hh*bl); } }
+    else { const gr=g.createLinearGradient(x,y,x+ww,y+hh); gr.addColorStop(0,'#263240'); gr.addColorStop(0.5,'#1a222c'); gr.addColorStop(1,'#2e3c4a'); g.fillStyle=gr; g.fillRect(x,y,ww,hh); g.fillStyle='rgba(180,200,230,.12)'; g.beginPath(); g.moveTo(x+ww*0.55,y); g.lineTo(x+ww*0.8,y); g.lineTo(x+ww*0.35,y+hh); g.lineTo(x+ww*0.1,y+hh); g.fill(); }
+    g.fillStyle='#18171c'; g.fillRect(x,y+hh*0.3,ww,1.5); g.fillRect(x+ww/2-0.75,y,1.5,hh); g.strokeStyle='#121116'; g.lineWidth=1.5; g.strokeRect(x,y,ww,hh); }); });
+const tWinE=ctex(128,128,(g,w,h)=>{ g.fillStyle='#000'; g.fillRect(0,0,w,h); WIN.forEach(([x,y,ww,hh,c,k,bl])=>{ if(!c) return; g.fillStyle=c; g.globalAlpha=k; g.fillRect(x,y+hh*bl,ww,hh*(1-bl)); }); g.globalAlpha=1; });
+const tWinRM=(()=>{ const c=document.createElement('canvas'); c.width=c.height=128; const g=c.getContext('2d'); g.fillStyle='rgb(0,215,15)'; g.fillRect(0,0,128,128); g.fillStyle='rgb(0,28,150)'; WIN.forEach(([x,y,ww,hh])=>g.fillRect(x,y,ww,hh)); const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; return t; })();
 const TOWERS=[], NEON=[], NWIN=[];
 const neonTex=(txt,col,w,h)=>ctex(w||64,h||256,(g,W2,H)=>{ g.fillStyle='#08060c'; g.fillRect(0,0,W2,H); g.strokeStyle=col; g.lineWidth=3; g.strokeRect(4,4,W2-8,H-8); g.fillStyle=col; g.font=`700 ${Math.floor(W2*0.55)}px "Barlow Condensed",Inter,sans-serif`; g.textAlign='center'; g.textBaseline='middle'; [...txt].forEach((ch,i)=>g.fillText(ch,W2/2,(i+0.7)*H/(txt.length+0.4))); });
 { SEED=29; const NT=[['HOTEL','#ff5ab4'],['RAMEN','#5fe0ff'],['24H','#ffd25a'],['CLÍNICA','#7dff9a'],['BAR','#ff7a3a'],['RED','#bfe0f0'],['CAFÉ','#ff5ab4'],['TALLER','#5fe0ff']];
   for(let i=0;i<46;i++){ const a=rnd()*Math.PI*2, d=70+rnd()*190, x=Math.cos(a)*d, z=Math.sin(a)*d+8; if(x>PL.x0-25&&x<PL.x1+25&&z>PL.z0-25&&z<PL.z1+25) continue;
     const w=12+rnd()*22, dd=12+rnd()*22, top=10+rnd()*(d<120?60:130); const fw=Math.round(w/8), fh=Math.round((top+110)/6);
-    const m=S(0xffffff,0.15,0.8,{map:rep(tWin,fw,fh),emissive:0xffffff,emissiveMap:rep(tWinE,fw,fh),emissiveIntensity:0.9}); NWIN.push(m);
+    const rm=rep(tWinRM,fw,fh); const m=S(0xffffff,1,1,{map:rep(tWin,fw,fh),roughnessMap:rm,metalnessMap:rm,emissive:0xffffff,emissiveMap:rep(tWinE,fw,fh),emissiveIntensity:0.9}); m.envMapIntensity=0.7; m.userData.envK=1; NWIN.push(m);
     box(x-w/2,z-dd/2,x+w/2,z+dd/2,-110,top,m); TOWERS.push([x,z,w,dd,top]);
     if(rnd()<0.55){ const t=NT[(rnd()*NT.length)|0]; const p=add(P(2.4,9),new THREE.MeshBasicMaterial({map:neonTex(t[0],t[1]),fog:true}),x+(x<0?w/2+0.05:-w/2-0.05),top-14-rnd()*20,z,0,x<0?Math.PI/2:-Math.PI/2); p.material.toneMapped=false; NEON.push(p); }
     if(rnd()<0.4) add(new THREE.SphereGeometry(0.4,6,4),M.lampR,x,top+1,z); } }

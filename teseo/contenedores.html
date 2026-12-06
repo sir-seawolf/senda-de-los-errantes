@@ -67,6 +67,11 @@ const scene=new THREE.Scene(), cam=new THREE.PerspectiveCamera(72,1,0.1,400); ca
 scene.background=new THREE.Color(0x0c0a1a); scene.fog=new THREE.FogExp2(0x1a1428,0.022);
 const hemi=new THREE.HemisphereLight(0x6a5aa8,0x2a2028,0.6); scene.add(hemi);
 const sky=new THREE.DirectionalLight(0xc8a0ff,0.25); sky.position.set(-20,60,30); scene.add(sky);
+// dos horas: anochecer (último sol entre las torres, bruma rosada) y noche cerrada
+const HORAS={anochecer:{cielo:['#ff9a5a','#c05a7a','#3a2a5a'],fog:0x6a4a66,dens:0.016,hemi:[0xffb88a,0.85],sol:[0xff9a60,0.7],win:0.55},
+  noche:{cielo:['#2a1a34','#140e26','#08060f'],fog:0x1a1428,dens:0.022,hemi:[0x6a5aa8,0.6],sol:[0xc8a0ff,0.25],win:0.8}};
+const skyM=new THREE.MeshBasicMaterial({side:THREE.BackSide,fog:false}), skyDome=new THREE.Mesh(new THREE.SphereGeometry(380,24,16),skyM); scene.add(skyDome);
+let HORA='noche';
 let SEED=11; const rnd=()=>{ SEED=(SEED*16807)%2147483647; return SEED/2147483647; };
 function ctex(w,h,draw,rep){ const c=document.createElement('canvas'); c.width=w; c.height=h; draw(c.getContext('2d'),w,h); const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; if(rep){ t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(rep[0],rep[1]); } t.anisotropy=8; return t; }
 const S=(c,m,r,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,metalness:m,roughness:r},o||{}));
@@ -77,12 +82,15 @@ function add(geo,mat,x,y,z,rx,ry,rz,par){ const m=new THREE.Mesh(geo,mat); m.pos
 const B=(a,b,c)=>new THREE.BoxGeometry(a,b,c), C=(r1,r2,h,n)=>new THREE.CylinderGeometry(r1,r2,h,n||12), P=(w,h)=>new THREE.PlaneGeometry(w,h);
 const rep=(t,a,b)=>{ const c=t.clone(); c.needsUpdate=true; c.wrapS=c.wrapT=THREE.RepeatWrapping; c.repeat.set(a,b); return c; };
 // ===== texturas =====
-// fachadas: una tesela = 8 m de ancho × 6 m de alto (dos plantas de 3 m, cuatro ventanas por planta). Pocas encendidas,
-// casi todas en luz cálida de casa; un neón de color solo de vez en cuando. El brillo va en un mapa aparte (la fachada no brilla).
-const WIN=[]; { SEED=5; for(let fl=0;fl<2;fl++) for(let k=0;k<4;k++){ const r=rnd(); WIN.push([k*32+7,fl*64+20,18,26,r<0.62?null:r<0.9?['#e8c08a','#d8a868','#f0d8b0'][k%3]:r<0.96?'#bfe0f0':'#e88ac8',0.45+rnd()*0.5]); } }
-const tWin=ctex(128,128,(g,w,h)=>{ g.fillStyle='#2a2830'; g.fillRect(0,0,w,h); g.fillStyle='#232128'; g.fillRect(0,60,w,6); g.fillRect(0,124,w,4);
-  WIN.forEach(([x,y,ww,hh,c])=>{ g.fillStyle='#121117'; g.fillRect(x-1,y-1,ww+2,hh+2); g.fillStyle=c?c:'#16151b'; g.globalAlpha=c?0.85:1; g.fillRect(x,y,ww,hh); g.globalAlpha=1; g.fillStyle='rgba(0,0,0,.35)'; g.fillRect(x+ww/2-1,y,2,hh); }); });
-const tWinE=ctex(128,128,(g,w,h)=>{ g.fillStyle='#000'; g.fillRect(0,0,w,h); WIN.forEach(([x,y,ww,hh,c,k])=>{ if(!c) return; g.fillStyle=c; g.globalAlpha=k; g.fillRect(x,y,ww,hh); }); g.globalAlpha=1; });
+// fachadas: una tesela = 8 m × 6 m (dos plantas de 3 m). Ventanales grandes de cristal con montantes finos; pocos encendidos
+// y casi todos en luz cálida, alguno con la persiana a medias. El cristal es liso y algo metálico (refleja el entorno); el muro, mate.
+const WIN=[]; { SEED=5; for(let fl=0;fl<2;fl++) for(let k=0;k<4;k++){ const r=rnd(); WIN.push([k*32+2,fl*64+10,28,50,r<0.6?null:r<0.9?['#f0c890','#e0b070','#f6dcb4'][k%3]:r<0.96?'#c8e4f4':'#e890cc',0.5+rnd()*0.45,rnd()<0.4?rnd()*0.6:0]); } }
+const tWin=ctex(128,128,(g,w,h)=>{ g.fillStyle='#34323a'; g.fillRect(0,0,w,h); g.fillStyle='#2a282e'; g.fillRect(0,0,w,8); g.fillRect(0,64,w,8);
+  WIN.forEach(([x,y,ww,hh,c,k,bl])=>{ if(c){ g.fillStyle=c; g.globalAlpha=0.9; g.fillRect(x,y,ww,hh); g.globalAlpha=1; if(bl){ g.fillStyle='rgba(60,46,36,.85)'; g.fillRect(x,y,ww,hh*bl); } }
+    else { const gr=g.createLinearGradient(x,y,x+ww,y+hh); gr.addColorStop(0,'#263240'); gr.addColorStop(0.5,'#1a222c'); gr.addColorStop(1,'#2e3c4a'); g.fillStyle=gr; g.fillRect(x,y,ww,hh); g.fillStyle='rgba(180,200,230,.12)'; g.beginPath(); g.moveTo(x+ww*0.55,y); g.lineTo(x+ww*0.8,y); g.lineTo(x+ww*0.35,y+hh); g.lineTo(x+ww*0.1,y+hh); g.fill(); }
+    g.fillStyle='#18171c'; g.fillRect(x,y+hh*0.3,ww,1.5); g.fillRect(x+ww/2-0.75,y,1.5,hh); g.strokeStyle='#121116'; g.lineWidth=1.5; g.strokeRect(x,y,ww,hh); }); });
+const tWinE=ctex(128,128,(g,w,h)=>{ g.fillStyle='#000'; g.fillRect(0,0,w,h); WIN.forEach(([x,y,ww,hh,c,k,bl])=>{ if(!c) return; g.fillStyle=c; g.globalAlpha=k; g.fillRect(x,y+hh*bl,ww,hh*(1-bl)); }); g.globalAlpha=1; });
+const tWinRM=(()=>{ const c=document.createElement('canvas'); c.width=c.height=128; const g=c.getContext('2d'); g.fillStyle='rgb(0,215,15)'; g.fillRect(0,0,128,128); g.fillStyle='rgb(0,28,150)'; WIN.forEach(([x,y,ww,hh])=>g.fillRect(x,y,ww,hh)); const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; return t; })();
 // bajos comerciales: persianas, escaparates iluminados y rótulos pequeños (las ventanas empiezan en la primera planta)
 const tShop=ctex(256,64,(g,w,h)=>{ g.fillStyle='#24222a'; g.fillRect(0,0,w,h); SEED=13; for(let k=0;k<4;k++){ const x=k*64+4, r=rnd();
   if(r<0.45){ g.fillStyle='#5a5660'; g.fillRect(x,18,56,46); g.fillStyle='rgba(20,20,24,.5)'; for(let y=20;y<64;y+=4) g.fillRect(x,y,56,1); }
@@ -101,10 +109,10 @@ const M={ wall:S(0xffffff,0.1,0.9,{map:rep(tWall,3,3)}), wet:S(0xffffff,0.55,0.3
   const st=new THREE.Mesh(P(110,8),M.wet); st.rotation.x=-Math.PI/2; st.position.set(50,0.02,34); grp.add(st);
   [[28.5],[39.5]].forEach(([z])=>box(-5,z-1.5,105,z+1.5,0,0.15,M.walk)); }
 // ===== torres de Oasis: fachadas con ventanas, neones, pasarelas =====
-const TOWERS=[]; function tower(x0,z0,x1,z1,h,o){ o=o||{}; const w=Math.max(x1-x0,z1-z0), y0=o.y0||0, yb=y0?y0:4.5;
+const TOWERS=[], TOWERM=[]; function tower(x0,z0,x1,z1,h,o){ o=o||{}; const w=Math.max(x1-x0,z1-z0), y0=o.y0||0, yb=y0?y0:4.5;
   if(!y0){ const ts=rep(tShop,Math.max(1,Math.round(w/16)),1), te=rep(tShopE,Math.max(1,Math.round(w/16)),1); box(x0,z0,x1,z1,0,yb,S(0xffffff,0.2,0.7,{map:ts,emissive:0xffffff,emissiveMap:te,emissiveIntensity:0.6}),true); box(x0-0.05,z0-0.05,x1+0.05,z1+0.05,yb,yb+0.35,cm(0x1c1a20)); }
   const t=rep(tWin,Math.max(1,Math.round(w/8)),Math.max(1,Math.round((h-yb)/6))), e=rep(tWinE,Math.max(1,Math.round(w/8)),Math.max(1,Math.round((h-yb)/6)));
-  box(x0,z0,x1,z1,yb+(y0?0:0.35),h,S(0xffffff,0.15,0.75,{map:t,emissive:0xffffff,emissiveMap:e,emissiveIntensity:0.8}),false); TOWERS.push([x0,z0,x1,z1,h]); }
+  const rm=rep(tWinRM,Math.max(1,Math.round(w/8)),Math.max(1,Math.round((h-yb)/6))), fm=S(0xffffff,1,1,{map:t,roughnessMap:rm,metalnessMap:rm,emissive:0xffffff,emissiveMap:e,emissiveIntensity:0.8,envMapIntensity:0.7}); fm.userData.envK=1; TOWERM.push(fm); box(x0,z0,x1,z1,yb+(y0?0:0.35),h,fm,false); TOWERS.push([x0,z0,x1,z1,h]); }
 tower(2,4,18,27,46); tower(36,6,48,27,58); tower(64,4,80,27,40); tower(82,6,98,27,66); tower(2,41,26,78,52); tower(74,41,98,78,44); tower(20,6,34,14,34); tower(20,14,34,27,34,{y0:3.6});
 tower(-30,-30,-6,10,80); tower(104,-20,130,20,90); tower(40,-40,70,-10,110); tower(-20,60,-4,100,70); tower(104,50,124,90,75); // las de fondo
 // pasarelas sobre la calle
@@ -186,13 +194,36 @@ const YARD={x0:28,z0:48,x1:72,z1:78};
   [[40,74.8],[64,55]].forEach(([x,z])=>{ add(C(0.06,0.08,4,8),M.metal,x,2,z); add(B(0.6,0.4,0.3),M.dark,x,4,z); const l=new THREE.PointLight(0xd8e8ff,1.3,16,1.6); l.position.set(x,3.6,z); grp.add(l); YLIGHTS.push(l); }); }
 // referencias de luz en las rutas: bombillas colgadas en el callejón amplio, la entrada del patio y el callejón trasero del bar
 [[31,43.5,0xffc880],[31,47.5,0xffc880],[33,51.5,0xffb060],[44,60,0xd8e8ff],[35,24.5,0x9fd8ff],[35,17,0x9fd8ff]].forEach(([x,z,c])=>{ add(C(0.01,0.01,1.2,4),M.dark,x,3.6,z); add(new THREE.SphereGeometry(0.09,8,6),bm(c),x,2.95,z); const l=new THREE.PointLight(c,0.9,9,1.8); l.position.set(x,2.8,z); grp.add(l); YLIGHTS.push(l); });
-// la autocaravana convertida en puesto móvil
+// la autocaravana: puesto de implantes de segunda mano (DLC Oasis: «una trampilla oculta bajo un puesto de implantes de segunda mano»).
+// Retrofuturista y de Oasis: casco de aluminio redondeado, ojos de buey, ribete de neón, antenas y cacharros añadidos encima.
 const RV={x:50,z:66};
-{ const g=new THREE.Group(); g.position.set(RV.x,0,RV.z); grp.add(g); const a=(ge,m,px,py,pz,rx,ry,rz)=>{ const q=new THREE.Mesh(ge,m); q.position.set(px,py,pz); q.rotation.set(rx||0,ry||0,rz||0); g.add(q); return q; };
-  const body=cm(0xd8d0b8); a(B(7,2.6,2.6),body,0,1.7,0); a(B(1.6,1.6,2.5),body,4.1,1.2,0); a(B(1.4,0.8,2.52),M.dark,4.2,1.7,0); a(B(7.02,0.35,2.62),cm(0x8a3a2a),0,1.2,0);
-  [[-2.5,1.3],[2.5,1.3],[-2.5,-1.3],[2.5,-1.3],[4,1.3],[4,-1.3]].forEach(([x,z])=>a(C(0.4,0.4,0.3,12),M.dark,x,0.4,z,Math.PI/2));
-  // toldo y mostrador (cerrado), puerta entreabierta al norte
-  a(B(4,0.06,1.4),cm(0x2a5a7a),-1,2.9,-2,0.15); a(new THREE.SphereGeometry(0.08,8,6),bm(0xffd8a0),-1,2.75,-2.4); { const l=new THREE.PointLight(0xffc880,1.2,12,1.6); l.position.set(-1,2.6,-2.6); g.add(l); } a(B(0.9,2.0,0.06),body,2.0,1.4,-1.75,0,-0.9);
+{ const g=new THREE.Group(); g.position.set(RV.x,0,RV.z); grp.add(g); const a=(ge,m,px,py,pz,rx,ry,rz,par)=>{ const q=new THREE.Mesh(ge,m); q.position.set(px,py,pz); q.rotation.set(rx||0,ry||0,rz||0); (par||g).add(q); return q; };
+  const AL=S(0xc4c8cc,0.85,0.28,{side:THREE.DoubleSide}), AL2=S(0x9aa0a6,0.8,0.35), BAND=cm(0x8a3a2a), GL=S(0x1a2630,0.9,0.08), NE=bm(0xff5ab4); NE.toneMapped=false;
+  const L=3.5, Wd=1.3, Y0=0.45, Yw=2.05;
+  // paredes laterales (la del norte con el hueco de la puerta entre x 1,4 y 2,6) y suelo
+  a(B(2*L,0.08,2*Wd),cm(0x2a2624),0,Y0-0.04,0);
+  a(B(2*L,Yw-Y0,0.05),AL,0,(Y0+Yw)/2,Wd); a(B(L+1.4,Yw-Y0,0.05),AL,(-L+1.4)/2,(Y0+Yw)/2,-Wd); a(B(L-2.6,Yw-Y0,0.05),AL,(2.6+L)/2,(Y0+Yw)/2,-Wd); a(B(1.2,0.18,0.05),AL,2.0,Yw-0.09,-Wd);
+  // techo abovedado y extremos redondeados (cabina al este con parabrisas envolvente)
+  const roof=a(new THREE.CylinderGeometry(Wd,Wd,2*L,24,1,true,-Math.PI/2,Math.PI),AL,0,Yw,0,-Math.PI/2,0,Math.PI/2); roof.scale.set(1,1,0.55);
+  const YC=1.55; a(new THREE.SphereGeometry(Wd,20,14,0,Math.PI),AL,L,YC,0,0,Math.PI/2,0).scale.set(1,0.9,0.55); a(new THREE.SphereGeometry(Wd,20,14,0,Math.PI),AL,-L,YC,0,0,-Math.PI/2,0).scale.set(1,0.9,0.42);
+  a(new THREE.SphereGeometry(Wd*1.01,20,8,Math.PI*0.08,Math.PI*0.84,Math.PI*0.28,Math.PI*0.2),GL,L,YC,0,0,Math.PI/2,0).scale.set(1,0.9,0.56); // parabrisas envolvente
+  // banda pintada, ribete de neón, faldones sobre las ruedas
+  [Wd+0.02,-Wd-0.02].forEach(z=>a(B(2*L+0.02,0.32,0.03),BAND,0,Y0+0.55,z)); [Wd+0.03,-Wd-0.03].forEach(z=>{ const n=a(B(2*L,0.04,0.02),NE,0,Y0+0.75,z); NEON.push(n); });
+  [[-2.3],[2.3]].forEach(([x])=>{ [Wd-0.1,-Wd+0.1].forEach(z=>{ a(C(0.42,0.42,0.28,16),M.dark,x,0.42,z,Math.PI/2); a(C(0.2,0.2,0.3,10),AL2,x,0.42,z,Math.PI/2); }); [Wd+0.04,-Wd-0.04].forEach(z=>a(B(1.2,0.32,0.04),AL2,x,0.78,z)); });
+  // ojos de buey
+  [-2.6,-1.4,-0.2,0.9].forEach(x=>[Wd+0.03,-Wd-0.03].forEach(z=>{ if(z<0&&x>1.2&&x<2.8) return; a(new THREE.TorusGeometry(0.24,0.05,8,18),AL2,x,1.6,z); a(new THREE.CircleGeometry(0.22,18),GL,x,1.6,z+(z>0?0.005:-0.005),0,z>0?0:Math.PI,0); }));
+  // la puerta, en su marco y entreabierta hacia fuera (bisagra en x 1,4)
+  const hinge=new THREE.Group(); hinge.position.set(1.4,Y0,-Wd-0.02); hinge.rotation.y=0.95; g.add(hinge);
+  a(B(1.18,1.58,0.06),AL,0.59,0.79,0,0,0,0,hinge); a(new THREE.TorusGeometry(0.16,0.04,8,16),AL2,0.6,1.15,-0.03,0,0,0,hinge); a(new THREE.CircleGeometry(0.14,16),GL,0.6,1.15,-0.04,0,Math.PI,0,hinge); a(B(0.06,0.18,0.06),M.dark,1.05,0.8,-0.05,0,0,0,hinge);
+  [1.38,2.62].forEach(x=>a(B(0.05,Yw-Y0,0.08),AL2,x,(Y0+Yw)/2,-Wd)); a(B(1.0,0.12,0.4),AL2,2.0,0.2,-Wd-0.3); // marco y peldaño
+  // toldo a rayas plegado, mostrador cerrado, rótulo de neón en el techo, antenas y cacharros añadidos
+  a(B(2.6,0.05,1.2),cm(0x2a6a7a),-1.2,2.25,-Wd-0.55,0.22,0,0); a(B(2.4,0.9,0.06),AL2,-1.2,1.45,-Wd-0.02);
+  const sign=ctex(256,64,(c,w,h)=>{ c.fillStyle='#0a0810'; c.fillRect(0,0,w,h); c.strokeStyle='#5fe0ff'; c.lineWidth=3; c.strokeRect(3,3,w-6,h-6); c.fillStyle='#ff5ab4'; c.font='700 30px "Barlow Condensed",Inter,sans-serif'; c.textAlign='center'; c.textBaseline='middle'; c.fillText('IMPLANTES · 2ª MANO',w/2,h/2+1); });
+  const sm=new THREE.MeshBasicMaterial({map:sign}); sm.toneMapped=false; const sg=a(P(3.0,0.75),sm,-0.6,Yw+1.15,-0.26,0,Math.PI,0); a(B(3.1,0.85,0.08),M.dark,-0.6,Yw+1.15,-0.2); [-1.9,0.7].forEach(x=>a(C(0.03,0.03,0.7,6),AL2,x,Yw+0.55,-0.2)); NEON.push(sg);
+  a(C(0.025,0.025,2.2,6),AL2,-2.8,Yw+1.4,0.6); a(new THREE.SphereGeometry(0.06,6,4),bm(0xff3a30),-2.8,Yw+2.5,0.6); a(B(0.9,0.4,0.7),AL2,1.6,Yw+0.45,0.3); a(new THREE.SphereGeometry(0.4,12,8,0,Math.PI*2,0,0.9),AL2,-2.0,Yw+0.55,0.5,-0.5,0,0);
+  const sp=a(new THREE.SphereGeometry(0.08,8,6),bm(0xffd8a0),-1.2,2.15,-Wd-0.9); sp.material.toneMapped=false; { const l=new THREE.PointLight(0xffc880,1.0,10,1.6); l.position.set(-1.2,2.1,-Wd-1.2); g.add(l); }
+  { const cab=ctex(32,32,(c,w,h)=>{ c.fillStyle='#000'; c.fillRect(0,0,w,h); }); } // (cables al suelo: generador)
+  a(B(0.8,0.6,0.6),cm(0x4a4a3a),-L-0.9,0.3,-0.4); a(C(0.02,0.02,1.6,4),M.dark,-L-0.4,0.6,-0.2,0,0,1.2);
   // interior: suelo, estanterías volcadas, mercancía tirada, la trampilla
   a(B(6.8,0.05,2.4),cm(0x3a3430),0,0.42,0);
   for(let i=0;i<10;i++) a(B(0.3,0.2,0.25),cm([0x6a6a6a,0x3a5a7a,0x8a6a3a][i%3]),-3+i*0.55,0.55,-0.6+((i*7)%5)*0.25,0,i);
@@ -326,6 +357,10 @@ bmus.addEventListener('click',()=>{ audioInit(); if(mus.paused){ mus.play().catc
 bamb.addEventListener('click',()=>{ audioInit(); const on=bamb.getAttribute('aria-pressed')!=='true'; bamb.setAttribute('aria-pressed',String(on)); if(ambG) ambG.gain.value=on?1:0; });
 vol.addEventListener('input',()=>{ audioInit(); if(master) master.gain.value=+vol.value; try{ localStorage.setItem('teseoVol',vol.value); }catch(e){} });
 const inBar=()=>px>BAR.x0&&px<BAR.x1&&pz>BAR.z0&&pz<BAR.z1;
+function setHora(h){ HORA=h; const H=HORAS[h]; skyM.map=ctex(16,256,(g,w,hh)=>{ const gr=g.createLinearGradient(0,0,0,hh); gr.addColorStop(0,H.cielo[2]); gr.addColorStop(0.55,H.cielo[1]); gr.addColorStop(0.82,H.cielo[0]); gr.addColorStop(1,H.cielo[0]); g.fillStyle=gr; g.fillRect(0,0,w,hh); }); skyM.needsUpdate=true;
+  skyDome.visible=!UNDER; scene.fog.color.set(H.fog); scene.fog.density=H.dens; scene.background.set(H.fog); hemi.color.set(H.hemi[0]); hemi.intensity=H.hemi[1]; sky.color.set(H.sol[0]); sky.intensity=H.sol[1];
+  TOWERM.forEach(m=>m.emissiveIntensity=H.win); const b=document.getElementById('bhora'); if(b){ b.textContent=h==='noche'?'Al anochecer':'De noche'; b.setAttribute('aria-pressed',String(h==='anochecer')); } }
+{ const seg=document.createElement('div'); seg.className='seg'; const b=document.createElement('button'); b.type='button'; b.id='bhora'; b.setAttribute('aria-pressed','false'); seg.appendChild(b); document.getElementById('tog').appendChild(seg); b.addEventListener('click',()=>setHora(HORA==='noche'?'anochecer':'noche')); }
 // ===== interfaz =====
 const rn=document.getElementById('rn'), ra=document.getElementById('ra'), note=document.getElementById('note'), lad=document.getElementById('lad'), bag=document.getElementById('bag'), fade=document.getElementById('fade'), alarm=document.getElementById('alarm');
 let lastZ='', holdT=0; const say=(t,keep)=>{ note.style.display='block'; note.textContent=t; if(!keep) holdT=7; };
@@ -342,7 +377,7 @@ function target(){ if(EP===1){ if(ST===0){ const r=RUNES.find(r=>!r.set); return
 function setObj(){ const T={1:['Dibuja runas de explosión en el azúcar y escóndelas en los contenedores de la ruta ('+RUNES.filter(r=>r.set).length+'/5)','Sube a la azotea baja por la escalera del lateral','Espera al furgón policial. Los carteles rotos te cubren','Activa las runas una a una ('+RUNES.filter(r=>r.boom).length+'/5)','Baja y abre el furgón con tu última runa','Deja fuera de combate al guardia y libera a Miguel','Huye con Miguel hacia los niveles bajos, por el callejón amplio',''],
   2:['Entra en la autocaravana del vendedor','Busca las piezas que pide Luis ('+PARTS.filter(p=>p.taken).length+'/3)','Lleva las piezas a Luis, junto a la droide','Sube con la droide por la escalera','Prende la tea: nadie debe encontrar este lugar','Corre al bar de Crix y sal por el callejón trasero','Despliega la cápsula que te dio Totovía','Oasis queda atrás']};
   obj(T[EP][ST]); }
-function startEp(n){ TRAIL.length=0; EP=n; ST=0; UNDER=false; ROOFED=false; VIT=100; holdT=0; SMOKE.pts.visible=false; alarm.style.opacity='0';
+function startEp(n){ TRAIL.length=0; EP=n; ST=0; UNDER=false; setHora(HORA); ROOFED=false; VIT=100; holdT=0; SMOKE.pts.visible=false; alarm.style.opacity='0';
   RUNES.forEach(r=>{ r.set=false; r.boom=false; r.gl.material.opacity=0; r.lid.position.set(0,1.24,0); r.lid.rotation.set(0,0,0); r.lv=null; });
   VAN.visible=false; VAN.position.set(-20,0,34); VAN.userData.doors.forEach(d=>d.rotation.y=0); VAN.userData.lock.material=M.green; GUARD.rotation.set(0,Math.PI,0); GUARD.position.set(-1.6,0.4,0.7); MIGV.visible=true; vanT=0;
   AGENTS.forEach(a=>a.visible=false); ILLU.visible=false; [MIGUEL,ISTHAR,LUIS,NAD2,KAISF].forEach(f=>f.visible=false); LUISU.visible=false; KAIS.visible=true; KAIS.eyesM.color.set(0x1a2a33); if(window.SENDA_MODELO){ SENDA_MODELO.ojos(KAIS,false); SENDA_MODELO.anim(KAIS,'idle'); }
@@ -376,14 +411,14 @@ function ui(){ const z=zoneAt(px,pz), name=z?z[0]:'Oasis'; if(name!==lastZ){ las
     else if(ST===0&&inBar()&&Math.hypot(px-29.5,pz-16.9)<1.8){ txt='Coger sobres de azúcar'; act=()=>say('Te llenas los bolsillos de sobres de azúcar. Crix te observa con el ojo biónico, sin decir nada.'); }
   } else {
     if(ST===0&&Math.hypot(px-52,pz-63.8)<1.8){ txt='Asomarte a la autocaravana'; act=()=>{ ST=1; px=51.8; pz=65.4; yaw=Math.PI/2+0.3; window.SFX&&SFX('door'); say('Huele a cobre. Todo revuelto, y el vendedor ya no venderá nada a nadie: alguien se le adelantó. La sangre llega hasta una trampilla en el suelo.'); setObj(); obj('Baja por la trampilla'); }; }
-    else if(ST===1&&!UNDER&&Math.hypot(px-51,pz-66.3)<1.5){ txt='Bajar por la trampilla'; act=()=>{ UNDER=true; px=UG.x+1.5; pz=UG.z+1.6; yaw=Math.PI; pitch=0; window.SFX&&SFX('hatch'); scene.fog.color.set(0x0a0a0a); scene.background.set(0x050505); say('Escalera metálica, eco hueco, olor a humedad y a algo químico.'); setObj(); }; }
+    else if(ST===1&&!UNDER&&Math.hypot(px-51,pz-66.3)<1.5){ txt='Bajar por la trampilla'; act=()=>{ UNDER=true; px=UG.x+1.5; pz=UG.z+1.6; yaw=Math.PI; pitch=0; window.SFX&&SFX('hatch'); skyDome.visible=false; scene.fog.color.set(0x0a0a0a); scene.background.set(0x050505); say('Escalera metálica, eco hueco, olor a humedad y a algo químico.'); setObj(); }; }
     else if(UNDER&&ST===1){ const p=PARTS.find(p=>!p.taken&&Math.hypot(px-p.x,pz-p.z)<1.3);
       if(p){ txt='Coger '+p.n; act=()=>{ p.taken=true; p.m.visible=false; window.SFX&&SFX('beep'); if(!LUISU.visible){ LUISU.visible=true; say('Luis baja cuando lo llamas. Escanea a la droide: «Modelo avanzado, clase Alpha. Incompleta. Con las piezas de aquí… sería una chapuza, pero funcional.»'); } if(PARTS.every(q=>q.taken)) ST=2; setObj(); }; }
       else if(Math.hypot(px-(UG.x+6),pz-(UG.z+21.2))<1.6){ txt='Mirar a la droide'; act=()=>{ LUISU.visible=true; say('Una droide del tamaño de una niña de diez años, encajada entre la nevera y la pared, con los paneles abiertos. No puedes dejarla aquí.'); }; }
       else if(pz>UG.z+18&&pz<UG.z+20.6&&px>UG.x-2.4&&px<UG.x+3.2){ txt='Levantar la sábana'; act=()=>say('No. Mejor no. Los contenedores etiquetados ya lo cuentan todo: el vendedor no revendía piezas, las extraía. Las desapariciones de las que hablaba Crix eran esto.'); } }
     else if(UNDER&&ST===2&&Math.hypot(px-(UG.x+5.4),pz-(UG.z+20.6))<1.8){ txt='Darle las piezas a Luis'; act=()=>{ blackout('Luis se conecta a una terminal y te va pidiendo piezas. Conectar, soldar, calibrar. Pasa una hora. Luego otra.',3600,()=>{ KAIS.eyesM.color.set(0x7fe3ff); if(window.SENDA_MODELO){ SENDA_MODELO.ojos(KAIS,true); SENDA_MODELO.anim(KAIS,'despertar'); } KAIS.rotation.y=Math.atan2(-(px-KAIS.position.x),-(pz-KAIS.position.z))+Math.PI; window.SFX&&SFX('transform');
         say('Sus ojos se iluminan de un azul suave. Te mira. —Papá.'); setTimeout(()=>say('—Sistema de reconocimiento facial… error. Modo básico activado. Esperando instrucciones.'),4200); ST=3; setObj(); emit('personaje','kais',{estado:'activada'}); }); }; }
-    else if(UNDER&&ST===3&&pz<UG.z+3){ txt='Subir con la droide'; act=()=>{ UNDER=false; KAIS.visible=false; KAISF.visible=true; px=51.8; pz=65.6; yaw=-Math.PI/2; scene.fog.color.set(0x1a1428); scene.background.set(0x0c0a1a); ST=4; window.SFX&&SFX('hatch'); setObj(); say('Miguel reparte los bidones de líquido inflamable por el taller. Las familias de esas víctimas merecen no saber cómo acabaron.'); }; }
+    else if(UNDER&&ST===3&&pz<UG.z+3){ txt='Subir con la droide'; act=()=>{ UNDER=false; KAIS.visible=false; KAISF.visible=true; px=51.8; pz=65.6; yaw=-Math.PI/2; setHora(HORA); ST=4; window.SFX&&SFX('hatch'); setObj(); say('Miguel reparte los bidones de líquido inflamable por el taller. Las familias de esas víctimas merecen no saber cómo acabaron.'); }; }
     else if(ST===4&&Math.hypot(px-51,pz-66.3)<1.7){ txt='Arrojar la tea por la trampilla'; act=()=>{ SMOKE.pts.visible=true; ST=5; window.SFX&&SFX('alarm'); boom(51,0,66,false); say('El fuego se extiende demasiado rápido. Suenan las alarmas antiincendios del nivel. Nadine: «Tenemos que irnos. Ya.»'); setObj(); }; }
     else if(ST===6&&Math.hypot(px-35,pz-20.5)<2){ txt='Desplegar la cápsula hotpoi'; act=()=>{ CAP.visible=true; CAP.scale.set(0.1,0.1,0.1); window.SFX&&SFX('transform'); ST=7; setObj();
         say('La cápsula se despliega como origami mecánico hasta ser una taquilla de dos puertas. Dentro cabe todo: las piezas del taller, las de las naves… Nada vivo, eso sí. Crix os consigue un camión hacia el oeste; Nadine se queda en el muelle, con la mano alzada.'); emit('mision','taller',{resultado:'cumplida',kais:true}); }; }
@@ -425,8 +460,9 @@ function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt;
   if(MIGUEL.visible&&(EP===1&&ST>=6)) follow(MIGUEL,0,dt);
   if(EP===2&&!UNDER){ let i=0; [MIGUEL,NAD2,ISTHAR,LUIS,KAISF].forEach(f=>{ if(f.visible&&(ST>=4||f!==KAISF)) { if(ST>=1&&f!==KAISF&&ST<4){ return; } follow(f,i++,dt); } }); }
   HOVER.forEach(h=>{ const u=h.userData; u.x+=u.v*dt; if(u.x>130) u.x=-30; if(u.x<-30) u.x=130; h.position.set(u.x,u.y+Math.sin(t0+u.z)*0.2,u.z); h.rotation.y=u.v>0?0:Math.PI; });
+  skyDome.position.set(px,0,pz);
   trail(); holdT-=dt; city(dt); ui(); if((mapT+=dt)>0.15){ mapT=0; drawMap(); } ren.render(scene,cam); requestAnimationFrame(loop); }
-document.getElementById('load').remove(); startEp(location.hash==='#taller'?2:1);
+HORA='anochecer'; document.getElementById('load').remove(); startEp(location.hash==='#taller'?2:1);
 // figura GLB opcional de Kais (si no está o no carga, se queda la sencilla)
 addEventListener('load',()=>{ if(!window.SENDA_MODELO) return; SENDA_MODELO.poner('modelos/kais.glb',[KAIS],{altura:1.38,paneles:true,ojos:false,anim:'idle'}); SENDA_MODELO.poner('modelos/kais.glb',[KAISF],{altura:1.38,paneles:true,ojos:true,anim:'idle'}); }); requestAnimationFrame(loop); if(window.llegada) llegada();
 window.SENDA={estetica:()=>({
