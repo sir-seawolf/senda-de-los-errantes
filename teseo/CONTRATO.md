@@ -46,7 +46,7 @@ Compatibilidad: se pueden **añadir** campos y entradas; no se quitan ni se camb
 | `finca.html#ruinas` | Aparece en el sendero oeste, viniendo de las ruinas. |
 | `contenedores.html` | Episodio 1, el rescate (cap. 8). |
 | `contenedores.html#taller` | Episodio 2, el taller del carnicero (cap. 9). |
-| `torre.html` | La torre de comunicaciones y su suburbio de contenedores (cap. 11). Sin hashes todavía. |
+| `torre.html` | La torre de comunicaciones y su suburbio de contenedores (cap. 11). `#asedio`: el episodio del asedio (caps. 12–13). |
 
 Sin hash, cada página arranca en su punto por defecto. Un hash desconocido se ignora. Algunos hashes se borran de la barra tras usarse (`replaceState`); eso no forma parte del contrato.
 
@@ -83,6 +83,8 @@ Emitidos hoy:
   - `{lugar:'torre', tipo:'zona', id:<zona>, altura:<m>}`.
   - `{lugar:'torre', tipo:'personaje', id:'becky', estado:'a-medio-convertir'}`.
   - `{lugar:'torre', tipo:'vehiculo', id:'teseo', estado:'encendido'}` cuando se arranca el vehículo del taller.
+  - Con `#asedio`: `{lugar:'torre', tipo:'combate', id:'asedio', fase:'inicio'|'escalera-cortada'|'despegue'|'fin'|'derrota'}` y `{lugar:'torre', tipo:'vehiculo', id:'teseo', estado:'despegue'}`.
+- `finca.html#despertar`: llegada tras el asedio (cap. 13), en el claro junto al bosque.
 - `ep7.html`:
   - `{lugar:'ep7', tipo:'zona', id:<sala>, nivel:<n>}`.
   - `{lugar:'ep7', tipo:'combate', id:'cap47-vuelo'|'cap47-casco', fase:'inicio'}` y, al terminar, `fase:'fin', resultado:'victoria'|'derrota', puntos:<n>`. Los `id` coinciden con los de `viajes.json`.

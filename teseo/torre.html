@@ -189,11 +189,12 @@ for(let k=1;k<LV;k++){ const y=k*H; box(-12.2,8.1,SX1,9.4,y-0.08,y,M.grateS); wa
   SEED=70+k; for(let j=0;j<3;j++){ const x=-11+rnd()*20; box(x,9.2,x+3,9.22,y+2.05,y+2.07,M.dark); for(let q=0;q<4;q++){ const c=add(P(0.45,0.6),M.cloth[(j+q+k)%5],x+0.4+q*0.7,y+1.7,9.21); c.rotation.y=(rnd()-0.5)*0.3; } }
   for(let j=0;j<3;j++){ const x=-11+rnd()*22; add(C(0.16,0.12,0.28,8),M.pot,x,y+0.14,8.4); add(new THREE.IcosahedronGeometry(0.22,0),M.leaf,x,y+0.42,8.4); } }
 walk(12.0,8.0,SX1,9.35,YR); // llegada de la escalera a la azotea
+const TOPF=[]; let TOPW=null; // el último tramo (llega a la azotea): en el asedio se corta por la soldadura preparada (cap. 12)
 for(let k=0;k<LV;k++){ const y=k*H, ym=y+H/2;
   // tramo A (sube hacia el norte) y rellano, tramo B (vuelve al sur y llega al balcón de arriba)
-  W.push({x0:SX0,z0:SZ0,x1:SXM,z1:SZ1+0.15,y0:ym,y1:y,ax:'z',zs:SZ1}); walk(SX0,SZ0-1.6,SX1,SZ0+0.05,ym); W.push({x0:SXM,z0:SZ0,x1:SX1,z1:SZ1+0.15,y0:ym,y1:y+H,ax:'z',zs:SZ1});
+  W.push({x0:SX0,z0:SZ0,x1:SXM,z1:SZ1+0.15,y0:ym,y1:y,ax:'z',zs:SZ1}); walk(SX0,SZ0-1.6,SX1,SZ0+0.05,ym); W.push({x0:SXM,z0:SZ0,x1:SX1,z1:SZ1+0.15,y0:ym,y1:y+H,ax:'z',zs:SZ1}); if(k===LV-1) TOPW=W[W.length-1];
   const ramp=(x0,x1,ya,yb)=>{ const L=Math.hypot(SZ1-SZ0,yb-ya), a=Math.atan2(yb-ya,SZ1-SZ0); const m=add(B(x1-x0,0.08,L),M.grateS,(x0+x1)/2,(ya+yb)/2-0.04,(SZ0+SZ1)/2,a,0,0); for(let s=0;s<14;s++) add(B(x1-x0,0.04,0.06),M.dark,(x0+x1)/2,ya+(yb-ya)*(s/14)+0.01,SZ1-(SZ1-SZ0)*(s/14)); };
-  ramp(SX0,SXM,y,ym); ramp(SXM,SX1,y+H,ym); box(SX0,SZ0-1.6,SX1,SZ0,ym-0.08,ym,M.grateS);
+  ramp(SX0,SXM,y,ym); { const n0=grp.children.length; ramp(SXM,SX1,y+H,ym); if(k===LV-1) TOPF.push(...grp.children.slice(n0)); } box(SX0,SZ0-1.6,SX1,SZ0,ym-0.08,ym,M.grateS);
   box(SX1,SZ0-1.6,SX1+0.06,SZ1,y,y+H+1,M.rail); add(C(0.06,0.06,H,6),M.rust,SX1,y+H/2,SZ0-1.6); add(C(0.06,0.06,H,6),M.rust,SX0,y+H/2,SZ0-1.6); }
 // ===== el taller (plataforma, lado este): el vehículo casi terminado bajo la lona y Becky a medio convertir =====
 const TL={x0:20,x1:34,z0:10,z1:26};
@@ -343,7 +344,7 @@ let lastZ='', holdT=0; const say=(t,keep)=>{ note.style.display='block'; note.te
 function sendaEv(tipo,id,extra){ try{ window.dispatchEvent(new CustomEvent('senda:evento',{detail:Object.assign({lugar:'torre',tipo,id},extra||{})})); }catch(e){} }
 let ENC=false;
 const near=(o,d)=>{ const v=new THREE.Vector3(); o.getWorldPosition(v); return Math.hypot(px-v.x,pz-v.z)<d&&Math.abs(py-v.y)<1.2; };
-function ui(){ const z=zoneAt(px,pz), name=z?z[0]:'La torre'; if(name!==lastZ){ lastZ=name; rn.textContent=name; ra.textContent='Oasis · la zona de contenedores · cap. 11'; if(holdT<=0){ if(z&&z[6]) say(z[6],1); else note.style.display='none'; } sendaEv('zona',name,{altura:Math.round(py*10)/10}); }
+function ui(){ if(UIO){ UIO(); return; } const z=zoneAt(px,pz), name=z?z[0]:'La torre'; if(name!==lastZ){ lastZ=name; rn.textContent=name; ra.textContent='Oasis · la zona de contenedores · cap. 11'; if(holdT<=0){ if(z&&z[6]) say(z[6],1); else note.style.display='none'; } sendaEv('zona',name,{altura:Math.round(py*10)/10}); }
   let act=null, txt='';
   if(near(PEOPLE.isthar,1.8)){ txt='Hablar con Isthar'; act=()=>say('Isthar, sin apartar la vista de la consola: «Si se cae la red de la corporación, esta antena sigue hablando. Es analógica, papá. Antigua. Nadie la escucha porque nadie cree que funcione.»'); }
   else if(near(PEOPLE.luis,1.6)){ txt='Hablar con Luis'; act=()=>say('Luis, con su cuerpo de robogato sobre la mesa: «He estado observando cómo trabajas. Es… inusual. Como si ya hubieras visto esta tecnología antes.»'); }
@@ -357,16 +358,17 @@ function ui(){ const z=zoneAt(px,pz), name=z?z[0]:'La torre'; if(name!==lastZ){ 
   ladAct=act; lad.style.display=act?'block':'none'; if(act) lad.textContent=txt; }
 // ===== bucle =====
 function resize(){ const w=innerWidth, h=innerHeight; ren.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); } addEventListener('resize',resize); resize();
-let last=performance.now(), t0=0, stepT=0, mapT=0;
+let last=performance.now(), t0=0, stepT=0, mapT=0; const HOOKS=[]; let LOCK=false, UIO=null;
 function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt;
   let f=0,s=0; if(keys.KeyW||keys.ArrowUp)f+=1; if(keys.KeyS||keys.ArrowDown)f-=1; if(keys.KeyA)s-=1; if(keys.KeyD)s+=1; if(keys.ArrowLeft)yaw+=1.8*dt; if(keys.ArrowRight)yaw-=1.8*dt;
   f-=jv[1]; s+=jv[0]; const sp=(keys.ShiftLeft?4.0:2.2)*dt, L=Math.hypot(f,s); if(L>1){f/=L;s/=L;}
+  if(LOCK){ f=0; s=0; }
   if(f||s){ const fx=-Math.sin(yaw), fz=-Math.cos(yaw), rx=Math.cos(yaw), rz=-Math.sin(yaw); tryMove((fx*f+rx*s)*sp,(fz*f+rz*s)*sp); stepT+=sp; if(stepT>0.8){ stepT=0; window.SFX&&SFX(py>0.3&&py<YR-0.3?'mstep':'step'); } }
   cam.position.set(px,py+1.62,pz); cam.rotation.set(pitch,yaw,0); skyDome.position.set(px,0,pz);
   FIRES.forEach((F,i)=>{ const k=0.85+Math.sin(t0*9+i)*0.1+Math.random()*0.1; F.l.intensity=1.4*k; F.f.scale.set(1,k,1); });
   MAST.lights.forEach((l,i)=>l.visible=Math.sin(t0*2.2+i*1.6)>0.2); if(BECKY&&BECKY.halo) BECKY.halo.material.opacity=0.25+Math.sin(t0*3)*0.1;
   if(windG) windG.gain.value=0.05+0.05*Math.min(1,py/YR)+Math.sin(t0*0.4)*0.02;
-  holdT-=dt; ui(); if((mapT+=dt)>0.15){ mapT=0; drawMap(); } ren.render(scene,cam); requestAnimationFrame(loop); }
+  HOOKS.forEach(h=>h(dt)); holdT-=dt; ui(); if((mapT+=dt)>0.15){ mapT=0; drawMap(); } ren.render(scene,cam); requestAnimationFrame(loop); }
 document.getElementById('load').remove(); requestAnimationFrame(loop); if(window.llegada) llegada();
 say('Los niveles superiores de Oasis: aquí el viento silba entre las torres y la vieja antena sigue en pie. La caseta de control está arriba, por la escalera del lateral.');
 window.SENDA={estetica:()=>({
@@ -374,7 +376,10 @@ window.SENDA={estetica:()=>({
   entorno:{base:0x2a1e26,mate:0.3,brillante:1.3,paneles:[[0xffa050,3.2,-9,1.5,-2,9,3],[0xc07090,1.6,0,6,6,12,6],[0x3a3060,1.2,0,9,0,14,14],[0xff5ab4,2.5,7,2,-6,3,0.8],[0x5fe0ff,2.5,-6,2.5,8,3,0.8]]},
   brillo:{fuerza:0.7,radio:0.5,umbral:0.88},
   sombras:()=>[...Object.values(PEOPLE).map(o=>[o,0.45,o.position.y+0.025])] }),
-  ren:()=>ren,scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>false,keep:()=>[...NEON,TL.v,...MAST.lights],audio:()=>({AC,master}),audioInit:()=>audioInit()};
+  ren:()=>ren,scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>false,keep:()=>[...NEON,TL.v,...MAST.lights,...TOPF,BECKY.halo&&BECKY.halo.parent],audio:()=>({AC,master}),audioInit:()=>audioInit()};
+window.SENDA.torre={ THREE, scene, grp, dyn, cam, ren, YR, H, LV, SX0, SXM, SX1, SZ0, SZ1, W, OB, solid, walk, PEOPLE, BECKY, TL, TOWERS, CAS, MAST, PL, M, S, cm, bm, B, C, P, box, add, person, robogato, ctex, say, note, lad, setNight, sendaEv, keys, TOPF, get TOPW(){ return TOPW; }, HOOKS,
+  get p(){ return {px,pz,py,yaw,pitch}; }, setP(o){ if(o.px!=null) px=o.px; if(o.pz!=null) pz=o.pz; if(o.py!=null) py=o.py; if(o.yaw!=null) yaw=o.yaw; if(o.pitch!=null) pitch=o.pitch; },
+  lock(v){ LOCK=v; }, ui(fn){ UIO=fn; }, act(fn,txt){ ladAct=fn; lad.style.display=fn?'block':'none'; if(fn) lad.textContent=txt; }, audio:()=>({AC,master}), audioInit:()=>audioInit() };
 window.__T2={h:(x,z,c)=>heightAt(x,z,c), f:(x,z)=>free(x,z), W, OB, set(x,z,y,yw,p){ px=x; pz=z; py=y||0; if(yw!=null) yaw=yw; if(p!=null) pitch=p; }, get s(){ return {px,pz,py,yaw,zona:lastZ}; }, move(dx,dz){ tryMove(dx,dz); return [px,pz,py]; }, act:()=>ladAct&&ladAct(), get lad(){ return lad.style.display==='block'?lad.textContent:''; }, night:setNight};
 }
 </script>
@@ -383,5 +388,6 @@ window.__T2={h:(x,z,c)=>heightAt(x,z,c), f:(x,z)=>free(x,z), W, OB, set(x,z,y,yw
 <script src="modelos.js"></script>
 <script src="estetica.js"></script>
 <script src="perf.js"></script>
+<script src="asedio.js"></script>
 </body>
 </html>
