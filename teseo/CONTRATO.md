@@ -81,7 +81,7 @@ Emitidos hoy:
 - `ep7.html`:
   - `{lugar:'ep7', tipo:'zona', id:<sala>, nivel:<n>}`.
   - `{lugar:'ep7', tipo:'combate', id:'cap47-vuelo'|'cap47-casco', fase:'inicio'}` y, al terminar, `fase:'fin', resultado:'victoria'|'derrota', puntos:<n>`. Los `id` coinciden con los de `viajes.json`.
-  - `{lugar:'ep7', tipo:'personaje', id:'becky', estado:'moto'|'mecha'}` al empezar a transformarse (`estado` es la forma de partida).
+  - `{lugar:'ep7', tipo:'personaje', id:'becky', estado:'moto'|'mecha'}` al empezar a transformarse (`estado` es la forma a la que pasa).
 - `index.html` (Teseo):
   - `{lugar:'teseo', tipo:'zona', id:<sala>, cubierta:<n>}`.
   - `{lugar:'teseo', tipo:'combate', id:'caza'|'teseo', fase:'inicio'}` y `fase:'fin', resultado, puntos`.
