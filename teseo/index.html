@@ -1106,7 +1106,9 @@ function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt;
   ambUpdate();
   ui(); if(Math.round(t0*10)%2===0) drawMap(); ren.render(scene,cam); requestAnimationFrame(loop); }
 requestAnimationFrame(loop);
+window.SENDA={ren:()=>ren,scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>EXT,FLY:()=>FLY,TURM:()=>TURM}; // para perf.js (calidad, distancia de dibujo y caché)
 }
 </script>
+<script src="perf.js"></script>
 </body>
 </html>

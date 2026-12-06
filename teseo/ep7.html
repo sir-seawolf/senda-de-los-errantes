@@ -297,6 +297,21 @@ function seat(x,z,y,ry,mat){ const g=new THREE.Group(); const s=(a,b,c,d,e,f,m)=
   g.position.set(x,y,z); g.rotation.y=ry; cur.add(g); }
 function screenOn(x,z,y,w,h,ry,mat){ plane(x,z,y,w,h,mat||M.screen,ry); }
 
+// grafitis del casco (los mismos que en el Teseo por fuera): hasta donde llega un brazo con la nave posada
+function grafitis(X0,X1,Z0,Z1,PM){ const tl=new THREE.TextureLoader(), mats={};
+  const gm=k=>mats[k]||(mats[k]=(()=>{ const m=S(0xffffff,0,0.85,{transparent:true,alphaTest:0.04,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}); tl.load('img/grafitis/'+k+'.png',t=>{ t.anisotropy=8; m.map=t; m.needsUpdate=true; }); m.visible=true; return m; })());
+  const yb=-1.55, H=1.3, T=0.42; // banda pintable: del bajo del casco a unos 2,5 m del suelo
+  const side=(sg,list)=>{ const z=sg<0?Z0:Z1;
+    list.forEach(([k,x0,x1,cov])=>{ const pl=PM[(Math.abs(x0*7)|0)%PM.length];
+      box(x0-0.12,sg<0?z-T:z,x1+0.12,sg<0?z:z+T,yb-0.05,yb+H+0.1,pl); // chapa lisa donde pintaron
+      const p=new THREE.Mesh(new THREE.PlaneGeometry(x1-x0,H),gm(k)); p.position.set((x0+x1)/2,yb+H/2,z+sg*(T+0.012)); if(sg<0) p.rotation.y=Math.PI; p.renderOrder=2; cur.add(p);
+      if(cov){ const [a,b,c,d]=cov; box(x0+(x1-x0)*a,sg<0?z-T-0.06:z+T,x0+(x1-x0)*b,sg<0?z-T:z+T+0.06,yb+H*c,yb+H*d,PM[(PM.length-1-(Math.abs(x0|0)%PM.length))]); // chapa nueva encima
+        for(let u=x0+(x1-x0)*a+0.12;u<x0+(x1-x0)*b-0.05;u+=0.35) [c,d].forEach(v=>{ const r=new THREE.Mesh(new THREE.CylinderGeometry(0.025,0.025,0.03,6),M.steel); r.rotation.x=Math.PI/2; r.position.set(u,yb+H*v+(v===c?0.06:-0.06),z+sg*(T+0.075)); cur.add(r); }); } }); };
+  side(-1,[['kaw1',-1.2,4.4],['oas1',5.0,10.2,[0.66,1.0,0.0,0.82]],['run1',10.8,14.0],['tec',14.8,19.8,[0.0,0.22,0.15,1.0]],['sta',20.6,26.0],['chaf',26.6,29.6],['run3',30.2,34.8,[0.55,0.8,0.3,1.0]]]);
+  side(1,[['mort',-1.0,2.6,[0.62,1.0,0.5,1.05]],['kaw2',3.2,7.4,[0.38,0.6,0.0,1.05]],['prim',8.0,10.6],['oas2',11.2,15.8,[0.0,0.3,0.0,0.7]],['run2',16.4,19.6],['run1',24.2,27.4],['kaw1',28.6,34.2,[0.7,1.0,0.2,1.0]]]);
+  // el nombre, pintado como en un barco, a los dos lados junto a la proa
+  [-1,1].forEach(sg=>{ const z=sg<0?Z0:Z1; box(1.4,sg<0?z-T:z,14.6,sg<0?z:z+T,2.58,5.32,PM[5]);
+    const p=new THREE.Mesh(new THREE.PlaneGeometry(11,2.6),gm('nom')); p.position.set(8,3.95,z+sg*(T+0.012)); if(sg<0) p.rotation.y=Math.PI; p.renderOrder=2; cur.add(p); }); }
 // ===== el Teseo atracado (su casco, sin el interior) =====
 function buildTeseo(){ const hull=new THREE.Group(), prev=cur; cur=hull; SEED=99; const X0=-1.8,X1=35.6,Z0=-1.9,Z1=9.2,Y0=-1.6,Y1=7.4;
   const PAL=[0x5a3e2c,0x3f4d55,0x48513f,0x55534e,0x6a5442,0x343b40,0x5a3322,0x4a5458,0x6b4a30];
@@ -329,6 +344,7 @@ function buildTeseo(){ const hull=new THREE.Group(), prev=cur; cur=hull; SEED=99
   const big=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.4,1.6,20),M.frame); big.rotation.z=Math.PI/2; big.position.set(X1+0.8,5.8,3.65); hull.add(big);
   const bg=new THREE.Mesh(new THREE.CircleGeometry(1.0,20),M.amb); bg.rotation.y=Math.PI/2; bg.position.set(X1+1.61,5.8,3.65); hull.add(bg);
     turretTop(Y1);
+  grafitis(X0,X1,Z0,Z1,PM);
   cur=prev; return hull; }
 // torreta dorsal: cúpula de cristal con un cañón láser ligero; la cabeza gira (devuelve la cabeza y el cañón)
 function turretTop(Y){ const X=12.45, Z=5.0, P=cur||grp, add=(o,a,b,c,par)=>{ o.position.set(a,b,c); (par||P).add(o); return o; };
@@ -861,7 +877,9 @@ function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt;
 requestAnimationFrame(loop);
 window.__T={get s(){return {lvl,px,pz,py,yaw}}, get bk(){return BK&&{mode:BK.mode,p:BK.p,v:BK.bk.visible}}, set(l,x,z,y){ setLvl(l); px=x; pz=z; if(y!=null) yaw=y; }, spawnIn, ROOMS, free, obst};
 
+window.SENDA={ren:()=>ren,scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>EXT}; // para perf.js (calidad, distancia de dibujo y caché)
 }
 </script>
+<script src="perf.js"></script>
 </body>
 </html>
