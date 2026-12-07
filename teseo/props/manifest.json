@@ -10,7 +10,7 @@
     "nave": {
       "titulo": "Nave (Teseo)",
       "archivo": "nave.glb",
-      "bytes": 1441620,
+      "bytes": 2054444,
       "objetos": [
         {
           "nombre": "puerta_automatica",
@@ -211,23 +211,239 @@
           "primitivas": 3,
           "origen": "Prop_Vent_Wide",
           "nota": "Rejilla estrecha."
+        },
+        {
+          "nombre": "puesto_pilotaje",
+          "medidas": [
+            1.349,
+            1.387,
+            1.387
+          ],
+          "triangulos": 2694,
+          "primitivas": 30,
+          "origen": "propio (build_props.mjs)",
+          "nota": "Asiento de piloto mirando a +Z con consola curva, tres pantallas (radar, navegación, estado), palancas y mando."
+        },
+        {
+          "nombre": "consola_mando",
+          "medidas": [
+            0.66,
+            1.056,
+            0.438
+          ],
+          "triangulos": 302,
+          "primitivas": 10,
+          "origen": "propio (build_props.mjs)",
+          "nota": "Consola de pie con pantalla de estado y teclas iluminadas; el operador se pone en +Z."
+        },
+        {
+          "nombre": "pantalla_radar",
+          "medidas": [
+            0.78,
+            0.78,
+            0.067
+          ],
+          "triangulos": 122,
+          "primitivas": 3,
+          "origen": "propio (build_props.mjs)",
+          "nota": "Pantalla de pared: radar (0,7 × 0,7 m). Base en y = 0: colgar a la altura deseada."
+        },
+        {
+          "nombre": "pantalla_navegacion",
+          "medidas": [
+            1.28,
+            0.76,
+            0.067
+          ],
+          "triangulos": 122,
+          "primitivas": 3,
+          "origen": "propio (build_props.mjs)",
+          "nota": "Pantalla de pared: mapa de navegación (1,2 × 0,68 m)."
+        },
+        {
+          "nombre": "pantalla_estado",
+          "medidas": [
+            1.28,
+            0.76,
+            0.067
+          ],
+          "triangulos": 122,
+          "primitivas": 3,
+          "origen": "propio (build_props.mjs)",
+          "nota": "Pantalla de pared: estado de sistemas de la Teseo (1,2 × 0,68 m)."
+        },
+        {
+          "nombre": "pantalla_terminal",
+          "medidas": [
+            0.68,
+            0.68,
+            0.067
+          ],
+          "triangulos": 122,
+          "primitivas": 3,
+          "origen": "propio (build_props.mjs)",
+          "nota": "Pantalla de pared: terminal de texto (0,6 × 0,6 m)."
+        },
+        {
+          "nombre": "pantalla_holo",
+          "medidas": [
+            1,
+            0.9,
+            0.52
+          ],
+          "triangulos": 194,
+          "primitivas": 3,
+          "origen": "propio (build_props.mjs)",
+          "nota": "Proyector con panel holográfico translúcido (material holo)."
+        },
+        {
+          "nombre": "emblema_teseo",
+          "medidas": [
+            0.68,
+            0.68,
+            0.041
+          ],
+          "triangulos": 200,
+          "primitivas": 2,
+          "origen": "propio (build_props.mjs)",
+          "nota": "Emblema de la Teseo (laberinto) en placa redonda de pared, Ø 0,68 m."
+        },
+        {
+          "nombre": "emblema_hestia",
+          "medidas": [
+            0.68,
+            0.68,
+            0.041
+          ],
+          "triangulos": 200,
+          "primitivas": 2,
+          "origen": "propio (build_props.mjs)",
+          "nota": "Emblema de Hestia (llama) en placa redonda de pared, Ø 0,68 m."
+        },
+        {
+          "nombre": "ventanal",
+          "medidas": [
+            2.173,
+            1.731,
+            0.174
+          ],
+          "triangulos": 397,
+          "primitivas": 4,
+          "origen": "WallWindow_Straight",
+          "nota": "Módulo de pared con ventanal (2,2 m de ancho)."
+        },
+        {
+          "nombre": "claraboya",
+          "medidas": [
+            2.173,
+            1.097,
+            0.364
+          ],
+          "triangulos": 375,
+          "primitivas": 4,
+          "origen": "TopWindow_Straight",
+          "nota": "Remate superior de pared con ventana."
+        },
+        {
+          "nombre": "ventana_suelo",
+          "medidas": [
+            2.173,
+            0.225,
+            2.173
+          ],
+          "triangulos": 508,
+          "primitivas": 4,
+          "origen": "Platform_Window_Wide",
+          "nota": "Placa de suelo con ventana (2,2 × 2,2 m)."
+        },
+        {
+          "nombre": "luz_pared",
+          "medidas": [
+            0.717,
+            0.099,
+            0.242
+          ],
+          "triangulos": 160,
+          "primitivas": 2,
+          "origen": "Prop_Light_Wide",
+          "nota": "Foco ancho emisivo."
+        },
+        {
+          "nombre": "luz_suelo",
+          "medidas": [
+            0.724,
+            0.114,
+            0.285
+          ],
+          "triangulos": 144,
+          "primitivas": 2,
+          "origen": "Prop_Light_Floor",
+          "nota": "Baliza de suelo emisiva."
+        },
+        {
+          "nombre": "luz_pequena",
+          "medidas": [
+            0.468,
+            0.099,
+            0.242
+          ],
+          "triangulos": 160,
+          "primitivas": 2,
+          "origen": "Prop_Light_Small",
+          "nota": "Foco pequeño emisivo."
+        },
+        {
+          "nombre": "panel_acceso",
+          "medidas": [
+            0.24,
+            0.254,
+            0.704
+          ],
+          "triangulos": 738,
+          "primitivas": 4,
+          "origen": "Prop_AccessPoint",
+          "nota": "Panel de acceso de pared con pantalla de terminal."
+        },
+        {
+          "nombre": "ventilador",
+          "medidas": [
+            0.911,
+            0.24,
+            0.911
+          ],
+          "triangulos": 434,
+          "primitivas": 5,
+          "origen": "Prop_Fan_Small",
+          "nota": "Ventilador de techo o suelo."
+        },
+        {
+          "nombre": "columna",
+          "medidas": [
+            0.543,
+            2.716,
+            0.543
+          ],
+          "triangulos": 572,
+          "primitivas": 2,
+          "origen": "Column_Round",
+          "nota": "Columna redonda de suelo a techo (2,7 m)."
         }
       ]
     },
     "clinica": {
       "titulo": "EP-7, clínica",
       "archivo": "clinica.glb",
-      "bytes": 1216532,
+      "bytes": 1133896,
       "objetos": [
         {
           "nombre": "puerta_clinica",
           "medidas": [
             2.646,
             2.803,
-            0.504
+            0.493
           ],
-          "triangulos": 272,
-          "primitivas": 9,
+          "triangulos": 268,
+          "primitivas": 8,
           "origen": "Door_Simple",
           "nota": "Puerta doble corredera con marco señalizado.",
           "piezas": [
@@ -358,14 +574,74 @@
           "primitivas": 3,
           "origen": "Prop_Vent_Wide",
           "nota": "Rejilla estrecha."
+        },
+        {
+          "nombre": "pantalla_terminal",
+          "medidas": [
+            0.68,
+            0.68,
+            0.067
+          ],
+          "triangulos": 122,
+          "primitivas": 3,
+          "origen": "propio (build_props.mjs)",
+          "nota": "Pantalla de pared: terminal de texto (0,6 × 0,6 m)."
+        },
+        {
+          "nombre": "luz_pared",
+          "medidas": [
+            0.717,
+            0.099,
+            0.242
+          ],
+          "triangulos": 160,
+          "primitivas": 2,
+          "origen": "Prop_Light_Wide",
+          "nota": "Foco ancho emisivo."
         }
       ]
     },
     "finca": {
       "titulo": "Finca victoriana",
       "archivo": "finca.glb",
-      "bytes": 1945704,
+      "bytes": 2089824,
       "objetos": [
+        {
+          "nombre": "sillon",
+          "medidas": [
+            0.9,
+            0.968,
+            0.867
+          ],
+          "triangulos": 3144,
+          "primitivas": 23,
+          "origen": "propio (build_props.mjs)",
+          "nota": "Sillón victoriano capitoné (0,9 m de ancho, asiento a 0,45 m). Tapicería en el material tapiceria; botones de latón."
+        },
+        {
+          "nombre": "sofa",
+          "medidas": [
+            1.55,
+            0.968,
+            0.867
+          ],
+          "triangulos": 3984,
+          "primitivas": 39,
+          "origen": "propio (build_props.mjs)",
+          "nota": "Sofá de dos plazas, mismo diseño que sillon (1,55 m de ancho)."
+        },
+        {
+          "nombre": "mesa_te",
+          "medidas": [
+            1.1,
+            0.755,
+            1.1
+          ],
+          "triangulos": 1140,
+          "primitivas": 9,
+          "origen": "propio (build_props.mjs)",
+          "nota": "Mesa redonda de té con pie central (Ø 1,1 m, 0,75 m de alto)."
+        },
         {
           "nombre": "cama",
           "medidas": [

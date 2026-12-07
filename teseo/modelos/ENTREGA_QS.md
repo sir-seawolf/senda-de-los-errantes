@@ -66,6 +66,16 @@ identidad, base centrada en el origen, mirando a +Z.
 - Puertas (`puerta_automatica`, `puerta_clinica`): hijos `<nombre>_marco`, `<nombre>_hoja_L`, `<nombre>_hoja_R`.
   Abrir: `hoja_L` hacia −X y `hoja_R` hacia +X, cada una `recorridoM` del manifiesto.
 - `camilla`: colchón a 0,82 m del suelo, cabecera hacia −Z.
+- Finca, salón del té: `sillon` (0,9 m de ancho, 0,97 m de alto, asiento a 0,45 m), `sofa` (el mismo, 1,55 m) y
+  `mesa_te` (Ø 1,1 m, 0,75 m). Tapicería en el material `tapiceria` (granate por defecto; teñir a verde botella
+  si se quiere), madera en `madera`, botones del capitoné en `laton`.
+- Teseo: `puesto_pilotaje` (el piloto mira a +Z), `consola_mando` (el operador se pone en +Z), pantallas de pared
+  `pantalla_radar`, `pantalla_navegacion`, `pantalla_estado`, `pantalla_terminal`, `pantalla_holo` (panel translúcido)
+  y emblemas `emblema_teseo` y `emblema_hestia`. Las pantallas son materiales emisivos con imagen
+  (`pantalla_*`, `holo`): se pueden animar cambiando su `map`/`emissiveMap` o desplazando `offset`. Además, piezas
+  del MegaKit: `ventanal`, `claraboya`, `ventana_suelo`, `luz_pared`, `luz_suelo`, `luz_pequena`, `panel_acceso`,
+  `ventilador`, `columna`. La consola y el panel de acceso muestran nuestro terminal en lugar de la marca del kit.
+- Luces y pantallas son emisivas: con bloom en la escena brillan de verdad.
 - Tuberías y cables (en `nave` y `clinica`): módulos del MegaKit a escala común; base en y = 0, colocarlos a la altura deseada.
 - Armas (`armas.glb`: `pistola`, `revolver`, `rifle`, `francotirador`, `granada`): origen en el agarre, cañón hacia +Z.
   Engancharlas como hijo del hueso `montajeMano.hueso` (`hand_r`) con `posicion × rigScale` del personaje y
