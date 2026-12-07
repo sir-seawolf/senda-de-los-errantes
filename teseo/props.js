@@ -1,0 +1,29 @@
+/* props.js — objetos del catálogo de la línea QS (interno, no es contrato; ver props/manifest.json y modelos/ENTREGA_QS.md).
+   Un .glb por ambientación (nave, clinica, oasis, ruinas, armas); cada objeto es un nodo de primer nivel con nombre fijo,
+   base en y=0, mirando a +Z. Se colocan por nombre; si el archivo no carga, la escena sigue con lo suyo (son decorado extra).
+   Uso: SENDA_PROPS.poner('oasis','caja',x,y,z,ry,{par, solido:obstArray, escala}) → Promise<Object3D|null>
+        SENDA_PROPS.puerta(obj,abierta) — abre o cierra una puerta automática (hojas a ±X, recorridoM del manifiesto). */
+(function(){
+  if(!window.THREE) return; const T=THREE, cache={}, base=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'')+'props/';
+  let man=null; const manP=fetch(base+'manifest.json').then(r=>r.ok?r.json():null).then(j=>man=j).catch(()=>null);
+  const GL=()=>new Promise(res=>{ if(T.GLTFLoader) return res(true); const s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js'; s.onload=()=>res(!!T.GLTFLoader); s.onerror=()=>res(false); document.head.appendChild(s); });
+  function cargar(amb){ if(cache[amb]) return cache[amb]; cache[amb]=Promise.all([GL(),manP]).then(([ok])=>{ if(!ok||!man||!man.ambientaciones||!man.ambientaciones[amb]) return null;
+      return new Promise(res=>{ const to=setTimeout(()=>res(null),8000); new T.GLTFLoader().load(base+man.ambientaciones[amb].archivo,g=>{ clearTimeout(to); const m={}; g.scene.children.forEach(c=>m[c.name]=c); res(m); },undefined,()=>{ clearTimeout(to); res(null); }); }); });
+    return cache[amb]; }
+  const info=(amb,n)=>man&&man.ambientaciones[amb]&&man.ambientaciones[amb].objetos.find(o=>o.nombre===n);
+  function poner(amb,n,x,y,z,ry,o){ o=o||{}; return cargar(amb).then(m=>{ if(!m||!m[n]) return null; const c=m[n].clone(true); c.position.set(x,y||0,z); c.rotation.y=ry||0; if(o.escala) c.scale.setScalar(o.escala);
+      c.traverse(k=>{ if(k.isMesh){ k.castShadow=false; k.receiveShadow=false; } }); (o.par||window.SENDA&&SENDA.grp&&SENDA.grp()).add(c);
+      const I=info(amb,n); if(I&&o.solido){ const w=I.medidas[0]*(o.escala||1)/2, d=I.medidas[2]*(o.escala||1)/2, cs=Math.abs(Math.cos(ry||0)), sn=Math.abs(Math.sin(ry||0)), hx=w*cs+d*sn, hz=w*sn+d*cs; o.solido.push([x-hx,z-hz,x+hx,z+hz]); }
+      if(I&&I.recorridoM){ c.userData.puerta={L:c.getObjectByName(n+'_hoja_L'),R:c.getObjectByName(n+'_hoja_R'),r:I.recorridoM,u:0,obj:0}; PUERTAS.push(c); }
+      return c; }); }
+  // puertas automáticas: se deslizan solas hacia su estado
+  const PUERTAS=[]; let last=performance.now();
+  function puerta(c,ab){ if(c&&c.userData.puerta) c.userData.puerta.obj=ab?1:0; }
+  (function tick(){ const now=performance.now(), dt=Math.min(0.05,(now-last)/1000); last=now; PUERTAS.forEach(c=>{ const p=c.userData.puerta; if(p.u===p.obj) return; p.u+=Math.sign(p.obj-p.u)*Math.min(Math.abs(p.obj-p.u),dt*2.2);
+      if(p.L) p.L.position.x=-p.r*p.u; if(p.R) p.R.position.x=p.r*p.u; }); requestAnimationFrame(tick); })();
+  // armas en la mano: hijo del hueso montajeMano.hueso con posición × rigScale y rotación del manifiesto
+  function enMano(G,arma){ return cargar('armas').then(m=>{ const d=G&&G.userData.modelo; if(!m||!m[arma]||!d) return null; const I=info('armas',arma), mm=I&&I.montajeMano; if(!mm) return null;
+      let hueso=null, rs=1; d.m.traverse(k=>{ if(k.name===mm.hueso) hueso=k; if(k.userData&&k.userData.senda&&k.userData.senda.rigScale) rs=k.userData.senda.rigScale; }); if(!hueso) return null;
+      const a=m[arma].clone(true); a.position.fromArray(mm.posicion).multiplyScalar(rs); a.quaternion.fromArray(mm.rotacion); hueso.add(a); const prop=d.m.getObjectByName('arma'); if(prop) prop.visible=false; return a; }); }
+  window.SENDA_PROPS={cargar,poner,puerta,enMano,get manifest(){ return man; }};
+})();

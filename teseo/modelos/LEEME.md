@@ -23,3 +23,7 @@ Las páginas de `teseo/` dibujan sus personajes con figuras sencillas. Si aquí 
 | Archivo | Personaje | Altura | Estado |
 |---|---|---|---|
 | `kais.glb` | Kais, droide (caps. 9 en adelante) | 1,35–1,40 m | encargado a la línea de QS |
+
+
+## Objetos del catálogo (`props/`)
+Entregados por la línea QS (CC0, Quaternius + piezas propias): `nave`, `clinica`, `oasis`, `ruinas`, `armas` y `manifest.json`. Se colocan con `props.js` (`SENDA_PROPS.poner`, `puerta`, `enMano`). Detalle en `ENTREGA_QS.md`.

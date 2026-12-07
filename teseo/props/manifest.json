@@ -1,0 +1,706 @@
+{
+  "version": 1,
+  "unidades": "metros",
+  "frente": "+Z",
+  "base": "y = 0, centrado en el origen",
+  "maxBytesPorEscena": 3145728,
+  "licencia": "CC0 1.0 — Quaternius (Modular Sci-Fi MegaKit, Sci-Fi Essentials Kit) y piezas propias",
+  "nota": "Nombres de objeto estables. Cada objeto es un nodo de primer nivel con transformación identidad.",
+  "ambientaciones": {
+    "nave": {
+      "titulo": "Nave (Teseo)",
+      "archivo": "nave.glb",
+      "bytes": 1441620,
+      "objetos": [
+        {
+          "nombre": "puerta_automatica",
+          "medidas": [
+            2.637,
+            2.724,
+            0.275
+          ],
+          "triangulos": 312,
+          "primitivas": 5,
+          "origen": "Door_Metal",
+          "nota": "Puerta doble corredera de nave.",
+          "piezas": [
+            "puerta_automatica_marco",
+            "puerta_automatica_hoja_L",
+            "puerta_automatica_hoja_R"
+          ],
+          "recorridoM": 1.144,
+          "apertura": "hoja_L se desplaza hacia −X y hoja_R hacia +X, cada una recorridoM",
+          "base": -0.007
+        },
+        {
+          "nombre": "caja_metal",
+          "medidas": [
+            0.6,
+            0.6,
+            0.6
+          ],
+          "triangulos": 204,
+          "primitivas": 1,
+          "origen": "Prop_Crate3",
+          "nota": "Caja metálica de carga."
+        },
+        {
+          "nombre": "cofre_metal",
+          "medidas": [
+            0.928,
+            0.45,
+            0.465
+          ],
+          "triangulos": 324,
+          "primitivas": 4,
+          "origen": "Prop_Chest",
+          "nota": "Arcón metálico."
+        },
+        {
+          "nombre": "caja_municion",
+          "medidas": [
+            0.346,
+            0.25,
+            0.438
+          ],
+          "triangulos": 1499,
+          "primitivas": 1,
+          "origen": "Prop_Ammo_Closed",
+          "nota": "Caja de munición cerrada."
+        },
+        {
+          "nombre": "bidon_grande",
+          "medidas": [
+            0.415,
+            0.9,
+            0.434
+          ],
+          "triangulos": 502,
+          "primitivas": 2,
+          "origen": "Prop_Barrel_Large",
+          "nota": "Depósito de nave."
+        },
+        {
+          "nombre": "taquilla",
+          "medidas": [
+            0.681,
+            1.85,
+            0.346
+          ],
+          "triangulos": 424,
+          "primitivas": 1,
+          "origen": "Prop_Locker",
+          "nota": "Taquilla."
+        },
+        {
+          "nombre": "consola",
+          "medidas": [
+            0.56,
+            1.2,
+            0.424
+          ],
+          "triangulos": 519,
+          "primitivas": 3,
+          "origen": "Prop_Computer",
+          "nota": "Consola con pantalla."
+        },
+        {
+          "nombre": "botiquin",
+          "medidas": [
+            0.258,
+            0.36,
+            0.104
+          ],
+          "triangulos": 1500,
+          "primitivas": 1,
+          "origen": "Prop_HealthPack",
+          "nota": "Maletín médico."
+        },
+        {
+          "nombre": "taza",
+          "medidas": [
+            0.106,
+            0.1,
+            0.077
+          ],
+          "triangulos": 552,
+          "primitivas": 1,
+          "origen": "Prop_Mug",
+          "nota": "Taza (también para la mano de un personaje)."
+        },
+        {
+          "nombre": "cables_suelo",
+          "medidas": [
+            0.553,
+            0.079,
+            0.895
+          ],
+          "triangulos": 1498,
+          "primitivas": 2,
+          "origen": "Prop_Cable_1",
+          "nota": "Manojo de cables por el suelo."
+        },
+        {
+          "nombre": "cables_suelo_largo",
+          "medidas": [
+            0.845,
+            0.062,
+            3.113
+          ],
+          "triangulos": 1498,
+          "primitivas": 2,
+          "origen": "Prop_Cable_3",
+          "nota": "Cables largos por el suelo (3 m)."
+        },
+        {
+          "nombre": "tuberias_suelo",
+          "medidas": [
+            2.236,
+            0.504,
+            0.631
+          ],
+          "triangulos": 2916,
+          "primitivas": 3,
+          "origen": "Prop_PipeHolder",
+          "nota": "Tuberías sobre soporte, a ras de suelo."
+        },
+        {
+          "nombre": "columna_tuberias",
+          "medidas": [
+            0.475,
+            2.716,
+            0.475
+          ],
+          "triangulos": 2998,
+          "primitivas": 3,
+          "origen": "Column_Pipes",
+          "nota": "Columna de tuberías de suelo a techo (2,7 m)."
+        },
+        {
+          "nombre": "cables_techo",
+          "medidas": [
+            0.24,
+            2.685,
+            2.173
+          ],
+          "triangulos": 2502,
+          "primitivas": 4,
+          "origen": "TopCables_Straight_Hanging",
+          "nota": "Cables que cuelgan del techo junto a una pared (2,7 m de alto, 2,2 m de largo)."
+        },
+        {
+          "nombre": "rejilla",
+          "medidas": [
+            1.087,
+            0.037,
+            0.53
+          ],
+          "triangulos": 328,
+          "primitivas": 2,
+          "origen": "Prop_Vent_Big",
+          "nota": "Rejilla de ventilación de suelo o pared."
+        },
+        {
+          "nombre": "rejilla_estrecha",
+          "medidas": [
+            1.053,
+            0.032,
+            0.158
+          ],
+          "triangulos": 208,
+          "primitivas": 3,
+          "origen": "Prop_Vent_Wide",
+          "nota": "Rejilla estrecha."
+        }
+      ]
+    },
+    "clinica": {
+      "titulo": "EP-7, clínica",
+      "archivo": "clinica.glb",
+      "bytes": 1216532,
+      "objetos": [
+        {
+          "nombre": "puerta_clinica",
+          "medidas": [
+            2.646,
+            2.803,
+            0.504
+          ],
+          "triangulos": 272,
+          "primitivas": 9,
+          "origen": "Door_Simple",
+          "nota": "Puerta doble corredera con marco señalizado.",
+          "piezas": [
+            "puerta_clinica_marco",
+            "puerta_clinica_hoja_L",
+            "puerta_clinica_hoja_R"
+          ],
+          "recorridoM": 1.144,
+          "apertura": "hoja_L se desplaza hacia −X y hoja_R hacia +X, cada una recorridoM",
+          "base": -0.065
+        },
+        {
+          "nombre": "camilla",
+          "medidas": [
+            0.748,
+            0.898,
+            1.95
+          ],
+          "triangulos": 736,
+          "primitivas": 18,
+          "origen": "propio (build_props.mjs)",
+          "nota": "Camilla con ruedas. Superficie del colchón a 0,82 m; cabecera hacia −Z."
+        },
+        {
+          "nombre": "botiquin",
+          "medidas": [
+            0.258,
+            0.36,
+            0.104
+          ],
+          "triangulos": 1500,
+          "primitivas": 1,
+          "origen": "Prop_HealthPack",
+          "nota": "Maletín médico."
+        },
+        {
+          "nombre": "botiquin_tubo",
+          "medidas": [
+            0.095,
+            0.2,
+            0.095
+          ],
+          "triangulos": 340,
+          "primitivas": 1,
+          "origen": "Prop_HealthPack_Tube",
+          "nota": "Cartucho médico."
+        },
+        {
+          "nombre": "jeringuilla",
+          "medidas": [
+            0.028,
+            0.16,
+            0.028
+          ],
+          "triangulos": 1118,
+          "primitivas": 1,
+          "origen": "Prop_Syringe",
+          "nota": "Inyector."
+        },
+        {
+          "nombre": "taquilla",
+          "medidas": [
+            0.681,
+            1.85,
+            0.346
+          ],
+          "triangulos": 424,
+          "primitivas": 1,
+          "origen": "Prop_Locker",
+          "nota": "Taquilla."
+        },
+        {
+          "nombre": "consola",
+          "medidas": [
+            0.56,
+            1.2,
+            0.424
+          ],
+          "triangulos": 519,
+          "primitivas": 3,
+          "origen": "Prop_Computer",
+          "nota": "Consola con pantalla."
+        },
+        {
+          "nombre": "bidon_grande",
+          "medidas": [
+            0.415,
+            0.9,
+            0.434
+          ],
+          "triangulos": 502,
+          "primitivas": 2,
+          "origen": "Prop_Barrel_Large",
+          "nota": "Depósito de nave."
+        },
+        {
+          "nombre": "cables_suelo",
+          "medidas": [
+            0.553,
+            0.079,
+            0.895
+          ],
+          "triangulos": 1498,
+          "primitivas": 2,
+          "origen": "Prop_Cable_1",
+          "nota": "Manojo de cables por el suelo."
+        },
+        {
+          "nombre": "columna_tuberias",
+          "medidas": [
+            0.475,
+            2.716,
+            0.475
+          ],
+          "triangulos": 2998,
+          "primitivas": 3,
+          "origen": "Column_Pipes",
+          "nota": "Columna de tuberías de suelo a techo (2,7 m)."
+        },
+        {
+          "nombre": "rejilla_estrecha",
+          "medidas": [
+            1.053,
+            0.032,
+            0.158
+          ],
+          "triangulos": 208,
+          "primitivas": 3,
+          "origen": "Prop_Vent_Wide",
+          "nota": "Rejilla estrecha."
+        }
+      ]
+    },
+    "armas": {
+      "titulo": "Armas en mano",
+      "archivo": "armas.glb",
+      "bytes": 859560,
+      "objetos": [
+        {
+          "nombre": "pistola",
+          "medidas": [
+            0.037,
+            0.137,
+            0.24
+          ],
+          "triangulos": 1500,
+          "primitivas": 1,
+          "origen": "Gun_Pistol",
+          "nota": "Pistola.",
+          "agarre": "origen del objeto",
+          "montajeMano": {
+            "hueso": "hand_r",
+            "posicion": [
+              -0.0318,
+              0.1239,
+              -0.0047
+            ],
+            "rotacion": [
+              -0.001,
+              0.69184,
+              0.72205,
+              0.00342
+            ],
+            "nota": "Hijo de hand_r con esta posición (× rigScale del personaje) y esta rotación (cuaternión x,y,z,w)."
+          }
+        },
+        {
+          "nombre": "revolver",
+          "medidas": [
+            0.046,
+            0.148,
+            0.3
+          ],
+          "triangulos": 1965,
+          "primitivas": 2,
+          "origen": "Gun_Revolver",
+          "nota": "Revólver.",
+          "agarre": "origen del objeto",
+          "montajeMano": {
+            "hueso": "hand_r",
+            "posicion": [
+              -0.0318,
+              0.1239,
+              -0.0047
+            ],
+            "rotacion": [
+              -0.001,
+              0.69184,
+              0.72205,
+              0.00342
+            ],
+            "nota": "Hijo de hand_r con esta posición (× rigScale del personaje) y esta rotación (cuaternión x,y,z,w)."
+          }
+        },
+        {
+          "nombre": "rifle",
+          "medidas": [
+            0.078,
+            0.335,
+            0.95
+          ],
+          "triangulos": 2500,
+          "primitivas": 1,
+          "origen": "Gun_Rifle",
+          "nota": "Rifle de asalto.",
+          "agarre": "origen del objeto",
+          "montajeMano": {
+            "hueso": "hand_r",
+            "posicion": [
+              -0.0318,
+              0.1239,
+              -0.0047
+            ],
+            "rotacion": [
+              -0.001,
+              0.69184,
+              0.72205,
+              0.00342
+            ],
+            "nota": "Hijo de hand_r con esta posición (× rigScale del personaje) y esta rotación (cuaternión x,y,z,w)."
+          }
+        },
+        {
+          "nombre": "francotirador",
+          "medidas": [
+            0.043,
+            0.24,
+            1.25
+          ],
+          "triangulos": 2500,
+          "primitivas": 1,
+          "origen": "Gun_Sniper",
+          "nota": "Fusil de precisión.",
+          "agarre": "origen del objeto",
+          "montajeMano": {
+            "hueso": "hand_r",
+            "posicion": [
+              -0.0318,
+              0.1239,
+              -0.0047
+            ],
+            "rotacion": [
+              -0.001,
+              0.69184,
+              0.72205,
+              0.00342
+            ],
+            "nota": "Hijo de hand_r con esta posición (× rigScale del personaje) y esta rotación (cuaternión x,y,z,w)."
+          }
+        },
+        {
+          "nombre": "granada",
+          "medidas": [
+            0.033,
+            0.09,
+            0.048
+          ],
+          "triangulos": 1500,
+          "primitivas": 1,
+          "origen": "Prop_Grenade",
+          "nota": "Granada (origen en su centro).",
+          "agarre": "origen del objeto",
+          "montajeMano": {
+            "hueso": "hand_r",
+            "posicion": [
+              -0.0318,
+              0.1239,
+              -0.0047
+            ],
+            "rotacion": [
+              -0.001,
+              0.69184,
+              0.72205,
+              0.00342
+            ],
+            "nota": "Hijo de hand_r con esta posición (× rigScale del personaje) y esta rotación (cuaternión x,y,z,w)."
+          }
+        }
+      ]
+    },
+    "oasis": {
+      "titulo": "Oasis callejero",
+      "archivo": "oasis.glb",
+      "bytes": 1283740,
+      "objetos": [
+        {
+          "nombre": "caja",
+          "medidas": [
+            0.941,
+            0.9,
+            0.9
+          ],
+          "triangulos": 2636,
+          "primitivas": 1,
+          "origen": "Prop_Crate",
+          "nota": "Caja de transporte."
+        },
+        {
+          "nombre": "caja_larga",
+          "medidas": [
+            2.08,
+            0.9,
+            0.9
+          ],
+          "triangulos": 2792,
+          "primitivas": 1,
+          "origen": "Prop_Crate_Large",
+          "nota": "Caja de transporte alargada."
+        },
+        {
+          "nombre": "caja_lona",
+          "medidas": [
+            1.04,
+            0.95,
+            1.039
+          ],
+          "triangulos": 1924,
+          "primitivas": 1,
+          "origen": "Prop_Crate_Tarp",
+          "nota": "Caja cubierta con lona."
+        },
+        {
+          "nombre": "caja_lona_larga",
+          "medidas": [
+            1.951,
+            0.95,
+            1.04
+          ],
+          "triangulos": 2486,
+          "primitivas": 1,
+          "origen": "Prop_Crate_Tarp_Large",
+          "nota": "Caja alargada cubierta con lona."
+        },
+        {
+          "nombre": "bidon",
+          "medidas": [
+            0.585,
+            0.9,
+            0.525
+          ],
+          "triangulos": 2048,
+          "primitivas": 1,
+          "origen": "Prop_Barrel1",
+          "nota": "Bidón metálico."
+        },
+        {
+          "nombre": "bidon_cerrado",
+          "medidas": [
+            0.439,
+            0.62,
+            0.439
+          ],
+          "triangulos": 2474,
+          "primitivas": 1,
+          "origen": "Prop_Barrel2_Closed",
+          "nota": "Barril cerrado."
+        },
+        {
+          "nombre": "bidon_abierto",
+          "medidas": [
+            0.435,
+            0.88,
+            0.435
+          ],
+          "triangulos": 2125,
+          "primitivas": 1,
+          "origen": "Prop_Barrel2_Open",
+          "nota": "Barril abierto."
+        },
+        {
+          "nombre": "caja_municion",
+          "medidas": [
+            0.346,
+            0.25,
+            0.438
+          ],
+          "triangulos": 1499,
+          "primitivas": 1,
+          "origen": "Prop_Ammo_Closed",
+          "nota": "Caja de munición cerrada."
+        }
+      ]
+    },
+    "ruinas": {
+      "titulo": "Ruinas",
+      "archivo": "ruinas.glb",
+      "bytes": 1160904,
+      "objetos": [
+        {
+          "nombre": "caja",
+          "medidas": [
+            0.941,
+            0.9,
+            0.9
+          ],
+          "triangulos": 2636,
+          "primitivas": 1,
+          "origen": "Prop_Crate",
+          "nota": "Caja de transporte."
+        },
+        {
+          "nombre": "caja_lona",
+          "medidas": [
+            1.04,
+            0.95,
+            1.039
+          ],
+          "triangulos": 1924,
+          "primitivas": 1,
+          "origen": "Prop_Crate_Tarp",
+          "nota": "Caja cubierta con lona."
+        },
+        {
+          "nombre": "caja_municion",
+          "medidas": [
+            0.346,
+            0.25,
+            0.438
+          ],
+          "triangulos": 1499,
+          "primitivas": 1,
+          "origen": "Prop_Ammo_Closed",
+          "nota": "Caja de munición cerrada."
+        },
+        {
+          "nombre": "bidon",
+          "medidas": [
+            0.585,
+            0.9,
+            0.525
+          ],
+          "triangulos": 2048,
+          "primitivas": 1,
+          "origen": "Prop_Barrel1",
+          "nota": "Bidón metálico."
+        },
+        {
+          "nombre": "bidon_abierto",
+          "medidas": [
+            0.435,
+            0.88,
+            0.435
+          ],
+          "triangulos": 2125,
+          "primitivas": 1,
+          "origen": "Prop_Barrel2_Open",
+          "nota": "Barril abierto."
+        },
+        {
+          "nombre": "cofre_metal",
+          "medidas": [
+            0.928,
+            0.45,
+            0.465
+          ],
+          "triangulos": 324,
+          "primitivas": 4,
+          "origen": "Prop_Chest",
+          "nota": "Arcón metálico."
+        },
+        {
+          "nombre": "botiquin",
+          "medidas": [
+            0.258,
+            0.36,
+            0.104
+          ],
+          "triangulos": 1500,
+          "primitivas": 1,
+          "origen": "Prop_HealthPack",
+          "nota": "Maletín médico."
+        }
+      ]
+    }
+  }
+}

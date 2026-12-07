@@ -49,3 +49,20 @@ Los mismos en los dos modelos (esqueleto `quaternius-ual`):
 - Para el punto de agarre, usar el centro entre `hand_r` y `middle_01_r` (nudillos), desplazado hacia la palma;
   la pistola del soldado está montada así (nodo `arma`, ocultable).
 - Dedos: `index_01_r`…`index_03_r`, `middle_*`, `ring_*`, `pinky_*`, `thumb_01_r`…`thumb_03_r` (`_l` para la izquierda).
+
+## Catálogo de objetos (`props/`)
+
+Un `.glb` por ambientación (`nave`, `clinica`, `oasis`, `ruinas`, `armas`) y `manifest.json` con medidas, triángulos,
+primitivas y origen de cada objeto. Cada objeto es un nodo de primer nivel con su nombre fijo y transformación
+identidad, base centrada en el origen, mirando a +Z.
+
+- Puertas (`puerta_automatica`, `puerta_clinica`): hijos `<nombre>_marco`, `<nombre>_hoja_L`, `<nombre>_hoja_R`.
+  Abrir: `hoja_L` hacia −X y `hoja_R` hacia +X, cada una `recorridoM` del manifiesto.
+- `camilla`: colchón a 0,82 m del suelo, cabecera hacia −Z.
+- Tuberías y cables (en `nave` y `clinica`): módulos del MegaKit a escala común; base en y = 0, colocarlos a la altura deseada.
+- Armas (`armas.glb`: `pistola`, `revolver`, `rifle`, `francotirador`, `granada`): origen en el agarre, cañón hacia +Z.
+  Engancharlas como hijo del hueso `montajeMano.hueso` (`hand_r`) con `posicion × rigScale` del personaje y
+  `rotacion` (cuaternión x, y, z, w) del manifiesto. Vale para Kais, el soldado y cualquier cuerpo del mismo
+  esqueleto. Si el modelo ya lleva arma propia (nodo `arma` del soldado), ocultarla.
+- Colores: los materiales guardan el color en lineal (glTF). Para teñir desde código con three r128, convertir el hex:
+  `material.color.setHex(0x2e3236).convertSRGBToLinear()`; sin eso sale bastante más claro de lo pedido.
