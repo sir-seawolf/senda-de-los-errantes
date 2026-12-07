@@ -31,7 +31,7 @@
       "rol": "compañero a bordo",
       "jugable": false,
       "nota": "El capítulo lo llama «Pixel» (ver avisosCanon). Modelo: robogato.glb de la línea de personajes.",
-      "nombreEnPantalla": "Robogato"
+      "nombreEnPantalla": "Luis"
     }
   ],
   "tramos": [
@@ -166,5 +166,11 @@
   "avisosCanon": [
     "El capítulo publicado (2022) llama al robo-gato «Pixel»; el canon actual es Robogato («Luis» en lo personal). Los datos dejan el texto tal cual y el personaje con id `robogato`: falta decidir si en pantalla se muestra «Pixel» (fiel al texto) o se unifica.",
     "El texto no nombra la nave. Se asume el Teseo, nave de chatarra y mundo «hoy» de viajes.json; la escena usa el Teseo tal como está en teseo/ (que, según nota_canon_Teseo_Hestia_Becky, ya está dejando de ser chatarra)."
+  ],
+  "enPantalla": [
+    [
+      "un robo-gato llamado Pixel",
+      "un robogato llamado Luis"
+    ]
   ]
 }

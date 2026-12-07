@@ -39,7 +39,7 @@
     cerrar(); if(completo&&cap&&window.SENDA_AVENTURA) SENDA_AVENTURA.aviso('Fin del capítulo '+cap.capitulo+(cap.siguiente?' · sigue en el '+cap.siguiente.capitulo:'')); cap=null; }
   O.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; if(b.dataset.a==='voz'){ VOZ=!VOZ; try{ localStorage.setItem('sendaVoz',VOZ?'1':'0'); }catch(e){} pintarVoz(); if(!VOZ) callar(); else if(txt) decir(nombrar(txt.texto)); return; } if(b.dataset.a==='saltar'){ callar(); finTramo(); } else terminar(false); });
   addEventListener('keydown',e=>{ if(!cap) return; if(e.code==='Escape') terminar(false); if(e.code==='Space'||e.code==='Enter'){ e.preventDefault(); callar(); finTramo(); } },true);
-  function reproducir(c){ cap=c; i=0; NOMBRES=(c.personajes||[]).filter(p=>p.nombreEnCapitulo&&p.nombreEnPantalla).map(p=>[p.nombreEnCapitulo,p.nombreEnPantalla]); pintarVoz(); last=performance.now(); O.style.display='block'; document.body.classList.add('peli'); empezarTramo(); cancelAnimationFrame(raf); raf=requestAnimationFrame(frame); }
+  function reproducir(c){ cap=c; i=0; NOMBRES=(c.enPantalla||[]).concat((c.personajes||[]).filter(p=>p.nombreEnCapitulo&&p.nombreEnPantalla).map(p=>[p.nombreEnCapitulo,p.nombreEnPantalla])); /* frases enteras primero, luego nombres sueltos */ pintarVoz(); last=performance.now(); O.style.display='block'; document.body.classList.add('peli'); empezarTramo(); cancelAnimationFrame(raf); raf=requestAnimationFrame(frame); }
   function cargar(url){ return fetch(url,{cache:'no-cache'}).then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); }); }
   function montar(){ document.body.appendChild(O); }
   if(document.readyState==='loading') addEventListener('DOMContentLoaded',montar); else montar();
