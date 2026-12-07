@@ -54,6 +54,11 @@
       "archivo": "isthar.glb",
       "altura": 1.67,
       "nota": "Isthar; animaciones idle, walk, sit, Sitting_Talking_Loop, Driving_Loop, Pistol_Idle_Loop, Pistol_Aim_Neutral, Pistol_Shoot; nodos ojos, gafas, equipo, arma"
+    },
+    {
+      "archivo": "nadine.glb",
+      "altura": 1.724,
+      "nota": "Nadine; animaciones idle, walk, sit, Sitting_Talking_Loop, Idle_Talking_Loop; nodos cola, orejas, ojos (ámbar), equipo, arma"
     }
   ]
 }
