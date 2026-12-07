@@ -470,7 +470,11 @@ sign(124,57.5,-Math.PI/2-0.2,['OASIS →','varios días']); sign(26,37.5,Math.PI
   { add(B(0.24,0.34,0.24),M.warm,44,2.6,69.65); add(new THREE.ConeGeometry(0.22,0.16,4),cm(0x1a1a1a),44,2.85,69.65,0,Math.PI/4,0); }
   // la casita, a medio pintar: ya la estáis arreglando (fachada sur casi entera, el oeste empezado), con escalera, cubo y lona
   { const pw=S(0xffffff,0,0.85,{map:ctex(64,64,(g,w,h)=>{ g.fillStyle='#efe9dc'; g.fillRect(0,0,w,h); g.fillStyle='rgba(120,110,90,.35)'; for(let y=0;y<h;y+=16) g.fillRect(0,y,w,2); },[6,2])}), z=66.14, top=2.95;
-    box(92,z,98.3,z+0.01,0.15,top,pw); box(98.3,z,101.2,z+0.01,0.15,1.7,pw); box(101.2,z,102.6,z+0.01,0.15,0.9,pw); // el borde irregular de lo que llevas
+    /* la pintura respeta la puerta (x 94–95,4) y las ventanas (x 93, 96,6 y 102): bajo el alféizar y sobre el dintel sí, el hueco no */
+    const HUECOS=[[94,95.4,99,99],[92.25,93.75,0.55,2.65],[95.85,97.35,0.55,2.65],[101.25,102.75,0.55,2.65]];
+    const pinta=(xa,xb,y1)=>{ let cs=[[xa,xb]]; HUECOS.forEach(([ha,hb,ya,yb])=>{ const nx=[]; cs.forEach(([a,b])=>{ if(hb<=a||ha>=b){ nx.push([a,b]); return; } if(ha>a) nx.push([a,ha]); if(hb<b) nx.push([hb,b]);
+        const ca=Math.max(a,ha), cb=Math.min(b,hb); if(ya<99){ box(ca,z,cb,z+0.01,0.15,Math.min(ya,y1),pw); if(y1>yb) box(ca,z,cb,z+0.01,yb,y1,pw); } }); cs=nx; }); cs.forEach(([a,b])=>b-a>0.02&&box(a,z,b,z+0.01,0.15,y1,pw)); };
+    pinta(92,98.3,top); pinta(98.3,101.2,1.7); pinta(101.2,102.6,0.9); // el borde irregular de lo que llevas
     box(91.86,58.2,91.87,62.6,0.15,1.2,pw); box(91.86,62.6,91.87,66,0.15,2.95,pw);
     // escalera de mano apoyada donde te quedaste, cubo de pintura, brocha y lona manchada
     [101.6,102.1].forEach(x=>add(B(0.05,2.9,0.05),M.wood,x,1.5,66.55,-0.15,0,0)); for(let y=0.4;y<2.8;y+=0.35) add(B(0.5,0.04,0.04),M.wood,101.85,y,66.62-y*0.15);
