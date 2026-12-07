@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>La Tierra, antes de la Senda · caps. 2–4</title>
+<title>Caps. 2–4 · La casa de campo y la llegada a Oasis</title>
 <style>
 /* Decorados de los capítulos 2 a 4 del blog (datos: capitulos/cap_0N.json y capitulos/decorados.json, de JUEGO_QS):
-   la casa de campo a las afueras de Cuenca y la selva con las falsas ruinas griegas. Decorado sencillo: puesta en escena propuesta, no canon.
+   la casa de campo a las afueras de Cuenca (la Tierra) y la selva con las falsas ruinas griegas, que es ya Oasis:
+   las mismas ruinas del cap. 7 y la casa colonial del final es la finca de Totovía (Miguel, 7-dic); al acabar el cap. 4 se sigue en finca.html. Decorado sencillo: puesta en escena propuesta, no canon.
    Se ve como película (pelicula.js) o se pasea en primera persona. */
 :root{color-scheme:dark;--card:rgba(14,18,16,.86);--ink:#eef2f0;--mut:#a9bab0;--amb:#ffb648}
 *{box-sizing:border-box;min-width:0}
@@ -38,7 +39,7 @@ button:focus-visible{outline:3px solid #6fd3ff;outline-offset:2px}
   <button class="cap" data-cap="2" type="button">▶ Cap. 2 · El Zippo I</button>
   <button class="cap" data-cap="3" type="button">▶ Cap. 3 · El Zippo II</button>
   <button class="cap" data-cap="4" type="button">▶ Cap. 4 · Sonríe, esto no es una broma</button>
-  <div class="seg" role="group" aria-label="Lugar"><button data-z="casa" aria-pressed="true" type="button">Casa</button><button data-z="selva" aria-pressed="false" type="button">Selva</button></div>
+  <div class="seg" role="group" aria-label="Lugar"><button data-z="casa" aria-pressed="true" type="button">Casa</button><button data-z="selva" aria-pressed="false" type="button">Selva (Oasis)</button></div>
   <a href="./" style="color:#9fb0bb;font-size:13px;padding:2px 4px">← Volver al Teseo</a>
  </div>
 </div>
@@ -139,7 +140,7 @@ function jm(e){ const r=joy.getBoundingClientRect(); let dx=e.clientX-r.left-r.w
 const free=(x,z)=>!W.some(r=>x>r[0]-0.25&&x<r[2]+0.25&&z>r[1]-0.25&&z<r[3]+0.25);
 const SALAS=[['Dormitorio',0,5,5,10,'Los doseles de la cama, cortinas de gasa y bordados; la terraza de terracota'],['Entrada',0,0,5,5,'La puerta principal da al jardín'],['Distribuidor',5,0,7,10,'Aire medieval de piedra y sombra'],['Comedor',7,0,11,5,'Calma bucólica'],['Cocina',7,5,11,10,'El fogón y el ventanal a las gallinas'],['Despacho de Luis',11,5,14,10,'Una sola ventana, el portátil con su luz azul, el zippo en el estante'],['Dormitorio de Luis',11,0,14,5,'Pequeño y espartano; la cama deshecha, la mochila abierta'],['Patio',5,10,14,16,'Las sombras de las plantas sobre la mesa; las gallinas'],['Jardín y portón',-6,-8,20,0,'El candado del portón, el coche, las cámaras de seguridad']];
 const rn=document.getElementById('rn'), ra=document.getElementById('ra'); let lastS='';
-function sala(){ if(zona==='selva'){ const t=pz<10?['Las falsas ruinas','Un templo de imitación que la selva devora']:pz<30?['El claro y el tronco hueco','Refugio en la tormenta; sol para secarse']:['La calzada','Piedra artificial hasta una casa de estilo colonial inglés']; return t; } const s=SALAS.find(r=>px>=r[1]&&px<=r[3]&&pz>=r[2]&&pz<=r[4]); return s?[s[0],s[5]]:['La casa de campo','A más de doce kilómetros de Cuenca']; }
+function sala(){ if(zona==='selva'){ const t=pz<10?['Oasis: las falsas ruinas','Un templo de imitación que la selva devora (las ruinas del cap. 7)']:pz<30?['El claro y el tronco hueco','Refugio en la tormenta; sol para secarse']:['La calzada','Piedra artificial hasta la casa colonial: la finca de Totovía']; return t; } const s=SALAS.find(r=>px>=r[1]&&px<=r[3]&&pz>=r[2]&&pz<=r[4]); return s?[s[0],s[5]]:['La casa de campo','A más de doce kilómetros de Cuenca']; }
 function irA(z){ zona=z; if(z==='casa'){ px=2.5; pz=-2.5; yaw=Math.PI; } else { px=X; pz=-12; yaw=Math.PI; } ambiente(z==='casa'?'dia':'selva'); document.querySelectorAll('[data-z]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.z===z))); }
 document.querySelectorAll('[data-z]').forEach(b=>b.addEventListener('click',()=>irA(b.dataset.z)));
 // luz por momento: día en la casa, selva húmeda, tormenta de noche, amanecer
@@ -179,11 +180,12 @@ window.SENDA_ESCENA={
    if(p.flash){ fl.style.opacity=t>D-8?Math.min(1,(t-(D-8))/7):0; }
    if(p.rayos){ rayo-=dt; if(rayo<=0&&Math.random()<dt*0.4){ rayo=0.25; } hemi.intensity=rayo>0?1.4:0.18; RAIN.position.set(cam.position.x,0,cam.position.z); RAIN.position.y=-((t*14)%0.6); }
    if(LAP.userData.scr) LAP.userData.scr.material.color.setHex(tr.id==='cap04_desconexion'||tr.id==='cap03_el_portatil'?(Math.random()<0.15?0xbfe0ff:0x3a7aff):0x0a1a3a); },
+ alTerminar(c){ if(c.capitulo===4){ if(window.SENDA_AVENTURA) SENDA_AVENTURA.aviso('La casa colonial es la finca de Totovía: sigue en el capítulo 5'); setTimeout(()=>{ location.href='finca.html'; },3200); } },
  salir(){ PEL=null; P0=null; FIG.visible=false; fl.style.opacity=0; RAIN.visible=false; irA(zona); }
 };
 window.SENDA_CAPITULOS=[{n:2,titulo:'El Zippo I',url:'capitulos/cap_02.json',pagina:'tierra.html'},{n:3,titulo:'El Zippo II',url:'capitulos/cap_03.json',pagina:'tierra.html'},{n:4,titulo:'Sonríe, esto no es una broma',url:'capitulos/cap_04.json',pagina:'tierra.html'}];
 document.querySelectorAll('[data-cap]').forEach(b=>b.addEventListener('click',()=>{ const c=SENDA_CAPITULOS.find(q=>q.n===+b.dataset.cap); if(c&&window.SENDA_PELICULA) SENDA_PELICULA.jugar(c.url); }));
-addEventListener('load',()=>{ const m=/^#cap(\d+)$/.exec(location.hash), c=m&&SENDA_CAPITULOS.find(q=>q.n===+m[1]); if(c&&window.SENDA_PELICULA) setTimeout(()=>SENDA_PELICULA.jugar(c.url),1500); });
+addEventListener('load',()=>{ if(location.hash==='#selva') irA('selva'); const m=/^#cap(\d+)$/.exec(location.hash), c=m&&SENDA_CAPITULOS.find(q=>q.n===+m[1]); if(c&&window.SENDA_PELICULA) setTimeout(()=>SENDA_PELICULA.jugar(c.url),1500); });
 window.__TI={get s(){ return {px,pz,zona,fig:figOk}; }, ir:irA};
 // ================= bucle =================
 function resize(){ ren.setSize(innerWidth,innerHeight,false); cam.aspect=innerWidth/innerHeight; cam.updateProjectionMatrix(); } addEventListener('resize',resize); resize();
