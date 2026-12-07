@@ -17,7 +17,47 @@
     habilidades:{'Mecánica':40,'Electrónica':35,'Seguridad':30,'Programación':30,'Sigilo':40,'Proezas':40,'Pilotar':30,'Alerta':50,'Persuasión':35,'Primeros Auxilios':30,'Distancia Corta':40,'Esquivar':35}};
   let S; try{ const g=JSON.parse(localStorage.getItem(KEY)||'{}'); S=g.v===2?Object.assign({},BASE,g):Object.assign({},BASE,{recursos:Object.assign({},BASE.recursos)}); }catch(e){ S=Object.assign({},BASE,{recursos:Object.assign({},BASE.recursos)}); }
   const ETQ={pc:'Plasti-Créditos',municion:'Munición',cargador:'Cargadores',componentes_basicos:'Componentes básicos',componentes_funcionales:'Componentes funcionales',componente_raro:'Componente raro',raciones:'Raciones',helio3:'Helio-3',pd:'Puntos de Distorsión',perla_blanca:'Perlas blancas',perla_negra:'Perlas negras',tron:'Tron',tinta_runica:'Tinta rúnica',dosis:'Dosis',medikit:'Medikit',pde:'PDE',puntos_epicos:'Puntos Épicos'};
-  const emit=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} try{ dispatchEvent(new CustomEvent('senda:aventura',{detail:S})); }catch(e){} pintar(); };
+  const emit=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} try{ dispatchEvent(new CustomEvent('senda:aventura',{detail:S})); }catch(e){} pintar(); programarSubida(); };
+  // ---- «Entrar en mi campaña» (sprint 5, entregas/teseo/servidor/CONTRATO_PROGRESO.md): la misma entrada que partida/campaign/ (código, alias, PIN).
+  //      La ficha aprobada se lee; el progreso (hitos, recursos, tiempo, capítulo, propuestas) se guarda aparte. Sin sesión, o sin servidor, todo sigue en local.
+  const API='https://senda-partida.pascualcaballero.workers.dev/api/v1', SK='sendaCampana';
+  let CS=null; try{ CS=JSON.parse(sessionStorage.getItem(SK)||'null'); if(CS&&CS.expiresAt&&CS.expiresAt<Date.now()) CS=null; }catch(e){ CS=null; }
+  let srv={estado:CS?'conectando':'local', msg:''}, tSub=0, subiendo=false;
+  const guardaCS=()=>{ try{ CS?sessionStorage.setItem(SK,JSON.stringify(CS)):sessionStorage.removeItem(SK); }catch(e){} };
+  async function pedir(ruta,o){ o=o||{}; const h={}; if(CS&&CS.token) h.Authorization='Bearer '+CS.token; if(o.body!==undefined) h['Content-Type']='application/json'; if(o.rev!=null) h['If-Match']=String(o.rev);
+    const r=await fetch(API+ruta,{method:o.method||'GET',headers:h,body:o.body!==undefined?JSON.stringify(o.body):undefined}); let j=null; const tx=await r.text(); try{ j=tx?JSON.parse(tx):null; }catch(e){ j=tx; }
+    if(!r.ok){ const e=new Error((j&&j.error&&j.error.message)||('HTTP '+r.status)); e.status=r.status; e.code=j&&j.error&&j.error.code; throw e; } return j; }
+  const ruta=()=>'/campaigns/'+encodeURIComponent(CS.campaignId)+'/players/'+encodeURIComponent(CS.playerId);
+  function caer(e){ if(e&&e.status===401){ CS=null; guardaCS(); srv={estado:'local',msg:'La sesión de la campaña caducó: sigues en local, sin perder nada.'}; }
+    else if(e&&e.status===404){ srv={estado:'sinprogreso',msg:'El servidor aún no guarda el progreso de aventura: tu partida sigue en este navegador.'}; }
+    else srv={estado:'error',msg:'No llego al servidor de la campaña ('+((e&&e.message)||'sin red')+'): sigues en local.'}; pintar(); }
+  async function entrar(code,alias,pin){ srv={estado:'conectando',msg:''}; pintar();
+    try{ const r=await pedir('/auth/player',{method:'POST',body:{code,alias,pin}}); CS={token:r.token,expiresAt:r.expiresAt,campaignId:r.campaignId,playerId:r.playerId,alias,rev:r.progressRevision||1}; guardaCS(); await cargarCampana(true); }
+    catch(e){ CS=null; guardaCS(); srv={estado:'local',msg:e.status===429?'Demasiados intentos: espera un poco.':e.status===401||e.status===403?'Código, alias o PIN incorrectos.':'No se pudo entrar: '+e.message}; pintar(); } }
+  async function cargarCampana(recienEntrado){ if(!CS) return; try{
+      try{ const of=await pedir(ruta()+'/official'); const f=normalizar(typeof of==='string'?JSON.parse(of):of); S.ficha=f; aviso('Ficha aprobada de la campaña cargada'); }
+      catch(e){ if(e.status===401) throw e; if(e.code==='PENDING'||e.status===403) aviso('Tu ficha aún no está aprobada: juegas con la de este navegador'); else if(e.status!==404) throw e; }
+      let p=null; try{ p=await pedir(ruta()+'/progress'); }catch(e){ if(e.status===404){ srv={estado:'sinprogreso',msg:'Conectado. El servidor aún no guarda el progreso de aventura: la partida sigue en este navegador.'}; try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(_){} pintar(); return; } throw e; }
+      CS.rev=p.progressRevision; guardaCS();
+      if(p.progress){ mezclar(p.progress); srv={estado:'conectado',msg:''}; }
+      else srv={estado:'conectado',msg:S.hitos.length?'La campaña no tiene partida guardada: puedes subir la de este navegador.':'',ofrecerSubida:S.hitos.length>0};
+      try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} pintar(); }
+    catch(e){ caer(e); } }
+  // del servidor a la partida local: unión de hitos, el capítulo más alto; recursos y tiempo, los del servidor (más recientes)
+  function mezclar(p){ const ids=new Set(S.hitos.map(h=>h.id)); (p.hitos||[]).forEach(h=>{ if(!ids.has(h.id)) S.hitos.push({id:h.id,txt:h.texto||h.id,t:h.at}); });
+    S.capitulo=Math.max(S.capitulo||1,p.capitulo||1); if(p.recursos) S.recursos=Object.assign({},p.recursos); if(p.tiempo) S.tiempo=Math.round((p.tiempo.minutos||0)+(p.tiempo.horas||0)*60+(p.tiempo.dias||0)*1440+(p.tiempo.semanas||0)*10080);
+    if(Array.isArray(p.propuestasMejora)) S.propuestas=p.propuestasMejora.slice(); }
+  const limpio=t=>String(t||'').replace(/[<>\u0000-\u001f]/g,'').slice(0,300);
+  function documento(){ const d={formato:1,capitulo:Math.max(1,Math.min(999,S.capitulo|0||1)),tramo:null,
+      hitos:S.hitos.filter(h=>/^cap\d{2,3}_[a-z0-9_]{1,60}$/.test(h.id)).slice(0,500).map(h=>({id:h.id,at:h.t||Date.now(),texto:limpio(h.txt)})),
+      recursos:{}, tiempo:{minutos:Math.max(0,S.tiempo|0)}, propuestasMejora:(S.propuestas||[]).slice(-100)};
+    Object.entries(S.recursos||{}).forEach(([k,v])=>{ if(/^[a-z0-9_]{1,40}$/.test(k)) d.recursos[k]=Math.round(+v||0); }); return d; }
+  function programarSubida(){ if(!CS||srv.estado!=='conectado') return; clearTimeout(tSub); tSub=setTimeout(subir,2500); }
+  async function subir(reintento){ if(!CS||subiendo) return; subiendo=true; try{ const r=await pedir(ruta()+'/progress',{method:'PUT',rev:CS.rev,body:documento()}); CS.rev=r.progress_revision; guardaCS(); srv.msg=''; srv.ofrecerSubida=false; pintar(); }
+    catch(e){ if(e.status===412&&!reintento){ try{ const p=await pedir(ruta()+'/progress'); CS.rev=p.progressRevision; if(p.progress) mezclar(p.progress); subiendo=false; return subir(true); }catch(e2){ caer(e2); } } else caer(e); }
+    finally{ subiendo=false; } }
+  function salirCampana(){ CS=null; guardaCS(); srv={estado:'local',msg:'Has salido de la campaña. La partida sigue en este navegador.'}; pintar(); }
+  if(CS) setTimeout(()=>cargarCampana(false),300);
   // aquí se adaptará el esquema real de la ficha del QS
   // ficha del QS (export v4): habilidades totales sktot-<rama>-<n>; si una habilidad está en dos ramas, vale la mayor
   function normalizar(j){ if(!j||typeof j!=='object') throw new Error('No es una ficha');
@@ -30,7 +70,7 @@
   // tirada con reglas.js: o = {dificultad, situacionales, fijos, fallo:{modo,tiempo,recursos}} (ver reglas/LEEME.md); el coste del fallo se aplica solo
   function tirada(hab,o){ o=o||{}; const f=S.ficha||PJ_RAPIDO, R=window.SENDA_REGLAS; const base=(f.habilidades||{})[hab]||0;
     if(!R){ aviso('Faltan las reglas (reglas.js)'); return null; }
-    const t=R.tirar(Object.assign({habilidad:base},o)); t.habilidad=hab; aplicarCoste(t.coste);
+    const t=R.tirar(Object.assign({habilidad:base},o)); t.habilidad=hab; if(t.critico){ (S.propuestas=S.propuestas||[]).push({habilidad:String(hab).slice(0,80),motivo:'critico',capitulo:Math.max(1,S.capitulo|0||1),tirada:Math.min(99,t.tirada|0),at:Date.now()}); } aplicarCoste(t.coste);
     const TX={critico:'¡crítico!',exito:'éxito',fallo:'fallo',pifia:'pifia'};
     aviso((t.exito?'✔ ':'✘ ')+hab+' '+t.efectiva+'% · sale '+t.tiradaTexto+' · '+TX[t.resultado]+(t.coste?' · cuesta '+costeTxt(t.coste):'')); return t; }
   const MIN={asaltos:0.1,turnos:1,minutos:1,horas:60,dias:1440,semanas:10080,saltos:0};
@@ -46,6 +86,8 @@
 #avB[aria-pressed=true]{background:#2a4a2a;border-color:#7fd08a}
 #avP{position:fixed;inset:auto 12px 12px auto;width:min(340px,calc(100% - 24px));max-height:70vh;overflow:auto;z-index:60;display:none;background:rgba(14,18,22,.95);border:1px solid rgba(255,182,72,.35);border-radius:10px;padding:12px 14px;color:#eef2f4;font:14px/1.4 Inter,system-ui,sans-serif}
 #avP h3{margin:0 0 2px;font:600 20px "Barlow Condensed",Inter,sans-serif;color:#ffb648}#avP small{color:#9fb0bb}#avP table{width:100%;border-collapse:collapse;margin:8px 0}#avP td{padding:2px 0;border-bottom:1px solid #26313a}#avP td+td{text-align:right;font-weight:700}
+#avP .camp{margin-top:8px;border-top:1px solid #26313a;padding-top:6px}#avP .camp p{margin:4px 0}#avP .msg{color:#ffd890;font-size:13px}#avP summary{cursor:pointer;min-height:36px;padding:6px 0;color:#ffb648;font-weight:600}
+#avP .login{display:flex;flex-direction:column;gap:6px}#avP input{min-height:40px;padding:6px 10px;border-radius:8px;border:1px solid #3a4652;background:#0e1418;color:#eef2f4;font:15px Inter,sans-serif}
 #avP .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}#avP button{flex:1;min-height:40px;font:600 13px Inter,sans-serif;border-radius:8px;border:1px solid #3a4652;background:#1c242c;color:#eef2f4;cursor:pointer}#avP button.on{background:#ffb648;color:#1a1205;border-color:#ffb648}
 #avP button:focus-visible,#avB:focus-visible{outline:3px solid #6fd3ff;outline-offset:2px}
 #avT{position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:70;background:rgba(14,18,22,.92);border:1px solid #ffb648;border-radius:10px;padding:10px 16px;font:700 16px Inter,sans-serif;color:#ffe0a8;opacity:0;transition:opacity .3s;pointer-events:none}`;
@@ -64,13 +106,18 @@
       <table>${Object.entries(S.recursos).map(([k,v])=>`<tr><td>${esc(ETQ[k]||k)}</td><td>${esc(v)}</td></tr>`).join('')}<tr><td>Tiempo de partida</td><td>${S.tiempo<120?S.tiempo+' min':Math.floor(S.tiempo/60)+' h '+(S.tiempo%60)+' min'}</td></tr><tr><td>Hitos</td><td>${S.hitos.length}</td></tr></table>
       ${S.modo==='aventura'&&window.SENDA_CAPITULOS?`<div class="row">${SENDA_CAPITULOS.map(c=>`<button data-cap="${esc(c.url)}" data-pag="${esc(c.pagina||'')}" class="${S.hitos.some(h=>h.id.startsWith('cap'+String(c.n).padStart(2,'0')+'_'))?'':'on'}">▶ Cap. ${c.n} · ${esc(c.titulo)}</button>`).join('')}</div>`:''}
       <div class="row"><button data-a="cargar">Cargar ficha</button><button data-a="rapida">Ficha rápida</button></div>
+      <div class="camp">${CS?`<p>🔗 Campaña · <b>${esc(CS.alias||'')}</b> ${srv.estado==='conectado'?'· guardado en el servidor':srv.estado==='conectando'?'· conectando…':''}</p>`:`<p>Partida en este navegador.</p>`}
+        ${srv.msg?`<p class="msg">${esc(srv.msg)}</p>`:''}
+        ${CS?`<div class="row">${srv.ofrecerSubida?'<button data-a="subir" class="on">Subir mi partida local</button>':''}<button data-a="salircamp">Salir de la campaña</button></div>`
+          :`<details${srv.msg?' open':''}><summary>Entrar en mi campaña</summary><form class="login"><input name="code" placeholder="Código de campaña" autocomplete="off" required><input name="alias" placeholder="Tu alias" autocomplete="username" required><input name="pin" placeholder="PIN" type="password" inputmode="numeric" autocomplete="current-password" required><button type="submit" class="on">Entrar</button></form></details>`}</div>
       <div class="row"><button data-a="exportar">Guardar archivo</button><button data-a="borrar">Nueva partida</button><button data-a="cerrar">Cerrar</button></div>`; }
   P.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; if(b.dataset.cap&&b.dataset.pag&&!location.pathname.endsWith('/'+b.dataset.pag)){ const n=(b.dataset.cap.match(/cap_0*(\d+)/)||[])[1]; location.href=b.dataset.pag+'#cap'+n; return; } if(b.dataset.cap&&window.SENDA_PELICULA){ P.style.display='none'; SENDA_PELICULA.jugar(b.dataset.cap).catch(()=>aviso('No se pudo cargar el capítulo')); return; } if(b.dataset.m){ S.modo=b.dataset.m; if(S.modo==='aventura'&&!S.ficha) S.ficha=JSON.parse(JSON.stringify(PJ_RAPIDO)); emit(); return; }
-    const a=b.dataset.a; if(a==='cargar') F.click(); if(a==='rapida'){ S.ficha=JSON.parse(JSON.stringify(PJ_RAPIDO)); emit(); } if(a==='exportar') exportar();
+    const a=b.dataset.a; if(a==='subir'){ srv.ofrecerSubida=false; subir(); return; } if(a==='salircamp'){ salirCampana(); return; } if(a==='cargar') F.click(); if(a==='rapida'){ S.ficha=JSON.parse(JSON.stringify(PJ_RAPIDO)); emit(); } if(a==='exportar') exportar();
     if(a==='borrar'&&confirmar()){ S=Object.assign({},BASE,{recursos:Object.assign({},BASE.recursos),hitos:[]}); emit(); } if(a==='cerrar'){ P.style.display='none'; } });
+  P.addEventListener('submit',e=>{ const fm=e.target.closest('form.login'); if(!fm) return; e.preventDefault(); const d=new FormData(fm); entrar(String(d.get('code')).trim(),String(d.get('alias')).trim(),String(d.get('pin')).trim()); });
   let armado=0; function confirmar(){ if(Date.now()-armado<4000) return true; armado=Date.now(); aviso('Pulsa otra vez «Nueva partida» para borrar'); return false; }
   function montar(){ document.body.append(P,T,F); const tog=document.getElementById('tog')||document.body; const B=document.createElement('button'); B.id='avB'; B.type='button';
     B.addEventListener('click',()=>{ P.style.display=P.style.display==='block'?'none':'block'; pintar(); }); tog.appendChild(B); pintar(); }
   if(document.readyState==='loading') addEventListener('DOMContentLoaded',montar); else montar();
-  window.SENDA_AVENTURA={get modo(){ return S.modo; }, get ficha(){ return S.ficha; }, get estado(){ return S; }, tirada, aplicarCoste, gastar, tiempo, hito, exportar, importar, aviso, guardar:emit};
+  window.SENDA_AVENTURA={get campana(){ return CS?{alias:CS.alias,estado:srv.estado}:null; }, get modo(){ return S.modo; }, get ficha(){ return S.ficha; }, get estado(){ return S; }, tirada, aplicarCoste, gastar, tiempo, hito, exportar, importar, aviso, guardar:emit};
 })();
