@@ -994,7 +994,7 @@ build('ok');
   const enter=withMusic=>{ st.classList.add('out'); setTimeout(()=>st.remove(),650); if(withMusic&&cb.checked&&mus.paused) bmus.click(); };
   const skip=location.hash==='#hangar';
   THREE.DefaultLoadingManager.onLoad=ready; setTimeout(ready,9000); requestAnimationFrame(()=>{ if(ST.t&&ST.l>=ST.t) ready(); else if(!ST.t) setTimeout(()=>{ if(!ST.t) ready(); },1500); });
-  go.addEventListener('click',()=>{ try{ localStorage.setItem('teseoMusica',cb.checked?'1':'0'); }catch(e){} enter(true); }); }
+  go.addEventListener('click',()=>{ try{ localStorage.setItem('teseoMusica',cb.checked?'1':'0'); }catch(e){} enter(true); const m=/^#cap(\d+)$/.exec(location.hash), c=m&&(window.SENDA_CAPITULOS||[]).find(q=>q.n===+m[1]); if(c&&window.SENDA_PELICULA) setTimeout(()=>SENDA_PELICULA.jugar(c.url),600); }); } /* enlace directo: index.html#cap1 */
 if(location.hash==='#hangar'){ lvl=0; py=0; px=33.2; pz=3.65; yaw=Math.PI/2; pitch=0; lastRoom=''; warpFX(-1); try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} }
 // ===== vuelo y combate: pilotar desde la cabina o disparar desde la torreta =====
 // el Teseo se queda quieto en sus coordenadas; lo que se mueve es el mundo (WORLD), al revés
