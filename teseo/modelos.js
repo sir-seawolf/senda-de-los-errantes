@@ -33,7 +33,7 @@
       const d={m,mixer,acc,ojos,paneles,actual:null}; G.userData.modelo=d; vivos.push(d); bucle();
       if(paneles&&o.paneles===false) paneles.visible=false; anim(G,o.anim||'idle'); if(o.ojos!=null) verOjos(G,o.ojos); });
     return true; }); }
-  const UNAVEZ=/^(Death|Hit_|Pistol_Shoot|Pistol_Reload|sit_enter|sit_exit|Sitting_Enter|Sitting_Exit|despertar|Interact)/; // se reproducen una vez y se quedan en la última pose
+  const UNAVEZ=/^(LayToIdle|Death|Hit_|Pistol_Shoot|Pistol_Reload|sit_enter|sit_exit|Sitting_Enter|Sitting_Exit|despertar|Interact)/; // se reproducen una vez y se quedan en la última pose
   // biblioteca compartida de animaciones (anim_teseo.glb, mismo esqueleto): si el modelo no trae una, se toma de ahí; la posición de la pelvis se escala por rigScale
   let LIB=null, LIBP=null; function biblioteca(url){ if(LIBP) return LIBP; LIBP=cargar(url).then(g=>{ LIB={}; (g&&g.animations||[]).forEach(c=>LIB[c.name]=c); return LIB; }); return LIBP; }
   function deLib(d,n){ if(!LIB||!LIB[n]) return null; let rs=1; d.m.traverse(k=>{ if(k.userData&&k.userData.senda&&k.userData.senda.rigScale) rs=k.userData.senda.rigScale; });
