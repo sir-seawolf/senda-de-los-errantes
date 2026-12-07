@@ -18,6 +18,7 @@
     const head=piv(torso,0,0.66*s,0); add(head,new T.SphereGeometry(0.14*s,12,10),skin,0,0.14*s,0); const hy=0.14*s;
     if(o.hair) add(head,new T.SphereGeometry(0.15*s,12,10,0,TAU,0,Math.PI*0.55),M(o.hair),0,hy+0.03*s,0.01);
     if(o.long){ const mh=add(head,new T.SphereGeometry(0.16*s,12,10),M(o.hair||0x1e1a1a),0,hy-0.1*s,0.07*s); mh.scale.set(1,1.6,0.55); }
+    if(o.beard){ const bd=add(head,new T.ConeGeometry(0.1*s,0.26*s,8),M(o.beard),0,hy-0.15*s,-0.08*s); bd.rotation.x=Math.PI; }
     if(o.ears) [0.08,-0.08].forEach(e=>add(head,new T.ConeGeometry(0.05*s,0.12*s,4),M(o.hair||0x2a2420),e*s,hy+0.16*s,0.01));
     if(o.tail){ const tl=piv(hips,0,0.02*s,0.14*s); const t2=add(tl,new T.CylinderGeometry(0.03*s,0.045*s,0.7*s,6),M(o.hair||0x1e1a1a),0,-0.3*s,0.12*s); t2.rotation.x=-0.5; L.tail=tl; }
     const eyes=new T.MeshBasicMaterial({color:o.eyes||0x222222}); if(o.glow) eyes.toneMapped=false; [0.045,-0.045].forEach(e=>add(head,B(0.03,0.018,0.01),eyes,e*s,hy+0.01*s,-0.135*s));
@@ -44,7 +45,7 @@
     r.shr.rotation.z+=(-A.shrz-r.shr.rotation.z)*k; r.hips.position.y+=(A.hy-r.hips.position.y)*k; r.torso.scale.y=1+Math.sin(t*1.6)*0.008;
     r.cup.visible=(st==='drink'||st==='sitdrink'); if(r.tail) r.tail.rotation.z=Math.sin(t*1.3)*0.35; }
   // ---------- el mundo: red de paso y sitios ----------
-  function mundo(cfg){ const P=cfg.pois.map((p,i)=>Object.assign({id:p.id||('p'+i),occ:null},p)), N=cfg.nodos.map(([x,z])=>({x,z})), OB=cfg.obst||[], gente=[];
+  function mundo(cfg){ const Y0=cfg.suelo||0; /* altura del suelo (p. ej. la planta baja de la mansión) */ const P=cfg.pois.map((p,i)=>Object.assign({id:p.id||('p'+i),occ:null},p)), N=cfg.nodos.map(([x,z])=>({x,z})), OB=cfg.obst||[], gente=[];
     const libre=(ax,az,bx,bz)=>{ const L=Math.hypot(bx-ax,bz-az), n=Math.max(2,Math.ceil(L/0.25)); for(let i=1;i<n;i++){ const x=ax+(bx-ax)*i/n, z=az+(bz-az)*i/n; if(OB.some(([a,b,c,d])=>x>a-0.28&&x<c+0.28&&z>b-0.28&&z<d+0.28)) return false; } return true; };
     const ME=cfg.maxArista||1e9; N.forEach((a,i)=>{ a.v=[]; N.forEach((b,j)=>{ if(i!==j&&Math.hypot(a.x-b.x,a.z-b.z)<ME&&libre(a.x,a.z,b.x,b.z)) a.v.push(j); }); });
     function ruta(ax,az,bx,bz){ if(libre(ax,az,bx,bz)) return [[bx,bz]]; const near=(x,z)=>N.map((n,i)=>i).filter(i=>Math.hypot(N[i].x-x,N[i].z-z)<ME), s=near(ax,az).filter(i=>libre(ax,az,N[i].x,N[i].z)), e=new Set(near(bx,bz).filter(i=>libre(N[i].x,N[i].z,bx,bz)));
@@ -58,12 +59,12 @@
       const ponerC=()=>window.SENDA_MODELO&&SENDA_MODELO.poner(b.cuerpo,[g],{altura:b.alto||1.72,anim:'idle'}).then(ok=>{ if(!ok) return; if(b.tinte) SENDA_MODELO.tinte(g,b.tinte,{propio:true});
         const bub=g.userData.rig.bub; g.add(bub); bub.position.set(0,(b.alto||1.72)+0.25,0); bub.scale.set(0.42,0.21,1); g.userData.glb=true; });
       if(b.cuerpo){ if(window.SENDA_MODELO) ponerC(); else addEventListener('load',ponerC); } // modelos.js se carga al final de la página
-      const ini=b.en?P.find(q=>q.id===b.en):null; if(ini){ sentar(p,ini,true); } else { g.position.set(b.x||0,0,b.z||0); g.rotation.y=b.ry||0; }
+      const ini=b.en?P.find(q=>q.id===b.en):null; if(ini){ sentar(p,ini,true); } else { g.position.set(b.x||0,Y0,b.z||0); g.rotation.y=b.ry||0; }
       gente.push(p); return g; }
-    function sentar(p,q,ya){ if(p.poi) p.poi.occ=null; p.poi=q; q.occ=p; if(ya){ p.g.position.set(q.x,0,q.z); p.g.rotation.y=q.ry; p.g.userData.seat=q.alto!=null?q.alto+0.08:0.92; p.st=q.sit?'sit':'idle'; p.t=q.dur?q.dur[0]+R()*(q.dur[1]-q.dur[0]):20; } }
+    function sentar(p,q,ya){ if(p.poi) p.poi.occ=null; p.poi=q; q.occ=p; if(ya){ p.g.position.set(q.x,Y0,q.z); p.g.rotation.y=q.ry; p.g.userData.seat=q.alto!=null?q.alto+0.08:0.92; p.st=q.sit?'sit':'idle'; p.t=q.dur?q.dur[0]+R()*(q.dur[1]-q.dur[0]):20; } }
     function elegir(p){ const pref=P.filter(q=>(!q.occ||q.tipo==='salir')&&(p.rol==='cliente'?!q.rol:q.rol===p.rol)&&(!p.zona||q.zona===p.zona)); let best=null, bs=-1e9;
       pref.forEach(q=>{ const e=q.efecto||{}; let sc=(e.sed||0)*p.need.sed+(e.social||0)*p.need.social+(e.inq||0)*p.need.inq-Math.hypot(q.x-p.g.position.x,q.z-p.g.position.z)*0.02+R()*0.15;
-        if(q.tipo==='salir'&&p.fija) sc=-1e9; if(p.anclas.includes(q.id)) sc+=0.5; if(q.vecino&&P.some(o=>q.vecino.includes(o.id)&&o.occ)) sc+=0.3*p.need.social; if(sc>bs){ bs=sc; best=q; } }); return best; }
+        if(q.tipo==='salir'&&p.fija) sc=-1e9; if(q===p.ultimo) sc-=0.8; /* variedad: no repetir el mismo sitio seguido */ if(p.anclas.includes(q.id)) sc+=0.5; if(q.vecino&&P.some(o=>q.vecino.includes(o.id)&&o.occ)) sc+=0.3*p.need.social; if(sc>bs){ bs=sc; best=q; } }); return best; }
     function ir(p,q){ if(p.poi&&p.poi!==q){ p.poi.occ=null; } p.poi=null; p.servido=false; p.cup=0; p.pedido=false; q.occ=p; p.want=q; const ax=q.ax!=null?q.ax:q.x, az=q.az!=null?q.az:q.z; p.path=ruta(p.g.position.x,p.g.position.z,ax,az); if(ax!==q.x||az!==q.z) p.path.push([q.x,q.z]); p.st='walk'; } // el último paso, del pasillo al asiento, andando
     let last=performance.now(), T=0;
     function tick(){ const now=performance.now(), dt=Math.min(0.05,(now-last)/1000)*(window.VIDA.vel||1); last=now; T+=dt; const J=cfg.jugador?cfg.jugador():null;
@@ -83,8 +84,8 @@
         else if(!lejos) pose(g,p.miedo>0&&p.st==='walk'?'run':p.st,T+(p.seed||(p.seed=R()*9)),dt,p.ph); }
       requestAnimationFrame(tick); }
     function llegar(p){ const q=p.want; p.want=null; if(!q) { p.st='idle'; p.t=2; return; }
-      if(q.tipo==='salir'){ p.g.visible=false; q.occ=null; p.miedo=0; p.fuera=true; setTimeout(()=>{ if(!p.fuera) return; p.fuera=false; const ex=P.filter(o=>o.tipo==='salir'), e=ex[(R()*ex.length)|0]; p.g.position.set(e.x,0,e.z); p.g.visible=true; p.need={sed:0.7+R()*0.3,social:R(),inq:0}; p.st='idle'; p.t=0.1; },20000+R()*30000); return; }
-      p.poi=q; p.g.position.set(q.x,0,q.z); p.g.rotation.y=q.ry; p.g.userData.seat=q.alto!=null?q.alto+0.08:0.92; p.st=q.sit?'sit':'idle'; p.t=q.dur?q.dur[0]+R()*(q.dur[1]-q.dur[0]):20; p.pedido=false; }
+      if(q.tipo==='salir'){ p.g.visible=false; q.occ=null; p.miedo=0; p.fuera=true; setTimeout(()=>{ if(!p.fuera) return; p.fuera=false; const ex=P.filter(o=>o.tipo==='salir'), e=ex[(R()*ex.length)|0]; p.g.position.set(e.x,Y0,e.z); p.g.visible=true; p.need={sed:0.7+R()*0.3,social:R(),inq:0}; p.st='idle'; p.t=0.1; },20000+R()*30000); return; }
+      p.poi=q; p.g.position.set(q.x,Y0,q.z); p.g.rotation.y=q.ry; p.g.userData.seat=q.alto!=null?q.alto+0.08:0.92; p.st=q.sit?'sit':'idle'; p.t=q.dur?q.dur[0]+R()*(q.dur[1]-q.dur[0]):20; p.pedido=false; }
     function rutina(p,dt){ const q=p.poi, sit=q&&q.sit;
       if(p.rol==='camarero'){ const pend=gente.find(o=>o.pedido&&o.poi&&o.poi.barra!=null&&!o.servido);
         if(pend&&p.st!=='serve'&&!p.sirviendo){ p.sirviendo=pend; const bx=Math.max(cfg.camarero.x0,Math.min(cfg.camarero.x1,pend.poi.x)); p.path=ruta(p.g.position.x,p.g.position.z,bx,cfg.camarero.z); p.want={x:bx,z:cfg.camarero.z,ry:cfg.camarero.ry,serv:true}; p.st='walk'; return; }
@@ -95,7 +96,8 @@
           else { const bx=cfg.camarero.x0+R()*(cfg.camarero.x1-cfg.camarero.x0); p.path=ruta(p.g.position.x,p.g.position.z,bx,cfg.camarero.z); p.want={x:bx,z:cfg.camarero.z,ry:cfg.camarero.ry,tarea:r<0.75?'wipe':'polish'}; p.st='walk'; } return; }
         return; }
       // clientes
-      if(p.t<=0){ if(q) q.occ=null; p.poi=null; p.mira=null; const nq=elegir(p); if(nq) ir(p,nq); else { p.t=4; } return; }
+      if(q&&q.efecto) for(const k in q.efecto) if(p.need[k]!=null&&q.efecto[k]>0) p.need[k]=Math.max(0,p.need[k]-q.efecto[k]*dt*0.02); /* el sitio calma lo que calma */
+      if(p.t<=0){ if(q) q.occ=null; p.ultimo=q; p.poi=null; p.mira=null; const nq=elegir(p); if(nq) ir(p,nq); else { p.t=4; } return; }
       if(q&&q.barra!=null&&!p.pedido&&!p.servido&&p.need.sed>0.35){ p.pedido=true; p.habla=1.5; }
       if(p.servido&&p.cup>0&&R()<dt*0.12){ p.st=sit?'sitdrink':'drink'; p.dr=1.4; p.need.sed=Math.max(0,p.need.sed-0.15); p.cup-=0.2; }
       if(p.dr>0){ p.dr-=dt; if(p.dr<=0) p.st=sit?'sit':'idle'; return; }
