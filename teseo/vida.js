@@ -6,7 +6,7 @@
    Figuras articuladas propias (caderas, rodillas, hombros, codos, cabeza); cuando haya GLB con esqueleto (biblioteca de QS),
    los mismos estados se traducen a nombres de animación: idle, walk, sit, talk, drink.
    Uso (antes de construir la escena): const V=VIDA.mundo({par, obst:[[x0,z0,x1,z1],...], nodos:[[x,z],...], pois:[...], jugador:()=>({x,z})});
-   V.persona(opciones de figura, {rol:'cliente'|'camarero', anclas:[ids de pois preferidos], fija:true}) → devuelve el grupo. */
+   V.persona(opciones de figura, {rol:'cliente'|'camarero', anclas:[ids de pois preferidos], fija:true, solo:true (no se mueve de b.en), cuerpo, alto, tinte, listo:(ok,g)=>{} al cargar o fallar el GLB}) → devuelve el grupo. */
 (function(){
   const R=Math.random, TAU=Math.PI*2;
   function figura(o,par){ const T=THREE, s=o.s||1, g=new T.Group(), M=c=>new T.MeshStandardMaterial({color:c,metalness:0.1,roughness:0.85});
@@ -54,9 +54,9 @@
       let best=-1, bd=1e9; e.forEach(i=>{ const t=d[i]+Math.hypot(bx-N[i].x,bz-N[i].z); if(t<bd){ bd=t; best=i; } }); if(best<0) return [[bx,bz]];
       const out=[[bx,bz]]; for(let i=best;i>=0;i=pr[i]) out.unshift([N[i].x,N[i].z]); return out; }
     const camarero=()=>gente.find(p=>p.rol==='camarero'&&p.g.visible);
-    function persona(o,b){ b=b||{}; const g=figura(o,cfg.par); const p={g,vel:b.vel||(0.95+R()*0.4),rol:b.rol||'cliente',anclas:b.anclas||[],fija:!!b.fija,need:{sed:R()*0.6,social:R()*0.6,inq:R()*0.4},st:'idle',t:R()*3,ph:0,path:[],poi:null,want:null,cup:0,pedido:false,habla:0,fuera:false,zona:b.zona};
+    function persona(o,b){ b=b||{}; const g=figura(o,cfg.par); const p={g,vel:b.vel||(0.95+R()*0.4),rol:b.rol||'cliente',anclas:b.anclas||[],fija:!!b.fija,solo:!!b.solo,need:{sed:R()*0.6,social:R()*0.6,inq:R()*0.4},st:'idle',t:R()*3,ph:0,path:[],poi:null,want:null,cup:0,pedido:false,habla:0,fuera:false,zona:b.zona};
       // cuerpo GLB (civiles de la línea QS): si carga, sustituye a la figura; los estados pasan a sus animaciones
-      const ponerC=()=>window.SENDA_MODELO&&SENDA_MODELO.poner(b.cuerpo,[g],{altura:b.alto||1.72,anim:'idle'}).then(ok=>{ if(!ok) return; if(b.tinte) SENDA_MODELO.tinte(g,b.tinte,{propio:true});
+      const ponerC=()=>window.SENDA_MODELO&&SENDA_MODELO.poner(b.cuerpo,[g],{altura:b.alto||1.72,anim:'idle'}).then(ok=>{ if(b.listo) b.listo(!!ok,g); if(!ok) return; g.userData.alto=b.alto||1.72; if(b.tinte) SENDA_MODELO.tinte(g,b.tinte,{propio:true});
         const bub=g.userData.rig.bub; g.add(bub); bub.position.set(0,(b.alto||1.72)+0.25,0); bub.scale.set(0.42,0.21,1); g.userData.glb=true; });
       if(b.cuerpo){ if(window.SENDA_MODELO) ponerC(); else addEventListener('load',ponerC); } // modelos.js se carga al final de la página
       const ini=b.en?P.find(q=>q.id===b.en):null; if(ini){ sentar(p,ini,true); } else { g.position.set(b.x||0,Y0,b.z||0); g.rotation.y=b.ry||0; }
@@ -80,7 +80,7 @@
         h.rotation.y+=(ly-h.rotation.y)*Math.min(1,dt*4); g.userData.rig.bub.visible=p.habla>0&&Math.sin(T*6)>-0.6; if(p.habla>0) p.habla-=dt;
         if(g.userData.glb){ const st=p.st, sent=st==='sit'||st==='sittalk'||st==='sitdrink', pv=g.userData.modelo&&g.userData.modelo.m.parent;
           SENDA_MODELO.anim(g,st==='walk'?'walk':st==='talk'?'Idle_Talking_Loop':st==='sittalk'?'Sitting_Talking_Loop':sent?'sit':'idle');
-          if(pv){ const ty=sent?Math.max(0,(g.userData.seat||0.5)-0.08-0.36):0, tz=sent?-0.22:0; pv.position.y+=(ty-pv.position.y)*Math.min(1,dt*6); pv.position.z+=(tz-pv.position.z)*Math.min(1,dt*6); } } // asiento: la animación «sit» deja la pelvis a 0,41 m y algo atrás
+          if(pv){ const k=(g.userData.alto||1.72)/1.72, ty=sent?Math.max(0,(g.userData.seat||0.5)-0.08-0.36*k):0, tz=sent?-0.22*k:0; /* k: figuras más bajas (Robogato) */ pv.position.y+=(ty-pv.position.y)*Math.min(1,dt*6); pv.position.z+=(tz-pv.position.z)*Math.min(1,dt*6); } } // asiento: la animación «sit» deja la pelvis a 0,41 m y algo atrás
         else if(!lejos) pose(g,p.miedo>0&&p.st==='walk'?'run':p.st,T+(p.seed||(p.seed=R()*9)),dt,p.ph); }
       requestAnimationFrame(tick); }
     function llegar(p){ const q=p.want; p.want=null; if(!q) { p.st='idle'; p.t=2; return; }
@@ -97,6 +97,7 @@
         return; }
       // clientes
       if(q&&q.efecto) for(const k in q.efecto) if(p.need[k]!=null&&q.efecto[k]>0) p.need[k]=Math.max(0,p.need[k]-q.efecto[k]*dt*0.02); /* el sitio calma lo que calma */
+      if(p.t<=0&&p.solo){ p.t=60; return; } /* solo: se queda en su sitio (el Hacedor con su café) */
       if(p.t<=0){ if(q) q.occ=null; p.ultimo=q; p.poi=null; p.mira=null; const nq=elegir(p); if(nq) ir(p,nq); else { p.t=4; } return; }
       if(q&&q.barra!=null&&!p.pedido&&!p.servido&&p.need.sed>0.35){ p.pedido=true; p.habla=1.5; }
       if(p.servido&&p.cup>0&&R()<dt*0.12){ p.st=sit?'sitdrink':'drink'; p.dr=1.4; p.need.sed=Math.max(0,p.need.sed-0.15); p.cup-=0.2; }

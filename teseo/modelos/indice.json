@@ -34,6 +34,21 @@
       "archivo": "civil_mujer_2.glb",
       "altura": 1.62,
       "nota": "civil base; materiales piel, ropa, ropa2, calzado, pelo, iris"
+    },
+    {
+      "archivo": "hacedor_oasis.glb",
+      "altura": 1.823,
+      "nota": "el Hacedor de Oasis; animaciones idle, walk, sit, Idle_Talking_Loop; nodos abrigo, brazal_runico, baston, katana_oculta (oculta)"
+    },
+    {
+      "archivo": "robogato.glb",
+      "altura": 1.2,
+      "nota": "Luis en su cuerpo de robogato; animaciones idle, walk, sit, sit_enter, sit_exit; nodos ojos (emisivo), orejas, garras, reactor"
+    },
+    {
+      "archivo": "miguel_jr.glb",
+      "altura": 1.79,
+      "nota": "Miguel Jr.; animaciones idle, walk, sit, Driving_Loop, Pistol_Idle_Loop, Pistol_Aim_Neutral, Pistol_Shoot; nodos correaje, mochila, computadora de muñeca, pistola enfundada; ojos emisivos discretos"
     }
   ]
 }

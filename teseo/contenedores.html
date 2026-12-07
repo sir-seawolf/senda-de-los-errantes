@@ -330,6 +330,7 @@ const BARV=(()=>{ const P=[]; [22.5,24.5,26.5,28.5,30.5].forEach((x,i)=>P.push({
   return VIDA.mundo({par:dyn,obst:OB,pois:P,nodos:[[27,28.6],[27,26.2],[27,23.3],[21.2,23.3],[33,23.3],[27,19.4],[21.2,19.4],[33,19.4],[32.4,17.0],[32.4,15.7],[26,15.7],[21.6,15.7],[28.3,26.2],[20.8,26.2],[33.2,26.2]],
     camarero:{x0:21.6,x1:30.4,z:15.75,ry:Math.PI},jugador:()=>({x:px,z:pz})}); })();
 window.__BAR=BARV; const CRIX=BARV.persona({body:0x3a4a32,skin:0xc8a088,eyes:0x333333,bionic:true},{rol:'camarero',x:28.4,z:15.75,ry:Math.PI}); // calvo, camisa verde, ojo biónico cian (referencia del bar)
+const HACEDOR=BARV.persona({body:0x3a3430,skin:0xc8a088,hair:0xb8b0a8,coat:0x2a2420},{fija:true,solo:true,en:'t2r',cuerpo:'modelos/hacedor_oasis.glb',alto:1.823,listo:(ok,g)=>{ if(!ok) return; ['baston','katana_oculta'].forEach(n=>{ const k=g.getObjectByName(n); if(k) k.visible=false; }); }}); /* su bastón ya está apoyado en la mesa; la katana, oculta */ /* el Hacedor de Oasis, sentado con su café y el bastón apoyado al lado */
 const NADINE=BARV.persona({body:0x6a2e22,legs:0x1a1a1e,skin:0xd8b898,hair:0x1e1a1a,long:true,ears:true,tail:true,eyes:0xffd23a,glow:true},{fija:true,anclas:['b3','t2l'],en:'b3'});
 // cuerpos civiles de la línea QS (si cargan); en calidad baja se quedan las figuras sencillas
 const CIV=(()=>{ let baja=false; try{ baja=localStorage.getItem('teseoCalidad')==='baja'; }catch(e){} const C=[['civil_hombre_1',1.78],['civil_hombre_2',1.72],['civil_mujer_1',1.68],['civil_mujer_2',1.62]];

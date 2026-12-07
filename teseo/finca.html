@@ -219,7 +219,7 @@ door(63,48,1.6,2.5,'z',{w:1,s:1},MD,0.35); door(73,48,1.6,2.5,'z',{w:1,s:-1},MD,
   for(let k=0;k<8;k++){ const a=k/8*Math.PI*2; add(new THREE.SphereGeometry(0.07,8,6),M.warm,68+Math.cos(a)*0.6,H2-1.3,47+Math.sin(a)*0.6); }
   const pl=new THREE.PointLight(0xffc880,0.9,14,2); pl.position.set(68,H2-1.6,47); grp.add(pl); }
 // salón del té: mesa redonda, tetera, tazas, sillones, chimenea; Totovía y Kais
-const SALON=[]; { SALON.push(add(C(1.1,1.1,0.08,24),M.wood,59,1.1,47.5),add(C(0.12,0.3,0.75,10),M.wood,59,0.7,47.5)); add(new THREE.SphereGeometry(0.14,12,8),cm(0xe8e0d0),59,1.27,47.5); add(C(0.02,0.04,0.12,6),cm(0xe8e0d0),59.17,1.3,47.5,0,0,1.0);
+let LUISP=null; const SALON=[]; { SALON.push(add(C(1.1,1.1,0.08,24),M.wood,59,1.1,47.5),add(C(0.12,0.3,0.75,10),M.wood,59,0.7,47.5)); add(new THREE.SphereGeometry(0.14,12,8),cm(0xe8e0d0),59,1.27,47.5); add(C(0.02,0.04,0.12,6),cm(0xe8e0d0),59.17,1.3,47.5,0,0,1.0);
   [[58.5,47.1],[59.5,47.9],[59.4,47.0]].forEach(([x,z])=>{ add(C(0.06,0.045,0.07,10),cm(0xf0e8d8),x,1.18,z); add(C(0.09,0.09,0.01,12),cm(0xf0e8d8),x,1.145,z); });
   const sofa=(x,z,ry,c)=>{ const g=new THREE.Group(); g.position.set(x,0.35,z); g.rotation.y=ry; grp.add(g); SALON.push(g); g.userData.sofa=[x,z,ry]; [[B(1.1,0.45,0.9),0,0.22,0],[B(1.1,0.7,0.2),0,0.6,0.4],[B(0.18,0.55,0.9),0.55,0.4,0],[B(0.18,0.55,0.9),-0.55,0.4,0]].forEach(([ge,x2,y2,z2])=>{ const o=new THREE.Mesh(ge,cm(c)); o.position.set(x2,y2,z2); g.add(o); }); obst.push([x-0.7,z-0.7,x+0.7,z+0.7]); };
   sofa(57,47.5,Math.PI/2,0x6a3040); sofa(61,47.5,-Math.PI/2,0x6a3040); obst.push([57.9,46.4,60.1,48.6]);
@@ -316,10 +316,18 @@ window.__CASA=null; const CASA=(()=>{ const s=0.35, P=[], st=k=>({id:'i'+k,tipo:
   const O=obst.filter(([a,b,c,d])=>c>X0-0.5&&a<X1+0.5&&d>Z0-0.5&&b<Z1+0.5).concat([[ST.x0,ST.z0,ST.x1,ST.z1]]);
   const N=[[59,45],[59,51.5],[61.9,49],[62.3,48.8],[63.8,48.8],[64.6,43],[64.6,51.2],[71.8,43],[71.8,51.2],[68,51.6],[58.8,41.2],[58.8,42.9],[68,41.2],[68,42.9],[58,40.9],[63,40.9],[68.6,40.9],[61,36.8],[65,36.8],[69.8,36.4],[72.3,48.8],[73.8,48.8],[74.8,44],[74.8,51.4],[78.5,51.4],[69.75,35.7],[68,52.6]];
   return VIDA.mundo({par:grp,suelo:s,obst:O,pois:P,nodos:N,maxArista:9,jugador:()=>py<2?{x:px,z:pz}:{x:-99,z:-99}}); })();
-window.__CASA=CASA; CASA.persona({body:0x5a4a8a,legs:0x4a3a7a,coat:0x5a4a8a,skin:0xd8b898,hair:0xe0e0e0,beard:0xe8e8e8},{rol:'totovia',fija:true,en:'stt',vel:0.8}); // Totovía, con su túnica
+// el taller: Luis (Robogato) se sienta en el banco, repasa el panel de herramientas, mira a Becky y se asoma al portón
+const TALLER=(()=>{ const P=[{id:'banco',rol:'luis',sit:true,alto:0.87,x:106,z:59.25,ry:Math.PI,ax:106,az:60.1,efecto:{social:0.6,inq:0.3},dur:[40,90]},
+    {id:'panel',rol:'luis',x:108.6,z:59.7,ry:0,efecto:{inq:0.8},dur:[12,25]},{id:'moto',rol:'luis',x:107.1,z:62.3,ry:-Math.PI/2,efecto:{inq:1,social:0.3},dur:[15,30]},
+    {id:'porton',rol:'luis',tipo:'ventana',x:106.2,z:65.5,ry:Math.PI,efecto:{inq:0.7},dur:[8,15]}];
+  const O=obst.filter(([a,b,c,d])=>c>103.5&&a<113.5&&d>57.5&&b<67);
+  return VIDA.mundo({par:grp,suelo:0.08,obst:O,pois:P,nodos:[[106,60.4],[108.6,60.3],[106.6,62.3],[106.2,64.8],[105.2,62.3]],maxArista:5,jugador:()=>py<2?{x:px,z:pz}:{x:-99,z:-99}}); })();
+const LUISG=TALLER.persona({body:0xe6d9c2,skin:0xe6d9c2,s:0.7},{rol:'luis',fija:true,en:'banco',vel:0.6,cuerpo:'modelos/robogato.glb',alto:1.2,
+  listo:(ok,g)=>{ if(!ok) return; g.visible=true; if(LUISP) LUISP.visible=false; }}); LUISG.visible=false; /* hasta que carga el GLB, se ve la figura de reserva */
+window.__TALLER=TALLER; window.__CASA=CASA; CASA.persona({body:0x5a4a8a,legs:0x4a3a7a,coat:0x5a4a8a,skin:0xd8b898,hair:0xe0e0e0,beard:0xe8e8e8},{rol:'totovia',fija:true,en:'stt',vel:0.8}); // Totovía, con su túnica
 const KAISG=CASA.persona({body:0x3a3f46,skin:0xe6e1dc,hair:0xd8dde4,eyes:0x7fe3ff,glow:true,s:0.82},{rol:'kais',fija:true,en:'stk',vel:0.7,cuerpo:'modelos/kais.glb',alto:1.38}); // Kais, aún convaleciente
 CASA.persona({body:0x2a3440,legs:0x1a2028,skin:0xe0c0a8,hair:0x6a3a20,long:true,s:0.95},{en:'i2'}); // Isthar
-CASA.persona({body:0x4a5a3a,legs:0x2a3020,skin:0xd8b494,hair:0x3a2a1a},{en:'i3'}); // Miguel
+CASA.persona({body:0x4a5a3a,legs:0x2a3020,skin:0xd8b494,hair:0x3a2a1a},{en:'i3',cuerpo:'modelos/miguel_jr.glb',alto:1.79}); // Miguel
 // ===== la casita de servicio (x 92–104, z 58–66), una planta: cocina-comedor, dos habitaciones y un baño pequeño =====
 { const x0=92,x1=104,z0=58,z1=66,h=3; box(x0-0.3,z0-0.3,x1+0.3,z1+0.3,-0.2,0.12,M.stone); box(x0,z0,x1,z1,0.12,0.15,M.floor);
   box(x0,z0,x1,z1,h,h+0.06,M.wall); // techo
@@ -382,7 +390,7 @@ CASA.persona({body:0x4a5a3a,legs:0x2a3020,skin:0xd8b494,hair:0x3a2a1a},{en:'i3'}
     a(B(1.2,0.45,0.6),PL2,0.0,0.55,0.95); a(new THREE.SphereGeometry(0.32,12,8,0,Math.PI*2,0,Math.PI/2),PL2,0.6,0.55,0.95,0,0,-Math.PI/2).scale.set(1,0.8,0.95); a(B(0.55,0.1,0.5),CU,-0.15,0.82,0.95); a(C(0.28,0.28,0.2,16),cm(0x18181a),0.1,0.28,1.15,Math.PI/2); a(C(0.04,0.04,0.7,6),M.metal,0.0,0.45,0.6,Math.PI/2);
     obst.push([107.7,61,110.3,63.6]); }
   // Luis en su cuerpo de robogato (caps. 7–11), sentado en el banco catalogando piezas
-  robogato(106.0,0.95-0.52+0.08,59.2,Math.PI,grp,{pose:'sit'});
+  LUISP=robogato(106.0,0.95-0.52+0.08,59.2,Math.PI,grp,{pose:'sit'}); /* figura de reserva: se queda si robogato.glb no carga */
 }
 // jardín de la casita (el que restauras): parterres, rosales, banco
 { SEED=61; box(88,68,114,68.15,0,0.15,M.stone); for(let k=0;k<5;k++){ const x=90+k*4.8; box(x,70,x+3.4,79,0,0.25,cm(0x3a2a1e)); for(let i=0;i<14;i++) add(new THREE.IcosahedronGeometry(0.22+rnd()*0.2,0),cm([0x5a8a3a,0x8a3a5a,0xc8a03a,0x6a9a4a][rnd()*4|0]),x+0.3+rnd()*2.8,0.45,70.4+rnd()*8.2); }
@@ -613,7 +621,7 @@ addEventListener('load',()=>{ }); if(window.llegada) llegada();
 window.SENDA={estetica:()=>({ // la finca: claro en la selva de Oasis, luz cálida de casa habitada (ESTILO.md)
   entorno:{base:0x1a2414,mate:0.3,brillante:1.0,paneles:[[0xbfd8e8,1.6,0,9,0,14,14],[0xffe0b0,2.4,-8,4,-4,6,3],[0x4a7a3a,1.2,6,1,6,10,2]]},
   brillo:{fuerza:0.5,radio:0.4,umbral:0.92}, sombras:()=>CASA.gente.map(p=>[p.g,0.38,0.37]) }),
-  ren:()=>ren,scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>false,keep:()=>[...SALON,...BEDS.flatMap(b=>b.ms),...DOORS.map(d=>d.piv),...CASA.gente.map(p=>p.g)],audio:()=>({AC,master}),audioInit:()=>audioInit()};
+  ren:()=>ren,scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>false,keep:()=>[...SALON,...BEDS.flatMap(b=>b.ms),...DOORS.map(d=>d.piv),...CASA.gente.map(p=>p.g),...TALLER.gente.map(p=>p.g),LUISP].filter(Boolean),audio:()=>({AC,master}),audioInit:()=>audioInit()};
 window.__F={hit(x,z,y){ const L=y<2.2?obst:obst1; return {h:hAt(x,z,y),f:free(x,z,y),ob:L.filter(([a,b,c,d])=>x>a-R&&x<c+R&&z>b-R&&z<d+R)}; }, set(x,z,y,p,h){ px=x; pz=z; py=h!=null?h:groundY(x,z); if(y!=null) yaw=y; if(p!=null) pitch=p; }, get s(){ return {px,pz,py,yaw}; }};
 }
 </script>
