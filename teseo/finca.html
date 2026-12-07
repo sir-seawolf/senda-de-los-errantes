@@ -630,6 +630,10 @@ window.SENDA={estetica:()=>({ // la finca: claro en la selva de Oasis, luz cáli
   brillo:{fuerza:0.5,radio:0.4,umbral:0.92}, sombras:()=>CASA.gente.map(p=>[p.g,0.38,0.37]) }),
   ren:()=>ren,scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>false,keep:()=>[...SALON,...BEDS.flatMap(b=>b.ms),...DOORS.map(d=>d.piv),...CASA.gente.map(p=>p.g),...TALLER.gente.map(p=>p.g),LUISP].filter(Boolean),audio:()=>({AC,master}),audioInit:()=>audioInit()};
 // ===== capítulo 5 (capitulos/cap_05.json, pelicula.js): el cráter de la cápsula en la jungla, el meteoro, Totovía y el Hacedor =====
+// ¿algo tapa la vista de p a m? (para los planos de las películas; no cuentan los personajes ni lo transparente)
+const RAY=new THREE.Raycaster(); function ocluido(p,m,fuera){ const o=new THREE.Vector3(...p), t=new THREE.Vector3(...m), dir=t.clone().sub(o), L=dir.length(); RAY.set(o,dir.normalize()); RAY.far=L-0.3;
+  if(!ocluido.L){ ocluido.L=[]; scene.traverse(n=>{ if(n.isMesh&&!n.isSkinnedMesh) ocluido.L.push(n); }); } /* solo mallas fijas: las figuras con esqueleto y las líneas no tapan */
+  let hs=[]; try{ hs=RAY.intersectObjects(ocluido.L,false); }catch(e){ return false; } return hs.some(h=>{ let n=h.object; if(n.isLine||n.isPoints||n.isSprite||!n.visible||(n.material&&n.material.transparent&&n.material.opacity<0.6)) return false; while(n){ if(fuera.includes(n)) return false; n=n.parent; } return true; }); }
 const CAP5=(()=>{ const G=new THREE.Group(); scene.add(G); const dk=cm(0x2a2218), ash=cm(0x3a3a36), me=new THREE.MeshStandardMaterial({color:0x9aa2aa,metalness:0.7,roughness:0.35});
   { const r=new THREE.Mesh(new THREE.TorusGeometry(5.2,1.1,8,28),dk); r.rotation.x=Math.PI/2; r.scale.z=0.35; r.position.set(150,0.1,118); G.add(r); const fl=new THREE.Mesh(new THREE.CircleGeometry(5.4,28),ash); fl.rotation.x=-Math.PI/2; fl.position.set(150,0.03,118); G.add(fl); }
   const cap=new THREE.Group(); cap.position.set(150,0.9,118); cap.rotation.set(0.5,0.6,0.25); G.add(cap); { const b=new THREE.Mesh(new THREE.CylinderGeometry(0.85,0.95,2.8,14),me); b.rotation.z=Math.PI/2; cap.add(b); const n=new THREE.Mesh(new THREE.ConeGeometry(0.85,1.1,14),me); n.rotation.z=-Math.PI/2; n.position.x=1.95; cap.add(n);
@@ -684,6 +688,7 @@ const CAP5=(()=>{ const G=new THREE.Group(); scene.add(G); const dk=cm(0x2a2218)
       if(O) return {x:O[0],y:O[1],z:O[2],r:{'cápsula de salvamento con vapores (cap. 5)':2.2,'túnica vieja de buena factura':0.5}[v.objeto]||0};
       const L={'Mansión':[68,4,47,[62.5,2.4,66]],'Casita':[95,1.6,64.8,[101.5,1.8,77]],'Jardín delantero':[68,1,62,[63,2.6,70]],'Jardín de la casita':[100,1,72,[106,2.2,79]],'Taller':[108,1,62,[106,1.8,65.6]],'Jungla':[136,1,105,[129,1.8,96.5]]}[v.lugar];
       return L?{x:L[0],y:L[1],z:L[2],cam:L[3]}:null; },
+    ocluye(p,m){ return ocluido(p,m,[HAC,TOT,IST]); },
     camara(p,m){ window.__peliCam=true; cam.position.set(p[0],p[1],p[2]); cam.lookAt(m[0],m[1],m[2]); },
     posCamara(){ return cam.position.toArray(); },
     anim(q,n){ if(q==='hacedor') an(HAC,n); else if(q==='isthar') an(IST,n); },

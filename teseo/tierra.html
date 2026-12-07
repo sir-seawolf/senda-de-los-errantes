@@ -191,6 +191,10 @@ const PRE={
  cap04_calzada:{amb:'selva',fig:[X,32,Math.PI,'Walk_Loop'],anda:[[X,32],[X,70]],sigue:true,z:'selva'}
 };
 let P0=null, rayo=0;
+// ¿algo tapa la vista de p a m? (para los planos de las películas; no cuentan los personajes ni lo transparente)
+const RAY=new THREE.Raycaster(); function ocluido(p,m,fuera){ const o=new THREE.Vector3(...p), t=new THREE.Vector3(...m), dir=t.clone().sub(o), L=dir.length(); RAY.set(o,dir.normalize()); RAY.far=L-0.3;
+  if(!ocluido.L){ ocluido.L=[]; scene.traverse(n=>{ if(n.isMesh&&!n.isSkinnedMesh) ocluido.L.push(n); }); } /* solo mallas fijas: las figuras con esqueleto y las líneas no tapan */
+  let hs=[]; try{ hs=RAY.intersectObjects(ocluido.L,false); }catch(e){ return false; } return hs.some(h=>{ let n=h.object; if(n.isLine||n.isPoints||n.isSprite||!n.visible||(n.material&&n.material.transparent&&n.material.opacity<0.6)) return false; while(n){ if(fuera.includes(n)) return false; n=n.parent; } return true; }); }
 window.SENDA_ESCENA={
  preparar(tr){ const p=PRE[tr.id]; P0=p; PEL=tr; if(!p) return; zona=p.z||'casa'; ambiente(p.amb); fl.style.opacity=0;
    FIG.visible=!p.sinFig&&figOk; if(p.fig){ const [x,z,ry,an,seat,y]=p.fig; FIG.position.set(x,y||0,z); FIG.rotation.y=ry; sentar(seat!=null,seat||0); if(p.tumbado){ p._lev=false; p._t0=null; FIG.userData.modelo&&(FIG.userData.modelo.actual=null); figAnim(an,{congelar:0}); } else figAnim(an); }
@@ -218,6 +222,7 @@ window.SENDA_ESCENA={
    const L={'Dormitorio':[2.5,1.2,8,[4.5,1.7,6.2]],'Distribuidor':[6,1.4,6,[6,1.7,0.8]],'Cocina':[9,1.2,8,[7.6,1.7,5.8]],'Comedor':[9,1.2,2.3,[7.4,1.8,4.4]],'Despacho de Luis':[12.5,1.3,8,[11.3,1.75,5.9]],'Dormitorio de Luis':[12.9,1.0,2,[11.4,1.75,4.4]],
      'Buhardilla':[7,H+1.2,5,[5.4,H+1.8,3.4]],'Patio':[9,1,12.5,[12.8,2.0,15.4]],'Ruinas':[X,2,-1,[X+7,2.2,6]],'Tronco hueco':[X+12,1,12,[X+13,1.8,17.5]],'Claro':[X,1,25,[X+5,1.8,29]],'Calzada':[X,1,50,[X+1.2,1.8,36]]}[v.lugar];
    return L?{x:L[0],y:L[1],z:L[2],cam:L[3]}:null; },
+ ocluye(p,m){ return ocluido(p,m,[FIG]); },
  camara(p,m){ cam.position.set(p[0],p[1],p[2]); cam.lookAt(m[0],m[1],m[2]); },
  posCamara(){ return cam.position.toArray(); },
  anim(q,n){ if(q==='hacedor'){ if(n==='LayToIdle'&&P0&&P0.tumbado&&!P0._lev) return; figAnim(n); } },

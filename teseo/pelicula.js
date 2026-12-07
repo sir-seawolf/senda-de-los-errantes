@@ -79,7 +79,10 @@ body.pelij .card,body.pelij #avP{display:none!important}
     if(tipo==='subjetivo'){ const q=e.diana({personaje:p.quien||'hacedor'}); if(q){ const ex=mira[0]-q.x, ez=mira[2]-q.z, l=Math.hypot(ex,ez)||1; const o=[q.x+ex/l*0.4,q.y+(q.alto||1.7)*0.92,q.z+ez/l*0.4]; PL={de:o,a:o,mira,tipo}; e.camara(o,mira); return; } /* los ojos, un poco por delante de la cabeza */ }
     // de frente al personaje (ry: hacia −z con ry=0) o desde el lado de la cámara actual
     let vx, vz; if(esPer&&d.ry!=null){ vx=-Math.sin(d.ry); vz=-Math.cos(d.ry); } else { const c=e.posCamara?e.posCamara():null; vx=c?c[0]-d.x:0.6; vz=c?c[2]-d.z:0.8; const l=Math.hypot(vx,vz)||1; vx/=l; vz/=l; }
-    const D=(DIST[tipo]||2.3)+(d.r||0)+(esPer&&p.ve.objeto?0.3:0), h=esPer?cara+(tipo==='primer_plano'?0.02:ALT[tipo]-1.5):ALT[tipo]; const pos=[d.x+vx*D+vz*D*0.25,d.y+Math.max(0.3,h),d.z+vz*D-vx*D*0.25];
+    const D=(DIST[tipo]||2.3)+(d.r||0)+(esPer&&p.ve.objeto?0.3:0), h=esPer?cara+(tipo==='primer_plano'?0.02:ALT[tipo]-1.5):ALT[tipo];
+    // si algo tapa (una maceta, una columna), se prueba girando alrededor y, al final, desde más arriba
+    const prueba=(a,extra)=>{ const c=Math.cos(a), s2=Math.sin(a), ux=vx*c-vz*s2, uz=vx*s2+vz*c; return [d.x+ux*D+uz*D*0.25,d.y+Math.max(0.3,h)+(extra||0),d.z+uz*D-ux*D*0.25]; };
+    let pos=prueba(0); if(e.ocluye){ const C=[[0],[0.6],[-0.6],[1.2],[-1.2],[2.0],[-2.0],[0,0.8],[0.6,0.8],[-0.6,0.8],[0,1.6]]; for(const [a,x] of C){ const q=prueba(a,x); if(!e.ocluye(q,mira)){ pos=q; break; } } }
     if(tipo==='travelling'){ const de=[d.x+vx*D*2,pos[1]+0.2,d.z+vz*D*2]; PL={de,a:pos,mira,tipo}; e.camara(de,mira); return; }
     PL={de:pos,a:pos,mira,tipo}; e.camara(pos,mira); }
   function moverPlano(){ if(!PL||PL.tipo!=='travelling'||!txt) return; const k=Math.min(1,(t-txt.en)/Math.max(1,txt.dur)); E().camara(PL.de.map((v,j)=>v+(PL.a[j]-v)*k),PL.mira); }
