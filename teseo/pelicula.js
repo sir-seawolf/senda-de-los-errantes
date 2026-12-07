@@ -12,9 +12,17 @@
 #pel button:focus-visible{outline:3px solid #6fd3ff;outline-offset:2px}body.peli .card,body.peli #joy,body.peli #lad,body.peli #avP{display:none!important}`;
   document.head.appendChild(css);
   const O=document.createElement('div'); O.id='pel'; O.setAttribute('role','region'); O.setAttribute('aria-label','Escena del capítulo');
-  O.innerHTML='<div class="bar top"></div><div class="bar bot"></div><div class="tit"></div><div class="sub" aria-live="polite"></div><div class="ctl"><button type="button" data-a="saltar">Saltar ⏭</button><button type="button" data-a="salir">Salir</button></div>';
+  O.innerHTML='<div class="bar top"></div><div class="bar bot"></div><div class="tit"></div><div class="sub" aria-live="polite"></div><div class="ctl"><button type="button" data-a="voz" aria-pressed="false">🔊 Leer en voz alta</button><button type="button" data-a="saltar">Saltar ⏭</button><button type="button" data-a="salir">Salir</button></div>';
   const tit=O.querySelector('.tit'), sub=O.querySelector('.sub');
-  let cap=null, i=0, t=0, last=0, raf=0, txt=null;
+  let cap=null, i=0, t=0, last=0, raf=0, txt=null, NOMBRES=[];
+  // lectura en voz alta (como un audiolibro): la voz del navegador en español; mientras habla, la escena espera
+  const SY=window.speechSynthesis||null; let VOZ=false, hablando=false; try{ VOZ=localStorage.getItem('sendaVoz')==='1'; }catch(e){}
+  function vozEs(){ const v=SY?SY.getVoices():[]; return v.find(x=>/^es[-_]ES/i.test(x.lang))||v.find(x=>/^es/i.test(x.lang))||null; }
+  function decir(tx){ if(!SY||!VOZ) return; SY.cancel(); const u=new SpeechSynthesisUtterance(tx); u.lang='es-ES'; const v=vozEs(); if(v) u.voice=v; u.rate=0.98; hablando=true; clearTimeout(decir.to); decir.to=setTimeout(()=>{ hablando=false; },(tx.length*0.085+4)*1000); /* por si el navegador no avisa al acabar */ u.onend=u.onerror=()=>{ hablando=false; clearTimeout(decir.to); }; SY.speak(u); }
+  function callar(){ if(SY) SY.cancel(); hablando=false; }
+  function pintarVoz(){ const b=O.querySelector('[data-a=voz]'); if(!b) return; b.hidden=!SY; b.setAttribute('aria-pressed',String(VOZ)); b.textContent=VOZ?'🔊 Leyendo':'🔈 Leer en voz alta'; }
+  // nombres de hoy sobre el texto publicado (p. ej. «Pixel» → Robogato), decidido por Miguel; el dato guarda el texto literal
+  const nombrar=tx=>NOMBRES.reduce((a,[de,a2])=>a.split(de).join(a2),tx);
   const E=()=>window.SENDA_ESCENA||{};
   function tramo(){ return cap&&cap.tramos[i]; }
   function empezarTramo(){ const tr=tramo(); if(!tr){ terminar(true); return; } t=0; txt=null; sub.style.opacity=0;
@@ -23,14 +31,15 @@
   function finTramo(){ const tr=tramo(); (cap.hitos||[]).forEach(h=>{ if(h.cuando&&h.cuando.alTerminarTramo===tr.id&&window.SENDA_AVENTURA) SENDA_AVENTURA.hito(h.id,h.texto); }); i++; empezarTramo(); }
   function frame(now){ raf=requestAnimationFrame(frame); const dt=Math.min(0.1,(now-last)/1000||0); last=now; t+=dt; const tr=tramo(); if(!tr) return;
     try{ E().tick&&E().tick(dt,t,tr); }catch(e){}
-    const x=(tr.textos||[]).find(q=>t>=q.en&&t<q.en+q.dur)||null; if(x!==txt){ txt=x; if(x){ sub.textContent=x.texto; sub.className='sub'+(x.voz==='rotulo'||x.voz==='pantalla'?' rot':''); sub.style.opacity=1; } else sub.style.opacity=0; }
-    if(t>=(tr.duracionS||10)) finTramo(); }
-  function cerrar(){ cancelAnimationFrame(raf); O.style.display='none'; document.body.classList.remove('peli'); try{ E().salir&&E().salir(); }catch(e){} }
+    if(hablando&&txt&&t>=txt.en+txt.dur-0.05){ t-=dt; } /* espera a que termine la frase */
+    const x=(tr.textos||[]).find(q=>t>=q.en&&t<q.en+q.dur)||null; if(x!==txt){ txt=x; if(x){ const tx=nombrar(x.texto); sub.textContent=tx; decir(tx); sub.className='sub'+(x.voz==='rotulo'||x.voz==='pantalla'?' rot':''); sub.style.opacity=1; } else sub.style.opacity=0; }
+    if(t>=(tr.duracionS||10)&&!hablando) finTramo(); }
+  function cerrar(){ callar(); cancelAnimationFrame(raf); O.style.display='none'; document.body.classList.remove('peli'); try{ E().salir&&E().salir(); }catch(e){} }
   function terminar(completo){ if(completo&&cap&&window.SENDA_AVENTURA){ const ta=cap.tiempoAventura; if(ta&&ta.cantidad) SENDA_AVENTURA.tiempo(ta.cantidad); try{ SENDA_AVENTURA.estado.capitulo=Math.max(SENDA_AVENTURA.estado.capitulo||1,(cap.siguiente&&cap.siguiente.capitulo)||cap.capitulo); SENDA_AVENTURA.guardar(); }catch(e){} }
     cerrar(); if(completo&&cap&&window.SENDA_AVENTURA) SENDA_AVENTURA.aviso('Fin del capítulo '+cap.capitulo+(cap.siguiente?' · sigue en el '+cap.siguiente.capitulo:'')); cap=null; }
-  O.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; if(b.dataset.a==='saltar') finTramo(); else terminar(false); });
-  addEventListener('keydown',e=>{ if(!cap) return; if(e.code==='Escape') terminar(false); if(e.code==='Space'||e.code==='Enter'){ e.preventDefault(); finTramo(); } },true);
-  function reproducir(c){ cap=c; i=0; last=performance.now(); O.style.display='block'; document.body.classList.add('peli'); empezarTramo(); cancelAnimationFrame(raf); raf=requestAnimationFrame(frame); }
+  O.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; if(b.dataset.a==='voz'){ VOZ=!VOZ; try{ localStorage.setItem('sendaVoz',VOZ?'1':'0'); }catch(e){} pintarVoz(); if(!VOZ) callar(); else if(txt) decir(nombrar(txt.texto)); return; } if(b.dataset.a==='saltar'){ callar(); finTramo(); } else terminar(false); });
+  addEventListener('keydown',e=>{ if(!cap) return; if(e.code==='Escape') terminar(false); if(e.code==='Space'||e.code==='Enter'){ e.preventDefault(); callar(); finTramo(); } },true);
+  function reproducir(c){ cap=c; i=0; NOMBRES=(c.personajes||[]).filter(p=>p.nombreEnCapitulo&&p.nombreEnPantalla).map(p=>[p.nombreEnCapitulo,p.nombreEnPantalla]); pintarVoz(); last=performance.now(); O.style.display='block'; document.body.classList.add('peli'); empezarTramo(); cancelAnimationFrame(raf); raf=requestAnimationFrame(frame); }
   function cargar(url){ return fetch(url,{cache:'no-cache'}).then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); }); }
   function montar(){ document.body.appendChild(O); }
   if(document.readyState==='loading') addEventListener('DOMContentLoaded',montar); else montar();
