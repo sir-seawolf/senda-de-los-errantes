@@ -83,7 +83,7 @@ body.cbt #lad,body.cbt #cab,body.cbt #cgo,body.cbt #lift,body.cbt #help,body.cbt
 <div id="cdmg"></div><button id="lad" type="button">Subir al Teseo</button><button id="cab" type="button">Subir a la cabina de Becky</button>
 <div id="lift" class="card" role="group" aria-label="Ascensor"><span id="liftT">Ascensor</span><div id="liftB"></div></div>
 <div id="fade"></div>
-<div id="help" class="card">W A S D o flechas para andar · arrastra para mirar · en los ascensores eliges nivel (del 6 al 9, sin energía) · toca el minimapa para saltar · distribución supuesta a partir del blog · música: La Senda de los Errantes</div>
+<div id="help" class="card">W A S D o flechas para andar · arrastra para mirar · E o el botón abre las puertas de las salas · en los ascensores eliges nivel (del 6 al 9, sin energía) · toca el minimapa para saltar · distribución supuesta a partir del blog · música: La Senda de los Errantes</div>
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <div id="bp" role="dialog" aria-label="Plano tipo blueprint de los tres niveles de EP-7"><canvas id="bpc"></canvas><button id="bpx" type="button">Volver al recorrido</button></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -396,7 +396,8 @@ M.hscr=S(0xffffff,0,0.3,{map:texHes,emissive:0xffffff,emissiveMap:texHes});
 // ===== construcción =====
 let breath=[], spin=[], lightsL={all:[]};
 function lt(x,y,z,c,i,d,l){ const p=pointL(x,y,z,c,i,d); (l==null?lightsL.all:lightsL[l]).push(p); return p; }
-function door2(l,axis,at,c){ const sl=SEALED([l,axis,at,c]); door(l,axis,at,c,sl); if(sl) doorObjs.pop(); }
+const PASO=['com','sal','pte']; /* puertas de paso: automáticas (además de ascensores y corredor); el resto, con pulsador */
+function door2(l,axis,at,c){ const sl=SEALED([l,axis,at,c]); door(l,axis,at,c,sl); if(sl){ doorObjs.pop(); return; } if(at===ZR&&c!==30.5){ const r=ROOMS.find(q=>q[3]===l&&q[5]===ZR&&c>q[4]&&c<q[6]); const d=doorObjs[doorObjs.length-1]; d.man=!(r&&PASO.includes(r[0])); d.want=false; } }
 function room2(r){ const [id,n,nm,l,x0,z0,x1,z1]=r, y=FL[l]; if(id==='han') return; const top=y+CHR, mat=DARK.includes(id)?M.oldW:(n?M.tile:M.oldW);
   const dh=(axis,at)=>DOORS.filter(d=>d[0]===l&&d[1]===axis&&Math.abs(d[2]-at)<1e-6&&d[3]>(axis==='x'?z0:x0)&&d[3]<(axis==='x'?z1:x1)).map(d=>[d[3]-0.65,d[3]+0.65,0,2.2]);
   const wh=(axis,at)=>WINS.filter(w=>w[0]===l&&w[1]===axis&&Math.abs(w[2]-at)<1e-6&&w[3]<(axis==='x'?z1:x1)&&w[4]>(axis==='x'?z0:x0)).map(w=>[w[3],w[4],w[5],w[6]]);
@@ -766,7 +767,9 @@ const OPENR=r=>!OFF(r[3])||r[5]===ZC||r[0].startsWith('as');
 function walkRects(l){ const out=ROOMS.filter(r=>r[3]===l&&OPENR(r)).map(r=>[r[4]+R0,r[5]+R0,r[6]-R0,r[7]-R0]);
   DOORS.filter(d=>d[0]===l&&!SEALED(d)).forEach(([,a,at,c])=>out.push(a==='x'?[at-0.4,c-0.27,at+0.4,c+0.27]:[c-0.27,at-0.4,c+0.27,at+0.4])); return out; }
 const WR={}; FL.forEach((_,l)=>WR[l]=walkRects(l));
-function free(x,z,l){ if(!WR[l].some(r=>inR(x,z,r))) return false; return !obst[l].some(o=>x>o[0]-R0&&x<o[2]+R0&&z>o[1]-R0&&z<o[3]+R0); }
+function free(x,z,l){ if(!WR[l].some(r=>inR(x,z,r))) return false; if(doorObjs.some(d=>d.man&&d.lvl===l&&d.open<0.85&&Math.abs(x-d.x)<0.6&&Math.abs(z-d.z)<0.36)) return false; return !obst[l].some(o=>x>o[0]-R0&&x<o[2]+R0&&z>o[1]-R0&&z<o[3]+R0); }
+function nearDoor(){ let b=null, bd=1.5; doorObjs.forEach(d=>{ if(!d.man||d.lvl!==lvl) return; const k=Math.hypot(px-d.x,pz-d.z); if(k<bd){ bd=k; b=d; } }); return b; }
+function useDoor(){ const d=nearDoor(); if(!d) return false; d.want=!d.want; if(d.want) sfx('door'); return true; }
 function tryMove(dx,dz){ if(free(px+dx,pz,lvl)) px+=dx; if(free(px,pz+dz,lvl)) pz+=dz; }
 // bus opcional del contrato (CONTRATO.md §4): si nadie escucha, no pasa nada
 function sendaEv(tipo,id,extra){ try{ window.dispatchEvent(new CustomEvent('senda:evento',{detail:Object.assign({lugar:'ep7',tipo,id},extra||{})})); }catch(e){} }
@@ -801,9 +804,9 @@ function ui(){ let [n,nm,note,id]=whereAmI(); if(lvl===2&&pz<ZR&&Math.hypot(px-4
   if(nearBecky()) note=BK.mode?'Becky en modo mecha · unos 3,5 m · se pilota desde la cabina del pecho · no confundir con la Mecha de Juanda, que está en el Teseo':'Becky: moto aerosustentada de varias plazas, en triciclo: tres propulsores donde irían las ruedas · se transforma en un mecha humanoide · la pilota Kais';
   const key=n+nm+lvl+note; if(key!==lastRoom){ if(nm&&nm!==ep7Zona){ ep7Zona=nm; sendaEv('zona',nm,{nivel:lvl}); } lastRoom=key; rn.innerHTML=''; const i=document.createElement('i'); i.textContent=n||'·'; rn.append(i,document.createTextNode(nm)); ra.textContent=LVLN[lvl]+' · '+note; drawMap();
     document.querySelectorAll('[data-lv]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.lv===lvl))); liftUI.querySelectorAll('[data-go]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.go===lvl))); document.getElementById('liftT').textContent='Ascensor · ahora en el '+LVLN[lvl].split(' · ')[0].toLowerCase(); }
-  const nb=nearBoard(), nk=nearBecky(); cab.style.display=(nk||SEAT)&&!EXT?'block':'none'; cGo.style.display=SEAT&&!EXT&&BK&&BK.p==null?'block':'none'; if(SEAT&&BK) cGo.textContent=BK.mode?'🚀 Salir al espacio en modo mecha':'🚀 Despegar: el ataque de la fragata'; cab.textContent=SEAT?'Bajar de Becky':'Subir a la cabina de Becky'; lad.style.display=(nb||nk)&&!EXT?'block':'none'; if(nb) lad.textContent='Subir al Teseo'; else if(nk) lad.textContent=BK.mode?'Plegar en vehículo':'Transformar en mecha';
+  const nb=nearBoard(), nk=nearBecky(); cab.style.display=(nk||SEAT)&&!EXT?'block':'none'; cGo.style.display=SEAT&&!EXT&&BK&&BK.p==null?'block':'none'; if(SEAT&&BK) cGo.textContent=BK.mode?'🚀 Salir al espacio en modo mecha':'🚀 Despegar: el ataque de la fragata'; cab.textContent=SEAT?'Bajar de Becky':'Subir a la cabina de Becky'; const nd=!nb&&!nk&&!SEAT?nearDoor():null; lad.style.display=(nb||nk||nd)&&!EXT?'block':'none'; if(nd) lad.textContent=nd.want?'🚪 Cerrar puerta':'🚪 Abrir puerta'; if(nb) lad.textContent='Subir al Teseo'; else if(nk) lad.textContent=BK.mode?'Plegar en vehículo':'Transformar en mecha';
   liftUI.style.display=(!EXT&&id&&id.startsWith('as'))?'flex':'none'; }
-lad.addEventListener('click',()=>{ if(nearBoard()) goTeseo(); else if(nearBecky()) transform(); });
+lad.addEventListener('click',()=>{ if(nearBoard()) goTeseo(); else if(nearBecky()) transform(); else useDoor(); });
 // ir dentro de Becky: la cámara se sienta en el puesto del piloto (en el vehículo o en el pecho del mecha) y puedes mirar alrededor; si la transformas estando dentro, subes con ella
 function seatBK(on){ SEAT=on; sfx('hatch'); if(BK){ BK.pv.visible=!on; BK.pm.visible=!on; } if(on){ yaw=Math.PI/2-0.35; pitch=-0.08; } }
 cab.addEventListener('click',()=>{ if(SEAT) seatBK(false); else if(nearBecky()) seatBK(true); });
@@ -906,7 +909,7 @@ function drawBP(){ const W=bp.clientWidth, H=bp.clientHeight, dpr=Math.min(devic
 bbp.addEventListener('click',()=>{ bp.style.display='block'; bp.scrollTop=0; bbp.setAttribute('aria-pressed','true'); drawBP(); document.getElementById('bpx').focus(); });
 document.getElementById('bpx').addEventListener('click',()=>{ bp.style.display='none'; bbp.setAttribute('aria-pressed','false'); });
 // ===== controles =====
-const keys={}; addEventListener('keydown',e=>{ keys[e.code]=true; if(e.code==='KeyE'){ if(nearBoard()) goTeseo(); else if(nearBecky()) transform(); } if(e.code==='KeyC'){ if(SEAT) seatBK(false); else if(nearBecky()) seatBK(true); } if(e.code==='Escape'&&bp.style.display==='block') document.getElementById('bpx').click(); }); addEventListener('keyup',e=>keys[e.code]=false);
+const keys={}; addEventListener('keydown',e=>{ keys[e.code]=true; if(e.code==='KeyE'){ if(nearBoard()) goTeseo(); else if(nearBecky()) transform(); else useDoor(); } if(e.code==='KeyC'){ if(SEAT) seatBK(false); else if(nearBecky()) seatBK(true); } if(e.code==='Escape'&&bp.style.display==='block') document.getElementById('bpx').click(); }); addEventListener('keyup',e=>keys[e.code]=false);
 const ptrs=new Map(); let pinch=0; cv.addEventListener('pointerdown',e=>{ ptrs.set(e.pointerId,[e.clientX,e.clientY]); }); cv.addEventListener('pointerup',e=>{ ptrs.delete(e.pointerId); pinch=0; }); cv.addEventListener('pointercancel',e=>{ ptrs.delete(e.pointerId); pinch=0; });
 let drag=null; cv.addEventListener('pointerdown',e=>{ drag={x:e.clientX,y:e.clientY,id:e.pointerId}; cv.setPointerCapture(e.pointerId); cv.style.cursor='grabbing'; });
 cv.addEventListener('pointermove',e=>{ if(ptrs.has(e.pointerId)) ptrs.set(e.pointerId,[e.clientX,e.clientY]); if(EXT&&ptrs.size===2){ const [a,b]=[...ptrs.values()], dd=Math.hypot(a[0]-b[0],a[1]-b[1]); if(pinch) er=Math.max(110,Math.min(1100,er*pinch/dd)); pinch=dd; return; } if(!drag||drag.id!==e.pointerId) return; if(EXT){ eth-=(e.clientX-drag.x)*0.006; eph=Math.max(-1.2,Math.min(1.3,eph+(e.clientY-drag.y)*0.004)); drag.x=e.clientX; drag.y=e.clientY; return; } yaw-=(e.clientX-drag.x)*0.005; pitch=Math.max(-1.2,Math.min(1.2,pitch-(e.clientY-drag.y)*0.004)); drag.x=e.clientX; drag.y=e.clientY; });
@@ -1078,7 +1081,7 @@ function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt;
   if(SEAT&&BK){ const P=(BK.mode?BK.mk:BK.bk).visible?(BK.mode?BK.pm:BK.pv):(BK.mode?BK.pv:BK.pm); P.userData.eye.getWorldPosition(cam.position); } else cam.position.set(px,py+1.62,pz); cam.rotation.set(pitch,yaw,0);
   sensorLights(dt);
   flick.forEach((p,i)=>{ p.intensity=Math.sin(t0*(2.3+i)+i*5)>-0.2?0.7:0.08; });
-  doorObjs.forEach(d=>{ const near=d.lvl===lvl&&Math.hypot(px-d.x,pz-d.z)<1.7; if(near&&!d.sn&&d.open<0.2) sfx('door'); d.sn=near; d.open+=((near?1:0)-d.open)*Math.min(1,dt*6); d.leaf.position.x=d.open*1.02; d.leaf.visible=d.open<0.97; });
+  doorObjs.forEach(d=>{ const dist=d.lvl===lvl?Math.hypot(px-d.x,pz-d.z):99; if(d.man){ if(dist>2.6) d.want=false; d.open+=((d.want?1:0)-d.open)*Math.min(1,dt*4); } else { const near=dist<1.7; if(near&&!d.sn&&d.open<0.2) sfx('door'); d.sn=near; d.open+=((near?1:0)-d.open)*Math.min(1,dt*6); } d.leaf.position.x=d.open*1.02; d.leaf.visible=d.open<0.97; });
   ambUpdate(); ui(); if(Math.round(t0*10)%2===0) drawMap(); ren.render(scene,cam); requestAnimationFrame(loop); }
 requestAnimationFrame(loop);
 window.__T={get s(){return {lvl,px,pz,py,yaw}}, get bk(){return BK&&{mode:BK.mode,p:BK.p,v:BK.bk.visible}}, set(l,x,z,y){ setLvl(l); px=x; pz=z; if(y!=null) yaw=y; }, spawnIn, ROOMS, free, obst};
