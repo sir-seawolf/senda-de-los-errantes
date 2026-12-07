@@ -203,7 +203,7 @@ const FANS=[];
   const sh=(x,z,y,face)=>{ const g=new THREE.Group(); g.position.set(x,y,z); g.rotation.y=face; grp.add(g); [-1,1].forEach(sd=>{ const o=new THREE.Mesh(B(0.55,2.1,0.05),sm); o.position.set(sd*0.95,0,0.14); g.add(o); }); };
   [57.5,61,64,72.5,76,79].forEach(x=>{ [2.1,6.0].forEach(y=>{ sh(x,Z1+0.02,y,0); sh(x,Z0-0.02,y,Math.PI); }); }); [38,43,48].forEach(z=>[2.1,6.0].forEach(y=>{ sh(X0-0.02,z,y,-Math.PI/2); sh(X1+0.02,z,y,Math.PI/2); })); }
 // interior planta baja: vestíbulo (centro), salón del té (oeste), biblioteca (este), cocina (fondo)
-wallZ(63,42,Z1,0.35,H1,M.paper,[[48,49.6]]); // la cocina es una sola pieza: el tabique empieza en el vestíbulo wallZ(73,Z0,Z1,0.35,H1,M.paper,[[48,49.6]]); wallX(42,63,73,0.35,H1,M.paper,[[67,69]]); wallX(42,X0,63,0.35,H1,M.paper,[[58,59.6]]);
+wallZ(63,42,Z1,0.35,H1,M.paper,[[48,49.6]]); /* la cocina es una sola pieza: el tabique empieza en el vestíbulo */ wallZ(73,Z0,Z1,0.35,H1,M.paper,[[48,49.6]]); wallX(42,63,73,0.35,H1,M.paper,[[67,69]]); wallX(42,X0,63,0.35,H1,M.paper,[[58,59.6]]);
 door(63,48,1.6,2.5,'z',{w:1,s:1},MD,0.35); door(73,48,1.6,2.5,'z',{w:1,s:-1},MD,0.35); door(67,42,2,2.5,'x',{w:1,s:1},MD,0.35); door(58,42,1.6,2.5,'x',{w:1,s:1},MD,0.35);
 // vestíbulo: escalera principal (se sube de verdad) que arranca frente a la puerta, alfombra roja, araña en el hueco
 { const N=13, tr=(ST.z1-ST.z0)/N, rs=(UF-0.35)/N, bal=cm(0x3a2416);
@@ -339,7 +339,7 @@ CASA.persona({body:0x4a5a3a,legs:0x2a3020,skin:0xd8b494,hair:0x3a2a1a},{en:'i3'}
     else { box(x0+0.55,z0+0.05,x1-0.04,z1-0.05,y+0.52,y+0.57,cm(col)); box(x0+0.1,z0+0.2,x0+0.48,z1-0.2,y+0.52,y+0.66,cm(0xf4f0e8)); box(x0-0.06,z0,x0+0.04,z1,y,y+1.05,M.wood); } BEDS.push({x0,z0,x1,z1,y,ms:grp.children.slice(n0),cas:1}); };
   const mesita=(x,z)=>{ box(x-0.25,z-0.22,x+0.25,z+0.22,0.15,0.7,M.wood,true); add(C(0.05,0.08,0.25,8),M.metal,x,0.83,z); add(new THREE.SphereGeometry(0.1,8,6),M.warm,x,1.0,z); };
   // tu habitación (noreste): cama contra la pared este, mesita, mesa con piezas de robot a medio arreglar, baúl, alfombra
-  camita(102.6,62.35,103.85,64.3,0x3a4a6a,true); add(C(0.05,0.08,0.25,8),M.metal,100.6,0.83,65.5); add(new THREE.SphereGeometry(0.1,8,6),M.warm,100.6,1.0,65.5); // la lámpara, sobre el baúl box(98.3,62.4,99.0,64.2,0.15,0.92,M.wood,true); box(98.25,62.4,99.05,64.2,0.92,0.96,M.wood);
+  camita(102.6,62.35,103.85,64.3,0x3a4a6a,true); add(C(0.05,0.08,0.25,8),M.metal,100.6,0.83,65.5); add(new THREE.SphereGeometry(0.1,8,6),M.warm,100.6,1.0,65.5); /* la lámpara, sobre el baúl */ box(98.3,62.4,99.0,64.2,0.15,0.92,M.wood,true); box(98.25,62.4,99.05,64.2,0.92,0.96,M.wood);
   add(new THREE.SphereGeometry(0.16,10,8),M.metal,98.6,1.12,62.9); add(B(0.3,0.08,0.5),M.dark,98.6,1.0,63.6); add(C(0.03,0.03,0.4,6),M.rust,98.7,1.0,63.2,Math.PI/2,0.4,0);
   box(100.3,65.2,101.5,65.85,0.15,0.6,cm(0x5a3a24),true); box(99.6,63.3,101.6,65.0,0.15,0.16,cm(0x6a3a2a));
   // segunda habitación (sureste, x 98–101,5): cama, armario, sillita y alfombra
