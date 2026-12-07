@@ -102,10 +102,12 @@ const PATHS=[[[55,45],[0,30]],[[113,62],[150,55]],[[68,56],[68,69]],[[81,62],[92
 PATHS.forEach(([a,b],i)=>{ const dx=b[0]-a[0], dz=b[1]-a[1], L=Math.hypot(dx,dz); const m=new THREE.Mesh(new THREE.PlaneGeometry(L+2,2.6),S(0xffffff,0,1,{map:rep(tGravel,L/2,1.3),polygonOffset:true,polygonOffsetFactor:-1-i,polygonOffsetUnits:-4-i*2})); m.rotation.set(-Math.PI/2,0,-Math.atan2(dz,dx)); m.position.set((a[0]+b[0])/2,0.03+i*0.006,(a[1]+b[1])/2); scene.add(m); });
 function nearPath(x,z,r){ return PATHS.some(([a,b])=>{ const dx=b[0]-a[0], dz=b[1]-a[1], t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz))); return Math.hypot(x-a[0]-t*dx,z-a[1]-t*dz)<r; }); }
 const inClear=(x,z,k)=>Math.pow((x-CL.x)/(CL.a*k),2)+Math.pow((z-CL.z)/(CL.b*k),2)<1;
+// cap. 5: el cráter de la cápsula y la trocha de vuelta por la jungla quedan sin árboles
+function capClaro(x,z){ if(Math.hypot(x-150,z-118)<11) return true; const ax=150,az=118,bx=121,bz=88, t=Math.max(0,Math.min(1,((x-ax)*(bx-ax)+(z-az)*(bz-az))/((bx-ax)**2+(bz-az)**2))); return Math.hypot(x-(ax+(bx-ax)*t),z-(az+(bz-az)*t))<3.2; }
 // árboles instanciados: troncos y copas; densos fuera del claro, dejando abiertas las sendas
 { const N=900, tr=new THREE.InstancedMesh(C(0.35,0.55,1,7),cm(0x4a3626),N), cp=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),cm(0x355a26),N), cp2=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),cm(0x2c4d22),N);
   const o=new THREE.Object3D(); let n=0; SEED=5;
-  for(let i=0;i<6000&&n<N;i++){ const x=-60+rnd()*270, z=-50+rnd()*210; if(inClear(x,z,1.04)||nearPath(x,z,3.2)) continue; const h=8+rnd()*14, s=0.8+rnd()*0.7;
+  for(let i=0;i<6000&&n<N;i++){ const x=-60+rnd()*270, z=-50+rnd()*210; if(inClear(x,z,1.04)||nearPath(x,z,3.2)||capClaro(x,z)) continue; const h=8+rnd()*14, s=0.8+rnd()*0.7;
     o.position.set(x,h/2,z); o.scale.set(s,h,s); o.rotation.set(0,rnd()*6,0); o.updateMatrix(); tr.setMatrixAt(n,o.matrix);
     o.position.set(x,h+1,z); const k=3+rnd()*4; o.scale.set(k,k*0.8,k); o.updateMatrix(); cp.setMatrixAt(n,o.matrix);
     o.position.set(x+rnd()*2-1,h-2,z+rnd()*2-1); o.scale.set(k*0.8,k*0.6,k*0.8); o.updateMatrix(); cp2.setMatrixAt(n,o.matrix); n++; }
@@ -590,8 +592,9 @@ let last=performance.now(), t0=0, stepT=0, mapT=0;
 function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt;
   let f=0,s=0; if(keys.KeyW||keys.ArrowUp)f+=1; if(keys.KeyS||keys.ArrowDown)f-=1; if(keys.KeyA)s-=1; if(keys.KeyD)s+=1; if(keys.ArrowLeft)yaw+=1.8*dt; if(keys.ArrowRight)yaw-=1.8*dt;
   f-=jv[1]; s+=jv[0]; const sp=(keys.ShiftLeft?4.0:2.2)*dt, L=Math.hypot(f,s); if(L>1){f/=L;s/=L;}
+  if(window.__peliCam){ f=0; s=0; } /* película: la cámara la lleva la escena */
   if(f||s){ const fx=-Math.sin(yaw), fz=-Math.cos(yaw), rx=Math.cos(yaw), rz=-Math.sin(yaw); tryMove((fx*f+rx*s)*sp,(fz*f+rz*s)*sp); stepT+=sp; if(stepT>0.8){ stepT=0; window.SFX&&SFX('step'); } }
-  camY+=(py+1.62-camY)*Math.min(1,dt*12); { const k=inHouse(px,pz)?0.4:1, hb=(RAIN?0.45:0.75)*k, sb=(RAIN?0.35:1.0)*k; hemi.groundColor.setHex(k<1?0x3a2a1e:0x2c3a22); if(hemi.intensity<1.5) hemi.intensity+=(hb-hemi.intensity)*Math.min(1,dt*3); sun.intensity+=(sb-sun.intensity)*Math.min(1,dt*3); } cam.position.set(px,camY,pz); if(RUNAS) RUNAS.material.opacity=0.42+Math.sin(t0*1.3)*0.13; cam.rotation.set(pitch,yaw,0);
+  camY+=(py+1.62-camY)*Math.min(1,dt*12); { const k=inHouse(px,pz)?0.4:1, hb=(RAIN?0.45:0.75)*k, sb=(RAIN?0.35:1.0)*k; hemi.groundColor.setHex(k<1?0x3a2a1e:0x2c3a22); if(hemi.intensity<1.5) hemi.intensity+=(hb-hemi.intensity)*Math.min(1,dt*3); sun.intensity+=(sb-sun.intensity)*Math.min(1,dt*3); } if(!window.__peliCam) cam.position.set(px,camY,pz); if(RUNAS) RUNAS.material.opacity=0.42+Math.sin(t0*1.3)*0.13; if(!window.__peliCam) cam.rotation.set(pitch,yaw,0);
   if(RAIN){ rainM.position.set(px,0,pz); const a=rainG2.attributes.position.array; for(let i=0;i<rainN;i++){ let y=a[i*6+1]-dt*22; if(y<0) y+=25; a[i*6+1]=y; a[i*6+4]=y-0.6; } rainG2.attributes.position.needsUpdate=true;
     if(Math.random()<dt*0.08){ hemi.intensity=2.2; setTimeout(()=>hemi.intensity=0.45*(inHouse(px,pz)?0.4:1),90); } }
   DOORS.forEach(d=>{ const near=Math.hypot(px-d.cx,pz-d.cz)<1.8&&Math.abs(py-d.y)<1.6; if(near&&!d.near&&d.o<0.2) window.SFX&&SFX('door'); d.near=near; d.o+=((near?1:0)-d.o)*Math.min(1,dt*5); d.piv.rotation.y=d.sw*d.o*1.45; });
@@ -626,10 +629,64 @@ window.SENDA={estetica:()=>({ // la finca: claro en la selva de Oasis, luz cáli
   entorno:{base:0x1a2414,mate:0.3,brillante:1.0,paneles:[[0xbfd8e8,1.6,0,9,0,14,14],[0xffe0b0,2.4,-8,4,-4,6,3],[0x4a7a3a,1.2,6,1,6,10,2]]},
   brillo:{fuerza:0.5,radio:0.4,umbral:0.92}, sombras:()=>CASA.gente.map(p=>[p.g,0.38,0.37]) }),
   ren:()=>ren,scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>false,keep:()=>[...SALON,...BEDS.flatMap(b=>b.ms),...DOORS.map(d=>d.piv),...CASA.gente.map(p=>p.g),...TALLER.gente.map(p=>p.g),LUISP].filter(Boolean),audio:()=>({AC,master}),audioInit:()=>audioInit()};
+// ===== capítulo 5 (capitulos/cap_05.json, pelicula.js): el cráter de la cápsula en la jungla, el meteoro, Totovía y el Hacedor =====
+const CAP5=(()=>{ const G=new THREE.Group(); scene.add(G); const dk=cm(0x2a2218), ash=cm(0x3a3a36), me=new THREE.MeshStandardMaterial({color:0x9aa2aa,metalness:0.7,roughness:0.35});
+  { const r=new THREE.Mesh(new THREE.TorusGeometry(5.2,1.1,8,28),dk); r.rotation.x=Math.PI/2; r.scale.z=0.35; r.position.set(150,0.1,118); G.add(r); const fl=new THREE.Mesh(new THREE.CircleGeometry(5.4,28),ash); fl.rotation.x=-Math.PI/2; fl.position.set(150,0.03,118); G.add(fl); }
+  const cap=new THREE.Group(); cap.position.set(150,0.9,118); cap.rotation.set(0.5,0.6,0.25); G.add(cap); { const b=new THREE.Mesh(new THREE.CylinderGeometry(0.85,0.95,2.8,14),me); b.rotation.z=Math.PI/2; cap.add(b); const n=new THREE.Mesh(new THREE.ConeGeometry(0.85,1.1,14),me); n.rotation.z=-Math.PI/2; n.position.x=1.95; cap.add(n);
+    const w=new THREE.Mesh(new THREE.PlaneGeometry(1.2,0.5),new THREE.MeshBasicMaterial({color:0x7fd0ff})); w.position.set(0.2,0.6,0.62); w.rotation.x=-0.8; cap.add(w); const sc=new THREE.Mesh(new THREE.CylinderGeometry(0.96,0.9,0.4,14),cm(0x1a1a1a)); sc.rotation.z=Math.PI/2; sc.position.x=-1.5; cap.add(sc); }
+  const humo=[]; for(let i=0;i<14;i++){ const p=new THREE.Mesh(new THREE.SphereGeometry(0.5,8,6),new THREE.MeshBasicMaterial({color:0x8a8a86,transparent:true,opacity:0.35,depthWrite:false})); p.userData.f=i/14; G.add(p); humo.push(p); }
+  // el meteoro: una estela que cruza el cielo hacia la jungla
+  const met=new THREE.Group(); { const h=new THREE.Mesh(new THREE.SphereGeometry(0.9,10,8),new THREE.MeshBasicMaterial({color:0xfff0c0,fog:false})); met.add(h); const tr=new THREE.Mesh(new THREE.ConeGeometry(0.9,26,10,1,true),new THREE.MeshBasicMaterial({color:0xffb050,transparent:true,opacity:0.55,depthWrite:false,fog:false})); tr.rotation.z=Math.PI/2; tr.position.x=-13; met.add(tr); } met.visible=false; scene.add(met);
+  // Totovía: túnica, barba blanca (figura sencilla hasta que haya modelo)
+  const TOT=new THREE.Group(); { const rob=cm(0x6a5a8a), sk=cm(0xd8b498), wh=cm(0xf0ece6); const b=new THREE.Mesh(new THREE.CylinderGeometry(0.2,0.42,1.45,12),rob); b.position.y=0.72; TOT.add(b); const hd=new THREE.Mesh(new THREE.SphereGeometry(0.15,12,10),sk); hd.position.y=1.6; TOT.add(hd);
+    const br=new THREE.Mesh(new THREE.ConeGeometry(0.12,0.38,10),wh); br.rotation.x=Math.PI; br.position.set(0,1.38,-0.1); TOT.add(br); const hr=new THREE.Mesh(new THREE.SphereGeometry(0.155,12,10,0,Math.PI*2,0,1.4),wh); hr.position.y=1.62; TOT.add(hr); [-1,1].forEach(sd=>{ const a=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.09,0.6,8),rob); a.position.set(0.25*sd,1.1,0); a.rotation.z=0.12*sd; TOT.add(a); }); } TOT.visible=false; scene.add(TOT);
+  const HAC=new THREE.Group(); HAC.visible=false; scene.add(HAC); const IST=new THREE.Group(); IST.visible=false; scene.add(IST); let okH=false, okI=false;
+  addEventListener('load',()=>{ if(!window.SENDA_MODELO) return; SENDA_MODELO.biblioteca('modelos/anim_teseo.glb');
+    SENDA_MODELO.poner('modelos/hacedor_oasis.glb',[HAC],{altura:1.823}).then(ok=>{ okH=!!ok; ['baston','katana_oculta'].forEach(n=>{ const k=HAC.getObjectByName(n); if(k) k.visible=false; }); });
+    SENDA_MODELO.poner('modelos/isthar.glb',[IST],{altura:1.67}).then(ok=>{ okI=!!ok; }); });
+  const an=(g,n,o)=>{ const d=g.userData.modelo; if(window.SENDA_MODELO&&d){ d.mixer.stopAllAction(); d.actual=null; SENDA_MODELO.anim(g,n,o); } }; /* sin mezclar con la pose anterior */
+  const L=(a,b,k)=>a+(b-a)*Math.max(0,Math.min(1,k));
+  let P=null, lluvia0=null;
+  const PRE={
+    cap05_la_mansion:{lluvia:true,cam:[68,1.7,92],viaje:[68,1.8,66],mira:[68,4,48],hac:{de:[68,88],a:[68,60.6],an:'Walk_Loop'},tot:[68,58.3,Math.PI]},
+    cap05_la_casita:{cam:[101.5,1.7,78],mira:[95,1.6,65],tot:{de:[99.5,73],a:[95.6,67.2]},hac:{de:[100.5,75],a:[96.8,68.6],an:'Walk_Loop'}},
+    cap05_el_taller:{jug:[106,64.2,0]},
+    cap05_el_meteoro:{cam:[68,1.7,58.7],mira:[85,13,100],hac:{de:[67.3,62],an:'Idle_Loop',ry:Math.PI},tot:[69,62.3,Math.PI],meteoro:true},
+    cap05_la_capsula:{jug:[143.5,112.5,-2.3],isthar:'capsula'},
+    cap05_dos_dias:{cam:[146.5,1.5,114],mira:[148.6,0.4,116.4],hac:{de:[148.0,115.6],an:'Crouch_Idle_Loop',ry:-2.3},isthar:'capsula'},
+    cap05_la_jungla:{jug:[146,114.5,0.75],isthar:'arrastra'},
+    cap05_solo:{cam:[127,1.6,96.5],mira:[124.5,0.5,92.8],hac:{de:[125.3,93.9],an:'Crouch_Idle_Loop',ry:2.4},isthar:'trocha'}
+  };
+  function ponerIsthar(k){ IST.visible=!!k&&okI; if(!k) return; const pos={capsula:[148.6,116.4,0.6],arrastra:[146.4,113.6,0.6],trocha:[124,92.3,2.3]}[k]; IST.position.set(pos[0],0,pos[1]); IST.rotation.y=pos[2]; an(IST,'LayToIdle',{congelar:0}); }
+  window.SENDA_ESCENA={
+    preparar(tr){ const p=PRE[tr.id]; P=p; if(!p) return; p._t=0;
+      if(lluvia0===null) lluvia0=RAIN; if(!!p.lluvia!==RAIN) document.getElementById('brain').click();
+      met.visible=!!p.meteoro; TOT.visible=!!p.tot; HAC.visible=!!p.hac&&okH; ponerIsthar(p.isthar);
+      if(p.jug){ window.__peliCam=false; px=p.jug[0]; pz=p.jug[1]; py=groundY(px,pz); yaw=p.jug[2]; pitch=-0.05; return; }
+      window.__peliCam=true; cam.position.set(...p.cam); cam.lookAt(...p.mira);
+      if(p.tot){ const t=Array.isArray(p.tot)?p.tot:null; if(t){ TOT.position.set(t[0],groundY(t[0],t[1]),t[1]); TOT.rotation.y=t[2]; } else TOT.position.set(p.tot.de[0],0,p.tot.de[1]); }
+      if(p.hac){ HAC.position.set(p.hac.de[0],0,p.hac.de[1]); if(p.hac.ry!=null) HAC.rotation.y=p.hac.ry; an(HAC,p.hac.an); } },
+    tick(dt,t,tr){ const p=P; if(!p) return; const D=tr.duracionS||30;
+      humo.forEach(h=>{ const f=(h.userData.f+t*0.08)%1; h.position.set(150+f*1.5,0.8+f*7,118+f*0.6); h.scale.setScalar(0.5+f*2.2); h.material.opacity=0.35*(1-f); });
+      if(p.jug){ if(p.isthar==='arrastra'&&IST.visible){ IST.position.set(px+Math.sin(yaw)*1.1,0,pz+Math.cos(yaw)*1.1); IST.rotation.y=yaw+Math.PI; } return; }
+      if(p.viaje){ const k=Math.min(1,t/(D*0.85)); cam.position.set(L(p.cam[0],p.viaje[0],k),L(p.cam[1],p.viaje[1],k),L(p.cam[2],p.viaje[2],k)); cam.lookAt(...p.mira); }
+      const mover=(g,m,v)=>{ if(!m||!m.a) return; const k=Math.min(1,t/(D*0.6)); g.position.set(L(m.de[0],m.a[0],k),0,L(m.de[1],m.a[1],k)); g.rotation.y=Math.atan2(-(m.a[0]-m.de[0]),-(m.a[1]-m.de[1])); if(k>=1&&g===HAC&&!m._q){ m._q=1; an(HAC,'Idle_Loop'); } };
+      mover(HAC,p.hac); if(p.tot&&!Array.isArray(p.tot)) mover(TOT,p.tot);
+      if(p.meteoro){ const k=((t-8)/9); met.visible=k>0&&k<1; met.position.set(L(40,150,k),L(60,4,k),L(140,118,k)); met.lookAt(150,0,118); met.rotateY(-Math.PI/2); } },
+    alTerminar(c){},
+    salir(){ window.__peliCam=false; P=null; met.visible=TOT.visible=HAC.visible=IST.visible=false; if(lluvia0!==null&&RAIN!==lluvia0) document.getElementById('brain').click(); lluvia0=null; }
+  };
+  return {G};
+})();
+window.SENDA_CAPITULOS=[{n:5,titulo:'La mansión del bosque',url:'capitulos/cap_05.json'}];
+addEventListener('load',()=>{ const m=/^#cap(\d+)$/.exec(location.hash), c=m&&SENDA_CAPITULOS.find(q=>q.n===+m[1]); if(c&&window.SENDA_PELICULA) setTimeout(()=>SENDA_PELICULA.jugar(c.url),2500); });
 window.__F={hit(x,z,y){ const L=y<2.2?obst:obst1; return {h:hAt(x,z,y),f:free(x,z,y),ob:L.filter(([a,b,c,d])=>x>a-R&&x<c+R&&z>b-R&&z<d+R)}; }, set(x,z,y,p,h){ px=x; pz=z; py=h!=null?h:groundY(x,z); if(y!=null) yaw=y; if(p!=null) pitch=p; }, get s(){ return {px,pz,py,yaw}; }};
 }
 </script>
 <script src="viaje.js"></script>
+<script src="reglas/reglas.js"></script>
+<script src="aventura.js"></script>
+<script src="pelicula.js"></script>
 <script src="sfx.js"></script>
 <script src="modelos.js"></script>
 <script src="props.js"></script>

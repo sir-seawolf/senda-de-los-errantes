@@ -1,0 +1,711 @@
+{
+  "formato": 1,
+  "capitulo": 5,
+  "titulo": "La mansión del bosque",
+  "arco": "I — El Zippo, la Distorsión y el Despertar",
+  "url": "https://elpeciodeseawolf.blogspot.com/2023/01/la-mansion-del-bosque.html",
+  "fuente": "BlogCapitulos/cap_05_La_mansion_del_bosque.md",
+  "resumen": "Totovía acoge al narrador en su mansión victoriana y le cede la casita de servicio. Allí resuelve la energía y, con la biblioteca de Totovía, construye a Luis un cuerpo DummyBot con tecnología de los Antiguos. Cae una cápsula de salvamento: dentro está Isthar, su hija, adulta, soldado e inconsciente. De vuelta por la jungla, Luis se adelanta a buscar ayuda y el narrador se queda solo arrastrándola.",
+  "recorrido": {
+    "mundo": "oasis",
+    "destino": "finca",
+    "url": "finca.html"
+  },
+  "modo": "mixto",
+  "tiempoAventura": {
+    "cantidad": 1,
+    "unidad": "dias"
+  },
+  "personajes": [
+    {
+      "id": "hacedor",
+      "nombre": "el Hacedor (Adrián Seawolf)",
+      "rol": "narrador",
+      "jugable": true,
+      "nota": "En los tramos jugables lo lleva el jugador con su ficha del QS (propuesta). Aspecto de antes de la Senda; aquí con la túnica vieja que le presta Totovía."
+    },
+    {
+      "id": "luis",
+      "nombre": "Luis",
+      "rol": "el amigo, ahora en un cuerpo DummyBot",
+      "jugable": false,
+      "nota": "Al principio, voz y pantalla del portátil; al final del capítulo ya tiene su cuerpo DummyBot (sin modelo todavía)."
+    },
+    {
+      "id": "totovia",
+      "nombre": "Totovía",
+      "rol": "anfitrión, dueño de la finca",
+      "jugable": false,
+      "nota": "Viste una túnica hermosa y habla castellano; colecciona libros de los Antiguos. Al Hacedor le resulta familiar."
+    },
+    {
+      "id": "isthar",
+      "nombre": "Isthar",
+      "rol": "hija del Hacedor",
+      "jugable": false,
+      "nota": "Aparenta unos 25 años; ropa de soldado y armas; brecha en la frente. Inconsciente todo el capítulo (cuerpo tendido o en brazos del Hacedor)."
+    }
+  ],
+  "tramos": [
+    {
+      "id": "cap05_la_mansion",
+      "tipo": "pelicula",
+      "titulo": "Una mansión que surge de la nada",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "finca",
+        "sala": "Jardín delantero",
+        "propuesta": true
+      },
+      "duracionS": 44,
+      "camara": {
+        "tipo": "travelling",
+        "desde": "el bosque, bajo la lluvia",
+        "hacia": "la mansión victoriana",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Walk_Loop",
+          "donde": "del bosque al porche",
+          "propuesta": true
+        },
+        {
+          "quien": "totovia",
+          "animacion": "Idle_Loop",
+          "donde": "en el porche",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "lluvia que amaina, bosque empapado",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 14,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Mientras caminaba por el bosque empapado por la tormenta, sentía que me perdía y me encontraba desesperado. Pero entonces vi algo que me hizo detenerme en seco: una mansión victoriana que parecía surgir de la nada."
+        },
+        {
+          "en": 15.5,
+          "dur": 11,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Un peculiar personaje, vestido con una túnica hermosa y hablando en castellano, salió a recibirme. Algo en él me resultó familiar, pero no lograba recordar qué era."
+        },
+        {
+          "en": 27,
+          "dur": 15,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Me ayudo a llegar y atendió mis heridas, así como me acompaño al baño a que me duchara, y me trajo una vieja, pero de muy buena factura túnica, que pude ponerme, no sin problemas debido a mi tamaño."
+        }
+      ]
+    },
+    {
+      "id": "cap05_la_casita",
+      "tipo": "pelicula",
+      "titulo": "La casita de servicio",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "finca",
+        "sala": "Jardín de la casita",
+        "propuesta": true
+      },
+      "duracionS": 59,
+      "camara": {
+        "tipo": "fija",
+        "desde": "el jardín sin cuidar",
+        "hacia": "la casita medio devorada por la vegetación",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "totovia",
+          "animacion": "Walk_Loop",
+          "donde": "hacia la casita",
+          "propuesta": true
+        },
+        {
+          "quien": "hacedor",
+          "animacion": "Walk_Loop",
+          "donde": "detrás de Totovía",
+          "propuesta": true
+        }
+      ],
+      "textos": [
+        {
+          "en": 1,
+          "dur": 15,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Acepté de buena gana su oferta de refugio y ayuda. Él me ofreció una sencilla comida, y mientras me contaba que podía quedarme allí, en una pequeña casa de servicio que se encontraba cerca de la principal."
+        },
+        {
+          "en": 16.5,
+          "dur": 17,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Cuando me llevo hasta ella, mi impresión fue que se trataba de la típica casita de servicio, que en su tiempo vi en mi viaje a Inglaterra, que parecía medio devorada por la vegetación, de un jardín que llevaba años sin ser cuidado."
+        },
+        {
+          "en": 34,
+          "dur": 8,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El lugar era un verdadero trastero, lleno de chatarra y pequeños electrodomésticos, cables y piezas de robots."
+        },
+        {
+          "en": 42.5,
+          "dur": 15,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Agradecido, le ofrecí cuidar la casa y arreglar el jardín a cambio de poder quedarme allí, el me dio total libertad y aceptó, creo que la compañía era suficiente pago, pero no pretendía estar allí por nada."
+        }
+      ]
+    },
+    {
+      "id": "cap05_el_taller",
+      "tipo": "jugable",
+      "titulo": "Un LEGO de los Antiguos",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "finca",
+        "sala": "Taller",
+        "propuesta": true
+      },
+      "duracionS": 66,
+      "camara": {
+        "tipo": "libre",
+        "desde": "la entrada del taller",
+        "hacia": "el banco de trabajo",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Sitting_Idle_Loop",
+          "donde": "en el banco de trabajo",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "chispas, zumbido de piezas viejas",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 12,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Así que comencé a trabajar en el jardín, y fui despejando la pequeña casa. Solo tenía una planta, una cocina-comedor, un par de habitaciones y un pequeño baño."
+        },
+        {
+          "en": 13.5,
+          "dur": 17,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El resto del tiempo, tras solucionar el inicial problema de la energía, era poder crear para mi compañero un dispositivo más cómodo. Así que por medio de algún hardware y con la ayuda de miles de manuales y mucha constancia y paciencia."
+        },
+        {
+          "en": 31,
+          "dur": 10,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Lo que parecía chatarra y antiguo resultó ser, en realidad, tecnología muy avanzada de una civilización que vivía allí antes de caer en el declive."
+        },
+        {
+          "en": 41.5,
+          "dur": 23,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Aprendí poco a poco el lenguaje que usaban, y me pareció tan absolutamente natural y comprensible, como si yo mismo lo hubiese ideado, la increíble modularidad y compatibilidad, convertía, los montajes en una especie de LEGO, y todo ello gracias a los libros y a la gran biblioteca de mi anfitrión, Totovía, quien coleccionaba estos y los atesoraba como joyas."
+        }
+      ]
+    },
+    {
+      "id": "cap05_el_meteoro",
+      "tipo": "pelicula",
+      "titulo": "Algo cae del cielo",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "finca",
+        "sala": "Jardín delantero",
+        "propuesta": true
+      },
+      "duracionS": 49,
+      "camara": {
+        "tipo": "fija",
+        "desde": "el jardín",
+        "hacia": "el cielo y la estela del meteoro",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Idle_Loop",
+          "donde": "mirando al cielo",
+          "propuesta": true
+        },
+        {
+          "quien": "totovia",
+          "animacion": "Idle_Loop",
+          "donde": "junto al Hacedor",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "silbido lejano, impacto sordo",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 12,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Con el tiempo, mi amigo Luis y yo desarrollamos una amistad muy especial, casi de complicidad, y también con Totovía, que se unía a esta extraña comunidad como uno más."
+        },
+        {
+          "en": 13.5,
+          "dur": 10,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Hasta que un día vimos caer un meteoro, Totovía nos dijo que era alguna suerte de cápsula o nave que caía a la Tierra."
+        },
+        {
+          "en": 24,
+          "dur": 10,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Con los nuevos medios que habíamos creado y utilizado gracias a la tecnología avanzada, detectamos que se trataba de una cápsula de salvamento."
+        },
+        {
+          "en": 34.5,
+          "dur": 13,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Me dirigí al bosque tan pronto como pude para buscar supervivientes, no sin antes tomar provisiones, algún material de primeros auxilios, y lamentando la aparente inexistencia de medios de comunicación de largo alcance."
+        }
+      ]
+    },
+    {
+      "id": "cap05_la_capsula",
+      "tipo": "jugable",
+      "titulo": "La que estaba dentro era mi hija",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "selva",
+        "sala": "Cápsula",
+        "propuesta": true
+      },
+      "duracionS": 66,
+      "camara": {
+        "tipo": "libre",
+        "desde": "el borde del cráter",
+        "hacia": "la cápsula humeante",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Crouch_Idle_Loop",
+          "donde": "junto a la cápsula",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "vapores, metal que se enfría",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 15,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Cuando llegué allí tras casi un día de viaje, lo primero que hice fue abrir la cápsula. Mi sorpresa fue mayúscula. ¡La que estaba dentro era mi hija, Isthar! Pero mayor, aparentaba como de unos 25 años."
+        },
+        {
+          "en": 16.5,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Su ropa la identificaba como un soldado y llevaba armas."
+        },
+        {
+          "en": 22,
+          "dur": 15,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Con esfuerzo y determinación, logré sacar su cuerpo de entre los restos de la cápsula. Mi mente no dejaba de dar vueltas a lo que podría haberle sucedido y por qué había aparecido allí y con esa edad."
+        },
+        {
+          "en": 37.5,
+          "dur": 9,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Pasaron mil teorías, viajes en el tiempo, dimensiones, velocidad, mundos paralelos. Pero no me cabía duda se trataba de mi hija."
+        },
+        {
+          "en": 47,
+          "dur": 17,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "A pesar de que parecía estar sana y fuerte, una brecha en su frente y la inflamación no auguraban nada bueno. La saqué de la cápsula sobre todo intentando alejarla de los vapores. Pero no despertaba, a pesar de mis intentos de reanimarla."
+        }
+      ]
+    },
+    {
+      "id": "cap05_dos_dias",
+      "tipo": "pelicula",
+      "titulo": "Hasta dónde podría llegar",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "selva",
+        "sala": "Cápsula",
+        "propuesta": true
+      },
+      "duracionS": 21,
+      "camara": {
+        "tipo": "fija",
+        "desde": "detrás del Hacedor",
+        "hacia": "Isthar tendida",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Crouch_Idle_Loop",
+          "donde": "junto a Isthar",
+          "propuesta": true
+        }
+      ],
+      "textos": [
+        {
+          "en": 1,
+          "dur": 18,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Necesitaba ayuda, pero fácilmente me costaría casi dos días regresar a casa de Totovía con ella, lleno de miedo y preocupación. Pensé, que me encontraba muy bien, la comida sana, el aire libre y el ejercicio, pero mi corazón me diría hasta dónde podría llegar."
+        }
+      ]
+    },
+    {
+      "id": "cap05_la_jungla",
+      "tipo": "jugable",
+      "titulo": "Más fantasmas del pasado",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "selva",
+        "sala": "Jungla",
+        "propuesta": true
+      },
+      "duracionS": 50,
+      "camara": {
+        "tipo": "libre",
+        "desde": "detrás del Hacedor",
+        "hacia": "la jungla",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Walk_Loop",
+          "donde": "arrastrando a Isthar",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "tormenta, pájaros, hojas; gruñidos y garras a lo lejos",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 17,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Mientras caminaba por la jungla, empapado por la tormenta, sentía el aire fresco y húmedo en mi piel y el suelo blando bajo mis pies. Los sonidos de la naturaleza me rodeaban: el canto de los pájaros y el crujir de las hojas."
+        },
+        {
+          "en": 18.5,
+          "dur": 14,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Pero también había otras criaturas allí, más peligrosas: oía el gruñido de las fieras y el rasgar de sus garras en alguna superficie, me dije que quizás mi imaginación era responsable de esa parte."
+        },
+        {
+          "en": 33,
+          "dur": 15,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Con mi hija habían regresado también más fantasmas del pasado. Tenía mis dudas sobre si conseguiría llegar a la mansión y no me atrevía a dejarla sola. Aun así, mi preocupación por ella era mayor que cualquier miedo."
+        }
+      ]
+    },
+    {
+      "id": "cap05_solo",
+      "tipo": "pelicula",
+      "titulo": "Pero sería suficiente",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "selva",
+        "sala": "Jungla",
+        "propuesta": true
+      },
+      "duracionS": 58,
+      "camara": {
+        "tipo": "fija",
+        "desde": "la espesura",
+        "hacia": "el Hacedor solo con Isthar",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Crouch_Idle_Loop",
+          "donde": "junto a Isthar",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "gruñidos cada vez más cerca",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 17,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Así que con la ayuda de mi amigo Luis, en su nuevo cuerpo DummyBot, me ayudo, tanto como podía, pero no era suficiente, ambos sabíamos que necesitábamos ayuda. Así que lo hablamos y se ofreció a adelantarse para buscar la ayuda de Totovía."
+        },
+        {
+          "en": 18.5,
+          "dur": 14,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Mientras tanto, mi amigo Luis trataba de quitar hierro al hecho de que se fuera y me dejara solo en el bosque. \"¿Te crees que alguien se comería a alguien tan feo como tú?\", bromeó."
+        },
+        {
+          "en": 33,
+          "dur": 6,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Aunque intenté sonreír, no podía evitar sentirme preocupado por lo que pudiera pasar."
+        },
+        {
+          "en": 39.5,
+          "dur": 17,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Sobre todo, ahora consciente de que estaba solo de que me encontraba en la jungla, cada vez oyendo más cerca a criaturas que no podía identificar, mientras intentaba arrastrar el cuerpo de mi hija. Haría lo necesario para que ambos sobreviviéramos. Pero sería suficiente."
+        }
+      ]
+    }
+  ],
+  "puntosDeTirada": [
+    {
+      "id": "cap05_energia",
+      "tramo": "cap05_el_taller",
+      "habilidad": "Electrónica",
+      "dificultad": "normal",
+      "fallo": {
+        "modo": "ambos",
+        "tiempo": {
+          "cantidad": 1,
+          "unidad": "dias"
+        },
+        "recursos": [
+          {
+            "recurso": "componentes_basicos",
+            "cantidad": 1
+          }
+        ]
+      },
+      "siExito": {
+        "texto": "La casita vuelve a tener energía."
+      },
+      "siFallo": {
+        "texto": "Un cortocircuito: otro día entre cables y piezas quemadas."
+      },
+      "canon": "Lo resuelve («tras solucionar el inicial problema de la energía»)."
+    },
+    {
+      "id": "cap05_cuerpo_dummybot",
+      "tramo": "cap05_el_taller",
+      "habilidad": "Diseño Hardware",
+      "dificultad": "dificil",
+      "fallo": {
+        "modo": "ambos",
+        "tiempo": {
+          "cantidad": 3,
+          "unidad": "dias"
+        },
+        "recursos": [
+          {
+            "recurso": "componentes_basicos",
+            "cantidad": 1
+          }
+        ]
+      },
+      "siExito": {
+        "texto": "Las piezas encajan como un LEGO: Luis tiene un cuerpo."
+      },
+      "siFallo": {
+        "texto": "Los manuales no bastan todavía: más días de prueba y error."
+      },
+      "canon": "Lo consigue: al final del capítulo Luis va «en su nuevo cuerpo DummyBot»."
+    },
+    {
+      "id": "cap05_abrir_capsula",
+      "tramo": "cap05_la_capsula",
+      "habilidad": "Mecánica",
+      "dificultad": "normal",
+      "fallo": {
+        "modo": "tiempo",
+        "tiempo": {
+          "cantidad": 10,
+          "unidad": "minutos"
+        }
+      },
+      "siExito": {
+        "texto": "La escotilla cede."
+      },
+      "siFallo": {
+        "texto": "La escotilla no cede y los vapores salen a borbotones."
+      },
+      "canon": "La abre y saca a Isthar «con esfuerzo y determinación»."
+    },
+    {
+      "id": "cap05_reanimar",
+      "tramo": "cap05_la_capsula",
+      "habilidad": "Primeros Auxilios",
+      "dificultad": "dificil",
+      "fallo": {
+        "modo": "tiempo",
+        "tiempo": {
+          "cantidad": 10,
+          "unidad": "minutos"
+        }
+      },
+      "siExito": {
+        "texto": "La brecha deja de sangrar. Respira, pero no despierta."
+      },
+      "siFallo": {
+        "texto": "No hay forma de que reaccione."
+      },
+      "canon": "Isthar NO despierta en todo el capítulo, se acierte o no: el éxito solo la estabiliza."
+    },
+    {
+      "id": "cap05_arrastrarla",
+      "tramo": "cap05_la_jungla",
+      "habilidad": "Resistir",
+      "dificultad": "dificil",
+      "fallo": {
+        "modo": "tiempo",
+        "tiempo": {
+          "cantidad": 2,
+          "unidad": "horas"
+        }
+      },
+      "siExito": {
+        "texto": "Un paso tras otro, sin soltarla."
+      },
+      "siFallo": {
+        "texto": "Las piernas fallan: hay que parar a recuperar el aliento."
+      },
+      "canon": "Sigue avanzando con ella; no la deja sola."
+    },
+    {
+      "id": "cap05_las_fieras",
+      "tramo": "cap05_la_jungla",
+      "habilidad": "Alerta",
+      "dificultad": "normal",
+      "fallo": {
+        "modo": "tiempo",
+        "tiempo": {
+          "cantidad": 1,
+          "unidad": "horas"
+        }
+      },
+      "siExito": {
+        "texto": "Los gruñidos vienen del este: mejor rodear por el oeste."
+      },
+      "siFallo": {
+        "texto": "Un rodeo de más por miedo a lo que se oye."
+      },
+      "canon": "Las fieras no atacan en este capítulo: solo se oyen, cada vez más cerca."
+    }
+  ],
+  "hitos": [
+    {
+      "id": "cap05_refugio_en_la_finca",
+      "texto": "Totovía te acoge en la casita de servicio de la finca.",
+      "cuando": {
+        "alTerminarTramo": "cap05_la_casita"
+      }
+    },
+    {
+      "id": "cap05_cuerpo_para_luis",
+      "texto": "Luis tiene un cuerpo DummyBot.",
+      "cuando": {
+        "alTerminarTramo": "cap05_el_taller"
+      }
+    },
+    {
+      "id": "cap05_isthar",
+      "texto": "Dentro de la cápsula estaba Isthar.",
+      "cuando": {
+        "alTerminarTramo": "cap05_la_capsula"
+      }
+    },
+    {
+      "id": "cap05_luis_se_adelanta",
+      "texto": "Luis se adelanta a buscar a Totovía; te quedas solo con Isthar.",
+      "cuando": {
+        "alTerminarTramo": "cap05_solo"
+      }
+    }
+  ],
+  "siguiente": {
+    "capitulo": 6,
+    "recorrido": "finca",
+    "url": "finca.html",
+    "nota": "El capítulo 6 sigue en la finca de Totovía (viajes.json: caps. 5, 6, 10, 11, 13)."
+  },
+  "avisosCanon": [
+    "Hecho: el capítulo 4 acaba ante «una pequeña casa de estilo colonial inglés que parecía abandonada» y el 5 empieza con «una mansión victoriana que parecía surgir de la nada». Como la casa colonial es la finca (decisión de Miguel), la puesta en escena hace llegar la calzada al Jardín delantero. Propuesta: el cap. 4 vería la casita de servicio o el lateral de la mansión.",
+    "Totovía dice que la cápsula «caía a la Tierra», pero la finca está en Oasis (decisión del 7-12-2026). Se deja literal. ¿Es una forma de hablar de Totovía o un dato que hay que tener en cuenta?",
+    "Los tramos jugables (taller, cápsula, jungla) los lleva el jugador como el Hacedor, con su ficha del QS. Cada fallo solo cuesta tiempo o componentes y nunca cambia lo que pasa en el capítulo: Isthar no despierta y las fieras no atacan. Es una propuesta: se pueden volver película quitando sus puntos de tirada.",
+    "enPantalla corrige solo en pantalla las tildes del blog (ayudó, acompañó, llevó, él). El dato sigue literal. Si se quiere, se puede corregir también el MD del blog."
+  ],
+  "enPantalla": [
+    [
+      "Me ayudo a llegar",
+      "Me ayudó a llegar"
+    ],
+    [
+      "me acompaño al baño",
+      "me acompañó al baño"
+    ],
+    [
+      "Cuando me llevo hasta ella",
+      "Cuando me llevó hasta ella"
+    ],
+    [
+      "el me dio total libertad",
+      "él me dio total libertad"
+    ],
+    [
+      "me ayudo, tanto como podía",
+      "me ayudó, tanto como podía"
+    ]
+  ]
+}

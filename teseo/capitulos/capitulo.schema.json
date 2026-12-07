@@ -27,7 +27,7 @@
     "tramos": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/tramo" } },
     "puntosDeTirada": { "type": "array", "items": { "$ref": "#/$defs/puntoDeTirada" } },
     "hitos": { "type": "array", "items": { "$ref": "#/$defs/hito" } },
-    "siguiente": { "type": "object", "properties": { "capitulo": { "type": "integer" }, "nota": { "type": "string" } } },
+    "siguiente": { "type": "object", "description": "Adónde lleva el final del capítulo.", "properties": { "capitulo": { "type": "integer" }, "recorrido": { "type": "string" }, "url": { "type": "string" }, "nota": { "type": "string" } } },
     "avisosCanon": { "type": "array", "items": { "type": "string" }, "description": "Choques o dudas de canon pendientes de decisión de Miguel. No se resuelven en los datos." },
     "enPantalla": {
       "type": "array",
@@ -79,6 +79,7 @@
           "required": ["recorrido"],
           "additionalProperties": false,
           "properties": {
+            "mundo": { "type": "string", "description": "id de mundo de viajes.json (si difiere del del capítulo)." },
             "recorrido": { "type": "string", "description": "id de destino de viajes.json." },
             "sala": { "type": "string", "description": "Nombre de sala/zona del recorrido (el que muestra el panel)." },
             "exterior": { "type": "boolean" },

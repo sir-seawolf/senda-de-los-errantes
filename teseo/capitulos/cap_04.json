@@ -90,9 +90,10 @@
       "tipo": "pelicula",
       "titulo": "No estamos más en Kansas",
       "lugar": {
+        "mundo": "oasis",
         "recorrido": "selva",
         "sala": "Ruinas",
-        "propuesta": true
+        "propuesta": false
       },
       "duracionS": 35,
       "camara": {
@@ -156,9 +157,10 @@
       "tipo": "pelicula",
       "titulo": "Un templo a las redes sociales",
       "lugar": {
+        "mundo": "oasis",
         "recorrido": "selva",
         "sala": "Ruinas",
-        "propuesta": true
+        "propuesta": false
       },
       "duracionS": 91,
       "camara": {
@@ -229,9 +231,10 @@
       "tipo": "pelicula",
       "titulo": "Una mala noche",
       "lugar": {
+        "mundo": "oasis",
         "recorrido": "selva",
         "sala": "Tronco hueco",
-        "propuesta": true
+        "propuesta": false
       },
       "duracionS": 79,
       "camara": {
@@ -302,9 +305,10 @@
       "tipo": "pelicula",
       "titulo": "La tormenta cesa",
       "lugar": {
+        "mundo": "oasis",
         "recorrido": "selva",
         "sala": "Claro",
-        "propuesta": true
+        "propuesta": false
       },
       "duracionS": 26,
       "camara": {
@@ -347,9 +351,10 @@
       "tipo": "pelicula",
       "titulo": "Olor a beicon",
       "lugar": {
-        "recorrido": "finca",
-        "exterior": true,
-        "propuesta": true
+        "mundo": "oasis",
+        "recorrido": "selva",
+        "sala": "Calzada",
+        "propuesta": false
       },
       "duracionS": 69,
       "camara": {
@@ -435,11 +440,11 @@
   ],
   "siguiente": {
     "capitulo": 5,
-    "nota": "El capítulo 5 (La mansión del bosque) se juega en finca.html."
+    "recorrido": "finca",
+    "url": "finca.html",
+    "nota": "La casa colonial del final es la finca de Totovía: la película lleva a finca.html, donde empieza el capítulo 5 (La mansión del bosque)."
   },
   "avisosCanon": [
-    "Película sobre un decorado sencillo hasta que haya recorrido (acuerdo con teseo/, 7-12-2026): sin puntos de tirada. Los recorridos `casa_campo` y `selva` (mundo `tierra`) son ids propuestos: no existen aún en viajes.json.",
-    "¿Las falsas ruinas griegas de la selva son las mismas ruinas del capítulo 7 (ruinas.html)? No se asume: van en un decorado «selva» propio.",
-    "La casa colonial inglesa del final parece la de La mansión del bosque (cap. 5, finca.html), y por eso el último tramo usa el exterior de la finca como propuesta. Confirmar."
+    "Película sobre un decorado sencillo hasta que haya recorrido (acuerdo con teseo/, 7-12-2026): sin puntos de tirada."
   ]
 }

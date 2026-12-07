@@ -402,7 +402,7 @@
     "capitulo": 4
   },
   "avisosCanon": [
-    "Película sobre un decorado sencillo hasta que haya recorrido (acuerdo con teseo/, 7-12-2026): sin puntos de tirada. Los recorridos `casa_campo` y `selva` (mundo `tierra`) son ids propuestos: no existen aún en viajes.json.",
+    "Película sobre un decorado sencillo hasta que haya recorrido (acuerdo con teseo/, 7-12-2026): sin puntos de tirada.",
     "El capítulo 2 dice «a más de doce kilómetros de Cuenca» y el 3, «Estamos a 15 kilómetros de la ciudad». Se dejan los dos textos tal cual.",
     "Aquí el narrador se llama «Miguel» («Calma, Miguel, no es para tanto»); el personaje es `hacedor`, con nombreEnCapitulo «Miguel»."
   ]

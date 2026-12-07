@@ -8,6 +8,8 @@
         3,
         4
       ],
+      "mundo": "tierra",
+      "url": "tierra.html",
       "nota": "Tierra, antes de la Senda. Decorado sencillo hasta que haya recorrido.",
       "salas": [
         {
@@ -154,9 +156,12 @@
     "selva": {
       "nombre": "Selva con falsas ruinas griegas",
       "capitulos": [
-        4
+        4,
+        5
       ],
-      "nota": "Primer lugar tras la desconexión. No se asume que sea el mismo de ruinas.html (cap. 7): ver avisosCanon de cap_04.",
+      "mundo": "oasis",
+      "url": "tierra.html#selva",
+      "nota": "Primer lugar tras la desconexión, en Oasis. Canon (Miguel, 7-12-2026): son las mismas falsas ruinas del capítulo 7 (ruinas.html), y la casa colonial al final de la calzada es la finca de Totovía (finca.html).",
       "salas": [
         {
           "nombre": "Ruinas",
@@ -201,6 +206,34 @@
               "cita": "una pequeña casa de estilo colonial inglés que parecía abandonada"
             }
           ]
+        },
+        {
+          "nombre": "Cápsula",
+          "propuesta": true,
+          "citas": [
+            {
+              "capitulo": 5,
+              "cita": "detectamos que se trataba de una cápsula de salvamento"
+            },
+            {
+              "capitulo": 5,
+              "cita": "La saqué de la cápsula sobre todo intentando alejarla de los vapores"
+            }
+          ]
+        },
+        {
+          "nombre": "Jungla",
+          "propuesta": true,
+          "citas": [
+            {
+              "capitulo": 5,
+              "cita": "el canto de los pájaros y el crujir de las hojas"
+            },
+            {
+              "capitulo": 5,
+              "cita": "oía el gruñido de las fieras y el rasgar de sus garras en alguna superficie"
+            }
+          ]
         }
       ],
       "objetos": [
@@ -208,9 +241,75 @@
         "columnas y frontones de imitación",
         "vegetación densa",
         "tronco hueco",
-        "calzada empedrada"
+        "calzada empedrada",
+        "cápsula de salvamento con vapores (cap. 5)"
       ],
       "clima": "tormenta tropical de noche (lluvia intensa, rayos, viento); amanecer despejado"
+    },
+    "finca": {
+      "nombre": "La finca de Totovía",
+      "capitulos": [
+        5
+      ],
+      "mundo": "oasis",
+      "url": "finca.html",
+      "nota": "Ya existe en teseo/ (finca.html). Citas del cap. 5 para contrastar el decorado; las salas que usa el cap. 5 son Jardín delantero, Jardín de la casita y Taller (propuesta).",
+      "salas": [
+        {
+          "nombre": "Mansión",
+          "citas": [
+            {
+              "capitulo": 5,
+              "cita": "una mansión victoriana que parecía surgir de la nada"
+            }
+          ]
+        },
+        {
+          "nombre": "Casita",
+          "citas": [
+            {
+              "capitulo": 5,
+              "cita": "una pequeña casa de servicio que se encontraba cerca de la principal"
+            },
+            {
+              "capitulo": 5,
+              "cita": "parecía medio devorada por la vegetación, de un jardín que llevaba años sin ser cuidado"
+            },
+            {
+              "capitulo": 5,
+              "cita": "Solo tenía una planta, una cocina-comedor, un par de habitaciones y un pequeño baño"
+            }
+          ]
+        },
+        {
+          "nombre": "Taller",
+          "citas": [
+            {
+              "capitulo": 5,
+              "cita": "El lugar era un verdadero trastero, lleno de chatarra y pequeños electrodomésticos, cables y piezas de robots"
+            },
+            {
+              "capitulo": 5,
+              "cita": "convertía, los montajes en una especie de LEGO"
+            }
+          ]
+        },
+        {
+          "nombre": "Biblioteca",
+          "citas": [
+            {
+              "capitulo": 5,
+              "cita": "la gran biblioteca de mi anfitrión, Totovía, quien coleccionaba estos y los atesoraba como joyas"
+            }
+          ]
+        }
+      ],
+      "objetos": [
+        "túnica vieja de buena factura",
+        "chatarra, pequeños electrodomésticos, cables y piezas de robots",
+        "manuales de los Antiguos",
+        "cuerpo DummyBot de Luis"
+      ]
     }
   }
 }
