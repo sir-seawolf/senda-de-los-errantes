@@ -248,14 +248,15 @@ function los(ax,az,bx,bz){ const d=Math.hypot(bx-ax,bz-az), n=Math.ceil(d/0.4); 
 function sees(G){ if(G.down||UNDER) return false; const gx=G.g.position.x, gz=G.g.position.z, dx=px-gx, dz=pz-gz, d=Math.hypot(dx,dz); if(d<0.7) return true; if(d>VR()) return false;
   const fx=-Math.sin(G.g.rotation.y), fz=-Math.cos(G.g.rotation.y); if((dx*fx+dz*fz)/d<Math.cos(HALF)) return false; return los(gx,gz,px,pz); }
 let SUSP=0, CAUGHT=0; const alarm=document.getElementById('alarm');
-function updGuards(dt){ GUARDS.forEach(G=>{ if(G.down) return; const p=G.path, a=p[G.seg], b=p[(G.seg+1)%p.length], L=Math.hypot(b[0]-a[0],b[1]-a[1]);
+const FA=(G,n)=>window.SENDA_MODELO&&G.g.userData.modelo&&SENDA_MODELO.anim(G.g,n);
+function updGuards(dt){ GUARDS.forEach(G=>{ if(G.down) return; FA(G,G.wait>0?'Pistol_Idle_Loop':'walk'); const p=G.path, a=p[G.seg], b=p[(G.seg+1)%p.length], L=Math.hypot(b[0]-a[0],b[1]-a[1]);
     if(G.wait>0){ G.wait-=dt; G.g.rotation.y+=Math.sin(t0*1.3)*dt*0.9; } else { G.t+=G.speed*dt/L; if(G.t>=1){ G.t=0; G.seg=(G.seg+1)%p.length; G.wait=1.5+Math.random()*1.5; } const x=a[0]+(b[0]-a[0])*G.t, z=a[1]+(b[1]-a[1])*G.t;
       const ty=Math.atan2(-(b[0]-a[0]),-(b[1]-a[1])); let dy=ty-G.g.rotation.y; dy=Math.atan2(Math.sin(dy),Math.cos(dy)); G.g.rotation.y+=dy*Math.min(1,dt*4); G.g.position.set(x,0,z); } });
   const seen=GUARDS.some(sees); SUSP=Math.max(0,Math.min(1,SUSP+(seen?dt*(DAY?1.3:0.9):-dt*0.35))); alarm.style.opacity=String(SUSP*0.9);
   if(seen&&SUSP>0.25&&Math.random()<dt*2) window.SFX&&SFX('beep');
   if(SUSP>=1){ SUSP=0; CAUGHT++; window.SFX&&SFX('alarm'); say('¡Alto! ¡Federales! Te han visto. Huyes a la jungla y vuelves a intentarlo desde el sendero.'); px=126; pz=44; yaw=Math.PI/2; } }
 function behind(G){ const gx=G.g.position.x, gz=G.g.position.z, dx=px-gx, dz=pz-gz, d=Math.hypot(dx,dz); if(d>1.7) return false; const fx=-Math.sin(G.g.rotation.y), fz=-Math.cos(G.g.rotation.y); return (dx*fx+dz*fz)/d<-0.3; }
-function takedown(G){ G.down=true; G.g.rotation.set(-Math.PI/2,G.g.rotation.y,0); G.g.position.y=0.18; G.lamp.visible=G.pool.visible=false; G.sp.intensity=0; window.SFX&&SFX('hit'); say('Un golpe seco y el federal cae sin un ruido. Dormirá un buen rato.'); }
+function takedown(G){ G.down=true; if(G.g.userData.modelo){ FA(G,'Death01'); } else { G.g.rotation.set(-Math.PI/2,G.g.rotation.y,0); G.g.position.y=0.18; } G.lamp.visible=G.pool.visible=false; G.sp.intensity=0; window.SFX&&SFX('hit'); say('Un golpe seco y el federal cae sin un ruido. Dormirá un buen rato.'); }
 // ===== incursión: trampillas, búnker, botín =====
 const NEED={energía:2,comunicaciones:2}, BAG={energía:0,comunicaciones:0}; const bag=document.getElementById('bag'); let DONE=false;
 function drawBag(){ bag.style.display=UNDER||BAG.energía||BAG.comunicaciones?'block':'none'; bag.textContent=`🎒 Energía ${BAG.energía}/${NEED.energía} · Comunicaciones ${BAG.comunicaciones}/${NEED.comunicaciones}`; }
@@ -266,7 +267,7 @@ function leave(){ UNDER=false; px=87.6; pz=66; yaw=-Math.PI/2; setDay(DAY); wind
     try{ const r=JSON.parse(localStorage.getItem('ruinasRecords')||'{}'); r.hechas=(r.hechas||0)+1; if(!CAUGHT) r.limpias=(r.limpias||0)+1; localStorage.setItem('ruinasRecords',JSON.stringify(r)); }catch(e){}
     window.dispatchEvent(new CustomEvent('senda:evento',{detail:{lugar:'ruinas',tipo:'mision',id:'bunker_federal',resultado:CAUGHT?'cumplida':'limpia',vistas:CAUGHT}})); }
   else say('Vuelves a la superficie. Ojo con las linternas.'); }
-function reset(){ GUARDS.forEach((G,i)=>{ G.down=false; G.seg=0; G.t=0; G.wait=0; G.g.rotation.set(0,0,0); G.g.position.set(G.path[0][0],0,G.path[0][1]); G.lamp.visible=G.pool.visible=!DAY; G.sp.intensity=DAY?0:2.4; });
+function reset(){ GUARDS.forEach((G,i)=>{ G.down=false; if(G.g.userData.modelo) G.g.userData.modelo.actual=null, FA(G,'walk'); G.seg=0; G.t=0; G.wait=0; G.g.rotation.set(0,0,0); G.g.position.set(G.path[0][0],0,G.path[0][1]); G.lamp.visible=G.pool.visible=!DAY; G.sp.intensity=DAY?0:2.4; });
   BK.loot.forEach(l=>{ l.taken=false; l.m.visible=true; }); BAG.energía=BAG.comunicaciones=0; DONE=false; CAUGHT=0; SUSP=0; UNDER=false; setDay(DAY); px=126; pz=44; yaw=Math.PI/2; drawBag(); say('El sendero de la finca desemboca en las ruinas. Al fondo, las luces del campamento federal.'); }
 document.getElementById('breset').addEventListener('click',reset);
 // ===== interfaz =====
@@ -301,6 +302,9 @@ function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt;
   if((flT+=dt)>0.09){ flT=0; FLICK.forEach(m=>{ m.visible=Math.random()>0.12; }); }
   holdT-=dt; updGuards(dt); night(dt); ui(); if((mapT+=dt)>0.15){ mapT=0; drawMap(); } ren.render(scene,cam); requestAnimationFrame(loop); }
 document.getElementById('load').remove(); setDay(false); reset(); requestAnimationFrame(loop); if(window.llegada) llegada();
+// los federales con el soldado GLB de la línea QS: negro con ribetes y visor ámbar (canon); la linterna y su luz siguen siendo suyas
+addEventListener('load',()=>{ if(!window.SENDA_MODELO) return; const FED={uniforme:0x1c1e22,blindaje:0x26282c,mecanica:0x141518,correaje:0x5a3a14,ojos:{color:0xffb648,emissive:0xffa020}};
+  GUARDS.forEach(G=>SENDA_MODELO.poner('modelos/soldado_prueba.glb',[G.g],{altura:1.85,anim:'walk',conservar:[G.lamp,G.pool,G.sp]}).then(ok=>{ if(ok) SENDA_MODELO.tinte(G.g,FED); })); });
 window.SENDA={estetica:()=>({ // Antiguo Oasis de noche: luna fría, selva, focos cálidos del campamento federal
   entorno:{base:0x0a1018,mate:0.12,brillante:1.0,paneles:[[0x6a80b0,1.8,0,9,0,14,14],[0x2a4a2a,1.0,8,1,0,6,2],[0xffe8c0,2.2,-7,3,5,2,1]]},
   brillo:{fuerza:0.6,radio:0.45,umbral:0.86}, sombras:()=>GUARDS.map(G=>[G.g,0.45]) }),
@@ -311,6 +315,7 @@ window.__R={set(x,z,y,p){ px=x; pz=z; if(y!=null) yaw=y; if(p!=null) pitch=p; },
 <script src="viaje.js"></script>
 <script src="sfx.js"></script>
 <script src="estetica.js"></script>
+<script src="modelos.js"></script>
 <script src="perf.js"></script>
 </body>
 </html>
