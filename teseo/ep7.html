@@ -919,6 +919,12 @@ function jm(e){ const r=joy.getBoundingClientRect(); let dx=e.clientX-r.left-r.w
 function resize(){ const w=innerWidth,h=innerHeight; ren.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); if(bp.style.display==='block') drawBP(); }
 addEventListener('resize',resize); resize();
 build();
+// objetos del catálogo QS (nave.glb, clinica.glb): zona de carga del hangar, taquillas, consola y botiquines de la enfermería
+addEventListener('load',()=>{ if(!window.SENDA_PROPS) return; const P=(amb,n,x,y,z,ry,sol)=>SENDA_PROPS.poner(amb,n,x,y,z,ry,{par:grp,solido:sol?obst[0]:null});
+  [['caja_metal',3,0,24.9,0,1],['caja_metal',3.65,0,24.95,0.1,1],['caja_metal',3.3,0.6,24.9,-0.2],['cofre_metal',4.6,0,25.1,0,1],['bidon_grande',6.1,0,25.2,0,1],['bidon_grande',6.6,0,25.35,0.6,1],
+   ['taquilla',8.3,0,25.75,Math.PI,1],['taquilla',9.0,0,25.75,Math.PI,1],['taquilla',9.7,0,25.75,Math.PI,1],['consola',44.5,0,25.6,Math.PI,1],
+   ['caja_metal',50,0,25,0,1],['caja_metal',50.65,0,25.05,-0.1,1],['caja_metal',50.3,0.6,25,0.3],['cofre_metal',51.6,0,25.1,0,1],['bidon_grande',53.5,0,25.2,0,1],['bidon_grande',54.05,0,25.3,1,1],['bidon_grande',53.8,0,24.65,2,1],['caja_municion',4.6,0.45,25.1,0.4]].forEach(([n,x,y,z,ry,s])=>P('nave',n,x,y,z,ry,s));
+  [['botiquin',10.12,1.45,31.2,Math.PI/2],['botiquin',19.88,1.45,34.6,-Math.PI/2],['consola',10.35,0,35.4,Math.PI/2,1]].forEach(([n,x,y,z,ry,s])=>P('clinica',n,x,y,z,ry,s)); });
 document.getElementById('load').remove(); drawMap();
 if(CASCO_FROM_TESEO){ try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} setTimeout(()=>cmbStart('casco'),300); }
 if(location.hash==='#vuelo'){ try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} setTimeout(()=>cmbStart('fly'),300); } // episodio desde el lanzador
@@ -1085,6 +1091,7 @@ window.SENDA={particulas:()=>({polvo:{color:0xd8e4ec},chispas:[[0.6,1.0,31.0]]})
 <script src="viaje.js"></script>
 <script src="sfx.js"></script>
 <script src="estetica.js"></script>
+<script src="props.js"></script>
 <script src="perf.js"></script>
 <script src="particulas.js"></script>
 </body>

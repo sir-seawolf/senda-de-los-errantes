@@ -955,6 +955,10 @@ function jm(e){ const r=joy.getBoundingClientRect(); let dx=e.clientX-r.left-r.w
 // ===== bucle =====
 function resize(){ const w=innerWidth,h=innerHeight; ren.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); if(bp.style.display==='block') drawBP(); }
 addEventListener('resize',resize); resize();
+// objetos del catálogo QS (nave.glb): se vuelven a poner cada vez que se reconstruye la nave (versión, entrar y salir)
+const _build=build; build=function(v){ _build(v); if(!window.SENDA_PROPS) return; const g=grp, P=(n,l,x,y,z,ry,sol)=>SENDA_PROPS.poner('nave',n,x,FL[l]+y,z,ry,{par:g,solido:sol?obst[l]:null});
+  [['cofre_metal',0,30.6,0,4.85,0,1],['caja_metal',0,33.5,0,2.55,0.2,1],['caja_municion',0,33.5,0.6,2.55,0.6],['botiquin',0,12.44,1.4,5.2,-Math.PI/2],['caja_municion',1,17.4,0,2.6,0.3,1],
+   ['caja_metal',0,29.4,0,0.5,0,1],['caja_metal',0,29.4,0.6,0.5,0.4],['bidon_grande',0,29.5,0,6.8,0,1],['taza',0,4.6,0.95,3.6,0]].forEach(a=>P(...a)); };
 build('ok');
 { const st=document.getElementById('start'), go=document.getElementById('stgo'), cb=document.getElementById('stmus');
   try{ const m=localStorage.getItem('teseoMusica'); if(m!==null) cb.checked=m==='1'; }catch(e){}
@@ -1137,6 +1141,7 @@ window.SENDA={particulas:()=>({polvo:{color:0xffe0b0},vapor:[[31.2,0.05,1.6],[33
 <script src="viaje.js"></script>
 <script src="sfx.js"></script>
 <script src="estetica.js"></script>
+<script src="props.js"></script>
 <script src="perf.js"></script>
 <script src="particulas.js"></script>
 </body>
