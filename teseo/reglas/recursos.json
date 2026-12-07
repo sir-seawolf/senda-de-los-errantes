@@ -1,0 +1,143 @@
+{
+  "nota": "Recursos del canon que un fallo puede consumir (ids que acepta reglas.js). Generado desde SENDA_REGLAS.RECURSOS.",
+  "noExisten": [
+    "baterías / células de energía: el canon no las tiene (la «Batería de Runas» es un capítulo, no un objeto)"
+  ],
+  "estadosNoCoste": [
+    "PV (vida)",
+    "Humanidad",
+    "Alma",
+    "Salud Mental",
+    "Deriva"
+  ],
+  "unidadesTiempo": [
+    "asaltos",
+    "turnos",
+    "minutos",
+    "horas",
+    "dias",
+    "semanas",
+    "saltos"
+  ],
+  "recursos": [
+    {
+      "id": "pc",
+      "nombre": "Plasti-Créditos (PC)",
+      "unidad": "PC",
+      "tipo": "moneda",
+      "fuente": "CAP00 Introducción, glosario; CAP03, glosario"
+    },
+    {
+      "id": "municion",
+      "nombre": "Munición",
+      "unidad": "disparos",
+      "tipo": "consumible",
+      "fuente": "CAP03, selector de munición y fuego repartido; A0"
+    },
+    {
+      "id": "cargador",
+      "nombre": "Cargador",
+      "unidad": "cargadores",
+      "tipo": "consumible",
+      "fuente": "CAP03 y A0, tabla de cadencia (cargador = 9 equivalentes)"
+    },
+    {
+      "id": "componentes_basicos",
+      "nombre": "Componentes básicos",
+      "unidad": "lotes",
+      "tipo": "material",
+      "fuente": "CAP04d Taller, §2 (tornillos, cables, plásticos)"
+    },
+    {
+      "id": "componentes_funcionales",
+      "nombre": "Componentes funcionales",
+      "unidad": "lotes",
+      "tipo": "material",
+      "fuente": "CAP04d Taller, §2 (módulos de arma, piezas de motor)"
+    },
+    {
+      "id": "componente_raro",
+      "nombre": "Componente raro / tecnología de los Antiguos",
+      "unidad": "piezas",
+      "tipo": "material",
+      "fuente": "CAP04d Taller, §2"
+    },
+    {
+      "id": "raciones",
+      "nombre": "Raciones",
+      "unidad": "persona-semana",
+      "tipo": "consumible",
+      "fuente": "CAP05 Exploración (200 PC por persona y semana)"
+    },
+    {
+      "id": "helio3",
+      "nombre": "Helio-3",
+      "unidad": "saltos",
+      "tipo": "combustible",
+      "fuente": "CAP05 Exploración, combustible estándar de los motores de salto"
+    },
+    {
+      "id": "pd",
+      "nombre": "Puntos de Distorsión (PD)",
+      "unidad": "PD",
+      "tipo": "energía",
+      "fuente": "CAP04b Escuelas (los costes de distorsión se pagan en PV o PD)"
+    },
+    {
+      "id": "perla_blanca",
+      "nombre": "Perla blanca",
+      "unidad": "perlas (100 PD)",
+      "tipo": "energía",
+      "fuente": "CAP04b; CAP05 (combustible de pulsera: 1 perla blanca por salto)"
+    },
+    {
+      "id": "perla_negra",
+      "nombre": "Perla negra",
+      "unidad": "perlas (1.000 PD)",
+      "tipo": "energía",
+      "fuente": "CAP04b; CAP05 (10 saltos de pulsera avanzada)"
+    },
+    {
+      "id": "tron",
+      "nombre": "Tron",
+      "unidad": "unidades",
+      "tipo": "material",
+      "fuente": "CAP04 / CAP04b (material rúnico; no almacena PD)"
+    },
+    {
+      "id": "tinta_runica",
+      "nombre": "Tinta rúnica",
+      "unidad": "usos (N1 1, N2 5, N3 25)",
+      "tipo": "consumible",
+      "fuente": "CAP04d Taller, §5"
+    },
+    {
+      "id": "dosis",
+      "nombre": "Dosis de la Farmacopea",
+      "unidad": "dosis",
+      "tipo": "consumible",
+      "fuente": "Anexo Farmacopea del Mosaico"
+    },
+    {
+      "id": "medikit",
+      "nombre": "Medikit (orgánico o droide)",
+      "unidad": "usos",
+      "tipo": "consumible",
+      "fuente": "CAP07 Bestiario (Medikit Droide: 300 PC, recupera 15 PV)"
+    },
+    {
+      "id": "pde",
+      "nombre": "Puntos de Estructura (PDE) de vehículo",
+      "unidad": "PDE",
+      "tipo": "estructura",
+      "fuente": "CAP05 Exploración / capítulo 10, Vehículos"
+    },
+    {
+      "id": "puntos_epicos",
+      "nombre": "Puntos Épicos (PE)",
+      "unidad": "PE",
+      "tipo": "personaje",
+      "fuente": "CAP02; QS (+50 a una tirada)"
+    }
+  ]
+}
