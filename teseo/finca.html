@@ -566,6 +566,20 @@ function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt;
   birds(dt); FANS.forEach(f=>f.rotation.y+=dt*2.2); ui(); if((mapT+=dt)>0.15){ mapT=0; drawMap(); } ren.render(scene,cam); requestAnimationFrame(loop); }
 document.getElementById('load').remove(); requestAnimationFrame(loop);
 // figura GLB opcional de Kais, sentada y convaleciente (caps. 10–11); sin el archivo se queda la sencilla
+// muebles y objetos victorianos del catálogo QS (finca.glb): completan lo que ya hay, sin quitar nada
+addEventListener('load',()=>{ if(!window.SENDA_PROPS) return; const P=(n,x,y,z,ry,sol)=>SENDA_PROPS.poner('finca',n,x,y,z,ry,{par:grp,solido:sol?(y>3.9?obst1:obst):null});
+  [ // vestíbulo: aparador con jarrón, candelabros de pie y faroles junto a la puerta
+    ['aparador',63.3,0.35,51.0,Math.PI/2,1],['jarron_alto',63.3,1.25,51.0,0],['candelabro_pie',63.7,0.35,45.4,0,1],['candelabro_pie',72.4,0.35,45.4,0,1],['farol_pared',65.85,2.0,52.72,Math.PI],['farol_pared',70.15,2.0,52.72,Math.PI],
+    // biblioteca: atril, pila de libros y candelabro en la mesa de lectura
+    ['atril',74.35,0.35,42.0,Math.PI/2,1],['libros_pila',78.0,1.06,46.0,0.3],['candelabro',76.2,1.06,44.0,0],
+    // cocina: la olla en el fogón, un barril y un cubo
+    ['olla',65.0,1.3,35.62,0],['barril',72.35,0.35,41.3,0,1],['cubo',56.35,0.35,41.6,0.4,1],
+    // planta alta: estudio de Totovía, cuarto de pensar, habitaciones
+    ['atril',64.6,4.25,40.7,Math.PI/2,1],['candelabro_pie',63.75,4.25,41.3,0,1],['libros_pila',67.9,5.03,39.4,0.2],['estante_pared',55.3,5.85,40.2,Math.PI/2],['vela',57.85,4.85,35.55,0],
+    ['estante_pared',55.3,5.85,46.2,Math.PI/2],['estante_pared',58.6,5.85,52.75,Math.PI],['baul',62.3,4.25,44.7,-Math.PI/2,1],
+    // casita, taller y cuadra
+    ['barril',92.6,0.15,58.65,0,1],['caja_madera',93.4,0.15,58.6,0.2,1],['barril',112.4,0.08,58.6,0,1],['caja_madera',111.5,0.08,58.55,-0.1,1],['cubo',40.6,0.06,69.7,0,1],['barril',49.2,0.06,69.45,0,1]
+  ].forEach(a=>P(...a)); });
 addEventListener('load',()=>{ window.SENDA_MODELO&&SENDA_MODELO.poner('modelos/kais.glb',[KAISG],{altura:1.38,paneles:false,ojos:true,anim:'sit',dy:0.09}); }); if(window.llegada) llegada();
 window.SENDA={estetica:()=>({ // la finca: claro en la selva de Oasis, luz cálida de casa habitada (ESTILO.md)
   entorno:{base:0x1a2414,mate:0.3,brillante:1.0,paneles:[[0xbfd8e8,1.6,0,9,0,14,14],[0xffe0b0,2.4,-8,4,-4,6,3],[0x4a7a3a,1.2,6,1,6,10,2]]},
@@ -577,6 +591,7 @@ window.__F={hit(x,z,y){ const L=y<2.2?obst:obst1; return {h:hAt(x,z,y),f:free(x,
 <script src="viaje.js"></script>
 <script src="sfx.js"></script>
 <script src="modelos.js"></script>
+<script src="props.js"></script>
 <script src="estetica.js"></script>
 <script src="perf.js"></script>
 </body>
