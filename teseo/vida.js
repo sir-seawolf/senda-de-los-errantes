@@ -31,14 +31,14 @@
     Object.assign(g.userData,{rig:{hips,torso,head,cup,bub,...L},s}); (par||null)&&par.add(g); return g; }
   // pose: mezcla suave hacia los ángulos objetivo de cada articulación
   function pose(g,st,t,dt,ph){ const r=g.userData.rig, s=g.userData.s, k=Math.min(1,dt*8), A={thl:0,thr:0,knl:0,knr:0,shl:0,shr:0,ell:0,elr:0,shlz:0,shrz:0,hy:0.92*s,tor:0,hd:0,hdx:0};
-    if(st==='run'){ const w=Math.sin(ph); A.thl=w*0.8; A.thr=-w*0.8; A.knl=-Math.max(0,-Math.sin(ph-0.6))*1.1; A.knr=-Math.max(0,Math.sin(ph-0.6))*1.1; A.shl=-1.6; A.shr=-1.6; A.ell=-1.2; A.elr=-1.2; A.tor=0.25; A.hy=0.9*s+Math.abs(Math.cos(ph))*0.05*s; } // huye cubriéndose la cabeza
-    else if(st==='walk'){ const w=Math.sin(ph); A.thl=w*0.5; A.thr=-w*0.5; A.knl=-Math.max(0,-Math.sin(ph-0.6))*0.7; A.knr=-Math.max(0,Math.sin(ph-0.6))*0.7; A.shl=-w*0.35; A.shr=w*0.35; A.ell=-0.25; A.elr=-0.25; A.hy=0.92*s+Math.abs(Math.cos(ph))*0.03*s; }
-    else if(st==='sit'||st==='sittalk'||st==='sitdrink'){ A.thl=A.thr=Math.PI/2; A.knl=A.knr=-Math.PI/2+0.1; A.hy=g.userData.seat||0.5; A.tor=-0.08; A.shl=A.shr=-0.25; A.ell=A.elr=-0.6; }
-    if(st==='talk'||st==='sittalk'){ A.shr=-0.5+Math.sin(t*3.1)*0.25; A.elr=-0.9+Math.sin(t*2.3)*0.3; A.shrz=0.15; if(Math.sin(t*0.9)>0){ A.shl=-0.3+Math.sin(t*2.7)*0.2; A.ell=-0.7; } A.hdx=Math.sin(t*2.1)*0.08; }
-    if(st==='drink'||st==='sitdrink'){ A.shr=-1.0; A.elr=-1.9; A.hdx=-0.25; }
-    if(st==='wipe'){ A.shr=-0.9+Math.sin(t*5)*0.15; A.elr=-0.6; A.shrz=Math.cos(t*5)*0.2; A.tor=0.12; }
-    if(st==='polish'){ A.shr=-0.9; A.elr=-1.2+Math.sin(t*6)*0.2; A.shl=-0.9; A.ell=-1.2; }
-    if(st==='serve'){ A.shr=-1.2; A.elr=-0.3; A.tor=0.15; }
+    if(st==='run'){ const w=Math.sin(ph); A.thl=w*0.8; A.thr=-w*0.8; A.knl=-Math.max(0,-Math.sin(ph-0.6))*1.1; A.knr=-Math.max(0,Math.sin(ph-0.6))*1.1; A.shl=2.6; A.shr=2.6; A.ell=1.3; A.elr=1.3; A.tor=0.25; A.hy=0.9*s+Math.abs(Math.cos(ph))*0.05*s; } // huye cubriéndose la cabeza
+    else if(st==='walk'){ const w=Math.sin(ph); A.thl=w*0.5; A.thr=-w*0.5; A.knl=-Math.max(0,-Math.sin(ph-0.6))*0.7; A.knr=-Math.max(0,Math.sin(ph-0.6))*0.7; A.shl=-w*0.35; A.shr=w*0.35; A.ell=0.25; A.elr=0.25; A.hy=0.92*s+Math.abs(Math.cos(ph))*0.03*s; }
+    else if(st==='sit'||st==='sittalk'||st==='sitdrink'){ A.thl=A.thr=Math.PI/2; A.knl=A.knr=-Math.PI/2+0.1; A.hy=g.userData.seat||0.5; A.tor=-0.08; A.shl=A.shr=0.35; A.ell=A.elr=0.9; } // manos sobre el regazo (rotación positiva = hacia delante)
+    if(st==='talk'||st==='sittalk'){ A.shr=0.5+Math.sin(t*3.1)*0.25; A.elr=0.9+Math.sin(t*2.3)*0.3; A.shrz=0.15; if(Math.sin(t*0.9)>0){ A.shl=0.3+Math.sin(t*2.7)*0.2; A.ell=0.7; } A.hdx=Math.sin(t*2.1)*0.08; }
+    if(st==='drink'||st==='sitdrink'){ A.shr=1.0; A.elr=1.9; A.hdx=-0.25; }
+    if(st==='wipe'){ A.shr=0.9+Math.sin(t*5)*0.15; A.elr=0.6; A.shrz=Math.cos(t*5)*0.2; A.tor=0.12; }
+    if(st==='polish'){ A.shr=0.9; A.elr=1.2+Math.sin(t*6)*0.2; A.shl=0.9; A.ell=1.2; }
+    if(st==='serve'){ A.shr=1.2; A.elr=0.3; A.tor=0.15; }
     if(st==='idle'||st==='look'){ A.tor=Math.sin(t*0.7)*0.02; A.shl=Math.sin(t*0.8)*0.04; A.shr=-Math.sin(t*0.8)*0.04; }
     const L=(o,v)=>{ o.rotation.x+=(v-o.rotation.x)*k; };
     L(r.thl,A.thl); L(r.thr,A.thr); L(r.knl,A.knl); L(r.knr,A.knr); L(r.shl,A.shl); L(r.shr,A.shr); L(r.ell,A.ell); L(r.elr,A.elr); L(r.torso,A.tor); L(r.head,A.hdx);
