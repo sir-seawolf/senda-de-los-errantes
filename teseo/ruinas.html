@@ -163,6 +163,19 @@ hatch(24,62,'A'); hatch(46,61,'B'); hatch(86,66,'fed');
 { const m=new THREE.Mesh(new THREE.CircleGeometry(3.2,24),cm(0x14120e)); m.rotation.x=-Math.PI/2; m.position.set(125,0.05,55); grp.add(m); const r=new THREE.Mesh(new THREE.TorusGeometry(3.2,0.45,6,24),cm(0x3a3020)); r.rotation.x=-Math.PI/2; r.position.set(125,0.1,55); grp.add(r); }
 // vegetación devorando las ruinas
 { SEED=71; for(let i=0;i<120;i++){ const x=6+rnd()*120, z=6+rnd()*84; if(x>10&&x<118&&Math.abs(z-44)<4.5) continue; if(Math.abs(x-62)<4.5) continue; if(x>72&&x<98&&z>53&&z<78) continue; add(new THREE.IcosahedronGeometry(0.4+rnd()*0.8,0),M.leaf,x,0.3+rnd()*0.4,z); } }
+// ===== el templo de las redes (cap. 4): «unas falsas ruinas griegas imitando lo que parecía ser un templo donde se veneraban las redes sociales, quizás un centro comercial».
+//       Aquí despierta Miguel al llegar a Oasis; las mismas ruinas del cap. 7 (Miguel, 7-dic). Columnas de imitación, frontón con el corazón de «me gusta», la selva comiéndoselo todo
+{ const mar=S(0xd8d4ca,0,0.6), marS=S(0xb8b2a6,0,0.75), vin=cm(0x2a5a24), cx=38, cz=82;
+  box(cx-8,cz-6,cx+8,cz+5,0,0.35,marS,false); box(cx-7,cz-5,cx+7,cz+4,0.35,0.6,mar,false); for(let k=0;k<3;k++) box(cx-7.5+k*0.0,cz+4+k*0.35,cx+7.5,cz+4.35+k*0.35,0,0.35-k*0.1,marS,false);
+  SEED=41; for(let k=0;k<7;k++){ const x=cx-6+k*2; [cz-4,cz+3].forEach((z,j)=>{ const roto=(k+j)%3===1, h=roto?1.4+rnd()*1.6:4.4; add(C(0.34,0.38,h,14),mar,x,0.6+h/2,z); obst.push([x-0.4,z-0.4,x+0.4,z+0.4]);
+      if(roto){ const d=add(C(0.34,0.34,1.4,12),mar,x+0.9,0.95,z+0.7,0,0,Math.PI/2); d.rotation.y=rnd()*2; } }); }
+  box(cx-7,cz-4.5,cx+1,cz-3.6,5.0,5.45,mar); { const g=new THREE.CylinderGeometry(0.01,4,1.5,3,1); g.rotateZ(Math.PI/2); g.rotateY(Math.PI/2); const f=add(g,mar,cx-3,6.2,cz-4.05); f.scale.set(1,1,0.55); }
+  // el corazón de «me gusta» en el frontón, desconchado; y un rótulo de galería comercial caído
+  { const h=new THREE.Shape(); h.moveTo(0,-0.6); h.bezierCurveTo(-1.2,0.1,-0.6,0.9,0,0.35); h.bezierCurveTo(0.6,0.9,1.2,0.1,0,-0.6); const m=add(new THREE.ShapeGeometry(h),S(0xb05a5a,0,0.8),cx-3,6.15,cz-3.68); m.scale.set(0.6,0.6,1); }
+  { const c=document.createElement('canvas'); c.width=512; c.height=96; const g=c.getContext('2d'); g.fillStyle='#e8e2d4'; g.fillRect(0,0,512,96); g.fillStyle='#5a4a3a'; g.font='bold 54px serif'; g.textAlign='center'; g.fillText('ÁGORA · SHOPPING',256,66); const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding;
+    const r=add(new THREE.PlaneGeometry(5,0.95),new THREE.MeshStandardMaterial({map:t,roughness:0.9}),cx+4,0.5,cz+5.6,-Math.PI/2+0.25,0.4,0); }
+  SEED=43; for(let i=0;i<40;i++){ add(new THREE.IcosahedronGeometry(0.35+rnd()*0.6,0),vin,cx-7+rnd()*14,0.6+rnd()*4.6,cz-5+rnd()*9); }
+  for(let i=0;i<10;i++){ const x=cx-6+rnd()*12, z=cz-4+rnd()*7; add(C(0.02,0.02,3+rnd()*2,4),vin,x,3,z,rnd()*0.4,0,rnd()*0.4); } }
 // ===== el búnker (bajo la trampilla vigilada): se construye aparte, a 300 m, y se llega bajando =====
 const BK={x:300,z:0}; { const X=BK.x, Z=BK.z, W=24, D=30, h=3; box(X,Z,X+W,Z+D,-0.1,0,M.conc2); box(X,Z,X+W,Z+D,h,h+0.2,M.conc2);
   const wall=(x0,z0,x1,z1)=>box(x0,z0,x1,z1,0,h,M.conc,true); wall(X-0.3,Z-0.3,X+W+0.3,Z); wall(X-0.3,Z+D,X+W+0.3,Z+D+0.3); wall(X-0.3,Z,X,Z+D); wall(X+W,Z,X+W+0.3,Z+D);
@@ -189,7 +202,7 @@ fed([[71,53],[100,53],[100,80],[71,80]],1.35); fed([[84,63],[89,63],[89,69],[84,
 const ZONES=[['La torre caída',14,12,43,34,'Tres plantas en pie y un trozo entero tumbado: la torre no aguantó a su red'],['La tienda de interfaces',36,14,52,30,'Pantallas incrustadas en los muros; alguna, cien años después, aún parpadea'],
   ['El bloque de viviendas',70,12,92,35,'La fachada se vino abajo: se ven las casas por dentro, como un decorado'],['El centro de datos y la antena',96,14,118,37,'Aquí latía la red única. El mástil está partido'],
   ['La plaza',52,34,72,54,'«Conéctate. Comparte. Existe.» Todo se fundió en una sola red… y luego cayó'],['La avenida',10,40,118,48,''],['La escombrera',14,52,34,70,'Entre los cascotes, una trampilla casi invisible'],['El garaje hundido',38,54,54,68,''],
-  ['El campamento federal',70,52,100,80,'Los federales, de las facciones del gobierno de Oasis, peinan la zona. ¿Buscan a Miguel?'],['El parque',102,76,122,92,''],['El sendero a la finca',118,38,132,60,'Por aquí se vuelve a la finca de Totovía; el cráter es obra de Miguel y su gorila (cap. 7)'],
+  ['El campamento federal',70,52,100,80,'Los federales, de las facciones del gobierno de Oasis, peinan la zona. ¿Buscan a Miguel?'],['El parque',102,76,122,92,''],['El templo de las redes',29,75,47,90,'Falsas ruinas griegas: un templo a las redes sociales, quizá un centro comercial. Aquí despertó Miguel al llegar (cap. 4)'],['El sendero a la finca',118,38,132,60,'Por aquí se vuelve a la finca de Totovía; el cráter es obra de Miguel y su gorila (cap. 7)'],
   ['El búnker',BK.x-1,BK.z-1,BK.x+25,BK.z+31,'Tecnología intacta: comunicaciones avanzadas y fuentes de energía compactas']];
 const zoneAt=(x,z)=>ZONES.find(q=>x>=q[1]&&x<=q[3]&&z>=q[2]&&z<=q[4]);
 // ===== jugador =====
