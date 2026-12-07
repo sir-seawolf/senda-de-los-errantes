@@ -304,13 +304,13 @@ function person(x,z,ry,o){ const g=new THREE.Group(); g.position.set(x,0.35,z); 
   obst.push([x-0.35,z-0.35,x+0.35,z+0.35]); return g; }
 // la casa vive (vida.js): Totovía prepara el té en la cocina y lo sirve en el salón, lee en la biblioteca, se asoma a la ventana;
 // el desayuno es en la isla de la cocina; Kais, aún convaleciente, prefiere su sillón junto al fuego; Isthar y Miguel van y vienen
-window.__CASA=null; const CASA=(()=>{ const s=0.35, P=[], st=k=>({id:'i'+k,tipo:'taburete',sit:true,alto:0.77,x:60.2+k*1.15,z:40.05,ry:0,ax:60.2+k*1.15,az:40.75,efecto:{sed:0.9,social:0.8},dur:[25,60],vecino:['i'+(k-1),'i'+(k+1)]});
+window.__CASA=null; const CASA=(()=>{ const s=0.35, P=[], st=k=>({id:'i'+k,tipo:'taburete',sit:true,alto:0.8,x:60.2+k*1.15,z:40.32,ry:0,ax:60.2+k*1.15,az:40.95,efecto:{sed:0.9,social:0.8},dur:[25,60],vecino:['i'+(k-1),'i'+(k+1)]});
   for(let k=0;k<6;k++) P.push(st(k));
   P.push({id:'stt',rol:'totovia',sit:true,alto:0.45,x:60.75,z:47.5,ry:-Math.PI/2,ax:61.6,az:46.2,efecto:{social:0.6,inq:0.3},dur:[40,80],vecino:['stk']},
     {id:'fog',rol:'totovia',tipo:'fogon',x:65,z:36.75,ry:0,efecto:{sed:1},dur:[10,18]},{id:'srv',rol:'totovia',tipo:'servir',x:59,z:46.05,ry:Math.PI,efecto:{social:0.5,sed:0.4},dur:[5,9]},
     {id:'atr',rol:'totovia',x:74.95,z:42.0,ry:Math.PI/2,efecto:{inq:1},dur:[15,30]},{id:'vt',rol:'totovia',tipo:'ventana',x:57.5,z:52.4,ry:Math.PI,efecto:{inq:0.8},dur:[8,15]},
     {id:'stk',rol:'kais',sit:true,alto:0.45,x:57.25,z:47.5,ry:Math.PI/2,ax:56.6,az:46.1,efecto:{social:0.7,inq:0.6},dur:[50,120],vecino:['stt']},{id:'vk',rol:'kais',tipo:'ventana',x:61,z:52.4,ry:Math.PI,efecto:{inq:1},dur:[10,20]},
-    {id:'ik',rol:'kais',tipo:'taburete',sit:true,alto:0.77,x:66.5,z:40.05,ry:0,ax:66.5,az:40.75,efecto:{social:0.6},dur:[20,40]},{id:'it',rol:'totovia',tipo:'taburete',sit:true,alto:0.77,x:60.2,z:40.05,ry:0,ax:60.2,az:40.75,efecto:{sed:0.6,social:0.6},dur:[20,40]},
+    {id:'ik',rol:'kais',tipo:'taburete',sit:true,alto:0.8,x:66.5,z:40.32,ry:0,ax:66.5,az:40.95,efecto:{social:0.6},dur:[20,40]},{id:'it',rol:'totovia',tipo:'taburete',sit:true,alto:0.8,x:60.2,z:40.32,ry:0,ax:60.2,az:40.95,efecto:{sed:0.6,social:0.6},dur:[20,40]},
     {id:'lib',tipo:'ventana',x:76.5,z:51.5,ry:Math.PI,efecto:{inq:0.9},dur:[10,20]},{id:'ves',tipo:'ventana',x:64.2,z:52.4,ry:Math.PI,efecto:{inq:0.6},dur:[6,12]},
     {id:'out',tipo:'salir',x:68,z:52.5,ry:0,efecto:{inq:0.9}},{id:'out2',tipo:'salir',x:69.75,z:35.5,ry:0,efecto:{inq:0.7}});
   const O=obst.filter(([a,b,c,d])=>c>X0-0.5&&a<X1+0.5&&d>Z0-0.5&&b<Z1+0.5).concat([[ST.x0,ST.z0,ST.x1,ST.z1]]);
