@@ -317,9 +317,9 @@ const KAISG=person(58.0,48.2,Math.PI/2+0.3,{sit:true,s:0.82,body:0x3a3f46,skin:0
   box(93.5,61.8,95.5,63,0.15,0.9,M.wood,true); box(92.2,58.3,94.6,58.9,0.15,1.0,M.dark,true); box(95,58.2,97.6,58.8,0.15,1.0,M.wood,true);
   // habitaciones (noreste y sureste) y baño
   // camas de verdad (somier, colchón, manta, almohada, cabecero) y lo justo para vivir
-  const camita=(x0,z0,x1,z1,col,hz)=>{ const y=0.15; box(x0,z0,x1,z1,y,y+0.38,M.wood,true); box(x0+0.05,z0+0.05,x1-0.05,z1-0.05,y+0.38,y+0.52,cm(0xe8e0d0));
+  const camita=(x0,z0,x1,z1,col,hz)=>{ const y=0.15, n0=grp.children.length; box(x0,z0,x1,z1,y,y+0.38,M.wood,true); box(x0+0.05,z0+0.05,x1-0.05,z1-0.05,y+0.38,y+0.52,cm(0xe8e0d0));
     if(hz){ box(x0+0.05,z0+0.55,x1-0.05,z1-0.04,y+0.52,y+0.57,cm(col)); box(x0+0.2,z0+0.1,x1-0.2,z0+0.48,y+0.52,y+0.66,cm(0xf4f0e8)); box(x0,z0-0.06,x1,z0+0.04,y,y+1.05,M.wood); }
-    else { box(x0+0.55,z0+0.05,x1-0.04,z1-0.05,y+0.52,y+0.57,cm(col)); box(x0+0.1,z0+0.2,x0+0.48,z1-0.2,y+0.52,y+0.66,cm(0xf4f0e8)); box(x0-0.06,z0,x0+0.04,z1,y,y+1.05,M.wood); } };
+    else { box(x0+0.55,z0+0.05,x1-0.04,z1-0.05,y+0.52,y+0.57,cm(col)); box(x0+0.1,z0+0.2,x0+0.48,z1-0.2,y+0.52,y+0.66,cm(0xf4f0e8)); box(x0-0.06,z0,x0+0.04,z1,y,y+1.05,M.wood); } BEDS.push({x0,z0,x1,z1,y,ms:grp.children.slice(n0),cas:1}); };
   const mesita=(x,z)=>{ box(x-0.25,z-0.22,x+0.25,z+0.22,0.15,0.7,M.wood,true); add(C(0.05,0.08,0.25,8),M.metal,x,0.83,z); add(new THREE.SphereGeometry(0.1,8,6),M.warm,x,1.0,z); };
   // tu habitación (noreste): cama contra la pared este, mesita, mesa con piezas de robot a medio arreglar, baúl, alfombra
   camita(102.6,62.35,103.85,64.3,0x3a4a6a,true); add(C(0.05,0.08,0.25,8),M.metal,100.6,0.83,65.5); add(new THREE.SphereGeometry(0.1,8,6),M.warm,100.6,1.0,65.5); // la lámpara, sobre el baúl box(98.3,62.4,99.0,64.2,0.15,0.92,M.wood,true); box(98.25,62.4,99.05,64.2,0.92,0.96,M.wood);
@@ -587,7 +587,7 @@ addEventListener('load',()=>{ if(!window.SENDA_PROPS) return; const P=(n,x,y,z,r
     ['barril',92.6,0.15,58.65,0,1],['caja_madera',93.4,0.15,58.6,0.2,1],['barril',112.4,0.08,58.6,0,1],['caja_madera',111.5,0.08,58.55,-0.1,1],['cubo',40.6,0.06,69.7,0,1],['barril',49.2,0.06,69.45,0,1]
   ].forEach(a=>P(...a));
   // las camas de la planta alta: la del catálogo sustituye a la de cajas (cabecero contra la pared)
-  BEDS.forEach((b,i)=>SENDA_PROPS.poner('finca',i%2?'cama_2':'cama',(b.x0+b.x1)/2,b.y,(b.z0+b.z1)/2-0.05,BEDROT,{par:grp}).then(c=>{ if(c) b.ms.forEach(m=>m.visible=false); })); });
+  BEDS.forEach((b,i)=>SENDA_PROPS.poner('finca',i%2?'cama_2':'cama',b.cas&&b.x1>103?103.1:(b.x0+b.x1)/2,b.y,(b.z0+b.z1)/2-0.05,BEDROT,{par:grp}).then(c=>{ if(c) b.ms.forEach(m=>m.visible=false); })); });
 addEventListener('load',()=>{ window.SENDA_MODELO&&SENDA_MODELO.poner('modelos/kais.glb',[KAISG],{altura:1.38,paneles:false,ojos:true,anim:'sit',dy:0.09}); }); if(window.llegada) llegada();
 window.SENDA={estetica:()=>({ // la finca: claro en la selva de Oasis, luz cálida de casa habitada (ESTILO.md)
   entorno:{base:0x1a2414,mate:0.3,brillante:1.0,paneles:[[0xbfd8e8,1.6,0,9,0,14,14],[0xffe0b0,2.4,-8,4,-4,6,3],[0x4a7a3a,1.2,6,1,6,10,2]]},
