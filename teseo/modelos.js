@@ -34,10 +34,14 @@
       if(paneles&&o.paneles===false) paneles.visible=false; anim(G,o.anim||'idle'); if(o.ojos!=null) verOjos(G,o.ojos); });
     return true; }); }
   const UNAVEZ=/^(Death|Hit_|Pistol_Shoot|Pistol_Reload|sit_enter|sit_exit|Sitting_Enter|Sitting_Exit|despertar|Interact)/; // se reproducen una vez y se quedan en la última pose
-  function anim(G,n,o){ const d=G&&G.userData.modelo; if(!d||d.actual===n) return; const a=d.acc[n]||d.acc.idle; if(!a) return; if(UNAVEZ.test(n)){ a.setLoop(THREE.LoopOnce,1); a.clampWhenFinished=true; } a.paused=false;
+  // biblioteca compartida de animaciones (anim_teseo.glb, mismo esqueleto): si el modelo no trae una, se toma de ahí; la posición de la pelvis se escala por rigScale
+  let LIB=null, LIBP=null; function biblioteca(url){ if(LIBP) return LIBP; LIBP=cargar(url).then(g=>{ LIB={}; (g&&g.animations||[]).forEach(c=>LIB[c.name]=c); return LIB; }); return LIBP; }
+  function deLib(d,n){ if(!LIB||!LIB[n]) return null; let rs=1; d.m.traverse(k=>{ if(k.userData&&k.userData.senda&&k.userData.senda.rigScale) rs=k.userData.senda.rigScale; });
+    const c=LIB[n].clone(); if(rs!==1) c.tracks.forEach(t=>{ if(/\.position$/.test(t.name)) for(let i=0;i<t.values.length;i++) t.values[i]*=rs; }); return d.acc[n]=d.mixer.clipAction(c); }
+  function anim(G,n,o){ const d=G&&G.userData.modelo; if(!d||d.actual===n) return; const a=d.acc[n]||deLib(d,n)||d.acc.idle; if(!a) return; if(UNAVEZ.test(n)){ a.setLoop(THREE.LoopOnce,1); a.clampWhenFinished=true; } a.paused=false;
     if(o&&o.congelar!=null){ d.actual=null; Object.values(d.acc).forEach(x=>x!==a&&x.stop()); a.reset().play(); a.time=o.congelar; a.paused=true; d.actual=n; return; } /* congelado en un fotograma (p. ej. Kais tumbada en la camilla) */ const prev=d.actual&&d.acc[d.actual]; a.reset().fadeIn(0.25).play(); if(prev&&prev!==a) prev.fadeOut(0.25); d.actual=n; }
   function verOjos(G,on){ const d=G&&G.userData.modelo; if(!d) return; d.ojos.forEach(mt=>{ if(mt.emissive){ mt.emissive.set(on?0x7fe3ff:0x000000); mt.emissiveIntensity=on?1.6:0; } }); }
   function paneles(G,on){ const d=G&&G.userData.modelo; if(d&&d.paneles) d.paneles.visible=!!on; }
   function tinte(G,mapa,o){ const d=G&&G.userData.modelo; if(!d) return; d.m.traverse(c=>{ if(!c.isMesh) return; if(o&&o.propio&&!c.userData.matPropio){ c.material=Array.isArray(c.material)?c.material.map(m=>m.clone()):c.material.clone(); c.userData.matPropio=1; } /* propio: cada clon con su color */ (Array.isArray(c.material)?c.material:[c.material]).forEach(mt=>{ const t=mapa[mt.name]; if(t==null) return; if(typeof t==='object'){ if(t.color!=null) mt.color.setHex(t.color).convertSRGBToLinear(); if(t.emissive!=null&&mt.emissive) mt.emissive.setHex(t.emissive).convertSRGBToLinear(); } else mt.color.setHex(t).convertSRGBToLinear(); /* glTF guarda el color en lineal */ }); }); } // recolorear por material (p. ej. el soldado por bando)
-  window.SENDA_MODELO={poner,anim,ojos:verOjos,paneles,cargar,tinte};
+  window.SENDA_MODELO={poner,anim,ojos:verOjos,paneles,cargar,tinte,biblioteca};
 })();

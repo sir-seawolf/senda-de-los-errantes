@@ -28,7 +28,12 @@
     "puntosDeTirada": { "type": "array", "items": { "$ref": "#/$defs/puntoDeTirada" } },
     "hitos": { "type": "array", "items": { "$ref": "#/$defs/hito" } },
     "siguiente": { "type": "object", "properties": { "capitulo": { "type": "integer" }, "nota": { "type": "string" } } },
-    "avisosCanon": { "type": "array", "items": { "type": "string" }, "description": "Choques o dudas de canon pendientes de decisión de Miguel. No se resuelven en los datos." }
+    "avisosCanon": { "type": "array", "items": { "type": "string" }, "description": "Choques o dudas de canon pendientes de decisión de Miguel. No se resuelven en los datos." },
+    "enPantalla": {
+      "type": "array",
+      "description": "Sustituciones que el reproductor aplica SOLO al mostrar o leer en voz alta: [frase literal del capítulo, texto en pantalla]. Los textos del dato siguen literales. Cada frase debe aparecer en algún texto del capítulo (lo comprueba validarCapitulo).",
+      "items": { "type": "array", "prefixItems": [{ "type": "string", "minLength": 1 }, { "type": "string" }], "minItems": 2, "maxItems": 2, "items": false }
+    }
   },
   "$defs": {
     "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_]*$" },
@@ -42,6 +47,7 @@
         "id": { "$ref": "#/$defs/id" },
         "nombre": { "type": "string", "description": "Nombre canónico actual." },
         "nombreEnCapitulo": { "type": "string", "description": "Si el capítulo lo llama de otra forma." },
+        "nombreEnPantalla": { "type": "string", "description": "Nombre que muestra la interfaz (etiquetas, rótulos) si difiere del canónico o del del capítulo." },
         "modelo": { "type": "string", "description": "GLB de teseo/modelos/ (si existe)." },
         "rol": { "type": "string" },
         "jugable": { "type": "boolean", "description": "true si lo lleva el jugador con su ficha." },

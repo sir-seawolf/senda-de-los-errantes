@@ -1,0 +1,409 @@
+{
+  "formato": 1,
+  "capitulo": 3,
+  "titulo": "El Zippo II",
+  "arco": "I — El Zippo, la Distorsión y el Despertar",
+  "url": "https://elpeciodeseawolf.blogspot.com/2022/11/el-zippo-ii.html",
+  "fuente": "BlogCapitulos/cap_03_EL_Zippo_II.md",
+  "resumen": "Buscando a Luis, el narrador registra su despacho: un zippo con Alfa y Omega, un libro antiguo lleno de código. Sale al patio a fumar y habla con sus hijos. Al volver, el portátil de Luis está abierto y muestra su rostro distorsionado.",
+  "recorrido": {
+    "mundo": "tierra",
+    "destino": "casa_campo",
+    "url": "casa.html"
+  },
+  "modo": "pelicula",
+  "tiempoAventura": {
+    "cantidad": 0,
+    "unidad": "minutos"
+  },
+  "personajes": [
+    {
+      "id": "hacedor",
+      "nombre": "el Hacedor (Adrián Seawolf)",
+      "rol": "narrador",
+      "jugable": false,
+      "nota": "Aspecto de antes de la Senda (persona corriente); modelo de la línea de personajes.",
+      "nombreEnCapitulo": "Miguel"
+    },
+    {
+      "id": "luis",
+      "nombre": "Luis",
+      "rol": "el amigo desaparecido",
+      "jugable": false,
+      "nota": "En estos capítulos solo se le ve en la pantalla del portátil y se le oye; no necesita modelo. En el blog posterior, «Luis» es el nombre personal de Robogato."
+    }
+  ],
+  "tramos": [
+    {
+      "id": "cap03_la_casa",
+      "tipo": "pelicula",
+      "titulo": "De la entrada del jardín a la buhardilla",
+      "lugar": {
+        "recorrido": "casa_campo",
+        "sala": "Buhardilla",
+        "propuesta": true
+      },
+      "duracionS": 80,
+      "camara": {
+        "tipo": "orbita",
+        "desde": "lo alto de la buhardilla",
+        "hacia": "el narrador pensando",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Idle_Loop",
+          "donde": "en la buhardilla",
+          "propuesta": true
+        }
+      ],
+      "textos": [
+        {
+          "en": 1,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Me estaba preocupando de verdad."
+        },
+        {
+          "en": 5.5,
+          "dur": 17,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Había recorrido la casa de un lado a otro, desde la entrada del jardín hasta la buhardilla, situada en lo más alto del edificio. Fue allí, en la buhardilla, donde mi inquietud se intensificó. \"¿Cómo podría explicar la desaparición de Luis?\", me preguntaba."
+        },
+        {
+          "en": 23,
+          "dur": 11,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "\"Calma, Miguel, no es para tanto\", me tranquilizaba la voz serena en mi mente, hablando con la misma paciencia y cariño con que hablo a mis hijos."
+        },
+        {
+          "en": 34.5,
+          "dur": 9,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Era un contraste marcado con la otra voz que a veces se apoderaba de mí, maldiciendo en arameo y hablando con desprecio."
+        },
+        {
+          "en": 44,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Intenté ordenar mis pensamientos:"
+        },
+        {
+          "en": 48.5,
+          "dur": 16,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Unos minutos antes de despertarme, Luis estaba aquí. El café no se prepara solo.Luis no es el tipo de persona que haría una broma así.El candado del portón de la entrada estaba cerrado y el coche no se había movido."
+        },
+        {
+          "en": 65,
+          "dur": 13,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Estamos a 15 kilómetros de la ciudad.Recordé las cámaras de seguridad externas. Aunque no sabía cómo acceder a sus grabaciones, podría ser algo a investigar si la situación se complicaba más."
+        }
+      ]
+    },
+    {
+      "id": "cap03_habitacion_luis",
+      "tipo": "pelicula",
+      "titulo": "El despacho de Luis",
+      "lugar": {
+        "recorrido": "casa_campo",
+        "sala": "Despacho de Luis",
+        "propuesta": true
+      },
+      "duracionS": 106,
+      "camara": {
+        "tipo": "fija",
+        "desde": "la entrada del despacho",
+        "hacia": "la estantería y la arcada del dormitorio",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Idle_Loop",
+          "donde": "ante la estantería",
+          "propuesta": true
+        }
+      ],
+      "textos": [
+        {
+          "en": 1,
+          "dur": 12,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Decidí empezar por su habitación, donde todo parecía haber comenzado. Al entrar, noté que la única ventana estaba abierta, permitiendo que la luz iluminara el pequeño despacho y el dormitorio."
+        },
+        {
+          "en": 13.5,
+          "dur": 13,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El despacho tenía un aire de poder y orgullo antiguo, algo que se siente intensamente en lugares como hospitales o tanatorios, pero también en espacios donde se han tomado decisiones importantes."
+        },
+        {
+          "en": 27,
+          "dur": 17,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Era una estancia pequeña y discreta, sin adornos. Desde la entrada, se veía la arcada sin puerta que conducía al dormitorio, pequeño y espartano en comparación con el mío. La cama de Luis estaba deshecha, y su mochila, abierta sobre una silla."
+        },
+        {
+          "en": 44.5,
+          "dur": 17,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Me sentí como un invasor en su espacio privado, así que volví al despacho. Allí, el portátil cerrado de Luis parpadeaba con una luz azul, indicando que estaba en suspensión. Un elegante zippo con un grabado de Alfa y Omega estaba en el estante."
+        },
+        {
+          "en": 62,
+          "dur": 14,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Pero algo más llamó mi atención: el polvo en algunos libros de la estantería había sido limpiado, como si hubieran sido consultados recientemente. Revisé los primeros libros, tratados antiguos sin nada inusual en su interior."
+        },
+        {
+          "en": 76.5,
+          "dur": 8,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Sin embargo, uno en particular, parecía más antiguo y manoseado que los demás, y sin rastro de polvo."
+        },
+        {
+          "en": 85,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "\"Debo revisarlo\", pensé, extendiendo la mano para sacarlo. Estaba caído detrás de la estantería."
+        },
+        {
+          "en": 92.5,
+          "dur": 12,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "\"¡Maldición!\" Exclamé, al ver en el reflejo del zippo la cara de Luis. Me reprendí por mi lenguaje y me reí de mi propio susto. No había nadie allí."
+        }
+      ]
+    },
+    {
+      "id": "cap03_el_libro",
+      "tipo": "pelicula",
+      "titulo": "Código sin comentarios",
+      "lugar": {
+        "recorrido": "casa_campo",
+        "sala": "Despacho de Luis",
+        "propuesta": true
+      },
+      "duracionS": 33,
+      "camara": {
+        "tipo": "fija",
+        "desde": "por encima del hombro",
+        "hacia": "el libro abierto",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Sitting_Idle_Loop",
+          "donde": "leyendo el libro",
+          "propuesta": true
+        }
+      ],
+      "textos": [
+        {
+          "en": 1,
+          "dur": 15,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El libro era un viejo tomo de cuero con páginas amarillentas. Para mi sorpresa, contenía código de programación. Aunque era relativamente nuevo en la programación, reconocí que era un lenguaje desconocido para mí, sin comentarios y con expresiones incomprensibles."
+        },
+        {
+          "en": 16.5,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "La lógica que se repetía podría revelar algo más."
+        },
+        {
+          "en": 22,
+          "dur": 9,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Perdí la noción del tiempo, absorto en el libro, hasta que un hormigueo en mi pierna me sacó de mis pensamientos."
+        }
+      ]
+    },
+    {
+      "id": "cap03_patio",
+      "tipo": "pelicula",
+      "titulo": "Sombras sobre la mesa",
+      "lugar": {
+        "recorrido": "casa_campo",
+        "sala": "Patio",
+        "propuesta": true
+      },
+      "duracionS": 64,
+      "camara": {
+        "tipo": "fija",
+        "desde": "el patio",
+        "hacia": "la mesa con sombras de plantas",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Idle_TalkingPhone_Loop",
+          "donde": "junto a la mesa del patio",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "mañana tranquila, gallinas",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 12,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Guardé el libro en mi bolsillo. Necesitaba un descanso. Saqué mi cartera de tabaco, enrollé un cigarrillo y, al no tener mi mechero a mano, usé el zippo de Luis."
+        },
+        {
+          "en": 13.5,
+          "dur": 10,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Mientras fumaba en el alfeizar de la ventana, decidí que sería mejor salir al patio para evitar que el humo se extendiera por la casa."
+        },
+        {
+          "en": 24,
+          "dur": 15,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Ya en el patio, con el libro aún en mi bolsillo, me tomé un momento para disfrutar de las sombras de las plantas sobre la mesa. Saqué mi móvil para capturar la escena y la compartí con mis hijos."
+        },
+        {
+          "en": 39.5,
+          "dur": 8,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Ellos respondieron con fotos propias, capturas artísticas del amanecer y juegos con el enfoque. \"¡Qué guapo!\", les alabé."
+        },
+        {
+          "en": 48,
+          "dur": 14,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Charlamos unos minutos más, pero de repente, la realidad de la situación me golpeó. Me despedí apresuradamente y colgué el teléfono, recordando la urgente tarea que tenía entre manos. Necesitaba continuar con la búsqueda de Luis."
+        }
+      ]
+    },
+    {
+      "id": "cap03_el_portatil",
+      "tipo": "pelicula",
+      "titulo": "El rostro en la pantalla",
+      "lugar": {
+        "recorrido": "casa_campo",
+        "sala": "Despacho de Luis",
+        "propuesta": true
+      },
+      "duracionS": 79,
+      "camara": {
+        "tipo": "travelling",
+        "desde": "la puerta del despacho",
+        "hacia": "la pantalla del portátil",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Idle_Loop",
+          "donde": "ante el portátil",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "zumbido de interferencia",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 13,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Con paso decidido, subí al despacho para dejar el zippo y el libro. Al entrar, un escalofrío me recorrió la espalda. El portátil de Luis, que había dejado cerrado antes, ahora estaba abierto."
+        },
+        {
+          "en": 14.5,
+          "dur": 12,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "En la pantalla, una imagen distorsionada, reminiscente de los antiguos televisores catódicos, mostraba algo que me dejó helado: el rostro de Luis, congelado en una expresión que no lograba descifrar."
+        },
+        {
+          "en": 27,
+          "dur": 14,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Me quedé inmóvil, mirando fijamente la pantalla. La imagen distorsionada del rostro de Luis parecía contener una mezcla de emociones, como si estuviera tratando de comunicar algo a través de esa única y enigmática imagen."
+        },
+        {
+          "en": 41.5,
+          "dur": 12,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Con cautela, me acerqué al portátil. La luz azul parpadeante del zippo en el estante captó mi atención por un momento, pero rápidamente volví a centrarme en la pantalla."
+        },
+        {
+          "en": 54,
+          "dur": 9,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Algo sobre esa imagen congelada me decía que había más en esta situación de lo que parecía a simple vista."
+        },
+        {
+          "en": 63.5,
+          "dur": 14,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Extendí una mano temblorosa hacia el teclado, con la intención de investigar más, de descubrir qué había sucedido con Luis y por qué su rostro aparecía en la pantalla de esta manera tan extraña y perturbadora."
+        }
+      ]
+    }
+  ],
+  "puntosDeTirada": [],
+  "hitos": [
+    {
+      "id": "cap03_zippo_y_libro",
+      "texto": "El zippo de Luis y un libro antiguo lleno de código.",
+      "cuando": {
+        "alTerminarTramo": "cap03_el_libro"
+      }
+    },
+    {
+      "id": "cap03_rostro_en_pantalla",
+      "texto": "El rostro de Luis en la pantalla del portátil.",
+      "cuando": {
+        "alTerminarTramo": "cap03_el_portatil"
+      }
+    }
+  ],
+  "siguiente": {
+    "capitulo": 4
+  },
+  "avisosCanon": [
+    "Película sobre un decorado sencillo hasta que haya recorrido (acuerdo con teseo/, 7-12-2026): sin puntos de tirada. Los recorridos `casa_campo` y `selva` (mundo `tierra`) son ids propuestos: no existen aún en viajes.json.",
+    "El capítulo 2 dice «a más de doce kilómetros de Cuenca» y el 3, «Estamos a 15 kilómetros de la ciudad». Se dejan los dos textos tal cual.",
+    "Aquí el narrador se llama «Miguel» («Calma, Miguel, no es para tanto»); el personaje es `hacedor`, con nombreEnCapitulo «Miguel»."
+  ]
+}

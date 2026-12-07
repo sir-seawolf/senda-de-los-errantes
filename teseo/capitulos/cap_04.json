@@ -1,0 +1,445 @@
+{
+  "formato": 1,
+  "capitulo": 4,
+  "titulo": "Sonríe, esto no es una broma",
+  "arco": "I — El Zippo, la Distorsión y el Despertar",
+  "url": "https://elpeciodeseawolf.blogspot.com/2022/12/sonrie-esto-no-es-una-broma.html",
+  "fuente": "BlogCapitulos/cap_04_Sonrie_esto_no_es_una_broma.md",
+  "resumen": "El zippo y el portátil desconectan al narrador de la casa. Despierta en una selva que devora unas falsas ruinas griegas; la voz de Luis llega desde el portátil: necesitan energía. Una tormenta les obliga a pasar la noche en un tronco hueco. Al amanecer siguen una calzada hasta una casa colonial donde alguien les hace señas.",
+  "recorrido": {
+    "mundo": "tierra",
+    "destino": "casa_campo",
+    "url": "casa.html"
+  },
+  "modo": "pelicula",
+  "tiempoAventura": {
+    "cantidad": 0,
+    "unidad": "minutos"
+  },
+  "personajes": [
+    {
+      "id": "hacedor",
+      "nombre": "el Hacedor (Adrián Seawolf)",
+      "rol": "narrador",
+      "jugable": false,
+      "nota": "Aspecto de antes de la Senda (persona corriente); modelo de la línea de personajes."
+    },
+    {
+      "id": "luis",
+      "nombre": "Luis",
+      "rol": "el amigo desaparecido",
+      "jugable": false,
+      "nota": "En estos capítulos solo se le ve en la pantalla del portátil y se le oye; no necesita modelo. En el blog posterior, «Luis» es el nombre personal de Robogato."
+    }
+  ],
+  "tramos": [
+    {
+      "id": "cap04_desconexion",
+      "tipo": "pelicula",
+      "titulo": "Desconexión en tres, dos…",
+      "lugar": {
+        "recorrido": "casa_campo",
+        "sala": "Despacho de Luis",
+        "propuesta": true
+      },
+      "duracionS": 42,
+      "camara": {
+        "tipo": "travelling",
+        "desde": "el narrador",
+        "hacia": "la pantalla del portátil",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Crouch_Idle_Loop",
+          "donde": "agachado ante el portátil",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "electricidad, vértigo",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 15,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Note una sensación como de electricidad en mi bolsillo, tome el zippo en mi mano cuando un fulgor, un escalofrío, recorrió mi columna vertebral de un extremo al otro. Tenía una sensación de vértigo mientras mi estómago se retorcía."
+        },
+        {
+          "en": 16.5,
+          "dur": 9,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "La realidad se desvanecía en fondo negro mientras veía la cara de luis que parecía intentar salir de la pantalla."
+        },
+        {
+          "en": 26,
+          "dur": 14,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Creía saber lo que estaba sucediendo, mi tensión se derrumbaba como un castillo de naipes mientras me agachaba, tratando de agarrarme en lo que fuera para no golpearme en la cabeza. Desconexión en tres, dos…"
+        }
+      ]
+    },
+    {
+      "id": "cap04_despertar_selva",
+      "tipo": "pelicula",
+      "titulo": "No estamos más en Kansas",
+      "lugar": {
+        "recorrido": "selva",
+        "sala": "Ruinas",
+        "propuesta": true
+      },
+      "duracionS": 35,
+      "camara": {
+        "tipo": "primera_persona",
+        "desde": "el suelo",
+        "hacia": "plantas y ruinas",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "LayToIdle",
+          "donde": "entre las ruinas",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "selva, humedad",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 11,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Abrí los ojos lentamente, la luz me impedía hacerlo más rápido, así que traté de abrirlos solo uno cada vez. Creí escuchar la voz de luis…"
+        },
+        {
+          "en": 12.5,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Fui capaz de distinguir formas poco a poco, no recordaba haber visto plantas en la habitación."
+        },
+        {
+          "en": 20,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "— ¿cómo diablos llegué aquí?"
+        },
+        {
+          "en": 24.5,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "En ese momento, escuché en mi cabeza:"
+        },
+        {
+          "en": 29,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "\"Toto, siento que no estamos más en Kansas\"."
+        }
+      ]
+    },
+    {
+      "id": "cap04_ruinas",
+      "tipo": "pelicula",
+      "titulo": "Un templo a las redes sociales",
+      "lugar": {
+        "recorrido": "selva",
+        "sala": "Ruinas",
+        "propuesta": true
+      },
+      "duracionS": 91,
+      "camara": {
+        "tipo": "orbita",
+        "desde": "las columnas",
+        "hacia": "el narrador con el portátil",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Walk_Loop",
+          "donde": "entre las ruinas",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "selva; la voz de Luis, lenta, desde el portátil",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 13,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Cuando abrí los ojos por completo y conseguí enfocar, me encontré en un lugar extraño. Podía verlo todo con más claridad y me sentí totalmente desubicado. Definitivo, me había vuelto loco."
+        },
+        {
+          "en": 14.5,
+          "dur": 19,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "La naturaleza parecía tener vida propia devorando las ruinas que tenía a mi alrededor, la humedad y el olor a tierra húmeda y hojas en descomposición era maravilloso, a pesar de la situación, aun así lo más alarmante era que no había rastro de nadie por ninguna parte."
+        },
+        {
+          "en": 34,
+          "dur": 15,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Tardé un tiempo en darme cuenta de que estaba rodeado de lo que parecía ruinas romanas o griegas, unas falsas ruinas griegas imitando lo que parecía ser un templo donde se veneraban las redes sociales, quizás un centro comercial."
+        },
+        {
+          "en": 49.5,
+          "dur": 15,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "De repente, escuché la voz de mi amigo Luis desde el portátil que llevaba conmigo. Parecía que habíamos viajado al mismo sitio. Pasado el estupor inicial y la agobiante sensación que me producía escucharlo como a cámara lenta."
+        },
+        {
+          "en": 65,
+          "dur": 12,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Conseguí entender que necesitábamos energía, para la conexión. No sé desde donde emitía y él no sabía explicarme. Pero algo estaba claro, si pudiese conectarlo seguro funcionaba mejor."
+        },
+        {
+          "en": 77.5,
+          "dur": 12,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Juntos, comenzamos un viaje para encontrar una forma de que el portátil no se quedara sin batería, que no sé si recuperaría la conexión, si no para potenciar la señal."
+        }
+      ]
+    },
+    {
+      "id": "cap04_tormenta",
+      "tipo": "pelicula",
+      "titulo": "Una mala noche",
+      "lugar": {
+        "recorrido": "selva",
+        "sala": "Tronco hueco",
+        "propuesta": true
+      },
+      "duracionS": 79,
+      "camara": {
+        "tipo": "fija",
+        "desde": "fuera del tronco, bajo la lluvia",
+        "hacia": "el hueco del tronco",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Crouch_Idle_Loop",
+          "donde": "dentro del tronco hueco",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "tormenta tropical, truenos, ramas que caen",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Pero la madre naturaleza no parecía estar de nuestro lado."
+        },
+        {
+          "en": 6.5,
+          "dur": 15,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "A medida que avanzábamos, el viento tomaba fuerza, un delicioso olor a petricor y ozono, antecedió a una intensa tormenta, algo así como uno de esos monzones que asolan los trópicos y se ven en la televisión."
+        },
+        {
+          "en": 22,
+          "dur": 9,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Los rayos iluminaban el cielo y el viento soplaba con fuerza, haciendo que las hojas de los árboles me golpearan la cara."
+        },
+        {
+          "en": 31.5,
+          "dur": 17,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Traté de protegerme tanto a mí como el portátil de la intensa lluvia y buscar refugio, pero la selva parecía estar en contra nuestra. Comencé a buscar donde guarecernos de la tormenta y encontré refugio en el interior de un tronco hueco y muerto."
+        },
+        {
+          "en": 49,
+          "dur": 9,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Donde al menos permanecimos relativamente secos. La tormenta parecía no tener fin y temía que nunca lograría salir de allí con vida."
+        },
+        {
+          "en": 58.5,
+          "dur": 19,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "He de decir que las palabras \"pasamos una mala noche\", se queda corto, ya que, en medio de la tormenta, temiendo por nuestras vidas en cada momento fui incapaz de dormir ni un solo instante, oía caer los rayos y caer ramas o incluso troncos a mi alrededor."
+        }
+      ]
+    },
+    {
+      "id": "cap04_amanecer",
+      "tipo": "pelicula",
+      "titulo": "La tormenta cesa",
+      "lugar": {
+        "recorrido": "selva",
+        "sala": "Claro",
+        "propuesta": true
+      },
+      "duracionS": 26,
+      "camara": {
+        "tipo": "fija",
+        "desde": "el claro",
+        "hacia": "el narrador al sol",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Sitting_Idle_Loop",
+          "donde": "al sol, secándose",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "goteo, pájaros",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 17,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Pero finalmente, cuando el sol comenzó a salir, la tormenta cesó, me sentí tan intensamente aliviado. Aproveché la oportunidad para descansar al sol, secar mis ropas y dormir un rato, lo que me ayudo a recuperar fuerzas antes de continuar nuestro viaje."
+        },
+        {
+          "en": 18.5,
+          "dur": 6,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Con un poco de suerte, pronto encontraría una forma de regresar a casa."
+        }
+      ]
+    },
+    {
+      "id": "cap04_calzada",
+      "tipo": "pelicula",
+      "titulo": "Olor a beicon",
+      "lugar": {
+        "recorrido": "finca",
+        "exterior": true,
+        "propuesta": true
+      },
+      "duracionS": 69,
+      "camara": {
+        "tipo": "travelling",
+        "desde": "la calzada empedrada",
+        "hacia": "la casa colonial",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Walk_Loop",
+          "donde": "por la calzada",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "pasos sobre piedra",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 13,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Empecé a andar, me justifiqué el porqué de elegir esa dirección, pero realmente fue aleatorio, pero por fortuna al poco encontramos un camino empedrado estilo calzada romana de piedra artificial y decidí seguirlo."
+        },
+        {
+          "en": 14.5,
+          "dur": 9,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Al final, tras varias horas andando, vimos a lo lejos una pequeña casa de estilo colonial inglés que parecía abandonada."
+        },
+        {
+          "en": 24,
+          "dur": 12,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Sin embargo, cuando nos acercamos, vimos que en una de la ventana había alguien que movía la cortina, y me pareció que nos hacía señales con la mano."
+        },
+        {
+          "en": 36.5,
+          "dur": 21,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Pero lo que me indico que había alguien esperando allí, fue mi estómago, un olor a beicon ahumado, algo churruscado y quizás unas patatas fritas impregnaba el aire de forma deliciosa, este olor había sido rápidamente detectado por mi estómago, que profirió un rugido en mi interior, amenazando con devorarme si no apresuraba el paso."
+        },
+        {
+          "en": 58,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Tenía hambre, no sé cuanta batería, le queda al portátil."
+        },
+        {
+          "en": 63.5,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "No hay otra."
+        }
+      ]
+    }
+  ],
+  "puntosDeTirada": [],
+  "hitos": [
+    {
+      "id": "cap04_desconexion",
+      "texto": "El zippo y el portátil: desconexión.",
+      "cuando": {
+        "alTerminarTramo": "cap04_desconexion"
+      }
+    },
+    {
+      "id": "cap04_la_casa_colonial",
+      "texto": "Una casa colonial al final de la calzada.",
+      "cuando": {
+        "alTerminarTramo": "cap04_calzada"
+      }
+    }
+  ],
+  "siguiente": {
+    "capitulo": 5,
+    "nota": "El capítulo 5 (La mansión del bosque) se juega en finca.html."
+  },
+  "avisosCanon": [
+    "Película sobre un decorado sencillo hasta que haya recorrido (acuerdo con teseo/, 7-12-2026): sin puntos de tirada. Los recorridos `casa_campo` y `selva` (mundo `tierra`) son ids propuestos: no existen aún en viajes.json.",
+    "¿Las falsas ruinas griegas de la selva son las mismas ruinas del capítulo 7 (ruinas.html)? No se asume: van en un decorado «selva» propio.",
+    "La casa colonial inglesa del final parece la de La mansión del bosque (cap. 5, finca.html), y por eso el último tramo usa el exterior de la finca como propuesta. Confirmar."
+  ]
+}

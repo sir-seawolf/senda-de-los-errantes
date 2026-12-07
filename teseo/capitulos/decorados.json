@@ -1,0 +1,216 @@
+{
+  "nota": "Decorados que teseo/ monta para los capítulos en modo película. Las citas son literales del blog (comprobadas al generar).",
+  "decorados": {
+    "casa_campo": {
+      "nombre": "Casa de campo cerca de Cuenca",
+      "capitulos": [
+        2,
+        3,
+        4
+      ],
+      "nota": "Tierra, antes de la Senda. Decorado sencillo hasta que haya recorrido.",
+      "salas": [
+        {
+          "nombre": "Dormitorio",
+          "citas": [
+            {
+              "capitulo": 2,
+              "cita": "los doseles de mi cama eran tan enormes"
+            },
+            {
+              "capitulo": 2,
+              "cita": "La luz se filtraba, suave y atenuada, a través de las cortinas de gasa y los bordados"
+            },
+            {
+              "capitulo": 2,
+              "cita": "Por la pequeña terraza abierta me llegaba el olor de las baldosas de terracota calentadas por el sol"
+            }
+          ]
+        },
+        {
+          "nombre": "Distribuidor",
+          "citas": [
+            {
+              "capitulo": 2,
+              "cita": "En el distribuidor, que contrastaba con la habitación por su aire medieval de piedra y sombra"
+            }
+          ]
+        },
+        {
+          "nombre": "Cocina",
+          "citas": [
+            {
+              "capitulo": 2,
+              "cita": "apagué el fuego y lo preparé todo"
+            },
+            {
+              "capitulo": 2,
+              "cita": "me quedé observando a las gallinas desde el ventanal"
+            }
+          ]
+        },
+        {
+          "nombre": "Comedor",
+          "citas": [
+            {
+              "capitulo": 2,
+              "cita": "El comedor, al igual que mi cuarto, transmitía una calma bucólica"
+            }
+          ]
+        },
+        {
+          "nombre": "Despacho de Luis",
+          "citas": [
+            {
+              "capitulo": 3,
+              "cita": "la única ventana estaba abierta"
+            },
+            {
+              "capitulo": 3,
+              "cita": "se veía la arcada sin puerta que conducía al dormitorio"
+            },
+            {
+              "capitulo": 3,
+              "cita": "el portátil cerrado de Luis parpadeaba con una luz azul"
+            },
+            {
+              "capitulo": 3,
+              "cita": "Un elegante zippo con un grabado de Alfa y Omega estaba en el estante"
+            },
+            {
+              "capitulo": 3,
+              "cita": "el polvo en algunos libros de la estantería había sido limpiado"
+            }
+          ]
+        },
+        {
+          "nombre": "Dormitorio de Luis",
+          "citas": [
+            {
+              "capitulo": 3,
+              "cita": "pequeño y espartano en comparación con el mío"
+            },
+            {
+              "capitulo": 3,
+              "cita": "La cama de Luis estaba deshecha, y su mochila, abierta sobre una silla"
+            }
+          ]
+        },
+        {
+          "nombre": "Buhardilla",
+          "citas": [
+            {
+              "capitulo": 3,
+              "cita": "la buhardilla, situada en lo más alto del edificio"
+            }
+          ]
+        },
+        {
+          "nombre": "Patio",
+          "citas": [
+            {
+              "capitulo": 2,
+              "cita": "se oían las gallinas en el patio"
+            },
+            {
+              "capitulo": 3,
+              "cita": "disfrutar de las sombras de las plantas sobre la mesa"
+            }
+          ]
+        },
+        {
+          "nombre": "Entrada y exterior",
+          "citas": [
+            {
+              "capitulo": 3,
+              "cita": "El candado del portón de la entrada estaba cerrado y el coche no se había movido"
+            },
+            {
+              "capitulo": 3,
+              "cita": "Recordé las cámaras de seguridad externas"
+            },
+            {
+              "capitulo": 3,
+              "cita": "desde la entrada del jardín"
+            }
+          ]
+        }
+      ],
+      "objetos": [
+        "cama con dosel",
+        "cafetera al fuego",
+        "zippo con grabado de Alfa y Omega",
+        "portátil de Luis (luz azul de suspensión)",
+        "libro antiguo de cuero con código",
+        "estantería de tratados antiguos",
+        "mochila abierta sobre una silla",
+        "mesa del patio",
+        "gallinas",
+        "coche aparcado",
+        "portón con candado",
+        "cámaras de seguridad"
+      ]
+    },
+    "selva": {
+      "nombre": "Selva con falsas ruinas griegas",
+      "capitulos": [
+        4
+      ],
+      "nota": "Primer lugar tras la desconexión. No se asume que sea el mismo de ruinas.html (cap. 7): ver avisosCanon de cap_04.",
+      "salas": [
+        {
+          "nombre": "Ruinas",
+          "citas": [
+            {
+              "capitulo": 4,
+              "cita": "La naturaleza parecía tener vida propia devorando las ruinas que tenía a mi alrededor"
+            },
+            {
+              "capitulo": 4,
+              "cita": "unas falsas ruinas griegas imitando lo que parecía ser un templo donde se veneraban las redes sociales, quizás un centro comercial"
+            }
+          ]
+        },
+        {
+          "nombre": "Tronco hueco",
+          "citas": [
+            {
+              "capitulo": 4,
+              "cita": "encontré refugio en el interior de un tronco hueco y muerto"
+            }
+          ]
+        },
+        {
+          "nombre": "Claro",
+          "citas": [
+            {
+              "capitulo": 4,
+              "cita": "Aproveché la oportunidad para descansar al sol, secar mis ropas y dormir un rato"
+            }
+          ]
+        },
+        {
+          "nombre": "Calzada",
+          "citas": [
+            {
+              "capitulo": 4,
+              "cita": "un camino empedrado estilo calzada romana de piedra artificial"
+            },
+            {
+              "capitulo": 4,
+              "cita": "una pequeña casa de estilo colonial inglés que parecía abandonada"
+            }
+          ]
+        }
+      ],
+      "objetos": [
+        "portátil de Luis",
+        "columnas y frontones de imitación",
+        "vegetación densa",
+        "tronco hueco",
+        "calzada empedrada"
+      ],
+      "clima": "tormenta tropical de noche (lluvia intensa, rayos, viento); amanecer despejado"
+    }
+  }
+}

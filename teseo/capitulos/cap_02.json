@@ -1,0 +1,230 @@
+{
+  "formato": 1,
+  "capitulo": 2,
+  "titulo": "El Zippo I",
+  "arco": "I — El Zippo, la Distorsión y el Despertar",
+  "url": "https://elpeciodeseawolf.blogspot.com/2022/11/el-zippo.html",
+  "fuente": "BlogCapitulos/cap_02_El_Zippo_I.md",
+  "resumen": "El narrador despierta en una casa de campo cerca de Cuenca, prepara el café y desayuna. Luis no contesta ni aparece, aunque su coche sigue allí. Empieza a buscarlo.",
+  "recorrido": {
+    "mundo": "tierra",
+    "destino": "casa_campo",
+    "url": "casa.html"
+  },
+  "modo": "pelicula",
+  "tiempoAventura": {
+    "cantidad": 0,
+    "unidad": "minutos"
+  },
+  "personajes": [
+    {
+      "id": "hacedor",
+      "nombre": "el Hacedor (Adrián Seawolf)",
+      "rol": "narrador",
+      "jugable": false,
+      "nota": "Aspecto de antes de la Senda (persona corriente); modelo de la línea de personajes."
+    },
+    {
+      "id": "luis",
+      "nombre": "Luis",
+      "rol": "el amigo desaparecido",
+      "jugable": false,
+      "nota": "En estos capítulos solo se le ve en la pantalla del portátil y se le oye; no necesita modelo. En el blog posterior, «Luis» es el nombre personal de Robogato."
+    }
+  ],
+  "tramos": [
+    {
+      "id": "cap02_despertar",
+      "tipo": "pelicula",
+      "titulo": "Un pequeño paraíso atrapado en un segundo",
+      "lugar": {
+        "recorrido": "casa_campo",
+        "sala": "Dormitorio",
+        "propuesta": true
+      },
+      "duracionS": 46,
+      "camara": {
+        "tipo": "fija",
+        "desde": "la terraza abierta",
+        "hacia": "la cama con dosel",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "LayToIdle",
+          "donde": "la cama",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "brisa en las cortinas, gallinas a lo lejos",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 17,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "La sensación era maravillosa, como si hubiera retrocedido en el tiempo. El aroma a madera lo llenaba todo, y los doseles de mi cama eran tan enormes que podía estirarme en ella como un felino tras la siesta sin llegar a rozar los bordes."
+        },
+        {
+          "en": 18.5,
+          "dur": 15,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "La luz se filtraba, suave y atenuada, a través de las cortinas de gasa y los bordados, bailando con la brisa. Por la pequeña terraza abierta me llegaba el olor de las baldosas de terracota calentadas por el sol."
+        },
+        {
+          "en": 34,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Era un pequeño paraíso atrapado en un segundo."
+        },
+        {
+          "en": 38.5,
+          "dur": 6,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—¡Café! —El aroma me dio el empujón definitivo para salir de la cama."
+        }
+      ]
+    },
+    {
+      "id": "cap02_cafe",
+      "tipo": "pelicula",
+      "titulo": "Café hervido, café jodido",
+      "lugar": {
+        "recorrido": "casa_campo",
+        "sala": "Cocina",
+        "propuesta": true
+      },
+      "duracionS": 50,
+      "camara": {
+        "tipo": "travelling",
+        "desde": "el distribuidor de piedra",
+        "hacia": "la cocina",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Walk_Loop",
+          "donde": "del distribuidor a la cocina",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "la cafetera hirviendo",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 14,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Descalzo, seguí primero el rastro del grano y luego el sonido de la cafetera. En el distribuidor, que contrastaba con la habitación por su aire medieval de piedra y sombra, me dirigí rápido hacia la cocina."
+        },
+        {
+          "en": 15.5,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Pasé por delante de la habitación de Luis y vi que su puerta estaba abierta."
+        },
+        {
+          "en": 23,
+          "dur": 14,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El comedor, al igual que mi cuarto, transmitía una calma bucólica; se oían las gallinas en el patio y, por un momento, pensé que unos huevos revueltos con tostadas de aceite serían el desayuno perfecto."
+        },
+        {
+          "en": 37.5,
+          "dur": 11,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El olor a café se volvió más intenso. «Café hervido, café jodido», como decía Mario. Corrí a la cocina, apagué el fuego y lo preparé todo."
+        }
+      ]
+    },
+    {
+      "id": "cap02_sin_luis",
+      "tipo": "pelicula",
+      "titulo": "Una pieza que no encaja",
+      "lugar": {
+        "recorrido": "casa_campo",
+        "sala": "Cocina",
+        "propuesta": true
+      },
+      "duracionS": 49,
+      "camara": {
+        "tipo": "fija",
+        "desde": "el patio, a través del ventanal",
+        "hacia": "el narrador fumando",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Idle_Loop",
+          "donde": "junto al ventanal",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "gallinas en el patio",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 13,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Ya con el desayuno listo, llamé a Luis, pero no hubo respuesta. Me preparé un cigarrillo, disfrutando del proceso de liarlo, y me quedé observando a las gallinas desde el ventanal."
+        },
+        {
+          "en": 14.5,
+          "dur": 14,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Me pregunté si alguna sería capaz de comerse una colilla, pero por si acaso la mojé bajo el grifo y la tiré a la basura. Al no encontrar a Luis, empecé a preocuparme de verdad."
+        },
+        {
+          "en": 29,
+          "dur": 9,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Quizás se había ido por alguna urgencia, pero estábamos a más de doce kilómetros de Cuenca y mi coche seguía allí, aparcado."
+        },
+        {
+          "en": 38.5,
+          "dur": 9,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Con una sensación extraña en el estómago —esa alarma que te salta cuando notas que una pieza no encaja—, comencé a buscarlo."
+        }
+      ]
+    }
+  ],
+  "puntosDeTirada": [],
+  "hitos": [
+    {
+      "id": "cap02_luis_desaparecido",
+      "texto": "Luis no aparece: empieza la búsqueda.",
+      "cuando": {
+        "alTerminarTramo": "cap02_sin_luis"
+      }
+    }
+  ],
+  "siguiente": {
+    "capitulo": 3
+  },
+  "avisosCanon": [
+    "Película sobre un decorado sencillo hasta que haya recorrido (acuerdo con teseo/, 7-12-2026): sin puntos de tirada. Los recorridos `casa_campo` y `selva` (mundo `tierra`) son ids propuestos: no existen aún en viajes.json."
+  ]
+}
