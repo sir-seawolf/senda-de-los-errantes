@@ -326,7 +326,7 @@ const LUISG=TALLER.persona({body:0xe6d9c2,skin:0xe6d9c2,s:0.7},{rol:'luis',fija:
   listo:(ok,g)=>{ if(!ok) return; g.visible=true; if(LUISP) LUISP.visible=false; }}); LUISG.visible=false; /* hasta que carga el GLB, se ve la figura de reserva */
 window.__TALLER=TALLER; window.__CASA=CASA; CASA.persona({body:0x5a4a8a,legs:0x4a3a7a,coat:0x5a4a8a,skin:0xd8b898,hair:0xe0e0e0,beard:0xe8e8e8},{rol:'totovia',fija:true,en:'stt',vel:0.8}); // Totovía, con su túnica
 const KAISG=CASA.persona({body:0x3a3f46,skin:0xe6e1dc,hair:0xd8dde4,eyes:0x7fe3ff,glow:true,s:0.82},{rol:'kais',fija:true,en:'stk',vel:0.7,cuerpo:'modelos/kais.glb',alto:1.38}); // Kais, aún convaleciente
-CASA.persona({body:0x2a3440,legs:0x1a2028,skin:0xe0c0a8,hair:0x6a3a20,long:true,s:0.95},{en:'i2'}); // Isthar
+CASA.persona({body:0x2a3440,legs:0x1a2028,skin:0xe0c0a8,hair:0x6a3a20,long:true,s:0.95},{en:'i2',cuerpo:'modelos/isthar.glb',alto:1.67,listo:(ok,g)=>{ const a=ok&&g.getObjectByName('arma'); if(a) a.visible=false; }}); /* en casa, sin el arma */ // Isthar
 CASA.persona({body:0x4a5a3a,legs:0x2a3020,skin:0xd8b494,hair:0x3a2a1a},{en:'i3',cuerpo:'modelos/miguel_jr.glb',alto:1.79}); // Miguel
 // ===== la casita de servicio (x 92–104, z 58–66), una planta: cocina-comedor, dos habitaciones y un baño pequeño =====
 { const x0=92,x1=104,z0=58,z1=66,h=3; box(x0-0.3,z0-0.3,x1+0.3,z1+0.3,-0.2,0.12,M.stone); box(x0,z0,x1,z1,0.12,0.15,M.floor);

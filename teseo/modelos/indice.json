@@ -49,6 +49,11 @@
       "archivo": "miguel_jr.glb",
       "altura": 1.79,
       "nota": "Miguel Jr.; animaciones idle, walk, sit, Driving_Loop, Pistol_Idle_Loop, Pistol_Aim_Neutral, Pistol_Shoot; nodos correaje, mochila, computadora de muñeca, pistola enfundada; ojos emisivos discretos"
+    },
+    {
+      "archivo": "isthar.glb",
+      "altura": 1.67,
+      "nota": "Isthar; animaciones idle, walk, sit, Sitting_Talking_Loop, Driving_Loop, Pistol_Idle_Loop, Pistol_Aim_Neutral, Pistol_Shoot; nodos ojos, gafas, equipo, arma"
     }
   ]
 }
