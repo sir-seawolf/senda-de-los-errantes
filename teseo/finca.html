@@ -674,6 +674,19 @@ const CAP5=(()=>{ const G=new THREE.Group(); scene.add(G); const dk=cm(0x2a2218)
       mover(HAC,p.hac); if(p.tot&&!Array.isArray(p.tot)) mover(TOT,p.tot);
       if(p.isthar==='tras'&&IST.visible){ const r=HAC.rotation.y; IST.position.set(HAC.position.x+Math.sin(r)*1.2,0,HAC.position.z+Math.cos(r)*1.2); IST.rotation.y=r+Math.PI; } /* la arrastra detrás */
       if(p.meteoro){ const k=((t-8)/9); met.visible=k>0&&k<1; met.position.set(L(40,150,k),L(60,4,k),L(140,118,k)); met.lookAt(150,0,118); met.rotateY(-Math.PI/2); } },
+    diana(v){ const H=HAC.position, ag=P&&P.hac&&/Crouch/.test(P.hac.an||'');
+      if(v.personaje==='hacedor') return HAC.visible?{x:H.x,y:0,z:H.z,ry:HAC.rotation.y,alto:ag?1.1:1.75}:null;
+      if(v.personaje==='totovia') return TOT.visible?{x:TOT.position.x,y:TOT.position.y,z:TOT.position.z,ry:TOT.rotation.y,alto:1.65}:null;
+      if(v.personaje==='isthar') return IST.visible?{x:IST.position.x,y:0,z:IST.position.z,alto:0.35,cam:null}:null;
+      if(v.personaje==='luis') return {x:106,y:1.2,z:59.3};
+      const O={'túnica vieja de buena factura':TOT.visible?[TOT.position.x,1.1,TOT.position.z]:null,'chatarra, pequeños electrodomésticos, cables y piezas de robots':[108.5,1.0,59.0],'manuales de los Antiguos':[105.2,1.0,59.0],'cuerpo DummyBot de Luis':[106,1.2,59.3],
+        'estela del meteoro en el cielo':met.visible?[met.position.x,met.position.y,met.position.z]:[110,30,130],'cápsula de salvamento con vapores (cap. 5)':[150,1.0,118]}[v.objeto];
+      if(O) return {x:O[0],y:O[1],z:O[2],r:{'cápsula de salvamento con vapores (cap. 5)':2.2,'túnica vieja de buena factura':0.5}[v.objeto]||0};
+      const L={'Mansión':[68,4,47,[62.5,2.4,66]],'Casita':[95,1.6,64.8,[101.5,1.8,77]],'Jardín delantero':[68,1,62,[63,2.6,70]],'Jardín de la casita':[100,1,72,[106,2.2,79]],'Taller':[108,1,62,[106,1.8,65.6]],'Jungla':[136,1,105,[129,1.8,96.5]]}[v.lugar];
+      return L?{x:L[0],y:L[1],z:L[2],cam:L[3]}:null; },
+    camara(p,m){ window.__peliCam=true; cam.position.set(p[0],p[1],p[2]); cam.lookAt(m[0],m[1],m[2]); },
+    posCamara(){ return cam.position.toArray(); },
+    anim(q,n){ if(q==='hacedor') an(HAC,n); else if(q==='isthar') an(IST,n); },
     alTerminar(c){},
     salir(){ window.__peliCam=false; P=null; met.visible=TOT.visible=HAC.visible=IST.visible=false; if(lluvia0!==null&&RAIN!==lluvia0) document.getElementById('brain').click(); lluvia0=null; }
   };

@@ -63,8 +63,31 @@
         "dur": { "type": "number", "minimum": 0, "description": "Segundos en pantalla." },
         "voz": { "enum": ["narrador", "dialogo", "pantalla", "bitacora", "rotulo"] },
         "quien": { "$ref": "#/$defs/id" },
-        "texto": { "type": "string", "description": "Texto canónico, tal cual en el capítulo." }
+        "texto": { "type": "string", "description": "Texto canónico, tal cual en el capítulo." },
+        "plano": { "$ref": "#/$defs/plano" }
       }
+    },
+    "plano": {
+      "type": "object",
+      "description": "Plano de cámara mientras se muestra este texto (el reproductor cambia de plano en cada frase). Sale de lo que dice la frase: un objeto nombrado → detalle; una emoción → primer plano. Siempre puesta en escena.",
+      "required": ["tipo", "ve", "propuesta"],
+      "additionalProperties": false,
+      "properties": {
+        "tipo": { "enum": ["general", "medio", "primer_plano", "detalle", "subjetivo", "travelling"] },
+        "ve": {
+          "type": "object",
+          "description": "Qué encuadra: un personaje del capítulo, un objeto o una sala del decorado del tramo (decorados.json, comprobado por validarCapitulo).",
+          "oneOf": [
+            { "required": ["personaje"], "properties": { "personaje": { "$ref": "#/$defs/id" } }, "additionalProperties": false },
+            { "required": ["objeto"], "properties": { "objeto": { "type": "string" } }, "additionalProperties": false },
+            { "required": ["lugar"], "properties": { "lugar": { "type": "string" } }, "additionalProperties": false }
+          ]
+        },
+        "quien": { "$ref": "#/$defs/id", "description": "Personaje que hace la animación durante el plano." },
+        "animacion": { "type": "string", "description": "Animación de la biblioteca (o propia del modelo, en minúsculas). Sin quien/animacion, sigue la de escena." },
+        "propuesta": { "const": true }
+      },
+      "dependentRequired": { "quien": ["animacion"], "animacion": ["quien"] }
     },
     "tramo": {
       "type": "object",

@@ -64,49 +64,108 @@
           "dur": 4,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Me estaba preocupando de verdad."
+          "texto": "Me estaba preocupando de verdad.",
+          "plano": {
+            "tipo": "primer_plano",
+            "ve": {
+              "personaje": "hacedor"
+            },
+            "quien": "hacedor",
+            "animacion": "Idle_Loop",
+            "propuesta": true
+          }
         },
         {
           "en": 5.5,
           "dur": 17,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Había recorrido la casa de un lado a otro, desde la entrada del jardín hasta la buhardilla, situada en lo más alto del edificio. Fue allí, en la buhardilla, donde mi inquietud se intensificó. \"¿Cómo podría explicar la desaparición de Luis?\", me preguntaba."
+          "texto": "Había recorrido la casa de un lado a otro, desde la entrada del jardín hasta la buhardilla, situada en lo más alto del edificio. Fue allí, en la buhardilla, donde mi inquietud se intensificó. \"¿Cómo podría explicar la desaparición de Luis?\", me preguntaba.",
+          "plano": {
+            "tipo": "general",
+            "ve": {
+              "lugar": "Buhardilla"
+            },
+            "quien": "hacedor",
+            "animacion": "Walk_Loop",
+            "propuesta": true
+          }
         },
         {
           "en": 23,
           "dur": 11,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "\"Calma, Miguel, no es para tanto\", me tranquilizaba la voz serena en mi mente, hablando con la misma paciencia y cariño con que hablo a mis hijos."
+          "texto": "\"Calma, Miguel, no es para tanto\", me tranquilizaba la voz serena en mi mente, hablando con la misma paciencia y cariño con que hablo a mis hijos.",
+          "plano": {
+            "tipo": "primer_plano",
+            "ve": {
+              "personaje": "hacedor"
+            },
+            "quien": "hacedor",
+            "animacion": "Idle_Loop",
+            "propuesta": true
+          }
         },
         {
           "en": 34.5,
           "dur": 9,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Era un contraste marcado con la otra voz que a veces se apoderaba de mí, maldiciendo en arameo y hablando con desprecio."
+          "texto": "Era un contraste marcado con la otra voz que a veces se apoderaba de mí, maldiciendo en arameo y hablando con desprecio.",
+          "plano": {
+            "tipo": "primer_plano",
+            "ve": {
+              "personaje": "hacedor"
+            },
+            "quien": "hacedor",
+            "animacion": "Idle_No_Loop",
+            "propuesta": true
+          }
         },
         {
           "en": 44,
           "dur": 4,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Intenté ordenar mis pensamientos:"
+          "texto": "Intenté ordenar mis pensamientos:",
+          "plano": {
+            "tipo": "medio",
+            "ve": {
+              "personaje": "hacedor"
+            },
+            "quien": "hacedor",
+            "animacion": "Idle_FoldArms_Loop",
+            "propuesta": true
+          }
         },
         {
           "en": 48.5,
           "dur": 16,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Unos minutos antes de despertarme, Luis estaba aquí. El café no se prepara solo.Luis no es el tipo de persona que haría una broma así.El candado del portón de la entrada estaba cerrado y el coche no se había movido."
+          "texto": "Unos minutos antes de despertarme, Luis estaba aquí. El café no se prepara solo.Luis no es el tipo de persona que haría una broma así.El candado del portón de la entrada estaba cerrado y el coche no se había movido.",
+          "plano": {
+            "tipo": "detalle",
+            "ve": {
+              "objeto": "portón con candado"
+            },
+            "propuesta": true
+          }
         },
         {
           "en": 65,
           "dur": 13,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Estamos a 15 kilómetros de la ciudad.Recordé las cámaras de seguridad externas. Aunque no sabía cómo acceder a sus grabaciones, podría ser algo a investigar si la situación se complicaba más."
+          "texto": "Estamos a 15 kilómetros de la ciudad.Recordé las cámaras de seguridad externas. Aunque no sabía cómo acceder a sus grabaciones, podría ser algo a investigar si la situación se complicaba más.",
+          "plano": {
+            "tipo": "detalle",
+            "ve": {
+              "objeto": "cámaras de seguridad"
+            },
+            "propuesta": true
+          }
         }
       ]
     },
@@ -140,56 +199,126 @@
           "dur": 12,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Decidí empezar por su habitación, donde todo parecía haber comenzado. Al entrar, noté que la única ventana estaba abierta, permitiendo que la luz iluminara el pequeño despacho y el dormitorio."
+          "texto": "Decidí empezar por su habitación, donde todo parecía haber comenzado. Al entrar, noté que la única ventana estaba abierta, permitiendo que la luz iluminara el pequeño despacho y el dormitorio.",
+          "plano": {
+            "tipo": "general",
+            "ve": {
+              "lugar": "Despacho de Luis"
+            },
+            "quien": "hacedor",
+            "animacion": "Walk_Loop",
+            "propuesta": true
+          }
         },
         {
           "en": 13.5,
           "dur": 13,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "El despacho tenía un aire de poder y orgullo antiguo, algo que se siente intensamente en lugares como hospitales o tanatorios, pero también en espacios donde se han tomado decisiones importantes."
+          "texto": "El despacho tenía un aire de poder y orgullo antiguo, algo que se siente intensamente en lugares como hospitales o tanatorios, pero también en espacios donde se han tomado decisiones importantes.",
+          "plano": {
+            "tipo": "travelling",
+            "ve": {
+              "lugar": "Despacho de Luis"
+            },
+            "quien": "hacedor",
+            "animacion": "Idle_Loop",
+            "propuesta": true
+          }
         },
         {
           "en": 27,
           "dur": 17,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Era una estancia pequeña y discreta, sin adornos. Desde la entrada, se veía la arcada sin puerta que conducía al dormitorio, pequeño y espartano en comparación con el mío. La cama de Luis estaba deshecha, y su mochila, abierta sobre una silla."
+          "texto": "Era una estancia pequeña y discreta, sin adornos. Desde la entrada, se veía la arcada sin puerta que conducía al dormitorio, pequeño y espartano en comparación con el mío. La cama de Luis estaba deshecha, y su mochila, abierta sobre una silla.",
+          "plano": {
+            "tipo": "subjetivo",
+            "ve": {
+              "objeto": "mochila abierta sobre una silla"
+            },
+            "quien": "hacedor",
+            "animacion": "Idle_Loop",
+            "propuesta": true
+          }
         },
         {
           "en": 44.5,
           "dur": 17,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Me sentí como un invasor en su espacio privado, así que volví al despacho. Allí, el portátil cerrado de Luis parpadeaba con una luz azul, indicando que estaba en suspensión. Un elegante zippo con un grabado de Alfa y Omega estaba en el estante."
+          "texto": "Me sentí como un invasor en su espacio privado, así que volví al despacho. Allí, el portátil cerrado de Luis parpadeaba con una luz azul, indicando que estaba en suspensión. Un elegante zippo con un grabado de Alfa y Omega estaba en el estante.",
+          "plano": {
+            "tipo": "detalle",
+            "ve": {
+              "objeto": "zippo con grabado de Alfa y Omega"
+            },
+            "quien": "hacedor",
+            "animacion": "Idle_Loop",
+            "propuesta": true
+          }
         },
         {
           "en": 62,
           "dur": 14,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Pero algo más llamó mi atención: el polvo en algunos libros de la estantería había sido limpiado, como si hubieran sido consultados recientemente. Revisé los primeros libros, tratados antiguos sin nada inusual en su interior."
+          "texto": "Pero algo más llamó mi atención: el polvo en algunos libros de la estantería había sido limpiado, como si hubieran sido consultados recientemente. Revisé los primeros libros, tratados antiguos sin nada inusual en su interior.",
+          "plano": {
+            "tipo": "medio",
+            "ve": {
+              "objeto": "estantería de tratados antiguos"
+            },
+            "quien": "hacedor",
+            "animacion": "Interact",
+            "propuesta": true
+          }
         },
         {
           "en": 76.5,
           "dur": 8,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Sin embargo, uno en particular, parecía más antiguo y manoseado que los demás, y sin rastro de polvo."
+          "texto": "Sin embargo, uno en particular, parecía más antiguo y manoseado que los demás, y sin rastro de polvo.",
+          "plano": {
+            "tipo": "detalle",
+            "ve": {
+              "objeto": "libro antiguo de cuero con código"
+            },
+            "propuesta": true
+          }
         },
         {
           "en": 85,
           "dur": 7,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "\"Debo revisarlo\", pensé, extendiendo la mano para sacarlo. Estaba caído detrás de la estantería."
+          "texto": "\"Debo revisarlo\", pensé, extendiendo la mano para sacarlo. Estaba caído detrás de la estantería.",
+          "plano": {
+            "tipo": "medio",
+            "ve": {
+              "personaje": "hacedor"
+            },
+            "quien": "hacedor",
+            "animacion": "PickUp_Table",
+            "propuesta": true
+          }
         },
         {
           "en": 92.5,
           "dur": 12,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "\"¡Maldición!\" Exclamé, al ver en el reflejo del zippo la cara de Luis. Me reprendí por mi lenguaje y me reí de mi propio susto. No había nadie allí."
+          "texto": "\"¡Maldición!\" Exclamé, al ver en el reflejo del zippo la cara de Luis. Me reprendí por mi lenguaje y me reí de mi propio susto. No había nadie allí.",
+          "plano": {
+            "tipo": "detalle",
+            "ve": {
+              "objeto": "zippo con grabado de Alfa y Omega"
+            },
+            "quien": "hacedor",
+            "animacion": "Hit_Chest",
+            "propuesta": true
+          }
         }
       ]
     },
@@ -223,21 +352,48 @@
           "dur": 15,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "El libro era un viejo tomo de cuero con páginas amarillentas. Para mi sorpresa, contenía código de programación. Aunque era relativamente nuevo en la programación, reconocí que era un lenguaje desconocido para mí, sin comentarios y con expresiones incomprensibles."
+          "texto": "El libro era un viejo tomo de cuero con páginas amarillentas. Para mi sorpresa, contenía código de programación. Aunque era relativamente nuevo en la programación, reconocí que era un lenguaje desconocido para mí, sin comentarios y con expresiones incomprensibles.",
+          "plano": {
+            "tipo": "detalle",
+            "ve": {
+              "objeto": "libro antiguo de cuero con código"
+            },
+            "quien": "hacedor",
+            "animacion": "Sitting_Idle_Loop",
+            "propuesta": true
+          }
         },
         {
           "en": 16.5,
           "dur": 5,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "La lógica que se repetía podría revelar algo más."
+          "texto": "La lógica que se repetía podría revelar algo más.",
+          "plano": {
+            "tipo": "primer_plano",
+            "ve": {
+              "personaje": "hacedor"
+            },
+            "quien": "hacedor",
+            "animacion": "Sitting_Idle_Loop",
+            "propuesta": true
+          }
         },
         {
           "en": 22,
           "dur": 9,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Perdí la noción del tiempo, absorto en el libro, hasta que un hormigueo en mi pierna me sacó de mis pensamientos."
+          "texto": "Perdí la noción del tiempo, absorto en el libro, hasta que un hormigueo en mi pierna me sacó de mis pensamientos.",
+          "plano": {
+            "tipo": "general",
+            "ve": {
+              "lugar": "Despacho de Luis"
+            },
+            "quien": "hacedor",
+            "animacion": "Sitting_Exit",
+            "propuesta": true
+          }
         }
       ]
     },
@@ -275,35 +431,80 @@
           "dur": 12,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Guardé el libro en mi bolsillo. Necesitaba un descanso. Saqué mi cartera de tabaco, enrollé un cigarrillo y, al no tener mi mechero a mano, usé el zippo de Luis."
+          "texto": "Guardé el libro en mi bolsillo. Necesitaba un descanso. Saqué mi cartera de tabaco, enrollé un cigarrillo y, al no tener mi mechero a mano, usé el zippo de Luis.",
+          "plano": {
+            "tipo": "detalle",
+            "ve": {
+              "objeto": "zippo con grabado de Alfa y Omega"
+            },
+            "quien": "hacedor",
+            "animacion": "Consume",
+            "propuesta": true
+          }
         },
         {
           "en": 13.5,
           "dur": 10,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Mientras fumaba en el alfeizar de la ventana, decidí que sería mejor salir al patio para evitar que el humo se extendiera por la casa."
+          "texto": "Mientras fumaba en el alfeizar de la ventana, decidí que sería mejor salir al patio para evitar que el humo se extendiera por la casa.",
+          "plano": {
+            "tipo": "medio",
+            "ve": {
+              "personaje": "hacedor"
+            },
+            "quien": "hacedor",
+            "animacion": "Walk_Loop",
+            "propuesta": true
+          }
         },
         {
           "en": 24,
           "dur": 15,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Ya en el patio, con el libro aún en mi bolsillo, me tomé un momento para disfrutar de las sombras de las plantas sobre la mesa. Saqué mi móvil para capturar la escena y la compartí con mis hijos."
+          "texto": "Ya en el patio, con el libro aún en mi bolsillo, me tomé un momento para disfrutar de las sombras de las plantas sobre la mesa. Saqué mi móvil para capturar la escena y la compartí con mis hijos.",
+          "plano": {
+            "tipo": "detalle",
+            "ve": {
+              "objeto": "mesa del patio"
+            },
+            "quien": "hacedor",
+            "animacion": "Idle_TalkingPhone_Loop",
+            "propuesta": true
+          }
         },
         {
           "en": 39.5,
           "dur": 8,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Ellos respondieron con fotos propias, capturas artísticas del amanecer y juegos con el enfoque. \"¡Qué guapo!\", les alabé."
+          "texto": "Ellos respondieron con fotos propias, capturas artísticas del amanecer y juegos con el enfoque. \"¡Qué guapo!\", les alabé.",
+          "plano": {
+            "tipo": "detalle",
+            "ve": {
+              "objeto": "móvil"
+            },
+            "quien": "hacedor",
+            "animacion": "Idle_TalkingPhone_Loop",
+            "propuesta": true
+          }
         },
         {
           "en": 48,
           "dur": 14,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Charlamos unos minutos más, pero de repente, la realidad de la situación me golpeó. Me despedí apresuradamente y colgué el teléfono, recordando la urgente tarea que tenía entre manos. Necesitaba continuar con la búsqueda de Luis."
+          "texto": "Charlamos unos minutos más, pero de repente, la realidad de la situación me golpeó. Me despedí apresuradamente y colgué el teléfono, recordando la urgente tarea que tenía entre manos. Necesitaba continuar con la búsqueda de Luis.",
+          "plano": {
+            "tipo": "primer_plano",
+            "ve": {
+              "personaje": "hacedor"
+            },
+            "quien": "hacedor",
+            "animacion": "Idle_Loop",
+            "propuesta": true
+          }
         }
       ]
     },
@@ -341,42 +542,92 @@
           "dur": 13,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Con paso decidido, subí al despacho para dejar el zippo y el libro. Al entrar, un escalofrío me recorrió la espalda. El portátil de Luis, que había dejado cerrado antes, ahora estaba abierto."
+          "texto": "Con paso decidido, subí al despacho para dejar el zippo y el libro. Al entrar, un escalofrío me recorrió la espalda. El portátil de Luis, que había dejado cerrado antes, ahora estaba abierto.",
+          "plano": {
+            "tipo": "travelling",
+            "ve": {
+              "objeto": "portátil de Luis (luz azul de suspensión)"
+            },
+            "quien": "hacedor",
+            "animacion": "Walk_Loop",
+            "propuesta": true
+          }
         },
         {
           "en": 14.5,
           "dur": 12,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "En la pantalla, una imagen distorsionada, reminiscente de los antiguos televisores catódicos, mostraba algo que me dejó helado: el rostro de Luis, congelado en una expresión que no lograba descifrar."
+          "texto": "En la pantalla, una imagen distorsionada, reminiscente de los antiguos televisores catódicos, mostraba algo que me dejó helado: el rostro de Luis, congelado en una expresión que no lograba descifrar.",
+          "plano": {
+            "tipo": "subjetivo",
+            "ve": {
+              "personaje": "luis"
+            },
+            "propuesta": true
+          }
         },
         {
           "en": 27,
           "dur": 14,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Me quedé inmóvil, mirando fijamente la pantalla. La imagen distorsionada del rostro de Luis parecía contener una mezcla de emociones, como si estuviera tratando de comunicar algo a través de esa única y enigmática imagen."
+          "texto": "Me quedé inmóvil, mirando fijamente la pantalla. La imagen distorsionada del rostro de Luis parecía contener una mezcla de emociones, como si estuviera tratando de comunicar algo a través de esa única y enigmática imagen.",
+          "plano": {
+            "tipo": "primer_plano",
+            "ve": {
+              "personaje": "hacedor"
+            },
+            "quien": "hacedor",
+            "animacion": "Idle_Loop",
+            "propuesta": true
+          }
         },
         {
           "en": 41.5,
           "dur": 12,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Con cautela, me acerqué al portátil. La luz azul parpadeante del zippo en el estante captó mi atención por un momento, pero rápidamente volví a centrarme en la pantalla."
+          "texto": "Con cautela, me acerqué al portátil. La luz azul parpadeante del zippo en el estante captó mi atención por un momento, pero rápidamente volví a centrarme en la pantalla.",
+          "plano": {
+            "tipo": "detalle",
+            "ve": {
+              "objeto": "zippo con grabado de Alfa y Omega"
+            },
+            "quien": "hacedor",
+            "animacion": "Walk_Loop",
+            "propuesta": true
+          }
         },
         {
           "en": 54,
           "dur": 9,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Algo sobre esa imagen congelada me decía que había más en esta situación de lo que parecía a simple vista."
+          "texto": "Algo sobre esa imagen congelada me decía que había más en esta situación de lo que parecía a simple vista.",
+          "plano": {
+            "tipo": "primer_plano",
+            "ve": {
+              "personaje": "luis"
+            },
+            "propuesta": true
+          }
         },
         {
           "en": 63.5,
           "dur": 14,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Extendí una mano temblorosa hacia el teclado, con la intención de investigar más, de descubrir qué había sucedido con Luis y por qué su rostro aparecía en la pantalla de esta manera tan extraña y perturbadora."
+          "texto": "Extendí una mano temblorosa hacia el teclado, con la intención de investigar más, de descubrir qué había sucedido con Luis y por qué su rostro aparecía en la pantalla de esta manera tan extraña y perturbadora.",
+          "plano": {
+            "tipo": "detalle",
+            "ve": {
+              "objeto": "portátil de Luis (luz azul de suspensión)"
+            },
+            "quien": "hacedor",
+            "animacion": "Interact",
+            "propuesta": true
+          }
         }
       ]
     }

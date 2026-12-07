@@ -38,7 +38,7 @@
     {
       "archivo": "hacedor_oasis.glb",
       "altura": 1.823,
-      "nota": "el Hacedor de Oasis; animaciones idle, walk, sit, Idle_Talking_Loop; nodos abrigo, brazal_runico, baston, katana_oculta (oculta)"
+      "nota": "el Hacedor de Oasis; animaciones idle, walk, sit, Idle_Talking_Loop; nodos abrigo (capa, correa_L, correa_R, cuello_abrigo), brazal_runico, baston, katana_oculta (oculta)"
     },
     {
       "archivo": "robogato.glb",

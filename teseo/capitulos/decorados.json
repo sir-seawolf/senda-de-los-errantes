@@ -1,6 +1,40 @@
 {
   "nota": "Decorados que teseo/ monta para los capítulos en modo película. Las citas son literales del blog (comprobadas al generar).",
   "decorados": {
+    "teseo": {
+      "nombre": "El Teseo, hoy",
+      "capitulos": [
+        1
+      ],
+      "mundo": "teseo",
+      "url": "./#hangar",
+      "nota": "Ya existe en teseo/ (el Teseo). Solo se nombra lo que usan los planos del cap. 1.",
+      "salas": [
+        {
+          "nombre": "Exterior",
+          "citas": [
+            {
+              "capitulo": 1,
+              "cita": "una nave espacial hecha de chatarra"
+            }
+          ]
+        },
+        {
+          "nombre": "Mando",
+          "citas": [
+            {
+              "capitulo": 1,
+              "cita": "tiene sus chirridos y crujidos"
+            }
+          ]
+        }
+      ],
+      "objetos": [
+        "cristal de la cabina",
+        "consola de mando",
+        "asiento de piloto"
+      ]
+    },
     "casa_campo": {
       "nombre": "Casa de campo cerca de Cuenca",
       "capitulos": [
@@ -140,7 +174,10 @@
       ],
       "objetos": [
         "cama con dosel",
+        "cortinas de gasa",
         "cafetera al fuego",
+        "cigarrillo de liar",
+        "móvil",
         "zippo con grabado de Alfa y Omega",
         "portátil de Luis (luz azul de suspensión)",
         "libro antiguo de cuero con código",
@@ -242,7 +279,9 @@
         "vegetación densa",
         "tronco hueco",
         "calzada empedrada",
-        "cápsula de salvamento con vapores (cap. 5)"
+        "cápsula de salvamento con vapores (cap. 5)",
+        "casa colonial al final de la calzada",
+        "ventana con cortina de la casa colonial"
       ],
       "clima": "tormenta tropical de noche (lluvia intensa, rayos, viento); amanecer despejado"
     },
@@ -261,6 +300,24 @@
             {
               "capitulo": 5,
               "cita": "una mansión victoriana que parecía surgir de la nada"
+            }
+          ]
+        },
+        {
+          "nombre": "Jardín delantero",
+          "citas": [
+            {
+              "capitulo": 5,
+              "cita": "vi algo que me hizo detenerme en seco"
+            }
+          ]
+        },
+        {
+          "nombre": "Jardín de la casita",
+          "citas": [
+            {
+              "capitulo": 5,
+              "cita": "de un jardín que llevaba años sin ser cuidado"
             }
           ]
         },
@@ -308,7 +365,8 @@
         "túnica vieja de buena factura",
         "chatarra, pequeños electrodomésticos, cables y piezas de robots",
         "manuales de los Antiguos",
-        "cuerpo DummyBot de Luis"
+        "cuerpo DummyBot de Luis",
+        "estela del meteoro en el cielo"
       ]
     }
   }

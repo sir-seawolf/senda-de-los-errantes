@@ -67,21 +67,46 @@
           "dur": 15,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Note una sensación como de electricidad en mi bolsillo, tome el zippo en mi mano cuando un fulgor, un escalofrío, recorrió mi columna vertebral de un extremo al otro. Tenía una sensación de vértigo mientras mi estómago se retorcía."
+          "texto": "Note una sensación como de electricidad en mi bolsillo, tome el zippo en mi mano cuando un fulgor, un escalofrío, recorrió mi columna vertebral de un extremo al otro. Tenía una sensación de vértigo mientras mi estómago se retorcía.",
+          "plano": {
+            "tipo": "detalle",
+            "ve": {
+              "objeto": "zippo con grabado de Alfa y Omega"
+            },
+            "quien": "hacedor",
+            "animacion": "Hit_Chest",
+            "propuesta": true
+          }
         },
         {
           "en": 16.5,
           "dur": 9,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "La realidad se desvanecía en fondo negro mientras veía la cara de luis que parecía intentar salir de la pantalla."
+          "texto": "La realidad se desvanecía en fondo negro mientras veía la cara de luis que parecía intentar salir de la pantalla.",
+          "plano": {
+            "tipo": "primer_plano",
+            "ve": {
+              "personaje": "luis"
+            },
+            "propuesta": true
+          }
         },
         {
           "en": 26,
           "dur": 14,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Creía saber lo que estaba sucediendo, mi tensión se derrumbaba como un castillo de naipes mientras me agachaba, tratando de agarrarme en lo que fuera para no golpearme en la cabeza. Desconexión en tres, dos…"
+          "texto": "Creía saber lo que estaba sucediendo, mi tensión se derrumbaba como un castillo de naipes mientras me agachaba, tratando de agarrarme en lo que fuera para no golpearme en la cabeza. Desconexión en tres, dos…",
+          "plano": {
+            "tipo": "medio",
+            "ve": {
+              "personaje": "hacedor"
+            },
+            "quien": "hacedor",
+            "animacion": "Crouch_Idle_Loop",
+            "propuesta": true
+          }
         }
       ]
     },
@@ -120,35 +145,76 @@
           "dur": 11,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Abrí los ojos lentamente, la luz me impedía hacerlo más rápido, así que traté de abrirlos solo uno cada vez. Creí escuchar la voz de luis…"
+          "texto": "Abrí los ojos lentamente, la luz me impedía hacerlo más rápido, así que traté de abrirlos solo uno cada vez. Creí escuchar la voz de luis…",
+          "plano": {
+            "tipo": "subjetivo",
+            "ve": {
+              "lugar": "Ruinas"
+            },
+            "propuesta": true
+          }
         },
         {
           "en": 12.5,
           "dur": 7,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Fui capaz de distinguir formas poco a poco, no recordaba haber visto plantas en la habitación."
+          "texto": "Fui capaz de distinguir formas poco a poco, no recordaba haber visto plantas en la habitación.",
+          "plano": {
+            "tipo": "subjetivo",
+            "ve": {
+              "objeto": "vegetación densa"
+            },
+            "propuesta": true
+          }
         },
         {
           "en": 20,
           "dur": 4,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "— ¿cómo diablos llegué aquí?"
+          "texto": "— ¿cómo diablos llegué aquí?",
+          "plano": {
+            "tipo": "primer_plano",
+            "ve": {
+              "personaje": "hacedor"
+            },
+            "quien": "hacedor",
+            "animacion": "LayToIdle",
+            "propuesta": true
+          }
         },
         {
           "en": 24.5,
           "dur": 4,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "En ese momento, escuché en mi cabeza:"
+          "texto": "En ese momento, escuché en mi cabeza:",
+          "plano": {
+            "tipo": "primer_plano",
+            "ve": {
+              "personaje": "hacedor"
+            },
+            "quien": "hacedor",
+            "animacion": "Idle_Loop",
+            "propuesta": true
+          }
         },
         {
           "en": 29,
           "dur": 4,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "\"Toto, siento que no estamos más en Kansas\"."
+          "texto": "\"Toto, siento que no estamos más en Kansas\".",
+          "plano": {
+            "tipo": "general",
+            "ve": {
+              "lugar": "Ruinas"
+            },
+            "quien": "hacedor",
+            "animacion": "Idle_Loop",
+            "propuesta": true
+          }
         }
       ]
     },
@@ -187,42 +253,96 @@
           "dur": 13,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Cuando abrí los ojos por completo y conseguí enfocar, me encontré en un lugar extraño. Podía verlo todo con más claridad y me sentí totalmente desubicado. Definitivo, me había vuelto loco."
+          "texto": "Cuando abrí los ojos por completo y conseguí enfocar, me encontré en un lugar extraño. Podía verlo todo con más claridad y me sentí totalmente desubicado. Definitivo, me había vuelto loco.",
+          "plano": {
+            "tipo": "primer_plano",
+            "ve": {
+              "personaje": "hacedor"
+            },
+            "quien": "hacedor",
+            "animacion": "Idle_No_Loop",
+            "propuesta": true
+          }
         },
         {
           "en": 14.5,
           "dur": 19,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "La naturaleza parecía tener vida propia devorando las ruinas que tenía a mi alrededor, la humedad y el olor a tierra húmeda y hojas en descomposición era maravilloso, a pesar de la situación, aun así lo más alarmante era que no había rastro de nadie por ninguna parte."
+          "texto": "La naturaleza parecía tener vida propia devorando las ruinas que tenía a mi alrededor, la humedad y el olor a tierra húmeda y hojas en descomposición era maravilloso, a pesar de la situación, aun así lo más alarmante era que no había rastro de nadie por ninguna parte.",
+          "plano": {
+            "tipo": "general",
+            "ve": {
+              "objeto": "vegetación densa"
+            },
+            "quien": "hacedor",
+            "animacion": "Walk_Loop",
+            "propuesta": true
+          }
         },
         {
           "en": 34,
           "dur": 15,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Tardé un tiempo en darme cuenta de que estaba rodeado de lo que parecía ruinas romanas o griegas, unas falsas ruinas griegas imitando lo que parecía ser un templo donde se veneraban las redes sociales, quizás un centro comercial."
+          "texto": "Tardé un tiempo en darme cuenta de que estaba rodeado de lo que parecía ruinas romanas o griegas, unas falsas ruinas griegas imitando lo que parecía ser un templo donde se veneraban las redes sociales, quizás un centro comercial.",
+          "plano": {
+            "tipo": "travelling",
+            "ve": {
+              "objeto": "columnas y frontones de imitación"
+            },
+            "quien": "hacedor",
+            "animacion": "Walk_Loop",
+            "propuesta": true
+          }
         },
         {
           "en": 49.5,
           "dur": 15,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "De repente, escuché la voz de mi amigo Luis desde el portátil que llevaba conmigo. Parecía que habíamos viajado al mismo sitio. Pasado el estupor inicial y la agobiante sensación que me producía escucharlo como a cámara lenta."
+          "texto": "De repente, escuché la voz de mi amigo Luis desde el portátil que llevaba conmigo. Parecía que habíamos viajado al mismo sitio. Pasado el estupor inicial y la agobiante sensación que me producía escucharlo como a cámara lenta.",
+          "plano": {
+            "tipo": "detalle",
+            "ve": {
+              "objeto": "portátil de Luis"
+            },
+            "quien": "hacedor",
+            "animacion": "Idle_Loop",
+            "propuesta": true
+          }
         },
         {
           "en": 65,
           "dur": 12,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Conseguí entender que necesitábamos energía, para la conexión. No sé desde donde emitía y él no sabía explicarme. Pero algo estaba claro, si pudiese conectarlo seguro funcionaba mejor."
+          "texto": "Conseguí entender que necesitábamos energía, para la conexión. No sé desde donde emitía y él no sabía explicarme. Pero algo estaba claro, si pudiese conectarlo seguro funcionaba mejor.",
+          "plano": {
+            "tipo": "medio",
+            "ve": {
+              "personaje": "hacedor"
+            },
+            "quien": "hacedor",
+            "animacion": "Idle_Talking_Loop",
+            "propuesta": true
+          }
         },
         {
           "en": 77.5,
           "dur": 12,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Juntos, comenzamos un viaje para encontrar una forma de que el portátil no se quedara sin batería, que no sé si recuperaría la conexión, si no para potenciar la señal."
+          "texto": "Juntos, comenzamos un viaje para encontrar una forma de que el portátil no se quedara sin batería, que no sé si recuperaría la conexión, si no para potenciar la señal.",
+          "plano": {
+            "tipo": "general",
+            "ve": {
+              "lugar": "Ruinas"
+            },
+            "quien": "hacedor",
+            "animacion": "Walk_Loop",
+            "propuesta": true
+          }
         }
       ]
     },
@@ -261,42 +381,96 @@
           "dur": 5,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Pero la madre naturaleza no parecía estar de nuestro lado."
+          "texto": "Pero la madre naturaleza no parecía estar de nuestro lado.",
+          "plano": {
+            "tipo": "general",
+            "ve": {
+              "objeto": "vegetación densa"
+            },
+            "quien": "hacedor",
+            "animacion": "Walk_Loop",
+            "propuesta": true
+          }
         },
         {
           "en": 6.5,
           "dur": 15,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "A medida que avanzábamos, el viento tomaba fuerza, un delicioso olor a petricor y ozono, antecedió a una intensa tormenta, algo así como uno de esos monzones que asolan los trópicos y se ven en la televisión."
+          "texto": "A medida que avanzábamos, el viento tomaba fuerza, un delicioso olor a petricor y ozono, antecedió a una intensa tormenta, algo así como uno de esos monzones que asolan los trópicos y se ven en la televisión.",
+          "plano": {
+            "tipo": "travelling",
+            "ve": {
+              "personaje": "hacedor"
+            },
+            "quien": "hacedor",
+            "animacion": "Walk_Loop",
+            "propuesta": true
+          }
         },
         {
           "en": 22,
           "dur": 9,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Los rayos iluminaban el cielo y el viento soplaba con fuerza, haciendo que las hojas de los árboles me golpearan la cara."
+          "texto": "Los rayos iluminaban el cielo y el viento soplaba con fuerza, haciendo que las hojas de los árboles me golpearan la cara.",
+          "plano": {
+            "tipo": "primer_plano",
+            "ve": {
+              "personaje": "hacedor"
+            },
+            "quien": "hacedor",
+            "animacion": "Walk_Loop",
+            "propuesta": true
+          }
         },
         {
           "en": 31.5,
           "dur": 17,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Traté de protegerme tanto a mí como el portátil de la intensa lluvia y buscar refugio, pero la selva parecía estar en contra nuestra. Comencé a buscar donde guarecernos de la tormenta y encontré refugio en el interior de un tronco hueco y muerto."
+          "texto": "Traté de protegerme tanto a mí como el portátil de la intensa lluvia y buscar refugio, pero la selva parecía estar en contra nuestra. Comencé a buscar donde guarecernos de la tormenta y encontré refugio en el interior de un tronco hueco y muerto.",
+          "plano": {
+            "tipo": "medio",
+            "ve": {
+              "objeto": "tronco hueco"
+            },
+            "quien": "hacedor",
+            "animacion": "Crouch_Fwd_Loop",
+            "propuesta": true
+          }
         },
         {
           "en": 49,
           "dur": 9,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Donde al menos permanecimos relativamente secos. La tormenta parecía no tener fin y temía que nunca lograría salir de allí con vida."
+          "texto": "Donde al menos permanecimos relativamente secos. La tormenta parecía no tener fin y temía que nunca lograría salir de allí con vida.",
+          "plano": {
+            "tipo": "primer_plano",
+            "ve": {
+              "personaje": "hacedor"
+            },
+            "quien": "hacedor",
+            "animacion": "Crouch_Idle_Loop",
+            "propuesta": true
+          }
         },
         {
           "en": 58.5,
           "dur": 19,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "He de decir que las palabras \"pasamos una mala noche\", se queda corto, ya que, en medio de la tormenta, temiendo por nuestras vidas en cada momento fui incapaz de dormir ni un solo instante, oía caer los rayos y caer ramas o incluso troncos a mi alrededor."
+          "texto": "He de decir que las palabras \"pasamos una mala noche\", se queda corto, ya que, en medio de la tormenta, temiendo por nuestras vidas en cada momento fui incapaz de dormir ni un solo instante, oía caer los rayos y caer ramas o incluso troncos a mi alrededor.",
+          "plano": {
+            "tipo": "general",
+            "ve": {
+              "lugar": "Tronco hueco"
+            },
+            "quien": "hacedor",
+            "animacion": "Crouch_Idle_Loop",
+            "propuesta": true
+          }
         }
       ]
     },
@@ -335,14 +509,32 @@
           "dur": 17,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Pero finalmente, cuando el sol comenzó a salir, la tormenta cesó, me sentí tan intensamente aliviado. Aproveché la oportunidad para descansar al sol, secar mis ropas y dormir un rato, lo que me ayudo a recuperar fuerzas antes de continuar nuestro viaje."
+          "texto": "Pero finalmente, cuando el sol comenzó a salir, la tormenta cesó, me sentí tan intensamente aliviado. Aproveché la oportunidad para descansar al sol, secar mis ropas y dormir un rato, lo que me ayudo a recuperar fuerzas antes de continuar nuestro viaje.",
+          "plano": {
+            "tipo": "general",
+            "ve": {
+              "lugar": "Claro"
+            },
+            "quien": "hacedor",
+            "animacion": "Sitting_Idle_Loop",
+            "propuesta": true
+          }
         },
         {
           "en": 18.5,
           "dur": 6,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Con un poco de suerte, pronto encontraría una forma de regresar a casa."
+          "texto": "Con un poco de suerte, pronto encontraría una forma de regresar a casa.",
+          "plano": {
+            "tipo": "primer_plano",
+            "ve": {
+              "personaje": "hacedor"
+            },
+            "quien": "hacedor",
+            "animacion": "Sitting_Idle_Loop",
+            "propuesta": true
+          }
         }
       ]
     },
@@ -381,42 +573,94 @@
           "dur": 13,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Empecé a andar, me justifiqué el porqué de elegir esa dirección, pero realmente fue aleatorio, pero por fortuna al poco encontramos un camino empedrado estilo calzada romana de piedra artificial y decidí seguirlo."
+          "texto": "Empecé a andar, me justifiqué el porqué de elegir esa dirección, pero realmente fue aleatorio, pero por fortuna al poco encontramos un camino empedrado estilo calzada romana de piedra artificial y decidí seguirlo.",
+          "plano": {
+            "tipo": "travelling",
+            "ve": {
+              "objeto": "calzada empedrada"
+            },
+            "quien": "hacedor",
+            "animacion": "Walk_Loop",
+            "propuesta": true
+          }
         },
         {
           "en": 14.5,
           "dur": 9,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Al final, tras varias horas andando, vimos a lo lejos una pequeña casa de estilo colonial inglés que parecía abandonada."
+          "texto": "Al final, tras varias horas andando, vimos a lo lejos una pequeña casa de estilo colonial inglés que parecía abandonada.",
+          "plano": {
+            "tipo": "general",
+            "ve": {
+              "objeto": "casa colonial al final de la calzada"
+            },
+            "quien": "hacedor",
+            "animacion": "Walk_Loop",
+            "propuesta": true
+          }
         },
         {
           "en": 24,
           "dur": 12,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Sin embargo, cuando nos acercamos, vimos que en una de la ventana había alguien que movía la cortina, y me pareció que nos hacía señales con la mano."
+          "texto": "Sin embargo, cuando nos acercamos, vimos que en una de la ventana había alguien que movía la cortina, y me pareció que nos hacía señales con la mano.",
+          "plano": {
+            "tipo": "detalle",
+            "ve": {
+              "objeto": "ventana con cortina de la casa colonial"
+            },
+            "propuesta": true
+          }
         },
         {
           "en": 36.5,
           "dur": 21,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Pero lo que me indico que había alguien esperando allí, fue mi estómago, un olor a beicon ahumado, algo churruscado y quizás unas patatas fritas impregnaba el aire de forma deliciosa, este olor había sido rápidamente detectado por mi estómago, que profirió un rugido en mi interior, amenazando con devorarme si no apresuraba el paso."
+          "texto": "Pero lo que me indico que había alguien esperando allí, fue mi estómago, un olor a beicon ahumado, algo churruscado y quizás unas patatas fritas impregnaba el aire de forma deliciosa, este olor había sido rápidamente detectado por mi estómago, que profirió un rugido en mi interior, amenazando con devorarme si no apresuraba el paso.",
+          "plano": {
+            "tipo": "primer_plano",
+            "ve": {
+              "personaje": "hacedor"
+            },
+            "quien": "hacedor",
+            "animacion": "Idle_Loop",
+            "propuesta": true
+          }
         },
         {
           "en": 58,
           "dur": 5,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Tenía hambre, no sé cuanta batería, le queda al portátil."
+          "texto": "Tenía hambre, no sé cuanta batería, le queda al portátil.",
+          "plano": {
+            "tipo": "detalle",
+            "ve": {
+              "objeto": "portátil de Luis"
+            },
+            "quien": "hacedor",
+            "animacion": "Idle_Loop",
+            "propuesta": true
+          }
         },
         {
           "en": 63.5,
           "dur": 4,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "No hay otra."
+          "texto": "No hay otra.",
+          "plano": {
+            "tipo": "general",
+            "ve": {
+              "lugar": "Calzada"
+            },
+            "quien": "hacedor",
+            "animacion": "Walk_Loop",
+            "propuesta": true
+          }
         }
       ]
     }

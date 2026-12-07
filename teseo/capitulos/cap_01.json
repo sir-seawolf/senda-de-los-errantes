@@ -61,7 +61,14 @@
           "dur": 18,
           "voz": "bitacora",
           "quien": "hacedor",
-          "texto": "¿Me creerías si te dijera que estoy escribiendo esto desde una nave espacial hecha de chatarra? Probablemente no, pero aquí estoy, flotando en el cosmos con mi ingenioso compañero, un robo-gato llamado Pixel. No es una nave reluciente como las que ves en las películas; tiene sus chirridos y crujidos, pero es nuestro hogar entre las estrellas."
+          "texto": "¿Me creerías si te dijera que estoy escribiendo esto desde una nave espacial hecha de chatarra? Probablemente no, pero aquí estoy, flotando en el cosmos con mi ingenioso compañero, un robo-gato llamado Pixel. No es una nave reluciente como las que ves en las películas; tiene sus chirridos y crujidos, pero es nuestro hogar entre las estrellas.",
+          "plano": {
+            "tipo": "general",
+            "ve": {
+              "lugar": "Exterior"
+            },
+            "propuesta": true
+          }
         }
       ]
     },
@@ -105,14 +112,32 @@
           "dur": 12,
           "voz": "bitacora",
           "quien": "hacedor",
-          "texto": "En nuestras aventuras, hemos atravesado dimensiones que desafían la imaginación, desde nebulosas de colores vibrantes hasta mundos desconocidos. Cada día es una lección nueva sobre la vida, el universo y, bueno, la mecánica espacial de emergencia."
+          "texto": "En nuestras aventuras, hemos atravesado dimensiones que desafían la imaginación, desde nebulosas de colores vibrantes hasta mundos desconocidos. Cada día es una lección nueva sobre la vida, el universo y, bueno, la mecánica espacial de emergencia.",
+          "plano": {
+            "tipo": "subjetivo",
+            "ve": {
+              "objeto": "cristal de la cabina"
+            },
+            "quien": "hacedor",
+            "animacion": "Sitting_Idle_Loop",
+            "propuesta": true
+          }
         },
         {
           "en": 14,
           "dur": 11,
           "voz": "bitacora",
           "quien": "hacedor",
-          "texto": "Si alguna vez has soñado con aventuras más allá de tu mundo, te animo a seguir este blog. Quizás te inspire a tomar tu propio salto hacia lo desconocido. ¿Quién sabe lo que podrías descubrir?"
+          "texto": "Si alguna vez has soñado con aventuras más allá de tu mundo, te animo a seguir este blog. Quizás te inspire a tomar tu propio salto hacia lo desconocido. ¿Quién sabe lo que podrías descubrir?",
+          "plano": {
+            "tipo": "primer_plano",
+            "ve": {
+              "personaje": "hacedor"
+            },
+            "quien": "hacedor",
+            "animacion": "Sitting_Talking_Loop",
+            "propuesta": true
+          }
         }
       ]
     },
@@ -138,13 +163,31 @@
           "dur": 7,
           "voz": "bitacora",
           "quien": "hacedor",
-          "texto": "¡Atentos, aventureros interdimensionales! Próximamente compartiré algunas de nuestras historias más salvajes y descubrimientos más extraños."
+          "texto": "¡Atentos, aventureros interdimensionales! Próximamente compartiré algunas de nuestras historias más salvajes y descubrimientos más extraños.",
+          "plano": {
+            "tipo": "medio",
+            "ve": {
+              "personaje": "hacedor"
+            },
+            "quien": "hacedor",
+            "animacion": "Idle_Talking_Loop",
+            "propuesta": true
+          }
         },
         {
           "en": 9,
           "dur": 7,
           "voz": "rotulo",
-          "texto": "(Advertencia: No nos responsabilizamos por alteraciones temporales o cambios en la ley de la gravedad. ¡La aventura es un camino impredecible!)"
+          "texto": "(Advertencia: No nos responsabilizamos por alteraciones temporales o cambios en la ley de la gravedad. ¡La aventura es un camino impredecible!)",
+          "plano": {
+            "tipo": "detalle",
+            "ve": {
+              "personaje": "robogato"
+            },
+            "quien": "robogato",
+            "animacion": "idle",
+            "propuesta": true
+          }
         }
       ]
     }

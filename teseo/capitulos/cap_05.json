@@ -88,21 +88,48 @@
           "dur": 14,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Mientras caminaba por el bosque empapado por la tormenta, sentía que me perdía y me encontraba desesperado. Pero entonces vi algo que me hizo detenerme en seco: una mansión victoriana que parecía surgir de la nada."
+          "texto": "Mientras caminaba por el bosque empapado por la tormenta, sentía que me perdía y me encontraba desesperado. Pero entonces vi algo que me hizo detenerme en seco: una mansión victoriana que parecía surgir de la nada.",
+          "plano": {
+            "tipo": "general",
+            "ve": {
+              "lugar": "Mansión"
+            },
+            "quien": "hacedor",
+            "animacion": "Walk_Loop",
+            "propuesta": true
+          }
         },
         {
           "en": 15.5,
           "dur": 11,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Un peculiar personaje, vestido con una túnica hermosa y hablando en castellano, salió a recibirme. Algo en él me resultó familiar, pero no lograba recordar qué era."
+          "texto": "Un peculiar personaje, vestido con una túnica hermosa y hablando en castellano, salió a recibirme. Algo en él me resultó familiar, pero no lograba recordar qué era.",
+          "plano": {
+            "tipo": "medio",
+            "ve": {
+              "personaje": "totovia"
+            },
+            "quien": "totovia",
+            "animacion": "Idle_Talking_Loop",
+            "propuesta": true
+          }
         },
         {
           "en": 27,
           "dur": 15,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Me ayudo a llegar y atendió mis heridas, así como me acompaño al baño a que me duchara, y me trajo una vieja, pero de muy buena factura túnica, que pude ponerme, no sin problemas debido a mi tamaño."
+          "texto": "Me ayudo a llegar y atendió mis heridas, así como me acompaño al baño a que me duchara, y me trajo una vieja, pero de muy buena factura túnica, que pude ponerme, no sin problemas debido a mi tamaño.",
+          "plano": {
+            "tipo": "detalle",
+            "ve": {
+              "objeto": "túnica vieja de buena factura"
+            },
+            "quien": "hacedor",
+            "animacion": "Idle_Loop",
+            "propuesta": true
+          }
         }
       ]
     },
@@ -143,28 +170,62 @@
           "dur": 15,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Acepté de buena gana su oferta de refugio y ayuda. Él me ofreció una sencilla comida, y mientras me contaba que podía quedarme allí, en una pequeña casa de servicio que se encontraba cerca de la principal."
+          "texto": "Acepté de buena gana su oferta de refugio y ayuda. Él me ofreció una sencilla comida, y mientras me contaba que podía quedarme allí, en una pequeña casa de servicio que se encontraba cerca de la principal.",
+          "plano": {
+            "tipo": "medio",
+            "ve": {
+              "personaje": "hacedor"
+            },
+            "quien": "hacedor",
+            "animacion": "Consume",
+            "propuesta": true
+          }
         },
         {
           "en": 16.5,
           "dur": 17,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Cuando me llevo hasta ella, mi impresión fue que se trataba de la típica casita de servicio, que en su tiempo vi en mi viaje a Inglaterra, que parecía medio devorada por la vegetación, de un jardín que llevaba años sin ser cuidado."
+          "texto": "Cuando me llevo hasta ella, mi impresión fue que se trataba de la típica casita de servicio, que en su tiempo vi en mi viaje a Inglaterra, que parecía medio devorada por la vegetación, de un jardín que llevaba años sin ser cuidado.",
+          "plano": {
+            "tipo": "general",
+            "ve": {
+              "lugar": "Casita"
+            },
+            "quien": "hacedor",
+            "animacion": "Walk_Loop",
+            "propuesta": true
+          }
         },
         {
           "en": 34,
           "dur": 8,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "El lugar era un verdadero trastero, lleno de chatarra y pequeños electrodomésticos, cables y piezas de robots."
+          "texto": "El lugar era un verdadero trastero, lleno de chatarra y pequeños electrodomésticos, cables y piezas de robots.",
+          "plano": {
+            "tipo": "detalle",
+            "ve": {
+              "objeto": "chatarra, pequeños electrodomésticos, cables y piezas de robots"
+            },
+            "propuesta": true
+          }
         },
         {
           "en": 42.5,
           "dur": 15,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Agradecido, le ofrecí cuidar la casa y arreglar el jardín a cambio de poder quedarme allí, el me dio total libertad y aceptó, creo que la compañía era suficiente pago, pero no pretendía estar allí por nada."
+          "texto": "Agradecido, le ofrecí cuidar la casa y arreglar el jardín a cambio de poder quedarme allí, el me dio total libertad y aceptó, creo que la compañía era suficiente pago, pero no pretendía estar allí por nada.",
+          "plano": {
+            "tipo": "medio",
+            "ve": {
+              "personaje": "totovia"
+            },
+            "quien": "totovia",
+            "animacion": "Yes",
+            "propuesta": true
+          }
         }
       ]
     },
@@ -203,28 +264,64 @@
           "dur": 12,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Así que comencé a trabajar en el jardín, y fui despejando la pequeña casa. Solo tenía una planta, una cocina-comedor, un par de habitaciones y un pequeño baño."
+          "texto": "Así que comencé a trabajar en el jardín, y fui despejando la pequeña casa. Solo tenía una planta, una cocina-comedor, un par de habitaciones y un pequeño baño.",
+          "plano": {
+            "tipo": "general",
+            "ve": {
+              "lugar": "Casita"
+            },
+            "quien": "hacedor",
+            "animacion": "Walk_Carry_Loop",
+            "propuesta": true
+          }
         },
         {
           "en": 13.5,
           "dur": 17,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "El resto del tiempo, tras solucionar el inicial problema de la energía, era poder crear para mi compañero un dispositivo más cómodo. Así que por medio de algún hardware y con la ayuda de miles de manuales y mucha constancia y paciencia."
+          "texto": "El resto del tiempo, tras solucionar el inicial problema de la energía, era poder crear para mi compañero un dispositivo más cómodo. Así que por medio de algún hardware y con la ayuda de miles de manuales y mucha constancia y paciencia.",
+          "plano": {
+            "tipo": "medio",
+            "ve": {
+              "objeto": "manuales de los Antiguos"
+            },
+            "quien": "hacedor",
+            "animacion": "Sitting_Idle_Loop",
+            "propuesta": true
+          }
         },
         {
           "en": 31,
           "dur": 10,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Lo que parecía chatarra y antiguo resultó ser, en realidad, tecnología muy avanzada de una civilización que vivía allí antes de caer en el declive."
+          "texto": "Lo que parecía chatarra y antiguo resultó ser, en realidad, tecnología muy avanzada de una civilización que vivía allí antes de caer en el declive.",
+          "plano": {
+            "tipo": "detalle",
+            "ve": {
+              "objeto": "chatarra, pequeños electrodomésticos, cables y piezas de robots"
+            },
+            "quien": "hacedor",
+            "animacion": "Fixing_Kneeling",
+            "propuesta": true
+          }
         },
         {
           "en": 41.5,
           "dur": 23,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Aprendí poco a poco el lenguaje que usaban, y me pareció tan absolutamente natural y comprensible, como si yo mismo lo hubiese ideado, la increíble modularidad y compatibilidad, convertía, los montajes en una especie de LEGO, y todo ello gracias a los libros y a la gran biblioteca de mi anfitrión, Totovía, quien coleccionaba estos y los atesoraba como joyas."
+          "texto": "Aprendí poco a poco el lenguaje que usaban, y me pareció tan absolutamente natural y comprensible, como si yo mismo lo hubiese ideado, la increíble modularidad y compatibilidad, convertía, los montajes en una especie de LEGO, y todo ello gracias a los libros y a la gran biblioteca de mi anfitrión, Totovía, quien coleccionaba estos y los atesoraba como joyas.",
+          "plano": {
+            "tipo": "detalle",
+            "ve": {
+              "objeto": "cuerpo DummyBot de Luis"
+            },
+            "quien": "hacedor",
+            "animacion": "Fixing_Kneeling",
+            "propuesta": true
+          }
         }
       ]
     },
@@ -269,28 +366,64 @@
           "dur": 12,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Con el tiempo, mi amigo Luis y yo desarrollamos una amistad muy especial, casi de complicidad, y también con Totovía, que se unía a esta extraña comunidad como uno más."
+          "texto": "Con el tiempo, mi amigo Luis y yo desarrollamos una amistad muy especial, casi de complicidad, y también con Totovía, que se unía a esta extraña comunidad como uno más.",
+          "plano": {
+            "tipo": "general",
+            "ve": {
+              "lugar": "Jardín delantero"
+            },
+            "quien": "hacedor",
+            "animacion": "Idle_Talking_Loop",
+            "propuesta": true
+          }
         },
         {
           "en": 13.5,
           "dur": 10,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Hasta que un día vimos caer un meteoro, Totovía nos dijo que era alguna suerte de cápsula o nave que caía a la Tierra."
+          "texto": "Hasta que un día vimos caer un meteoro, Totovía nos dijo que era alguna suerte de cápsula o nave que caía a la Tierra.",
+          "plano": {
+            "tipo": "subjetivo",
+            "ve": {
+              "objeto": "estela del meteoro en el cielo"
+            },
+            "quien": "hacedor",
+            "animacion": "Idle_Loop",
+            "propuesta": true
+          }
         },
         {
           "en": 24,
           "dur": 10,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Con los nuevos medios que habíamos creado y utilizado gracias a la tecnología avanzada, detectamos que se trataba de una cápsula de salvamento."
+          "texto": "Con los nuevos medios que habíamos creado y utilizado gracias a la tecnología avanzada, detectamos que se trataba de una cápsula de salvamento.",
+          "plano": {
+            "tipo": "medio",
+            "ve": {
+              "personaje": "totovia"
+            },
+            "quien": "totovia",
+            "animacion": "Idle_Talking_Loop",
+            "propuesta": true
+          }
         },
         {
           "en": 34.5,
           "dur": 13,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Me dirigí al bosque tan pronto como pude para buscar supervivientes, no sin antes tomar provisiones, algún material de primeros auxilios, y lamentando la aparente inexistencia de medios de comunicación de largo alcance."
+          "texto": "Me dirigí al bosque tan pronto como pude para buscar supervivientes, no sin antes tomar provisiones, algún material de primeros auxilios, y lamentando la aparente inexistencia de medios de comunicación de largo alcance.",
+          "plano": {
+            "tipo": "medio",
+            "ve": {
+              "personaje": "hacedor"
+            },
+            "quien": "hacedor",
+            "animacion": "PickUp_Table",
+            "propuesta": true
+          }
         }
       ]
     },
@@ -329,35 +462,78 @@
           "dur": 15,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Cuando llegué allí tras casi un día de viaje, lo primero que hice fue abrir la cápsula. Mi sorpresa fue mayúscula. ¡La que estaba dentro era mi hija, Isthar! Pero mayor, aparentaba como de unos 25 años."
+          "texto": "Cuando llegué allí tras casi un día de viaje, lo primero que hice fue abrir la cápsula. Mi sorpresa fue mayúscula. ¡La que estaba dentro era mi hija, Isthar! Pero mayor, aparentaba como de unos 25 años.",
+          "plano": {
+            "tipo": "detalle",
+            "ve": {
+              "objeto": "cápsula de salvamento con vapores (cap. 5)"
+            },
+            "quien": "hacedor",
+            "animacion": "Chest_Open",
+            "propuesta": true
+          }
         },
         {
           "en": 16.5,
           "dur": 5,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Su ropa la identificaba como un soldado y llevaba armas."
+          "texto": "Su ropa la identificaba como un soldado y llevaba armas.",
+          "plano": {
+            "tipo": "detalle",
+            "ve": {
+              "personaje": "isthar"
+            },
+            "propuesta": true
+          }
         },
         {
           "en": 22,
           "dur": 15,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Con esfuerzo y determinación, logré sacar su cuerpo de entre los restos de la cápsula. Mi mente no dejaba de dar vueltas a lo que podría haberle sucedido y por qué había aparecido allí y con esa edad."
+          "texto": "Con esfuerzo y determinación, logré sacar su cuerpo de entre los restos de la cápsula. Mi mente no dejaba de dar vueltas a lo que podría haberle sucedido y por qué había aparecido allí y con esa edad.",
+          "plano": {
+            "tipo": "medio",
+            "ve": {
+              "personaje": "hacedor"
+            },
+            "quien": "hacedor",
+            "animacion": "Walk_Carry_Loop",
+            "propuesta": true
+          }
         },
         {
           "en": 37.5,
           "dur": 9,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Pasaron mil teorías, viajes en el tiempo, dimensiones, velocidad, mundos paralelos. Pero no me cabía duda se trataba de mi hija."
+          "texto": "Pasaron mil teorías, viajes en el tiempo, dimensiones, velocidad, mundos paralelos. Pero no me cabía duda se trataba de mi hija.",
+          "plano": {
+            "tipo": "primer_plano",
+            "ve": {
+              "personaje": "hacedor"
+            },
+            "quien": "hacedor",
+            "animacion": "Crouch_Idle_Loop",
+            "propuesta": true
+          }
         },
         {
           "en": 47,
           "dur": 17,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "A pesar de que parecía estar sana y fuerte, una brecha en su frente y la inflamación no auguraban nada bueno. La saqué de la cápsula sobre todo intentando alejarla de los vapores. Pero no despertaba, a pesar de mis intentos de reanimarla."
+          "texto": "A pesar de que parecía estar sana y fuerte, una brecha en su frente y la inflamación no auguraban nada bueno. La saqué de la cápsula sobre todo intentando alejarla de los vapores. Pero no despertaba, a pesar de mis intentos de reanimarla.",
+          "plano": {
+            "tipo": "primer_plano",
+            "ve": {
+              "personaje": "isthar"
+            },
+            "quien": "hacedor",
+            "animacion": "Fixing_Kneeling",
+            "propuesta": true
+          }
         }
       ]
     },
@@ -392,7 +568,16 @@
           "dur": 18,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Necesitaba ayuda, pero fácilmente me costaría casi dos días regresar a casa de Totovía con ella, lleno de miedo y preocupación. Pensé, que me encontraba muy bien, la comida sana, el aire libre y el ejercicio, pero mi corazón me diría hasta dónde podría llegar."
+          "texto": "Necesitaba ayuda, pero fácilmente me costaría casi dos días regresar a casa de Totovía con ella, lleno de miedo y preocupación. Pensé, que me encontraba muy bien, la comida sana, el aire libre y el ejercicio, pero mi corazón me diría hasta dónde podría llegar.",
+          "plano": {
+            "tipo": "primer_plano",
+            "ve": {
+              "personaje": "hacedor"
+            },
+            "quien": "hacedor",
+            "animacion": "Crouch_Idle_Loop",
+            "propuesta": true
+          }
         }
       ]
     },
@@ -431,21 +616,48 @@
           "dur": 17,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Mientras caminaba por la jungla, empapado por la tormenta, sentía el aire fresco y húmedo en mi piel y el suelo blando bajo mis pies. Los sonidos de la naturaleza me rodeaban: el canto de los pájaros y el crujir de las hojas."
+          "texto": "Mientras caminaba por la jungla, empapado por la tormenta, sentía el aire fresco y húmedo en mi piel y el suelo blando bajo mis pies. Los sonidos de la naturaleza me rodeaban: el canto de los pájaros y el crujir de las hojas.",
+          "plano": {
+            "tipo": "travelling",
+            "ve": {
+              "lugar": "Jungla"
+            },
+            "quien": "hacedor",
+            "animacion": "Walk_Carry_Loop",
+            "propuesta": true
+          }
         },
         {
           "en": 18.5,
           "dur": 14,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Pero también había otras criaturas allí, más peligrosas: oía el gruñido de las fieras y el rasgar de sus garras en alguna superficie, me dije que quizás mi imaginación era responsable de esa parte."
+          "texto": "Pero también había otras criaturas allí, más peligrosas: oía el gruñido de las fieras y el rasgar de sus garras en alguna superficie, me dije que quizás mi imaginación era responsable de esa parte.",
+          "plano": {
+            "tipo": "subjetivo",
+            "ve": {
+              "objeto": "vegetación densa"
+            },
+            "quien": "hacedor",
+            "animacion": "Walk_Carry_Loop",
+            "propuesta": true
+          }
         },
         {
           "en": 33,
           "dur": 15,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Con mi hija habían regresado también más fantasmas del pasado. Tenía mis dudas sobre si conseguiría llegar a la mansión y no me atrevía a dejarla sola. Aun así, mi preocupación por ella era mayor que cualquier miedo."
+          "texto": "Con mi hija habían regresado también más fantasmas del pasado. Tenía mis dudas sobre si conseguiría llegar a la mansión y no me atrevía a dejarla sola. Aun así, mi preocupación por ella era mayor que cualquier miedo.",
+          "plano": {
+            "tipo": "primer_plano",
+            "ve": {
+              "personaje": "hacedor"
+            },
+            "quien": "hacedor",
+            "animacion": "Walk_Carry_Loop",
+            "propuesta": true
+          }
         }
       ]
     },
@@ -484,28 +696,64 @@
           "dur": 17,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Así que con la ayuda de mi amigo Luis, en su nuevo cuerpo DummyBot, me ayudo, tanto como podía, pero no era suficiente, ambos sabíamos que necesitábamos ayuda. Así que lo hablamos y se ofreció a adelantarse para buscar la ayuda de Totovía."
+          "texto": "Así que con la ayuda de mi amigo Luis, en su nuevo cuerpo DummyBot, me ayudo, tanto como podía, pero no era suficiente, ambos sabíamos que necesitábamos ayuda. Así que lo hablamos y se ofreció a adelantarse para buscar la ayuda de Totovía.",
+          "plano": {
+            "tipo": "medio",
+            "ve": {
+              "personaje": "luis"
+            },
+            "quien": "hacedor",
+            "animacion": "Idle_Talking_Loop",
+            "propuesta": true
+          }
         },
         {
           "en": 18.5,
           "dur": 14,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Mientras tanto, mi amigo Luis trataba de quitar hierro al hecho de que se fuera y me dejara solo en el bosque. \"¿Te crees que alguien se comería a alguien tan feo como tú?\", bromeó."
+          "texto": "Mientras tanto, mi amigo Luis trataba de quitar hierro al hecho de que se fuera y me dejara solo en el bosque. \"¿Te crees que alguien se comería a alguien tan feo como tú?\", bromeó.",
+          "plano": {
+            "tipo": "medio",
+            "ve": {
+              "personaje": "luis"
+            },
+            "quien": "hacedor",
+            "animacion": "Idle_Loop",
+            "propuesta": true
+          }
         },
         {
           "en": 33,
           "dur": 6,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Aunque intenté sonreír, no podía evitar sentirme preocupado por lo que pudiera pasar."
+          "texto": "Aunque intenté sonreír, no podía evitar sentirme preocupado por lo que pudiera pasar.",
+          "plano": {
+            "tipo": "primer_plano",
+            "ve": {
+              "personaje": "hacedor"
+            },
+            "quien": "hacedor",
+            "animacion": "Crouch_Idle_Loop",
+            "propuesta": true
+          }
         },
         {
           "en": 39.5,
           "dur": 17,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Sobre todo, ahora consciente de que estaba solo de que me encontraba en la jungla, cada vez oyendo más cerca a criaturas que no podía identificar, mientras intentaba arrastrar el cuerpo de mi hija. Haría lo necesario para que ambos sobreviviéramos. Pero sería suficiente."
+          "texto": "Sobre todo, ahora consciente de que estaba solo de que me encontraba en la jungla, cada vez oyendo más cerca a criaturas que no podía identificar, mientras intentaba arrastrar el cuerpo de mi hija. Haría lo necesario para que ambos sobreviviéramos. Pero sería suficiente.",
+          "plano": {
+            "tipo": "general",
+            "ve": {
+              "lugar": "Jungla"
+            },
+            "quien": "hacedor",
+            "animacion": "Walk_Carry_Loop",
+            "propuesta": true
+          }
         }
       ]
     }

@@ -67,28 +67,58 @@
           "dur": 17,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "La sensación era maravillosa, como si hubiera retrocedido en el tiempo. El aroma a madera lo llenaba todo, y los doseles de mi cama eran tan enormes que podía estirarme en ella como un felino tras la siesta sin llegar a rozar los bordes."
+          "texto": "La sensación era maravillosa, como si hubiera retrocedido en el tiempo. El aroma a madera lo llenaba todo, y los doseles de mi cama eran tan enormes que podía estirarme en ella como un felino tras la siesta sin llegar a rozar los bordes.",
+          "plano": {
+            "tipo": "general",
+            "ve": {
+              "objeto": "cama con dosel"
+            },
+            "propuesta": true
+          }
         },
         {
           "en": 18.5,
           "dur": 15,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "La luz se filtraba, suave y atenuada, a través de las cortinas de gasa y los bordados, bailando con la brisa. Por la pequeña terraza abierta me llegaba el olor de las baldosas de terracota calentadas por el sol."
+          "texto": "La luz se filtraba, suave y atenuada, a través de las cortinas de gasa y los bordados, bailando con la brisa. Por la pequeña terraza abierta me llegaba el olor de las baldosas de terracota calentadas por el sol.",
+          "plano": {
+            "tipo": "detalle",
+            "ve": {
+              "objeto": "cortinas de gasa"
+            },
+            "propuesta": true
+          }
         },
         {
           "en": 34,
           "dur": 4,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Era un pequeño paraíso atrapado en un segundo."
+          "texto": "Era un pequeño paraíso atrapado en un segundo.",
+          "plano": {
+            "tipo": "primer_plano",
+            "ve": {
+              "personaje": "hacedor"
+            },
+            "propuesta": true
+          }
         },
         {
           "en": 38.5,
           "dur": 6,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "—¡Café! —El aroma me dio el empujón definitivo para salir de la cama."
+          "texto": "—¡Café! —El aroma me dio el empujón definitivo para salir de la cama.",
+          "plano": {
+            "tipo": "medio",
+            "ve": {
+              "personaje": "hacedor"
+            },
+            "quien": "hacedor",
+            "animacion": "LayToIdle",
+            "propuesta": true
+          }
         }
       ]
     },
@@ -126,28 +156,64 @@
           "dur": 14,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Descalzo, seguí primero el rastro del grano y luego el sonido de la cafetera. En el distribuidor, que contrastaba con la habitación por su aire medieval de piedra y sombra, me dirigí rápido hacia la cocina."
+          "texto": "Descalzo, seguí primero el rastro del grano y luego el sonido de la cafetera. En el distribuidor, que contrastaba con la habitación por su aire medieval de piedra y sombra, me dirigí rápido hacia la cocina.",
+          "plano": {
+            "tipo": "travelling",
+            "ve": {
+              "lugar": "Distribuidor"
+            },
+            "quien": "hacedor",
+            "animacion": "Walk_Loop",
+            "propuesta": true
+          }
         },
         {
           "en": 15.5,
           "dur": 7,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Pasé por delante de la habitación de Luis y vi que su puerta estaba abierta."
+          "texto": "Pasé por delante de la habitación de Luis y vi que su puerta estaba abierta.",
+          "plano": {
+            "tipo": "subjetivo",
+            "ve": {
+              "lugar": "Dormitorio de Luis"
+            },
+            "quien": "hacedor",
+            "animacion": "Walk_Loop",
+            "propuesta": true
+          }
         },
         {
           "en": 23,
           "dur": 14,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "El comedor, al igual que mi cuarto, transmitía una calma bucólica; se oían las gallinas en el patio y, por un momento, pensé que unos huevos revueltos con tostadas de aceite serían el desayuno perfecto."
+          "texto": "El comedor, al igual que mi cuarto, transmitía una calma bucólica; se oían las gallinas en el patio y, por un momento, pensé que unos huevos revueltos con tostadas de aceite serían el desayuno perfecto.",
+          "plano": {
+            "tipo": "general",
+            "ve": {
+              "lugar": "Comedor"
+            },
+            "quien": "hacedor",
+            "animacion": "Walk_Loop",
+            "propuesta": true
+          }
         },
         {
           "en": 37.5,
           "dur": 11,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "El olor a café se volvió más intenso. «Café hervido, café jodido», como decía Mario. Corrí a la cocina, apagué el fuego y lo preparé todo."
+          "texto": "El olor a café se volvió más intenso. «Café hervido, café jodido», como decía Mario. Corrí a la cocina, apagué el fuego y lo preparé todo.",
+          "plano": {
+            "tipo": "detalle",
+            "ve": {
+              "objeto": "cafetera al fuego"
+            },
+            "quien": "hacedor",
+            "animacion": "Interact",
+            "propuesta": true
+          }
         }
       ]
     },
@@ -185,28 +251,64 @@
           "dur": 13,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Ya con el desayuno listo, llamé a Luis, pero no hubo respuesta. Me preparé un cigarrillo, disfrutando del proceso de liarlo, y me quedé observando a las gallinas desde el ventanal."
+          "texto": "Ya con el desayuno listo, llamé a Luis, pero no hubo respuesta. Me preparé un cigarrillo, disfrutando del proceso de liarlo, y me quedé observando a las gallinas desde el ventanal.",
+          "plano": {
+            "tipo": "detalle",
+            "ve": {
+              "objeto": "cigarrillo de liar"
+            },
+            "quien": "hacedor",
+            "animacion": "Idle_Loop",
+            "propuesta": true
+          }
         },
         {
           "en": 14.5,
           "dur": 14,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Me pregunté si alguna sería capaz de comerse una colilla, pero por si acaso la mojé bajo el grifo y la tiré a la basura. Al no encontrar a Luis, empecé a preocuparme de verdad."
+          "texto": "Me pregunté si alguna sería capaz de comerse una colilla, pero por si acaso la mojé bajo el grifo y la tiré a la basura. Al no encontrar a Luis, empecé a preocuparme de verdad.",
+          "plano": {
+            "tipo": "primer_plano",
+            "ve": {
+              "personaje": "hacedor"
+            },
+            "quien": "hacedor",
+            "animacion": "Idle_Loop",
+            "propuesta": true
+          }
         },
         {
           "en": 29,
           "dur": 9,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Quizás se había ido por alguna urgencia, pero estábamos a más de doce kilómetros de Cuenca y mi coche seguía allí, aparcado."
+          "texto": "Quizás se había ido por alguna urgencia, pero estábamos a más de doce kilómetros de Cuenca y mi coche seguía allí, aparcado.",
+          "plano": {
+            "tipo": "subjetivo",
+            "ve": {
+              "objeto": "coche aparcado"
+            },
+            "quien": "hacedor",
+            "animacion": "Idle_Loop",
+            "propuesta": true
+          }
         },
         {
           "en": 38.5,
           "dur": 9,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Con una sensación extraña en el estómago —esa alarma que te salta cuando notas que una pieza no encaja—, comencé a buscarlo."
+          "texto": "Con una sensación extraña en el estómago —esa alarma que te salta cuando notas que una pieza no encaja—, comencé a buscarlo.",
+          "plano": {
+            "tipo": "primer_plano",
+            "ve": {
+              "personaje": "hacedor"
+            },
+            "quien": "hacedor",
+            "animacion": "Walk_Loop",
+            "propuesta": true
+          }
         }
       ]
     }

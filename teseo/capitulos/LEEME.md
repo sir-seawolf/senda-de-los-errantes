@@ -75,6 +75,32 @@ jugador y su ficha del QS:
 - `enPantalla` corrige solo en pantalla cinco tildes del blog (ayudó, acompañó, llevó, él).
 - `siguiente`: capítulo 6, que sigue en `finca.html`.
 
+## Planos al ritmo del texto (`textos[].plano`, caps. 1 a 5)
+
+Cada texto lleva un plano propuesto, y el reproductor cambia de plano en cada frase. El plano sale de lo que dice
+la frase:
+
+- si nombra un objeto, un detalle de ese objeto (el zippo, la cafetera, la cápsula);
+- si es una emoción o una voz interior, un primer plano;
+- si recorre un lugar, un travelling o un plano general;
+- si cuenta lo que ve el narrador, un plano subjetivo.
+
+```json
+"plano": { "tipo": "detalle", "ve": { "objeto": "zippo con grabado de Alfa y Omega" }, "quien": "hacedor", "animacion": "Hit_Chest", "propuesta": true }
+```
+
+| Campo | Qué es |
+|---|---|
+| `tipo` | `general` · `medio` · `primer_plano` · `detalle` · `subjetivo` · `travelling`. |
+| `ve` | Exactamente uno de estos: `personaje` (un id de `personajes`), `objeto` (de `decorados.json` → `objetos`) o `lugar` (de `decorados.json` → `salas[].nombre`), del decorado del recorrido del tramo. |
+| `quien` + `animacion` | Qué hace el personaje durante el plano, con un clip de la biblioteca. Sin ellos se mantiene la animación de `escena`. |
+| `propuesta` | Siempre `true`: es puesta en escena y se puede cambiar. |
+
+`validarCapitulo` comprueba que el objeto o la sala existan en el decorado, que el personaje esté declarado y
+que la animación esté en la biblioteca. Las animaciones nuevas que piden los planos (`Interact`,
+`Consume`, `PickUp_Table`, `Fixing_Kneeling`, `Chest_Open`, `Walk_Carry_Loop`…) ya van en
+`anim_teseo.glb`. `decorados.json` añade el decorado `teseo` (Exterior y Mando) para el capítulo 1.
+
 ## Pendiente de decisión (canon)
 
 - **Cap. 1:** El capítulo publicado (2022) llama al robo-gato «Pixel»; el canon actual es Robogato («Luis» en lo personal). Decidido (7-12-2026): el texto del dato queda literal y en pantalla se muestra «un robogato llamado Luis» (enPantalla; personaje robogato con nombreEnPantalla «Luis»).

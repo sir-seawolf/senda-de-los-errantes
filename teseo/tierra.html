@@ -187,6 +187,21 @@ window.SENDA_ESCENA={
    if(p.flash){ fl.style.opacity=t>D-8?Math.min(1,(t-(D-8))/7):0; }
    if(p.rayos){ rayo-=dt; if(rayo<=0&&Math.random()<dt*0.4){ rayo=0.25; } hemi.intensity=rayo>0?1.4:0.18; RAIN.position.set(cam.position.x,0,cam.position.z); RAIN.position.y=-((t*14)%0.6); }
    if(LAP.userData.scr) LAP.userData.scr.material.color.setHex(tr.id==='cap04_desconexion'||tr.id==='cap03_el_portatil'?(Math.random()<0.15?0xbfe0ff:0x3a7aff):0x0a1a3a); },
+ // planos por frase (pelicula.js): dónde está cada cosa nombrada en capitulos/decorados.json
+ diana(v){ const F=FIG.position, P=P0||{};
+   if(v.personaje==='hacedor'){ const sent=P.fig&&P.fig[4]!=null, tumb=P.tumbado&&!P._lev, ag=/Crouch/.test((P.fig&&P.fig[3])||''); return {x:F.x,y:F.y,z:F.z,ry:FIG.rotation.y,alto:tumb?0.55:sent?1.05+(P.fig[4]||0)*0.5:ag?1.1:1.75}; }
+   if(v.personaje==='luis') return {x:12.5,y:0.95,z:9.3,cam:[12.3,1.3,8.5]};
+   const O={'cama con dosel':[2.5,0.9,8.6],'cortinas de gasa':[1.25,1.7,7.5],'cafetera al fuego':[7.8,1.1,9.6],'cigarrillo de liar':[F.x,F.y+1.5,F.z],'coche aparcado':[9,0.9,-5.5],'portón con candado':[2.8,1.0,-8],'cámaras de seguridad':[0.2,2.9,-0.25],
+     'mochila abierta sobre una silla':[11.62,0.7,3.62],'zippo con grabado de Alfa y Omega':F.z>10&&zona==='casa'?[F.x,F.y+1.2,F.z]:[13.68,1.52,7.53],'estantería de tratados antiguos':[13.6,1.4,7.6],'libro antiguo de cuero con código':[12.1,0.82,9.25],'mesa del patio':[9,0.75,12.5],'móvil':[F.x,F.y+1.55,F.z],
+     'portátil de Luis (luz azul de suspensión)':[12.5,0.9,9.3],'portátil de Luis':zona==='selva'?[F.x+0.35,0.25,F.z+0.2]:[12.5,0.9,9.3],'vegetación densa':[X-4,1.6,-2],'columnas y frontones de imitación':[X-2.2,3.2,-4.2],'tronco hueco':[X+12,1.4,12],'calzada empedrada':[X,0.1,46],
+     'casa colonial al final de la calzada':[X,2.2,78],'ventana con cortina de la casa colonial':[X-2.5,1.85,75.6],'gallinas':[9,0.3,14]}[v.objeto];
+   if(O) return {x:O[0],y:O[1],z:O[2],r:{'tronco hueco':2.5,'casa colonial al final de la calzada':6,'coche aparcado':1.6,'columnas y frontones de imitación':4,'mesa del patio':0.4}[v.objeto]||0};
+   const L={'Dormitorio':[2.5,1.2,8,[4.5,1.7,6.2]],'Distribuidor':[6,1.4,6,[6,1.7,0.8]],'Cocina':[9,1.2,8,[7.6,1.7,5.8]],'Comedor':[9,1.2,2.3,[7.4,1.8,4.4]],'Despacho de Luis':[12.5,1.3,8,[11.3,1.75,5.9]],'Dormitorio de Luis':[12.9,1.0,2,[11.4,1.75,4.4]],
+     'Buhardilla':[7,H+1.2,5,[5.4,H+1.8,3.4]],'Patio':[9,1,12.5,[12.8,2.0,15.4]],'Ruinas':[X,2,-1,[X+7,2.2,6]],'Tronco hueco':[X+12,1,12,[X+13,1.8,17.5]],'Claro':[X,1,25,[X+5,1.8,29]],'Calzada':[X,1,50,[X+1.2,1.8,36]]}[v.lugar];
+   return L?{x:L[0],y:L[1],z:L[2],cam:L[3]}:null; },
+ camara(p,m){ cam.position.set(p[0],p[1],p[2]); cam.lookAt(m[0],m[1],m[2]); },
+ posCamara(){ return cam.position.toArray(); },
+ anim(q,n){ if(q==='hacedor'){ if(n==='LayToIdle'&&P0&&P0.tumbado&&!P0._lev) return; figAnim(n); } },
  alTerminar(c){ if(c.capitulo===4){ if(window.SENDA_AVENTURA) SENDA_AVENTURA.aviso('La casa colonial es la finca de Totovía: sigue en el capítulo 5'); setTimeout(()=>{ location.href='finca.html#cap5'; },3200); } },
  salir(){ PEL=null; P0=null; FIG.visible=false; fl.style.opacity=0; RAIN.visible=false; irA(zona); }
 };

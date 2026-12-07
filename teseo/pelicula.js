@@ -32,7 +32,7 @@ body.pelij .card,body.pelij #avP{display:none!important}
   const nombrar=tx=>NOMBRES.reduce((a,[de,a2])=>a.split(de).join(a2),tx);
   const E=()=>window.SENDA_ESCENA||{};
   function tramo(){ return cap&&cap.tramos[i]; }
-  function empezarTramo(){ const tr=tramo(); if(!tr){ terminar(true); return; } t=0; txt=null; sub.style.opacity=0;
+  function empezarTramo(){ const tr=tramo(); if(!tr){ terminar(true); return; } t=0; txt=null; PL=null; sub.style.opacity=0;
     tit.textContent='Cap. '+cap.capitulo+' · '+cap.titulo+' — '+(tr.titulo||'');
     jug=tr.tipo==='jugable'&&!comoPeli; O.classList.toggle('jug',jug); document.body.classList.toggle('peli',!jug); document.body.classList.toggle('pelij',jug); hechos={};
     try{ E().preparar&&E().preparar(tr,cap,{comoPelicula:tr.tipo==='jugable'&&comoPeli}); }catch(e){ console.warn('escena',e); } if(jug) pintarPts(); }
@@ -51,11 +51,11 @@ body.pelij .card,body.pelij #avP{display:none!important}
   PTS.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b||b.disabled) return; if(b.dataset.p) tirarPunto(b.dataset.p); else if(b.dataset.a==='seguir'){ callar(); finTramo(); } });
   function finTramo(){ const tr=tramo(); const ps=comoPeli?(cap.puntosDeTirada||[]).filter(p=>p.tramo===tr.id).map(p=>p.id):[]; (cap.hitos||[]).forEach(h=>{ if(h.cuando&&(h.cuando.alTerminarTramo===tr.id||ps.includes(h.cuando.alAcertar))&&window.SENDA_AVENTURA) SENDA_AVENTURA.hito(h.id,h.texto); }); i++; empezarTramo(); }
   function frame(now){ raf=requestAnimationFrame(frame); const dt=Math.min(0.1,(now-last)/1000||0); last=now; t+=dt; const tr=tramo(); if(!tr) return;
-    try{ E().tick&&E().tick(dt,t,tr); }catch(e){}
+    try{ E().tick&&E().tick(dt,t,tr); }catch(e){} if(PL&&!jug){ if(PL.tipo==='travelling') moverPlano(); else E().camara(PL.a,PL.mira); }
     if(hablando&&txt&&t>=txt.en+txt.dur-0.05){ t-=dt; } /* espera a que termine la frase */
-    const x=(tr.textos||[]).find(q=>t>=q.en&&t<q.en+q.dur)||null; if(x!==txt){ txt=x; if(x){ const tx=nombrar(x.texto); sub.textContent=tx; decir(tx); sub.className='sub'+(x.voz==='rotulo'||x.voz==='pantalla'?' rot':''); sub.style.opacity=1; } else sub.style.opacity=0; }
+    const x=(tr.textos||[]).find(q=>t>=q.en&&t<q.en+q.dur)||null; if(x!==txt){ txt=x; if(x&&!jug) encuadre(x.plano); if(x){ const tx=nombrar(x.texto); sub.textContent=tx; decir(tx); sub.className='sub'+(x.voz==='rotulo'||x.voz==='pantalla'?' rot':''); sub.style.opacity=1; } else sub.style.opacity=0; }
     if(!jug&&t>=(tr.duracionS||10)&&!hablando) finTramo(); }
-  function cerrar(){ callar(); cancelAnimationFrame(raf); O.style.display='none'; O.classList.remove('jug'); jug=false; document.body.classList.remove('peli','pelij'); try{ E().salir&&E().salir(); }catch(e){} }
+  function cerrar(){ PL=null; callar(); cancelAnimationFrame(raf); O.style.display='none'; O.classList.remove('jug'); jug=false; document.body.classList.remove('peli','pelij'); try{ E().salir&&E().salir(); }catch(e){} }
   function terminar(completo){ comoPeli=false; ELG.style.display='none'; if(completo&&cap&&window.SENDA_AVENTURA){ const ta=cap.tiempoAventura; if(ta&&ta.cantidad) SENDA_AVENTURA.tiempo(ta.cantidad); try{ SENDA_AVENTURA.estado.capitulo=Math.max(SENDA_AVENTURA.estado.capitulo||1,(cap.siguiente&&cap.siguiente.capitulo)||cap.capitulo); SENDA_AVENTURA.guardar(); }catch(e){} }
     const fin=cap; cerrar(); if(completo&&fin){ try{ E().alTerminar&&E().alTerminar(fin); }catch(e){} } if(completo&&cap&&window.SENDA_AVENTURA) SENDA_AVENTURA.aviso('Fin del capítulo '+cap.capitulo+(cap.siguiente?' · sigue en el '+cap.siguiente.capitulo:'')); cap=null; }
   O.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; if(b.dataset.a==='voz'){ VOZ=!VOZ; try{ localStorage.setItem('sendaVoz',VOZ?'1':'0'); }catch(e){} pintarVoz(); if(!VOZ) callar(); else if(txt) decir(nombrar(txt.texto)); return; } if(b.dataset.a==='saltar'){ if(jug) return; callar(); finTramo(); } else if(b.dataset.a==='salir') terminar(false); });
@@ -68,8 +68,23 @@ body.pelij .card,body.pelij #avP{display:none!important}
       '<button type="button" data-m="jugar" class="on">🎲 Jugarlo<br><small>Película y, en los tramos jugables, te mueves y tiras con tu ficha</small></button>';
     ELG.onclick=e=>{ const b=e.target.closest('button'); if(!b) return; comoPeli=b.dataset.m==='peli'; if(comoPeli&&SY&&!VOZ){ VOZ=true; try{ localStorage.setItem('sendaVoz','1'); }catch(_){} }
       ELG.style.display='none'; O.querySelector('.ctl').style.display=''; c._elegido=true; reproducir(c); }; }
+  // ---- un plano por frase (texto.plano: {tipo, ve:{personaje|objeto|lugar}, quien?, animacion?}): corte de cámara en cada frase.
+  //      La página aporta SENDA_ESCENA.diana(ve) → {x,y,z, ry?, cam?:[x,y,z]} (o null: se queda su cámara), .camara(pos,mira) y .anim(quien,anim)
+  let PL=null;
+  const DIST={general:4.6,medio:2.3,primer_plano:1.0,detalle:0.65,travelling:3.2,subjetivo:0};
+  const ALT={general:1.9,medio:1.55,primer_plano:0,detalle:0.45,travelling:1.6,subjetivo:0};
+  function encuadre(p){ const e=E(); if(!p||!e.diana||!e.camara){ PL=null; return; } const d=e.diana(p.ve||{}); if(p.quien&&p.animacion&&e.anim){ try{ e.anim(p.quien,p.animacion); }catch(_){} } if(!d){ PL=null; return; }
+    const tipo=p.tipo||'medio', esPer=!!(p.ve&&p.ve.personaje), cara=esPer?(d.alto||1.6)*0.93:0, mira=[d.x,d.y+(esPer?cara:0),d.z];
+    if(d.cam&&!esPer&&tipo!=='detalle'){ PL={de:d.cam.slice(),a:d.cam.slice(),mira,tipo}; e.camara(PL.de,mira); return; }
+    if(tipo==='subjetivo'){ const q=e.diana({personaje:p.quien||'hacedor'}); if(q){ const ex=mira[0]-q.x, ez=mira[2]-q.z, l=Math.hypot(ex,ez)||1; const o=[q.x+ex/l*0.4,q.y+(q.alto||1.7)*0.92,q.z+ez/l*0.4]; PL={de:o,a:o,mira,tipo}; e.camara(o,mira); return; } /* los ojos, un poco por delante de la cabeza */ }
+    // de frente al personaje (ry: hacia −z con ry=0) o desde el lado de la cámara actual
+    let vx, vz; if(esPer&&d.ry!=null){ vx=-Math.sin(d.ry); vz=-Math.cos(d.ry); } else { const c=e.posCamara?e.posCamara():null; vx=c?c[0]-d.x:0.6; vz=c?c[2]-d.z:0.8; const l=Math.hypot(vx,vz)||1; vx/=l; vz/=l; }
+    const D=(DIST[tipo]||2.3)+(d.r||0)+(esPer&&p.ve.objeto?0.3:0), h=esPer?cara+(tipo==='primer_plano'?0.02:ALT[tipo]-1.5):ALT[tipo]; const pos=[d.x+vx*D+vz*D*0.25,d.y+Math.max(0.3,h),d.z+vz*D-vx*D*0.25];
+    if(tipo==='travelling'){ const de=[d.x+vx*D*2,pos[1]+0.2,d.z+vz*D*2]; PL={de,a:pos,mira,tipo}; e.camara(de,mira); return; }
+    PL={de:pos,a:pos,mira,tipo}; e.camara(pos,mira); }
+  function moverPlano(){ if(!PL||PL.tipo!=='travelling'||!txt) return; const k=Math.min(1,(t-txt.en)/Math.max(1,txt.dur)); E().camara(PL.de.map((v,j)=>v+(PL.a[j]-v)*k),PL.mira); }
   function cargar(url){ return fetch(url,{cache:'no-cache'}).then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); }); }
   function montar(){ document.body.appendChild(O); }
   if(document.readyState==='loading') addEventListener('DOMContentLoaded',montar); else montar();
-  window.SENDA_PELICULA={reproducir, cargar, jugar:url=>cargar(url).then(reproducir), get activo(){ return !!cap; }};
+  window.SENDA_PELICULA={reproducir, cargar, jugar:url=>cargar(url).then(reproducir), get activo(){ return !!cap; }, _encuadre:encuadre};
 })();

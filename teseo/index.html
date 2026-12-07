@@ -1146,6 +1146,12 @@ window.SENDA_ESCENA=(()=>{ let T=null, cast=[], ext0=false, gnd=null, ph=0, fix=
       fix=tr.camara&&tr.camara.tipo; __S.pos(1,4.6,3.65,Math.PI/2+0.08); pitch=-0.06; },
     tick(dt,t,tr){ const L=tr.lugar||{}; if(L.exterior){ eth+=dt*0.09; er=Math.max(26,er-dt*0.5); return; }
       if(fix==='travelling'){ px=Math.max(3.4,4.6-t*0.08); pz=3.65; pitch=-0.06+t*0.004; } else { yaw=Math.PI/2+0.08+Math.sin(t*0.25)*0.04; } },
+    diana(v){ if(EXT) return null; const c=cast; if(v.personaje==='hacedor'&&c[0]) return {x:c[0].position.x,y:c[0].position.y,z:c[0].position.z,ry:Math.PI/2,alto:1.25};
+      if(v.personaje==='robogato'&&c[1]) return {x:c[1].position.x,y:c[1].position.y,z:c[1].position.z,ry:-Math.PI/2,alto:1.15};
+      if(v.objeto==='cristal de la cabina') return {x:0.2,y:FL[1]+1.6,z:3.65,cam:[3.2,FL[1]+1.65,3.65]}; return null; },
+    camara(p,m){ px=p[0]; pz=p[2]; const dx=m[0]-p[0], dz=m[2]-p[2]; yaw=Math.atan2(-dx,-dz); pitch=Math.atan2(m[1]-p[1],Math.hypot(dx,dz)); },
+    posCamara(){ return [px,FL[1]+1.6,pz]; },
+    anim(){},
     salir(){ quitar(); if(EXT) bext.click(); if(gnd) gnd.visible=false; T=null; }, get reparto(){ return cast; } }; })();
 // capítulos jugables desde la ficha (aventura.js) o con #cap1 en la dirección
 window.SENDA_CAPITULOS=[{n:1,titulo:'Encontrando el camino desde casa',url:'capitulos/cap_01.json'},{n:2,titulo:'El Zippo I',url:'capitulos/cap_02.json',pagina:'tierra.html'},{n:3,titulo:'El Zippo II',url:'capitulos/cap_03.json',pagina:'tierra.html'},{n:4,titulo:'Sonríe, esto no es una broma',url:'capitulos/cap_04.json',pagina:'tierra.html'},{n:5,titulo:'La mansión del bosque',url:'capitulos/cap_05.json',pagina:'finca.html'}];
