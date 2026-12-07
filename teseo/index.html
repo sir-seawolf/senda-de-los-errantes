@@ -96,7 +96,7 @@ body.cb #map{display:none}body.cb #hud{top:76px}body.cb #tog{z-index:30}
  <audio id="mus" src="audio/senda_game_zone.mp3" loop preload="none"></audio>
 </div>
 <button id="lad" type="button">Subir</button><button id="fire" type="button">Disparar</button>
-<div id="help" class="card">W A S D o flechas para andar · arrastra para mirar · E en la escalera de mano · toca el minimapa para saltar · desde la cabina, pilotar y combatir · torreta en Observación · versión 0, medidas supuestas · música: La Senda de los Errantes · modelos: Kenney (MIT)</div>
+<div id="help" class="card">W A S D o flechas para andar · arrastra para mirar · E en la escalera de mano y para abrir las puertas de las salas · toca el minimapa para saltar · desde la cabina, pilotar y combatir · torreta en Observación · versión 0, medidas supuestas · música: La Senda de los Errantes · modelos: Kenney (MIT)</div>
 <div id="hud" class="card" hidden></div><div id="radar" class="card" hidden><canvas id="rdc" width="300" height="300" aria-label="Radar: drones en rojo, arcanitas en dorado"></canvas><span id="rdt"></span></div><div id="ret" hidden></div><button id="bout" type="button" hidden>✕ Volver a la cabina</button><div id="dmg"></div>
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <div id="bp" role="dialog" aria-label="Plano tipo blueprint de las dos cubiertas"><canvas id="bpc"></canvas><button id="bpx" type="button">Volver al recorrido</button><button id="bpdl" type="button">Descargar imagen</button></div>
@@ -210,7 +210,7 @@ function door(lvl,axis,at,c,pecio){ const y=FL[lvl]; const fr=new THREE.Shape();
   const strip=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.05,0.22),pecio?M.red:M.amb); strip.position.set(0,2.12,0);
   const gg=new THREE.Group(); gg.add(f,leaf,strip); const hz=new THREE.Mesh(new THREE.BoxGeometry(1.0,0.02,0.2),M.haz); hz.position.set(0,0.011,0); gg.add(hz);
   if(axis==='x'){ gg.rotation.y=Math.PI/2; gg.position.set(at,y,c); } else gg.position.set(c,y,at); grp.add(gg);
-  doorObjs.push({leaf,lvl,x:axis==='x'?at:c,z:axis==='x'?c:at,open:0}); }
+  doorObjs.push({leaf,lvl,x:axis==='x'?at:c,z:axis==='x'?c:at,open:0,man:axis==='z',want:false}); } /* man: puerta de sala, se abre con el pulsador; las de paso (comedor, mando, hangar) son automáticas */
 function room(r,ver){ const [id,n,nm,lvl,x0,z0,x1,z1]=r, y=FL[lvl], top=CH[lvl], mat=(lvl===0&&!['nev','med','ban','dro','gen','tun','mot'].includes(id))?M.wallW:M.wall;
   const dh=(axis,at)=>DOORS.filter(d=>d[0]===lvl&&d[1]===axis&&Math.abs(d[2]-at)<1e-6).map(d=>[d[3]-0.65,d[3]+0.65,0,2.2]);
   const win=WINS.filter(w=>w[0]===id).map(w=>w.slice(2)).concat(OPEN.filter(o=>o[0]===id).map(o=>o.slice(1)));
@@ -799,7 +799,7 @@ function walkRects(l){ const out=ROOMS.filter(r=>r[3]===l).map(r=>[r[4]+R0,r[5]+
   if(l===0) out.push([18+R0,1.5,30-R0,7.3-R0],[26,0.3,30-R0,1.5],[29.5,2.2+R0,30.5,5.1-R0]); else out.push([18-0.1,0.3,20,4.25-R0]); return out; }
 const WR={0:walkRects(0),1:walkRects(1)};
 function inStair(x,z){ return inR(x,z,STAIR); }
-function free(x,z,l){ if(inStair(x,z)) return true; if(!WR[l].some(r=>inR(x,z,r))) return false;
+function free(x,z,l){ if(inStair(x,z)) return true; if(!WR[l].some(r=>inR(x,z,r))) return false; if(doorObjs.some(d=>d.man&&d.lvl===l&&d.open<0.85&&Math.abs(x-d.x)<0.6&&Math.abs(z-d.z)<0.36)) return false;
   return !(FURN?obst[l]:obst[l].slice(0,obst[l].nS)).some(o=>x>o[0]-R0&&x<o[2]+R0&&z>o[1]-R0&&z<o[3]+R0); }
 function tryMove(dx,dz){ const go=(nx,nz)=>{ const was=inStair(px,pz), now=inStair(nx,nz);
     if(now&&!was&&!((lvl===0&&px>=25.7)||(lvl===1&&px<=20.3))) return false;
@@ -810,6 +810,8 @@ function tryMove(dx,dz){ const go=(nx,nz)=>{ const was=inStair(px,pz), now=inSta
 const nearTurret=()=>lvl===1&&!TURM&&Math.hypot(px-12.45,pz-5.0)<1.1;
 function turret(){ if(TURM&&TFLY){ backToFly(); return; } TURM=!TURM; if(TURM){ yaw=Math.PI/2; pitch=0.08; if(!CB){ speed=0; cbStart(); } } else { yaw=-Math.PI/2; pitch=0; cbStop(); } lastRoom=''; fireB.style.display=TURM?'block':'none'; }
 function fire(){ if(FLY){ pilotShoot(); return; } if(!TURM||!TUR||tcool>0) return; tcool=0.3; sfx('laser'); TUR.beam.visible=true; if(CB){ const d=cam.getWorldDirection(new THREE.Vector3()); spawnShot(cam.position.clone().addScaledVector(d,3.2),d,0xff5030); } }
+function nearDoor(){ let b=null, bd=1.5; doorObjs.forEach(d=>{ if(!d.man||d.lvl!==lvl) return; const k=Math.hypot(px-d.x,pz-d.z); if(k<bd){ bd=k; b=d; } }); return b; }
+function useDoor(){ const d=nearDoor(); if(!d) return false; d.want=!d.want; if(d.want) sfx('door'); lastRoom=''; return true; }
 function nearLadder(){ return Math.hypot(px-LADDER[0],pz-LADDER[1])<1.1 && !inStair(px,pz) && px<4.2; }
 function climb(){ if(!nearLadder()) return; const L2=1-lvl; const C=[[2.8,6.0],[2.6,5.6],[3.0,5.4],[2.2,6.2],[2.4,5.0],[1.9,5.6]]; const c=C.find(([x,z])=>free(x,z,L2)); if(!c) return; lvl=L2; py=FL[lvl]; px=c[0]; pz=c[1]; yaw=lvl?Math.PI/2:-Math.PI/2; pitch=0; }
 // ===== interfaz =====
@@ -822,9 +824,9 @@ function sendaEv(tipo,id,extra){ try{ window.dispatchEvent(new CustomEvent('send
 let lastRoom='', tsZona='';
 function ui(){ let [n,nm,note]=whereAmI(); const arm=lvl===1&&Math.hypot(px-17.2,pz-2.35)<1.3; if(arm) note='Armero blindado: cerrado con llave · la llave la guarda Isthar'; const key=n+nm+lvl+arm; if(key!==lastRoom){ if(nm&&nm!==tsZona){ tsZona=nm; sendaEv('zona',nm,{cubierta:lvl}); } lastRoom=key; rn.innerHTML=''; const i=document.createElement('i'); i.textContent=n||'·'; rn.append(i,document.createTextNode(nm)); ra.textContent=(lvl?'Cubierta superior':'Cubierta de vida')+(px>=18&&px<30&&lvl===0?' · hangar':'')+' · '+note; drawMap(); }
   if(TURM&&TFLY){ lad.style.display='block'; lad.textContent='✈ Volver a pilotar'; return; }
-  const nl=!TURM&&nearLadder(), nt=TURM||nearTurret(), nc=!nl&&!nt&&nearCockpit(), nz=!nl&&!nt&&!nc&&nearCaza(); const nmc=SEAT||(!nl&&!nt&&!nc&&!nz&&nearMech()); lad.style.display=(nl||nc||nt||nz||nmc)?'block':'none'; if(nmc) lad.textContent=SEAT?'Bajar de la mecha':'🤖 Subir a la mecha de Juanda'; if(nz) lad.textContent='✈ Pilotar el caza'; if(nl) lad.textContent=lvl?'Bajar al comedor':'Subir al mando'; else if(nt) lad.textContent=TURM?'Bajar de la torreta':'Subir a la torreta'; else if(nc) lad.textContent='✈ Pilotar el Teseo';
+  const nl=!TURM&&nearLadder(), nt=TURM||nearTurret(), nc=!nl&&!nt&&nearCockpit(), nz=!nl&&!nt&&!nc&&nearCaza(); const nmc=SEAT||(!nl&&!nt&&!nc&&!nz&&nearMech()); const nd=!nl&&!nt&&!nc&&!nz&&!nmc?nearDoor():null; lad.style.display=(nl||nc||nt||nz||nmc||nd)?'block':'none'; if(nd) lad.textContent=nd.want?'🚪 Cerrar puerta':'🚪 Abrir puerta'; if(nmc) lad.textContent=SEAT?'Bajar de la mecha':'🤖 Subir a la mecha de Juanda'; if(nz) lad.textContent='✈ Pilotar el caza'; if(nl) lad.textContent=lvl?'Bajar al comedor':'Subir al mando'; else if(nt) lad.textContent=TURM?'Bajar de la torreta':'Subir a la torreta'; else if(nc) lad.textContent='✈ Pilotar el Teseo';
   document.querySelectorAll('[data-deck]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.deck===(px>=18&&lvl===0?'h':String(lvl))))); }
-lad.addEventListener('click',()=>{ if(SEAT||nearMech()){ mechSeat(!SEAT); return; } if(FLY){ if(!CZ) toTurret(); return; } if(nearCaza()){ enterFly('caza'); return; } if(TURM||nearTurret()){ turret(); return; } if(nearLadder()){ climb(); lastRoom=''; } else if(nearCockpit()) enterFly(); });
+lad.addEventListener('click',()=>{ if(SEAT||nearMech()){ mechSeat(!SEAT); return; } if(FLY){ if(!CZ) toTurret(); return; } if(nearCaza()){ enterFly('caza'); return; } if(TURM||nearTurret()){ turret(); return; } if(nearLadder()){ climb(); lastRoom=''; } else if(nearCockpit()) enterFly(); else useDoor(); });
 // ===== viaje rápido a EP-7: desde la cabina o con el botón =====
 // sentarse en la cabina de la mecha de Juanda: se mira por el parabrisas hacia la proa del hangar
 function mechSeat(on){ SEAT=on; sfx('hatch'); sendaEv('personaje','mecha-juanda',{estado:on?'a-bordo':'fuera'}); if(on){ yaw=Math.PI/2; pitch=-0.1; } m47.hidden=!on; }
@@ -944,7 +946,7 @@ bbp.addEventListener('click',()=>{ bp.style.display='block'; bbp.setAttribute('a
 document.getElementById('bpdl').addEventListener('click',()=>{ try{ bpc.toBlob(bl=>{ if(!bl) return; const a=document.createElement('a'); a.href=URL.createObjectURL(bl); a.download='Plano_Teseo.png'; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1500); },'image/png'); }catch(e){} });
 document.getElementById('bpx').addEventListener('click',()=>{ bp.style.display='none'; bbp.setAttribute('aria-pressed','false'); });
 // ===== controles =====
-const keys={}; addEventListener('keydown',e=>{ keys[e.code]=true; if(e.code==='Space'&&(TURM||FLY)){ e.preventDefault(); fire(); } if(e.code==='KeyE'&&(SEAT||nearMech())){ mechSeat(!SEAT); return; } if(e.code==='KeyE'){ if(FLY){ if(!CZ) toTurret(); return; } if(nearCaza()){ enterFly('caza'); return; } if(TURM||nearTurret()){ turret(); return; } if(nearLadder()){ climb(); lastRoom=''; } else if(nearCockpit()) enterFly(); } if(e.code==='Escape'&&bp.style.display==='block') document.getElementById('bpx').click(); }); addEventListener('keyup',e=>keys[e.code]=false);
+const keys={}; addEventListener('keydown',e=>{ keys[e.code]=true; if(e.code==='Space'&&(TURM||FLY)){ e.preventDefault(); fire(); } if(e.code==='KeyE'&&(SEAT||nearMech())){ mechSeat(!SEAT); return; } if(e.code==='KeyE'){ if(FLY){ if(!CZ) toTurret(); return; } if(nearCaza()){ enterFly('caza'); return; } if(TURM||nearTurret()){ turret(); return; } if(nearLadder()){ climb(); lastRoom=''; } else if(nearCockpit()) enterFly(); else useDoor(); } if(e.code==='Escape'&&bp.style.display==='block') document.getElementById('bpx').click(); }); addEventListener('keyup',e=>keys[e.code]=false);
 const ptrs=new Map(); let pinch=0; cv.addEventListener('pointerdown',e=>{ ptrs.set(e.pointerId,[e.clientX,e.clientY]); }); cv.addEventListener('pointerup',e=>{ ptrs.delete(e.pointerId); pinch=0; }); cv.addEventListener('pointercancel',e=>{ ptrs.delete(e.pointerId); pinch=0; });
 let drag=null; cv.addEventListener('pointerdown',e=>{ drag={x:e.clientX,y:e.clientY,id:e.pointerId}; cv.setPointerCapture(e.pointerId); cv.style.cursor='grabbing'; });
 cv.addEventListener('pointermove',e=>{ if(ptrs.has(e.pointerId)) ptrs.set(e.pointerId,[e.clientX,e.clientY]); if(EXT&&ptrs.size===2){ const [a,b]=[...ptrs.values()], dd=Math.hypot(a[0]-b[0],a[1]-b[1]); if(pinch) er=Math.max(18,Math.min(110,er*pinch/dd)); pinch=dd; return; } if(!drag||drag.id!==e.pointerId) return; if(EXT){ eth-=(e.clientX-drag.x)*0.006; eph=Math.max(-1.2,Math.min(1.3,eph+(e.clientY-drag.y)*0.004)); drag.x=e.clientX; drag.y=e.clientY; return; } if(FLY){ fdrag[0]+=e.clientX-drag.x; fdrag[1]+=e.clientY-drag.y; drag.x=e.clientX; drag.y=e.clientY; return; } yaw-=(e.clientX-drag.x)*0.005; pitch=Math.max(-1.2,Math.min(1.2,pitch-(e.clientY-drag.y)*0.004)); drag.x=e.clientX; drag.y=e.clientY; });
@@ -1129,7 +1131,7 @@ function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt;
   if(SEAT){ f=0; s=0; }
   if(f||s){ const fx=-Math.sin(yaw), fz=-Math.cos(yaw), rx=Math.cos(yaw), rz=-Math.sin(yaw); tryMove((fx*f+rx*s)*sp,(fz*f+rz*s)*sp); stepT+=sp; if(stepT>0.75){ stepT=0; sfx('step'); } }
   if(SEAT&&MECHEYE) MECHEYE.getWorldPosition(cam.position); else cam.position.set(px,py+1.62,pz); cam.rotation.set(pitch,yaw,0);
-  doorObjs.forEach(d=>{ const near=d.lvl===lvl&&Math.hypot(px-d.x,pz-d.z)<1.7; if(near&&!d.sn&&d.open<0.2) sfx('door'); d.sn=near; d.open+=((near?1:0)-d.open)*Math.min(1,dt*6); d.leaf.position.x=d.open*1.02; d.leaf.visible=d.open<0.97; });
+  doorObjs.forEach(d=>{ const dist=d.lvl===lvl?Math.hypot(px-d.x,pz-d.z):99; if(d.man){ if(dist>2.6) d.want=false; d.open+=((d.want?1:0)-d.open)*Math.min(1,dt*4); } else { const near=dist<1.7; if(near&&!d.sn&&d.open<0.2) sfx('door'); d.sn=near; d.open+=((near?1:0)-d.open)*Math.min(1,dt*6); } d.leaf.position.x=d.open*1.02; d.leaf.visible=d.open<0.97; });
   hover.forEach((o,i)=>{ if(o.parent){ o.position.y=1.7+Math.sin(t0*1.6+i)*0.06; o.rotation.y+=dt*0.2; } });
   flick.forEach((l,i)=>{ l.intensity=Math.sin(t0*13+i*7)>0.6?0.05:0.55; });
   spinners.forEach(o=>o.rotation.x+=dt*6);
