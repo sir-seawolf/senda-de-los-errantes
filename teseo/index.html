@@ -191,6 +191,7 @@ const hemi=new THREE.HemisphereLight(0xdde6ee,0x2a2218,0.55); scene.add(hemi);
 // imágenes del blog (portadas) como pantallas de a bordo
 const IMGS={}; const tl=new THREE.TextureLoader(); ['cap10','cap31','cap37','cap62'].forEach(k=>{ IMGS[k]=new THREE.MeshBasicMaterial({color:0x777777}); tl.load('img/'+k+'.jpg',t=>{IMGS[k].map=t; IMGS[k].color.set(0xffffff); IMGS[k].needsUpdate=true;},undefined,()=>{}); });
 // ===== construcción =====
+const MANDO={crt:[],pil:[],aux:[]}, CAP=fn=>{ const g=cur||grp, n0=g.children.length; fn(); return g.children.slice(n0); }; // piezas del mando que el catálogo puede sustituir
 let grp, fgrp, cur, obst={0:[],1:[]}, lights=[], doorObjs=[], flick=[];
 function uvScale(g,w,h,d){ const uv=g.attributes.uv, dims=[[d,h],[d,h],[w,d],[w,d],[w,h],[w,h]]; for(let f=0;f<6;f++){ const [fw,fh]=dims[f]; for(let i=0;i<4;i++){ const k=f*4+i; uv.setXY(k,uv.getX(k)*fw/TS,uv.getY(k)*fh/TS);} } }
 function box(x0,z0,x1,z1,y0,y1,mat,o){ const w=Math.max(x1-x0,0.005),h=Math.max(y1-y0,0.005),d=Math.max(z1-z0,0.005); const g=new THREE.BoxGeometry(w,h,d); if(mat.map) uvScale(g,w,h,d);
@@ -521,16 +522,16 @@ function locker(x0,z0,x1,z1,lvl,h){ const y=FL[lvl]; box(x0,z0,x1,z1,y,y+(h||2.0
 function furniture(P){
  const U=FL[1];
  // 1 mando
- box(0.25,0.6,1.1,6.7,U,U+0.9,M.metal,{lvl:1}); [1.3,2.75,4.55,6.0].forEach(z=>crt(0.95,z,U+0.95,Math.PI/2,0.48));
+ box(0.25,0.6,1.1,6.7,U,U+0.9,M.metal,{lvl:1}); MANDO.crt=CAP(()=>[1.3,2.75,4.55,6.0].forEach(z=>crt(0.95,z,U+0.95,Math.PI/2,0.48)));
  // estilo cap. 19: paredes en chaflán, tuberías y panel de techo, cajas por el suelo, Robogato sentado
  [[0.42,1],[6.88,-1]].forEach(([z,sg])=>{ const p=new THREE.Mesh(new THREE.BoxGeometry(3.8,0.06,1.0),M.wall); p.position.set(2.0,CH[1]-0.32,z); p.rotation.x=sg*Math.PI/4; cur.add(p); });
  pipe(0.2,3.9,1.4,CH[1]-0.12,0.05,M.steel); pipe(0.2,3.9,5.9,CH[1]-0.12,0.05,M.steel); pipe(0.2,3.9,3.65,CH[1]-0.1,0.035,M.bronze);
  box(1.4,2.4,2.6,4.9,CH[1]-0.32,CH[1]-0.2,M.frame); for(let k=0;k<10;k++) box(1.5+(k%5)*0.22,2.6+(k>4?1.2:0),1.55+(k%5)*0.22,2.68+(k>4?1.2:0),CH[1]-0.335,CH[1]-0.32,k%3?M.amb:M.green);
  crate(2.5,0.7,U,0.6,0.45,0.4,0x56664a,1); crate(2.55,0.75,U+0.4,0.5,0.35,0.3,0x56664a); crate(3.3,0.9,U,0.5,0.4,0.36,0x8a2f25,1);
 
- box(0.25,0.6,1.1,6.7,U+0.9,U+0.95,M.dark); seat(2.0,2.6,U,Math.PI/2); seat(2.0,4.7,U,Math.PI/2); seat(3.1,3.65,U,Math.PI/2,M.blanket);
+ box(0.25,0.6,1.1,6.7,U+0.9,U+0.95,M.dark); MANDO.pil=CAP(()=>{ seat(2.0,2.6,U,Math.PI/2); seat(2.0,4.7,U,Math.PI/2); }); seat(3.1,3.65,U,Math.PI/2,M.blanket);
  // traspuestos detrás de los pilotos, para quien eche una mano
- seat(3.1,2.0,U,Math.PI/2,M.olive); seat(3.1,5.3,U,Math.PI/2,M.olive);
+ MANDO.aux=CAP(()=>{ seat(3.1,2.0,U,Math.PI/2,M.olive); seat(3.1,5.3,U,Math.PI/2,M.olive); });
  // dados de diez colgando delante de los pilotos: blanco (decenas) y negro (unidades)
  { const d10=()=>{ const v=[], T=[0,1,0], B=[0,-1,0], up=[], lo=[]; for(let i=0;i<5;i++){ const a=i*Math.PI*2/5, b=a+Math.PI/5; up.push([Math.cos(a),0.105,Math.sin(a)]); lo.push([Math.cos(b),-0.105,Math.sin(b)]); }
      const tri=(p,q,r)=>v.push(...p,...q,...r); for(let i=0;i<5;i++){ const j=(i+1)%5; tri(T,up[j],lo[i]); tri(T,lo[i],up[i]); tri(B,lo[i],up[j]); tri(B,lo[j],lo[i]); tri(B,up[j],lo[j]); }
@@ -956,10 +957,16 @@ function jm(e){ const r=joy.getBoundingClientRect(); let dx=e.clientX-r.left-r.w
 function resize(){ const w=innerWidth,h=innerHeight; ren.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); if(bp.style.display==='block') drawBP(); }
 addEventListener('resize',resize); resize();
 // objetos del catálogo QS (nave.glb): se vuelven a poner cada vez que se reconstruye la nave (versión, entrar y salir)
-const _build=build; build=function(v){ _build(v); if(!window.SENDA_PROPS) return; const g=grp, P=(n,l,x,y,z,ry,sol)=>SENDA_PROPS.poner('nave',n,x,FL[l]+y,z,ry,{par:g,solido:sol?obst[l]:null});
+const _build=build; build=function(v){ _build(v); const g=grp; if(window.SENDA_PROPS) catNave(g); else addEventListener('load',()=>{ if(grp===g&&window.SENDA_PROPS) catNave(g); },{once:true}); };
+function catNave(g){ const P=(n,l,x,y,z,ry,sol)=>SENDA_PROPS.poner('nave',n,x,FL[l]+y,z,ry,{par:g,solido:sol?obst[l]:null});
   [['cofre_metal',0,30.6,0,4.85,0,1],['caja_metal',0,33.5,0,2.55,0.2,1],['caja_municion',0,33.5,0.6,2.55,0.6],['botiquin',0,12.44,1.4,5.2,-Math.PI/2],['caja_municion',1,17.4,0,2.6,0.3,1],
    ['caja_metal',0,29.4,0,0.5,0,1],['caja_metal',0,29.4,0.6,0.5,0.4],['bidon_grande',0,29.5,0,6.8,0,1],['taza',0,4.6,0.95,3.6,0],
-   ['emblema_teseo',1,2.9,1.55,0.08,0],['pantalla_navegacion',1,2.75,1.05,7.22,Math.PI],['pantalla_terminal',1,7.2,1.1,0.08,0]].forEach(a=>P(...a)); }; // el emblema del laberinto y las pantallas en el mando y en comunicaciones
+   ['emblema_teseo',1,0.12,2.1,3.65,Math.PI/2],['panel_mandos',1,0.72,0.95,3.65,Math.PI/2],['pantalla_navegacion',1,2.75,1.05,7.22,Math.PI],['pantalla_terminal',1,7.2,1.1,0.08,0]].forEach(a=>P(...a));
+  // cabina de mando del catálogo: monitores en lugar de las cuatro cajas, asientos de piloto y copiloto, traspuestos con arnés (si no cargan, siguen los de antes)
+  const swap=(old,list)=>Promise.all(list.map(a=>P(...a))).then(r=>{ if(r.every(Boolean)) old.forEach(m=>m.visible=false); });
+  swap(MANDO.crt,[['monitor_radar',1,0.85,0.95,1.3,Math.PI/2],['monitor_navegacion',1,0.85,0.95,2.75,Math.PI/2],['monitor_estado',1,0.85,0.95,4.55,Math.PI/2],['monitor_terminal',1,0.85,0.95,6.0,Math.PI/2]]);
+  swap(MANDO.pil,[['asiento_piloto',1,2.0,0,2.6,-Math.PI/2],['asiento_piloto',1,2.0,0,4.7,-Math.PI/2]]);
+  swap(MANDO.aux,[['asiento_auxiliar',1,3.1,0,2.0,-Math.PI/2],['asiento_auxiliar',1,3.1,0,5.3,-Math.PI/2]]); } // el emblema del laberinto y las pantallas en el mando y en comunicaciones
 build('ok');
 { const st=document.getElementById('start'), go=document.getElementById('stgo'), cb=document.getElementById('stmus');
   try{ const m=localStorage.getItem('teseoMusica'); if(m!==null) cb.checked=m==='1'; }catch(e){}

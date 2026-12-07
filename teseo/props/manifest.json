@@ -10,7 +10,7 @@
     "nave": {
       "titulo": "Nave (Teseo)",
       "archivo": "nave.glb",
-      "bytes": 2054444,
+      "bytes": 2136836,
       "objetos": [
         {
           "nombre": "puerta_automatica",
@@ -223,6 +223,90 @@
           "primitivas": 30,
           "origen": "propio (build_props.mjs)",
           "nota": "Asiento de piloto mirando a +Z con consola curva, tres pantallas (radar, navegación, estado), palancas y mando."
+        },
+        {
+          "nombre": "asiento_piloto",
+          "medidas": [
+            0.7,
+            1.387,
+            0.726
+          ],
+          "triangulos": 1608,
+          "primitivas": 13,
+          "origen": "propio (build_props.mjs)",
+          "nota": "Asiento de piloto o copiloto suelto (mira a +Z; palanca de potencia a su derecha, −X; mando a su izquierda, +X). Asiento a 0,5 m."
+        },
+        {
+          "nombre": "asiento_auxiliar",
+          "medidas": [
+            0.58,
+            1.099,
+            0.516
+          ],
+          "triangulos": 1000,
+          "primitivas": 9,
+          "origen": "propio (build_props.mjs)",
+          "nota": "Asiento auxiliar (traspuesto) con arnés ámbar. Mira a +Z."
+        },
+        {
+          "nombre": "monitor_radar",
+          "medidas": [
+            0.36,
+            0.509,
+            0.16
+          ],
+          "triangulos": 242,
+          "primitivas": 5,
+          "origen": "propio (build_props.mjs)",
+          "nota": "Monitor de sobremesa con radar (pantalla 0,32 × 0,32 m), mirando a +Z."
+        },
+        {
+          "nombre": "monitor_navegacion",
+          "medidas": [
+            0.54,
+            0.489,
+            0.16
+          ],
+          "triangulos": 242,
+          "primitivas": 5,
+          "origen": "propio (build_props.mjs)",
+          "nota": "Monitor de sobremesa con navegación (0,5 × 0,3 m)."
+        },
+        {
+          "nombre": "monitor_estado",
+          "medidas": [
+            0.54,
+            0.489,
+            0.16
+          ],
+          "triangulos": 242,
+          "primitivas": 5,
+          "origen": "propio (build_props.mjs)",
+          "nota": "Monitor de sobremesa con estado de sistemas (0,5 × 0,3 m)."
+        },
+        {
+          "nombre": "monitor_terminal",
+          "medidas": [
+            0.36,
+            0.509,
+            0.16
+          ],
+          "triangulos": 242,
+          "primitivas": 5,
+          "origen": "propio (build_props.mjs)",
+          "nota": "Monitor de sobremesa con terminal (0,32 × 0,32 m)."
+        },
+        {
+          "nombre": "panel_mandos",
+          "medidas": [
+            0.9,
+            0.185,
+            0.3
+          ],
+          "triangulos": 860,
+          "primitivas": 33,
+          "origen": "propio (build_props.mjs)",
+          "nota": "Tablero de mandos para apoyar sobre una consola (0,9 × 0,3 m): teclas iluminadas, diales y dos palancas. Operador en +Z."
         },
         {
           "nombre": "consola_mando",

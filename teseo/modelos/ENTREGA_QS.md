@@ -75,6 +75,10 @@ identidad, base centrada en el origen, mirando a +Z.
   (`pantalla_*`, `holo`): se pueden animar cambiando su `map`/`emissiveMap` o desplazando `offset`. Además, piezas
   del MegaKit: `ventanal`, `claraboya`, `ventana_suelo`, `luz_pared`, `luz_suelo`, `luz_pequena`, `panel_acceso`,
   `ventilador`, `columna`. La consola y el panel de acceso muestran nuestro terminal en lugar de la marca del kit.
+- Cabina de mando (piezas sueltas para la consola que ya tenéis bajo el ventanal): `asiento_piloto` (piloto y
+  copiloto; mira a +Z, asiento a 0,5 m), `asiento_auxiliar` (los dos traspuestos, con arnés), monitores de sobremesa
+  `monitor_radar`, `monitor_navegacion`, `monitor_estado`, `monitor_terminal` (sustituyen a las cajas) y
+  `panel_mandos` (0,9 × 0,3 m, para apoyar sobre la consola entre los monitores).
 - Luces y pantallas son emisivas: con bloom en la escena brillan de verdad.
 - Tuberías y cables (en `nave` y `clinica`): módulos del MegaKit a escala común; base en y = 0, colocarlos a la altura deseada.
 - Armas (`armas.glb`: `pistola`, `revolver`, `rifle`, `francotirador`, `granada`): origen en el agarre, cañón hacia +Z.

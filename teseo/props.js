@@ -8,7 +8,7 @@
   let man=null; const manP=fetch(base+'manifest.json').then(r=>r.ok?r.json():null).then(j=>man=j).catch(()=>null);
   const GL=()=>new Promise(res=>{ if(T.GLTFLoader) return res(true); const s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js'; s.onload=()=>res(!!T.GLTFLoader); s.onerror=()=>res(false); document.head.appendChild(s); });
   function cargar(amb){ if(cache[amb]) return cache[amb]; cache[amb]=Promise.all([GL(),manP]).then(([ok])=>{ if(!ok||!man||!man.ambientaciones||!man.ambientaciones[amb]) return null;
-      return new Promise(res=>{ const to=setTimeout(()=>res(null),8000); new T.GLTFLoader().load(base+man.ambientaciones[amb].archivo,g=>{ clearTimeout(to); const m={}; g.scene.children.forEach(c=>m[c.name]=c); res(m); },undefined,()=>{ clearTimeout(to); res(null); }); }); });
+      return new Promise(res=>{ const to=setTimeout(()=>res(null),30000); /* móviles lentos: 2 MB tardan */ new T.GLTFLoader().load(base+man.ambientaciones[amb].archivo,g=>{ clearTimeout(to); const m={}; g.scene.children.forEach(c=>m[c.name]=c); res(m); },undefined,()=>{ clearTimeout(to); res(null); }); }); });
     return cache[amb]; }
   const info=(amb,n)=>man&&man.ambientaciones[amb]&&man.ambientaciones[amb].objetos.find(o=>o.nombre===n);
   function poner(amb,n,x,y,z,ry,o){ o=o||{}; return cargar(amb).then(m=>{ if(!m||!m[n]) return null; const c=m[n].clone(true); c.position.set(x,y||0,z); c.rotation.y=ry||0; if(o.escala) c.scale.setScalar(o.escala);

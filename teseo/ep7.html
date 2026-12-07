@@ -680,7 +680,7 @@ function furniture(){ const y0=FL[0];
 
   // ===== nivel 5 · mando =====
   { const y2=FL[4], l=4; for(let k=0;k<5;k++){ const a=-0.9+k*0.45, x=6+Math.sin(a)*4.2, z=31.6+Math.cos(a)*3.2; const g=new THREE.Group(); const b=new THREE.Mesh(new THREE.BoxGeometry(1.4,0.9,0.7),M.metal); b.position.y=0.45; g.add(b); const s=new THREE.Mesh(new THREE.PlaneGeometry(1.2,0.5),M.screen); s.position.set(0,1.0,-0.37); s.rotation.set(0.5,Math.PI,0); g.add(s); g.position.set(x,y2,z); g.rotation.y=a; grp.add(g); obst[l].push([x-0.7,z-0.5,x+0.7,z+0.5]); }
-    seat(6,31.0,y2,Math.PI); rbox(5.4,29.2,6.6,30.2,y2,y2+0.6,M.dark,0.4,l); plane(6,29.25,y2+1.0,1.1,0.6,M.hscr,0);
+    seat(6,31.0,y2,Math.PI); rbox(5.55,29.95,6.45,30.55,y2,y2+0.6,M.dark,0.3,l); plane(6,30.0,y2+1.0,0.85,0.5,M.hscr,0); /* el atril del comandante, retrasado: antes tapaba la puerta del puente */
     sign(['SIN CONTACTOS','hiperespacio · helio-3'],11.9,31.5,y2+1.7,-Math.PI/2,1.6,0.55,'#04141c','#6fd3ff',true); lt(6,y2+2.8,32,0xcfe6ff,0.9,12,l);
     for(let k=0;k<4;k++){ const x=12.4+k*1.9; box(x,35.1,x+1.4,35.9,y2,y2+2.4,M.dark,{lvl:l}); for(let j=0;j<6;j++){ const m=box(x+0.15,35.08,x+1.25,35.1,y2+0.3+j*0.33,y2+0.36+j*0.33,new THREE.MeshBasicMaterial({color:0xffb648})); breath.push({m:m.material,col:true,f:0.5+((k*6+j)%7)*0.13}); } }
     { cyl(16,31.8,0.45,y2,y2+3.2,M.frame); const g=new THREE.Mesh(new THREE.CylinderGeometry(0.47,0.47,2.2,24,1,true),new THREE.MeshBasicMaterial({color:0xffb648,transparent:true,opacity:0.5})); g.position.set(16,y2+1.6,31.8); grp.add(g); breath.push({m:g.material,col:true,f:0.22}); obst[l].push([15.4,31.2,16.6,32.4]); }
