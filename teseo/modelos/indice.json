@@ -14,6 +14,26 @@
     {
       "archivo": "anim_teseo.glb",
       "nota": "solo animaciones de la biblioteca (escalar posiciones por rigScale)"
+    },
+    {
+      "archivo": "civil_hombre_1.glb",
+      "altura": 1.78,
+      "nota": "civil base; materiales piel, ropa, ropa2, calzado, pelo, iris"
+    },
+    {
+      "archivo": "civil_hombre_2.glb",
+      "altura": 1.72,
+      "nota": "civil base; materiales piel, ropa, ropa2, calzado, pelo, iris"
+    },
+    {
+      "archivo": "civil_mujer_1.glb",
+      "altura": 1.68,
+      "nota": "civil base; materiales piel, ropa, ropa2, calzado, pelo, iris"
+    },
+    {
+      "archivo": "civil_mujer_2.glb",
+      "altura": 1.62,
+      "nota": "civil base; materiales piel, ropa, ropa2, calzado, pelo, iris"
     }
   ]
 }

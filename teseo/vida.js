@@ -54,6 +54,10 @@
       const out=[[bx,bz]]; for(let i=best;i>=0;i=pr[i]) out.unshift([N[i].x,N[i].z]); return out; }
     const camarero=()=>gente.find(p=>p.rol==='camarero'&&p.g.visible);
     function persona(o,b){ b=b||{}; const g=figura(o,cfg.par); const p={g,vel:b.vel||(0.95+R()*0.4),rol:b.rol||'cliente',anclas:b.anclas||[],fija:!!b.fija,need:{sed:R()*0.6,social:R()*0.6,inq:R()*0.4},st:'idle',t:R()*3,ph:0,path:[],poi:null,want:null,cup:0,pedido:false,habla:0,fuera:false,zona:b.zona};
+      // cuerpo GLB (civiles de la línea QS): si carga, sustituye a la figura; los estados pasan a sus animaciones
+      const ponerC=()=>window.SENDA_MODELO&&SENDA_MODELO.poner(b.cuerpo,[g],{altura:b.alto||1.72,anim:'idle'}).then(ok=>{ if(!ok) return; if(b.tinte) SENDA_MODELO.tinte(g,b.tinte,{propio:true});
+        const bub=g.userData.rig.bub; g.add(bub); bub.position.set(0,(b.alto||1.72)+0.25,0); bub.scale.set(0.42,0.21,1); g.userData.glb=true; });
+      if(b.cuerpo){ if(window.SENDA_MODELO) ponerC(); else addEventListener('load',ponerC); } // modelos.js se carga al final de la página
       const ini=b.en?P.find(q=>q.id===b.en):null; if(ini){ sentar(p,ini,true); } else { g.position.set(b.x||0,0,b.z||0); g.rotation.y=b.ry||0; }
       gente.push(p); return g; }
     function sentar(p,q,ya){ if(p.poi) p.poi.occ=null; p.poi=q; q.occ=p; if(ya){ p.g.position.set(q.x,0,q.z); p.g.rotation.y=q.ry; p.g.userData.seat=q.alto!=null?q.alto+0.08:0.92; p.st=q.sit?'sit':'idle'; p.t=q.dur?q.dur[0]+R()*(q.dur[1]-q.dur[0]):20; } }
@@ -73,7 +77,10 @@
         const h=g.userData.rig.head; let ly=0; if(J){ const dx=J.x-g.position.x, dz=J.z-g.position.z, d=Math.hypot(dx,dz); if(d<3.2&&p.st!=='walk'){ let a=Math.atan2(-dx,-dz)-g.rotation.y; a=Math.atan2(Math.sin(a),Math.cos(a)); if(Math.abs(a)<1.6) ly=Math.max(-1,Math.min(1,a)); } }
         if(p.mira&&!ly){ const dx=p.mira.g.position.x-g.position.x, dz=p.mira.g.position.z-g.position.z; let a=Math.atan2(-dx,-dz)-g.rotation.y; a=Math.atan2(Math.sin(a),Math.cos(a)); if(Math.abs(a)<1.6) ly=Math.max(-1,Math.min(1,a)); }
         h.rotation.y+=(ly-h.rotation.y)*Math.min(1,dt*4); g.userData.rig.bub.visible=p.habla>0&&Math.sin(T*6)>-0.6; if(p.habla>0) p.habla-=dt;
-        if(!lejos) pose(g,p.miedo>0&&p.st==='walk'?'run':p.st,T+(p.seed||(p.seed=R()*9)),dt,p.ph); }
+        if(g.userData.glb){ const st=p.st, sent=st==='sit'||st==='sittalk'||st==='sitdrink', pv=g.userData.modelo&&g.userData.modelo.m.parent;
+          SENDA_MODELO.anim(g,st==='walk'?'walk':st==='talk'?'Idle_Talking_Loop':st==='sittalk'?'Sitting_Talking_Loop':sent?'sit':'idle');
+          if(pv){ const ty=sent?Math.max(0,(g.userData.seat||0.5)-0.08-0.36):0, tz=sent?-0.22:0; pv.position.y+=(ty-pv.position.y)*Math.min(1,dt*6); pv.position.z+=(tz-pv.position.z)*Math.min(1,dt*6); } } // asiento: la animación «sit» deja la pelvis a 0,41 m y algo atrás
+        else if(!lejos) pose(g,p.miedo>0&&p.st==='walk'?'run':p.st,T+(p.seed||(p.seed=R()*9)),dt,p.ph); }
       requestAnimationFrame(tick); }
     function llegar(p){ const q=p.want; p.want=null; if(!q) { p.st='idle'; p.t=2; return; }
       if(q.tipo==='salir'){ p.g.visible=false; q.occ=null; p.miedo=0; p.fuera=true; setTimeout(()=>{ if(!p.fuera) return; p.fuera=false; const ex=P.filter(o=>o.tipo==='salir'), e=ex[(R()*ex.length)|0]; p.g.position.set(e.x,0,e.z); p.g.visible=true; p.need={sed:0.7+R()*0.3,social:R(),inq:0}; p.st='idle'; p.t=0.1; },20000+R()*30000); return; }

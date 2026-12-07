@@ -331,7 +331,11 @@ const BARV=(()=>{ const P=[]; [22.5,24.5,26.5,28.5,30.5].forEach((x,i)=>P.push({
     camarero:{x0:21.6,x1:30.4,z:15.75,ry:Math.PI},jugador:()=>({x:px,z:pz})}); })();
 window.__BAR=BARV; const CRIX=BARV.persona({body:0x3a4a32,skin:0xc8a088,eyes:0x333333,bionic:true},{rol:'camarero',x:28.4,z:15.75,ry:Math.PI}); // calvo, camisa verde, ojo biónico cian (referencia del bar)
 const NADINE=BARV.persona({body:0x6a2e22,legs:0x1a1a1e,skin:0xd8b898,hair:0x1e1a1a,long:true,ears:true,tail:true,eyes:0xffd23a,glow:true},{fija:true,anclas:['b3','t2l'],en:'b3'});
-BARV.persona({body:0x5a4a3a,skin:0xc8a080,hair:0x2a2a2a,coat:0x3a3430},{en:'b1'}); BARV.persona({body:0x3a4a5a,skin:0x8a6040,hair:0x1a1a1a},{en:'t4r'}); BARV.persona({body:0x6a3a3a,skin:0xe0c0a0,hair:0xa0a0a0,s:0.95},{en:'t4l'}); BARV.persona({body:0x4a5a3a,skin:0xd8b494,hair:0x5a3a20,long:true,visor:true},{en:'t1l'});
+// cuerpos civiles de la línea QS (si cargan); en calidad baja se quedan las figuras sencillas
+const CIV=(()=>{ let baja=false; try{ baja=localStorage.getItem('teseoCalidad')==='baja'; }catch(e){} const C=[['civil_hombre_1',1.78],['civil_hombre_2',1.72],['civil_mujer_1',1.68],['civil_mujer_2',1.62]];
+  const PIEL=[0xe8c8a8,0xc89a70,0x8a5a38,0x5a3a24,0xf0d8c0], ROPA=[0x3a4a5a,0x6a2e2a,0x2a3a2a,0x5a5a6a,0x7a5a3a,0x2a2a3a,0x6a6a4a,0x4a2a4a,0x8a6a2a,0x2a5a6a], ROPA2=[0x1e1e24,0x2a2a30,0x3a3028,0x24303a], PELO=[0x1a1410,0x3a2414,0x6a4a2a,0xa8a8a8,0x8a2a1a,0xd8c080];
+  return i=>baja?{}:{cuerpo:'modelos/'+C[i%4][0]+'.glb',alto:C[i%4][1],tinte:{piel:PIEL[(i*3)%5],ropa:ROPA[(i*7)%10],ropa2:ROPA2[i%4],pelo:PELO[(i*5)%6],calzado:0x1a1a1a}}; })();
+BARV.persona({body:0x5a4a3a,skin:0xc8a080,hair:0x2a2a2a,coat:0x3a3430},{en:'b1',...CIV(0)}); BARV.persona({body:0x3a4a5a,skin:0x8a6040,hair:0x1a1a1a},{en:'t4r',...CIV(1)}); BARV.persona({body:0x6a3a3a,skin:0xe0c0a0,hair:0xa0a0a0,s:0.95},{en:'t4l',...CIV(3)}); BARV.persona({body:0x4a5a3a,skin:0xd8b494,hair:0x5a3a20,long:true,visor:true},{en:'t1l',...CIV(2)});
 // la calle vive: puesteros en sus puestos, gente que pasea, mira escaparates, compra y entra y sale de los portales;
 // con las explosiones salen corriendo hacia el portal que les aleja (vida.js)
 const CALLE=(()=>{ const P=[], O=obst.filter(([a,b,c,d])=>d>26&&b<42&&c>-1&&a<101);
@@ -341,9 +345,9 @@ const CALLE=(()=>{ const P=[], O=obst.filter(([a,b,c,d])=>d>26&&b<42&&c>-1&&a<10
   [[8,27.7],[42,27.7],[70,27.7],[14,40.4],[86,40.4],[31,42.5]].forEach(([x,z],i)=>P.push({id:'s'+i,tipo:'salir',x,z,ry:0,efecto:{inq:0.5,sed:0.3}}));
   const N=[]; for(let x=3;x<=97;x+=6) [29.4,34,38.7].forEach(z=>N.push([x,z]));
   return VIDA.mundo({par:dyn,obst:O,pois:P,nodos:N,maxArista:9,lejos:55,jugador:()=>({x:px,z:pz})}); })(); window.__CALLE=CALLE;
-[[0x5a4a3a,0xc8a080,0x2a2a2a],[0x3a5a5a,0x8a6040,0x1a1a1a],[0x6a3a5a,0xe0c0a8,0x6a3a20],[0x4a4a2a,0xd8b494,0xa0a0a0]].forEach(([b,k,h],i)=>CALLE.persona({body:b,skin:k,hair:h,coat:i%2?0x2a2a30:null},{rol:'puestero',fija:true,en:'v'+i}));
+[[0x5a4a3a,0xc8a080,0x2a2a2a],[0x3a5a5a,0x8a6040,0x1a1a1a],[0x6a3a5a,0xe0c0a8,0x6a3a20],[0x4a4a2a,0xd8b494,0xa0a0a0]].forEach(([b,k,h],i)=>CALLE.persona({body:b,skin:k,hair:h,coat:i%2?0x2a2a30:null},{rol:'puestero',fija:true,en:'v'+i,...CIV(4+i)}));
 SEED=303; const PAL=[0x3a4a5a,0x6a2e2a,0x2a3a2a,0x5a5a6a,0x7a5a3a,0x2a2a3a,0x6a6a4a,0x4a2a4a,0x3a3a3a]; PAL.forEach((b,i)=>CALLE.persona({body:b,skin:[0xc8a080,0xe0c0a0,0x8a6040,0xd8b494,0xb88a60][i%5],hair:[0x2a2a2a,0x6a4a2a,0x1a1a1a,0xa0a0a0][i%4],long:i%3===1,coat:i%2?0x24242a:null,visor:i===4,paraguas:i%3===0?[0xff5ab4,0x5fe0ff,0xffd25a][i%3===0?(i/3)%3:0]:null,s:0.92+rnd()*0.14},
-  {x:4+rnd()*92,z:i%2?29.4:38.7,ry:i%2?-Math.PI/2:Math.PI/2}));
+  {x:4+rnd()*92,z:i%2?29.4:38.7,ry:i%2?-Math.PI/2:Math.PI/2,...CIV(8+i)}));
 const MIGUEL=person(0,0,0,{body:0x4a5a6a,skin:0xd8b494,hair:0x3a2a1a,eyes:0x2a2a2a}); MIGUEL.visible=false;
 const ILLU=person(0,0,0,{body:0x4a5a6a,skin:0xd8b494,hair:0x3a2a1a,eyes:0x2a2a2a}); ILLU.visible=false; // Luis con la máscara de ilusión
 const ISTHAR=person(0,0,0,{s:0.92,body:0x6a3a5a,skin:0xe0c0a8,hair:0x6a3a20,eyes:0x2a2a2a}); ISTHAR.visible=false;

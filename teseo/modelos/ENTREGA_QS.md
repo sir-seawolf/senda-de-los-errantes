@@ -7,6 +7,10 @@ Todo CC0. Metros, base en y = 0, **mirando a +Z**, izquierda del personaje en +X
 |---|---|---|
 | `kais.glb` | 839 KB | 1,38 m · `rigScale` 0.75186 · animaciones `idle`, `walk`, `sit`, `sit_enter`, `sit_exit`, `despertar` |
 | `soldado_prueba.glb` | 631 KB | 1,85 m · `rigScale` 1.03486 · animaciones `idle`, `walk`, `Pistol_Idle_Loop`, `Pistol_Aim_Neutral`, `Pistol_Shoot`, `Pistol_Reload`, `Hit_Chest`, `Death01` |
+| `civil_hombre_1.glb` | 624 KB | 1.78 m · `rigScale` 0.99927 · animaciones `idle`, `walk`, `sit`, `Idle_Talking_Loop`, `Sitting_Talking_Loop` |
+| `civil_hombre_2.glb` | 627 KB | 1.72 m · `rigScale` 0.97944 · animaciones `idle`, `walk`, `sit`, `Idle_Talking_Loop`, `Sitting_Talking_Loop` |
+| `civil_mujer_1.glb` | 653 KB | 1.68 m · `rigScale` 0.95823 · animaciones `idle`, `walk`, `sit`, `Idle_Talking_Loop`, `Sitting_Talking_Loop` |
+| `civil_mujer_2.glb` | 659 KB | 1.62 m · `rigScale` 0.92301 · animaciones `idle`, `walk`, `sit`, `Idle_Talking_Loop`, `Sitting_Talking_Loop` |
 | `anim_teseo.glb` | 1169 KB | Solo esqueleto + animaciones, **a escala de referencia**: multiplicar las pistas `.position` por el `rigScale` de cada modelo (`userData.senda.rigScale` del nodo `<modelo>_root`). |
 
 ## Animaciones de `anim_teseo.glb` (nombres fijos de la biblioteca)
@@ -39,6 +43,9 @@ Nombres exactos de material en `soldado_prueba.glb`:
 | `arma_metal` | Pistola. |
 
 Cada material es único dentro del archivo: cambiar su `color` (o `emissive` en `ojos`) recolorea todas las piezas que lo usan.
+Civiles (`civil_*.glb`): `piel`, `ropa` (parte de arriba), `ropa2` (pantalón), `calzado`, `pelo` (pelo, barba y cejas) e `iris`.
+Las cuatro bases: `civil_hombre_1` (pelo con raya, manga larga), `civil_hombre_2` (rapado y barba, manga corta),
+`civil_mujer_1` (melena, manga larga), `civil_mujer_2` (moño, manga corta). Con el tinte salen muchas más combinaciones.
 Kais: `marfil_desgastado`, `mecanica_grafito`, `metal_expuesto`, `rostro_sintetico`, `pelo_plateado`, `ojos`, `cobre_interno`, `cuero_cinturon`.
 
 ## Huesos de las manos (para enganchar taza, paraguas, arma)
@@ -52,7 +59,7 @@ Los mismos en los dos modelos (esqueleto `quaternius-ual`):
 
 ## Catálogo de objetos (`props/`)
 
-Un `.glb` por ambientación (`nave`, `clinica`, `oasis`, `ruinas`, `armas`) y `manifest.json` con medidas, triángulos,
+Un `.glb` por ambientación (`nave`, `clinica`, `oasis`, `ruinas`, `finca`, `armas`) y `manifest.json` con medidas, triángulos,
 primitivas y origen de cada objeto. Cada objeto es un nodo de primer nivel con su nombre fijo y transformación
 identidad, base centrada en el origen, mirando a +Z.
 

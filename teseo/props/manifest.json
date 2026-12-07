@@ -4,7 +4,7 @@
   "frente": "+Z",
   "base": "y = 0, centrado en el origen",
   "maxBytesPorEscena": 3145728,
-  "licencia": "CC0 1.0 — Quaternius (Modular Sci-Fi MegaKit, Sci-Fi Essentials Kit) y piezas propias",
+  "licencia": "CC0 1.0 — Quaternius (Modular Sci-Fi MegaKit, Sci-Fi Essentials Kit, Fantasy Props MegaKit) y piezas propias",
   "nota": "Nombres de objeto estables. Cada objeto es un nodo de primer nivel con transformación identidad.",
   "ambientaciones": {
     "nave": {
@@ -358,6 +358,349 @@
           "primitivas": 3,
           "origen": "Prop_Vent_Wide",
           "nota": "Rejilla estrecha."
+        }
+      ]
+    },
+    "finca": {
+      "titulo": "Finca victoriana",
+      "archivo": "finca.glb",
+      "bytes": 1945704,
+      "objetos": [
+        {
+          "nombre": "cama",
+          "medidas": [
+            1.514,
+            0.65,
+            1.947
+          ],
+          "triangulos": 1497,
+          "primitivas": 3,
+          "origen": "Bed_Twin1",
+          "nota": "Cama individual con dosel bajo."
+        },
+        {
+          "nombre": "cama_2",
+          "medidas": [
+            1.531,
+            0.62,
+            1.969
+          ],
+          "triangulos": 1497,
+          "primitivas": 3,
+          "origen": "Bed_Twin2",
+          "nota": "Cama individual, variante."
+        },
+        {
+          "nombre": "libreria",
+          "medidas": [
+            1.263,
+            2.2,
+            0.371
+          ],
+          "triangulos": 1499,
+          "primitivas": 2,
+          "origen": "Bookcase_2",
+          "nota": "Librería alta con libros."
+        },
+        {
+          "nombre": "libros",
+          "medidas": [
+            0.891,
+            0.25,
+            0.207
+          ],
+          "triangulos": 416,
+          "primitivas": 1,
+          "origen": "BookGroup_Medium_1",
+          "nota": "Hilera de libros para estantes."
+        },
+        {
+          "nombre": "libros_pila",
+          "medidas": [
+            0.227,
+            0.17,
+            0.18
+          ],
+          "triangulos": 208,
+          "primitivas": 1,
+          "origen": "Book_Stack_1",
+          "nota": "Pila de libros."
+        },
+        {
+          "nombre": "atril",
+          "medidas": [
+            0.421,
+            1.2,
+            0.424
+          ],
+          "triangulos": 1500,
+          "primitivas": 1,
+          "origen": "BookStand",
+          "nota": "Atril con libro abierto."
+        },
+        {
+          "nombre": "aparador",
+          "medidas": [
+            1.229,
+            0.9,
+            0.322
+          ],
+          "triangulos": 1501,
+          "primitivas": 2,
+          "origen": "Cabinet",
+          "nota": "Aparador bajo."
+        },
+        {
+          "nombre": "silla",
+          "medidas": [
+            0.491,
+            0.95,
+            0.464
+          ],
+          "triangulos": 496,
+          "primitivas": 2,
+          "origen": "Chair_1",
+          "nota": "Silla de madera."
+        },
+        {
+          "nombre": "banco",
+          "medidas": [
+            2.343,
+            0.45,
+            0.451
+          ],
+          "triangulos": 404,
+          "primitivas": 2,
+          "origen": "Bench",
+          "nota": "Banco largo."
+        },
+        {
+          "nombre": "mesa_grande",
+          "medidas": [
+            2.661,
+            0.76,
+            1.025
+          ],
+          "triangulos": 986,
+          "primitivas": 2,
+          "origen": "Table_Large",
+          "nota": "Mesa de comedor (también isla de cocina)."
+        },
+        {
+          "nombre": "mesilla",
+          "medidas": [
+            0.428,
+            0.75,
+            0.243
+          ],
+          "triangulos": 262,
+          "primitivas": 1,
+          "origen": "Nightstand_Shelf",
+          "nota": "Mesilla con estante."
+        },
+        {
+          "nombre": "estante_pared",
+          "medidas": [
+            0.959,
+            0.25,
+            0.237
+          ],
+          "triangulos": 480,
+          "primitivas": 1,
+          "origen": "Shelf_Simple",
+          "nota": "Estante de pared (colgar a la altura deseada)."
+        },
+        {
+          "nombre": "taburete",
+          "medidas": [
+            0.387,
+            0.48,
+            0.387
+          ],
+          "triangulos": 152,
+          "primitivas": 1,
+          "origen": "Stool",
+          "nota": "Taburete."
+        },
+        {
+          "nombre": "lampara_arana",
+          "medidas": [
+            0.804,
+            0.9,
+            0.804
+          ],
+          "triangulos": 4540,
+          "primitivas": 3,
+          "origen": "Chandelier",
+          "nota": "Lámpara de araña. Base en y = 0: colgarla con su parte alta en el techo (y = techo − 0,9)."
+        },
+        {
+          "nombre": "candelabro",
+          "medidas": [
+            0.382,
+            0.4,
+            0.118
+          ],
+          "triangulos": 1517,
+          "primitivas": 2,
+          "origen": "CandleStick_Triple",
+          "nota": "Candelabro de tres velas, de mesa."
+        },
+        {
+          "nombre": "candelabro_pie",
+          "medidas": [
+            0.809,
+            1.45,
+            0.808
+          ],
+          "triangulos": 3049,
+          "primitivas": 2,
+          "origen": "CandleStick_Stand",
+          "nota": "Candelabro de pie."
+        },
+        {
+          "nombre": "vela",
+          "medidas": [
+            0.235,
+            0.14,
+            0.162
+          ],
+          "triangulos": 730,
+          "primitivas": 1,
+          "origen": "CandleStick",
+          "nota": "Palmatoria con vela."
+        },
+        {
+          "nombre": "farol_pared",
+          "medidas": [
+            0.16,
+            0.6,
+            0.584
+          ],
+          "triangulos": 1969,
+          "primitivas": 1,
+          "origen": "Lantern_Wall",
+          "nota": "Farol de pared (fachada colonial)."
+        },
+        {
+          "nombre": "jarron",
+          "medidas": [
+            0.673,
+            0.5,
+            0.673
+          ],
+          "triangulos": 598,
+          "primitivas": 1,
+          "origen": "Vase_2",
+          "nota": "Jarrón ancho."
+        },
+        {
+          "nombre": "jarron_alto",
+          "medidas": [
+            0.333,
+            0.45,
+            0.333
+          ],
+          "triangulos": 598,
+          "primitivas": 1,
+          "origen": "Vase_4",
+          "nota": "Jarrón estrecho."
+        },
+        {
+          "nombre": "jarra",
+          "medidas": [
+            0.125,
+            0.12,
+            0.096
+          ],
+          "triangulos": 268,
+          "primitivas": 2,
+          "origen": "Mug",
+          "nota": "Jarra con asa."
+        },
+        {
+          "nombre": "botella",
+          "medidas": [
+            0.093,
+            0.3,
+            0.093
+          ],
+          "triangulos": 312,
+          "primitivas": 1,
+          "origen": "Bottle_1",
+          "nota": "Botella."
+        },
+        {
+          "nombre": "plato",
+          "medidas": [
+            0.331,
+            0.02,
+            0.334
+          ],
+          "triangulos": 172,
+          "primitivas": 1,
+          "origen": "Table_Plate",
+          "nota": "Plato."
+        },
+        {
+          "nombre": "olla",
+          "medidas": [
+            0.482,
+            0.2,
+            0.434
+          ],
+          "triangulos": 1068,
+          "primitivas": 1,
+          "origen": "Pot_1",
+          "nota": "Olla de cocina."
+        },
+        {
+          "nombre": "baul",
+          "medidas": [
+            0.981,
+            0.55,
+            0.581
+          ],
+          "triangulos": 1506,
+          "primitivas": 4,
+          "origen": "Chest_Wood",
+          "nota": "Baúl de madera."
+        },
+        {
+          "nombre": "barril",
+          "medidas": [
+            0.7,
+            0.9,
+            0.7
+          ],
+          "triangulos": 824,
+          "primitivas": 2,
+          "origen": "Barrel",
+          "nota": "Barril de madera."
+        },
+        {
+          "nombre": "cubo",
+          "medidas": [
+            0.415,
+            0.28,
+            0.367
+          ],
+          "triangulos": 976,
+          "primitivas": 2,
+          "origen": "Bucket_Wooden_1",
+          "nota": "Cubo de madera."
+        },
+        {
+          "nombre": "caja_madera",
+          "medidas": [
+            0.543,
+            0.6,
+            0.585
+          ],
+          "triangulos": 1514,
+          "primitivas": 2,
+          "origen": "Crate_Wooden",
+          "nota": "Caja de madera."
         }
       ]
     },
