@@ -62,9 +62,10 @@
       <div class="row"><button data-m="libre" class="${S.modo==='libre'?'on':''}">Libre</button><button data-m="aventura" class="${S.modo==='aventura'?'on':''}">Aventura</button></div>
       ${f?`<table>${Object.entries(f.habilidades).sort((a,b)=>b[1]-a[1]).slice(0,14).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v)}%</td></tr>`).join('')}</table>`:''}
       <table>${Object.entries(S.recursos).map(([k,v])=>`<tr><td>${esc(ETQ[k]||k)}</td><td>${esc(v)}</td></tr>`).join('')}<tr><td>Tiempo de partida</td><td>${S.tiempo<120?S.tiempo+' min':Math.floor(S.tiempo/60)+' h '+(S.tiempo%60)+' min'}</td></tr><tr><td>Hitos</td><td>${S.hitos.length}</td></tr></table>
+      ${S.modo==='aventura'&&window.SENDA_CAPITULOS?`<div class="row">${SENDA_CAPITULOS.map(c=>`<button data-cap="${esc(c.url)}" class="${S.hitos.some(h=>h.id.startsWith('cap'+String(c.n).padStart(2,'0')+'_'))?'':'on'}">▶ Cap. ${c.n} · ${esc(c.titulo)}</button>`).join('')}</div>`:''}
       <div class="row"><button data-a="cargar">Cargar ficha</button><button data-a="rapida">Ficha rápida</button></div>
       <div class="row"><button data-a="exportar">Guardar archivo</button><button data-a="borrar">Nueva partida</button><button data-a="cerrar">Cerrar</button></div>`; }
-  P.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; if(b.dataset.m){ S.modo=b.dataset.m; if(S.modo==='aventura'&&!S.ficha) S.ficha=JSON.parse(JSON.stringify(PJ_RAPIDO)); emit(); return; }
+  P.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; if(b.dataset.cap&&window.SENDA_PELICULA){ P.style.display='none'; SENDA_PELICULA.jugar(b.dataset.cap).catch(()=>aviso('No se pudo cargar el capítulo')); return; } if(b.dataset.m){ S.modo=b.dataset.m; if(S.modo==='aventura'&&!S.ficha) S.ficha=JSON.parse(JSON.stringify(PJ_RAPIDO)); emit(); return; }
     const a=b.dataset.a; if(a==='cargar') F.click(); if(a==='rapida'){ S.ficha=JSON.parse(JSON.stringify(PJ_RAPIDO)); emit(); } if(a==='exportar') exportar();
     if(a==='borrar'&&confirmar()){ S=Object.assign({},BASE,{recursos:Object.assign({},BASE.recursos),hitos:[]}); emit(); } if(a==='cerrar'){ P.style.display='none'; } });
   let armado=0; function confirmar(){ if(Date.now()-armado<4000) return true; armado=Date.now(); aviso('Pulsa otra vez «Nueva partida» para borrar'); return false; }

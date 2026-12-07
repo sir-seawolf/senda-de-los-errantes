@@ -1,0 +1,78 @@
+{
+  "formato": 1,
+  "capitulo": 1,
+  "titulo": "Encontrando el camino desde casa",
+  "arco": "I — El Zippo, la Distorsión y el Despertar",
+  "url": "https://elpeciodeseawolf.blogspot.com/2022/11/encontrando-el-camino-desde-casa.html",
+  "fuente": "BlogCapitulos/cap_01_Encontrando_el_camino_desde_casa.md",
+  "resumen": "Presentación del blog. El narrador escribe desde una nave hecha de chatarra que flota en el cosmos, con su compañero robo-gato. No hay acción: es el marco desde el presente («hoy»); la historia empieza en el capítulo 2.",
+  "recorrido": { "mundo": "teseo", "destino": "teseo", "url": "./#hangar" },
+  "modo": "pelicula",
+  "tiempoAventura": { "cantidad": 0, "unidad": "minutos" },
+  "personajes": [
+    { "id": "hacedor", "nombre": "el Hacedor (Adrián Seawolf)", "rol": "narrador; escribe la bitácora", "jugable": false,
+      "nota": "Modelo: el que entregue la línea de personajes para su aspecto actual («hoy»)." },
+    { "id": "robogato", "nombre": "Robogato", "nombreEnCapitulo": "Pixel", "rol": "compañero a bordo", "jugable": false,
+      "nota": "El capítulo lo llama «Pixel» (ver avisosCanon). Modelo: robogato.glb de la línea de personajes." }
+  ],
+  "tramos": [
+    {
+      "id": "cap01_espacio",
+      "tipo": "pelicula",
+      "titulo": "Una nave de chatarra entre las estrellas",
+      "lugar": { "recorrido": "teseo", "exterior": true, "propuesta": true },
+      "duracionS": 22,
+      "camara": { "tipo": "orbita", "desde": "por fuera, lejos, de popa a costado", "hacia": "el casco", "propuesta": true },
+      "sonido": { "ambiente": "crujidos del casco", "propuesta": true },
+      "textos": [
+        { "en": 2, "dur": 18, "voz": "bitacora", "quien": "hacedor",
+          "texto": "¿Me creerías si te dijera que estoy escribiendo esto desde una nave espacial hecha de chatarra? Probablemente no, pero aquí estoy, flotando en el cosmos con mi ingenioso compañero, un robo-gato llamado Pixel. No es una nave reluciente como las que ves en las películas; tiene sus chirridos y crujidos, pero es nuestro hogar entre las estrellas." }
+      ]
+    },
+    {
+      "id": "cap01_a_bordo",
+      "tipo": "pelicula",
+      "titulo": "A bordo",
+      "lugar": { "recorrido": "teseo", "sala": "Mando", "propuesta": true },
+      "duracionS": 26,
+      "camara": { "tipo": "fija", "desde": "detrás de los asientos de mando", "hacia": "el ventanal de proa", "propuesta": true },
+      "escena": [
+        { "quien": "hacedor", "animacion": "Sitting_Idle_Loop", "donde": "asiento de piloto", "propuesta": true },
+        { "quien": "robogato", "animacion": "idle", "donde": "junto a la consola", "propuesta": true }
+      ],
+      "sonido": { "ambiente": "zumbido de sistemas y crujidos", "propuesta": true },
+      "textos": [
+        { "en": 1, "dur": 12, "voz": "bitacora", "quien": "hacedor",
+          "texto": "En nuestras aventuras, hemos atravesado dimensiones que desafían la imaginación, desde nebulosas de colores vibrantes hasta mundos desconocidos. Cada día es una lección nueva sobre la vida, el universo y, bueno, la mecánica espacial de emergencia." },
+        { "en": 14, "dur": 11, "voz": "bitacora", "quien": "hacedor",
+          "texto": "Si alguna vez has soñado con aventuras más allá de tu mundo, te animo a seguir este blog. Quizás te inspire a tomar tu propio salto hacia lo desconocido. ¿Quién sabe lo que podrías descubrir?" }
+      ]
+    },
+    {
+      "id": "cap01_invitacion",
+      "tipo": "pelicula",
+      "titulo": "Atentos",
+      "lugar": { "recorrido": "teseo", "sala": "Mando", "propuesta": true },
+      "duracionS": 16,
+      "camara": { "tipo": "travelling", "desde": "los asientos", "hacia": "las estrellas tras el ventanal", "propuesta": true },
+      "textos": [
+        { "en": 1, "dur": 7, "voz": "bitacora", "quien": "hacedor",
+          "texto": "¡Atentos, aventureros interdimensionales! Próximamente compartiré algunas de nuestras historias más salvajes y descubrimientos más extraños." },
+        { "en": 9, "dur": 7, "voz": "rotulo",
+          "texto": "(Advertencia: No nos responsabilizamos por alteraciones temporales o cambios en la ley de la gravedad. ¡La aventura es un camino impredecible!)" }
+      ]
+    }
+  ],
+  "puntosDeTirada": [],
+  "hitos": [
+    { "id": "cap01_bitacora", "texto": "Encontrando el camino desde casa: empieza la bitácora del Hacedor.", "cuando": { "alTerminarTramo": "cap01_invitacion" } }
+  ],
+  "siguiente": {
+    "capitulo": 2,
+    "nota": "Los capítulos 2 a 4 (El Zippo I y II, Sonríe, esto no es una broma) transcurren en una casa de campo a doce kilómetros de Cuenca: todavía no hay recorrido 3D para ese lugar. El capítulo 5 (La mansión del bosque) ya tiene finca.html."
+  },
+  "avisosCanon": [
+    "El capítulo publicado (2022) llama al robo-gato «Pixel»; el canon actual es Robogato («Luis» en lo personal). Los datos dejan el texto tal cual y el personaje con id `robogato`: falta decidir si en pantalla se muestra «Pixel» (fiel al texto) o se unifica.",
+    "El texto no nombra la nave. Se asume el Teseo, nave de chatarra y mundo «hoy» de viajes.json; la escena usa el Teseo tal como está en teseo/ (que, según nota_canon_Teseo_Hestia_Becky, ya está dejando de ser chatarra)."
+  ]
+}

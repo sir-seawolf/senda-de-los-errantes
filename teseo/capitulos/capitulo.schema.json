@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "senda/capitulo.schema.json",
+  "title": "Capítulo del blog como aventura de los recorridos (formato 1)",
+  "description": "Un JSON por capítulo (plan de rol en los recorridos, sprint 2). Tramos que se ven (pelicula) o se juegan (jugable), puntos de tirada con su fallo en ids del canon (reglas.js) e hitos. Regla: el texto canónico va en `textos` tal cual; todo lo marcado como `propuesta` (sala, cámara, sonido, posiciones) es puesta en escena y se puede cambiar sin tocar el canon. Mismo formato previsto para los módulos del juego.",
+  "type": "object",
+  "required": ["formato", "capitulo", "titulo", "fuente", "recorrido", "modo", "personajes", "tramos", "puntosDeTirada", "hitos"],
+  "additionalProperties": false,
+  "properties": {
+    "formato": { "const": 1 },
+    "capitulo": { "type": "integer", "minimum": 1 },
+    "titulo": { "type": "string" },
+    "arco": { "type": "string" },
+    "url": { "type": "string", "format": "uri", "description": "Entrada publicada en el blog." },
+    "fuente": { "type": "string", "description": "MD fuente del capítulo (BlogCapitulos/…)." },
+    "resumen": { "type": "string" },
+    "recorrido": {
+      "type": "object",
+      "description": "Dónde se juega: destino de teseo/viajes.json.",
+      "required": ["mundo", "destino", "url"],
+      "properties": { "mundo": { "type": "string" }, "destino": { "type": "string" }, "url": { "type": "string" } },
+      "additionalProperties": false
+    },
+    "modo": { "enum": ["pelicula", "jugable", "mixto"], "description": "pelicula: todo se ve; jugable: todo se juega; mixto: ambos." },
+    "tiempoAventura": { "type": "object", "description": "Tiempo de juego que consume el capítulo si se completa sin fallos.", "properties": { "cantidad": { "type": "integer", "minimum": 0 }, "unidad": { "$ref": "#/$defs/unidadTiempo" } } },
+    "personajes": { "type": "array", "items": { "$ref": "#/$defs/personaje" } },
+    "tramos": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/tramo" } },
+    "puntosDeTirada": { "type": "array", "items": { "$ref": "#/$defs/puntoDeTirada" } },
+    "hitos": { "type": "array", "items": { "$ref": "#/$defs/hito" } },
+    "siguiente": { "type": "object", "properties": { "capitulo": { "type": "integer" }, "nota": { "type": "string" } } },
+    "avisosCanon": { "type": "array", "items": { "type": "string" }, "description": "Choques o dudas de canon pendientes de decisión de Miguel. No se resuelven en los datos." }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_]*$" },
+    "unidadTiempo": { "enum": ["asaltos", "turnos", "minutos", "horas", "dias", "semanas", "saltos"] },
+    "propuesta": { "description": "Puesta en escena propuesta (no canon): se puede cambiar libremente." },
+    "personaje": {
+      "type": "object",
+      "required": ["id", "nombre"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "nombre": { "type": "string", "description": "Nombre canónico actual." },
+        "nombreEnCapitulo": { "type": "string", "description": "Si el capítulo lo llama de otra forma." },
+        "modelo": { "type": "string", "description": "GLB de teseo/modelos/ (si existe)." },
+        "rol": { "type": "string" },
+        "jugable": { "type": "boolean", "description": "true si lo lleva el jugador con su ficha." },
+        "nota": { "type": "string" }
+      }
+    },
+    "texto": {
+      "type": "object",
+      "required": ["texto", "voz"],
+      "additionalProperties": false,
+      "properties": {
+        "en": { "type": "number", "minimum": 0, "description": "Segundo del tramo en que aparece." },
+        "dur": { "type": "number", "minimum": 0, "description": "Segundos en pantalla." },
+        "voz": { "enum": ["narrador", "dialogo", "pantalla", "bitacora", "rotulo"] },
+        "quien": { "$ref": "#/$defs/id" },
+        "texto": { "type": "string", "description": "Texto canónico, tal cual en el capítulo." }
+      }
+    },
+    "tramo": {
+      "type": "object",
+      "required": ["id", "tipo", "lugar", "textos"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "tipo": { "enum": ["pelicula", "jugable"] },
+        "titulo": { "type": "string" },
+        "lugar": {
+          "type": "object",
+          "required": ["recorrido"],
+          "additionalProperties": false,
+          "properties": {
+            "recorrido": { "type": "string", "description": "id de destino de viajes.json." },
+            "sala": { "type": "string", "description": "Nombre de sala/zona del recorrido (el que muestra el panel)." },
+            "exterior": { "type": "boolean" },
+            "propuesta": { "type": "boolean", "description": "true si el lugar es puesta en escena y no lo fija el texto." }
+          }
+        },
+        "duracionS": { "type": "number", "minimum": 0 },
+        "camara": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "tipo": { "enum": ["fija", "travelling", "orbita", "primera_persona", "libre"] },
+            "desde": { "type": "string", "description": "Referencia legible (p. ej. «popa, mirando a proa»); el reproductor la traduce." },
+            "hacia": { "type": "string" },
+            "propuesta": { "type": "boolean" }
+          }
+        },
+        "escena": {
+          "type": "array",
+          "description": "Personajes en el tramo y qué hacen (animaciones de la biblioteca o propias del modelo).",
+          "items": {
+            "type": "object",
+            "required": ["quien", "animacion"],
+            "additionalProperties": false,
+            "properties": {
+              "quien": { "$ref": "#/$defs/id" },
+              "animacion": { "type": "string" },
+              "donde": { "type": "string" },
+              "propuesta": { "type": "boolean" }
+            }
+          }
+        },
+        "sonido": { "type": "object", "properties": { "ambiente": { "type": "string" }, "propuesta": { "type": "boolean" } }, "additionalProperties": false },
+        "textos": { "type": "array", "items": { "$ref": "#/$defs/texto" } },
+        "siguiente": { "type": "string", "description": "id del tramo siguiente; si falta, el siguiente de la lista." }
+      }
+    },
+    "puntoDeTirada": {
+      "type": "object",
+      "required": ["id", "tramo", "habilidad", "fallo"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "tramo": { "$ref": "#/$defs/id" },
+        "quien": { "$ref": "#/$defs/id", "description": "Personaje que tira (por defecto, el del jugador)." },
+        "habilidad": { "type": "string", "description": "Nombre de habilidad de la ficha del QS (x-ordenHabilidades)." },
+        "dificultad": { "description": "muy_facil, facil, normal, dificil, muy_dificil o un número (reglas.js)." },
+        "situacionales": { "type": "array" },
+        "fijos": { "type": "array" },
+        "fallo": { "type": "object", "description": "Lo que cuesta fallar (reglas.js → costeDelFallo): modo, tiempo, recursos, dano, escalar." },
+        "siExito": { "type": "object", "properties": { "hito": { "type": "string" }, "siguiente": { "type": "string" }, "texto": { "type": "string" } } },
+        "siFallo": { "type": "object", "properties": { "siguiente": { "type": "string" }, "texto": { "type": "string" } } },
+        "canon": { "type": "string", "description": "Qué pasa en el capítulo publicado (para no contradecirlo)." }
+      }
+    },
+    "hito": {
+      "type": "object",
+      "required": ["id", "texto", "cuando"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^cap\\d{2}_[a-z0-9_]+$" },
+        "texto": { "type": "string" },
+        "cuando": { "type": "object", "description": "{ alTerminarTramo: id } o { alAcertar: idDePuntoDeTirada }.", "properties": { "alTerminarTramo": { "type": "string" }, "alAcertar": { "type": "string" } }, "minProperties": 1, "maxProperties": 1 }
+      }
+    }
+  }
+}

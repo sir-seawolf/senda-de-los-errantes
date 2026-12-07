@@ -1024,7 +1024,7 @@ function mkArc(){ const g=new THREE.Group(), a=(geo,m,x,y,z,rz)=>{ const o=new T
   a(new THREE.BoxGeometry(2,6,40),GLOW,-20,0,0); a(new THREE.CircleGeometry(14,8),GLOW,86,0,0).rotation.y=Math.PI/2; return g; }
 function boom(p,sz,col){ const m=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),new THREE.MeshBasicMaterial({color:col||0xffa040,transparent:true,opacity:0.9})); m.position.copy(p); WORLD.add(m); CB.fx.push({m,t:0,sz}); }
 function cbStart(){ cbStop(); WORLD.visible=true; cam.far=1600; cam.updateProjectionMatrix(); scene.fog=null; shipP.set(0,0,0); shipQ.identity(); updWorld();
-  CB={en:[],bolts:[],shots:[],fx:[],sh:100,hp:100,kd:0,ka:0,nd:8,na:3,over:false,t:0};
+  CB={en:[],bolts:[],shots:[],fx:[],sh:100,hp:100,kd:0,ka:0,nd:8,na:3,over:false,t:0}; CB.shM=CZ?100:320; CB.hpM=CZ?100:260; CB.sh=CB.shM; CB.hp=CB.hpM; /* el Teseo aguanta mucho más que el caza, y su escudo se recarga si deja de recibir (Miguel, 7-dic) */
   SEED=4242; for(let i=0;i<110;i++){ const r=55+rnd()*480, th=rnd()*6.283, ph=(rnd()-0.5)*1.6, m=new THREE.Mesh(new THREE.DodecahedronGeometry(1.5+rnd()*rnd()*12,0),ROCK); m.position.set(-Math.cos(th)*Math.cos(ph)*r,Math.sin(ph)*r*0.5,Math.sin(th)*Math.cos(ph)*r); m.rotation.set(rnd()*3,rnd()*3,0); WORLD.add(m); }
   const arc=mkArc(); arc.position.set(-620,70,-180); arc.rotation.y=0.5; WORLD.add(arc); const al=new THREE.PointLight(0xffd27a,1.2,500,1); al.position.set(-560,90,-150); WORLD.add(al);
   for(let i=0;i<CB.nd;i++){ const m=mkDrone(); m.position.set(-90-rnd()*160,(rnd()-0.5)*60,(rnd()-0.5)*160); WORLD.add(m); CB.en.push({m,k:'d',hp:2,cd:2+rnd()*4,ph:rnd()*6}); }
@@ -1032,7 +1032,7 @@ function cbStart(){ cbStop(); WORLD.visible=true; cam.far=1600; cam.updateProjec
   hudDraw(); }
 function cbStop(){ if(hull&&hull.parent===WORLD){ scene.add(hull); hull.position.set(0,0,0); } if(!CB&&!WORLD.children.length) return; CB=null; while(WORLD.children.length) WORLD.remove(WORLD.children[0]); WORLD.visible=false; PB.clear(); cam.far=400; cam.updateProjectionMatrix();
   shipQ.identity(); shipP.set(0,0,0); updWorld(); document.body.classList.remove('cb'); hudE.hidden=true; rdE.hidden=true; INI=null; retE.hidden=true; dmgE.style.opacity=0; if(SHM) SHM.opacity=0.1; }
-function hudDraw(msg){ if(!CB) return; if(CB.over&&!msg&&hudE.querySelector('.sc')) return; if(!document.body.classList.contains('cb')){ document.body.classList.add('cb'); const bm=document.getElementById('bmenu'); if(bm&&!document.body.classList.contains('min')) bm.click(); } hudE.hidden=false; hudE.innerHTML=`Drones <b>${CB.kd}/${CB.nd}</b> · Arcanitas <b>${CB.ka}/${CB.na}</b> · `+(CZ?`Caza <b>${Math.max(0,CB.hp)|0} %</b>`:`Escudo <b>${Math.max(0,CB.sh)|0} %</b> · Casco <b>${Math.max(0,CB.hp)|0} %</b>`)+(msg?`<br>${msg}<br><button type="button" id="again">Otra vez</button>`:'');
+function hudDraw(msg){ if(!CB) return; if(CB.over&&!msg&&hudE.querySelector('.sc')) return; if(!document.body.classList.contains('cb')){ document.body.classList.add('cb'); const bm=document.getElementById('bmenu'); if(bm&&!document.body.classList.contains('min')) bm.click(); } hudE.hidden=false; hudE.innerHTML=`Drones <b>${CB.kd}/${CB.nd}</b> · Arcanitas <b>${CB.ka}/${CB.na}</b> · `+(CZ?`Caza <b>${Math.max(0,CB.hp*100/(CB.hpM||100))|0} %</b>`:`Escudo <b>${Math.max(0,CB.sh*100/(CB.shM||100))|0} %</b> · Casco <b>${Math.max(0,CB.hp*100/(CB.hpM||100))|0} %</b>`)+(msg?`<br>${msg}<br><button type="button" id="again">Otra vez</button>`:'');
   const ag=document.getElementById('again'); if(ag) ag.addEventListener('click',()=>{ const f=FLY; cbStart(); if(f){ speed=CZ?24:14; if(CZ) cazaSetup(); } }); }
 
 // ===== radar de combate =====
@@ -1057,7 +1057,7 @@ function saveLocal(j){ try{ localStorage.setItem(LKEY,JSON.stringify(j)); }catch
 async function loadScores(mode){ let list=(loadLocal()[mode]||[]); if(SCORE_URL){ try{ const r=await fetch(SCORE_URL+'?mode='+encodeURIComponent(mode)); const j=await r.json(); if(Array.isArray(j)) list=j; }catch(e){} } return list.filter(x=>x&&typeof x.n==='string'&&isFinite(x.s)).sort((a,b)=>b.s-a.s).slice(0,10); }
 async function saveScore(mode,rec){ const j=loadLocal(); const l=(j[mode]||[]).concat([rec]).sort((a,b)=>b.s-a.s).slice(0,10); j[mode]=l; saveLocal(j);
   if(SCORE_URL){ try{ await fetch(SCORE_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(Object.assign({mode},rec))}); }catch(e){} } }
-function roundScore(won){ const b=CB.kd*100+CB.ka*350; if(!won) return b; return b+Math.round(Math.max(0,CB.hp)*5+Math.max(0,CB.sh||0)*2+Math.max(0,300-CB.t)*3); }
+function roundScore(won){ const b=CB.kd*100+CB.ka*350; if(!won) return b; return b+Math.round(Math.max(0,CB.hp*100/(CB.hpM||100))*5+Math.max(0,(CB.sh||0)*100/(CB.shM||100))*2+Math.max(0,300-CB.t)*3); }
 function esc(t){ return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 let INI=null;
 async function finishRound(won,msg){ hudDraw(msg); const mode=CZ?'caza':'teseo', sc=roundScore(won); sendaEv('combate',mode,{fase:'fin',resultado:won?'victoria':'derrota',puntos:sc}); const box=document.createElement('div'); box.className='sc'; hudE.appendChild(box);
@@ -1091,14 +1091,14 @@ function cbUpdate(dt){ if(!CB) return; CB.t+=dt; pcool=Math.max(0,pcool-dt); upd
   PB.children.slice().forEach(m=>{ m.userData.t-=dt; if(m.userData.t<=0) PB.remove(m); });
   CB.fx=CB.fx.filter(f=>{ f.t+=dt; const k=f.t/0.6; f.m.scale.setScalar(f.sz*(0.3+k)); f.m.material.opacity=0.9*(1-k); if(k>=1){ WORLD.remove(f.m); return false; } return true; });
   if(SHM) SHM.opacity=Math.max(0.05,SHM.opacity-dt*0.4);
-  CB.shots=CB.shots.filter(q=>{ q.t-=dt; q.m.position.addScaledVector(q.v,230*dt); const e=CB.en.find(e=>e.m.position.distanceTo(q.m.position)<(e.k==='d'?4.2:4.6)); if(e||q.t<=0){ WORLD.remove(q.m); if(e) hitEnemy(e); return false; } return true; });
+  if(!CZ&&!CB.over&&CB.sh<CB.shM&&CB.t-(CB.lh||0)>3){ CB.sh=Math.min(CB.shM,CB.sh+dt*8); if(Math.random()<dt*2) hudDraw(); } CB.shots=CB.shots.filter(q=>{ q.t-=dt; q.m.position.addScaledVector(q.v,230*dt); const e=CB.en.find(e=>e.m.position.distanceTo(q.m.position)<(e.k==='d'?4.2:4.6)); if(e||q.t<=0){ WORLD.remove(q.m); if(e) hitEnemy(e); return false; } return true; });
   const tmp=new THREE.Vector3();
   CB.en.forEach(e=>{ const to=tmp.copy(shipP).sub(e.m.position), d=to.length(); to.normalize();
     if(e.k==='d'){ const side=new THREE.Vector3().crossVectors(to,AY).normalize(); const v=d>70?to.clone().multiplyScalar(24):side.multiplyScalar(13).add(to.clone().multiplyScalar((d-45)*0.35)); e.m.position.addScaledVector(v,dt); e.m.lookAt(shipP); e.m.children[1].rotation.z+=dt*3; }
     else { e.ph+=dt; const tg=shipP.clone().add(new THREE.Vector3(Math.sin(e.ph*0.7)*60,Math.cos(e.ph*0.9)*28,Math.cos(e.ph*0.6)*60)); const v=tg.sub(e.m.position); const L=v.length(); if(L>1){ v.multiplyScalar(Math.min(40,L*1.5)/L); e.m.position.addScaledVector(v,dt); e.m.lookAt(e.m.position.clone().add(v)); e.m.rotateX(Math.PI/2); } }
     e.cd-=dt; if(e.cd<=0&&d<170&&!CB.over){ e.cd=(e.k==='d'?3.5:2.2)+Math.random()*2.5; const b=new THREE.Mesh(new THREE.SphereGeometry(e.k==='d'?0.5:0.6,8,6),e.k==='d'?RED:GLOW); b.position.copy(e.m.position); WORLD.add(b); CB.bolts.push({m:b,v:to.clone().multiplyScalar(e.k==='d'?55:70),t:4,dm:e.k==='d'?7:11}); } });
   CB.bolts=CB.bolts.filter(b=>{ b.t-=dt; b.m.position.addScaledVector(b.v,dt); if(b.t<=0){ WORLD.remove(b.m); return false; }
-    if(b.m.position.distanceTo(shipP)<(CZ?4:14)&&!CB.over){ WORLD.remove(b.m); const lx=toLocal(b.m.position).x; sfx('impact'); if(!CZ&&lx<24&&CB.sh>0){ CB.sh-=b.dm; if(SHM) SHM.opacity=0.5; } else { CB.hp-=b.dm; dmgE.style.opacity=1; setTimeout(()=>dmgE.style.opacity=0,250); }
+    if(b.m.position.distanceTo(shipP)<(CZ?4:14)&&!CB.over){ WORLD.remove(b.m); const lx=toLocal(b.m.position).x; sfx('impact'); if(!CZ&&lx<24&&CB.sh>0){ CB.sh-=b.dm; CB.lh=CB.t; if(SHM) SHM.opacity=0.5; } else { CB.hp-=b.dm; dmgE.style.opacity=1; setTimeout(()=>dmgE.style.opacity=0,250); }
       if(CB.hp<=0){ CB.over=true; finishRound(false,CZ?'Caza derribado. Los PD ya están buscando piezas.':'El Teseo ha caído. Hestia ya está calculando la próxima vez.'); } else hudDraw(); return false; } return true; }); }
 // pilotar: cámara de persecución detrás de la nave
 const helpE=document.getElementById('help');
@@ -1134,6 +1134,21 @@ function flyUpdate(dt){ let yr=0, pr=0; if(keys.KeyA||keys.ArrowLeft) yr+=1; if(
   const fv=boost?90:72; if(Math.abs(cam.fov-fv)>0.2){ cam.fov+=(fv-cam.fov)*Math.min(1,dt*5); cam.updateProjectionMatrix(); }
   shipP.addScaledVector(new THREE.Vector3(-1,0,0).applyQuaternion(shipQ),speed*(boost?1.9:1)*dt); updWorld();
   if(CZ){ cam.position.set(9,2.6,0); cam.lookAt(-14,1.6,0); } else { cam.position.set(SC.x+34,SC.y+16,SC.z); cam.lookAt(SC.x-40,SC.y+9.5,SC.z); } }
+// escenas de película de los capítulos (pelicula.js): cámara y reparto en el Teseo; los textos los pone pelicula.js
+window.SENDA_ESCENA=(()=>{ let T=null, cast=[], ext0=false, gnd=null, ph=0, fix=null;
+  const figura=(url,alto,x,z,ry,o)=>{ const g=new THREE.Group(); g.position.set(x,FL[1],z); g.rotation.y=ry; scene.add(g); cast.push(g);
+    if(window.SENDA_MODELO) SENDA_MODELO.poner(url,[g],Object.assign({altura:alto,anim:'idle'},o||{})).then(ok=>{ if(!ok) g.visible=false; }); return g; };
+  function quitar(){ cast.forEach(g=>scene.remove(g)); cast=[]; }
+  function extOn(on){ if(EXT!==on) bext.click(); if(on){ gnd=ensureGround(); gnd.visible=false; } }
+  return { preparar(tr){ T=tr; ph=0; const L=tr.lugar||{};
+      if(L.exterior){ quitar(); extOn(true); er=40; eth=-2.9; eph=0.05; return; }
+      extOn(false); if(!cast.length){ figura('modelos/hacedor_oasis.glb',1.823,2.0,2.6,Math.PI/2,{anim:'sit',dy:0.12,dz:-0.23}); figura('modelos/robogato.glb',1.2,1.55,4.05,-Math.PI/2); }
+      fix=tr.camara&&tr.camara.tipo; __S.pos(1,4.6,3.65,Math.PI/2+0.08); pitch=-0.06; },
+    tick(dt,t,tr){ const L=tr.lugar||{}; if(L.exterior){ eth+=dt*0.09; er=Math.max(26,er-dt*0.5); return; }
+      if(fix==='travelling'){ px=Math.max(3.4,4.6-t*0.08); pz=3.65; pitch=-0.06+t*0.004; } else { yaw=Math.PI/2+0.08+Math.sin(t*0.25)*0.04; } },
+    salir(){ quitar(); if(EXT) bext.click(); if(gnd) gnd.visible=false; T=null; }, get reparto(){ return cast; } }; })();
+// capítulos jugables desde la ficha (aventura.js) o con #cap1 en la dirección
+window.SENDA_CAPITULOS=[{n:1,titulo:'Encontrando el camino desde casa',url:'capitulos/cap_01.json'}];
 window.__S={pos:(l,x,z,y)=>{ lvl=l; py=FL[l]; px=x; pz=z; if(y!=null) yaw=y; }, end:w=>{ if(CB){ CB.kd=5; CB.ka=1; CB.over=true; finishRound(w,'Prueba'); } }, caza:()=>enterFly('caza'), out:()=>exitFly(), dbg:()=>CB&&CB.en.map(e=>{ const p=toLocal(e.m.position).sub(cam.position), d=cam.getWorldDirection(new THREE.Vector3()); return [p.length()|0,(p.angleTo(d)*57)|0]; }), fly:()=>enterFly(), tur:()=>toTurret(), get cb(){ return CB&&{n:CB.en.length,sh:CB.sh,hp:CB.hp,kd:CB.kd}; }, shoot:()=>fire(), set:(l,x,z,y,p)=>{ lvl=l; py=FL[l]; px=x; pz=z; yaw=y; pitch=p||0; lastRoom=''; }, turret:()=>turret(), fire:()=>fire(), ext:()=>bext.click()};
 drawMap();
 let last=performance.now(), t0=0, stepT=0;
@@ -1172,7 +1187,9 @@ window.SENDA={particulas:()=>({polvo:{color:0xffe0b0},vapor:[[31.2,0.05,1.6],[33
 <script src="props.js"></script>
 <script src="perf.js"></script>
 <script src="particulas.js"></script>
+<script src="modelos.js"></script>
 <script src="reglas/reglas.js"></script>
 <script src="aventura.js"></script>
+<script src="pelicula.js"></script>
 </body>
 </html>
