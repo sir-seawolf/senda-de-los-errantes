@@ -38,7 +38,7 @@
   let LIB=null, LIBP=null; function biblioteca(url){ if(LIBP) return LIBP; LIBP=cargar(url).then(g=>{ LIB={}; (g&&g.animations||[]).forEach(c=>LIB[c.name]=c); return LIB; }); return LIBP; }
   function deLib(d,n){ if(!LIB||!LIB[n]) return null; let rs=1; d.m.traverse(k=>{ if(k.userData&&k.userData.senda&&k.userData.senda.rigScale) rs=k.userData.senda.rigScale; });
     const c=LIB[n].clone(); if(rs!==1) c.tracks.forEach(t=>{ if(/\.position$/.test(t.name)) for(let i=0;i<t.values.length;i++) t.values[i]*=rs; }); return d.acc[n]=d.mixer.clipAction(c); }
-  function anim(G,n,o){ const d=G&&G.userData.modelo; if(!d||d.actual===n) return; const a=d.acc[n]||deLib(d,n)||d.acc.idle; if(!a) return; if(UNAVEZ.test(n)){ a.setLoop(THREE.LoopOnce,1); a.clampWhenFinished=true; } a.paused=false;
+  function anim(G,n,o){ if(n==='Walk_Loop'&&G&&G.userData.cojea) n='Walk_Limp_Loop'; /* el Hacedor cojea de la pierna izquierda */ const d=G&&G.userData.modelo; if(!d||d.actual===n) return; const a=d.acc[n]||deLib(d,n)||d.acc.idle; if(!a) return; if(UNAVEZ.test(n)){ a.setLoop(THREE.LoopOnce,1); a.clampWhenFinished=true; } a.paused=false;
     if(o&&o.congelar!=null){ d.actual=null; Object.values(d.acc).forEach(x=>x!==a&&x.stop()); a.reset().play(); a.time=o.congelar; a.paused=true; d.actual=n; return; } /* congelado en un fotograma (p. ej. Kais tumbada en la camilla) */ const prev=d.actual&&d.acc[d.actual]; a.reset().fadeIn(0.25).play(); if(prev&&prev!==a) prev.fadeOut(0.25); d.actual=n; }
   function verOjos(G,on){ const d=G&&G.userData.modelo; if(!d) return; d.ojos.forEach(mt=>{ if(mt.emissive){ mt.emissive.set(on?0x7fe3ff:0x000000); mt.emissiveIntensity=on?1.6:0; } }); }
   function paneles(G,on){ const d=G&&G.userData.modelo; if(d&&d.paneles) d.paneles.visible=!!on; }
@@ -46,9 +46,9 @@
   // andar por una ruta con los pasos acompasados al avance (sin patinar) y mirando hacia donde va.
   // La biblioteca anda «en el sitio»; el pie de apoyo retrocede a ~1,05 m/s en Walk_Loop (esqueleto de referencia).
   // ruta(G,[[x,z],…],{duracion?, vel?, anim?, alFinal?, altura?, y?(x,z)}) → {paso(dt) → true al llegar, total, vel}
-  const PASO={Walk_Loop:1.05,Walk_Carry_Loop:0.66,Crouch_Fwd_Loop:0.72,Jog_Fwd_Loop:5.75}; /* modelos/velocidades.json (medido por la línea de personajes); se escala por la altura del modelo */
+  const PASO={Walk_Loop:1.05,Walk_Limp_Loop:0.97,Walk_Carry_Loop:0.66,Crouch_Fwd_Loop:0.72,Jog_Fwd_Loop:5.75}; /* modelos/velocidades.json (medido por la línea de personajes); se escala por la altura del modelo */
   function ruta(G,pts,o){ o=o||{}; const seg=[]; let tot=0; for(let i=1;i<pts.length;i++){ const l=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]); seg.push(l); tot+=l; }
-    const clip=o.anim||'Walk_Loop', nat=(PASO[clip]||1.05)*(o.altura||1.823)/1.823; let vel=o.vel||(o.duracion?tot/o.duracion:nat); vel=Math.max(nat*0.7,Math.min(nat*1.4,vel));
+    const clip=((o.anim||'Walk_Loop')==='Walk_Loop'&&G.userData.cojea)?'Walk_Limp_Loop':(o.anim||'Walk_Loop'), nat=(PASO[clip]||1.05)*(o.altura||G.userData.alt||1.823)/1.823; let vel=o.vel||(o.duracion?tot/o.duracion:nat); vel=Math.max(nat*0.7,Math.min(nat*1.4,vel));
     let s=0, fin=false, empez=false;
     const R={total:tot, vel, get andando(){ return empez&&!fin; }, paso(dt){ if(fin||!seg.length) return true; const d=G.userData.modelo;
       if(!empez){ empez=true; if(d&&d.actual!==clip){ d.actual=null; } anim(G,clip); } s=Math.min(tot,s+vel*dt);

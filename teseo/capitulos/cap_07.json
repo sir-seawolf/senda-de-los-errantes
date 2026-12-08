@@ -1,0 +1,2558 @@
+{
+  "formato": 1,
+  "capitulo": 7,
+  "titulo": "Ruinas y sombras",
+  "arco": "I — El Zippo, la Distorsión y el Despertar",
+  "url": "https://elpeciodeseawolf.blogspot.com/2025/10/ruinas-y-sombras.html",
+  "fuente": "BlogCapitulos/cap_07_Ruinas_y_Sombras.md",
+  "resumen": "Mes y medio en la finca: Isthar sigue sin recordar, Miguel observa a distancia y el Hacedor estudia las runas de Totovía con polvo de Tron. Buscando piezas encuentra las ruinas de una civilización que fundió todas sus redes en una sola; burla a dos guardias federales y saquea un búnker. Con Isthar empieza un aerodeslizador, traza su primera runa y cura a Miguel tras su desastrosa caza del gorila. En Oasis, la capital, Miguel es identificado como prófugo y arrestado; el Hacedor avisa a Luis: hay que sacarlo antes del traslado.",
+  "recorrido": {
+    "mundo": "oasis",
+    "destino": "ruinas",
+    "url": "ruinas.html"
+  },
+  "modo": "mixto",
+  "tiempoAventura": {
+    "cantidad": 45,
+    "unidad": "dias"
+  },
+  "personajes": [
+    {
+      "id": "hacedor",
+      "nombre": "el Hacedor (Adrián Seawolf)",
+      "rol": "narrador",
+      "jugable": true,
+      "nota": "En los tramos jugables lo lleva el jugador con su ficha del QS (propuesta). Armadura ligera y arma de energía del cap. 6."
+    },
+    {
+      "id": "luis",
+      "nombre": "Luis",
+      "rol": "el amigo, en su cuerpo de robogato",
+      "jugable": false,
+      "nota": "El cap. 7 dice «en su cuerpo de robogato» (en el cap. 6 era DummyBot): modelo robogato. Se le mejora con los componentes nuevos."
+    },
+    {
+      "id": "totovia",
+      "nombre": "Totovía",
+      "rol": "anfitrión, dueño de la finca",
+      "jugable": false,
+      "nota": "Viste una túnica hermosa y habla castellano; colecciona libros de los Antiguos. Al Hacedor le resulta familiar."
+    },
+    {
+      "id": "isthar",
+      "nombre": "Isthar",
+      "rol": "hija del Hacedor",
+      "jugable": false,
+      "nota": "Despierta, sin memoria; ama a los animales del bosque y tiene talento natural para la mecánica."
+    },
+    {
+      "id": "miguel_jr",
+      "nombre": "Miguel",
+      "rol": "hijo del Hacedor, piloto",
+      "jugable": false,
+      "nota": "Ya sabe quién es el Hacedor, pero guarda las distancias. Modelo miguel_jr.glb; hollín y quemaduras tras la caza (propuesta: sin modelo aparte)."
+    },
+    {
+      "id": "orange",
+      "nombre": "Orange",
+      "rol": "chocobo naranja del Hacedor",
+      "jugable": false,
+      "nota": "Montura de los viajes por piezas; sin modelo."
+    },
+    {
+      "id": "guardia_federal",
+      "nombre": "Guardia federal",
+      "rol": "centinela de la trampilla",
+      "jugable": false,
+      "nota": "El blog dice «unidades militares»; ruinas.html los llama federales. Dos guardias; modelo soldado_prueba.glb con tinte (propuesta)."
+    },
+    {
+      "id": "vendedor",
+      "nombre": "El vendedor",
+      "rol": "traficante de tecnología de segunda mano",
+      "jugable": false,
+      "nota": "Implantes cibernéticos visibles y mal integrados; dientes metálicos. Sin modelo todavía (civil_hombre con tinte, propuesta)."
+    },
+    {
+      "id": "agente",
+      "nombre": "El agente",
+      "rol": "oficial que identifica a Miguel",
+      "jugable": false,
+      "nota": "Consulta un dispositivo y llama a refuerzos. soldado_prueba.glb (propuesta)."
+    }
+  ],
+  "tramos": [
+    {
+      "id": "cap07_dias_lentos",
+      "tipo": "pelicula",
+      "titulo": "Una lentitud deliberada",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "finca",
+        "sala": "Cuarto de pensar",
+        "propuesta": true
+      },
+      "duracionS": 30,
+      "camara": {
+        "tipo": "fija",
+        "desde": "el pasillo",
+        "hacia": "Miguel saliendo del cuarto de pensar",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "miguel_jr",
+          "animacion": "Walk_Loop",
+          "donde": "saliendo del cuarto",
+          "propuesta": true
+        },
+        {
+          "quien": "totovia",
+          "animacion": "Idle_Loop",
+          "donde": "en la puerta",
+          "propuesta": true
+        }
+      ],
+      "textos": [
+        {
+          "en": 1,
+          "dur": 16,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Los días que siguieron a la llegada de Miguel transcurrieron con una lentitud deliberada, como si el tiempo mismo hubiera decidido darnos un respiro. Totovía, con su infinita paciencia, decidió que Miguel había reflexionado suficiente en el cuarto de pensar.",
+          "plano": {
+            "tipo": "general",
+            "ve": {
+              "lugar": "Cuarto de pensar"
+            },
+            "propuesta": true
+          }
+        },
+        {
+          "en": 17.5,
+          "dur": 11,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Cuando finalmente salió, la rabia había dado paso a algo más complejo: desconfianza, confusión y quizás, solo quizás, el inicio de algo parecido a la curiosidad.",
+          "plano": {
+            "tipo": "medio",
+            "ve": {
+              "personaje": "miguel_jr"
+            },
+            "quien": "miguel_jr",
+            "animacion": "Walk_Loop",
+            "propuesta": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "cap07_la_pergola",
+      "tipo": "pelicula",
+      "titulo": "La pérgola",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "finca",
+        "sala": "Pérgola",
+        "propuesta": true
+      },
+      "duracionS": 61,
+      "camara": {
+        "tipo": "orbita",
+        "desde": "el jardín",
+        "hacia": "la pérgola con lianas",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "isthar",
+          "animacion": "Idle_Loop",
+          "donde": "bajo la pérgola",
+          "propuesta": true
+        },
+        {
+          "quien": "hacedor",
+          "animacion": "Fixing_Kneeling",
+          "donde": "limpiando la pérgola",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "jardín, animales del bosque, tarde tranquila",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 10,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Solo Isthar no me reconocía. Esa verdad me golpeaba cada mañana al despertar. Pero decidí hacer lo único que sabía hacer: estar presente.",
+          "plano": {
+            "tipo": "primer_plano",
+            "ve": {
+              "personaje": "hacedor"
+            },
+            "quien": "hacedor",
+            "animacion": "Idle_Loop",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 11.5,
+          "dur": 11,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Comencé a dar paseos por el jardín con ella, quien parecía encontrar paz entre las plantas y los animales que habitaban los alrededores de la mansión.",
+          "plano": {
+            "tipo": "travelling",
+            "ve": {
+              "personaje": "isthar"
+            },
+            "quien": "isthar",
+            "animacion": "Walk_Loop",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 23,
+          "dur": 10,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Descubrí que amaba a las criaturas del bosque —las alimentaba, las observaba con una ternura que me recordaba a la niña que había sido.",
+          "plano": {
+            "tipo": "medio",
+            "ve": {
+              "personaje": "isthar"
+            },
+            "quien": "isthar",
+            "animacion": "Crouch_Idle_Loop",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 33.5,
+          "dur": 17,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Encontré los restos de lo que alguna vez había sido una pérgola, medio devorada por el tiempo y la vegetación. Mientras la limpiaba, decidí dejar algunas de las lianas que la envolvían. Le daban un toque natural, casi mágico, que parecía gustarle a Isthar.",
+          "plano": {
+            "tipo": "detalle",
+            "ve": {
+              "objeto": "pérgola con lianas (cap. 7)"
+            },
+            "quien": "hacedor",
+            "animacion": "Fixing_Kneeling",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 51,
+          "dur": 8,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "La vi sonreír allí una tarde, y ese pequeño gesto hizo que todo el trabajo valiera la pena.",
+          "plano": {
+            "tipo": "primer_plano",
+            "ve": {
+              "personaje": "isthar"
+            },
+            "quien": "isthar",
+            "animacion": "Idle_Loop",
+            "propuesta": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "cap07_miguel_observa",
+      "tipo": "pelicula",
+      "titulo": "Preguntas en sus ojos",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "finca",
+        "sala": "Taller",
+        "propuesta": true
+      },
+      "duracionS": 25,
+      "camara": {
+        "tipo": "fija",
+        "desde": "detrás de Miguel",
+        "hacia": "el Hacedor trabajando",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Fixing_Kneeling",
+          "donde": "reparando algo en el taller",
+          "propuesta": true
+        },
+        {
+          "quien": "miguel_jr",
+          "animacion": "Idle_FoldArms_Loop",
+          "donde": "en la puerta, observando",
+          "propuesta": true
+        }
+      ],
+      "textos": [
+        {
+          "en": 1,
+          "dur": 15,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Miguel ya sabía quién era yo, aunque esa verdad no había traído la cercanía que esperaba. Mantenía su distancia, observaba, evaluaba. A veces lo sorprendía mirándome mientras trabajaba en el jardín o reparaba algo en mi taller.",
+          "plano": {
+            "tipo": "medio",
+            "ve": {
+              "personaje": "miguel_jr"
+            },
+            "quien": "miguel_jr",
+            "animacion": "Idle_FoldArms_Loop",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 16.5,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Había preguntas en sus ojos, pero ninguno de los dos estaba listo para formularlas.",
+          "plano": {
+            "tipo": "primer_plano",
+            "ve": {
+              "personaje": "hacedor"
+            },
+            "propuesta": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "cap07_las_noches",
+      "tipo": "pelicula",
+      "titulo": "Los símbolos comenzaban a tener sentido",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "finca",
+        "sala": "Biblioteca",
+        "propuesta": true
+      },
+      "duracionS": 34,
+      "camara": {
+        "tipo": "fija",
+        "desde": "la mesa",
+        "hacia": "los trazos de Tron que brillan",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Sitting_Idle_Loop",
+          "donde": "estudiando de noche",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "noche, páginas, chisporroteo leve del Tron",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Por las noches, después de que todos se retiraran, me quedaba estudiando los libros de Totovía.",
+          "plano": {
+            "tipo": "general",
+            "ve": {
+              "lugar": "Biblioteca"
+            },
+            "quien": "hacedor",
+            "animacion": "Sitting_Idle_Loop",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 8.5,
+          "dur": 15,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Los símbolos comenzaban a tener sentido, sus patrones revelaban una lógica interna que me recordaba a los lenguajes de programación que había conocido en mi antigua vida, pero con una dimensión adicional que desafiaba la comprensión racional.",
+          "plano": {
+            "tipo": "detalle",
+            "ve": {
+              "objeto": "libros de runas de Totovía (cap. 7)"
+            },
+            "propuesta": true
+          }
+        },
+        {
+          "en": 24,
+          "dur": 8,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Practiqué trazando los símbolos básicos con el polvo de Tron, observando cómo brillaban brevemente antes de desvanecerse.",
+          "plano": {
+            "tipo": "detalle",
+            "ve": {
+              "objeto": "polvo de Tron (cap. 7)"
+            },
+            "quien": "hacedor",
+            "animacion": "Interact",
+            "propuesta": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "cap07_desguace",
+      "tipo": "jugable",
+      "titulo": "Las dos naves accidentadas",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "selva",
+        "sala": "Nave estrellada",
+        "propuesta": true
+      },
+      "duracionS": 49,
+      "camara": {
+        "tipo": "libre",
+        "desde": "junto a los restos",
+        "hacia": "las piezas",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Fixing_Kneeling",
+          "donde": "desmontando piezas",
+          "propuesta": true
+        },
+        {
+          "quien": "luis",
+          "animacion": "idle",
+          "donde": "catalogando",
+          "propuesta": true
+        },
+        {
+          "quien": "orange",
+          "animacion": "Idle_Loop",
+          "donde": "con las alforjas",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "selva, metal que cede, herramientas",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 9,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Necesitaba materiales. Las dos naves accidentadas —la cápsula de Isthar y la nave de Miguel— contenían tecnología que podría ser útil.",
+          "plano": {
+            "tipo": "general",
+            "ve": {
+              "objeto": "restos humeantes de la nave estrellada (cap. 6)"
+            },
+            "propuesta": true
+          }
+        },
+        {
+          "en": 10.5,
+          "dur": 13,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Comencé a hacer viajes regulares en Orange, mi chocobo naranja, siguiendo las rutas que llevaban hacia lo que Totovía llamaba Oasis, la capital de esta región. Los viajes eran largos pero necesarios.",
+          "plano": {
+            "tipo": "travelling",
+            "ve": {
+              "personaje": "orange"
+            },
+            "quien": "hacedor",
+            "animacion": "Walk_Loop",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 24,
+          "dur": 9,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Poco a poco, fui recuperando piezas de ambos vehículos, cargándolas en improvisadas alforjas y trayéndolas de vuelta a mi taller.",
+          "plano": {
+            "tipo": "medio",
+            "ve": {
+              "personaje": "hacedor"
+            },
+            "quien": "hacedor",
+            "animacion": "Walk_Carry_Loop",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 33.5,
+          "dur": 14,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Luis, en su cuerpo de robogato, se convirtió en mi ayudante constante. Su precisión mecánica era invaluable, aunque a veces extrañaba la calidez que había tenido antes. Juntos íbamos catalogando cada pieza, cada componente.",
+          "plano": {
+            "tipo": "medio",
+            "ve": {
+              "personaje": "luis"
+            },
+            "quien": "luis",
+            "animacion": "idle",
+            "propuesta": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "cap07_la_ciencia",
+      "tipo": "pelicula",
+      "titulo": "Es como programar el mundo",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "finca",
+        "sala": "Taller",
+        "propuesta": true
+      },
+      "duracionS": 60,
+      "camara": {
+        "tipo": "fija",
+        "desde": "la mesa del taller",
+        "hacia": "Totovía con los libros",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "totovia",
+          "animacion": "Idle_Talking_Loop",
+          "donde": "con libros bajo el brazo",
+          "propuesta": true
+        },
+        {
+          "quien": "hacedor",
+          "animacion": "Idle_Loop",
+          "donde": "clasificando componentes",
+          "propuesta": true
+        }
+      ],
+      "textos": [
+        {
+          "en": 1,
+          "dur": 13,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Una tarde, mientras clasificaba componentes, Totovía apareció con varios libros antiguos bajo el brazo. Eran volúmenes extraños, llenos de símbolos que parecían una mezcla imposible entre código de programación y simbología arcana.",
+          "plano": {
+            "tipo": "medio",
+            "ve": {
+              "personaje": "totovia"
+            },
+            "quien": "totovia",
+            "animacion": "Walk_Loop",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 14.5,
+          "dur": 11,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Me explicó que se trataba de una ciencia que esta civilización había desarrollado antes de su caída, una forma de manipular la realidad mediante patrones y símbolos.",
+          "plano": {
+            "tipo": "detalle",
+            "ve": {
+              "objeto": "libros de runas de Totovía (cap. 7)"
+            },
+            "propuesta": true
+          }
+        },
+        {
+          "en": 26,
+          "dur": 8,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Es como programar el mundo —me dijo—, pero requiere materiales específicos y comprensión profunda de los patrones.",
+          "plano": {
+            "tipo": "primer_plano",
+            "ve": {
+              "personaje": "totovia"
+            },
+            "quien": "totovia",
+            "animacion": "Idle_Talking_Loop",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 34.5,
+          "dur": 9,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Me fascinó inmediatamente. Comencé a estudiar esos libros en mis ratos libres, intentando descifrar la lógica detrás de los símbolos.",
+          "plano": {
+            "tipo": "primer_plano",
+            "ve": {
+              "personaje": "hacedor"
+            },
+            "quien": "hacedor",
+            "animacion": "Idle_Loop",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 44,
+          "dur": 14,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Totovía me facilitó un material peculiar: polvo de Tron, una sustancia cristalina, con brillos iridiscentes metalizados, que aparecía en zonas donde la distorsión espacial era particularmente alta. Era el medio necesario para materializar las runas.",
+          "plano": {
+            "tipo": "detalle",
+            "ve": {
+              "objeto": "polvo de Tron (cap. 7)"
+            },
+            "propuesta": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "cap07_encontrar_las_ruinas",
+      "tipo": "pelicula",
+      "titulo": "Fue entonces cuando encontré las ruinas",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "ruinas",
+        "sala": "El sendero a la finca",
+        "propuesta": true
+      },
+      "duracionS": 19,
+      "camara": {
+        "tipo": "travelling",
+        "desde": "detrás de Orange",
+        "hacia": "las ruinas entre la vegetación",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Walk_Loop",
+          "donde": "llegando por el sendero",
+          "propuesta": true
+        },
+        {
+          "quien": "orange",
+          "animacion": "Walk_Loop",
+          "donde": "detrás",
+          "propuesta": true
+        }
+      ],
+      "textos": [
+        {
+          "en": 1,
+          "dur": 10,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Siempre dispuse de un medio de trasporte, Orange aunque me encantaba, no cumplía todas mis expectativas. Comencé a buscar, más material para construir algo mejor.",
+          "plano": {
+            "tipo": "medio",
+            "ve": {
+              "personaje": "orange"
+            },
+            "quien": "hacedor",
+            "animacion": "Walk_Loop",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 11.5,
+          "dur": 6,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Fue durante uno de esos viajes de reconocimiento cuando encontré las ruinas.",
+          "plano": {
+            "tipo": "general",
+            "ve": {
+              "lugar": "El sendero a la finca"
+            },
+            "quien": "hacedor",
+            "animacion": "Idle_Loop",
+            "propuesta": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "cap07_las_ruinas",
+      "tipo": "jugable",
+      "titulo": "Una red única",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "ruinas",
+        "sala": "La tienda de interfaces",
+        "propuesta": true
+      },
+      "duracionS": 59,
+      "camara": {
+        "tipo": "libre",
+        "desde": "la entrada",
+        "hacia": "las pantallas incrustadas",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Interact",
+          "donde": "recuperando fragmentos",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "viento entre cables, una pantalla que zumba",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 18,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "No eran como las ruinas antiguas que uno esperaría encontrar cubiertas de musgo y siglos de olvido. Estas eran... diferentes. Recientes, en términos arqueológicos. Quizás cien años, tal vez un poco más. Los edificios mostraban una arquitectura extraña, llena de pantallas rotas y cables expuestos.",
+          "plano": {
+            "tipo": "general",
+            "ve": {
+              "lugar": "La tienda de interfaces"
+            },
+            "propuesta": true
+          }
+        },
+        {
+          "en": 19.5,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Había carteles publicitarios corroídos, restos de lo que parecían interfaces digitales incrustadas en las paredes.",
+          "plano": {
+            "tipo": "detalle",
+            "ve": {
+              "objeto": "carteles publicitarios corroídos"
+            },
+            "propuesta": true
+          }
+        },
+        {
+          "en": 27,
+          "dur": 17,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Con la ayuda de las imágenes y textos fragmentados que pude recuperar, comencé a entender lo que había sucedido. Esta civilización se había sumergido profundamente en el mundo de las redes sociales. Tan profundamente que, eventualmente, todas las plataformas convergieron en una sola.",
+          "plano": {
+            "tipo": "medio",
+            "ve": {
+              "objeto": "interfaces digitales en las paredes"
+            },
+            "quien": "hacedor",
+            "animacion": "Interact",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 44.5,
+          "dur": 13,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Una red única que conectaba todo y a todos. Y luego, por razones que aún no comprendía completamente, todo había colapsado. La red cayó y con ella, aparentemente, toda la estructura social.",
+          "plano": {
+            "tipo": "general",
+            "ve": {
+              "lugar": "La plaza"
+            },
+            "propuesta": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "cap07_trampillas",
+      "tipo": "jugable",
+      "titulo": "Las trampillas",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "ruinas",
+        "sala": "La escombrera",
+        "propuesta": true
+      },
+      "duracionS": 16,
+      "camara": {
+        "tipo": "libre",
+        "desde": "la escombrera",
+        "hacia": "los cascotes",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Crouch_Fwd_Loop",
+          "donde": "buscando entre los escombros",
+          "propuesta": true
+        }
+      ],
+      "textos": [
+        {
+          "en": 1,
+          "dur": 13,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Lo más intrigante eran las trampillas. Escondidas entre los escombros, casi invisibles si no sabías dónde buscar. Llevaban a niveles inferiores, a búnkeres o refugios subterráneos donde la tecnología parecía haberse preservado mejor.",
+          "plano": {
+            "tipo": "detalle",
+            "ve": {
+              "objeto": "trampilla oculta entre los escombros"
+            },
+            "quien": "hacedor",
+            "animacion": "Crouch_Idle_Loop",
+            "propuesta": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "cap07_patrullas",
+      "tipo": "jugable",
+      "titulo": "No estaba solo",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "ruinas",
+        "sala": "El campamento federal",
+        "propuesta": true
+      },
+      "duracionS": 25,
+      "camara": {
+        "tipo": "libre",
+        "desde": "un escondite",
+        "hacia": "las patrullas",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Crouch_Idle_Loop",
+          "donde": "oculto, observando",
+          "propuesta": true
+        },
+        {
+          "quien": "guardia_federal",
+          "animacion": "Walk_Loop",
+          "donde": "patrullando",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "pasos de patrulla, radio lejana",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 17,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Durante una de mis exploraciones, descubrí que no estaba solo en mi interés por estas ruinas. Había unidades militares peinando la zona, buscando algo. O a alguien. Mi instinto me dijo que estaban buscando a Miguel, aunque no tenía forma de confirmarlo.",
+          "plano": {
+            "tipo": "subjetivo",
+            "ve": {
+              "personaje": "guardia_federal"
+            },
+            "quien": "hacedor",
+            "animacion": "Crouch_Idle_Loop",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 18.5,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Me mantuve oculto, observando sus patrones de patrullaje, aprendiendo sus rutinas.",
+          "plano": {
+            "tipo": "general",
+            "ve": {
+              "lugar": "El campamento federal"
+            },
+            "propuesta": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "cap07_la_noche",
+      "tipo": "jugable",
+      "titulo": "Decidí arriesgarme",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "ruinas",
+        "sala": "La escombrera",
+        "propuesta": true
+      },
+      "duracionS": 38,
+      "camara": {
+        "tipo": "libre",
+        "desde": "la oscuridad",
+        "hacia": "la trampilla vigilada",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Crouch_Fwd_Loop",
+          "donde": "acercándose en la oscuridad",
+          "propuesta": true
+        },
+        {
+          "quien": "guardia_federal",
+          "animacion": "Idle_Loop",
+          "donde": "junto a la trampilla",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "selva nocturna: gruñidos lejanos, ramas, ulular",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 13,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Una noche, mientras la selva resonaba con sus sonidos nocturnos, decidí arriesgarme. Había una trampilla en particular que los militares vigilaban con especial atención. Eso significaba que lo que hubiera abajo era valioso.",
+          "plano": {
+            "tipo": "general",
+            "ve": {
+              "lugar": "La escombrera"
+            },
+            "propuesta": true
+          }
+        },
+        {
+          "en": 14.5,
+          "dur": 9,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Me moví con todo el sigilo que me permitieron mis años de entrenamiento y mis lecturas de adolescente sobre supervivencia.",
+          "plano": {
+            "tipo": "medio",
+            "ve": {
+              "personaje": "hacedor"
+            },
+            "quien": "hacedor",
+            "animacion": "Crouch_Fwd_Loop",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 24,
+          "dur": 12,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "La oscuridad era mi aliada, y los sonidos del bosque —gruñidos lejanos, el crujir de ramas, el ulular de criaturas nocturnas— ayudaban a enmascarar cualquier ruido que pudiera hacer.",
+          "plano": {
+            "tipo": "subjetivo",
+            "ve": {
+              "personaje": "guardia_federal"
+            },
+            "quien": "hacedor",
+            "animacion": "Crouch_Idle_Loop",
+            "propuesta": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "cap07_los_guardias",
+      "tipo": "jugable",
+      "titulo": "Ninguna alarma levantada",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "ruinas",
+        "sala": "La escombrera",
+        "propuesta": true
+      },
+      "duracionS": 35,
+      "camara": {
+        "tipo": "libre",
+        "desde": "detrás del guardia",
+        "hacia": "el bosque",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "guardia_federal",
+          "animacion": "Hit_Knockback",
+          "donde": "cae sin hacer ruido",
+          "propuesta": true
+        },
+        {
+          "quien": "hacedor",
+          "animacion": "Idle_Loop",
+          "donde": "arrastrándolo a las sombras",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "un golpe seco, un ruido súbito en la maleza",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 13,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El primer guardia estaba distraído, mirando hacia el bosque en lugar de hacia las ruinas. Un golpe preciso en el punto correcto y cayó sin hacer ruido. Lo arrastré entre las sombras.",
+          "plano": {
+            "tipo": "medio",
+            "ve": {
+              "personaje": "guardia_federal"
+            },
+            "quien": "guardia_federal",
+            "animacion": "Hit_Knockback",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 14.5,
+          "dur": 14,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El segundo fue más complicado —estaba más alerta— pero la suerte estaba de mi lado. Un sonido súbito en la maleza llamó su atención justo el tiempo suficiente. Dos guardias inconscientes, ninguna alarma levantada.",
+          "plano": {
+            "tipo": "medio",
+            "ve": {
+              "personaje": "guardia_federal"
+            },
+            "quien": "guardia_federal",
+            "animacion": "Idle_Loop",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 29,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Tuve que trabajar rápido.",
+          "plano": {
+            "tipo": "detalle",
+            "ve": {
+              "objeto": "trampilla oculta entre los escombros"
+            },
+            "quien": "hacedor",
+            "animacion": "Interact",
+            "propuesta": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "cap07_el_bunker",
+      "tipo": "jugable",
+      "titulo": "Tecnología preservada",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "ruinas",
+        "sala": "El búnker",
+        "propuesta": true
+      },
+      "duracionS": 36,
+      "camara": {
+        "tipo": "libre",
+        "desde": "la escalera",
+        "hacia": "los estantes del búnker",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "PickUp_Table",
+          "donde": "llenando la mochila",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "zumbido de equipos, eco de búnker",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 13,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "La trampilla se abría a una escalera que descendía hacia lo que parecía ser un búnker de almacenamiento. A diferencia del exterior en ruinas, aquí la tecnología estaba preservada, casi intacta.",
+          "plano": {
+            "tipo": "travelling",
+            "ve": {
+              "objeto": "escalera del búnker"
+            },
+            "quien": "hacedor",
+            "animacion": "Walk_Loop",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 14.5,
+          "dur": 12,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Había componentes que no había visto antes, sistemas de comunicación avanzados, fuentes de energía compactas. No entendía completamente para qué servía todo, pero mi instinto me decía que era importante.",
+          "plano": {
+            "tipo": "general",
+            "ve": {
+              "lugar": "El búnker"
+            },
+            "propuesta": true
+          }
+        },
+        {
+          "en": 27,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Llené mi mochila con todo lo que pude cargar y me escabullí antes del amanecer.",
+          "plano": {
+            "tipo": "medio",
+            "ve": {
+              "objeto": "mochila del Hacedor"
+            },
+            "quien": "hacedor",
+            "animacion": "PickUp_Table",
+            "propuesta": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "cap07_el_botin",
+      "tipo": "pelicula",
+      "titulo": "El botín sobre la mesa",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "finca",
+        "sala": "Taller",
+        "propuesta": true
+      },
+      "duracionS": 31,
+      "camara": {
+        "tipo": "fija",
+        "desde": "sobre la mesa",
+        "hacia": "el botín",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Idle_Loop",
+          "donde": "junto a la mesa",
+          "propuesta": true
+        },
+        {
+          "quien": "totovia",
+          "animacion": "Idle_Loop",
+          "donde": "observando el botín",
+          "propuesta": true
+        }
+      ],
+      "textos": [
+        {
+          "en": 1,
+          "dur": 14,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "De vuelta en la mansión, extendí mi botín sobre la mesa del taller. Totovía lo observó con interés, aunque admitió que la ingeniería no era su fuerte. Sin embargo, tenía otros conocimientos que compartir.",
+          "plano": {
+            "tipo": "detalle",
+            "ve": {
+              "objeto": "botín del búnker sobre la mesa del taller (cap. 7)"
+            },
+            "quien": "totovia",
+            "animacion": "Idle_Loop",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 15.5,
+          "dur": 14,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Necesite un par de días para recuperarme, de mi aventura nocturna, mi estado físico con la vida al aire libre y la constante novedad y aprendizaje, me estaba sentando fenomenal pero sentia derrotado y necesitaba descanso.",
+          "plano": {
+            "tipo": "primer_plano",
+            "ve": {
+              "personaje": "hacedor"
+            },
+            "quien": "hacedor",
+            "animacion": "Idle_Loop",
+            "propuesta": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "cap07_ingenieria",
+      "tipo": "jugable",
+      "titulo": "Ingeniería inversa",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "finca",
+        "sala": "Taller",
+        "propuesta": true
+      },
+      "duracionS": 42,
+      "camara": {
+        "tipo": "libre",
+        "desde": "el banco de trabajo",
+        "hacia": "el aerodeslizador a medio montar",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "isthar",
+          "animacion": "Fixing_Kneeling",
+          "donde": "montando piezas",
+          "propuesta": true
+        },
+        {
+          "quien": "hacedor",
+          "animacion": "Fixing_Kneeling",
+          "donde": "a su lado",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "herramientas, chispas",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 18,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Isthar, mientras tanto, se había iluminado al ver las piezas tecnológicas. Resultó que tenía un talento natural para la mecánica, una intuición para entender cómo encajaban las cosas. Quizás era la profesión de esta situación nueva vida. Juntos, comenzamos el lento proceso de ingeniería inversa.",
+          "plano": {
+            "tipo": "medio",
+            "ve": {
+              "personaje": "isthar"
+            },
+            "quien": "isthar",
+            "animacion": "Fixing_Kneeling",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 19.5,
+          "dur": 14,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Las piezas de las dos naves, combinadas con la tecnología de las ruinas, empezaron a tomar forma en un nuevo proyecto: un vehiculo aerodeslizador. No sería tan avanzada como las naves originales, pero sería nuestra.",
+          "plano": {
+            "tipo": "general",
+            "ve": {
+              "objeto": "aerodeslizador a medio montar (cap. 7)"
+            },
+            "propuesta": true
+          }
+        },
+        {
+          "en": 34,
+          "dur": 6,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Y había piezas que todavía me faltaban, componentes específicos que necesitaría adquirir.",
+          "plano": {
+            "tipo": "detalle",
+            "ve": {
+              "objeto": "chatarra, pequeños electrodomésticos, cables y piezas de robots"
+            },
+            "propuesta": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "cap07_la_primera_runa",
+      "tipo": "jugable",
+      "titulo": "Mi primera runa",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "finca",
+        "sala": "Biblioteca",
+        "propuesta": true
+      },
+      "duracionS": 34,
+      "camara": {
+        "tipo": "libre",
+        "desde": "junto a Totovía",
+        "hacia": "el trazo de Tron",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Interact",
+          "donde": "trazando la runa",
+          "propuesta": true
+        },
+        {
+          "quien": "totovia",
+          "animacion": "Idle_Talking_Loop",
+          "donde": "corrigiendo los trazos",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "chisporroteo del Tron, un chasquido de energía",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 16,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Mientras Isthar y yo trabajábamos en la moto durante la mañana, ella seguía por las tardes. Yo dedicaba las tardes a perfeccionar mi comprensión de las runas. Totovía me guiaba pacientemente, corrigiendo mis trazos, explicando las sutilezas de cada símbolo.",
+          "plano": {
+            "tipo": "medio",
+            "ve": {
+              "personaje": "totovia"
+            },
+            "quien": "totovia",
+            "animacion": "Idle_Talking_Loop",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 17.5,
+          "dur": 15,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Finalmente, conseguí materializar mi primera runa funcional: una de explosión. La segunda vino poco después, aunque su efecto era diferente, más sutil. Guardé cuidadosamente el polvo de Tron restante; sabía que podría necesitarlo. Además su confección me dejaba exhausto.",
+          "plano": {
+            "tipo": "detalle",
+            "ve": {
+              "objeto": "polvo de Tron (cap. 7)"
+            },
+            "quien": "hacedor",
+            "animacion": "Interact",
+            "propuesta": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "cap07_el_gorila",
+      "tipo": "pelicula",
+      "titulo": "No fue bien",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "finca",
+        "sala": "Jardín delantero",
+        "propuesta": true
+      },
+      "duracionS": 24,
+      "camara": {
+        "tipo": "fija",
+        "desde": "el jardín",
+        "hacia": "Miguel internándose en el bosque",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "miguel_jr",
+          "animacion": "Walk_Loop",
+          "donde": "hacia el bosque con los explosivos",
+          "propuesta": true
+        }
+      ],
+      "textos": [
+        {
+          "en": 1,
+          "dur": 17,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Miguel, mientras tanto, había desarrollado su propia rutina. Había descubierto que en el bosque habitaba un gorila gigantesco, una criatura impresionante que ocasionalmente se acercaba a los límites de la propiedad. Decidió, con la confianza característica de la juventud, que podría cazarlo.",
+          "plano": {
+            "tipo": "medio",
+            "ve": {
+              "personaje": "miguel_jr"
+            },
+            "quien": "miguel_jr",
+            "animacion": "Walk_Loop",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 18.5,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "No fue bien.",
+          "plano": {
+            "tipo": "general",
+            "ve": {
+              "lugar": "Jardín delantero"
+            },
+            "propuesta": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "cap07_el_crater",
+      "tipo": "jugable",
+      "titulo": "Los explosivos requieren respeto",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "ruinas",
+        "sala": "El sendero a la finca",
+        "propuesta": true
+      },
+      "duracionS": 30,
+      "camara": {
+        "tipo": "libre",
+        "desde": "el borde del cráter",
+        "hacia": "Miguel cubierto de hollín",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "miguel_jr",
+          "animacion": "Sitting_Idle_Loop",
+          "donde": "junto al cráter",
+          "propuesta": true
+        },
+        {
+          "quien": "hacedor",
+          "animacion": "Fixing_Kneeling",
+          "donde": "curando las quemaduras",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "humo, tierra que aún cae",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 14,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Lo encontramos cubierto de hollín y con algunas quemaduras menores, maldiciendo cerca de un cráter humeante. Los explosivos que había preparado habían detonado prematuramente. El gorila, por supuesto, había escapado ileso y probablemente muy molesto.",
+          "plano": {
+            "tipo": "general",
+            "ve": {
+              "objeto": "cráter humeante (cap. 7)"
+            },
+            "quien": "miguel_jr",
+            "animacion": "Sitting_Idle_Loop",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 15.5,
+          "dur": 13,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Los explosivos requieren respeto —le dije mientras curaba sus quemaduras, y por primera vez, vi algo parecido a la vergüenza en su rostro. Tal vez también al inicio de algo parecido al respeto.",
+          "plano": {
+            "tipo": "primer_plano",
+            "ve": {
+              "personaje": "miguel_jr"
+            },
+            "quien": "hacedor",
+            "animacion": "Fixing_Kneeling",
+            "propuesta": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "cap07_mes_y_medio",
+      "tipo": "pelicula",
+      "titulo": "Mes y medio después",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "finca",
+        "sala": "Taller",
+        "propuesta": true
+      },
+      "duracionS": 35,
+      "camara": {
+        "tipo": "orbita",
+        "desde": "el taller",
+        "hacia": "Luis mejorado",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "luis",
+          "animacion": "idle",
+          "donde": "probando su cuerpo nuevo",
+          "propuesta": true
+        },
+        {
+          "quien": "isthar",
+          "animacion": "Idle_Loop",
+          "donde": "en el banco",
+          "propuesta": true
+        },
+        {
+          "quien": "miguel_jr",
+          "animacion": "Idle_FoldArms_Loop",
+          "donde": "apoyado en la puerta",
+          "propuesta": true
+        }
+      ],
+      "textos": [
+        {
+          "en": 1,
+          "dur": 10,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Mes y medio después de su llegada, Luis había sido mejorado sustancialmente con los nuevos componentes. Su cuerpo robótico era ahora más ágil, más capaz.",
+          "plano": {
+            "tipo": "medio",
+            "ve": {
+              "personaje": "luis"
+            },
+            "quien": "luis",
+            "animacion": "walk",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 11.5,
+          "dur": 10,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Isthar había comenzado a recordar pequeñas cosas —no de mí, todavía, pero fragmentos de su vida anterior empezaban a emerger como piezas de un rompecabezas.",
+          "plano": {
+            "tipo": "primer_plano",
+            "ve": {
+              "personaje": "isthar"
+            },
+            "quien": "isthar",
+            "animacion": "Idle_Loop",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 22,
+          "dur": 11,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Miguel, que ya sabía que era su padre, empezaba a aceptar esa realidad, aunque la tensión entre nosotros seguía ahí, como una cuerda tensa esperando relajarse.",
+          "plano": {
+            "tipo": "medio",
+            "ve": {
+              "personaje": "miguel_jr"
+            },
+            "quien": "miguel_jr",
+            "animacion": "Idle_FoldArms_Loop",
+            "propuesta": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "cap07_visitar_oasis",
+      "tipo": "pelicula",
+      "titulo": "Momento de visitar Oasis",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "finca",
+        "sala": "Claro de la mansión",
+        "propuesta": true
+      },
+      "duracionS": 42,
+      "camara": {
+        "tipo": "fija",
+        "desde": "el claro",
+        "hacia": "la nave que desciende",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "totovia",
+          "animacion": "Idle_Talking_Loop",
+          "donde": "en el claro",
+          "propuesta": true
+        },
+        {
+          "quien": "hacedor",
+          "animacion": "Idle_Loop",
+          "donde": "con el equipaje",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "motores que bajan, hojas levantadas",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Fue Totovía quien sugirió que era momento de visitar Oasis.",
+          "plano": {
+            "tipo": "medio",
+            "ve": {
+              "personaje": "totovia"
+            },
+            "quien": "totovia",
+            "animacion": "Idle_Talking_Loop",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 6.5,
+          "dur": 8,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Necesitáis piezas que aquí no podemos fabricar —dijo con su habitual pragmatismo—. Y quizás allí encontréis otras respuestas.",
+          "plano": {
+            "tipo": "primer_plano",
+            "ve": {
+              "personaje": "totovia"
+            },
+            "quien": "totovia",
+            "animacion": "Idle_Talking_Loop",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 15,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Preparamos todo lo necesario para el viaje.",
+          "plano": {
+            "tipo": "general",
+            "ve": {
+              "lugar": "Taller"
+            },
+            "propuesta": true
+          }
+        },
+        {
+          "en": 19.5,
+          "dur": 16,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Totovía contactó con lo que solo puedo describir como un servicio de transporte —no estoy completamente seguro si fue un taxi aerodeslizador o algún tipo de transporte compartido— pero eventualmente, una nave descendió en el claro cerca de la mansión.",
+          "plano": {
+            "tipo": "general",
+            "ve": {
+              "objeto": "nave de transporte en el claro (cap. 7)"
+            },
+            "propuesta": true
+          }
+        },
+        {
+          "en": 36,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El viaje a Oasis fue revelador.",
+          "plano": {
+            "tipo": "general",
+            "ve": {
+              "lugar": "Claro de la mansión"
+            },
+            "propuesta": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "cap07_la_ciudad",
+      "tipo": "pelicula",
+      "titulo": "Puro cyberpunk",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "contenedores",
+        "sala": "Plataforma de llegada",
+        "propuesta": true
+      },
+      "duracionS": 64,
+      "camara": {
+        "tipo": "travelling",
+        "desde": "la rampa de la nave",
+        "hacia": "la ciudad vertical bajo la lluvia",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Walk_Loop",
+          "donde": "bajando de la nave",
+          "propuesta": true
+        },
+        {
+          "quien": "miguel_jr",
+          "animacion": "Walk_Loop",
+          "donde": "a su lado",
+          "propuesta": true
+        },
+        {
+          "quien": "isthar",
+          "animacion": "Walk_Loop",
+          "donde": "alejándose con Luis",
+          "propuesta": true
+        },
+        {
+          "quien": "luis",
+          "animacion": "walk",
+          "donde": "con Isthar",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "lluvia fina, generadores, ventilación, gentío",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 15,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "La ciudad emergió de la bruma y la lluvia fina como una visión de otro mundo. Torres se apilaban unas sobre otras en una arquitectura vertical caótica, muy diferente de las favelas que había visto en mi antigua vida.",
+          "plano": {
+            "tipo": "general",
+            "ve": {
+              "lugar": "Plataforma de llegada"
+            },
+            "propuesta": true
+          }
+        },
+        {
+          "en": 16.5,
+          "dur": 12,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Esto era puro cyberpunk: carteles luminosos en idiomas que apenas comenzaba a descifrar, pasarelas que conectaban edificios a diferentes alturas, el constante murmullo de generadores y sistemas de ventilación.",
+          "plano": {
+            "tipo": "subjetivo",
+            "ve": {
+              "objeto": "carteles luminosos"
+            },
+            "quien": "hacedor",
+            "animacion": "Walk_Loop",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 29,
+          "dur": 10,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "La lluvia fina creaba halos alrededor de las luces de neón, y la niebla se aferraba a los niveles inferiores como un manto espectral.",
+          "plano": {
+            "tipo": "general",
+            "ve": {
+              "lugar": "Niveles comerciales"
+            },
+            "propuesta": true
+          }
+        },
+        {
+          "en": 39.5,
+          "dur": 8,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "No era un lugar seguro. Eso quedó claro desde el momento en que bajamos de la nave.",
+          "plano": {
+            "tipo": "medio",
+            "ve": {
+              "personaje": "hacedor"
+            },
+            "quien": "hacedor",
+            "animacion": "Idle_Loop",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 48,
+          "dur": 14,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Isthar y Luis decidieron explorar otras áreas —había mencionado su interés en encontrar componentes biológicos para mejorar la interfaz de Luis— así que nos separamos con un plan de encontrarnos más tarde en un punto acordado.",
+          "plano": {
+            "tipo": "travelling",
+            "ve": {
+              "personaje": "isthar"
+            },
+            "quien": "isthar",
+            "animacion": "Walk_Loop",
+            "propuesta": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "cap07_el_vendedor",
+      "tipo": "jugable",
+      "titulo": "De segunda mano",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "contenedores",
+        "sala": "Puesto del vendedor",
+        "propuesta": true
+      },
+      "duracionS": 49,
+      "camara": {
+        "tipo": "libre",
+        "desde": "el mostrador",
+        "hacia": "el vendedor",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "vendedor",
+          "animacion": "Idle_Talking_Loop",
+          "donde": "tras su puesto",
+          "propuesta": true
+        },
+        {
+          "quien": "hacedor",
+          "animacion": "Idle_Loop",
+          "donde": "regateando",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "neón que zumba, lluvia sobre toldos",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 17,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Miguel y yo nos adentramos en los niveles comerciales, buscando vendedores de tecnología de segunda mano. Encontramos varios, pero había uno en particular que llamó mi atención. Su puesto estaba en una esquina oscura, lejos del tráfico principal. El tipo era... inquietante.",
+          "plano": {
+            "tipo": "general",
+            "ve": {
+              "lugar": "Puesto del vendedor"
+            },
+            "propuesta": true
+          }
+        },
+        {
+          "en": 18.5,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Tenía implantes cibernéticos visibles, mal integrados, que le daban un aspecto parcheado y peligroso.",
+          "plano": {
+            "tipo": "primer_plano",
+            "ve": {
+              "personaje": "vendedor"
+            },
+            "quien": "vendedor",
+            "animacion": "Idle_Loop",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 26,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Implantes —ofreció con una sonrisa que mostraba dientes metálicos—. De segunda mano. Muy buen precio.",
+          "plano": {
+            "tipo": "primer_plano",
+            "ve": {
+              "personaje": "vendedor"
+            },
+            "quien": "vendedor",
+            "animacion": "Idle_Talking_Loop",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 33.5,
+          "dur": 14,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "La implicación era clara. Esos implantes venían de alguien que ya no los necesitaba. Decliné educadamente, pero pregunté por componentes de propulsión para vehículos aerodeslizadores. Tenía algunos, a precios inflados, pero estaba dispuesto a negociar.",
+          "plano": {
+            "tipo": "detalle",
+            "ve": {
+              "objeto": "componentes de propulsión para aerodeslizadores"
+            },
+            "quien": "hacedor",
+            "animacion": "Idle_Talking_Loop",
+            "propuesta": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "cap07_el_arresto",
+      "tipo": "pelicula",
+      "titulo": "Vi el momento exacto en que todo cambió",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "contenedores",
+        "sala": "Niveles comerciales",
+        "propuesta": true
+      },
+      "duracionS": 55,
+      "camara": {
+        "tipo": "primera_persona",
+        "desde": "el puesto, entre la multitud",
+        "hacia": "Miguel y el agente",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "miguel_jr",
+          "animacion": "Idle_Talking_Loop",
+          "donde": "hablando con el agente",
+          "propuesta": true
+        },
+        {
+          "quien": "agente",
+          "animacion": "Idle_TalkingPhone_Loop",
+          "donde": "consultando su dispositivo",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "multitud, comunicador, pasos de refuerzos",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 16,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Mientras regateaba, Miguel se había alejado. Lo vi a través de la multitud, hablando con alguien que parecía ser algún tipo de oficial o agente. Mi instinto me puso en alerta, pero estaba demasiado lejos para intervenir sin llamar la atención.",
+          "plano": {
+            "tipo": "subjetivo",
+            "ve": {
+              "personaje": "miguel_jr"
+            },
+            "quien": "miguel_jr",
+            "animacion": "Idle_Talking_Loop",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 17.5,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Vi el momento exacto en que todo cambió.",
+          "plano": {
+            "tipo": "primer_plano",
+            "ve": {
+              "personaje": "hacedor"
+            },
+            "quien": "hacedor",
+            "animacion": "Idle_Loop",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 22,
+          "dur": 10,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El agente miró a Miguel más detenidamente. Luego consultó algo en un dispositivo. Su postura cambió, y llamó a refuerzos por su comunicador.",
+          "plano": {
+            "tipo": "detalle",
+            "ve": {
+              "objeto": "dispositivo del agente"
+            },
+            "quien": "agente",
+            "animacion": "Idle_TalkingPhone_Loop",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 32.5,
+          "dur": 10,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Miguel se dio cuenta demasiado tarde. Intentó alejarse, pero ya lo rodeaban. No hubo violencia —era un arresto formal— pero fue rápido y eficiente.",
+          "plano": {
+            "tipo": "medio",
+            "ve": {
+              "personaje": "miguel_jr"
+            },
+            "quien": "miguel_jr",
+            "animacion": "Walk_Loop",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 43,
+          "dur": 10,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Lo esposaron con lo que parecían grilletes electromagnéticos y lo escoltaron hacia un edificio cercano que reconocí como una pequeña estación de policía de barrio.",
+          "plano": {
+            "tipo": "detalle",
+            "ve": {
+              "objeto": "grilletes electromagnéticos"
+            },
+            "quien": "miguel_jr",
+            "animacion": "Walk_Loop",
+            "propuesta": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "cap07_la_comisaria",
+      "tipo": "jugable",
+      "titulo": "Una comisaría de barrio",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "contenedores",
+        "sala": "Cafetería",
+        "propuesta": true
+      },
+      "duracionS": 39,
+      "camara": {
+        "tipo": "libre",
+        "desde": "la cafetería",
+        "hacia": "la comisaría al otro lado de la calle",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Sitting_Idle_Loop",
+          "donde": "en la cafetería, vigilando",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "cafetería, lluvia en el cristal, sirena breve",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 16,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Pagué rápidamente al vendedor y lo seguí a distancia. Necesitaba pensar, necesitaba un plan. Miguel había sido identificado como prófugo. Eso significaba que había algo en su pasado, algo que desconocía, que lo había puesto en la mira de las autoridades.",
+          "plano": {
+            "tipo": "travelling",
+            "ve": {
+              "personaje": "hacedor"
+            },
+            "quien": "hacedor",
+            "animacion": "Walk_Loop",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 17.5,
+          "dur": 14,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Observé el edificio desde una cafetería al otro lado de la calle. Era una comisaría de barrio, no muy grande, pero escuché a los guardias mencionar que lo trasladarían pronto a una instalación más grande.",
+          "plano": {
+            "tipo": "subjetivo",
+            "ve": {
+              "lugar": "Comisaría de barrio"
+            },
+            "quien": "hacedor",
+            "animacion": "Sitting_Idle_Loop",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 32,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Si íbamos a hacer algo, tenía que ser rápido.",
+          "plano": {
+            "tipo": "primer_plano",
+            "ve": {
+              "personaje": "hacedor"
+            },
+            "quien": "hacedor",
+            "animacion": "Sitting_Idle_Loop",
+            "propuesta": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "cap07_el_mensaje",
+      "tipo": "pelicula",
+      "titulo": "Pero era mi hijo",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "contenedores",
+        "sala": "Cafetería",
+        "propuesta": true
+      },
+      "duracionS": 28,
+      "camara": {
+        "tipo": "fija",
+        "desde": "frente al Hacedor",
+        "hacia": "el comunicador",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Idle_TalkingPhone_Loop",
+          "donde": "enviando el mensaje a Luis",
+          "propuesta": true
+        }
+      ],
+      "textos": [
+        {
+          "en": 1,
+          "dur": 9,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Envié un mensaje codificado a Luis a través del comunicador que habíamos preparado. Necesitábamos un plan, y lo necesitábamos ya.",
+          "plano": {
+            "tipo": "detalle",
+            "ve": {
+              "objeto": "comunicador"
+            },
+            "quien": "hacedor",
+            "animacion": "Idle_TalkingPhone_Loop",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 10.5,
+          "dur": 8,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Porque aunque Miguel sabía quién era yo, eso no significaba que confiara en mí completamente. Pero era mi hijo.",
+          "plano": {
+            "tipo": "primer_plano",
+            "ve": {
+              "personaje": "hacedor"
+            },
+            "quien": "hacedor",
+            "animacion": "Idle_Loop",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 19,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Y no iba a dejarlo en manos de quien fuera que lo estuviera buscando.",
+          "plano": {
+            "tipo": "general",
+            "ve": {
+              "lugar": "Comisaría de barrio"
+            },
+            "propuesta": true
+          }
+        }
+      ]
+    }
+  ],
+  "puntosDeTirada": [
+    {
+      "id": "cap07_desguazar",
+      "tramo": "cap07_desguace",
+      "habilidad": "Mecánica",
+      "dificultad": "normal",
+      "fallo": {
+        "modo": "tiempo",
+        "tiempo": {
+          "cantidad": 2,
+          "unidad": "dias"
+        }
+      },
+      "siExito": {
+        "texto": "Las piezas salen enteras: Luis las cataloga una a una."
+      },
+      "siFallo": {
+        "texto": "Una pieza se parte al desmontarla: otro viaje en Orange para buscar su repuesto."
+      },
+      "canon": "Recupera piezas de la cápsula y de la nave de Miguel y las lleva al taller."
+    },
+    {
+      "id": "cap07_fragmentos",
+      "tramo": "cap07_las_ruinas",
+      "habilidad": "Investigación",
+      "dificultad": "dificil",
+      "fallo": {
+        "modo": "tiempo",
+        "tiempo": {
+          "cantidad": 1,
+          "unidad": "dias"
+        }
+      },
+      "siExito": {
+        "texto": "Los fragmentos encajan: todas las plataformas convergieron en una sola red."
+      },
+      "siFallo": {
+        "texto": "Imágenes sueltas y textos rotos: hace falta otro día de rebuscar para entender algo."
+      },
+      "canon": "Entiende que la red única cayó y con ella toda la estructura social."
+    },
+    {
+      "id": "cap07_las_trampillas",
+      "tramo": "cap07_trampillas",
+      "habilidad": "Vigilar/Rastrear",
+      "dificultad": "dificil",
+      "fallo": {
+        "modo": "tiempo",
+        "tiempo": {
+          "cantidad": 6,
+          "unidad": "horas"
+        }
+      },
+      "siExito": {
+        "texto": "Una juntura demasiado recta entre los cascotes: una trampilla."
+      },
+      "siFallo": {
+        "texto": "Horas removiendo escombros hasta dar con la primera."
+      },
+      "canon": "Encuentra las trampillas que llevan a los búnkeres."
+    },
+    {
+      "id": "cap07_las_patrullas",
+      "tramo": "cap07_patrullas",
+      "habilidad": "Sigilo",
+      "dificultad": "normal",
+      "fallo": {
+        "modo": "tiempo",
+        "tiempo": {
+          "cantidad": 1,
+          "unidad": "dias"
+        }
+      },
+      "siExito": {
+        "texto": "Desde tu escondite aprendes sus rondas."
+      },
+      "siFallo": {
+        "texto": "Una patrulla pasa demasiado cerca: te retiras y vuelves otro día."
+      },
+      "canon": "Los militares no le descubren; aprende sus patrones de patrullaje."
+    },
+    {
+      "id": "cap07_primer_guardia",
+      "tramo": "cap07_los_guardias",
+      "habilidad": "Sin Armas",
+      "dificultad": "normal",
+      "fallo": {
+        "modo": "tiempo",
+        "tiempo": {
+          "cantidad": 1,
+          "unidad": "asaltos"
+        }
+      },
+      "siExito": {
+        "texto": "Un golpe preciso en el punto correcto."
+      },
+      "siFallo": {
+        "texto": "El primer golpe no basta; el segundo sí, sin un ruido."
+      },
+      "canon": "El primer guardia cae sin hacer ruido."
+    },
+    {
+      "id": "cap07_segundo_guardia",
+      "tramo": "cap07_los_guardias",
+      "habilidad": "Sin Armas",
+      "dificultad": "dificil",
+      "fallo": {
+        "modo": "tiempo",
+        "tiempo": {
+          "cantidad": 2,
+          "unidad": "asaltos"
+        }
+      },
+      "siExito": {
+        "texto": "Aprovechas el ruido en la maleza y cae."
+      },
+      "siFallo": {
+        "texto": "Esperas inmóvil hasta que algo en la maleza le distrae."
+      },
+      "canon": "Dos guardias inconscientes, ninguna alarma levantada: un sonido en la maleza le distrae siempre."
+    },
+    {
+      "id": "cap07_el_saqueo",
+      "tramo": "cap07_el_bunker",
+      "habilidad": "Electrónica",
+      "dificultad": "normal",
+      "fallo": {
+        "modo": "tiempo",
+        "tiempo": {
+          "cantidad": 1,
+          "unidad": "horas"
+        }
+      },
+      "siExito": {
+        "texto": "Distingues lo valioso: fuentes de energía compactas y comunicaciones."
+      },
+      "siFallo": {
+        "texto": "Pierdes una hora probando equipos muertos antes de llenar la mochila."
+      },
+      "canon": "Llena la mochila y se escabulle antes del amanecer."
+    },
+    {
+      "id": "cap07_aerodeslizador",
+      "tramo": "cap07_ingenieria",
+      "habilidad": "Mecánica",
+      "dificultad": "dificil",
+      "fallo": {
+        "modo": "ambos",
+        "tiempo": {
+          "cantidad": 2,
+          "unidad": "dias"
+        },
+        "recursos": [
+          {
+            "recurso": "componentes_basicos",
+            "cantidad": 1
+          }
+        ]
+      },
+      "siExito": {
+        "texto": "Isthar ve dónde encaja cada pieza; tú, por qué."
+      },
+      "siFallo": {
+        "texto": "Un montaje mal pensado: dos días y un lote de componentes a la basura."
+      },
+      "canon": "Empiezan el vehículo aerodeslizador; aún faltan piezas."
+    },
+    {
+      "id": "cap07_runa",
+      "tramo": "cap07_la_primera_runa",
+      "habilidad": "Herrero Rúnico",
+      "dificultad": "dificil",
+      "fallo": {
+        "modo": "ambos",
+        "tiempo": {
+          "cantidad": 1,
+          "unidad": "dias"
+        },
+        "recursos": [
+          {
+            "recurso": "tron",
+            "cantidad": 1
+          }
+        ]
+      },
+      "siExito": {
+        "texto": "El trazo se cierra y la runa queda: explosión."
+      },
+      "siFallo": {
+        "texto": "El Tron brilla y se apaga: polvo gastado y un día de agotamiento."
+      },
+      "canon": "Materializa su primera runa funcional (explosión) y poco después una segunda."
+    },
+    {
+      "id": "cap07_quemaduras",
+      "tramo": "cap07_el_crater",
+      "habilidad": "Primeros Auxilios",
+      "dificultad": "normal",
+      "fallo": {
+        "modo": "ambos",
+        "tiempo": {
+          "cantidad": 30,
+          "unidad": "minutos"
+        },
+        "recursos": [
+          {
+            "recurso": "dosis",
+            "cantidad": 1
+          }
+        ]
+      },
+      "siExito": {
+        "texto": "Quemaduras limpias y vendadas."
+      },
+      "siFallo": {
+        "texto": "Una quemadura se infecta: otra cura y otra dosis."
+      },
+      "canon": "Le cura las quemaduras; Miguel siente algo parecido a la vergüenza."
+    },
+    {
+      "id": "cap07_regateo",
+      "tramo": "cap07_el_vendedor",
+      "habilidad": "Sentido del Negocio",
+      "dificultad": "dificil",
+      "fallo": {
+        "modo": "recursos",
+        "recursos": [
+          {
+            "recurso": "pc",
+            "cantidad": 500
+          }
+        ]
+      },
+      "siExito": {
+        "texto": "Le bajas el precio inflado a algo razonable."
+      },
+      "siFallo": {
+        "texto": "Pagas de más: el vendedor sonríe con sus dientes metálicos."
+      },
+      "canon": "Rechaza los implantes y compra componentes de propulsión."
+    },
+    {
+      "id": "cap07_el_traslado",
+      "tramo": "cap07_la_comisaria",
+      "habilidad": "Alerta",
+      "dificultad": "normal",
+      "fallo": {
+        "modo": "tiempo",
+        "tiempo": {
+          "cantidad": 1,
+          "unidad": "horas"
+        }
+      },
+      "siExito": {
+        "texto": "Captas a los guardias: le trasladarán pronto a una instalación mayor."
+      },
+      "siFallo": {
+        "texto": "Una hora de café frío hasta oírlo."
+      },
+      "canon": "Se entera de que van a trasladar a Miguel."
+    }
+  ],
+  "hitos": [
+    {
+      "id": "cap07_la_pergola",
+      "texto": "Isthar sonríe bajo la pérgola.",
+      "cuando": {
+        "alTerminarTramo": "cap07_la_pergola"
+      }
+    },
+    {
+      "id": "cap07_polvo_de_tron",
+      "texto": "Totovía te da sus libros de runas y polvo de Tron.",
+      "cuando": {
+        "alTerminarTramo": "cap07_la_ciencia"
+      }
+    },
+    {
+      "id": "cap07_las_ruinas",
+      "texto": "Encuentras las ruinas de la civilización de la red única.",
+      "cuando": {
+        "alTerminarTramo": "cap07_las_ruinas"
+      }
+    },
+    {
+      "id": "cap07_el_bunker",
+      "texto": "Saqueas el búnker vigilado sin levantar la alarma.",
+      "cuando": {
+        "alTerminarTramo": "cap07_el_bunker"
+      }
+    },
+    {
+      "id": "cap07_el_aerodeslizador",
+      "texto": "Isthar y tú empezáis el aerodeslizador.",
+      "cuando": {
+        "alTerminarTramo": "cap07_ingenieria"
+      }
+    },
+    {
+      "id": "cap07_primera_runa",
+      "texto": "Tu primera runa funcional: una de explosión.",
+      "cuando": {
+        "alTerminarTramo": "cap07_la_primera_runa"
+      }
+    },
+    {
+      "id": "cap07_el_gorila",
+      "texto": "Miguel intenta cazar al gorila; le curas las quemaduras.",
+      "cuando": {
+        "alTerminarTramo": "cap07_el_crater"
+      }
+    },
+    {
+      "id": "cap07_oasis",
+      "texto": "Llegáis a Oasis, la capital.",
+      "cuando": {
+        "alTerminarTramo": "cap07_la_ciudad"
+      }
+    },
+    {
+      "id": "cap07_miguel_arrestado",
+      "texto": "Miguel, identificado como prófugo, es arrestado.",
+      "cuando": {
+        "alTerminarTramo": "cap07_el_arresto"
+      }
+    },
+    {
+      "id": "cap07_mensaje_a_luis",
+      "texto": "Avisas a Luis: hay que sacar a Miguel antes del traslado.",
+      "cuando": {
+        "alTerminarTramo": "cap07_el_mensaje"
+      }
+    }
+  ],
+  "siguiente": {
+    "capitulo": 8,
+    "recorrido": "contenedores",
+    "url": "contenedores.html",
+    "nota": "El capítulo 8 sigue en Oasis, la ciudad (contenedores.html)."
+  },
+  "avisosCanon": [
+    "El MD del blog repite el final de Oasis dos veces (párrafos 36-51 y 52-68). La segunda copia cierra con «Porque Miguel no sabía quién era yo. Pero yo sí sabía quién era él.», que contradice «Miguel ya sabía quién era yo» (párrafos 3 y 31). El capítulo usa solo la primera versión («Porque aunque Miguel sabía quién era yo…»), la única del .bak. Conviene borrar la copia del MD.",
+    "Luis aparece «en su cuerpo de robogato»; en los caps. 5 y 6 tenía un cuerpo DummyBot. Se asume que es el mismo cuerpo, mejorado. ¿Es un cambio de cuerpo o una forma de llamarlo? Afecta al modelo.",
+    "El vehículo se llama «vehiculo aerodeslizador» (párrafo 25) y una línea después «la moto» (párrafo 26). Se deja literal; en el decorado es «aerodeslizador a medio montar».",
+    "La primera runa funcional es «una de explosión». No está entre las 9 runas básicas del canon (Filo, Ímpetu, Resistencia, Luz, Alerta, Paso Ligero, Silencio, Aguante, Impulso). El punto de tirada usa Herrero Rúnico sin fijar nivel. ¿Es una runa de nivel superior o del libro de Totovía?",
+    "El blog dice «unidades militares»; ruinas.html los llama «federales». El personaje es guardia_federal y su nota recoge las dos cosas.",
+    "ruinas.html dice en El templo de las redes «Aquí despertó Miguel al llegar (cap. 4)». En el cap. 4 «Miguel» era el nombre del narrador (el Hacedor), pero en estos capítulos Miguel es su hijo: el rótulo confunde. Propuesta: «Aquí despertó el Hacedor al llegar (cap. 4)».",
+    "Las ruinas se ven distintas: el cap. 4 habla de «falsas ruinas griegas» devoradas por la naturaleza; el cap. 7, de edificios recientes con pantallas rotas y cables. Se resuelve con zonas distintas del mismo recorrido (El templo de las redes frente a La tienda de interfaces).",
+    "«Oasis» es a la vez la región (la finca está en Oasis) y «la capital de esta región» (párrafo 5). En pantalla se usa «Oasis, la capital» para la ciudad.",
+    "Las salas de la ciudad (Plataforma de llegada, Niveles comerciales, Puesto del vendedor, Comisaría de barrio, Cafetería) no existen en contenedores.html, que es la zona de la torre de los caps. 8-9. Son propuesta.",
+    "Párrafo 24: «Quizás era la profesión de esta situación nueva vida» parece una frase a medio editar. Se deja literal.",
+    "enPantalla corrige solo en pantalla Necesite → Necesité, sentia → sentía, vehiculo → vehículo y trasporte → transporte. El MD sigue igual.",
+    "Los tramos jugables los lleva el jugador como el Hacedor. Ningún fallo cambia lo que pasa: las patrullas no le descubren, los dos guardias caen sin alarma, saca el botín antes del amanecer, la runa sale, la compra se hace y Miguel es arrestado igual (no hay tirada para impedirlo)."
+  ],
+  "enPantalla": [
+    [
+      "Necesite",
+      "Necesité"
+    ],
+    [
+      "sentia",
+      "sentía"
+    ],
+    [
+      "vehiculo",
+      "vehículo"
+    ],
+    [
+      "trasporte",
+      "transporte"
+    ]
+  ]
+}

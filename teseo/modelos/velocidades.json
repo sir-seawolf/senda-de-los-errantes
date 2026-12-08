@@ -2,6 +2,7 @@
   "nota": "Velocidad de avance sin patinar (pie de apoyo quieto), en el esqueleto de referencia de anim_teseo.glb. Para un modelo: × su rigScale. Medido con JUEGO_QS/tools/medir_velocidades.mjs.",
   "referencia_m_s": {
     "Walk_Loop": 1.05,
+    "Walk_Limp_Loop": 0.97,
     "Jog_Fwd_Loop": 5.75,
     "Walk_Carry_Loop": 0.66,
     "Crouch_Fwd_Loop": 0.72
@@ -9,51 +10,73 @@
   "por_modelo_m_s": {
     "kais": {
       "Walk_Loop": 0.79,
+      "Walk_Limp_Loop": 0.73,
       "Jog_Fwd_Loop": 4.32,
       "Walk_Carry_Loop": 0.5,
       "Crouch_Fwd_Loop": 0.54
     },
     "soldado_prueba": {
       "Walk_Loop": 1.09,
+      "Walk_Limp_Loop": 1,
       "Jog_Fwd_Loop": 5.95,
       "Walk_Carry_Loop": 0.68,
       "Crouch_Fwd_Loop": 0.75
     },
     "civil_hombre_1": {
       "Walk_Loop": 1.05,
+      "Walk_Limp_Loop": 0.97,
       "Jog_Fwd_Loop": 5.75,
       "Walk_Carry_Loop": 0.66,
       "Crouch_Fwd_Loop": 0.72
     },
     "civil_hombre_2": {
       "Walk_Loop": 1.03,
+      "Walk_Limp_Loop": 0.95,
       "Jog_Fwd_Loop": 5.63,
       "Walk_Carry_Loop": 0.65,
       "Crouch_Fwd_Loop": 0.71
     },
     "civil_mujer_1": {
       "Walk_Loop": 1.01,
+      "Walk_Limp_Loop": 0.93,
       "Jog_Fwd_Loop": 5.51,
       "Walk_Carry_Loop": 0.63,
       "Crouch_Fwd_Loop": 0.69
     },
     "civil_mujer_2": {
       "Walk_Loop": 0.97,
+      "Walk_Limp_Loop": 0.9,
       "Jog_Fwd_Loop": 5.31,
       "Walk_Carry_Loop": 0.61,
       "Crouch_Fwd_Loop": 0.66
     },
     "totovia": {
       "Walk_Loop": 1.04,
+      "Walk_Limp_Loop": 0.96,
       "Jog_Fwd_Loop": 5.71,
       "Walk_Carry_Loop": 0.66,
       "Crouch_Fwd_Loop": 0.71
     },
     "hacedor_oasis": {
-      "Walk_Loop": 1.09,
-      "Jog_Fwd_Loop": 5.96,
-      "Walk_Carry_Loop": 0.68,
-      "Crouch_Fwd_Loop": 0.75
+      "Walk_Loop": 1.12,
+      "Walk_Limp_Loop": 1.03,
+      "Jog_Fwd_Loop": 6.11,
+      "Walk_Carry_Loop": 0.7,
+      "Crouch_Fwd_Loop": 0.77
+    },
+    "hacedor_caras": {
+      "Walk_Loop": 1.12,
+      "Walk_Limp_Loop": 1.03,
+      "Jog_Fwd_Loop": 6.11,
+      "Walk_Carry_Loop": 0.7,
+      "Crouch_Fwd_Loop": 0.77
+    },
+    "crix": {
+      "Walk_Loop": 1.05,
+      "Walk_Limp_Loop": 0.97,
+      "Jog_Fwd_Loop": 5.75,
+      "Walk_Carry_Loop": 0.66,
+      "Crouch_Fwd_Loop": 0.72
     }
   }
 }
