@@ -37,7 +37,7 @@
     },
     {
       "archivo": "hacedor_oasis.glb",
-      "altura": 1.823,
+      "altura": 1.87,
       "nota": "el Hacedor de Oasis; animaciones idle, walk, sit, Idle_Talking_Loop; nodos abrigo (capa, correa_L, correa_R, cuello_abrigo), brazal_runico, baston, katana_oculta (oculta); pelo gris ceniza con sienes blancas y barba blanca/rubia/castaña en colores de vértice (materiales pelo y barba en blanco: no teñir su color, multiplica)",
       "velocidad_m_s": {
         "Walk_Loop": 1.09,

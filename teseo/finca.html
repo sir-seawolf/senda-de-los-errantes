@@ -646,7 +646,7 @@ const CAP5=(()=>{ const G=new THREE.Group(); scene.add(G); const dk=cm(0x2a2218)
     const br=new THREE.Mesh(new THREE.ConeGeometry(0.12,0.38,10),wh); br.rotation.x=Math.PI; br.position.set(0,1.38,-0.1); TOT.add(br); const hr=new THREE.Mesh(new THREE.SphereGeometry(0.155,12,10,0,Math.PI*2,0,1.4),wh); hr.position.y=1.62; TOT.add(hr); [-1,1].forEach(sd=>{ const a=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.09,0.6,8),rob); a.position.set(0.25*sd,1.1,0); a.rotation.z=0.12*sd; TOT.add(a); }); } TOT.visible=false; scene.add(TOT);
   const HAC=new THREE.Group(); HAC.visible=false; scene.add(HAC); const IST=new THREE.Group(); IST.visible=false; scene.add(IST); const MJ=new THREE.Group(); MJ.visible=false; scene.add(MJ); let okH=false, okI=false, okM=false;
   addEventListener('load',()=>{ if(!window.SENDA_MODELO) return; SENDA_MODELO.biblioteca('modelos/anim_teseo.glb');
-    SENDA_MODELO.poner('modelos/hacedor_oasis.glb',[HAC],{altura:1.823}).then(ok=>{ okH=!!ok; ['baston','katana_oculta'].forEach(n=>{ const k=HAC.getObjectByName(n); if(k) k.visible=false; }); });
+    SENDA_MODELO.poner('modelos/hacedor_oasis.glb',[HAC],{altura:1.87}).then(ok=>{ okH=!!ok; ['baston','katana_oculta'].forEach(n=>{ const k=HAC.getObjectByName(n); if(k) k.visible=false; }); });
     SENDA_MODELO.poner('modelos/isthar.glb',[IST],{altura:1.67}).then(ok=>{ okI=!!ok; });
     SENDA_MODELO.poner('modelos/totovia.glb',[TOT],{altura:1.74,anim:'idle'});
     SENDA_MODELO.poner('modelos/miguel_jr.glb',[MJ],{altura:1.79}).then(ok=>{ okM=!!ok; }); }); /* si no carga, sigue la figura sencilla */

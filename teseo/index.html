@@ -318,6 +318,7 @@ function glb(file,x,y,z,ry,len,tilt){ if(!GL) return; const target=cur||grp; con
 let hover=[];
 // cápsulas de dormir empotradas: frente curvo con dos huecos redondeados, cajones, luz de lectura y cortina
 function rrPath(w,h,r,y0){ const p=new THREE.Path(); p.moveTo(-w/2+r,y0); p.lineTo(w/2-r,y0); p.quadraticCurveTo(w/2,y0,w/2,y0+r); p.lineTo(w/2,y0+h-r); p.quadraticCurveTo(w/2,y0+h,w/2-r,y0+h); p.lineTo(-w/2+r,y0+h); p.quadraticCurveTo(-w/2,y0+h,-w/2,y0+h-r); p.lineTo(-w/2,y0+r); p.quadraticCurveTo(-w/2,y0,-w/2+r,y0); return p; }
+const ALMS=[]; /* almohadas de caja: el catálogo las cambia por almohadas de verdad */
 function capsule(x0,z0,lvl,col,names){ const y=FL[lvl], W2=2.0, D=0.95, H=2.35, fm=cm(col);
   box(x0,z0,x0+W2,z0+D,y,y+0.24,fm,{lvl}); for(let k=0;k<2;k++){ box(x0+0.08+k*0.95,z0+D,x0+0.98+k*0.95,z0+D+0.01,y+0.04,y+0.2,M.dark); box(x0+0.4+k*0.95,z0+D+0.01,x0+0.66+k*0.95,z0+D+0.03,y+0.11,y+0.13,M.steel); }
   [x0,x0+W2-0.05].forEach(x=>box(x,z0,x+0.05,z0+D,y,y+H,fm)); box(x0,z0,x0+W2,z0+D,y+H-0.05,y+H,fm);
@@ -325,7 +326,7 @@ function capsule(x0,z0,lvl,col,names){ const y=FL[lvl], W2=2.0, D=0.95, H=2.35, 
   sh.holes.push(rrPath(1.8,0.88,0.24,0.3)); sh.holes.push(rrPath(1.8,0.85,0.24,1.33));
   const fr=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:0.06,bevelEnabled:true,bevelSize:0.015,bevelThickness:0.015,bevelSegments:2}),fm); fr.position.set(x0+W2/2,y,z0+D-0.05); (cur||grp).add(fr);
   [[0.3,0],[1.33,1]].forEach(([b,i])=>{ box(x0+0.1,z0+0.05,x0+W2-0.1,z0+D-0.06,y+b,y+b+0.03,M.frame); box(x0+0.12,z0+0.08,x0+W2-0.12,z0+D-0.1,y+b+0.03,y+b+0.18,M.cream);
-    box(x0+0.55,z0+0.08,x0+W2-0.12,z0+D-0.1,y+b+0.18,y+b+0.25,M.blanket); box(x0+0.14,z0+0.18,x0+0.5,z0+D-0.25,y+b+0.18,y+b+0.3,M.white);
+    box(x0+0.55,z0+0.08,x0+W2-0.12,z0+D-0.1,y+b+0.18,y+b+0.25,M.blanket); ALMS.push({m:box(x0+0.14,z0+0.18,x0+0.5,z0+D-0.25,y+b+0.18,y+b+0.3,M.white),l:lvl,x:x0+0.32,y:b+0.18,z:z0+(D-0.07)/2});
     box(x0+0.2,z0+0.06,x0+0.5,z0+0.12,y+b+0.68,y+b+0.74,M.amb); box(x0+0.1,z0+0.05,x0+W2-0.1,z0+0.07,y+b+0.03,y+b+0.84,cm(i?0x4a5458:0x55534e));
     box(x0+1.25,z0+D+0.02,x0+1.9,z0+D+0.05,y+b+0.02,y+b+0.84,M.olive); for(let k=0;k<4;k++) box(x0+1.27+k*0.16,z0+D+0.05,x0+1.3+k*0.16,z0+D+0.06,y+b+0.04,y+b+0.82,M.fab);
     if(names) tag(x0+0.5,z0+D+0.03,y+b-0.12,names[i]); });
@@ -515,7 +516,7 @@ function seat(x,z,y,ry,mat){ const g=new THREE.Group(); const s=(a,b,c,d,e,f,m)=
   s(-0.28,-0.28,0.28,0.28,0.42,0.55,mat||M.fab); s(-0.28,0.22,0.28,0.34,0.55,1.25,mat||M.fab); s(-0.05,-0.05,0.05,0.05,0,0.42,M.dark); s(-0.3,-0.3,0.3,0.3,0,0.04,M.dark);
   g.position.set(x,y,z); g.rotation.y=ry; cur.add(g); }
 function screenOn(x,z,y,w,h,ry,mat){ plane(x,z,y,w,h,mat||M.screen,ry); }
-function bunks(x0,z0,lvl){ const y=FL[lvl]; [[0.15,0.55],[1.2,1.6]].forEach(([a,b])=>{ box(x0,z0,x0+2.0,z0+0.9,y+a,y+a+0.12,M.metal); box(x0+0.05,z0+0.05,x0+1.95,z0+0.85,y+a+0.12,y+a+0.25,M.cream); box(x0+0.5,z0+0.05,x0+1.95,z0+0.85,y+a+0.25,y+a+0.32,M.blanket); box(x0+0.05,z0+0.15,x0+0.45,z0+0.75,y+a+0.25,y+a+0.36,M.white); });
+function bunks(x0,z0,lvl){ const y=FL[lvl]; [[0.15,0.55],[1.2,1.6]].forEach(([a,b])=>{ box(x0,z0,x0+2.0,z0+0.9,y+a,y+a+0.12,M.metal); box(x0+0.05,z0+0.05,x0+1.95,z0+0.85,y+a+0.12,y+a+0.25,M.cream); box(x0+0.5,z0+0.05,x0+1.95,z0+0.85,y+a+0.25,y+a+0.32,M.blanket); ALMS.push({m:box(x0+0.05,z0+0.15,x0+0.45,z0+0.75,y+a+0.25,y+a+0.36,M.white),l:lvl,x:x0+0.25,y:a+0.25,z:z0+0.45}); });
   [[x0,z0],[x0+1.96,z0],[x0,z0+0.86],[x0+1.96,z0+0.86]].forEach(([a,b])=>box(a,b,a+0.04,b+0.04,y,y+2.1,M.steel)); box(x0,z0,x0+2.0,z0+0.9,y+2.1,y+2.14,M.metal);
   box(x0+0.1,z0+0.88,x0+1.3,z0+0.9,y+0.2,y+2.05,M.olive); box(x0+1.4,z0+0.88,x0+1.95,z0+0.9,y+1.3,y+2.05,M.olive); obst[lvl].push([x0,z0,x0+2.0,z0+0.9]); }
 function locker(x0,z0,x1,z1,lvl,h){ const y=FL[lvl]; box(x0,z0,x1,z1,y,y+(h||2.0),M.metal,{lvl}); }
@@ -967,6 +968,11 @@ function catNave(g){ const P=(n,l,x,y,z,ry,sol)=>SENDA_PROPS.poner('nave',n,x,FL
   // cabina de mando del catálogo: monitores en lugar de las cuatro cajas, asientos de piloto y copiloto, traspuestos con arnés (si no cargan, siguen los de antes)
   const swap=(old,list)=>Promise.all(list.map(a=>P(...a))).then(r=>{ if(r.every(Boolean)) old.forEach(m=>m.visible=false); });
   swap(MANDO.crt,[['monitor_radar',1,0.85,0.95,1.3,Math.PI/2],['monitor_navegacion',1,0.85,0.95,2.75,Math.PI/2],['monitor_estado',1,0.85,0.95,4.55,Math.PI/2],['monitor_terminal',1,0.85,0.95,6.0,Math.PI/2]]);
+  // almohadas del catálogo en literas y cápsulas (si no cargan, siguen las de caja)
+  ALMS.forEach(a=>P('almohada',a.l,a.x,a.y,a.z,Math.PI/2).then(o=>{ if(o) a.m.visible=false; }));
+  // la mesa del comedor, con su vajilla: cada taza con su dueño
+  [['taza_teseo',0,2.0,0.78,3.0,0.4],['taza_hestia',0,3.6,0.78,4.3,2.6],['taza_desconchada',0,3.45,0.78,2.95,-0.7],['taza_lisa',0,2.15,0.78,4.25,1.9],['plato_nave',0,2.45,0.78,4.2,0],['plato_nave',0,3.2,0.78,3.05,0],
+   ['jarra_metal',0,2.85,0.78,3.6,0],['termo',0,3.1,0.78,3.8,0],['vaso',0,2.55,0.78,3.35,0],['cubiertos',0,2.75,0.78,4.2,0]].forEach(a=>P(...a));
   swap(MANDO.pil,[['asiento_piloto',1,2.0,0,2.6,-Math.PI/2],['asiento_piloto',1,2.0,0,4.7,-Math.PI/2]]);
   const sa=swap(MANDO.aux,[['asiento_auxiliar',1,3.1,0,2.0,-Math.PI/2],['asiento_auxiliar',1,3.1,0,5.3,-Math.PI/2]]);
   Promise.all([wait,sa]).then(()=>PANT.vestir(g)); }
@@ -1142,7 +1148,7 @@ window.SENDA_ESCENA=(()=>{ let T=null, cast=[], ext0=false, gnd=null, ph=0, fix=
   function extOn(on){ if(EXT!==on) bext.click(); if(on){ gnd=ensureGround(); gnd.visible=false; } }
   return { preparar(tr){ T=tr; ph=0; const L=tr.lugar||{};
       if(L.exterior){ quitar(); extOn(true); er=40; eth=-2.9; eph=0.05; return; }
-      extOn(false); if(!cast.length){ figura('modelos/hacedor_oasis.glb',1.823,2.0,2.6,Math.PI/2,{anim:'sit',dy:0.12,dz:-0.23}); figura('modelos/robogato.glb',1.2,1.55,4.05,-Math.PI/2); }
+      extOn(false); if(!cast.length){ figura('modelos/hacedor_oasis.glb',1.87,2.0,2.6,Math.PI/2,{anim:'sit',dy:0.12,dz:-0.23}); figura('modelos/robogato.glb',1.2,1.55,4.05,-Math.PI/2); }
       fix=tr.camara&&tr.camara.tipo; __S.pos(1,4.6,3.65,Math.PI/2+0.08); pitch=-0.06; },
     tick(dt,t,tr){ const L=tr.lugar||{}; if(L.exterior){ eth+=dt*0.09; er=Math.max(26,er-dt*0.5); return; }
       if(fix==='travelling'){ px=Math.max(3.4,4.6-t*0.08); pz=3.65; pitch=-0.06+t*0.004; } else { yaw=Math.PI/2+0.08+Math.sin(t*0.25)*0.04; } },

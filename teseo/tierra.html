@@ -214,8 +214,8 @@ const RAIN=(()=>{ const n=2200, g=new THREE.BufferGeometry(), p=new Float32Array
 const FIG=new THREE.Group(); scene.add(FIG); FIG.visible=false;
 const ANIMS={}; // alias por si alguna no está en la biblioteca
 let figOk=false; function figAnim(n,o){ if(window.SENDA_MODELO&&figOk) SENDA_MODELO.anim(FIG,ANIMS[n]||n,o); }
-addEventListener('load',()=>{ if(!window.SENDA_MODELO) return; SENDA_MODELO.biblioteca('modelos/anim_teseo.glb'); SENDA_MODELO.poner('modelos/hacedor_oasis.glb',[FIG],{altura:1.823,anim:'idle'}).then(ok=>{ figOk=!!ok; if(ok){ ['baston','katana_oculta','brazal_runico'].forEach(n=>{ const k=FIG.getObjectByName(n); if(k) k.visible=false; }); } }); });
-function sentar(on,seat){ const pv=FIG.children.find(c=>c.type==='Group'&&c!==FIG); const k=1.823/1.72; FIG.children.forEach(c=>{ if(c.isGroup&&c.children.length){ c.position.y=on?seat-0.36*k:0; c.position.z=on?-0.22*k:0; } }); }
+addEventListener('load',()=>{ if(!window.SENDA_MODELO) return; SENDA_MODELO.biblioteca('modelos/anim_teseo.glb'); SENDA_MODELO.poner('modelos/hacedor_oasis.glb',[FIG],{altura:1.87,anim:'idle'}).then(ok=>{ figOk=!!ok; if(ok){ ['baston','katana_oculta','brazal_runico'].forEach(n=>{ const k=FIG.getObjectByName(n); if(k) k.visible=false; }); } }); });
+function sentar(on,seat){ const pv=FIG.children.find(c=>c.type==='Group'&&c!==FIG); const k=1.87/1.72; FIG.children.forEach(c=>{ if(c.isGroup&&c.children.length){ c.position.y=on?seat-0.36*k:0; c.position.z=on?-0.22*k:0; } }); }
 // ================= paseo en primera persona =================
 let px=2.5, pz=-2.5, py=1.62, yaw=Math.PI, pitch=0, zona='casa';
 const keys={}; addEventListener('keydown',e=>{ keys[e.code]=true; }); addEventListener('keyup',e=>keys[e.code]=false);
