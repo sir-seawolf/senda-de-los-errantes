@@ -38,7 +38,13 @@
     {
       "archivo": "hacedor_oasis.glb",
       "altura": 1.823,
-      "nota": "el Hacedor de Oasis; animaciones idle, walk, sit, Idle_Talking_Loop; nodos abrigo (capa, correa_L, correa_R, cuello_abrigo), brazal_runico, baston, katana_oculta (oculta)"
+      "nota": "el Hacedor de Oasis; animaciones idle, walk, sit, Idle_Talking_Loop; nodos abrigo (capa, correa_L, correa_R, cuello_abrigo), brazal_runico, baston, katana_oculta (oculta); pelo gris ceniza con sienes blancas y barba blanca/rubia/castaña en colores de vértice (materiales pelo y barba en blanco: no teñir su color, multiplica)",
+      "velocidad_m_s": {
+        "Walk_Loop": 1.09,
+        "Jog_Fwd_Loop": 5.96,
+        "Walk_Carry_Loop": 0.68,
+        "Crouch_Fwd_Loop": 0.75
+      }
     },
     {
       "archivo": "robogato.glb",
@@ -59,6 +65,22 @@
       "archivo": "nadine.glb",
       "altura": 1.724,
       "nota": "Nadine; animaciones idle, walk, sit, Sitting_Talking_Loop, Idle_Talking_Loop; nodos cola, orejas, ojos (ámbar), equipo, arma"
+    },
+    {
+      "archivo": "totovia.glb",
+      "altura": 1.74,
+      "nota": "Totovía, anfitrión de la finca (Oasis); animaciones idle, walk, sit, Idle_Talking_Loop; nodo tunica (falda abierta por delante, bordado_bajo, bordado_L, bordado_R, faja, faja_caida, cuello_bordado); materiales recoloreables piel, tunica, bordado, calzas, botas, pelo_blanco, ojos, faja",
+      "velocidad_m_s": {
+        "Walk_Loop": 1.04,
+        "Jog_Fwd_Loop": 5.71,
+        "Walk_Carry_Loop": 0.66,
+        "Crouch_Fwd_Loop": 0.71
+      }
+    },
+    {
+      "archivo": "crix.glb",
+      "altura": 1.78,
+      "nota": "Crix, el camarero del bar de Oasis: calvo, camisa verde, ojo biónico cian; animaciones idle, walk, sit, Idle_Talking_Loop, Sitting_Talking_Loop, Interact; nodos ojos, ojo_bionico"
     }
   ]
 }

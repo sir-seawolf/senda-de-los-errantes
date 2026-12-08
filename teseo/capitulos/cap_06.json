@@ -1,0 +1,1454 @@
+{
+  "formato": 1,
+  "capitulo": 6,
+  "titulo": "El regreso",
+  "arco": "I — El Zippo, la Distorsión y el Despertar",
+  "url": "https://elpeciodeseawolf.blogspot.com/2025/10/el-regreso.html",
+  "fuente": "BlogCapitulos/cap_06_El_regreso.md",
+  "resumen": "Dos días sobreviviendo en la jungla con Isthar hasta que Luis vuelve con dos chocobos. Isthar despierta sin memoria. Tres naves cruzan el cielo y una se estrella en el bosque: entre los restos, un piloto armado que llama «hermana» a Isthar. El Hacedor le dispara a la pierna. En la mansión, al quitarle el casco, descubre que es Miguel, su hijo, y que tampoco le reconoce.",
+  "recorrido": {
+    "mundo": "oasis",
+    "destino": "finca",
+    "url": "finca.html"
+  },
+  "modo": "mixto",
+  "tiempoAventura": {
+    "cantidad": 2,
+    "unidad": "dias"
+  },
+  "personajes": [
+    {
+      "id": "hacedor",
+      "nombre": "el Hacedor (Adrián Seawolf)",
+      "rol": "narrador",
+      "jugable": true,
+      "nota": "En los tramos jugables lo lleva el jugador con su ficha del QS (propuesta). Ya lleva armadura ligera y un arma de energía de potencia ajustable."
+    },
+    {
+      "id": "luis",
+      "nombre": "Luis",
+      "rol": "el amigo, en su cuerpo DummyBot",
+      "jugable": false,
+      "nota": "Cuerpo DummyBot (sin modelo todavía)."
+    },
+    {
+      "id": "totovia",
+      "nombre": "Totovía",
+      "rol": "anfitrión, dueño de la finca",
+      "jugable": false,
+      "nota": "Viste una túnica hermosa y habla castellano; colecciona libros de los Antiguos. Al Hacedor le resulta familiar."
+    },
+    {
+      "id": "isthar",
+      "nombre": "Isthar",
+      "rol": "hija del Hacedor",
+      "jugable": false,
+      "nota": "Inconsciente al principio; despierta sin memoria y no reconoce a nadie. Monta a Flash."
+    },
+    {
+      "id": "miguel_jr",
+      "nombre": "Miguel",
+      "rol": "hijo del Hacedor, piloto",
+      "jugable": false,
+      "nota": "Años mayor de lo que debería. Traje de piloto, casco cerrado y arma; herido en la pierna. Modelo de la línea de personajes (miguel_jr.glb)."
+    },
+    {
+      "id": "orange",
+      "nombre": "Orange",
+      "rol": "chocobo naranja del Hacedor",
+      "jugable": false,
+      "nota": "Montura; sin modelo."
+    },
+    {
+      "id": "flash",
+      "nombre": "Flash",
+      "rol": "chocobo amarillo de Isthar",
+      "jugable": false,
+      "nota": "Montura; sin modelo."
+    }
+  ],
+  "tramos": [
+    {
+      "id": "cap06_la_jungla",
+      "tipo": "jugable",
+      "titulo": "Cuarenta y ocho horas",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "selva",
+        "sala": "Refugio",
+        "propuesta": true
+      },
+      "duracionS": 60,
+      "camara": {
+        "tipo": "libre",
+        "desde": "el refugio improvisado",
+        "hacia": "la maleza",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Crouch_Idle_Loop",
+          "donde": "junto a Isthar, en el refugio",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "humedad, selva que nunca calla, gruñidos lejanos",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 16,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Las siguientes cuarenta y ocho horas en la jungla fueron una prueba de resistencia que no había enfrentado desde mis días en el servicio militar. Cada ruido entre la maleza me ponía en alerta, cada sombra podría ser una amenaza.",
+          "plano": {
+            "tipo": "general",
+            "ve": {
+              "lugar": "Refugio"
+            },
+            "propuesta": true
+          }
+        },
+        {
+          "en": 17.5,
+          "dur": 13,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Los gruñidos lejanos que resonaban entre los árboles me recordaban las palabras de Totovía sobre una enorme pantera que acechaba en el bosque. Pero mi preocupación por Isthar superaba cualquier miedo.",
+          "plano": {
+            "tipo": "subjetivo",
+            "ve": {
+              "objeto": "vegetación densa"
+            },
+            "quien": "hacedor",
+            "animacion": "Crouch_Idle_Loop",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 31,
+          "dur": 13,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Utilicé todo lo que había aprendido en mi juventud: los nudos de los scouts, las técnicas de orientación de aquellos libros de supervivencia que devoraba de adolescente, la disciplina del ejército.",
+          "plano": {
+            "tipo": "medio",
+            "ve": {
+              "personaje": "hacedor"
+            },
+            "quien": "hacedor",
+            "animacion": "Fixing_Kneeling",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 44.5,
+          "dur": 14,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Construí un refugio improvisado, mantuve a Isthar abrigada y seca como pude, y racionalicé las provisiones que había traído. La humedad era constante, opresiva, y el sonido de la selva nunca cesaba. Pero sobrevivimos.",
+          "plano": {
+            "tipo": "detalle",
+            "ve": {
+              "objeto": "refugio improvisado de ramas (cap. 6)"
+            },
+            "propuesta": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "cap06_los_chocobos",
+      "tipo": "pelicula",
+      "titulo": "Aves enormes de plumaje brillante",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "selva",
+        "sala": "Jungla",
+        "propuesta": true
+      },
+      "duracionS": 33,
+      "camara": {
+        "tipo": "fija",
+        "desde": "el refugio",
+        "hacia": "Luis llegando con los dos chocobos",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Walk_Carry_Loop",
+          "donde": "llevando las parihuelas con Luis",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "pasos de aves grandes, sol entre el dosel",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 13,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Cuando finalmente vi a Luis regresar montado en lo que solo puedo describir como aves enormes de plumaje brillante, sentí un alivio indescriptible. Los dos chocobos —así los llamaba Totovía— eran criaturas magníficas.",
+          "plano": {
+            "tipo": "subjetivo",
+            "ve": {
+              "personaje": "luis"
+            },
+            "quien": "hacedor",
+            "animacion": "Idle_Loop",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 14.5,
+          "dur": 17,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Uno de plumaje amarillo intenso, el otro de un naranja vibrante que parecía arder bajo los rayos de sol que se filtraban entre el dosel. Con la ayuda de Luis y unas parihüelas que improvisamos, conseguimos llevar a Isthar de vuelta a la mansión.",
+          "plano": {
+            "tipo": "medio",
+            "ve": {
+              "objeto": "parihuelas improvisadas (cap. 6)"
+            },
+            "quien": "hacedor",
+            "animacion": "Walk_Carry_Loop",
+            "propuesta": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "cap06_despierta",
+      "tipo": "pelicula",
+      "titulo": "La frialdad de un desconocido",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "finca",
+        "sala": "Dormitorio de Isthar",
+        "propuesta": true
+      },
+      "duracionS": 29,
+      "camara": {
+        "tipo": "fija",
+        "desde": "la puerta",
+        "hacia": "Isthar en la cama",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "isthar",
+          "animacion": "Sitting_Idle_Loop",
+          "donde": "en la cama",
+          "propuesta": true
+        },
+        {
+          "quien": "hacedor",
+          "animacion": "Idle_Loop",
+          "donde": "junto a la cama",
+          "propuesta": true
+        }
+      ],
+      "textos": [
+        {
+          "en": 1,
+          "dur": 16,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Los días siguientes fueron extraños y dolorosos. Cuando Isthar finalmente despertó, sus ojos me miraron con la frialdad de quien observa a un desconocido. No había reconocimiento, no había memoria. Mi hija, mi Isthar, estaba ahí, pero no me conocía.",
+          "plano": {
+            "tipo": "primer_plano",
+            "ve": {
+              "personaje": "isthar"
+            },
+            "quien": "isthar",
+            "animacion": "Sitting_Idle_Loop",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 17.5,
+          "dur": 10,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "La situación me sobrepasaba completamente, así que hice lo único que sabía hacer: cuidarla, asegurarme de que se recuperara, intentar que se sintiera segura.",
+          "plano": {
+            "tipo": "primer_plano",
+            "ve": {
+              "personaje": "hacedor"
+            },
+            "quien": "hacedor",
+            "animacion": "Idle_Loop",
+            "propuesta": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "cap06_orange_y_flash",
+      "tipo": "pelicula",
+      "titulo": "Orange y Flash",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "finca",
+        "sala": "Jardín de la casita",
+        "propuesta": true
+      },
+      "duracionS": 46,
+      "camara": {
+        "tipo": "orbita",
+        "desde": "el jardín",
+        "hacia": "el Hacedor trabajando la tierra",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Fixing_Kneeling",
+          "donde": "arreglando el jardín",
+          "propuesta": true
+        },
+        {
+          "quien": "totovia",
+          "animacion": "Idle_Talking_Loop",
+          "donde": "junto a los chocobos",
+          "propuesta": true
+        },
+        {
+          "quien": "isthar",
+          "animacion": "Idle_Loop",
+          "donde": "con Flash",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "jardín tranquilo, aves",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 13,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Totovía, con su habitual serenidad y amabilidad, nos ayudó en todo momento. Me regaló el chocobo naranja —decidí llamarlo Orange— y sugirió que Isthar se quedara con Flash, el de plumaje amarillo.",
+          "plano": {
+            "tipo": "medio",
+            "ve": {
+              "personaje": "totovia"
+            },
+            "quien": "totovia",
+            "animacion": "Idle_Talking_Loop",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 14.5,
+          "dur": 15,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Volví a centrarme en arreglar el jardín de mi pequeña casa, en los trabajos manuales que siempre me habían ayudado a pensar. Luis, en su cuerpo robótico, intentaba ayudar a Isthar a recordar, trayéndole pequeños objetos, contándole historias.",
+          "plano": {
+            "tipo": "general",
+            "ve": {
+              "lugar": "Jardín de la casita"
+            },
+            "quien": "hacedor",
+            "animacion": "Fixing_Kneeling",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 30,
+          "dur": 14,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Pero había algo diferente en él ahora, como si el metal hubiera creado una barrera invisible entre sus emociones y su capacidad de expresarlas. Las ganas estaban ahí, pero algo se había perdido en la traducción.",
+          "plano": {
+            "tipo": "primer_plano",
+            "ve": {
+              "personaje": "luis"
+            },
+            "propuesta": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "cap06_las_naves",
+      "tipo": "pelicula",
+      "titulo": "Todo cambió el día que vimos las naves",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "finca",
+        "sala": "Jardín de la casita",
+        "propuesta": true
+      },
+      "duracionS": 43,
+      "camara": {
+        "tipo": "fija",
+        "desde": "el jardín",
+        "hacia": "el cielo",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Idle_Loop",
+          "donde": "mirando al cielo",
+          "propuesta": true
+        },
+        {
+          "quien": "totovia",
+          "animacion": "Idle_Talking_Loop",
+          "donde": "junto al Hacedor",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "motores, disparos láser, impacto lejano",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Todo cambió el día que vimos las naves.",
+          "plano": {
+            "tipo": "primer_plano",
+            "ve": {
+              "personaje": "hacedor"
+            },
+            "quien": "hacedor",
+            "animacion": "Idle_Loop",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 5.5,
+          "dur": 16,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Tres puntos brillantes surcaron el cielo en formación. Dos perseguían a una tercera. Los disparos láser rasgaron el aire antes de que pudiéramos procesarlo, y la nave perseguida se estrelló en algún lugar del bosque, levantando una columna de humo negro.",
+          "plano": {
+            "tipo": "subjetivo",
+            "ve": {
+              "objeto": "tres naves en formación y disparos láser en el cielo (cap. 6)"
+            },
+            "quien": "hacedor",
+            "animacion": "Idle_Loop",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 22,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Totovía identificó las naves como del mismo tipo: tecnología avanzada que no debería estar aquí.",
+          "plano": {
+            "tipo": "medio",
+            "ve": {
+              "personaje": "totovia"
+            },
+            "quien": "totovia",
+            "animacion": "Idle_Talking_Loop",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 29.5,
+          "dur": 12,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Pensamos inmediatamente en materiales. Al igual que con la cápsula de Isthar, un accidente así podría proporcionarnos componentes valiosos. Así que nos preparamos y partimos hacia el lugar del impacto.",
+          "plano": {
+            "tipo": "general",
+            "ve": {
+              "objeto": "columna de humo negro sobre el bosque (cap. 6)"
+            },
+            "quien": "hacedor",
+            "animacion": "Walk_Loop",
+            "propuesta": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "cap06_el_piloto",
+      "tipo": "jugable",
+      "titulo": "Mucho más que chatarra",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "selva",
+        "sala": "Nave estrellada",
+        "propuesta": true
+      },
+      "duracionS": 122,
+      "camara": {
+        "tipo": "libre",
+        "desde": "el borde de los restos",
+        "hacia": "el piloto",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Pistol_Aim_Down",
+          "donde": "frente al piloto",
+          "propuesta": true
+        },
+        {
+          "quien": "miguel_jr",
+          "animacion": "Pistol_Aim_Neutral",
+          "donde": "entre los restos",
+          "propuesta": true
+        },
+        {
+          "quien": "isthar",
+          "animacion": "Idle_Loop",
+          "donde": "detrás del Hacedor",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "restos humeantes, metal que cruje, selva húmeda",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Lo que encontramos fue mucho más que chatarra.",
+          "plano": {
+            "tipo": "general",
+            "ve": {
+              "objeto": "restos humeantes de la nave estrellada (cap. 6)"
+            },
+            "propuesta": true
+          }
+        },
+        {
+          "en": 5.5,
+          "dur": 12,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Entre los restos humeantes de la nave, una figura se movía. Iba completamente armado, con un traje de piloto y un casco cerrado que ocultaba por completo su rostro.",
+          "plano": {
+            "tipo": "medio",
+            "ve": {
+              "personaje": "miguel_jr"
+            },
+            "quien": "miguel_jr",
+            "animacion": "Idle_Loop",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 18,
+          "dur": 11,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Había algo en su postura, en la forma en que se movió al vernos, que me resultó perturbadoramente familiar. Pero no tuve tiempo de procesar ese pensamiento.",
+          "plano": {
+            "tipo": "primer_plano",
+            "ve": {
+              "personaje": "hacedor"
+            },
+            "quien": "hacedor",
+            "animacion": "Idle_Loop",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 29.5,
+          "dur": 15,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "La figura vio a Isthar, que nos acompañaba, y todo su cuerpo se tensó. En un movimiento fluido, desenfundó su arma y la apuntó hacia mí. No directamente—entre nosotros, como una advertencia. Su postura gritaba protección, rabia contenida, desesperación.",
+          "plano": {
+            "tipo": "medio",
+            "ve": {
+              "personaje": "miguel_jr"
+            },
+            "quien": "miguel_jr",
+            "animacion": "Pistol_Aim_Neutral",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 45,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—¡Isthar! —su voz sonó distorsionada por el casco, pero la emoción era inconfundible. La reconocía.",
+          "plano": {
+            "tipo": "primer_plano",
+            "ve": {
+              "objeto": "casco cerrado del piloto (cap. 6)"
+            },
+            "quien": "miguel_jr",
+            "animacion": "Pistol_Aim_Neutral",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 52.5,
+          "dur": 14,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Yo llevaba mi propia armadura, nada comparado con su equipo de piloto, pero suficiente. Mi mano se movió por instinto hacia mi arma. La tensión era palpable, como electricidad en el aire húmedo de la jungla.",
+          "plano": {
+            "tipo": "medio",
+            "ve": {
+              "personaje": "hacedor"
+            },
+            "quien": "hacedor",
+            "animacion": "Pistol_Aim_Down",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 67,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "No tenía idea de quién era este piloto; solo sabía que era una amenaza.",
+          "plano": {
+            "tipo": "subjetivo",
+            "ve": {
+              "personaje": "miguel_jr"
+            },
+            "quien": "hacedor",
+            "animacion": "Pistol_Aim_Down",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 74.5,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—¡Aléjate de mi hermana! —gritó, y mi sangre se heló.",
+          "plano": {
+            "tipo": "primer_plano",
+            "ve": {
+              "personaje": "miguel_jr"
+            },
+            "quien": "miguel_jr",
+            "animacion": "Pistol_Aim_Neutral",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 80,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Isthar dio un paso adelante, confundida, sin reconocerlo pero sintiendo algo en esas palabras.",
+          "plano": {
+            "tipo": "medio",
+            "ve": {
+              "personaje": "isthar"
+            },
+            "quien": "isthar",
+            "animacion": "Walk_Loop",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 87.5,
+          "dur": 10,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—No le vamos a hacer daño —intenté mantener mi voz calmada, aunque mi corazón latía desbocado—. Está con nosotros por su propia voluntad.",
+          "plano": {
+            "tipo": "primer_plano",
+            "ve": {
+              "personaje": "hacedor"
+            },
+            "quien": "hacedor",
+            "animacion": "Pistol_Aim_Down",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 98,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—¡Ella no me recuerda! ¡Le habéis hecho algo! —la rabia en su voz era real, visceral.",
+          "plano": {
+            "tipo": "primer_plano",
+            "ve": {
+              "personaje": "miguel_jr"
+            },
+            "quien": "miguel_jr",
+            "animacion": "Pistol_Aim_Neutral",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 105.5,
+          "dur": 15,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "¿Hermana? ¿Quién era este piloto? Vi cómo su dedo se tensaba en el gatillo. Vi a Isthar confundida, sin reconocer a quien la llamaba así. Vi a Luis preparándose para intervenir. Y tomé una decisión que sabía me perseguiría.",
+          "plano": {
+            "tipo": "detalle",
+            "ve": {
+              "objeto": "arma de energía (cap. 6)"
+            },
+            "quien": "hacedor",
+            "animacion": "Pistol_Aim_Neutral",
+            "propuesta": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "cap06_disparo",
+      "tipo": "jugable",
+      "titulo": "Disparé",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "selva",
+        "sala": "Nave estrellada",
+        "propuesta": true
+      },
+      "duracionS": 29,
+      "camara": {
+        "tipo": "libre",
+        "desde": "detrás del Hacedor",
+        "hacia": "el piloto",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Pistol_Shoot",
+          "donde": "frente al piloto",
+          "propuesta": true
+        },
+        {
+          "quien": "miguel_jr",
+          "animacion": "Hit_Knockback",
+          "donde": "cae al suelo",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "disparo de energía, un grito",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Disparé.",
+          "plano": {
+            "tipo": "detalle",
+            "ve": {
+              "objeto": "arma de energía (cap. 6)"
+            },
+            "quien": "hacedor",
+            "animacion": "Pistol_Shoot",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 5.5,
+          "dur": 13,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El impacto de energía le dio en la pierna, haciéndolo caer. No era mortal —había ajustado la potencia— pero suficiente para neutralizarlo. Se retorció en el suelo, intentando levantarse, maldiciendo entre dientes.",
+          "plano": {
+            "tipo": "medio",
+            "ve": {
+              "personaje": "miguel_jr"
+            },
+            "quien": "miguel_jr",
+            "animacion": "Hit_Knockback",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 19,
+          "dur": 8,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—¡Lo siento! —las palabras salieron antes de que pudiera detenerlas—. Lo siento mucho, pero no podía dejar que dispararas.",
+          "plano": {
+            "tipo": "primer_plano",
+            "ve": {
+              "personaje": "hacedor"
+            },
+            "quien": "hacedor",
+            "animacion": "Idle_Loop",
+            "propuesta": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "cap06_de_vuelta",
+      "tipo": "pelicula",
+      "titulo": "El camino de vuelta",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "selva",
+        "sala": "Jungla",
+        "propuesta": true
+      },
+      "duracionS": 29,
+      "camara": {
+        "tipo": "travelling",
+        "desde": "delante de la comitiva",
+        "hacia": "el piloto atado e Isthar sobre Flash",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Walk_Loop",
+          "donde": "junto al piloto atado",
+          "propuesta": true
+        },
+        {
+          "quien": "miguel_jr",
+          "animacion": "Walk_Loop",
+          "donde": "atado, protestando",
+          "propuesta": true
+        },
+        {
+          "quien": "isthar",
+          "animacion": "Sitting_Idle_Loop",
+          "donde": "sobre Flash",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "protestas del piloto, pasos, selva",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 12,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Lo atamos, no sin resistencia. Durante todo el camino de vuelta a la mansión, el piloto no dejó de protestar, de acusarme de haber hecho algo terrible a su hermana.",
+          "plano": {
+            "tipo": "travelling",
+            "ve": {
+              "personaje": "miguel_jr"
+            },
+            "quien": "miguel_jr",
+            "animacion": "Walk_Loop",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 13.5,
+          "dur": 14,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Isthar cabalgaba en silencio sobre Flash, observándonos con una mezcla de confusión y preocupación que me partía el alma. No lo reconocía, pero sus palabras parecían resonar en algún lugar profundo de su mente.",
+          "plano": {
+            "tipo": "medio",
+            "ve": {
+              "personaje": "isthar"
+            },
+            "quien": "isthar",
+            "animacion": "Sitting_Idle_Loop",
+            "propuesta": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "cap06_el_casco",
+      "tipo": "pelicula",
+      "titulo": "Mi mundo se detuvo",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "finca",
+        "sala": "Vestíbulo",
+        "propuesta": true
+      },
+      "duracionS": 49,
+      "camara": {
+        "tipo": "fija",
+        "desde": "detrás del piloto",
+        "hacia": "el Hacedor quitándole el casco",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Interact",
+          "donde": "quitando el casco",
+          "propuesta": true
+        },
+        {
+          "quien": "miguel_jr",
+          "animacion": "Sitting_Idle_Loop",
+          "donde": "atado en una silla",
+          "propuesta": true
+        },
+        {
+          "quien": "totovia",
+          "animacion": "Idle_Loop",
+          "donde": "a un lado",
+          "propuesta": true
+        }
+      ],
+      "textos": [
+        {
+          "en": 1,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Cuando llegamos a la mansión, con la ayuda de Totovía, le quité el casco.",
+          "plano": {
+            "tipo": "medio",
+            "ve": {
+              "objeto": "casco del piloto (cap. 6)"
+            },
+            "quien": "hacedor",
+            "animacion": "Interact",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 8.5,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Mi mundo se detuvo.",
+          "plano": {
+            "tipo": "primer_plano",
+            "ve": {
+              "personaje": "hacedor"
+            },
+            "quien": "hacedor",
+            "animacion": "Idle_Loop",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 13,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Miguel. Era Miguel. Mi hijo.",
+          "plano": {
+            "tipo": "primer_plano",
+            "ve": {
+              "personaje": "miguel_jr"
+            },
+            "quien": "miguel_jr",
+            "animacion": "Sitting_Idle_Loop",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 17.5,
+          "dur": 14,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El rostro que me miraba con furia y desconfianza era el de mi hijo, años mayor de lo que debería ser, pero inconfundiblemente él. Los mismos ojos, la misma mandíbula. Y no me reconocía.",
+          "plano": {
+            "tipo": "subjetivo",
+            "ve": {
+              "personaje": "miguel_jr"
+            },
+            "quien": "hacedor",
+            "animacion": "Idle_Loop",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 32,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—¿Quién demonios eres? —escupió—. ¿Qué le has hecho a mi hermana?",
+          "plano": {
+            "tipo": "primer_plano",
+            "ve": {
+              "personaje": "miguel_jr"
+            },
+            "quien": "miguel_jr",
+            "animacion": "Sitting_Talking_Loop",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 37.5,
+          "dur": 10,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Las palabras se me atascaron en la garganta. Acababa de dispararle a mi propio hijo. Y él no tenía ni idea de quién era yo.",
+          "plano": {
+            "tipo": "primer_plano",
+            "ve": {
+              "personaje": "hacedor"
+            },
+            "quien": "hacedor",
+            "animacion": "Idle_Loop",
+            "propuesta": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "cap06_cuarto_de_pensar",
+      "tipo": "pelicula",
+      "titulo": "El cuarto de pensar",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "finca",
+        "sala": "Cuarto de pensar",
+        "propuesta": true
+      },
+      "duracionS": 37,
+      "camara": {
+        "tipo": "fija",
+        "desde": "la puerta",
+        "hacia": "la cama y la mesa",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "totovia",
+          "animacion": "Idle_Talking_Loop",
+          "donde": "en la puerta",
+          "propuesta": true
+        },
+        {
+          "quien": "miguel_jr",
+          "animacion": "Sitting_Idle_Loop",
+          "donde": "en la cama",
+          "propuesta": true
+        }
+      ],
+      "textos": [
+        {
+          "en": 1,
+          "dur": 12,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Totovía evaluó la situación con esa sabiduría tranquila que parecía ir más allá de su apariencia. Sin dramatismo, sin juicios, simplemente decidió que Miguel necesitaba tiempo para calmarse y pensar.",
+          "plano": {
+            "tipo": "medio",
+            "ve": {
+              "personaje": "totovia"
+            },
+            "quien": "totovia",
+            "animacion": "Idle_Loop",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 13.5,
+          "dur": 11,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—El cuarto de pensar —dijo simplemente—. Tendrá todo lo que necesite: comida, agua, una cama cómoda. Pero necesita reflexionar antes de que alguien resulte herido de verdad.",
+          "plano": {
+            "tipo": "general",
+            "ve": {
+              "lugar": "Cuarto de pensar"
+            },
+            "quien": "totovia",
+            "animacion": "Idle_Talking_Loop",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 25,
+          "dur": 10,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "No era una prisión, me aseguró Totovía. Solo una pausa necesaria. Un espacio para que la rabia se enfriara y la razón pudiera abrirse paso.",
+          "plano": {
+            "tipo": "detalle",
+            "ve": {
+              "objeto": "cama cómoda del cuarto de pensar (cap. 6)"
+            },
+            "propuesta": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "cap06_la_herida",
+      "tipo": "jugable",
+      "titulo": "La herida que yo mismo había causado",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "finca",
+        "sala": "Cuarto de pensar",
+        "propuesta": true
+      },
+      "duracionS": 31,
+      "camara": {
+        "tipo": "libre",
+        "desde": "junto a la cama",
+        "hacia": "la pierna herida",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Fixing_Kneeling",
+          "donde": "curando la pierna",
+          "propuesta": true
+        },
+        {
+          "quien": "miguel_jr",
+          "animacion": "Sitting_Idle_Loop",
+          "donde": "en la cama",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "noche, silencio",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 17,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Esa noche, mientras curaba la herida que yo mismo había causado en la pierna de mi hijo —sin que él supiera quién era yo realmente— me pregunté cómo habíamos llegado a esto. Mis dos hijos, años mayores de lo que deberían ser.",
+          "plano": {
+            "tipo": "detalle",
+            "ve": {
+              "objeto": "botiquín (cap. 6)"
+            },
+            "quien": "hacedor",
+            "animacion": "Fixing_Kneeling",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 18.5,
+          "dur": 11,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Uno que me miraba con odio, creyéndome su enemigo. La otra observándome con ojos de extraña, sin memoria de quién era yo ni de quién era él.",
+          "plano": {
+            "tipo": "primer_plano",
+            "ve": {
+              "personaje": "miguel_jr"
+            },
+            "quien": "miguel_jr",
+            "animacion": "Sitting_Idle_Loop",
+            "propuesta": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "cap06_te",
+      "tipo": "pelicula",
+      "titulo": "Eso tendría que ser suficiente",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "finca",
+        "sala": "Salón del té",
+        "propuesta": true
+      },
+      "duracionS": 37,
+      "camara": {
+        "tipo": "fija",
+        "desde": "el salón",
+        "hacia": "el Hacedor ante la ventana",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Idle_Loop",
+          "donde": "mirando por la ventana",
+          "propuesta": true
+        },
+        {
+          "quien": "totovia",
+          "animacion": "Sitting_Idle_Loop",
+          "donde": "sirviendo el té",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "tazas, noche en el jardín",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 8,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Totovía había preparado té, como siempre hacía en momentos difíciles. Luis intentaba procesar la situación con su lógica robótica.",
+          "plano": {
+            "tipo": "medio",
+            "ve": {
+              "objeto": "juego de té (cap. 6)"
+            },
+            "quien": "totovia",
+            "animacion": "Sitting_Idle_Loop",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 9.5,
+          "dur": 12,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Y yo me quedé mirando por la ventana hacia mi pequeña casa junto al jardín que tanto había trabajado en restaurar, preguntándome si algún día mis hijos volverían a recordar.",
+          "plano": {
+            "tipo": "subjetivo",
+            "ve": {
+              "objeto": "ventana del salón hacia la casita (cap. 6)"
+            },
+            "quien": "hacedor",
+            "animacion": "Idle_Loop",
+            "propuesta": true
+          }
+        },
+        {
+          "en": 22,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Porque ellos no sabían quién era yo.",
+          "plano": {
+            "tipo": "primer_plano",
+            "ve": {
+              "personaje": "hacedor"
+            },
+            "propuesta": true
+          }
+        },
+        {
+          "en": 26.5,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Pero yo sí sabía quiénes eran ellos.",
+          "plano": {
+            "tipo": "general",
+            "ve": {
+              "lugar": "Salón del té"
+            },
+            "propuesta": true
+          }
+        },
+        {
+          "en": 31,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Y eso tendría que ser suficiente, por ahora.",
+          "plano": {
+            "tipo": "general",
+            "ve": {
+              "lugar": "Jardín de la casita"
+            },
+            "propuesta": true
+          }
+        }
+      ]
+    }
+  ],
+  "puntosDeTirada": [
+    {
+      "id": "cap06_refugio",
+      "tramo": "cap06_la_jungla",
+      "habilidad": "Supervivencia",
+      "dificultad": "normal",
+      "fallo": {
+        "modo": "tiempo",
+        "tiempo": {
+          "cantidad": 4,
+          "unidad": "horas"
+        }
+      },
+      "siExito": {
+        "texto": "Un refugio de ramas y nudos de scout: Isthar queda abrigada y seca."
+      },
+      "siFallo": {
+        "texto": "El primer refugio se viene abajo con la lluvia: vuelta a empezar."
+      },
+      "canon": "Construye el refugio y sobreviven los dos («Pero sobrevivimos»)."
+    },
+    {
+      "id": "cap06_la_pantera",
+      "tramo": "cap06_la_jungla",
+      "habilidad": "Alerta",
+      "dificultad": "dificil",
+      "fallo": {
+        "modo": "tiempo",
+        "tiempo": {
+          "cantidad": 2,
+          "unidad": "horas"
+        }
+      },
+      "siExito": {
+        "texto": "Los gruñidos se alejan: la pantera ronda, pero no se acerca."
+      },
+      "siFallo": {
+        "texto": "Una noche en vela, arma en mano, por cada sombra entre la maleza."
+      },
+      "canon": "La pantera solo se oye; no ataca en este capítulo."
+    },
+    {
+      "id": "cap06_calmarlo",
+      "tramo": "cap06_el_piloto",
+      "habilidad": "Persuasión",
+      "dificultad": "muy_dificil",
+      "fallo": {
+        "modo": "tiempo",
+        "tiempo": {
+          "cantidad": 1,
+          "unidad": "asaltos"
+        }
+      },
+      "siExito": {
+        "texto": "Duda un instante al oírte… pero no baja el arma."
+      },
+      "siFallo": {
+        "texto": "«¡Le habéis hecho algo!»: tus palabras le enfurecen más."
+      },
+      "canon": "El piloto no se calma, se acierte o no: el dedo se tensa en el gatillo y el Hacedor dispara."
+    },
+    {
+      "id": "cap06_disparo_pierna",
+      "tramo": "cap06_disparo",
+      "habilidad": "Distancia Corta",
+      "dificultad": "normal",
+      "fallo": {
+        "modo": "recursos",
+        "recursos": [
+          {
+            "recurso": "municion",
+            "cantidad": 1
+          }
+        ]
+      },
+      "siExito": {
+        "texto": "Potencia ajustada: el impacto le da en la pierna y cae."
+      },
+      "siFallo": {
+        "texto": "El primer disparo se pierde en los restos; el segundo le da en la pierna."
+      },
+      "canon": "Le da en la pierna, con la potencia ajustada: no es mortal."
+    },
+    {
+      "id": "cap06_curar_la_pierna",
+      "tramo": "cap06_la_herida",
+      "habilidad": "Primeros Auxilios",
+      "dificultad": "normal",
+      "fallo": {
+        "modo": "ambos",
+        "tiempo": {
+          "cantidad": 30,
+          "unidad": "minutos"
+        },
+        "recursos": [
+          {
+            "recurso": "dosis",
+            "cantidad": 1
+          }
+        ]
+      },
+      "siExito": {
+        "texto": "La herida queda limpia y vendada."
+      },
+      "siFallo": {
+        "texto": "La herida vuelve a sangrar: otra cura y otra dosis."
+      },
+      "canon": "Le cura la pierna esa noche; Miguel sigue sin saber quién es."
+    }
+  ],
+  "hitos": [
+    {
+      "id": "cap06_sobrevivir_la_jungla",
+      "texto": "Dos días en la jungla: Luis vuelve con dos chocobos e Isthar llega a la mansión.",
+      "cuando": {
+        "alTerminarTramo": "cap06_los_chocobos"
+      }
+    },
+    {
+      "id": "cap06_isthar_sin_memoria",
+      "texto": "Isthar despierta, pero no te reconoce.",
+      "cuando": {
+        "alTerminarTramo": "cap06_despierta"
+      }
+    },
+    {
+      "id": "cap06_orange",
+      "texto": "Totovía te regala a Orange; Flash es para Isthar.",
+      "cuando": {
+        "alTerminarTramo": "cap06_orange_y_flash"
+      }
+    },
+    {
+      "id": "cap06_la_nave_estrellada",
+      "texto": "Una nave perseguida se estrella en el bosque.",
+      "cuando": {
+        "alTerminarTramo": "cap06_las_naves"
+      }
+    },
+    {
+      "id": "cap06_miguel",
+      "texto": "El piloto es Miguel, tu hijo. Tampoco te reconoce.",
+      "cuando": {
+        "alTerminarTramo": "cap06_el_casco"
+      }
+    },
+    {
+      "id": "cap06_cuarto_de_pensar",
+      "texto": "Miguel se queda en el cuarto de pensar de Totovía.",
+      "cuando": {
+        "alTerminarTramo": "cap06_cuarto_de_pensar"
+      }
+    }
+  ],
+  "siguiente": {
+    "capitulo": 7,
+    "recorrido": "ruinas",
+    "url": "ruinas.html",
+    "nota": "El capítulo 7 (Ruinas y sombras) pasa a las falsas ruinas (ruinas.html), las mismas de la selva del capítulo 4."
+  },
+  "avisosCanon": [
+    "«Las palabras de Totovía sobre una enorme pantera que acechaba en el bosque»: en el capítulo 5 publicado Totovía no la menciona (solo se oyen «fieras»). Se deja literal.",
+    "«Chocobo» es el nombre de una criatura de Final Fantasy (Square Enix). El texto del blog se copia tal cual, pero si Orange y Flash llegan a tener modelo, debe ser un ave de diseño propio, sin imitar la de la saga. Conviene valorar si el nombre se queda en el material público.",
+    "El hijo se llama Miguel, y en el capítulo 3 el narrador también se llama «Miguel» (nombreEnCapitulo). Son personajes distintos: hacedor y miguel_jr.",
+    "El Hacedor aparece ya con «mi propia armadura» y un arma de energía de potencia ajustable que el blog no ha mostrado antes. Se asume que salen del taller de la casita (cap. 5); es una propuesta.",
+    "Los tramos jugables (refugio, el piloto, el disparo y la cura) los lleva el jugador como el Hacedor. Ningún fallo cambia lo que pasa: el piloto no se calma, el disparo le da en la pierna y no es mortal, y Miguel no reconoce a su padre. Calmarlo es muy difícil a propósito: el éxito solo le hace dudar.",
+    "enPantalla corrige solo en pantalla «parihüelas» → «parihuelas». «Racionalicé las provisiones» (por «racioné») se deja literal."
+  ],
+  "enPantalla": [
+    [
+      "parihüelas",
+      "parihuelas"
+    ]
+  ]
+}

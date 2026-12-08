@@ -269,6 +269,42 @@
             {
               "capitulo": 5,
               "cita": "oía el gruñido de las fieras y el rasgar de sus garras en alguna superficie"
+            },
+            {
+              "capitulo": 6,
+              "cita": "el otro de un naranja vibrante que parecía arder bajo los rayos de sol que se filtraban entre el dosel"
+            }
+          ]
+        },
+        {
+          "nombre": "Refugio",
+          "propuesta": true,
+          "citas": [
+            {
+              "capitulo": 6,
+              "cita": "Construí un refugio improvisado, mantuve a Isthar abrigada y seca como pude"
+            },
+            {
+              "capitulo": 6,
+              "cita": "La humedad era constante, opresiva, y el sonido de la selva nunca cesaba"
+            }
+          ]
+        },
+        {
+          "nombre": "Nave estrellada",
+          "propuesta": true,
+          "citas": [
+            {
+              "capitulo": 6,
+              "cita": "la nave perseguida se estrelló en algún lugar del bosque, levantando una columna de humo negro"
+            },
+            {
+              "capitulo": 6,
+              "cita": "Entre los restos humeantes de la nave, una figura se movía"
+            },
+            {
+              "capitulo": 6,
+              "cita": "Iba completamente armado, con un traje de piloto y un casco cerrado que ocultaba por completo su rostro"
             }
           ]
         }
@@ -281,18 +317,25 @@
         "calzada empedrada",
         "cápsula de salvamento con vapores (cap. 5)",
         "casa colonial al final de la calzada",
-        "ventana con cortina de la casa colonial"
+        "ventana con cortina de la casa colonial",
+        "refugio improvisado de ramas (cap. 6)",
+        "parihuelas improvisadas (cap. 6)",
+        "restos humeantes de la nave estrellada (cap. 6)",
+        "columna de humo negro (cap. 6)",
+        "casco cerrado del piloto (cap. 6)",
+        "arma de energía (cap. 6)"
       ],
       "clima": "tormenta tropical de noche (lluvia intensa, rayos, viento); amanecer despejado"
     },
     "finca": {
       "nombre": "La finca de Totovía",
       "capitulos": [
-        5
+        5,
+        6
       ],
       "mundo": "oasis",
       "url": "finca.html",
-      "nota": "Ya existe en teseo/ (finca.html). Citas del cap. 5 para contrastar el decorado; las salas que usa el cap. 5 son Jardín delantero, Jardín de la casita y Taller (propuesta).",
+      "nota": "Ya existe en teseo/ (finca.html). Citas de los caps. 5 y 6 para contrastar el decorado. El cap. 5 usa Jardín delantero, Jardín de la casita y Taller; el cap. 6, Jardín de la casita y cuatro salas de la mansión (propuesta): Dormitorio de Isthar, Vestíbulo, Cuarto de pensar y Salón del té.",
       "salas": [
         {
           "nombre": "Mansión",
@@ -359,6 +402,58 @@
               "cita": "la gran biblioteca de mi anfitrión, Totovía, quien coleccionaba estos y los atesoraba como joyas"
             }
           ]
+        },
+        {
+          "nombre": "Dormitorio de Isthar",
+          "propuesta": true,
+          "citas": [
+            {
+              "capitulo": 6,
+              "cita": "Cuando Isthar finalmente despertó, sus ojos me miraron con la frialdad de quien observa a un desconocido"
+            }
+          ]
+        },
+        {
+          "nombre": "Vestíbulo",
+          "propuesta": true,
+          "citas": [
+            {
+              "capitulo": 6,
+              "cita": "Cuando llegamos a la mansión, con la ayuda de Totovía, le quité el casco"
+            }
+          ]
+        },
+        {
+          "nombre": "Cuarto de pensar",
+          "propuesta": true,
+          "citas": [
+            {
+              "capitulo": 6,
+              "cita": "El cuarto de pensar"
+            },
+            {
+              "capitulo": 6,
+              "cita": "Tendrá todo lo que necesite: comida, agua, una cama cómoda"
+            },
+            {
+              "capitulo": 6,
+              "cita": "No era una prisión, me aseguró Totovía"
+            }
+          ]
+        },
+        {
+          "nombre": "Salón del té",
+          "propuesta": true,
+          "citas": [
+            {
+              "capitulo": 6,
+              "cita": "Totovía había preparado té, como siempre hacía en momentos difíciles"
+            },
+            {
+              "capitulo": 6,
+              "cita": "me quedé mirando por la ventana hacia mi pequeña casa junto al jardín que tanto había trabajado en restaurar"
+            }
+          ]
         }
       ],
       "objetos": [
@@ -366,7 +461,15 @@
         "chatarra, pequeños electrodomésticos, cables y piezas de robots",
         "manuales de los Antiguos",
         "cuerpo DummyBot de Luis",
-        "estela del meteoro en el cielo"
+        "estela del meteoro en el cielo",
+        "tres naves en formación y disparos láser en el cielo (cap. 6)",
+        "columna de humo negro sobre el bosque (cap. 6)",
+        "casco del piloto (cap. 6)",
+        "cuerdas con que atan al piloto (cap. 6)",
+        "cama cómoda del cuarto de pensar (cap. 6)",
+        "juego de té (cap. 6)",
+        "ventana del salón hacia la casita (cap. 6)",
+        "botiquín (cap. 6)"
       ]
     }
   }

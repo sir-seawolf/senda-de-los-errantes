@@ -10,6 +10,7 @@ capítulo, en el formato de `capitulo.schema.json`; el mismo formato servirá pa
 | `cap_03.json` | El Zippo II | pelicula | casa.html | 5 | 0 | `cap03_zippo_y_libro`, `cap03_rostro_en_pantalla` |
 | `cap_04.json` | Sonríe, esto no es una broma | pelicula | casa.html | 6 | 0 | `cap04_desconexion`, `cap04_la_casa_colonial` |
 | `cap_05.json` | La mansión del bosque | mixto | finca.html | 8 | 6 | `cap05_refugio_en_la_finca`, `cap05_cuerpo_para_luis`, `cap05_isthar`, `cap05_luis_se_adelanta` |
+| `cap_06.json` | El regreso | mixto | finca.html | 12 | 5 | `cap06_sobrevivir_la_jungla`, `cap06_isthar_sin_memoria`, `cap06_orange`, `cap06_la_nave_estrellada`, `cap06_miguel`, `cap06_cuarto_de_pensar` |
 
 ## El formato, en corto
 
@@ -75,7 +76,33 @@ jugador y su ficha del QS:
 - `enPantalla` corrige solo en pantalla cinco tildes del blog (ayudó, acompañó, llevó, él).
 - `siguiente`: capítulo 6, que sigue en `finca.html`.
 
-## Planos al ritmo del texto (`textos[].plano`, caps. 1 a 5)
+## Capítulo 6 · El regreso (`finca.html`, modo mixto)
+
+Película: Luis vuelve con dos chocobos y las parihuelas, Isthar despierta sin memoria, Orange y Flash, las
+naves en el cielo, el camino de vuelta con el piloto atado, el casco (es Miguel, el hijo), el cuarto de pensar y
+el té del final. Jugables:
+
+| Tramo | Sala | Tiradas | Fallo |
+|---|---|---|---|
+| `cap06_la_jungla` | selva · Refugio (nueva) | Supervivencia (normal) para el refugio; Alerta (difícil) por la pantera | 2-4 horas por grado |
+| `cap06_el_piloto` | selva · Nave estrellada (nueva) | Persuasión (muy difícil) para calmarlo | 1 asalto por grado |
+| `cap06_disparo` | selva · Nave estrellada | Distancia Corta (normal), el disparo a la pierna | 1 `municion` por grado |
+| `cap06_la_herida` | finca · Cuarto de pensar (nueva) | Primeros Auxilios (normal) para curarle | 30 minutos + 1 `dosis` por grado |
+
+- Fallar **nunca cambia el canon**. La pantera solo se oye. El piloto no se calma, porque acertar solo le hace
+  dudar. El disparo le da en la pierna y no es mortal; si se falla, se pierde un disparo y el segundo le da. Miguel
+  no reconoce a su padre.
+- Personajes nuevos: `miguel_jr` (el piloto; usa `miguel_jr.glb` de la línea de personajes), `orange` y `flash`
+  (los chocobos, sin modelo). Isthar ya está despierta y monta a Flash.
+- Animaciones de pistola para el enfrentamiento: `Pistol_Aim_Neutral` y `Pistol_Aim_Down`, `Pistol_Shoot` y
+  `Hit_Knockback` (el piloto cae). Todas van ya en `anim_teseo.glb`.
+- **`decorados.json`**: el decorado `selva` gana dos salas, Refugio y Nave estrellada. `finca` gana cuatro salas de la
+  mansión: Dormitorio de Isthar, Vestíbulo, Cuarto de pensar y Salón del té (con la ventana hacia la casita).
+  Todas son propuesta y llevan sus citas literales. También hay objetos nuevos, marcados «(cap. 6)».
+- `enPantalla` corrige solo en pantalla «parihüelas» → «parihuelas».
+- `siguiente`: capítulo 7 (Ruinas y sombras), en `ruinas.html`.
+
+## Planos al ritmo del texto (`textos[].plano`, caps. 1 a 6)
 
 Cada texto lleva un plano propuesto, y el reproductor cambia de plano en cada frase. El plano sale de lo que dice
 la frase:
@@ -114,3 +141,9 @@ que la animación esté en la biblioteca. Las animaciones nuevas que piden los p
 - **Cap. 5:** Totovía dice que la cápsula «caía a la Tierra», pero la finca está en Oasis (decisión del 7-12-2026). Se deja literal. ¿Es una forma de hablar de Totovía o un dato que hay que tener en cuenta?
 - **Cap. 5:** Los tramos jugables (taller, cápsula, jungla) los lleva el jugador como el Hacedor, con su ficha del QS. Cada fallo solo cuesta tiempo o componentes y nunca cambia lo que pasa en el capítulo: Isthar no despierta y las fieras no atacan. Es una propuesta: se pueden volver película quitando sus puntos de tirada.
 - **Cap. 5:** enPantalla corrige solo en pantalla las tildes del blog (ayudó, acompañó, llevó, él). El dato sigue literal. Si se quiere, se puede corregir también el MD del blog.
+- **Cap. 6:** «Las palabras de Totovía sobre una enorme pantera que acechaba en el bosque»: en el capítulo 5 publicado Totovía no la menciona (solo se oyen «fieras»). Se deja literal.
+- **Cap. 6:** «Chocobo» es el nombre de una criatura de Final Fantasy (Square Enix). El texto del blog se copia tal cual, pero si Orange y Flash llegan a tener modelo, debe ser un ave de diseño propio, sin imitar la de la saga. Conviene valorar si el nombre se queda en el material público.
+- **Cap. 6:** El hijo se llama Miguel, y en el capítulo 3 el narrador también se llama «Miguel» (nombreEnCapitulo). Son personajes distintos: hacedor y miguel_jr.
+- **Cap. 6:** El Hacedor aparece ya con «mi propia armadura» y un arma de energía de potencia ajustable que el blog no ha mostrado antes. Se asume que salen del taller de la casita (cap. 5); es una propuesta.
+- **Cap. 6:** Los tramos jugables (refugio, el piloto, el disparo y la cura) los lleva el jugador como el Hacedor. Ningún fallo cambia lo que pasa: el piloto no se calma, el disparo le da en la pierna y no es mortal, y Miguel no reconoce a su padre. Calmarlo es muy difícil a propósito: el éxito solo le hace dudar.
+- **Cap. 6:** enPantalla corrige solo en pantalla «parihüelas» → «parihuelas». «Racionalicé las provisiones» (por «racioné») se deja literal.
