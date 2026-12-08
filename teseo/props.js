@@ -11,19 +11,19 @@
       return new Promise(res=>{ const to=setTimeout(()=>res(null),120000); /* móviles y redes lentas: con varias figuras y 2 MB de catálogo puede tardar; mientras, se ven los muebles sencillos */ new T.GLTFLoader().load(base+man.ambientaciones[amb].archivo,g=>{ clearTimeout(to); const m={}; g.scene.children.forEach(c=>m[c.name]=c); res(m); },undefined,()=>{ clearTimeout(to); res(null); }); }); });
     return cache[amb]; }
   const info=(amb,n)=>man&&man.ambientaciones[amb]&&man.ambientaciones[amb].objetos.find(o=>o.nombre===n);
-  function poner(amb,n,x,y,z,ry,o){ o=o||{}; return cargar(amb).then(m=>{ if(!m||!m[n]) return null; const c=m[n].clone(true); c.position.set(x,y||0,z); c.rotation.y=ry||0; if(o.escala) c.scale.setScalar(o.escala);
+  function poner(amb,n,x,y,z,ry,o){ o=o||{}; return cargar(amb).then(m=>{ if(!m||!m[n]) return null; const c=new T.Group(); c.name=n; c.add(m[n].clone(true)); /* envoltorio: el nodo del GLB conserva su propia transformación (la cuantización de mallas guarda ahí escala y desplazamiento) */ c.position.set(x,y||0,z); c.rotation.y=ry||0; if(o.escala) c.scale.setScalar(o.escala);
       c.traverse(k=>{ if(k.isMesh){ k.castShadow=false; k.receiveShadow=false; } }); (o.par||window.SENDA&&SENDA.grp&&SENDA.grp()).add(c);
       const I=info(amb,n); if(I&&o.solido){ const w=I.medidas[0]*(o.escala||1)/2, d=I.medidas[2]*(o.escala||1)/2, cs=Math.abs(Math.cos(ry||0)), sn=Math.abs(Math.sin(ry||0)), hx=w*cs+d*sn, hz=w*sn+d*cs; o.solido.push([x-hx,z-hz,x+hx,z+hz]); }
-      if(I&&I.recorridoM){ c.userData.puerta={L:c.getObjectByName(n+'_hoja_L'),R:c.getObjectByName(n+'_hoja_R'),r:I.recorridoM,u:0,obj:0}; PUERTAS.push(c); }
+      if(I&&I.recorridoM){ const L=c.getObjectByName(n+'_hoja_L'), R=c.getObjectByName(n+'_hoja_R'); c.userData.puerta={L,R,L0:L?L.position.x:0,R0:R?R.position.x:0,r:I.recorridoM,u:0,obj:0}; PUERTAS.push(c); }
       return c; }); }
   // puertas automáticas: se deslizan solas hacia su estado
   const PUERTAS=[]; let last=performance.now();
   function puerta(c,ab){ if(c&&c.userData.puerta) c.userData.puerta.obj=ab?1:0; }
   (function tick(){ const now=performance.now(), dt=Math.min(0.05,(now-last)/1000); last=now; PUERTAS.forEach(c=>{ const p=c.userData.puerta; if(p.u===p.obj) return; p.u+=Math.sign(p.obj-p.u)*Math.min(Math.abs(p.obj-p.u),dt*2.2);
-      if(p.L) p.L.position.x=-p.r*p.u; if(p.R) p.R.position.x=p.r*p.u; }); requestAnimationFrame(tick); })();
+      if(p.L) p.L.position.x=p.L0-p.r*p.u; if(p.R) p.R.position.x=p.R0+p.r*p.u; }); requestAnimationFrame(tick); })();
   // armas en la mano: hijo del hueso montajeMano.hueso con posición × rigScale y rotación del manifiesto
   function enMano(G,arma){ return cargar('armas').then(m=>{ const d=G&&G.userData.modelo; if(!m||!m[arma]||!d) return null; const I=info('armas',arma), mm=I&&I.montajeMano; if(!mm) return null;
       let hueso=null, rs=1; d.m.traverse(k=>{ if(k.name===mm.hueso) hueso=k; if(k.userData&&k.userData.senda&&k.userData.senda.rigScale) rs=k.userData.senda.rigScale; }); if(!hueso) return null;
-      const a=m[arma].clone(true); a.position.fromArray(mm.posicion).multiplyScalar(rs); a.quaternion.fromArray(mm.rotacion); hueso.add(a); const prop=d.m.getObjectByName('arma'); if(prop) prop.visible=false; return a; }); }
+      const a=new T.Group(); a.add(m[arma].clone(true)); a.position.fromArray(mm.posicion).multiplyScalar(rs); a.quaternion.fromArray(mm.rotacion); hueso.add(a); const prop=d.m.getObjectByName('arma'); if(prop) prop.visible=false; return a; }); }
   window.SENDA_PROPS={cargar,poner,puerta,enMano,get manifest(){ return man; }};
 })();
