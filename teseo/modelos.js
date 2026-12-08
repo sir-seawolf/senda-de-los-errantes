@@ -43,5 +43,20 @@
   function verOjos(G,on){ const d=G&&G.userData.modelo; if(!d) return; d.ojos.forEach(mt=>{ if(mt.emissive){ mt.emissive.set(on?0x7fe3ff:0x000000); mt.emissiveIntensity=on?1.6:0; } }); }
   function paneles(G,on){ const d=G&&G.userData.modelo; if(d&&d.paneles) d.paneles.visible=!!on; }
   function tinte(G,mapa,o){ const d=G&&G.userData.modelo; if(!d) return; d.m.traverse(c=>{ if(!c.isMesh) return; if(o&&o.propio&&!c.userData.matPropio){ c.material=Array.isArray(c.material)?c.material.map(m=>m.clone()):c.material.clone(); c.userData.matPropio=1; } /* propio: cada clon con su color */ (Array.isArray(c.material)?c.material:[c.material]).forEach(mt=>{ const t=mapa[mt.name]; if(t==null) return; if(typeof t==='object'){ if(t.color!=null) mt.color.setHex(t.color).convertSRGBToLinear(); if(t.emissive!=null&&mt.emissive) mt.emissive.setHex(t.emissive).convertSRGBToLinear(); } else mt.color.setHex(t).convertSRGBToLinear(); /* glTF guarda el color en lineal */ }); }); } // recolorear por material (p. ej. el soldado por bando)
-  window.SENDA_MODELO={poner,anim,ojos:verOjos,paneles,cargar,tinte,biblioteca};
+  // andar por una ruta con los pasos acompasados al avance (sin patinar) y mirando hacia donde va.
+  // La biblioteca anda «en el sitio»; medido en el Hacedor (1,82 m): el pie de apoyo retrocede a ~1,05 m/s en Walk_Loop.
+  // ruta(G,[[x,z],…],{duracion?, vel?, anim?, alFinal?, altura?, y?(x,z)}) → {paso(dt) → true al llegar, total, vel}
+  const PASO={Walk_Loop:1.05,Walk_Carry_Loop:0.72,Crouch_Fwd_Loop:0.6};
+  function ruta(G,pts,o){ o=o||{}; const seg=[]; let tot=0; for(let i=1;i<pts.length;i++){ const l=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]); seg.push(l); tot+=l; }
+    const clip=o.anim||'Walk_Loop', nat=(PASO[clip]||1.05)*(o.altura||1.823)/1.823; let vel=o.vel||(o.duracion?tot/o.duracion:nat); vel=Math.max(nat*0.7,Math.min(nat*1.4,vel));
+    let s=0, fin=false, empez=false;
+    const R={total:tot, vel, get andando(){ return empez&&!fin; }, paso(dt){ if(fin||!seg.length) return true; const d=G.userData.modelo;
+      if(!empez){ empez=true; if(d&&d.actual!==clip){ d.actual=null; } anim(G,clip); } s=Math.min(tot,s+vel*dt);
+      let r=s, i=0; while(i<seg.length-1&&r>seg[i]){ r-=seg[i]; i++; } const a=pts[i], b=pts[i+1], f=seg[i]?Math.min(1,r/seg[i]):1, x=a[0]+(b[0]-a[0])*f, z=a[1]+(b[1]-a[1])*f;
+      G.position.x=x; G.position.z=z; if(o.y) G.position.y=o.y(x,z);
+      let da=Math.atan2(-(b[0]-a[0]),-(b[1]-a[1]))-G.rotation.y; da=Math.atan2(Math.sin(da),Math.cos(da)); G.rotation.y+=(s<=vel*dt*1.01)?da:da*Math.min(1,dt*7); /* gira con suavidad en las esquinas */
+      const ac=d&&d.acc[clip]; if(ac) ac.timeScale=vel/nat; /* las piernas al ritmo del avance */
+      if(s>=tot){ fin=true; if(ac) ac.timeScale=1; anim(G,o.alFinal||'Idle_Loop'); } return fin; } };
+    return R; }
+  window.SENDA_MODELO={poner,anim,ojos:verOjos,paneles,cargar,tinte,biblioteca,ruta,PASO};
 })();

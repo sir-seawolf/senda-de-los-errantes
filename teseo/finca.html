@@ -663,7 +663,7 @@ const CAP5=(()=>{ const G=new THREE.Group(); scene.add(G); const dk=cm(0x2a2218)
   };
   function ponerIsthar(k){ IST.visible=!!k&&okI; if(!k) return; const pos={capsula:[148.6,116.4,0.6],arrastra:[146.4,113.6,0.6],tras:[146,114,0.75],trocha:[124,92.3,2.3]}[k]; IST.position.set(pos[0],0,pos[1]); IST.rotation.y=pos[2]; an(IST,'LayToIdle',{congelar:0}); }
   window.SENDA_ESCENA={
-    preparar(tr,cap,o){ let p=PRE[tr.id]; if(p&&o&&o.comoPelicula&&p.peli) p=Object.assign({},p.peli); P=p; if(!p) return; p._t=0; if(p.hac) delete p.hac._q;
+    preparar(tr,cap,o){ let p=PRE[tr.id]; if(p&&o&&o.comoPelicula&&p.peli) p=Object.assign({},p.peli); P=p; if(!p) return; p._t=0; delete p._rw; if(p.hac){ delete p.hac._q; delete p.hac._r; } if(p.tot&&!Array.isArray(p.tot)) delete p.tot._r;
       if(lluvia0===null) lluvia0=RAIN; if(!!p.lluvia!==RAIN) document.getElementById('brain').click();
       met.visible=!!p.meteoro; TOT.visible=!!p.tot; HAC.visible=!!p.hac&&okH; ponerIsthar(p.isthar);
       if(p.jug){ window.__peliCam=false; px=p.jug[0]; pz=p.jug[1]; py=groundY(px,pz); yaw=p.jug[2]; pitch=-0.05; return; }
@@ -674,8 +674,8 @@ const CAP5=(()=>{ const G=new THREE.Group(); scene.add(G); const dk=cm(0x2a2218)
       humo.forEach(h=>{ const f=(h.userData.f+t*0.08)%1; h.position.set(150+f*1.5,0.8+f*7,118+f*0.6); h.scale.setScalar(0.5+f*2.2); h.material.opacity=0.35*(1-f); });
       if(p.jug){ if(p.isthar==='arrastra'&&IST.visible){ IST.position.set(px+Math.sin(yaw)*1.1,0,pz+Math.cos(yaw)*1.1); IST.rotation.y=yaw+Math.PI; } return; }
       if(p.viaje){ const k=Math.min(1,t/(D*0.85)); cam.position.set(L(p.cam[0],p.viaje[0],k),L(p.cam[1],p.viaje[1],k),L(p.cam[2],p.viaje[2],k)); cam.lookAt(...p.mira); }
-      const mover=(g,m,v)=>{ if(!m||!m.a) return; const k=Math.min(1,t/(D*0.6)); g.position.set(L(m.de[0],m.a[0],k),0,L(m.de[1],m.a[1],k)); g.rotation.y=Math.atan2(-(m.a[0]-m.de[0]),-(m.a[1]-m.de[1])); if(k>=1&&g===HAC&&!m._q){ m._q=1; an(HAC,'Idle_Loop'); } };
-      mover(HAC,p.hac); if(p.tot&&!Array.isArray(p.tot)) mover(TOT,p.tot);
+      const mover=(g,m)=>{ if(!m||!m.a) return; if(!m._r&&window.SENDA_MODELO&&SENDA_MODELO.ruta) m._r=SENDA_MODELO.ruta(g,[m.de,m.a],{duracion:D*0.6,anim:m.an||'Walk_Loop',altura:g===TOT?1.65:1.823}); if(m._r) m._r.paso(dt); }; /* a paso de verdad: sin patinar y mirando hacia donde va */
+      mover(HAC,p.hac); if(p._rw) p._rw.paso(dt); if(p.tot&&!Array.isArray(p.tot)) mover(TOT,p.tot);
       if(p.isthar==='tras'&&IST.visible){ const r=HAC.rotation.y; IST.position.set(HAC.position.x+Math.sin(r)*1.2,0,HAC.position.z+Math.cos(r)*1.2); IST.rotation.y=r+Math.PI; } /* la arrastra detrás */
       if(p.meteoro){ const k=((t-8)/9); met.visible=k>0&&k<1; met.position.set(L(40,150,k),L(60,4,k),L(140,118,k)); met.lookAt(150,0,118); met.rotateY(-Math.PI/2); } },
     diana(v){ const H=HAC.position, ag=P&&P.hac&&/Crouch/.test(P.hac.an||'');
@@ -691,7 +691,9 @@ const CAP5=(()=>{ const G=new THREE.Group(); scene.add(G); const dk=cm(0x2a2218)
     ocluye(p,m){ return ocluido(p,m,[HAC,TOT,IST]); },
     camara(p,m){ window.__peliCam=true; cam.position.set(p[0],p[1],p[2]); cam.lookAt(m[0],m[1],m[2]); },
     posCamara(){ return cam.position.toArray(); },
-    anim(q,n){ if(q==='hacedor') an(HAC,n); else if(q==='isthar') an(IST,n); },
+    anim(q,n){ const anda=/Walk|Jog|Sprint|Crouch_Fwd/.test(n);
+      if(q==='hacedor'){ if(anda){ if(!P||(P.hac&&P.hac._r)||P._rw||!window.SENDA_MODELO||!SENDA_MODELO.ruta) return; const r=HAC.rotation.y, x0=HAC.position.x, z0=HAC.position.z; P._rw=SENDA_MODELO.ruta(HAC,[[x0,z0],[x0-Math.sin(r)*2.4,z0-Math.cos(r)*2.4]],{anim:n}); return; } if((P&&P._rw&&P._rw.andando)||(P&&P.hac&&P.hac._r&&P.hac._r.andando)) return; an(HAC,n); } /* nunca anda en el sitio: si un plano pide andar, da unos pasos */
+      else if(q==='isthar'&&!anda) an(IST,n); },
     alTerminar(c){},
     salir(){ window.__peliCam=false; P=null; met.visible=TOT.visible=HAC.visible=IST.visible=false; if(lluvia0!==null&&RAIN!==lluvia0) document.getElementById('brain').click(); lluvia0=null; }
   };

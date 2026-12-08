@@ -51,9 +51,9 @@ body.pelij .card,body.pelij #avP{display:none!important}
   PTS.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b||b.disabled) return; if(b.dataset.p) tirarPunto(b.dataset.p); else if(b.dataset.a==='seguir'){ callar(); finTramo(); } });
   function finTramo(){ const tr=tramo(); const ps=comoPeli?(cap.puntosDeTirada||[]).filter(p=>p.tramo===tr.id).map(p=>p.id):[]; (cap.hitos||[]).forEach(h=>{ if(h.cuando&&(h.cuando.alTerminarTramo===tr.id||ps.includes(h.cuando.alAcertar))&&window.SENDA_AVENTURA) SENDA_AVENTURA.hito(h.id,h.texto); }); i++; empezarTramo(); }
   function frame(now){ raf=requestAnimationFrame(frame); const dt=Math.min(0.1,(now-last)/1000||0); last=now; t+=dt; const tr=tramo(); if(!tr) return;
-    try{ E().tick&&E().tick(dt,t,tr); }catch(e){} if(PL&&!jug){ if(PL.tipo==='travelling') moverPlano(); else E().camara(PL.a,PL.mira); }
+    try{ E().tick&&E().tick(dt,t,tr); }catch(e){} if(PL&&!jug) moverPlano(dt);
     if(hablando&&txt&&t>=txt.en+txt.dur-0.05){ t-=dt; } /* espera a que termine la frase */
-    const x=(tr.textos||[]).find(q=>t>=q.en&&t<q.en+q.dur)||null; if(x!==txt){ txt=x; if(x&&!jug) encuadre(x.plano); if(x){ const tx=nombrar(x.texto); sub.textContent=tx; decir(tx); sub.className='sub'+(x.voz==='rotulo'||x.voz==='pantalla'?' rot':''); sub.style.opacity=1; } else sub.style.opacity=0; }
+    const x=(tr.textos||[]).find(q=>t>=q.en&&t<q.en+q.dur)||null; if(x!==txt){ txt=x; if(x&&!jug) encuadre(x.plano,tr); if(x){ const tx=nombrar(x.texto); sub.textContent=tx; decir(tx); sub.className='sub'+(x.voz==='rotulo'||x.voz==='pantalla'?' rot':''); sub.style.opacity=1; } else sub.style.opacity=0; }
     if(!jug&&t>=(tr.duracionS||10)&&!hablando) finTramo(); }
   function cerrar(){ PL=null; callar(); cancelAnimationFrame(raf); O.style.display='none'; O.classList.remove('jug'); jug=false; document.body.classList.remove('peli','pelij'); try{ E().salir&&E().salir(); }catch(e){} }
   function terminar(completo){ comoPeli=false; ELG.style.display='none'; if(completo&&cap&&window.SENDA_AVENTURA){ const ta=cap.tiempoAventura; if(ta&&ta.cantidad) SENDA_AVENTURA.tiempo(ta.cantidad); try{ SENDA_AVENTURA.estado.capitulo=Math.max(SENDA_AVENTURA.estado.capitulo||1,(cap.siguiente&&cap.siguiente.capitulo)||cap.capitulo); SENDA_AVENTURA.guardar(); }catch(e){} }
@@ -70,24 +70,51 @@ body.pelij .card,body.pelij #avP{display:none!important}
       ELG.style.display='none'; O.querySelector('.ctl').style.display=''; c._elegido=true; reproducir(c); }; }
   // ---- un plano por frase (texto.plano: {tipo, ve:{personaje|objeto|lugar}, quien?, animacion?}): corte de cámara en cada frase.
   //      La página aporta SENDA_ESCENA.diana(ve) → {x,y,z, ry?, cam?:[x,y,z]} (o null: se queda su cámara), .camara(pos,mira) y .anim(quien,anim)
-  let PL=null;
+  // Normas mínimas de rodaje (8-12-2026):
+  //  1. Plano de situación: la primera frase de cada tramo abre más ancho y se acerca despacio al plano pedido.
+  //  2. Eje de acción (180°): todo el tramo se rueda desde el mismo lado del personaje; la cámara no salta al otro lado.
+  //  3. Regla de 30°: no se corta a un plano casi igual al anterior (mismo sujeto, menos de 30° de giro, tamaño parecido); se sigue con el que hay.
+  //  4. Duración mínima: ningún plano dura menos de 2,5 s.
+  //  5. Aire y tercios: los ojos en el tercio de arriba y más aire hacia donde mira o anda que detrás de la nuca.
+  //  6. Si el personaje anda, la cámara lo acompaña con el mismo ángulo (suavizado); no se queda clavada viendo cómo se va.
+  //  7. Cámara a la altura de los ojos en planos medios y cortos; el general, algo por encima.
+  let PL=null, lado=1, ultCorte=-99, trPL=null;
   const DIST={general:4.6,medio:2.3,primer_plano:1.0,detalle:0.65,travelling:3.2,subjetivo:0};
   const ALT={general:1.9,medio:1.55,primer_plano:0,detalle:0.45,travelling:1.6,subjetivo:0};
-  function encuadre(p){ const e=E(); if(!p||!e.diana||!e.camara){ PL=null; return; } const d=e.diana(p.ve||{}); if(p.quien&&p.animacion&&e.anim){ try{ e.anim(p.quien,p.animacion); }catch(_){} } if(!d){ PL=null; return; }
-    const tipo=p.tipo||'medio', esPer=!!(p.ve&&p.ve.personaje), cara=esPer?(d.alto||1.6)*0.93:0, mira=[d.x,d.y+(esPer?cara:0),d.z];
-    if(d.cam&&!esPer&&tipo!=='detalle'){ PL={de:d.cam.slice(),a:d.cam.slice(),mira,tipo}; e.camara(PL.de,mira); return; }
-    if(tipo==='subjetivo'){ const q=e.diana({personaje:p.quien||'hacedor'}); if(q){ const ex=mira[0]-q.x, ez=mira[2]-q.z, l=Math.hypot(ex,ez)||1; const o=[q.x+ex/l*0.4,q.y+(q.alto||1.7)*0.92,q.z+ez/l*0.4]; PL={de:o,a:o,mira,tipo}; e.camara(o,mira); return; } /* los ojos, un poco por delante de la cabeza */ }
+  const BAJA={general:0.55,medio:0.22,primer_plano:0.06,detalle:0,travelling:0.3}; /* cuánto por debajo de los ojos se apunta: así los ojos quedan en el tercio de arriba */
+  function fijar(P,d,ve,per){ P.d0=[d.x,d.y,d.z]; P.ve=ve; P.per=per; P.sh=[0,0,0]; P.mh=[0,0,0]; PL=P; ultCorte=t; E().camara(P.de,P.mira); }
+  function encuadre(p,tr,forzar){ const e=E(); if(!p||!e.diana||!e.camara){ PL=null; return; }
+    const nuevoTr=!!tr&&tr.id!==trPL; if(nuevoTr){ trPL=tr.id; lado=Math.random()<0.5?1:-1; PL=null; }
+    const d=e.diana(p.ve||{}); if(p.quien&&p.animacion&&e.anim){ try{ e.anim(p.quien,p.animacion); }catch(_){} } if(!d){ PL=null; return; }
+    let tipo=p.tipo||'medio'; const esPer=!!(p.ve&&p.ve.personaje), cara=esPer?(d.alto||1.6)*0.93:0;
+    // regla 4: si el plano anterior lleva menos de 2,5 s, no se corta todavía
+    if(PL&&!nuevoTr&&!forzar&&t-ultCorte<2.5) return;
+    if(d.cam&&!esPer&&tipo!=='detalle'){ const m=[d.x,d.y,d.z]; if(PL&&!nuevoTr&&PL.a+''===d.cam+'') return; fijar({de:d.cam.slice(),a:d.cam.slice(),mira:m,tipo},d,p.ve,false); return; }
+    if(tipo==='subjetivo'){ const q=e.diana({personaje:p.quien||'hacedor'}); if(q){ const m=[d.x,d.y+cara,d.z], ex=m[0]-q.x, ez=m[2]-q.z, l=Math.hypot(ex,ez)||1; const o=[q.x+ex/l*0.4,q.y+(q.alto||1.7)*0.92,q.z+ez/l*0.4]; fijar({de:o,a:o,mira:m,tipo},q,{personaje:p.quien||'hacedor'},true); return; } /* los ojos, un poco por delante de la cabeza */ }
     // de frente al personaje (ry: hacia −z con ry=0) o desde el lado de la cámara actual
-    let vx, vz; if(esPer&&d.ry!=null){ vx=-Math.sin(d.ry); vz=-Math.cos(d.ry); } else { const c=e.posCamara?e.posCamara():null; vx=c?c[0]-d.x:0.6; vz=c?c[2]-d.z:0.8; const l=Math.hypot(vx,vz)||1; vx/=l; vz/=l; }
+    let vx, vz, fx=0, fz=0; if(esPer&&d.ry!=null){ fx=-Math.sin(d.ry); fz=-Math.cos(d.ry); vx=fx; vz=fz; } else { const c=e.posCamara?e.posCamara():null; vx=c?c[0]-d.x:0.6; vz=c?c[2]-d.z:0.8; const l=Math.hypot(vx,vz)||1; vx/=l; vz/=l; }
     const D=(DIST[tipo]||2.3)+(d.r||0)+(esPer&&p.ve.objeto?0.3:0), h=esPer?cara+(tipo==='primer_plano'?0.02:ALT[tipo]-1.5):ALT[tipo];
-    // si algo tapa (una maceta, una columna), se prueba girando alrededor y, al final, desde más arriba
-    const prueba=(a,extra)=>{ const c=Math.cos(a), s2=Math.sin(a), ux=vx*c-vz*s2, uz=vx*s2+vz*c; return [d.x+ux*D+uz*D*0.25,d.y+Math.max(0.3,h)+(extra||0),d.z+uz*D-ux*D*0.25]; };
-    let pos=prueba(0); if(e.ocluye){ const C=[[0],[0.6],[-0.6],[1.2],[-1.2],[2.0],[-2.0],[0,0.8],[0.6,0.8],[-0.6,0.8],[0,1.6]]; for(const [a,x] of C){ const q=prueba(a,x); if(!e.ocluye(q,mira)){ pos=q; break; } } }
-    if(tipo==='travelling'){ const de=[d.x+vx*D*2,pos[1]+0.2,d.z+vz*D*2]; PL={de,a:pos,mira,tipo}; e.camara(de,mira); return; }
-    PL={de:pos,a:pos,mira,tipo}; e.camara(pos,mira); }
-  function moverPlano(){ if(!PL||PL.tipo!=='travelling'||!txt) return; const k=Math.min(1,(t-txt.en)/Math.max(1,txt.dur)); E().camara(PL.de.map((v,j)=>v+(PL.a[j]-v)*k),PL.mira); }
+    // regla 2: el desplazamiento lateral y los giros para esquivar lo que tapa van siempre hacia el mismo lado (lado)
+    const prueba=(a,extra,dd)=>{ dd=dd||D; a*=lado; const c=Math.cos(a), s2=Math.sin(a), ux=vx*c-vz*s2, uz=vx*s2+vz*c; return [d.x+ux*dd+uz*dd*0.3*lado,d.y+Math.max(0.3,h)+(extra||0),d.z+uz*dd-ux*dd*0.3*lado]; };
+    // regla 5: apunta un poco por debajo de los ojos y adelanta la mira hacia donde mira el personaje
+    const mira=esPer?[d.x+fx*D*0.12,d.y+cara-(BAJA[tipo]||0)*Math.min(1,D/2.3+0.3),d.z+fz*D*0.12]:[d.x,d.y,d.z];
+    let pos=prueba(0); if(e.ocluye){ const C=[[0],[0.6],[1.2],[2.0],[-0.5],[0,0.8],[0.6,0.8],[1.2,0.8],[0,1.6]]; for(const [a,x] of C){ const q=prueba(a,x); if(!e.ocluye(q,mira)){ pos=q; break; } } }
+    // regla 3: mismo sujeto, menos de 30° y tamaño parecido → no hay corte
+    if(PL&&!nuevoTr&&!forzar&&PL.ve&&JSON.stringify(PL.ve)===JSON.stringify(p.ve||{})&&PL.D){ const ax=PL.a[0]-PL.d0[0], az=PL.a[2]-PL.d0[2], bx=pos[0]-d.x, bz=pos[2]-d.z;
+      const ang=Math.acos(Math.max(-1,Math.min(1,(ax*bx+az*bz)/((Math.hypot(ax,az)||1)*(Math.hypot(bx,bz)||1))))), r=D/PL.D; if(ang<0.52&&r>0.7&&r<1.43) return; }
+    let de=pos, tp=tipo;
+    // regla 1: la primera frase del tramo abre más ancho y se acerca
+    if(nuevoTr&&tipo!=='general'&&tipo!=='subjetivo'){ de=prueba(0.25,0.5,D+3.2); if(e.ocluye&&e.ocluye(de,mira)) de=pos; else tp='travelling'; }
+    if(tipo==='travelling'){ de=[d.x+(pos[0]-d.x)*2,pos[1]+0.2,d.z+(pos[2]-d.z)*2]; tp='travelling'; }
+    const P={de,a:pos,mira,tipo:tp,D,p}; fijar(P,d,p.ve||{},esPer); }
+  // cada fotograma: travelling (de → a a lo largo de la frase) y, si el personaje se mueve, la cámara lo acompaña (regla 6)
+  function moverPlano(dt){ const e=E(), P=PL; let k=1; if(P.tipo==='travelling'&&txt){ k=Math.min(1,(t-txt.en)/Math.max(1,txt.dur*0.9)); k=k*k*(3-2*k); }
+    if(P.per){ const d=e.diana(P.ve); if(d){ const tg=[d.x-P.d0[0],d.y-P.d0[1],d.z-P.d0[2]], f=1-Math.exp(-dt*2.5), g=1-Math.exp(-dt*8); P.sh=P.sh.map((v,j)=>v+(tg[j]-v)*f); P.mh=P.mh.map((v,j)=>v+(tg[j]-v)*g); } }
+    const c=P.de.map((v,j)=>v+(P.a[j]-v)*k+P.sh[j]), m=P.mira.map((v,j)=>v+P.mh[j]); e.camara(c,m);
+    // si al moverse el personaje algo lo tapa (se mete en otra sala), se vuelve a encuadrar
+    if(P.per&&P.p&&e.ocluye){ P.oc=(e.ocluye(c,m)?(P.oc||0)+dt:0); if(P.oc>0.6&&t-ultCorte>1.5) encuadre(P.p,null,true); } }
   function cargar(url){ return fetch(url,{cache:'no-cache'}).then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); }); }
   function montar(){ document.body.appendChild(O); }
   if(document.readyState==='loading') addEventListener('DOMContentLoaded',montar); else montar();
-  window.SENDA_PELICULA={reproducir, cargar, jugar:url=>cargar(url).then(reproducir), get activo(){ return !!cap; }, _encuadre:encuadre};
+  window.SENDA_PELICULA={reproducir, cargar, jugar:url=>cargar(url).then(reproducir), get activo(){ return !!cap; }, _encuadre:encuadre, get _plano(){ return PL; }};
 })();
