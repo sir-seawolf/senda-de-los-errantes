@@ -203,11 +203,11 @@ function rrect(w,h,r){ const s=new THREE.Shape(); s.moveTo(-w/2+r,0); s.lineTo(w
 function wall(axis,at,a0,a1,y0,y1,holes,mat,side){ const T=0.1, o=side*0.05; holes=(holes||[]).filter(h=>h[1]>a0&&h[0]<a1).sort((p,q)=>p[0]-q[0]);
   const seg=(a,b,ya,yb)=>{ if(b-a<0.005||yb-ya<0.005) return; axis==='x'?box(at+o-T/2,a,at+o+T/2,b,ya,yb,mat):box(a,at+o-T/2,b,at+o+T/2,ya,yb,mat); };
   let c=a0; for(const h of holes){ seg(c,h[0],y0,y1); seg(h[0],h[1],y0,y0+h[2]); seg(h[0],h[1],y0+h[3],y1); c=Math.max(c,h[1]); } seg(c,a1,y0,y1); }
-function door(lvl,axis,at,c,pecio){ const y=FL[lvl]; const fr=new THREE.Shape(); fr.moveTo(-0.65,-0.02); fr.lineTo(0.65,-0.02); fr.lineTo(0.65,2.2); fr.lineTo(-0.65,2.2); fr.lineTo(-0.65,-0.02);
+function door(lvl,axis,at,c,pecio){ const y=FL[lvl]; const fr=new THREE.Shape(); fr.moveTo(-0.68,-0.02); fr.lineTo(0.68,-0.02); fr.lineTo(0.68,2.24); fr.lineTo(-0.68,2.24); fr.lineTo(-0.68,-0.02); /* el marco entra 3-4 cm en la pared y sobresale 2 cm por cada cara: sin caras coplanarias que parpadeen */
   const hole=rrect(1.0,2.0,0.16); fr.holes.push(new THREE.Path(hole.getPoints(12)));
-  const fg=new THREE.ExtrudeGeometry(fr,{depth:0.2,bevelEnabled:false}); fg.translate(0,0,-0.1); const f=new THREE.Mesh(fg,M.frame);
+  const fg=new THREE.ExtrudeGeometry(fr,{depth:0.24,bevelEnabled:false}); fg.translate(0,0,-0.12); const f=new THREE.Mesh(fg,M.frame);
   const lg=new THREE.ExtrudeGeometry(rrect(1.0,2.0,0.16),{depth:0.04,bevelEnabled:false}); lg.translate(0,0,-0.02); const leaf=new THREE.Mesh(lg,M.metal);
-  const strip=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.05,0.22),pecio?M.red:M.amb); strip.position.set(0,2.12,0);
+  const strip=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.05,0.28),pecio?M.red:M.amb); strip.position.set(0,2.12,0);
   const gg=new THREE.Group(); gg.add(f,leaf,strip); const hz=new THREE.Mesh(new THREE.BoxGeometry(1.0,0.02,0.2),M.haz); hz.position.set(0,0.011,0); gg.add(hz);
   if(axis==='x'){ gg.rotation.y=Math.PI/2; gg.position.set(at,y,c); } else gg.position.set(c,y,at); grp.add(gg);
   doorObjs.push({leaf,lvl,x:axis==='x'?at:c,z:axis==='x'?c:at,open:0,man:axis==='z',want:false}); } /* man: puerta de sala, se abre con el pulsador; las de paso (comedor, mando, hangar) son automáticas */
