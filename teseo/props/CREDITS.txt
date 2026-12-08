@@ -1,4 +1,5 @@
 Catálogo de objetos (assets/3d/props/)
 Quaternius, "Modular Sci-Fi MegaKit", "Sci-Fi Essentials Kit" y "Fantasy Props MegaKit" (Standard). Licencia CC0 1.0.
   https://quaternius.com
-Camilla y montaje de puertas: JUEGO_QS/tools/build_props.mjs.
+Geometría propia adicional de camas, almohadas, vajilla, bancos y otros objetos:
+  JUEGO_QS/tools/lib/propios.mjs; ensamblaje: JUEGO_QS/tools/build_props.mjs.

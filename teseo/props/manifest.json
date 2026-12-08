@@ -10,7 +10,7 @@
     "nave": {
       "titulo": "Nave (Teseo)",
       "archivo": "nave.glb",
-      "bytes": 2461536,
+      "bytes": 1523528,
       "objetos": [
         {
           "nombre": "puerta_automatica",
@@ -131,12 +131,12 @@
         {
           "nombre": "cama_nave",
           "medidas": [
-            3.226,
-            1,
-            6.452
+            0.95,
+            0.5,
+            2
           ],
-          "triangulos": 48,
-          "primitivas": 4,
+          "triangulos": 524,
+          "primitivas": 8,
           "origen": "propio (build_props.mjs)",
           "nota": "Catre metálico con colchón y manta."
         },
@@ -155,11 +155,11 @@
         {
           "nombre": "almohada",
           "medidas": [
-            0.619,
-            0.18,
+            0.55,
+            0.11,
             0.36
           ],
-          "triangulos": 12,
+          "triangulos": 440,
           "primitivas": 1,
           "origen": "propio (build_props.mjs)",
           "nota": "Almohada suelta."
@@ -167,9 +167,9 @@
         {
           "nombre": "manta",
           "medidas": [
-            0.971,
-            0.04,
-            0.629
+            0.85,
+            0.035,
+            0.55
           ],
           "triangulos": 12,
           "primitivas": 1,
@@ -179,9 +179,9 @@
         {
           "nombre": "mesa_comedor",
           "medidas": [
-            1.425,
-            0.76,
-            0.808
+            1.5,
+            0.8,
+            0.85
           ],
           "triangulos": 60,
           "primitivas": 5,
@@ -191,21 +191,21 @@
         {
           "nombre": "banco_comedor",
           "medidas": [
-            2.343,
-            0.45,
-            0.451
+            1.25,
+            0.538,
+            0.42
           ],
-          "triangulos": 404,
-          "primitivas": 2,
-          "origen": "Bench",
-          "nota": "Banco de comedor."
+          "triangulos": 72,
+          "primitivas": 6,
+          "origen": "propio (build_props.mjs)",
+          "nota": "Banco metálico de comedor con cojín."
         },
         {
           "nombre": "silla_nave",
           "medidas": [
-            0.398,
-            0.95,
-            0.398
+            0.48,
+            1.145,
+            0.48
           ],
           "triangulos": 72,
           "primitivas": 6,
@@ -215,21 +215,21 @@
         {
           "nombre": "bandeja",
           "medidas": [
-            1.257,
-            0.08,
-            0.8
+            0.45,
+            0.027,
+            0.32
           ],
-          "triangulos": 12,
-          "primitivas": 1,
+          "triangulos": 60,
+          "primitivas": 5,
           "origen": "propio (build_props.mjs)",
           "nota": "Bandeja metálica."
         },
         {
           "nombre": "plato_nave",
           "medidas": [
-            0.289,
-            0.02,
-            0.289
+            0.26,
+            0.018,
+            0.26
           ],
           "triangulos": 96,
           "primitivas": 1,
@@ -251,9 +251,9 @@
         {
           "nombre": "jarra_metal",
           "medidas": [
-            0.159,
-            0.22,
-            0.159
+            0.16,
+            0.222,
+            0.16
           ],
           "triangulos": 400,
           "primitivas": 2,
@@ -263,9 +263,9 @@
         {
           "nombre": "termo",
           "medidas": [
-            0.091,
-            0.25,
-            0.091
+            0.104,
+            0.285,
+            0.104
           ],
           "triangulos": 128,
           "primitivas": 2,
@@ -287,33 +287,33 @@
         {
           "nombre": "taza_teseo",
           "medidas": [
-            0.13,
-            0.1,
-            0.082
+            0.142,
+            0.11,
+            0.091
           ],
-          "triangulos": 288,
-          "primitivas": 2,
+          "triangulos": 304,
+          "primitivas": 3,
           "origen": "propio (build_props.mjs)",
           "nota": "Taza con emblema del Teseo."
         },
         {
           "nombre": "taza_hestia",
           "medidas": [
-            0.13,
-            0.1,
-            0.082
+            0.142,
+            0.11,
+            0.091
           ],
-          "triangulos": 288,
-          "primitivas": 2,
+          "triangulos": 304,
+          "primitivas": 3,
           "origen": "propio (build_props.mjs)",
           "nota": "Taza con emblema de Hestia."
         },
         {
           "nombre": "taza_lisa",
           "medidas": [
-            0.13,
-            0.1,
-            0.082
+            0.142,
+            0.11,
+            0.09
           ],
           "triangulos": 288,
           "primitivas": 2,
@@ -323,9 +323,9 @@
         {
           "nombre": "taza_desconchada",
           "medidas": [
-            0.13,
-            0.1,
-            0.082
+            0.142,
+            0.11,
+            0.09
           ],
           "triangulos": 288,
           "primitivas": 2,
@@ -347,9 +347,9 @@
         {
           "nombre": "escritorio_plegable",
           "medidas": [
-            0.866,
-            0.76,
-            0.433
+            0.9,
+            0.79,
+            0.45
           ],
           "triangulos": 36,
           "primitivas": 3,
@@ -371,21 +371,21 @@
         {
           "nombre": "banco_pasillo",
           "medidas": [
-            2.343,
-            0.45,
-            0.451
+            1.25,
+            0.538,
+            0.42
           ],
-          "triangulos": 404,
-          "primitivas": 2,
-          "origen": "Bench",
-          "nota": "Banco de pasillo."
+          "triangulos": 72,
+          "primitivas": 6,
+          "origen": "propio (build_props.mjs)",
+          "nota": "Banco metálico de pasillo con cojín."
         },
         {
           "nombre": "pantalla_pasillo",
           "medidas": [
-            1.487,
-            0.95,
-            0.113
+            0.72,
+            0.46,
+            0.055
           ],
           "triangulos": 24,
           "primitivas": 2,
@@ -395,9 +395,9 @@
         {
           "nombre": "senal_pasillo",
           "medidas": [
-            1.867,
-            0.8,
-            0.127
+            0.7,
+            0.3,
+            0.047
           ],
           "triangulos": 24,
           "primitivas": 2,
@@ -964,7 +964,7 @@
     "finca": {
       "titulo": "Finca victoriana",
       "archivo": "finca.glb",
-      "bytes": 2136604,
+      "bytes": 1407476,
       "objetos": [
         {
           "nombre": "sillon",
@@ -1113,9 +1113,9 @@
         {
           "nombre": "cafetera_italiana",
           "medidas": [
-            0.152,
-            0.22,
-            0.152
+            0.18,
+            0.26,
+            0.18
           ],
           "triangulos": 112,
           "primitivas": 2,
@@ -1125,9 +1125,9 @@
         {
           "nombre": "taza_loza",
           "medidas": [
-            0.156,
-            0.12,
-            0.099
+            0.142,
+            0.11,
+            0.09
           ],
           "triangulos": 288,
           "primitivas": 2,
@@ -1149,9 +1149,9 @@
         {
           "nombre": "porron",
           "medidas": [
-            0.227,
-            0.3,
-            0.21
+            0.259,
+            0.343,
+            0.24
           ],
           "triangulos": 336,
           "primitivas": 2,
@@ -1161,9 +1161,9 @@
         {
           "nombre": "cesta_mimbre",
           "medidas": [
-            0.7,
-            0.35,
-            0.7
+            0.36,
+            0.18,
+            0.36
           ],
           "triangulos": 32,
           "primitivas": 1,
@@ -1173,9 +1173,9 @@
         {
           "nombre": "ristra_ajos",
           "medidas": [
-            0.109,
-            0.45,
-            0.104
+            0.09,
+            0.37,
+            0.086
           ],
           "triangulos": 700,
           "primitivas": 5,
@@ -1185,9 +1185,9 @@
         {
           "nombre": "cantaro_barro",
           "medidas": [
-            0.343,
-            0.5,
-            0.343
+            0.36,
+            0.525,
+            0.36
           ],
           "triangulos": 416,
           "primitivas": 2,
@@ -1197,11 +1197,11 @@
         {
           "nombre": "almohada_lino",
           "medidas": [
-            0.619,
-            0.18,
+            0.55,
+            0.11,
             0.36
           ],
-          "triangulos": 12,
+          "triangulos": 440,
           "primitivas": 1,
           "origen": "propio (build_props.mjs)",
           "nota": "Almohada de lino."
@@ -1209,9 +1209,9 @@
         {
           "nombre": "colcha",
           "medidas": [
-            0.971,
-            0.04,
-            0.629
+            0.85,
+            0.035,
+            0.55
           ],
           "triangulos": 12,
           "primitivas": 1,
