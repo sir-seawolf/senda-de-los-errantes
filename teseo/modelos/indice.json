@@ -81,6 +81,16 @@
       "archivo": "crix.glb",
       "altura": 1.78,
       "nota": "Crix, el camarero del bar de Oasis: calvo, camisa verde, ojo biónico cian; animaciones idle, walk, sit, Idle_Talking_Loop, Sitting_Talking_Loop, Interact; nodos ojos, ojo_bionico"
+    },
+    {
+      "archivo": "pd_pequeno.glb",
+      "altura": 0.9,
+      "nota": "PD pequeño (droide de mantenimiento); animaciones idle, walk, Interact, reparación, recogida y agachado"
+    },
+    {
+      "archivo": "droide_plateado.glb",
+      "altura": 0.9,
+      "nota": "droide plateado, variante metálica del PD pequeño (mismo rig y animaciones)"
     }
   ]
 }

@@ -13,6 +13,9 @@ totovia.glb — Totovía. Cuerpo, pelo y barba: Quaternius, Universal Base Chara
   Túnica, bordados, faja, materiales y montaje: proyecto La Senda de los Errantes. Esqueleto y animaciones: Quaternius (CC0).
 hacedor_oasis.glb — El Hacedor · etapa inicial de Oasis. Cuerpo y pelo: Quaternius, Universal Base Characters (Standard). CC0 1.0.
   Abrigo, brazal rúnico, bastón, materiales y montaje: proyecto La Senda de los Errantes. Esqueleto y animaciones: Quaternius (CC0).
+pd_pequeno.glb — PD pequeño: modelo y materiales del proyecto La Senda de los Errantes; dirección visual inspirada por Quaternius «Animated Robot» (CC0 1.0).
+  Rig y animaciones: Quaternius UAL 1 y 2, CC0 1.0.
+droide_plateado.glb — Droide plateado, derivado del PD pequeño (mismo rig). Base: Quaternius «Animated Robot», CC0 1.0. Acabado: proyecto La Senda de los Errantes.
 anim_teseo.glb — Animaciones: Quaternius, "Universal Animation Library" 1 y 2 (Standard). CC0 1.0.
 
 CC0 1.0 (dominio público): https://creativecommons.org/publicdomain/zero/1.0/

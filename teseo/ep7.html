@@ -412,7 +412,10 @@ function pd(x,z,y,ry,num,col){ const g=new THREE.Group(), add=(geo,m,a,b,c,rx,rz
   const body=cm(col||0xd8d2c0); add(new THREE.CylinderGeometry(0.2,0.24,0.62,12),body,0,0.62,0); add(new THREE.SphereGeometry(0.17,14,10),M.white,0,1.05,0); add(new THREE.BoxGeometry(0.06,0.05,0.26),M.cyan,0.15,1.07,0);
   add(new THREE.CylinderGeometry(0.21,0.21,0.06,12),M.dark,0,0.92,0); [-0.26,0.26].forEach(zz=>{ add(new THREE.BoxGeometry(0.07,0.42,0.07),M.frame,0,0.62,zz,0,0.15); add(new THREE.BoxGeometry(0.1,0.06,0.1),M.dark,0.05,0.4,zz); });
   [-0.12,0.12].forEach(zz=>add(new THREE.BoxGeometry(0.14,0.32,0.1),M.dark,0,0.16,zz)); if(num!=null){ const t=txt(['PD '+num],128,64,'#e8e2cf','#2a1e12','700 44px "Barlow Condensed",Inter,sans-serif'); add(new THREE.PlaneGeometry(0.22,0.11),S(0xffffff,0,0.6,{map:t}),0.205,0.7,0).rotation.y=Math.PI/2; }
-  g.position.set(x,y,z); g.rotation.y=ry; (cur||grp).add(g); const l=Math.round((y-0.01)/4.5); if(obst[l]) obst[l].push([x-0.25,z-0.3,x+0.25,z+0.3]); return g; }
+  g.position.set(x,y,z); g.rotation.y=ry; (cur||grp).add(g); const l=Math.round((y-0.01)/4.5); if(obst[l]) obst[l].push([x-0.25,z-0.3,x+0.25,z+0.3]); PDS.push({g,num}); return g; }
+// los PD con modelo GLB (línea de personajes): el PD pequeño y, los de número impar, el droide plateado; miran a +X como la figura sencilla
+const PDS=[]; addEventListener('load',()=>{ if(!window.SENDA_MODELO) return; PDS.forEach(({g,num},i)=>{ const sub=new THREE.Group(); sub.rotation.y=-Math.PI/2; g.add(sub); const antes=g.children.filter(c=>c!==sub);
+  SENDA_MODELO.poner('modelos/'+((num||i)%2?'droide_plateado':'pd_pequeno')+'.glb',[sub],{altura:0.9,anim:'idle',ms:20000}).then(ok=>{ if(ok) antes.forEach(c=>c.visible=false); }); }); });
 function moto(x,z,ry){ const g=new THREE.Group(), add=(geo,m,a,b,c,rx,ry2,rz)=>{ const o=new THREE.Mesh(geo,m); o.position.set(a,b,c); o.rotation.set(rx||0,ry2||0,rz||0); g.add(o); return o; };
   [-0.9,0.9].forEach(a=>{ add(new THREE.TorusGeometry(0.42,0.13,10,24),M.dark,a,0.45,0); add(new THREE.CylinderGeometry(0.2,0.2,0.2,14),M.steel,a,0.45,0,Math.PI/2); });
   add(new THREE.BoxGeometry(1.5,0.45,0.5),cm(0x8a2f25),0,0.95,0); add(new THREE.BoxGeometry(0.8,0.3,0.6),cm(0x3f4d55),-0.55,1.2,0,0,0,0.3); add(new THREE.BoxGeometry(0.7,0.14,0.42),M.fab,0.35,1.25,0);
@@ -1095,6 +1098,7 @@ window.SENDA={particulas:()=>({polvo:{color:0xd8e4ec},chispas:[[0.6,1.0,31.0]]})
 <script src="viaje.js"></script>
 <script src="sfx.js"></script>
 <script src="estetica.js"></script>
+<script src="modelos.js"></script>
 <script src="props.js"></script>
 <script src="perf.js"></script>
 <script src="particulas.js"></script>
