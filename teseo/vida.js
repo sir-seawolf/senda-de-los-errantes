@@ -80,6 +80,7 @@
         h.rotation.y+=(ly-h.rotation.y)*Math.min(1,dt*4); g.userData.rig.bub.visible=p.habla>0&&Math.sin(T*6)>-0.6; if(p.habla>0) p.habla-=dt;
         if(g.userData.glb){ const st=p.st, sent=st==='sit'||st==='sittalk'||st==='sitdrink', pv=g.userData.modelo&&g.userData.modelo.m.parent;
           SENDA_MODELO.anim(g,st==='walk'?'walk':st==='talk'?'Idle_Talking_Loop':st==='sittalk'?'Sitting_Talking_Loop':sent?'sit':'idle');
+          { const d=g.userData.modelo, w=d&&d.acc.walk; if(w) w.timeScale=Math.max(0.7,Math.min(2.2,(p.miedo>0?3.2:p.vel||1.15)/(1.05*(g.userData.alto||1.72)/1.823))); } /* pasos al ritmo del avance */
           if(pv){ const k=(g.userData.alto||1.72)/1.72, ty=sent?Math.max(0,(g.userData.seat||0.5)-0.08-0.36*k):0, tz=sent?-0.22*k:0; /* k: figuras más bajas (Robogato) */ pv.position.y+=(ty-pv.position.y)*Math.min(1,dt*6); pv.position.z+=(tz-pv.position.z)*Math.min(1,dt*6); } } // asiento: la animación «sit» deja la pelvis a 0,41 m y algo atrás
         else if(!lejos) pose(g,p.miedo>0&&p.st==='walk'?'run':p.st,T+(p.seed||(p.seed=R()*9)),dt,p.ph); }
       requestAnimationFrame(tick); }
