@@ -1,0 +1,58 @@
+/* ruinas_combate.js — combate por actuaciones en las ruinas de Oasis (caps. 4 y 7), con SENDA_COMBATE.
+   Si un federal te descubre (la alarma llega al máximo), en vez de huir a la jungla empieza un combate en una zona
+   de unos 50×50 m alrededor del encuentro. Coberturas: detectadas por rayos contra las mallas de la escena; solidez
+   por material (combate/coberturas/ruinas.json). Puestos de la IA: generados alrededor de los obstáculos.
+   Salidas: ganas (los federales caen y sigues con el sigilo), te retiras (acción «Huir a la jungla») o llegas a
+   tu suelo de canon sin nadie que te cubra: huyes a la jungla como antes (te vieron una vez más).
+   Necesita el parche de ruinas.html (window.SENDA.ruinas), reglas/reglas.js y combate.js. ruinas.html#sigilo
+   desactiva el combate (vuelve el comportamiento anterior). */
+(function(){
+  const T=window.SENDA&&window.SENDA.ruinas, SC=window.SENDA_COMBATE; if(!T||!SC||!window.SENDA_REGLAS||location.hash==='#sigilo') return;
+  const THREE=T.THREE, get=u=>fetch('combate/'+u).then(r=>{ if(!r.ok) throw new Error(u+' ('+r.status+')'); return r.json(); });
+  let D=null, CB=null; const VEL=Math.min(20,Math.max(1,+new URLSearchParams(location.search).get('vel')||1));
+  const listo=Promise.all([get('fichas/hacedor.json'),get('fichas/federal.json'),get('perfiles/federal.json'),get('coberturas/ruinas.json')])
+    .then(([hac,fed,pf,cob])=>{ D={hac,fed,pf,cob}; }).catch(e=>{ console.warn('ruinas_combate: sin datos de combate, sigue el sigilo de siempre',e); });
+  const SOL={ninguna:0,parcial:1,solida:2,total:3};
+  // cajas a partir de las mallas de la escena (sin los federales), dentro de la zona
+  function cajasDeEscena(zona){ const nom=new Map(); Object.keys(T.M).forEach(k=>nom.set(T.M[k],k)); const guardias=new Set(T.GUARDS.map(G=>G.g)), out=[], b=new THREE.Box3();
+    T.grp.updateMatrixWorld(true);
+    T.grp.traverse(m=>{ if(!m.isMesh||!m.geometry) return; for(let p=m.parent;p;p=p.parent) if(guardias.has(p)) return;
+      const ty=m.geometry.type; if(ty!=='BoxGeometry'&&ty!=='CylinderGeometry') return;
+      b.setFromObject(m); if(b.max.x<zona[0]||b.min.x>zona[2]||b.max.z<zona[1]||b.min.z>zona[3]) return; if(b.max.y-b.min.y<0.3||b.max.y<0.3) return;
+      const k=nom.get(m.material), s=k&&D.cob.materiales[k]!=null?D.cob.materiales[k]:D.cob.solidezPorDefecto;
+      if(m.material&&m.material.isMeshBasicMaterial) return;
+      out.push({x0:b.min.x,z0:b.min.z,x1:b.max.x,z1:b.max.z,y0:b.min.y,y1:b.max.y,solidez:SOL[s]||0,transparente:s==='ninguna',material:k}); });
+    return SC.espacio.marcarCajas(out,D.cob.piezas,D.cob.solidezPorDefecto).map((c,i)=>Object.assign(c,{transparente:out[i].transparente||c.transparente})); }
+  function caer(G){ G.down=true; G.lamp.visible=G.pool.visible=false; G.sp.intensity=0; if(G.g.userData.modelo&&window.SENDA_MODELO) SENDA_MODELO.anim(G.g,'Death01'); else { G.g.rotation.set(-Math.PI/2,G.g.rotation.y,0); G.g.position.y=0.18; } }
+  function empezar(vistos){ if(!D||CB||T.UNDER) return false; const q=T.p, R=D.cob.tamano/2, zona=[q.px-R,q.pz-R,q.px+R,q.pz+R];
+    const enem=T.GUARDS.filter(G=>!G.down&&(vistos.includes(G)||Math.hypot(G.g.position.x-q.px,G.g.position.z-q.pz)<30)); if(!enem.length) return false;
+    const cajas=cajasDeEscena(zona), cen=enem.reduce((a,G)=>({x:a.x+G.g.position.x/enem.length,z:a.z+G.g.position.z/enem.length}),{x:0,z:0});
+    const puestos=SC.espacio.generarPuestos(cajas,{x:cen.x,y:0,z:cen.z},{zona,libre:(x,z)=>T.libre(x,z),y:0,paso:1.5}).slice(0,60);
+    T.sigilo(false); window.SFX&&SFX('alarm'); T.say('¡Alto! ¡Federales! Te han visto. No hay tiempo de huir: a cubierto.');
+    const c3=(c,h)=>{ const p=CB.api.pos(c); return new THREE.Vector3(p.x,p.y+h,p.z); }, BEAMS=[];
+    function beam(a,b,col){ const d=b.clone().sub(a), L=d.length(), m=new THREE.Mesh(new THREE.BoxGeometry(0.04,0.04,L),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:0.95,blending:THREE.AdditiveBlending,depthWrite:false})); m.position.copy(a).add(b).multiplyScalar(0.5); m.lookAt(b); T.scene.add(m); BEAMS.push([m,0.14]); }
+    const hook=dt=>{ if(CB) CB.tick(dt); for(let i=BEAMS.length-1;i>=0;i--){ BEAMS[i][1]-=dt; BEAMS[i][0].material.opacity=Math.max(0,BEAMS[i][1]*7); if(BEAMS[i][1]<=0){ const m=BEAMS[i][0]; T.scene.remove(m); m.geometry.dispose(); m.material.dispose(); BEAMS.splice(i,1); } } };
+    T.HOOKS.push(hook);
+    const porObj=new Map(enem.map(G=>[G.g,G])), A={andar:'walk',correr:'walk',quieto:'Pistol_Aim_Neutral',apuntar:'Pistol_Aim_Neutral',disparo:'Pistol_Shoot',golpe:'Pistol_Shoot'};
+    const E={ THREE, scene:T.scene, camara:T.cam, cajas, libre:(x,z)=>T.libre(x,z)&&x>zona[0]&&x<zona[2]&&z>zona[1]&&z<zona[3], sueloEn:()=>0,
+      posJugador:()=>{ const p=T.p; return {x:p.px,y:0,z:p.pz}; }, colocarJugador:p=>T.setP({px:p.x,pz:p.z}), bloquearJugador:v=>T.lock(v), decir:x=>T.say(x),
+      disparo(a,b,r,tipo){ if(tipo==='cc'){ window.SFX&&SFX(r.impacto?'hit':'clang'); return; } const pa=c3(a,a.jugador?1.3:1.35), pb=c3(b,1.1); if(!r.exito){ pb.x+=(Math.random()-0.5)*2.4; pb.y+=(Math.random()-0.5); pb.z+=(Math.random()-0.5)*2.4; } beam(pa,pb,a.bando==='enemigo'?0xffb648:0x9fe8ff); window.SFX&&SFX('laser'); },
+      anim(c,n){ const G=c.obj&&porObj.get(c.obj); if(G&&G.g.userData.modelo&&window.SENDA_MODELO) SENDA_MODELO.anim(G.g,A[n]||'idle'); },
+      mirar(c){ const G=c.obj&&porObj.get(c.obj); if(G){ const p=T.p; G.g.rotation.y=Math.atan2(-(p.px-G.g.position.x),-(p.pz-G.g.position.z)); } },
+      caer(c){ const G=c.obj&&porObj.get(c.obj); if(G) caer(G); },
+      herido(c){ if(c.jugador){ const a=document.getElementById('alarm'); if(a){ a.style.opacity='0.9'; setTimeout(()=>a.style.opacity='0',400); } window.SFX&&SFX('impact'); } } };
+    let i=0;
+    const cmb=[{ficha:D.hac,bando:'pj',jugador:true,canon:true,arma:'uzi'}].concat(enem.map(G=>({id:'f'+(++i),nombre:'Federal '+i,corto:'F'+i,ficha:D.fed,perfil:Object.assign({},D.pf),bando:'enemigo',obj:G.g})));
+    let salida='victoria';
+    CB=SC.iniciar({ escena:E, combatientes:cmb, puestos, velocidad:VEL, canon:{suelo:true,eventos:[]}, finSinEnemigos:true, guardarEnAventura:false, maxRondas:20,
+      alInicioRonda:(r,api)=>{ const f=api.combatientes.filter(c=>c.bando==='enemigo'); if(f.filter(c=>c.muerto).length*2>=f.length) f.forEach(c=>{ if(!c.muerto&&c.perfil.base!=='defensive'){ c.perfil=Object.assign({},c.perfil,{base:'defensive',noAvanza:true}); api.log(c.corto+' se repliega: han caído la mitad.','mov'); } }); },
+      accionesEscena:()=>[{id:'huir',texto:'Huir a la jungla',nota:'Dejas el combate: vuelves al sendero y los federales siguen en su sitio.',fn:async api=>{ salida='huida'; api.terminar('huida'); }}],
+      alTerminar:res=>{ const i=T.HOOKS.indexOf(hook); if(i>=0) T.HOOKS.splice(i,1); CB=null; T.lock(false);
+        if(res.motivo==='victoria'){ T.sigilo(true); T.say('Los federales caen. Silencio otra vez… ¿cuánto tardarán en echarlos de menos?'); }
+        else { // huida voluntaria o suelo sin nadie que te cubra: como antes, a la jungla
+          T.sigilo(true); T.huir(res.motivo==='huida'?'Te escabulles entre los escombros y vuelves al sendero.':''+(res.motivo==='limite'?'Llegan refuerzos federales: te escabulles entre los escombros y vuelves al sendero.':'Caes, te arrastras a cubierto y huyes a la jungla. Vuelves a intentarlo desde el sendero.')); }
+        window.dispatchEvent(new CustomEvent('senda:evento',{detail:{lugar:'ruinas',tipo:'combate',resultado:res.motivo,rondas:res.rondas}})); } });
+    CB.on(ev=>{ if(ev.tipo==='suelo'&&ev.datos.id==='hacedor') setTimeout(()=>{ if(CB) CB.terminar('suelo'); },1200); });
+    window.__RC=CB; return true; }
+  window.SENDA_RUINAS_COMBATE={ visto:vistos=>empezar(vistos), empezar:()=>listo.then(()=>empezar([])), get activo(){ return !!CB; }, get combate(){ return CB; } };
+})();

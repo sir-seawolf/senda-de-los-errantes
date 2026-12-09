@@ -1,0 +1,90 @@
+{
+  "id": "hacedor",
+  "nombre": "El Hacedor",
+  "corto": "Hacedor",
+  "fuente": "Drive · hacedor.json (transcripción del escaneo de su ficha)",
+  "leyenda": {
+    "Drive": "leído de la ficha en el Drive de Miguel (FICHAS_Grupo_del_Hacedor), con la etiqueta de fiabilidad que ya traía",
+    "Inventado": "número propuesto para el combate: no está en ninguna ficha ni en el canon; revisar"
+  },
+  "pvBase": 23,
+  "iniciativa": 45,
+  "esquivar": 47,
+  "alerta": 59,
+  "movimiento": 15,
+  "alto": 1.75,
+  "habilidades": {
+    "distancia_media": 41,
+    "arma_cc_media": 68,
+    "sin_armas": 42,
+    "mecanica": 63,
+    "ciber_tecnologia": 83,
+    "primeros_auxilios": 65
+  },
+  "blindaje": {
+    "cabeza": 3,
+    "torso": 3,
+    "brazos": 3,
+    "piernas": 3
+  },
+  "armas": [
+    {
+      "id": "vibroespada",
+      "nombre": "Vibroespada",
+      "tipo": "cc",
+      "habilidad": "arma_cc_media",
+      "danio": 6,
+      "pen": 2,
+      "alcance": 1.8
+    },
+    {
+      "id": "uzi",
+      "nombre": "Uzi",
+      "tipo": "distancia",
+      "habilidad": "distancia_media",
+      "danio": 4,
+      "pen": 0,
+      "alcance": 40,
+      "modos": [
+        "tiro",
+        "rafaga",
+        "cargador"
+      ],
+      "cargador": 30,
+      "reservas": 2,
+      "mira": false
+    }
+  ],
+  "objetos": {
+    "medikit": 1
+  },
+  "implantes": [
+    {
+      "id": "aceleracion_nerviosa",
+      "nombre": "Aceleración nerviosa",
+      "recarga": 3,
+      "texto": "Los implantes zumban: el mundo se ralentiza. Cada músculo, cada tendón. Ganas una actuación más, ahora mismo."
+    }
+  ],
+  "origen": {
+    "pvBase": "Drive: vida_acf6 23",
+    "iniciativa": "Drive: «45-48/13 [Suposición, primer dígito ambiguo]» → se toma 45",
+    "esquivar": "Drive: 47 [Probable]",
+    "alerta": "Drive: 47/59 [Probable] → 59",
+    "habilidades.distancia_media": "Drive: mediana 1/41 [Probable]",
+    "habilidades.arma_cc_media": "Drive: mediana 28/68 [Probable]",
+    "habilidades.sin_armas": "Drive: pelea 1/42 [Suposición]",
+    "habilidades.mecanica": "Drive: tecnológica base 48 + mecánica 15 = 63",
+    "habilidades.ciber_tecnologia": "Drive: 48 + 35 = 83 [Probable]",
+    "habilidades.primeros_auxilios": "Drive: 48 + 17 = 65",
+    "blindaje": "Drive: armadura «(3)» en todas las zonas; la de energía (+2, Suposición) no se usa: los soldados disparan balas",
+    "armas.vibroespada": "Drive: «Vibro filo 6+2» → daño 6, Pen 2 (Suposición: lectura de «6+2»). En el asedio es la vibroespada del capítulo",
+    "armas.uzi.danio": "Inventado: la hoja dice «13/9», ilegible como daño; se pone 4 (subfusil ligero)",
+    "armas.uzi.alcance": "Inventado",
+    "armas.uzi.cargador": "Inventado",
+    "armas.uzi.reservas": "Inventado",
+    "movimiento": "Canon: 15 m (CAP03)",
+    "objetos.medikit": "Inventado",
+    "implantes.aceleracion_nerviosa": "Inventado el efecto (una actuación más, cada 3 rondas, acción menor). El implante sale en el asedio (cap. 12); su regla no está en el canon"
+  }
+}

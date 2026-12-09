@@ -1,0 +1,13 @@
+{
+  "id": "nadine",
+  "base": "aggressive",
+  "cuerpoACuerpo": true,
+  "distancia": [
+    0,
+    2
+  ],
+  "huye": "nunca",
+  "evadirSiGraveHerida": false,
+  "fuente": "DISEÑO §3",
+  "nota": "Cuerpo a cuerpo, flanquea, nunca huye. En el modo por actuaciones se queda en la azotea en vez de colgar del cable"
+}

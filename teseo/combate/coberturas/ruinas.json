@@ -1,0 +1,67 @@
+{
+  "escena": "ruinas",
+  "nota": "Ruinas de Oasis (caps. 4 y 7). La visibilidad sale de los rayos contra las mallas de la escena; la solidez, de la tabla de materiales (CAP03: parcial +1 · sólida +2 · total +3). Solo las piezas con nombre van a mano. El combate se limita a una zona de «tamano» metros alrededor del encuentro.",
+  "tamano": 50,
+  "solidezPorDefecto": "parcial",
+  "materiales": {
+    "conc": "solida",
+    "conc2": "solida",
+    "metal": "solida",
+    "rust": "solida",
+    "fed": "solida",
+    "fedA": "solida",
+    "asph": "solida",
+    "asphV": "solida",
+    "dark": "parcial",
+    "crate": "parcial",
+    "khaki": "parcial",
+    "rebar": "ninguna",
+    "screen": "ninguna",
+    "leaf": "ninguna",
+    "cable": "ninguna",
+    "glow": "ninguna",
+    "glowR": "ninguna",
+    "lamp": "ninguna"
+  },
+  "piezas": [
+    {
+      "id": "torre_caida",
+      "caja": [
+        33,
+        23,
+        43,
+        29,
+        0,
+        3
+      ],
+      "solidez": "total",
+      "nombre": "el trozo de torre caído"
+    },
+    {
+      "id": "pedestal",
+      "caja": [
+        60.8,
+        45.8,
+        63.2,
+        48.2,
+        0,
+        2.4
+      ],
+      "solidez": "solida",
+      "nombre": "el pedestal de la estatua"
+    },
+    {
+      "id": "escombrera",
+      "caja": [
+        71,
+        31,
+        91,
+        34.6,
+        0,
+        1.4
+      ],
+      "solidez": "parcial",
+      "nombre": "la escombrera"
+    }
+  ]
+}

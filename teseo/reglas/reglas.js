@@ -11,6 +11,8 @@
  *    Los valores fijos de equipo y los méritos no tienen tope (CLAUDE.md, decisiones canónicas).
  *  - Herido −10, Tullido −20 a todas las habilidades (CAP03, Vida y heridas). Punto Épico: +50.
  *  - Regla del 99: con arma de fuego encasquilla, CC estándar rompe, CC raro/rúnica pierde control.
+ *  - Iniciativa (CAP03 y A0; decisión de Miguel, 09/12/2026): 2d10 leídos como d100, de 01 a 100 (el 00 vale 100),
+ *    + habilidad de Iniciativa; se resta 100 mientras siga siendo positivo y cada valor es una actuación completa.
  * Mismo resultado que JUEGO_QS/src/rules/dice.js (interpretarTirada); tests/reglas.test.mjs lo comprueba.
  *
  * Fallo (decisión del plan de rol en recorridos, 07/12/2026): un fallo NO hace daño por defecto.
@@ -22,7 +24,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  var VERSION = '1.0.0';
+  var VERSION = '1.1.0';
 
   var DIFICULTADES = { muy_facil: 20, facil: 10, normal: 0, dificil: -10, muy_dificil: -20 };
   var PENALIZADOR_HERIDA = { sano: 0, herido: -10, tullido: -20 };
@@ -205,6 +207,22 @@
     return res;
   }
 
+  /**
+   * Iniciativa (CAP03, A0): 2d10 leídos como d100 → 01..100 (el 00 vale 100), más la habilidad de Iniciativa.
+   * Devuelve las posiciones de actuación: el total y lo que queda restando 100 mientras sea positivo.
+   * No hay límite de actuaciones y no se vuelve a tirar en todo el combate.
+   * → { decenas, unidades, d100, tiradaTexto, iniciativa, total, actuaciones: [total, total−100, …] }
+   */
+  function iniciativa(valorIniciativa, rng) {
+    var ini = entero(valorIniciativa === undefined ? 0 : valorIniciativa, 'iniciativa');
+    var dec = Math.floor((rng || Math.random)() * 10), uni = Math.floor((rng || Math.random)() * 10);
+    var crudo = dec * 10 + uni, valor = crudo === 0 ? 100 : crudo;
+    var total = valor + ini, actuaciones = [];
+    for (var resto = total; resto > 0; resto -= 100) actuaciones.push(resto);
+    return { decenas: dec, unidades: uni, d100: valor, tiradaTexto: crudo === 0 ? '00 (100)' : (crudo < 10 ? '0' + crudo : String(crudo)),
+      iniciativa: ini, total: total, actuaciones: actuaciones };
+  }
+
   return {
     VERSION: VERSION,
     DIFICULTADES: DIFICULTADES,
@@ -218,6 +236,7 @@
     habilidadEfectiva: habilidadEfectiva,
     interpretar: interpretar,
     costeDelFallo: costeDelFallo,
-    tirar: tirar
+    tirar: tirar,
+    iniciativa: iniciativa
   };
 });

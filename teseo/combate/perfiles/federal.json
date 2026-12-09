@@ -1,0 +1,11 @@
+{
+  "id": "federal",
+  "base": "cautious",
+  "siPierdeMitad": "defensive",
+  "distancia": [
+    10,
+    35
+  ],
+  "fuente": "DISEÑO §3",
+  "nota": "cautious; si su grupo pierde la mitad, defensive"
+}

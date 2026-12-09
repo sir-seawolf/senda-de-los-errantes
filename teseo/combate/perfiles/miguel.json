@@ -1,0 +1,20 @@
+{
+  "id": "miguel",
+  "base": "aggressive",
+  "agresividad": 0.8,
+  "distancia": [
+    2,
+    15
+  ],
+  "protege": [
+    "hacedor"
+  ],
+  "prefiere": [],
+  "fuente": "DISEÑO §3",
+  "nota": "Agresivo, protege al Hacedor. En el asedio dispara desde el cable este y su pistola falla en la ronda de canon",
+  "frases": {
+    "inicio": [
+      "«Te daremos más.»"
+    ]
+  }
+}

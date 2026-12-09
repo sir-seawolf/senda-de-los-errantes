@@ -1,0 +1,7 @@
+{
+  "id": "luis",
+  "base": "defensive",
+  "agresividad": 0.3,
+  "fuente": "DISEÑO §3",
+  "nota": "Defensivo. El ataque sónico de área es el final del asedio (evento)"
+}

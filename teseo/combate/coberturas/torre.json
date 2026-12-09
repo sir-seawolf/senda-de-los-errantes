@@ -1,0 +1,133 @@
+{
+  "escena": "torre",
+  "zona": [
+    -11.9,
+    -10.1,
+    12.2,
+    9.35
+  ],
+  "solidezPorDefecto": "solida",
+  "nota": "Solidez a mano (CAP03: parcial +1 · sólida +2 · total +3). La visibilidad sale de los rayos contra las cajas OB de torre.html. Las cajas que no casan con ninguna pieza son sólidas por defecto (paredes y contenedores).",
+  "piezas": [
+    {
+      "id": "teseo",
+      "caja": [
+        -11.4,
+        1.4,
+        -2,
+        7,
+        14.5,
+        18.1
+      ],
+      "solidez": "total",
+      "nombre": "el casco del Teseo"
+    },
+    {
+      "id": "banco",
+      "caja": [
+        -0.6,
+        3.6,
+        0.6,
+        4.8,
+        14.5,
+        15.4
+      ],
+      "solidez": "solida",
+      "nombre": "el banco de trabajo"
+    },
+    {
+      "id": "caseta",
+      "caja": [
+        -5,
+        -7.6,
+        2,
+        -2.6,
+        14.5,
+        17.2
+      ],
+      "solidez": "solida",
+      "nombre": "la caseta"
+    },
+    {
+      "id": "mastil",
+      "caja": [
+        1.6,
+        -8.4,
+        6.4,
+        -3.6,
+        14.5,
+        54.5
+      ],
+      "solidez": "total",
+      "nombre": "la base del mástil"
+    },
+    {
+      "id": "deposito",
+      "caja": [
+        8,
+        -6.5,
+        10.4,
+        -4.1,
+        14.5,
+        16.7
+      ],
+      "solidez": "solida",
+      "nombre": "el depósito de agua"
+    },
+    {
+      "id": "mesa",
+      "caja": [
+        4.2,
+        3.2,
+        6.2,
+        4.4,
+        14.5,
+        15.28
+      ],
+      "solidez": "parcial",
+      "nombre": "la mesa"
+    }
+  ],
+  "puestos": [
+    {
+      "x": 9.2,
+      "z": -7.2,
+      "nota": "tras el depósito de agua"
+    },
+    {
+      "x": 4,
+      "z": -9.2,
+      "nota": "tras la base del mástil"
+    },
+    {
+      "x": 6.9,
+      "z": -3,
+      "nota": "junto al mástil, lado este"
+    },
+    {
+      "x": 7,
+      "z": -5.3,
+      "nota": "entre el mástil y el depósito"
+    },
+    {
+      "x": 5.2,
+      "z": 2.6,
+      "nota": "tras la mesa"
+    },
+    {
+      "x": 10.8,
+      "z": 6,
+      "nota": "esquina del rellano"
+    },
+    {
+      "x": 2.6,
+      "z": -2,
+      "nota": "esquina de la caseta"
+    },
+    {
+      "x": -3,
+      "z": -1.8,
+      "nota": "puerta de la caseta"
+    }
+  ]
+}

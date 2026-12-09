@@ -267,7 +267,8 @@ function updGuards(dt){ GUARDS.forEach(G=>{ if(G.down) return; FA(G,G.wait>0?'Pi
       const ty=Math.atan2(-(b[0]-a[0]),-(b[1]-a[1])); let dy=ty-G.g.rotation.y; dy=Math.atan2(Math.sin(dy),Math.cos(dy)); G.g.rotation.y+=dy*Math.min(1,dt*4); G.g.position.set(x,0,z); } });
   const seen=GUARDS.some(sees); SUSP=Math.max(0,Math.min(1,SUSP+(seen?dt*(DAY?1.3:0.9):-dt*0.35))); alarm.style.opacity=String(SUSP*0.9);
   if(seen&&SUSP>0.25&&Math.random()<dt*2) window.SFX&&SFX('beep');
-  if(SUSP>=1){ SUSP=0; CAUGHT++; window.SFX&&SFX('alarm'); say('¡Alto! ¡Federales! Te han visto. Huyes a la jungla y vuelves a intentarlo desde el sendero.'); px=126; pz=44; yaw=Math.PI/2; } }
+  if(SUSP>=1){ SUSP=0; if(window.SENDA_RUINAS_COMBATE&&SENDA_RUINAS_COMBATE.visto(GUARDS.filter(sees))){ alarm.style.opacity='0'; return; } huir(); } }
+function huir(t){ SUSP=0; CAUGHT++; window.SFX&&SFX('alarm'); say(t||'¡Alto! ¡Federales! Te han visto. Huyes a la jungla y vuelves a intentarlo desde el sendero.'); px=126; pz=44; yaw=Math.PI/2; }
 function behind(G){ const gx=G.g.position.x, gz=G.g.position.z, dx=px-gx, dz=pz-gz, d=Math.hypot(dx,dz); if(d>1.7) return false; const fx=-Math.sin(G.g.rotation.y), fz=-Math.cos(G.g.rotation.y); return (dx*fx+dz*fz)/d<-0.3; }
 function takedown(G){ G.down=true; if(G.g.userData.modelo){ FA(G,'Death01'); } else { G.g.rotation.set(-Math.PI/2,G.g.rotation.y,0); G.g.position.y=0.18; } G.lamp.visible=G.pool.visible=false; G.sp.intensity=0; window.SFX&&SFX('hit'); say('Un golpe seco y el federal cae sin un ruido. Dormirá un buen rato.'); }
 // ===== incursión: trampillas, búnker, botín =====
@@ -288,7 +289,7 @@ const rn=document.getElementById('rn'), ra=document.getElementById('ra'), note=d
 lad.addEventListener('click',()=>{ if(ladAct) ladAct(); });
 let holdT=0; const say=(t,keep)=>{ note.style.display='block'; note.textContent=t; if(!keep) holdT=6; };
 const go=url=>{ if(window.viajar) viajar(url); else location.href=url; };
-function ui(){ const z=zoneAt(px,pz), name=z?z[0]:'Las ruinas'; if(name!==lastZ){ lastZ=name; rn.textContent=name; ra.textContent='Antiguo Oasis · cap. 7'; if(holdT<=0){ if(z&&z[5]) say(z[5],1); else note.style.display='none'; } window.dispatchEvent(new CustomEvent('senda:evento',{detail:{lugar:'ruinas',tipo:'zona',id:name}})); }
+function ui(){ if(!SIGILO){ if(ladAct){ ladAct=null; lad.style.display='none'; } return; } const z=zoneAt(px,pz), name=z?z[0]:'Las ruinas'; if(name!==lastZ){ lastZ=name; rn.textContent=name; ra.textContent='Antiguo Oasis · cap. 7'; if(holdT<=0){ if(z&&z[5]) say(z[5],1); else note.style.display='none'; } window.dispatchEvent(new CustomEvent('senda:evento',{detail:{lugar:'ruinas',tipo:'zona',id:name}})); }
   let act=null, txt='';
   const G=GUARDS.find(g=>!g.down&&behind(g));
   if(G){ txt='Derribar al federal'; act=()=>takedown(G); }
@@ -306,14 +307,15 @@ function ui(){ const z=zoneAt(px,pz), name=z?z[0]:'Las ruinas'; if(name!==lastZ)
   ladAct=act; lad.style.display=act?'block':'none'; if(act) lad.textContent=txt; }
 // ===== bucle =====
 function resize(){ const w=innerWidth, h=innerHeight; ren.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); } addEventListener('resize',resize); resize();
-let last=performance.now(), t0=0, stepT=0, mapT=0, flT=0;
+let last=performance.now(), t0=0, stepT=0, mapT=0, flT=0; let LOCK=false, SIGILO=true; const HOOKS=[]; // combate por actuaciones (ruinas_combate.js)
 function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt;
   let f=0,s=0; if(keys.KeyW||keys.ArrowUp)f+=1; if(keys.KeyS||keys.ArrowDown)f-=1; if(keys.KeyA)s-=1; if(keys.KeyD)s+=1; if(keys.ArrowLeft)yaw+=1.8*dt; if(keys.ArrowRight)yaw-=1.8*dt;
   f-=jv[1]; s+=jv[0]; const crouch=keys.ControlLeft||keys.KeyC, sp=(crouch?1.3:keys.ShiftLeft?4.0:2.2)*dt, L=Math.hypot(f,s); if(L>1){f/=L;s/=L;}
+  if(LOCK){ f=0; s=0; }
   if(f||s){ const fx=-Math.sin(yaw), fz=-Math.cos(yaw), rx=Math.cos(yaw), rz=-Math.sin(yaw); tryMove((fx*f+rx*s)*sp,(fz*f+rz*s)*sp); stepT+=sp; if(stepT>(crouch?1.4:0.8)){ stepT=0; window.SFX&&SFX('step'); } }
   cam.position.set(px,crouch?1.05:1.62,pz); cam.rotation.set(pitch,yaw,0);
   if((flT+=dt)>0.09){ flT=0; FLICK.forEach(m=>{ m.visible=Math.random()>0.12; }); }
-  holdT-=dt; updGuards(dt); night(dt); ui(); if((mapT+=dt)>0.15){ mapT=0; drawMap(); } ren.render(scene,cam); requestAnimationFrame(loop); }
+  holdT-=dt; if(SIGILO) updGuards(dt); HOOKS.forEach(h=>h(dt)); night(dt); ui(); if((mapT+=dt)>0.15){ mapT=0; drawMap(); } ren.render(scene,cam); requestAnimationFrame(loop); }
 document.getElementById('load').remove(); setDay(false); reset(); requestAnimationFrame(loop); if(window.llegada) llegada();
 // los federales con el soldado GLB de la línea QS: negro con ribetes y visor ámbar (canon); la linterna y su luz siguen siendo suyas
 addEventListener('load',()=>{ if(!window.SENDA_MODELO) return; const FED={uniforme:0x1c1e22,blindaje:0x26282c,mecanica:0x141518,correaje:0x5a3a14,ojos:{color:0xffb648,emissive:0xffa020}};
@@ -322,6 +324,7 @@ window.SENDA={estetica:()=>({ // Antiguo Oasis de noche: luna fría, selva, foco
   entorno:{base:0x0a1018,mate:0.12,brillante:1.0,paneles:[[0x6a80b0,1.8,0,9,0,14,14],[0x2a4a2a,1.0,8,1,0,6,2],[0xffe8c0,2.2,-7,3,5,2,1]]},
   brillo:{fuerza:0.6,radio:0.45,umbral:0.86}, sombras:()=>GUARDS.map(G=>[G.g,0.45]) }),
   ren:()=>ren,scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>false,keep:()=>[...GUARDS.map(G=>G.g),...HATCH.map(h=>h.lid),...BK.loot.map(l=>l.m),...FLICK,...(window.__FL||[]),...FLOOD],audio:()=>({AC,master}),audioInit:()=>audioInit()};
+window.SENDA.ruinas={ THREE, scene, grp, cam, M, obst, GUARDS, HOOKS, say, libre:(x,z)=>free(x,z), get UNDER(){ return UNDER; }, get p(){ return {px,pz,yaw,pitch}; }, setP(o){ if(o.px!=null) px=o.px; if(o.pz!=null) pz=o.pz; if(o.yaw!=null) yaw=o.yaw; }, lock(v){ LOCK=!!v; }, sigilo(v){ SIGILO=!!v; if(!v){ SUSP=0; alarm.style.opacity='0'; } }, huir };
 window.__R={set(x,z,y,p){ px=x; pz=z; if(y!=null) yaw=y; if(p!=null) pitch=p; }, get s(){ return {px,pz,yaw,UNDER,SUSP,BAG,DONE,CAUGHT,guards:GUARDS.map(G=>({x:G.g.position.x,z:G.g.position.z,down:G.down}))}; }, enter, leave, act:()=>ladAct&&ladAct(), get lad(){ return lad.style.display==='block'?lad.textContent:''; }, day:setDay, G:GUARDS};
 }
 </script>
@@ -330,5 +333,8 @@ window.__R={set(x,z,y,p){ px=x; pz=z; if(y!=null) yaw=y; if(p!=null) pitch=p; },
 <script src="estetica.js"></script>
 <script src="modelos.js"></script>
 <script src="perf.js"></script>
+<script src="reglas/reglas.js"></script>
+<script src="combate.js"></script>
+<script src="ruinas_combate.js"></script>
 </body>
 </html>
