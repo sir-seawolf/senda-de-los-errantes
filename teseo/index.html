@@ -206,14 +206,14 @@ const M={wall:S(0x9c948a,0.45,0.95,{map:texPlate,normalMap:nPlate,roughnessMap:r
  haz:S(0xffffff,0.3,0.6,{map:texHaz}),rust:S(0xffffff,0.35,0.8,{map:texRust}),bronze:S(0x9c7a46,0.85,0.32),frost:S(0xd6ecf5,0.2,0.35,{emissive:0x22343c}),rubble:S(0x4a4540,0.1,0.95,W),hull:S(0x3a3f44,0.6,0.5,W)};
 // reflejos: un entorno de taller con luces cálidas y frías
 { const es=new THREE.Scene(); es.add(new THREE.Mesh(new THREE.BoxGeometry(20,8,20),new THREE.MeshBasicMaterial({color:0x2a2e33,side:THREE.BackSide})));
-  [[0,3.9,0,10,0.6,0xffe2b0],[-9.9,2,0,0.2,1.2,0xffb648],[9.9,2,3,0.2,1,0x6fd3ff],[4,3.9,-6,3,0.5,0xfff2dc]].forEach(([x,y,z,w,h,c])=>{ const p=new THREE.Mesh(new THREE.BoxGeometry(w,h,Math.max(w,0.6)),new THREE.MeshBasicMaterial({color:c})); p.position.set(x,y,z); es.add(p); });
+  [[0,3.9,0,10,0.6,0xffe2b0],[-9.9,2,0,0.2,1.2,0xffb648],[9.9,2,3,0.2,1,0x6fd3ff],[4,3.9,-6,3,0.5,0xfff2dc]].forEach(([x,y,z,w,h,c])=>{ const p=new THREE.Mesh(new THREE.BoxGeometry(w,h,Math.max(w,0.6)),new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(0.55)})); p.position.set(x,y,z); es.add(p); }); /* reflejos más bajos: que manden las lámparas de cada sala */
   const pm=new THREE.PMREMGenerator(ren); scene.environment=pm.fromScene(es,0.03).texture; }
 // cielo exterior y planeta
 { const sky=new THREE.Mesh(new THREE.SphereGeometry(300,32,16),new THREE.MeshBasicMaterial({map:texStars,side:THREE.BackSide,depthWrite:false})); sky.renderOrder=-1; scene.add(sky); SKYM=sky;
   const pt=ctex(512,256,(g,w,h)=>{ g.fillStyle='#2f5d3a'; g.fillRect(0,0,w,h); for(let i=0;i<60;i++){g.fillStyle=`rgba(${20+Math.random()*60|0},${80+Math.random()*60|0},${60+Math.random()*40|0},.6)`; g.beginPath(); g.ellipse(Math.random()*w,Math.random()*h,20+Math.random()*60,8+Math.random()*20,0,0,7); g.fill();} g.fillStyle='rgba(255,255,255,.35)'; for(let i=0;i<40;i++){g.fillRect(Math.random()*w,Math.random()*h,30+Math.random()*80,3);} });
   const pl=new THREE.Mesh(new THREE.SphereGeometry(60,40,24),new THREE.MeshLambertMaterial({map:pt})); pl.position.set(-40,-70,160); scene.add(pl); PLNM=pl;
-  const sun=new THREE.DirectionalLight(0xfff1d8,0.55); sun.position.set(-50,40,60); scene.add(sun); }
-const hemi=new THREE.HemisphereLight(0xf0dcc4,0x2a2218,0.55); /* luz cálida: carguero gastado, óxido y ámbar */ scene.add(hemi);
+  const sun=new THREE.DirectionalLight(0xfff1d8,0.38); sun.position.set(-50,40,60); scene.add(sun); }
+const hemi=new THREE.HemisphereLight(0xf0dcc4,0x1e1810,0.34); /* luz cálida: carguero gastado, óxido y ámbar */ scene.add(hemi);
 // imágenes del blog (portadas) como pantallas de a bordo
 const IMGS={}; const tl=new THREE.TextureLoader(); ['cap10','cap31','cap37','cap62'].forEach(k=>{ IMGS[k]=new THREE.MeshBasicMaterial({color:0x777777}); tl.load('img/'+k+'.jpg',t=>{IMGS[k].map=t; IMGS[k].color.set(0xffffff); IMGS[k].needsUpdate=true;},undefined,()=>{}); });
 // ===== construcción =====

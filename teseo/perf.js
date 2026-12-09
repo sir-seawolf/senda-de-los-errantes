@@ -15,8 +15,8 @@
   const lay1=o=>o.traverse(c=>c.layers.set(1)), lay0=o=>o.traverse(c=>c.layers.set(0));
   let lastG=null, items=[], tAcc=0;
   // en baja se apagan las luces puntuales (el sombreador deja de calcularlas); en alta se devuelven solo las que apagamos nosotros
-  function lightsOn(on){ const grp=G.grp(); if(!grp) return; grp.traverse(o=>{ if(!o.isPointLight) return; if(!on){ if(o.visible){ o.visible=false; o.userData.qOff=true; } } else if(o.userData.qOff){ o.userData.qOff=false; o.visible=true; } });
-    if(on&&G.relight) G.relight(); amb.intensity=on?0:0.32; }
+  function lightsOn(on){ const grp=G.grp(); if(!grp) return; grp.traverse(o=>{ if(!o.isPointLight||o.userData.clave) return; /* las luces clave (la que pinta la escena) siguen en baja */ if(!on){ if(o.visible){ o.visible=false; o.userData.qOff=true; } } else if(o.userData.qOff){ o.userData.qOff=false; o.visible=true; } });
+    if(on&&G.relight) G.relight(); amb.intensity=on?0:0.22; }
   // fusionar piezas: todo lo que no se mueve y comparte material se junta en una sola malla por celda de 8 m,
   // así el móvil dibuja decenas de veces en vez de cientos. Lo que la página marca como vivo (puertas, Becky...) no se toca.
   function merge(root,keep){ root.updateMatrixWorld(true); const prot=new Set(); keep.forEach(o=>o&&o.traverse&&o.traverse(c=>prot.add(c)));
