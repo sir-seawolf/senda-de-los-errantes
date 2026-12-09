@@ -10,7 +10,7 @@
     "nave": {
       "titulo": "Nave (Teseo)",
       "archivo": "nave.glb",
-      "bytes": 1523528,
+      "bytes": 1528868,
       "objetos": [
         {
           "nombre": "puerta_automatica",
@@ -132,10 +132,10 @@
           "nombre": "cama_nave",
           "medidas": [
             0.95,
-            0.5,
+            0.54,
             2
           ],
-          "triangulos": 524,
+          "triangulos": 804,
           "primitivas": 8,
           "origen": "propio (build_props.mjs)",
           "nota": "Catre metálico con colchón y manta."
@@ -156,10 +156,10 @@
           "nombre": "almohada",
           "medidas": [
             0.55,
-            0.11,
+            0.15,
             0.36
           ],
-          "triangulos": 440,
+          "triangulos": 720,
           "primitivas": 1,
           "origen": "propio (build_props.mjs)",
           "nota": "Almohada suelta."
@@ -964,7 +964,7 @@
     "finca": {
       "titulo": "Finca victoriana",
       "archivo": "finca.glb",
-      "bytes": 1407476,
+      "bytes": 1411764,
       "objetos": [
         {
           "nombre": "sillon",
@@ -1198,10 +1198,10 @@
           "nombre": "almohada_lino",
           "medidas": [
             0.55,
-            0.11,
+            0.15,
             0.36
           ],
-          "triangulos": 440,
+          "triangulos": 720,
           "primitivas": 1,
           "origen": "propio (build_props.mjs)",
           "nota": "Almohada de lino."
