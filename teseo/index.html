@@ -160,6 +160,32 @@ const texPlate=ctex(512,512,plateDraw(false),true), bumpPlate=ctex(512,512,plate
 function grateDraw(bump){ return (g,w,h)=>{ SEED=5; g.fillStyle=bump?'#101010':'#15181b'; g.fillRect(0,0,w,h); for(let i=0;i<32;i++){ g.fillStyle=bump?'#e8e8e8':'#5a6168'; g.fillRect(i*16+2,0,6,h); if(!bump){ g.fillStyle='rgba(255,255,255,.18)'; g.fillRect(i*16+2,0,2,h);} }
   for(let j=0;j<8;j++){ g.fillStyle=bump?'#a0a0a0':'#3c4248'; g.fillRect(0,j*64,w,8); } if(!bump){ speckle(g,w,h,30); for(let i=0;i<10;i++){ const x=rnd()*w,y=rnd()*h,r=20+rnd()*50,gr=g.createRadialGradient(x,y,0,x,y,r); gr.addColorStop(0,'rgba(60,45,30,.35)'); gr.addColorStop(1,'rgba(60,45,30,0)'); g.fillStyle=gr; g.fillRect(x-r,y-r,2*r,2*r);} } }; }
 const texGrate=ctex(512,512,grateDraw(false),true), bumpGrate=ctex(512,512,grateDraw(true),true);
+// relieve por píxel: normales sacadas de las alturas (Sobel) y rugosidad sacada del color (la mugre es más mate, los arañazos brillan)
+function nmap(src,k){ const cv=src.image,w=cv.width,h=cv.height,s=cv.getContext('2d').getImageData(0,0,w,h).data,c=document.createElement('canvas'); c.width=w; c.height=h; const g=c.getContext('2d'),o=g.createImageData(w,h),d=o.data,H=(x,y)=>s[((((y+h)%h)*w)+((x+w)%w))*4];
+  for(let y=0;y<h;y++) for(let x=0;x<w;x++){ const dx=(H(x+1,y)-H(x-1,y))/255*k, dy=(H(x,y+1)-H(x,y-1))/255*k, l=Math.hypot(dx,dy,1), i=(y*w+x)*4; d[i]=(-dx/l*0.5+0.5)*255; d[i+1]=(dy/l*0.5+0.5)*255; d[i+2]=(0.5/l+0.5)*255; d[i+3]=255; }
+  g.putImageData(o,0,0); const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.anisotropy=8; return t; }
+function rmap(src,lo,hi){ const cv=src.image,w=cv.width,h=cv.height,s=cv.getContext('2d').getImageData(0,0,w,h).data,c=document.createElement('canvas'); c.width=w; c.height=h; const g=c.getContext('2d'),o=g.createImageData(w,h),d=o.data;
+  for(let i=0;i<d.length;i+=4){ const l=(s[i]*0.3+s[i+1]*0.59+s[i+2]*0.11)/255, r=(hi-(hi-lo)*l)*255; d[i]=d[i+1]=d[i+2]=r; d[i+3]=255; }
+  g.putImageData(o,0,0); const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; return t; }
+const nPlate=nmap(bumpPlate,3.2), rPlate=rmap(texPlate,0.32,0.9), nGrate=nmap(bumpGrate,4), rGrate=rmap(texGrate,0.3,0.8);
+// piezas ajenas atornilladas encima de la chapa (estilo del Teseo: tecnología parcheada con lo que había a mano)
+function patchDraw(kind,bump){ return (g,w,h)=>{ SEED=kind==='a'?61:kind==='b'?67:71;
+  const base={a:'#56808c',b:'#7d6b4a',c:'#5c6168'}[kind];
+  g.fillStyle=bump?'#909090':base; g.fillRect(0,0,w,h);
+  if(!bump){ speckle(g,w,h,26); for(let i=0;i<40;i++){ g.strokeStyle=`rgba(255,255,255,${0.05+rnd()*0.1})`; g.lineWidth=0.7; g.beginPath(); const x=rnd()*w,y=rnd()*h; g.moveTo(x,y); g.lineTo(x+(rnd()-0.5)*50,y+(rnd()-0.5)*10); g.stroke(); } }
+  if(kind==='a'){ // panel pintado de otra nave: pintura desconchada y una matrícula a plantilla
+    for(let i=0;i<26;i++){ const x=rnd()*w,y=rnd()*h,r=4+rnd()*16; g.fillStyle=bump?'#5a5a5a':'#9aa0a4'; g.beginPath(); for(let a=0;a<7;a++){ const rr=r*(0.5+rnd()*0.7); g.lineTo(x+Math.cos(a*0.9)*rr,y+Math.sin(a*0.9)*rr); } g.fill(); }
+    if(!bump){ g.fillStyle='rgba(235,232,220,.8)'; g.font='700 44px monospace'; g.textAlign='center'; g.fillText(['KX-7','R-12','04B','LN-3'][Math.floor(rnd()*4)],w/2,h*0.62); g.fillStyle='#e0a030'; for(let x=-20;x<w;x+=24){ g.beginPath(); g.moveTo(x,h-14); g.lineTo(x+12,h-14); g.lineTo(x+24,h); g.lineTo(x+12,h); g.fill(); } } }
+  if(kind==='b'){ // chapa de latón con rejilla de ventilación
+    for(let j=0;j<6;j++){ g.fillStyle=bump?'#303030':'#1d1a14'; g.fillRect(w*0.2,h*0.2+j*h*0.1,w*0.6,h*0.05); if(!bump){ g.fillStyle='rgba(255,230,170,.3)'; g.fillRect(w*0.2,h*0.25+j*h*0.1,w*0.6,2); } } }
+  if(kind==='c'){ // tapa de inspección con nervios
+    [0.3,0.5,0.7].forEach(f=>{ g.fillStyle=bump?'#d0d0d0':'#70767c'; g.fillRect(w*0.1,h*f-5,w*0.8,10); }); if(!bump){ g.fillStyle='rgba(255,255,255,.7)'; g.font='700 18px monospace'; g.fillText('NO PISAR',w*0.12,h*0.18); } }
+  // cordón de soldadura alrededor y tornillos en las esquinas
+  for(let i=0;i<4;i++){ const n=40; for(let k=0;k<n;k++){ const t=k/n, x=[t*w,w-6,w-t*w,6][i], y=[6,t*h,h-6,h-t*h][i]; g.fillStyle=bump?`rgb(${200+rnd()*50|0},0,0)`:`rgb(${90+rnd()*40|0},${70+rnd()*25|0},${55+rnd()*20|0})`; g.beginPath(); g.arc(x,y,5+rnd()*2,0,7); g.fill(); } }
+  [[22,22],[w-22,22],[22,h-22],[w-22,h-22]].forEach(([x,y])=>{ g.fillStyle=bump?'#ffffff':'#3a3f44'; g.beginPath(); g.arc(x,y,8,0,7); g.fill(); if(!bump){ g.strokeStyle='#15181b'; g.lineWidth=2; g.beginPath(); g.moveTo(x-5,y); g.lineTo(x+5,y); g.stroke(); } });
+}; }
+const PATCH=['a','b','c'].map(k=>{ const t=ctex(256,256,patchDraw(k,false)), b=ctex(256,256,patchDraw(k,true)); return new THREE.MeshStandardMaterial({map:t,normalMap:nmap(b,3),roughnessMap:rmap(t,0.3,0.85),metalness:k==='b'?0.75:0.45,roughness:1}); });
+
 const texCeil=ctex(256,256,(g,w,h)=>{ g.fillStyle='#6a7177'; g.fillRect(0,0,w,h); speckle(g,w,h,14); g.strokeStyle='#3e4449'; g.lineWidth=5; g.strokeRect(0,0,w,h); g.fillStyle='#2a2e32'; g.fillRect(w*0.28,h*0.42,w*0.44,h*0.16); g.fillStyle='#ffe6b8'; g.fillRect(w*0.3,h*0.44,w*0.4,h*0.12); for(let i=0;i<8;i++){ g.fillStyle='#3a3f44'; g.fillRect(14+i*6,14,3,30);} },true);
 // metal gastado para muebles y estructura
 const texWorn=ctex(256,256,(g,w,h)=>{ SEED=23; g.fillStyle='#d8dcdf'; g.fillRect(0,0,w,h); speckle(g,w,h,26); for(let i=0;i<60;i++){ g.strokeStyle=`rgba(${rnd()<.5?255:40},${rnd()<.5?255:40},${rnd()<.5?255:40},${0.06+rnd()*0.1})`; g.lineWidth=0.5+rnd()*1.2; g.beginPath(); const x=rnd()*w,y=rnd()*h; g.moveTo(x,y); g.lineTo(x+(rnd()-0.5)*50,y+(rnd()-0.5)*50); g.stroke(); }
@@ -173,8 +199,8 @@ const texStars=ctex(2048,1024,(g,w,h)=>{ g.fillStyle='#02040a'; g.fillRect(0,0,w
 const S=(c,m,r,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,metalness:m,roughness:r},o||{}));
 const L=(c,o)=>S(c,0.25,0.7,o);
 const E=(c,i)=>new THREE.MeshBasicMaterial({color:c});
-const W={map:texWorn};
-const M={wall:S(0x9c948a,0.45,0.55,{map:texPlate,bumpMap:bumpPlate,bumpScale:0.012}),wallW:S(0xbdb19b,0.3,0.62,{map:texPlate,bumpMap:bumpPlate,bumpScale:0.012}),floor:S(0xffffff,0.75,0.42,{map:texGrate,bumpMap:bumpGrate,bumpScale:0.025}),ceil:S(0xffffff,0.3,0.7,{map:texCeil,emissive:0x3a3326,emissiveMap:texCeil}),
+const nWorn=nmap(texWorn,0.5), W={map:texWorn,normalMap:nWorn,normalScale:new THREE.Vector2(0.35,0.35)};
+const M={wall:S(0x9c948a,0.45,0.95,{map:texPlate,normalMap:nPlate,roughnessMap:rPlate}),wallW:S(0xbdb19b,0.3,1,{map:texPlate,normalMap:nPlate,roughnessMap:rPlate}),floor:S(0xffffff,0.75,1,{map:texGrate,normalMap:nGrate,roughnessMap:rGrate}),ceil:S(0xffffff,0.3,0.7,{map:texCeil,emissive:0x3a3326,emissiveMap:texCeil}),
  metal:S(0x6a727a,0.7,0.42,W),dark:S(0x2a2f35,0.55,0.5,W),frame:S(0x3d444b,0.75,0.38,W),steel:S(0xaab2b9,0.9,0.28,W),white:S(0xe4e7e8,0.15,0.35,W),amb:E(0xffb648),cyan:E(0x6fd3ff),red:E(0xff3b30),green:E(0x6dff8a),
  glass:S(0x9fd8ff,0.1,0.05,{transparent:true,opacity:.2,depthWrite:false}),fab:S(0x7d6a52,0,0.95,{map:texFab}),olive:S(0x5f6b45,0.15,0.8,W),blanket:S(0x8a5438,0,0.95,{map:texFab}),cream:S(0xdcd3c1,0,0.9,{map:texFab}),screen:S(0xffffff,0,0.25,{map:texScreen,emissive:0xffffff,emissiveMap:texScreen}),
  haz:S(0xffffff,0.3,0.6,{map:texHaz}),rust:S(0xffffff,0.35,0.8,{map:texRust}),bronze:S(0x9c7a46,0.85,0.32),frost:S(0xd6ecf5,0.2,0.35,{emissive:0x22343c}),rubble:S(0x4a4540,0.1,0.95,W),hull:S(0x3a3f44,0.6,0.5,W)};
@@ -201,8 +227,13 @@ function plane(x,z,y,w,h,mat,ry){ const p=new THREE.Mesh(new THREE.PlaneGeometry
 function rrect(w,h,r){ const s=new THREE.Shape(); s.moveTo(-w/2+r,0); s.lineTo(w/2-r,0); s.quadraticCurveTo(w/2,0,w/2,r); s.lineTo(w/2,h-r); s.quadraticCurveTo(w/2,h,w/2-r,h); s.lineTo(-w/2+r,h); s.quadraticCurveTo(-w/2,h,-w/2,h-r); s.lineTo(-w/2,r); s.quadraticCurveTo(-w/2,0,-w/2+r,0); return s; }
 // pared a lo largo de un eje con huecos [a,b,yLo,yHi]
 function wall(axis,at,a0,a1,y0,y1,holes,mat,side){ const T=0.1, o=side*0.05; holes=(holes||[]).filter(h=>h[1]>a0&&h[0]<a1).sort((p,q)=>p[0]-q[0]);
-  const seg=(a,b,ya,yb)=>{ if(b-a<0.005||yb-ya<0.005) return; axis==='x'?box(at+o-T/2,a,at+o+T/2,b,ya,yb,mat):box(a,at+o-T/2,b,at+o+T/2,ya,yb,mat); };
-  let c=a0; for(const h of holes){ seg(c,h[0],y0,y1); seg(h[0],h[1],y0,y0+h[2]); seg(h[0],h[1],y0+h[3],y1); c=Math.max(c,h[1]); } seg(c,a1,y0,y1); }
+  const seg=(a,b,ya,yb)=>{ if(b-a<0.005||yb-ya<0.005) return; const m=axis==='x'?box(at+o-T/2,a,at+o+T/2,b,ya,yb,mat):box(a,at+o-T/2,b,at+o+T/2,ya,yb,mat); if(mat.map===texPlate){ const uv=m.geometry.attributes.uv, du=Math.floor(Math.abs(Math.sin(at*3.1+a*1.7)*4))*0.25, dv=Math.floor(Math.abs(Math.sin(at*2.3+a*5.9)*2))*0.5; for(let i=0;i<uv.count;i++) uv.setXY(i,uv.getX(i)+du,uv.getY(i)+dv); } };
+  let c=a0; for(const h of holes){ seg(c,h[0],y0,y1); seg(h[0],h[1],y0,y0+h[2]); seg(h[0],h[1],y0+h[3],y1); c=Math.max(c,h[1]); } seg(c,a1,y0,y1);
+  if((mat===M.wall||mat===M.wallW)&&a1-a0>1.3&&y1-y0>1.9){ const hs=v=>{ const s=Math.sin(v)*43758.5453; return s-Math.floor(s); }, h0=hs(at*12.99+a0*78.23+(axis==='x'?7:3)+y0*5.1); // ~45 % de los tramos lleva una pieza ajena
+    if(h0<0.7){ const pw=0.55+hs(h0*91)*0.6, ph=0.45+hs(h0*57)*0.45, face=at+side*0.1; let a=null;
+      for(let k=0;k<5&&a==null;k++){ const c=a0+0.25+hs(h0*13+k*7.7)*(a1-a0-0.5-pw); if(!holes.some(q=>c<q[1]+0.15&&c+pw>q[0]-0.15)) a=c; }
+      if(a!=null){ const yb=y0+0.45+hs(h0*33)*Math.max(0,y1-y0-1.3-ph), m=PATCH[Math.floor(hs(h0*7)*3)], p=new THREE.Mesh(new THREE.BoxGeometry(axis==='x'?0.014:pw,ph,axis==='x'?pw:0.014),m);
+        p.position.set(axis==='x'?face+side*0.007:a+pw/2, yb+ph/2, axis==='x'?a+pw/2:face+side*0.007); (cur||grp).add(p); } } } }
 function door(lvl,axis,at,c,pecio){ const y=FL[lvl]; const fr=new THREE.Shape(); fr.moveTo(-0.68,-0.02); fr.lineTo(0.68,-0.02); fr.lineTo(0.68,2.24); fr.lineTo(-0.68,2.24); fr.lineTo(-0.68,-0.02); /* el marco entra 3-4 cm en la pared y sobresale 2 cm por cada cara: sin caras coplanarias que parpadeen */
   const hole=rrect(1.0,2.0,0.16); fr.holes.push(new THREE.Path(hole.getPoints(12)));
   const fg=new THREE.ExtrudeGeometry(fr,{depth:0.24,bevelEnabled:false}); fg.translate(0,0,-0.12); const f=new THREE.Mesh(fg,M.frame);
