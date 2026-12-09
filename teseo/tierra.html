@@ -249,7 +249,7 @@ const PRE={
  cap02_sin_luis:{amb:'dia',fig:[9.5,9.0,Math.PI,'Idle_Loop'],cam:[9.5,1.7,13.4],mira:[9.5,1.5,9.0]},
  cap03_la_casa:{amb:'dia',fig:[7,5.6,Math.PI,'Idle_Loop',null,H+0.16],orbita:[7,H+1.6,5,2.0]},
  cap03_habitacion_luis:{amb:'dia',fig:[12.7,7.9,-Math.PI/2,'Idle_Loop'],cam:[11.25,1.65,6.2],mira:[13.4,1.4,8.2]},
- cap03_el_libro:{amb:'dia',fig:[12.1,8.45,Math.PI,'Sitting_Idle_Loop',0.46],cam:[11.75,1.75,7.7],mira:[12.1,0.85,9.25]},
+ cap03_el_libro:{amb:'dia',fig:[12.1,8.45,Math.PI,'Sitting_Idle_Loop',0.46],cam:[12.3,1.42,8.68],mira:[12.1,0.8,9.25]}, /* desde su hombro: se leen las páginas */
  cap03_patio:{amb:'dia',fig:[9.6,11.6,Math.PI*0.75,'Idle_TalkingPhone_Loop'],cam:[12.2,1.6,14.6],mira:[9.2,1.1,12.2]},
  cap03_el_portatil:{amb:'dia',fig:[12.2,8.5,Math.PI,'Idle_Loop'],cam:[11.3,1.65,6.0],viaje:[12.3,1.3,8.2],mira:[12.5,0.95,9.35]},
  cap04_desconexion:{amb:'dia',fig:[12.5,8.75,Math.PI,'Crouch_Idle_Loop'],cam:[11.6,1.4,7.4],viaje:[12.45,1.05,8.6],mira:[12.5,0.9,9.35],flash:true},
@@ -280,7 +280,7 @@ window.SENDA_ESCENA={
    if(p._t0!=null){ const k=Math.min(1,(t-p._t0)/1.5); FIG.position.y=L(up(p.fig[0],p.fig[1],p.fig[5]||0),up(p.fig[0],p.fig[1],0),k); if(p.bajaA) FIG.position.x=L(p.fig[0],p.bajaA,k); } /* se levanta y baja de la cama al suelo */
    if(p.flash){ fl.style.opacity=t>D-8?Math.min(1,(t-(D-8))/7):0; }
    if(p.rayos){ rayo-=dt; if(rayo<=0&&Math.random()<dt*0.4){ rayo=0.25; } hemi.intensity=rayo>0?1.4:0.18; RAIN.position.set(cam.position.x,0,cam.position.z); RAIN.position.y=-((t*14)%0.6); }
-   if(LBK.a){ const ab=tr.id==='cap03_el_libro'; LBK.a.visible=ab; LBK.c.visible=!ab; }
+   if(LBK.a){ const ab=tr.id==='cap03_el_libro'; LBK.a.visible=ab; LBK.c.visible=!ab; LBK.pag.visible=ab; }
    if(LAP.userData.scr) LAP.userData.scr.material.color.setHex(tr.id==='cap04_desconexion'||tr.id==='cap03_el_portatil'?(Math.random()<0.15?0xbfe0ff:0x3a7aff):0x0a1a3a); },
  // planos por frase (pelicula.js): dónde está cada cosa nombrada en capitulos/decorados.json
  diana(v){ const F=FIG.position, P=P0||{};
@@ -290,7 +290,7 @@ window.SENDA_ESCENA={
      'mochila abierta sobre una silla':[11.62,0.7,3.62],'zippo con grabado de Alfa y Omega':F.z>10&&zona==='casa'?[F.x,F.y+1.2,F.z]:[13.68,1.52,7.53],'estantería de tratados antiguos':[13.6,1.4,7.6],'libro antiguo de cuero con código':[12.1,0.82,9.25],'mesa del patio':[9,0.75,12.5],'móvil':[F.x,F.y+1.55,F.z],
      'portátil de Luis (luz azul de suspensión)':[12.5,0.9,9.3],'portátil de Luis':zona==='selva'?[F.x+0.35,0.25,F.z+0.2]:[12.5,0.9,9.3],'vegetación densa':[X-4,1.6,-2],'columnas y frontones de imitación':[X-2.2,3.2,-4.2],'tronco hueco':[X+12,1.4,12],'calzada empedrada':[X,0.1,46],
      'casa colonial al final de la calzada':[X,2.2,78],'ventana con cortina de la casa colonial':[X-2.5,1.85,75.6],'gallinas':[9,0.3,14]}[v.objeto];
-   if(O){ const fijo=!['cigarrillo de liar','móvil'].includes(v.objeto); return {x:O[0],y:fijo?up(O[0],O[2],O[1]):O[1],z:O[2],cam:{'libro antiguo de cuero con código':upv([12.6,1.95,7.95])}[v.objeto] /* por encima del hombro del lector: el tabique tapaba el plano automático */,r:{'tronco hueco':2.5,'casa colonial al final de la calzada':6,'coche aparcado':1.6,'columnas y frontones de imitación':4,'mesa del patio':0.4}[v.objeto]||0}; }
+   if(O){ const fijo=!['cigarrillo de liar','móvil'].includes(v.objeto); return {x:O[0],y:fijo?up(O[0],O[2],O[1]):O[1],z:O[2],cam:{'libro antiguo de cuero con código':upv([12.3,1.42,8.68])}[v.objeto],camDetalle:v.objeto==='libro antiguo de cuero con código' /* por encima del hombro del lector: el tabique tapaba el plano automático */,r:{'tronco hueco':2.5,'casa colonial al final de la calzada':6,'coche aparcado':1.6,'columnas y frontones de imitación':4,'mesa del patio':0.4}[v.objeto]||0}; }
    const L={'Dormitorio':[2.5,1.2,8,[4.5,1.7,6.2]],'Distribuidor':[6,1.4,6,[6,1.7,0.8]],'Cocina':[9,1.2,8,[7.6,1.7,5.8]],'Comedor':[9,1.2,2.3,[7.4,1.8,4.4]],'Despacho de Luis':[12.5,1.3,8,[11.3,1.75,5.9]],'Dormitorio de Luis':[12.9,1.0,2,[11.4,1.75,4.4]],
      'Buhardilla':[7,H+1.2,5,[5.4,H+1.8,3.4]],'Patio':[9,1,12.5,[12.8,2.0,15.4]],'Ruinas':[X,2,-1,[X+7,2.2,6]],'Tronco hueco':[X+12,1,12,[X+13,1.8,17.5]],'Claro':[X,1,25,[X+5,1.8,29]],'Calzada':[X,1,50,[X+1.2,1.8,36]]}[v.lugar];
    return L?{x:L[0],y:up(L[0],L[2],L[1]),z:L[2],cam:upv(L[3])}:null; },
@@ -304,7 +304,7 @@ window.SENDA_ESCENA={
      if(d<=0.6){ figAnim('Idle_Loop'); return; } P0._ruta=SENDA_MODELO.ruta(FIG,[[x0,z0],[x0+fx*d,z0+fz*d]],{anim:n,y:(x,z)=>zona==='selva'?0:up(x,z,0)}); return; }
    if(P0&&P0._ruta&&P0._ruta.andando) return; /* mientras anda no se cambia la animación (patinaría) */ figAnim(n); },
  alTerminar(c){ if(c.capitulo===4){ if(window.SENDA_AVENTURA) SENDA_AVENTURA.aviso('La casa colonial es la finca de Totovía: sigue en el capítulo 5'); setTimeout(()=>{ location.href='finca.html#cap5'; },3200); } },
- salir(){ if(LBK.a){ LBK.a.visible=false; LBK.c.visible=true; } PEL=null; P0=null; FIG.visible=false; fl.style.opacity=0; RAIN.visible=false; irA(zona); }
+ salir(){ if(LBK.a){ LBK.a.visible=false; LBK.c.visible=true; LBK.pag.visible=false; } PEL=null; P0=null; FIG.visible=false; fl.style.opacity=0; RAIN.visible=false; irA(zona); }
 };
 window.SENDA_CAPITULOS=[{n:2,titulo:'El Zippo I',url:'capitulos/cap_02.json',pagina:'tierra.html'},{n:3,titulo:'El Zippo II',url:'capitulos/cap_03.json',pagina:'tierra.html'},{n:4,titulo:'Sonríe, esto no es una broma',url:'capitulos/cap_04.json',pagina:'tierra.html'},{n:5,titulo:'La mansión del bosque',url:'capitulos/cap_05.json',pagina:'finca.html'},{n:6,titulo:'El regreso',url:'capitulos/cap_06.json',pagina:'finca.html'}];
 document.querySelectorAll('[data-cap]').forEach(b=>b.addEventListener('click',()=>{ const c=SENDA_CAPITULOS.find(q=>q.n===+b.dataset.cap); if(c&&window.SENDA_PELICULA) SENDA_PELICULA.jugar(c.url); }));
@@ -314,6 +314,22 @@ addEventListener('load',()=>{ if(!window.SENDA_PROPS) return; /* libros de cuero
   /* el libro de Luis: cerrado sobre la mesa; abierto mientras el narrador lo lee (cap03_el_libro) */
   Promise.all([SENDA_PROPS.poner('finca','libro_cuero',12.1,0.78+F1,9.25,0.35,{par:scene}),SENDA_PROPS.poner('finca','libro_cuero_abierto',12.1,0.78+F1,9.25,Math.PI,{par:scene})]).then(([c,a])=>{ if(c&&a){ LIBRO.visible=false; a.visible=false; LBK.c=c; LBK.a=a; } }); });
 const LBK={};
+/* las páginas del libro de Luis: código sin comentarios escrito con glifos del mosaico (trazos sobre una rejilla, como las runas de Totovía),
+   sangrado como un programa, tinta sepia sobre papel amarillento. Se dibujan a mano: no dependen de que el móvil tenga fuente rúnica */
+LBK.pag=(()=>{ const W=1024,H=768, c=document.createElement('canvas'); c.width=W; c.height=H; const g=c.getContext('2d'); let sd=7; const r=()=>((sd=(sd*16807)%2147483647)/2147483647);
+  const pap=g.createLinearGradient(0,0,W,0); pap.addColorStop(0,'#cdb886'); pap.addColorStop(0.47,'#e6d6a8'); pap.addColorStop(0.5,'#a89060'); pap.addColorStop(0.53,'#e6d6a8'); pap.addColorStop(1,'#cdb886'); g.fillStyle=pap; g.fillRect(0,0,W,H);
+  for(let k=0;k<40;k++){ g.fillStyle=`rgba(120,80,30,${r()*0.06})`; g.beginPath(); g.arc(r()*W,r()*H,20+r()*90,0,7); g.fill(); } /* manchas de los años */
+  const GL=[...Array(24)].map(()=>{ const n=2+(r()*3|0), L=[]; for(let i=0;i<n;i++) L.push([r()*3|0,r()*4|0,r()*3|0,r()*4|0]); if(r()<0.4) L.push([1,0,1,3]); return L; }); /* 24 glifos fijos: el mismo alfabeto en todo el libro */
+  const glifo=(x,y,s,k)=>{ GL[k].forEach(([a,b,c2,d])=>{ g.moveTo(x+a*s,y+b*s); g.lineTo(x+c2*s,y+d*s); }); };
+  g.strokeStyle='#3a2410'; g.fillStyle='#3a2410'; g.lineCap='round'; g.lineWidth=2.2;
+  [[60,W/2-40],[W/2+40,W-60]].forEach(([x0,x1])=>{ let ind=0; for(let y=70;y<H-60;y+=30){ if(r()<0.12){ y+=10; continue; } /* línea en blanco */
+      let x=x0+ind*26; if(r()<0.3&&ind>0) ind--; g.beginPath(); const nw=1+(r()*4|0);
+      for(let w=0;w<nw&&x<x1-60;w++){ const nl=2+(r()*5|0); for(let l=0;l<nl&&x<x1-20;l++){ glifo(x,y-16,5.2,r()*24|0); x+=14; } x+=10;
+        if(r()<0.35){ g.stroke(); g.font='700 20px Georgia,serif'; g.fillText(['::','→','=','·','(',')','⟨⟩'][r()*7|0],x,y); x+=22; g.beginPath(); } }
+      g.stroke(); if(r()<0.25&&ind<4){ g.font='700 22px Georgia,serif'; g.fillText('{',x+4,y); ind++; } else if(r()<0.2&&ind>0){ ind--; } } });
+  const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; t.anisotropy=8;
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(0.31,0.245),new THREE.MeshStandardMaterial({map:t,roughness:0.95,polygonOffset:true,polygonOffsetFactor:-2}));
+  m.rotation.set(-Math.PI/2,0,Math.PI); m.position.set(12.1,0.78+F1+0.061,9.25); m.visible=false; scene.add(m); return m; })();
 window.__TI={get s(){ return {px,pz,zona,fig:figOk}; }, ir:irA, scene};
 // ================= bucle =================
 function resize(){ ren.setSize(innerWidth,innerHeight,false); cam.aspect=innerWidth/innerHeight; cam.updateProjectionMatrix(); } addEventListener('resize',resize); resize();

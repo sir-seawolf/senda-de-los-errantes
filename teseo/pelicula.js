@@ -89,7 +89,7 @@ body.pelij .card,body.pelij #avP{display:none!important}
     let tipo=p.tipo||'medio'; const esPer=!!(p.ve&&p.ve.personaje), cara=esPer?(d.alto||1.6)*0.93:0;
     // regla 4: si el plano anterior lleva menos de 2,5 s, no se corta todavía
     if(PL&&!nuevoTr&&!forzar&&t-ultCorte<2.5) return;
-    if(d.cam&&!esPer&&tipo!=='detalle'){ const m=[d.x,d.y,d.z]; if(PL&&!nuevoTr&&PL.a+''===d.cam+'') return; fijar({de:d.cam.slice(),a:d.cam.slice(),mira:m,tipo},d,p.ve,false); return; }
+    if(d.cam&&!esPer&&(tipo!=='detalle'||d.camDetalle)){ /* camDetalle: la página ya trae su plano de detalle (p. ej. por encima del hombro) */ const m=[d.x,d.y,d.z]; if(PL&&!nuevoTr&&PL.a+''===d.cam+'') return; fijar({de:d.cam.slice(),a:d.cam.slice(),mira:m,tipo},d,p.ve,false); return; }
     if(tipo==='subjetivo'){ const q=e.diana({personaje:p.quien||'hacedor'}); if(q){ const m=[d.x,d.y+cara,d.z], ex=m[0]-q.x, ez=m[2]-q.z, l=Math.hypot(ex,ez)||1; const o=[q.x+ex/l*0.4,q.y+(q.alto||1.7)*0.92,q.z+ez/l*0.4]; fijar({de:o,a:o,mira:m,tipo},q,{personaje:p.quien||'hacedor'},true); return; } /* los ojos, un poco por delante de la cabeza */ }
     // de frente al personaje (ry: hacia −z con ry=0) o desde el lado de la cámara actual
     let vx, vz, fx=0, fz=0; if(esPer&&d.ry!=null){ fx=-Math.sin(d.ry); fz=-Math.cos(d.ry); vx=fx; vz=fz; } else { const c=e.posCamara?e.posCamara():null; vx=c?c[0]-d.x:0.6; vz=c?c[2]-d.z:0.8; const l=Math.hypot(vx,vz)||1; vx/=l; vz/=l; }
