@@ -227,9 +227,17 @@ let LUISP=null; const SALON=[]; { SALON.push(add(C(1.1,1.1,0.08,24),M.wood,59,1.
   sofa(57,47.5,Math.PI/2,0x6a3040); sofa(61,47.5,-Math.PI/2,0x6a3040); obst.push([57.9,46.4,60.1,48.6]);
   box(X0+0.2,45.5,X0+0.8,49.5,0.35,2.4,M.stone,true); box(X0+0.15,46.4,X0+0.82,48.6,0.35,1.4,M.dark); add(B(0.1,0.5,1.4),new THREE.MeshBasicMaterial({color:0xff8a30}),X0+0.86,0.7,47.5); box(X0+0.15,45.3,X0+1.0,49.7,1.45,1.53,M.wood); } // repisa de la chimenea
 // biblioteca de doble altura con galería: estanterías del suelo al techo en las dos plantas (la puerta del vestíbulo queda libre)
-const SHW=cm(0x2a180c); function shelf(x0,z0,x1,z1,y0,y1){ box(x0,z0,x1,z1,y0,y1,SHW,true); const L=Math.max(x1-x0,z1-z0), bx=x1-x0>z1-z0; SEED=(x0*7+z0*3|0)+1;
-  for(let y=y0+0.35;y<y1-0.5;y+=0.7) for(let t=0.2;t<L-0.2;t+=0.12+rnd()*0.06){ if(rnd()<0.08){ t+=0.3; continue; } const hh=0.3+rnd()*0.25, col=[0x7a2a2a,0x2a4a6a,0x3a5a2a,0x8a6a2a,0x4a2a5a,0x2a2a2a][rnd()*6|0];
-    box(bx?x0+t:x0-0.02,bx?z0-0.02:z0+t,bx?x0+t+0.08:x1+0.02,bx?z1+0.02:z0+t+0.08,y,y+hh,cm(col)); } }
+const SHW=cm(0x2a180c), LIBG=new THREE.Group(), LIBP=[]; grp.add(LIBG); /* LIBG: libros de caja (reserva, fuera de la fusión); LIBP: los libros de cuero de la mesa de lectura («libros_pila») */
+function shelf(x0,z0,x1,z1,y0,y1){ box(x0,z0,x1,z1,y0,y1,SHW,true); const L=Math.max(x1-x0,z1-z0), bx=x1-x0>z1-z0; SEED=(x0*7+z0*3|0)+1;
+  // cara que da a la sala (centro de la biblioteca ~ 77,44)
+  const s=bx?Math.sign(44-(z0+z1)/2):Math.sign(77-(x0+x1)/2), cara=bx?(s>0?z1:z0):(s>0?x1:x0);
+  for(let y=y0+0.35;y<y1-0.5;y+=0.7){ for(let t=0.2;t<L-0.2;t+=0.12+rnd()*0.06){ if(rnd()<0.08){ t+=0.3; continue; } const hh=0.3+rnd()*0.25, col=[0x7a2a2a,0x2a4a6a,0x3a5a2a,0x8a6a2a,0x4a2a5a,0x2a2a2a][rnd()*6|0];
+    LIBG.add(box(bx?x0+t:x0-0.02,bx?z0-0.02:z0+t,bx?x0+t+0.08:x1+0.02,bx?z1+0.02:z0+t+0.08,y,y+hh,cm(col))); }
+    // balda que asoma y, encima, libros de cuero de pie (la pila tumbada de canto) con alguna pila tumbada y algún hueco
+    const P0=cara+s*0.13; if(bx) box(x0,Math.min(cara,P0+s*0.13),x1,Math.max(cara,P0+s*0.13),y-0.03,y,SHW); else box(Math.min(cara,P0+s*0.13),z0,Math.max(cara,P0+s*0.13),z1,y-0.03,y,SHW);
+    for(let t=0.12;t<L-0.2;){ const r=rnd(), k=1.15+rnd()*0.35; if(r<0.07){ t+=0.15; continue; }
+      if(r<0.16){ const w=0.227*k; LIBP.push(bx?[x0+t+w/2,y,P0,rnd()*0.3-0.15,k]:[P0,y,z0+t+w/2,Math.PI/2+rnd()*0.3-0.15,k]); t+=w+0.03; continue; }
+      const w=0.17*k; LIBP.push(bx?[x0+t+w/2,y+0.114*k,P0,s>0?0:Math.PI,k,Math.PI/2]:[P0,y+0.114*k,z0+t+w/2,s>0?Math.PI/2:-Math.PI/2,k,Math.PI/2]); t+=w+0.006; } } }
 { [[73.3,35.3,73.7,47.6],[73.3,50,73.7,52.6],[73.7,52.3,80.6,52.7],[80.3,39.2,80.7,52.3],[73.7,35.3,77.3,35.7]].forEach(r=>shelf(...r,0.35,H1-0.05));
   [[73.15,35.3,73.5,42.2],[73.15,44,73.5,52.6],[73.5,52.45,80.7,52.8],[80.45,39.2,80.8,52.45],[73.5,35.25,77.3,35.6]].forEach(r=>shelf(...r,UF,H2-0.1));
   // columnas que sostienen la galería y barandilla
@@ -621,6 +629,7 @@ addEventListener('load',()=>{ if(!window.SENDA_PROPS) return; const P=(n,x,y,z,r
     ['barril',92.6,0.15,58.65,0,1],['caja_madera',93.4,0.15,58.6,0.2,1],['barril',112.4,0.08,58.6,0,1],['caja_madera',111.5,0.08,58.55,-0.1,1],['cubo',40.6,0.06,69.7,0,1],['barril',49.2,0.06,69.45,0,1]
   ].forEach(a=>P(...a));
   // las camas de la planta alta: la del catálogo sustituye a la de cajas (cabecero contra la pared)
+  SENDA_PROPS.instancias('finca','libros_pila',LIBP,grp).then(r=>{ if(r&&r.length) LIBG.visible=false; }); /* las estanterías de la biblioteca, con los libros de la mesa de lectura */
   SENDA_PROPS.poner('finca','mesa_te',59,0.35,47.5,0,{par:grp}).then(c=>{ if(c) SALON.slice(0,2).forEach(m=>m.visible=false); });
   SALON.filter(g=>g.userData.sofa).forEach(g=>{ const [x,z,ry]=g.userData.sofa; SENDA_PROPS.poner('finca','sillon',x,0.35,z,ry,{par:grp}).then(c=>{ if(c) g.visible=false; }); });
   BEDS.forEach((b,i)=>SENDA_PROPS.poner('finca',i%2?'cama_2':'cama',b.cas&&b.x1>103?103.1:(b.x0+b.x1)/2,b.y,(b.z0+b.z1)/2-0.05,BEDROT,{par:grp}).then(c=>{ if(c) b.ms.forEach(m=>m.visible=false); })); });
@@ -628,7 +637,7 @@ addEventListener('load',()=>{ }); if(window.llegada) llegada();
 window.SENDA={estetica:()=>({ // la finca: claro en la selva de Oasis, luz cálida de casa habitada (ESTILO.md)
   entorno:{base:0x1a2414,mate:0.3,brillante:1.0,paneles:[[0xbfd8e8,1.6,0,9,0,14,14],[0xffe0b0,2.4,-8,4,-4,6,3],[0x4a7a3a,1.2,6,1,6,10,2]]},
   brillo:{fuerza:0.5,radio:0.4,umbral:0.92}, sombras:()=>CASA.gente.map(p=>[p.g,0.38,0.37]) }),
-  ren:()=>ren,scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>false,keep:()=>[...SALON,...BEDS.flatMap(b=>b.ms),...DOORS.map(d=>d.piv),...CASA.gente.map(p=>p.g),...TALLER.gente.map(p=>p.g),LUISP].filter(Boolean),audio:()=>({AC,master}),audioInit:()=>audioInit()};
+  ren:()=>ren,scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>false,keep:()=>[LIBG,...SALON,...BEDS.flatMap(b=>b.ms),...DOORS.map(d=>d.piv),...CASA.gente.map(p=>p.g),...TALLER.gente.map(p=>p.g),LUISP].filter(Boolean),audio:()=>({AC,master}),audioInit:()=>audioInit()};
 // ===== capítulo 5 (capitulos/cap_05.json, pelicula.js): el cráter de la cápsula en la jungla, el meteoro, Totovía y el Hacedor =====
 // ¿algo tapa la vista de p a m? (para los planos de las películas; no cuentan los personajes ni lo transparente)
 const RAY=new THREE.Raycaster(); function ocluido(p,m,fuera){ const o=new THREE.Vector3(...p), t=new THREE.Vector3(...m), dir=t.clone().sub(o), L=dir.length(); RAY.set(o,dir.normalize()); RAY.far=L-0.3;

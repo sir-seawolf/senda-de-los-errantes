@@ -1451,7 +1451,7 @@
     "armas": {
       "titulo": "Armas en mano",
       "archivo": "armas.glb",
-      "bytes": 859560,
+      "bytes": 870684,
       "objetos": [
         {
           "nombre": "pistola",
@@ -1520,6 +1520,62 @@
           "primitivas": 1,
           "origen": "Gun_Rifle",
           "nota": "Rifle de asalto.",
+          "agarre": "origen del objeto",
+          "montajeMano": {
+            "hueso": "hand_r",
+            "posicion": [
+              -0.0318,
+              0.1239,
+              -0.0047
+            ],
+            "rotacion": [
+              -0.001,
+              0.69184,
+              0.72205,
+              0.00342
+            ],
+            "nota": "Hijo de hand_r con esta posición (× rigScale del personaje) y esta rotación (cuaternión x,y,z,w)."
+          }
+        },
+        {
+          "nombre": "subfusil",
+          "medidas": [
+            0.067,
+            0.187,
+            0.335
+          ],
+          "triangulos": 108,
+          "primitivas": 9,
+          "origen": "propio (build_props.mjs)",
+          "nota": "Subfusil compacto tipo Uzi; cargador en la empuñadura. Origen en el agarre, cañón hacia +Z.",
+          "agarre": "origen del objeto",
+          "montajeMano": {
+            "hueso": "hand_r",
+            "posicion": [
+              -0.0318,
+              0.1239,
+              -0.0047
+            ],
+            "rotacion": [
+              -0.001,
+              0.69184,
+              0.72205,
+              0.00342
+            ],
+            "nota": "Hijo de hand_r con esta posición (× rigScale del personaje) y esta rotación (cuaternión x,y,z,w)."
+          }
+        },
+        {
+          "nombre": "vibroespada",
+          "medidas": [
+            0.185,
+            0.046,
+            0.913
+          ],
+          "triangulos": 72,
+          "primitivas": 5,
+          "origen": "propio (build_props.mjs)",
+          "nota": "Vibroespada de una mano; hoja hacia +Z y canal vibratorio cian. Origen en el agarre.",
           "agarre": "origen del objeto",
           "montajeMano": {
             "hueso": "hand_r",

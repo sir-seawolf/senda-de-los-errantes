@@ -160,11 +160,13 @@ box(8.8,9.3,10.8,9.9,0,0.9,M.plaster,true); box(8.8,9.3,10.8,9.9,0.9,0.95,M.losa
   const cam=new THREE.Mesh(new THREE.CylinderGeometry(0.38,0.95,0.7,4,1),M.plaster); cam.rotation.y=Math.PI/4; cam.scale.set(1.15,1,0.55); cam.position.set(8.0,2.25,9.7); scene.add(cam); box(7.75,9.6,8.25,9.95,2.6,H,M.plaster); }
 cyl(7.65,1.0,9.55,0.06,0.08,0.2,M.metal); box(8.4,10,10.6,10.02,0.9,2.4,new THREE.MeshStandardMaterial({color:0x9ab8c8,transparent:true,opacity:0.25,roughness:0.1}));
 // despacho de Luis: estantería de tratados antiguos, escritorio con el portátil (luz azul), el zippo en el estante, una ventana
-box(13.5,5.6,13.9,9.8,0,2.6,M.wood,true); for(let y=0.4;y<2.5;y+=0.5) for(let z=5.7;z<9.6;z+=0.12+rnd()*0.08) box(13.52,z,13.82,z+0.07,y,y+0.3+rnd()*0.08,rnd()<0.5?M.book:M.wood);
+box(13.5,5.6,13.9,9.8,0,2.6,M.wood,true); const TLIB=[], TLP=[]; for(let y=0.4;y<2.5;y+=0.5){ for(let z=5.7;z<9.6;z+=0.12+rnd()*0.08) TLIB.push(box(13.52,z,13.82,z+0.07,y,y+0.3+rnd()*0.08,rnd()<0.5?M.book:M.wood));
+  box(13.24,5.6,13.5,9.8,y-0.03,y,M.wood); for(let z=5.7;z<9.6;){ const r=rnd(), k=1.0+rnd()*0.3; if(r<0.08){ z+=0.14; continue; } if(r<0.18){ const w=0.227*k; TLP.push([13.37,y+YOFF,z+w/2,Math.PI/2+rnd()*0.3-0.15,k]); z+=w+0.03; continue; }
+    const w=0.17*k; TLP.push([13.37,y+YOFF+0.114*k,z+w/2,-Math.PI/2,k,Math.PI/2]); z+=w+0.006; } } /* tratados antiguos: los libros de cuero de la biblioteca de Totovía (catálogo finca) */
 box(11.8,9.0,13.3,9.7,0.74,0.78,M.wood,true); const LAP=new THREE.Group(); LAP.position.set(12.5,0.78+F1,9.3); scene.add(LAP); { const b=new THREE.Mesh(new THREE.BoxGeometry(0.36,0.02,0.25),M.dark); LAP.add(b); const s=new THREE.Mesh(new THREE.BoxGeometry(0.36,0.24,0.015),M.dark); s.position.set(0,0.12,0.12); s.rotation.x=-0.25; LAP.add(s);
   const scr=new THREE.Mesh(new THREE.PlaneGeometry(0.32,0.2),glow(0x2a6aff)); scr.position.set(0,0.12,0.11); scr.rotation.x=-0.25; scr.rotation.y=Math.PI; LAP.add(scr); LAP.userData.scr=scr; const led=new THREE.Mesh(new THREE.BoxGeometry(0.02,0.006,0.006),glow(0x3a8aff)); led.position.set(0.15,0.012,-0.12); LAP.add(led); LAP.userData.led=led; }
 box(12.3,8.2,12.8,8.7,0,0.46,M.wood); box(13.5,7.5,13.86,7.56,1.45,1.47,M.metal); cyl(13.68,1.52,7.53,0.018,0.018,0.06,M.metal); // el zippo (Alfa y Omega)
-box(11.9,9.1,12.3,9.4,0.78,0.86,M.book); // el libro antiguo de cuero
+const LIBRO=box(11.9,9.1,12.3,9.4,0.78,0.86,M.book); // el libro antiguo de cuero (se cambia por el del catálogo al cargar)
 // dormitorio de Luis: pequeño y espartano, cama deshecha, mochila abierta sobre una silla
 box(12.2,0.3,13.8,2.3,0,0.5,M.wood,true); box(12.25,0.35,13.75,2.25,0.5,0.6,M.linen); const sab=box(12.3,1.2,13.5,2.1,0.6,0.7,M.linen); sab.rotation.y=0.3; box(11.4,3.4,11.85,3.85,0,0.46,M.wood); box(11.45,3.45,11.8,3.8,0.46,0.85,M.green);
 NIV=0; YOFF=0;
@@ -306,6 +308,9 @@ window.SENDA_ESCENA={
 window.SENDA_CAPITULOS=[{n:2,titulo:'El Zippo I',url:'capitulos/cap_02.json',pagina:'tierra.html'},{n:3,titulo:'El Zippo II',url:'capitulos/cap_03.json',pagina:'tierra.html'},{n:4,titulo:'Sonríe, esto no es una broma',url:'capitulos/cap_04.json',pagina:'tierra.html'},{n:5,titulo:'La mansión del bosque',url:'capitulos/cap_05.json',pagina:'finca.html'},{n:6,titulo:'El regreso',url:'capitulos/cap_06.json',pagina:'finca.html'}];
 document.querySelectorAll('[data-cap]').forEach(b=>b.addEventListener('click',()=>{ const c=SENDA_CAPITULOS.find(q=>q.n===+b.dataset.cap); if(c&&window.SENDA_PELICULA) SENDA_PELICULA.jugar(c.url); }));
 addEventListener('load',()=>{ if(location.hash==='#selva') irA('selva'); const m=/^#cap(\d+)$/.exec(location.hash), c=m&&SENDA_CAPITULOS.find(q=>q.n===+m[1]); if(c&&window.SENDA_PELICULA) setTimeout(()=>SENDA_PELICULA.jugar(c.url),1500); });
+addEventListener('load',()=>{ if(!window.SENDA_PROPS) return; /* libros de cuero de verdad (los de la mesa de lectura de Totovía) en el despacho de Luis */
+  SENDA_PROPS.instancias('finca','libros_pila',TLP,scene).then(r=>{ if(r&&r.length) TLIB.forEach(m=>m.visible=false); });
+  SENDA_PROPS.poner('finca','libros_pila',12.1,0.78+F1,9.25,0.35,{par:scene}).then(c=>{ if(c) LIBRO.visible=false; }); });
 window.__TI={get s(){ return {px,pz,zona,fig:figOk}; }, ir:irA, scene};
 // ================= bucle =================
 function resize(){ ren.setSize(innerWidth,innerHeight,false); cam.aspect=innerWidth/innerHeight; cam.updateProjectionMatrix(); } addEventListener('resize',resize); resize();
@@ -320,6 +325,7 @@ function loop(now){ requestAnimationFrame(loop); const dt=Math.min(0.05,(now-las
 requestAnimationFrame(loop);
 }
 </script>
+<script src="props.js"></script>
 <script src="modelos.js"></script>
 <script src="reglas/reglas.js"></script>
 <script src="aventura.js"></script>
