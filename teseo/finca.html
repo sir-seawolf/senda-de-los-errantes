@@ -260,7 +260,8 @@ function shelf(x0,z0,x1,z1,y0,y1){ box(x0,z0,x1,z1,y0,y1,SHW,true); const L=Math
   // escalera de biblioteca apoyada en la estantería sur
   [76.2,76.7].forEach(x=>add(B(0.05,3.4,0.05),M.wood,x,2.0,52.05,-0.12,0,0)); for(let y=0.7;y<3.6;y+=0.35) add(B(0.5,0.04,0.04),M.wood,76.45,y,52.25-(y-0.35)*0.12);
   // mesa de lectura con lámpara y planos, globo terráqueo de un mundo que no es la Tierra
-  box(75.6,43.6,78.4,46.4,1.0,1.06,M.wood); [[75.8,43.8],[78.2,43.8],[75.8,46.2],[78.2,46.2]].forEach(([x,z])=>add(C(0.06,0.05,0.65,8),M.wood,x,0.68,z)); obst.push([75.4,43.4,78.6,46.6]);
+  const MTB=S(0x5a3a24,0,0.42,{map:tx('brown_planks_09_diff',[1,1]),normalMap:tx('brown_planks_09_nor',[1,1],true)}); MTB.userData.uvm=2.8; /* mesa de lectura: madera oscura encerada, no la caja beige */
+  box(75.6,43.6,78.4,46.4,1.0,1.06,MTB); box(75.75,43.75,78.25,46.25,0.9,1.0,MTB); [[75.8,43.8],[78.2,43.8],[75.8,46.2],[78.2,46.2]].forEach(([x,z])=>add(C(0.07,0.05,0.65,10),MTB,x,0.68,z)); obst.push([75.4,43.4,78.6,46.6]);
   add(B(1.2,0.01,0.8),cm(0xd8c8a0),76.6,1.07,45,0,0.3,0); add(B(0.3,0.25,0.22),cm(0x4a2a2a),77.8,1.19,44.2); add(C(0.03,0.08,0.4,8),M.metal,77.6,1.26,45.8); add(new THREE.SphereGeometry(0.15,12,8,0,Math.PI*2,0,Math.PI/2),cm(0x2a6a3a),77.6,1.45,45.8,Math.PI); add(new THREE.SphereGeometry(0.06,8,6),M.warm,77.6,1.38,45.8);
   add(C(0.05,0.2,0.9,10),M.wood,76,0.8,39.5); add(new THREE.SphereGeometry(0.42,20,14),cm(0x3a6a7a),76,1.65,39.5,0,0,0.4); add(new THREE.TorusGeometry(0.47,0.025,6,32),M.metal,76,1.65,39.5,0,Math.PI/2,0.4); obst.push([75.5,39,76.5,40]);
   // círculo de runas en el suelo (Totovía te enseñó a sentirlas, cap. 8): brilla apenas
