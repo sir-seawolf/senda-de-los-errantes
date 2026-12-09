@@ -96,6 +96,10 @@ const rnd=(()=>{ let s=7; return ()=>((s=Math.imul(s^s>>>15,2246822519)+0x9e3779
 // de 4 m, el ala de las habitaciones al oeste y la cocina al este; desván con ventanucos. Paredes blancas, madera castellana.
 // Sol de mañana: entra por el este (cocina) y de soslayo por el sur (despacho). No se reproduce el lugar real: solo la distribución.
 const F1=2.6, H=3.6, HD=1.5;
+/* ESPEJO: todo lo de la casa y su entorno se construye en coordenadas «del plano» y se refleja en x (16 − x) al colocarlo, porque en three.js,
+   mirando al norte (+z), +x queda a la izquierda. Las tablas de choque, escaleras, salas, películas y luces siguen en coordenadas del plano:
+   MX() las pasa al mundo. */
+const MX=x=>16-x; const CASA=new THREE.Group(); CASA.position.x=16; CASA.scale.x=-1; scene.add(CASA); const _addEscena=scene.add.bind(scene); scene.add=(...o)=>CASA.add(...o);
 M.cast=new THREE.MeshStandardMaterial({map:TX.madera,color:col(0x5e4430),roughness:0.7}); /* madera castellana, oscura */
 M.blanco=new THREE.MeshStandardMaterial({map:TX.cal,color:col(0xffffff),roughness:0.92}); /* cal blanca */
 M.fach=new THREE.MeshStandardMaterial({map:TX.cal,color:col(0xf6f2ea),roughness:0.95});
@@ -267,6 +271,7 @@ function tejado(x0,z0,x1,z1,y,alto,eje){ y+=YOFF; const g=new THREE.Group(); con
     const sh=new THREE.Shape(); sh.moveTo(-lx/2,0); sh.lineTo(lx/2,0); sh.lineTo(0,alto); sh.lineTo(-lx/2,0); [z0,z1].forEach(z=>{ const m=new THREE.Mesh(new THREE.ShapeGeometry(sh),M.mamp); m.position.set((x0+x1)/2,y,z); g.add(m); const m2=m.clone(); m2.rotation.y=Math.PI; g.add(m2); }); }
   scene.add(g); return g; }
 TX.teja.repeat.set(1.4,1.4); tejado(-0.4,-0.4,16.4,11.4,F1+H+0.2+HD,2.6,'x');
+scene.add=_addEscena; /* fin de lo que va reflejado */
 
 const HENS=[]; for(let i=0;i<5;i++){ const g=new THREE.Group(); const b=new THREE.Mesh(new THREE.SphereGeometry(0.16,10,8),M.white); b.scale.set(1.3,0.9,0.9); g.add(b); const h=new THREE.Mesh(new THREE.SphereGeometry(0.08,8,6),M.white); h.position.set(0.18,0.12,0); g.add(h); const c=new THREE.Mesh(new THREE.BoxGeometry(0.04,0.05,0.02),glow(0xd02a1a)); c.position.set(0.2,0.21,0); g.add(c); g.position.set(3+rnd()*9,0.2,12.4+rnd()*4); g.userData.ph=rnd()*6; scene.add(g); HENS.push(g); }
 { const C=new THREE.MeshStandardMaterial({color:col(0x6a7a8a),roughness:0.2,metalness:0.1}); const rio=new THREE.Mesh(new THREE.PlaneGeometry(130,4),C); rio.rotation.x=-Math.PI/2; rio.rotation.z=0.1; rio.position.set(4,0.02,-30); scene.add(rio);
@@ -314,13 +319,13 @@ joy.addEventListener('pointerdown',e=>{ jid=e.pointerId; joy.setPointerCapture(j
 function jm(e){ const r=joy.getBoundingClientRect(); let dx=e.clientX-r.left-r.width/2, dy=e.clientY-r.top-r.height/2; const L=Math.hypot(dx,dy), mx=r.width/2-12; if(L>mx){dx*=mx/L;dy*=mx/L;} knob.style.transform=`translate(${dx}px,${dy}px)`; jv=[dx/mx,dy/mx]; }
 // plantas: 0 = planta baja y todo lo de fuera; 1 = la primera (y su terraza y balcón). Se sube y se baja por la escalera del zaguán
 let lvl=0; const enAlta=(x,z)=>(x>0&&x<16&&z>0&&z<11&&!(x>8.4&&x<12.4&&z<5))||(x>12&&x<16.2&&z>-3.4&&z<=0.2); /* primera planta (sin el hueco de la escalera) y la terraza */
-const free=(x,z)=>{ if(zona==='casa'&&lvl===1&&!enAlta(x,z)&&rampa(x,z)==null) return false; return !W.some(r=>(r[4]||0)===lvl&&x>r[0]-0.25&&x<r[2]+0.25&&z>r[1]-0.25&&z<r[3]+0.25); };
-function suelo(){ if(zona==='casa'){ const h=rampa(px,pz); if(h!=null){ lvl=h>F1*0.5?1:0; return h; } } return lvl===1?F1:0; } /* escalera imperial: tramo, descansillo y brazos */
+const free=(x,z)=>{ if(zona==='casa') x=MX(x); if(zona==='casa'&&lvl===1&&!enAlta(x,z)&&rampa(x,z)==null) return false; return !W.some(r=>(r[4]||0)===lvl&&x>r[0]-0.25&&x<r[2]+0.25&&z>r[1]-0.25&&z<r[3]+0.25); };
+function suelo(){ if(zona==='casa'){ const h=rampa(MX(px),pz); if(h!=null){ lvl=h>F1*0.5?1:0; return h; } } return lvl===1?F1:0; } /* escalera imperial: tramo, descansillo y brazos */
 const BAJA=[['El zaguán',8.4,0,12.4,11,'La puerta doble; la escalera imperial sube a 1,5 m y se abre en dos brazos'],['La bodega',0,0,8.4,11,''],['La leñera',12.4,0,16,11,''],['El porche',9,-3.4,16.2,0,'Tablas de madera, la mesa y las macetas; la pérgola raya la luz'],['El jardín',-1,-10,17.2,-0.4,'La fuente en el centro, los árboles y la fuente en la pared'],['La reja',-9.5,-4.5,-1,-2,'La cuesta de piedra y el portón, con el candado abierto'],['El corral',2,11.6,14,17.1,'Las gallinas']];
 const SALAS=[['Mi habitación',0,6.6,4.4,11,'La cama con dosel y gasas; el armario, la cómoda y la pila; los ventanales'],['El pasillo',0,5,8.4,6.6,'Largo y alto; cuadros antiguos sobre la cal'],['Despacho de Luis',4.4,0,8.4,5,'Despacho y dormitorio: la mesa, las estanterías, su cama; una sola ventana'],['Una habitación',0,0,4.4,5,''],['Una habitación',4.4,6.6,8.4,11,''],['El distribuidor',8.4,0,12.4,11,'Cuatro metros de ancho, a doble altura sobre la escalera; cuadros enormes'],['La cocina',12.4,0,16,7.2,'La chimenea, el fogón bajo la ventana y la mesa de cuatro sillas'],['Despensa y baños',12.4,7.2,16,11,''],['La terraza',12,-3.4,16.2,0,'Sobre el porche, con el jardín delante']];
 const rn=document.getElementById('rn'), ra=document.getElementById('ra'); let lastS='';
-function sala(){ if(zona==='selva'){ const t=pz<10?['Oasis: el templo de las redes','Falsas ruinas griegas entre el hormigón del Antiguo Oasis (las ruinas del cap. 7)']:pz<30?['El claro y el tronco hueco','Refugio en la tormenta; sol para secarse']:['La calzada','Piedra artificial hasta la casa colonial: la finca de Totovía']; return t; } const s=(lvl===1?SALAS:BAJA).find(r=>px>=r[1]&&px<=r[3]&&pz>=r[2]&&pz<=r[4]); return s?[s[0],s[5]]:['La casa de campo','A más de doce kilómetros de Cuenca']; }
-function irA(z){ zona=z; if(z==='casa'){ px=-7.5; pz=-3.2; yaw=-Math.PI/2; lvl=0; } /* al pie de la cuesta de piedra, mirando a la reja */ else { px=X; pz=-12; yaw=Math.PI; } ambiente(z==='casa'?'dia':'selva'); document.querySelectorAll('[data-z]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.z===z))); }
+function sala(){ if(zona==='selva'){ const t=pz<10?['Oasis: el templo de las redes','Falsas ruinas griegas entre el hormigón del Antiguo Oasis (las ruinas del cap. 7)']:pz<30?['El claro y el tronco hueco','Refugio en la tormenta; sol para secarse']:['La calzada','Piedra artificial hasta la casa colonial: la finca de Totovía']; return t; } const lx=MX(px), s=(lvl===1?SALAS:BAJA).find(r=>lx>=r[1]&&lx<=r[3]&&pz>=r[2]&&pz<=r[4]); return s?[s[0],s[5]]:['La casa de campo','A más de doce kilómetros de Cuenca']; }
+function irA(z){ zona=z; if(z==='casa'){ px=MX(-7.5); pz=-3.2; yaw=Math.PI/2; lvl=0; } /* al pie de la cuesta de piedra, mirando a la reja */ else { px=X; pz=-12; yaw=Math.PI; } ambiente(z==='casa'?'dia':'selva'); document.querySelectorAll('[data-z]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.z===z))); }
 document.querySelectorAll('[data-z]').forEach(b=>b.addEventListener('click',()=>irA(b.dataset.z)));
 // luz por momento: día en la casa, selva húmeda, tormenta de noche, amanecer
 let AMBK='dia', INT=0;
@@ -332,7 +337,7 @@ irA('casa');
 const fl=document.getElementById('flash'); let PEL=null;
 const L=(a,b,t)=>a+(b-a)*Math.max(0,Math.min(1,t));
 const PRE={
- cap02_despertar:{amb:'dia',fig:[1.7,9.3,Math.PI/2,'LayToIdle',null,0.75],tumbado:0.7,bajaA:3.2,cam:[3.9,1.75,7.0],mira:[1.7,0.9,9.4]},
+ cap02_despertar:{amb:'dia',fig:[1.7,9.5,Math.PI,'LayToIdle',null,0.75],tumbado:0.7,bajaA:3.2,cam:[3.9,1.75,7.0],mira:[1.7,0.9,9.4]},
  cap02_cafe:{amb:'dia',fig:[3.2,9.0,Math.PI,'Walk_Loop'],anda:[[3.2,9.0],[3.45,7.2],[3.45,5.8],[8.0,5.8],[10.4,6.3],[12.9,5.8],[14.9,5.7]],cam:[3.6,1.65,10.4],sigue:true},
  cap02_sin_luis:{amb:'dia',fig:[14.9,5.75,-Math.PI/2,'Idle_Loop'],cam:[12.9,1.7,4.4],mira:[15.3,1.4,5.8]},
  cap03_la_casa:{amb:'dia',fig:[10.4,8.4,Math.PI,'Idle_Loop'],orbita:[10.4,1.8,8.4,2.4]},
@@ -349,6 +354,7 @@ const PRE={
 };
 let P0=null, rayo=0;
 const dentro=(x,z)=>zona!=='selva'&&x>-0.4&&x<16.4&&z>-0.4&&z<11.4; /* lo de dentro de la casa va en la primera planta (salvo lo que se pida a ras de suelo) */ const up=(x,z,y)=>dentro(x,z)?y+F1:y; const upv=v=>v?[v[0],up(v[0],v[2],v[1]),v[2]]:v;
+Object.values(PRE).forEach(p=>{ if(p.z==='selva') return; const m=v=>v?[MX(v[0]),...v.slice(1)]:v; p.fig=[MX(p.fig[0]),p.fig[1],-p.fig[2],...p.fig.slice(3)]; if(p.anda) p.anda=p.anda.map(a=>[MX(a[0]),a[1]]); p.cam=m(p.cam); p.mira=m(p.mira); p.viaje=m(p.viaje); if(p.orbita) p.orbita=m(p.orbita); if(p.bajaA!=null) p.bajaA=MX(p.bajaA); });
 Object.values(PRE).forEach(p=>{ if(p.z==='selva') return; p.cam=upv(p.cam); p.mira=upv(p.mira); p.viaje=upv(p.viaje); if(p.orbita) p.orbita=[p.orbita[0],up(p.orbita[0],p.orbita[2],p.orbita[1]),p.orbita[2],p.orbita[3]]; });
 // ¿algo tapa la vista de p a m? (para los planos de las películas; no cuentan los personajes ni lo transparente)
 const RAY=new THREE.Raycaster(); function ocluido(p,m,fuera){ const o=new THREE.Vector3(...p), t=new THREE.Vector3(...m), dir=t.clone().sub(o), L=dir.length(); RAY.set(o,dir.normalize()); RAY.far=L-0.3;
@@ -372,8 +378,9 @@ window.SENDA_ESCENA={
    if(LAP.userData.scr){ const sm=LAP.userData.scr.material, cara=tr.id==='cap03_el_portatil'; if(sm.map!==(cara?LAP.userData.cara:null)){ sm.map=cara?LAP.userData.cara:null; sm.needsUpdate=true; }
      sm.color.setHex(cara?(Math.random()<0.12?0x6688aa:0xffffff):tr.id==='cap04_desconexion'?(Math.random()<0.15?0xbfe0ff:0x3a7aff):0x0a1a3a); if(LBK.lap) LBK.lap.intensity=cara?0.9:0.35; } },
  // planos por frase (pelicula.js): dónde está cada cosa nombrada en capitulos/decorados.json
- diana(v){ const F=FIG.position, P=P0||{};
-   if(v.personaje==='hacedor'){ const sent=P.fig&&P.fig[4]!=null, tumb=P.tumbado&&!P._lev, ag=/Crouch/.test((P.fig&&P.fig[3])||''); return {x:F.x,y:F.y,z:F.z,ry:FIG.rotation.y,alto:tumb?0.55:sent?1.05+(P.fig[4]||0)*0.5:ag?1.1:1.75}; }
+ diana(v){ const d=this._diana(v); if(!d||zona==='selva'||v.personaje==='hacedor') return d; d.x=MX(d.x); if(d.cam) d.cam=[MX(d.cam[0]),d.cam[1],d.cam[2]]; return d; },
+ _diana(v){ const F0=FIG.position, F=zona==='selva'?F0:{x:MX(F0.x),y:F0.y,z:F0.z}, P=P0||{};
+   if(v.personaje==='hacedor'){ const sent=P.fig&&P.fig[4]!=null, tumb=P.tumbado&&!P._lev, ag=/Crouch/.test((P.fig&&P.fig[3])||''); return {x:F0.x,y:F0.y,z:F0.z,ry:FIG.rotation.y,alto:tumb?0.55:sent?1.05+(P.fig[4]||0)*0.5:ag?1.1:1.75}; }
    if(v.personaje==='luis') return {x:4.9,y:1.0+F1,z:3.3,cam:[5.33,1.22+F1,3.45]}; /* Luis es el rostro de la pantalla */
    const O={'cama con dosel':[1.7,0.9,9.4],'cortinas de gasa':[1.7,1.7,8.4],'cafetera al fuego':[15.65,1.0,5.62],'cigarrillo de liar':[F.x,F.y+1.5,F.z],'coche aparcado':[-16,0.9,-9.3],'portón con candado':[-1.1,1.0,-3.2],'cámaras de seguridad':[-1.1,2.3,-4.35],
      'mochila abierta sobre una silla':[7.05,0.7,1.1],'zippo con grabado de Alfa y Omega':F.z<0&&zona==='casa'?[F.x,F.y+1.2,F.z]:[7.45,1.46,0.28],'estantería de tratados antiguos':[7.5,1.4,0.3],'libro antiguo de cuero con código':[4.95,0.82,2.5],'mesa del patio':[13.5,0.86,-1.8],'móvil':[F.x,F.y+1.55,F.z],
@@ -389,7 +396,7 @@ window.SENDA_ESCENA={
  anim(q,n){ if(q!=='hacedor') return; if(n==='LayToIdle'&&P0&&P0.tumbado&&!P0._lev) return;
    // un plano que pide andar: si ya va por su ruta, sigue; si está quieto, da unos pasos hacia delante donde no haya pared (nunca anda en el sitio)
    if(/Walk|Jog|Sprint|Crouch_Fwd/.test(n)){ if(!P0||P0._ruta||!window.SENDA_MODELO||!SENDA_MODELO.ruta) return; const r=FIG.rotation.y, fx=-Math.sin(r), fz=-Math.cos(r), x0=FIG.position.x, z0=FIG.position.z, nv=FIG.position.y>F1*0.5?1:0;
-     const libre=(x,z)=>zona==='selva'||!W.some(w=>(w[4]||0)===nv&&x>w[0]-0.3&&x<w[2]+0.3&&z>w[1]-0.3&&z<w[3]+0.3); let d=2.4; for(;d>0.6;d-=0.4){ let ok=true; for(let s=0.3;s<=d;s+=0.3) if(!libre(x0+fx*s,z0+fz*s)){ ok=false; break; } if(ok) break; }
+     const libre=(x,z)=>zona==='selva'||(x=MX(x),!W.some(w=>(w[4]||0)===nv&&x>w[0]-0.3&&x<w[2]+0.3&&z>w[1]-0.3&&z<w[3]+0.3)); let d=2.4; for(;d>0.6;d-=0.4){ let ok=true; for(let s=0.3;s<=d;s+=0.3) if(!libre(x0+fx*s,z0+fz*s)){ ok=false; break; } if(ok) break; }
      if(d<=0.6){ figAnim('Idle_Loop'); return; } P0._ruta=SENDA_MODELO.ruta(FIG,[[x0,z0],[x0+fx*d,z0+fz*d]],{anim:n,y:(x,z)=>zona==='selva'?0:up(x,z,0)}); return; }
    if(P0&&P0._ruta&&P0._ruta.andando) return; /* mientras anda no se cambia la animación (patinaría) */ figAnim(n); },
  alTerminar(c){ if(c.capitulo===4){ if(window.SENDA_AVENTURA) SENDA_AVENTURA.aviso('La casa colonial es la finca de Totovía: sigue en el capítulo 5'); setTimeout(()=>{ location.href='finca.html#cap5'; },3200); } },
@@ -399,17 +406,17 @@ window.SENDA_CAPITULOS=[{n:2,titulo:'El Zippo I',url:'capitulos/cap_02.json',pag
 document.querySelectorAll('[data-cap]').forEach(b=>b.addEventListener('click',()=>{ const c=SENDA_CAPITULOS.find(q=>q.n===+b.dataset.cap); if(c&&window.SENDA_PELICULA) SENDA_PELICULA.jugar(c.url); }));
 addEventListener('load',()=>{ if(location.hash==='#selva') irA('selva'); const m=/^#cap(\d+)$/.exec(location.hash), c=m&&SENDA_CAPITULOS.find(q=>q.n===+m[1]); if(c&&window.SENDA_PELICULA) setTimeout(()=>SENDA_PELICULA.jugar(c.url),1500); });
 addEventListener('load',()=>{ if(!window.SENDA_PROPS) return; /* libros de cuero de verdad (los de la mesa de lectura de Totovía) en el despacho de Luis */
-  SENDA_PROPS.instancias('finca','libros_pila',TLP,scene).then(r=>{ if(r&&r.length) TLIB.forEach(m=>m.visible=false); });
-  SIL.forEach(o=>SENDA_PROPS.poner('finca',o.n||'silla',o.x,o.y,o.z,o.ry,{par:scene}).then(c=>{ if(c) o.m.forEach(m=>m.visible=false); })); /* sillas, taburete y mesitas de verdad */
+  SENDA_PROPS.instancias('finca','libros_pila',TLP.map(p=>[MX(p[0]),p[1],p[2],-(p[3]||0),p[4],-(p[5]||0),p[6]||0]),scene).then(r=>{ if(r&&r.length) TLIB.forEach(m=>m.visible=false); });
+  SIL.forEach(o=>SENDA_PROPS.poner('finca',o.n||'silla',MX(o.x),o.y,o.z,-o.ry,{par:scene}).then(c=>{ if(c) o.m.forEach(m=>m.visible=false); })); /* sillas, taburete y mesitas de verdad */
   /* el libro de Luis: cerrado sobre la mesa; abierto mientras el narrador lo lee (cap03_el_libro) */
-  Promise.all([SENDA_PROPS.poner('finca','libro_cuero',4.95,0.78+F1,2.5,Math.PI/2+0.3,{par:scene}),SENDA_PROPS.poner('finca','libro_cuero_abierto',4.95,0.78+F1,2.5,Math.PI/2,{par:scene})]).then(([c,a])=>{ if(c&&a){ LIBRO.visible=false; a.visible=false; LBK.c=c; LBK.a=a; } }); });
+  Promise.all([SENDA_PROPS.poner('finca','libro_cuero',MX(4.95),0.78+F1,2.5,-Math.PI/2-0.3,{par:scene}),SENDA_PROPS.poner('finca','libro_cuero_abierto',MX(4.95),0.78+F1,2.5,-Math.PI/2,{par:scene})]).then(([c,a])=>{ if(c&&a){ LIBRO.visible=false; a.visible=false; LBK.c=c; LBK.a=a; } }); });
 const LBK={};
-const LUZ={sal:[],noche:[],vent:[]}; { const P=(c,i,d,x,y,z)=>{ const l=new THREE.PointLight(c,i,d,2); l.position.set(x,y,z); scene.add(l); LUZ.sal.push(l); return l; };
+const LUZ={sal:[],noche:[],vent:[]}; { const P=(c,i,d,x,y,z)=>{ const l=new THREE.PointLight(c,i,d,2); l.position.set(MX(x),y,z); scene.add(l); LUZ.sal.push(l); return l; };
   LUZ.noche=[P(0xffc48a,0.55,6,2.2,F1+2.8,8.8),P(0xffd0a0,0.5,7,10.4,F1+3.0,8),P(0xffc890,0.45,6,14,F1+2.8,3),P(0xffc890,0.3,5,4,F1+2.8,5.8)]; /* lámparas: solo de noche */ P(0xff9a50,0.55,4,15.5,F1+1.3,5.8); /* cocina: el fogón */ P(0xff7a30,0.6,4,15.4,F1+0.6,3.3); /* la lumbre de la chimenea */
   // de día, la luz entra por los huecos que dan fuera: un foco por ventana, desde fuera y hacia dentro, que ilumina lo que tiene delante.
   // En PC con sombra real (los muebles recortan la mancha); en el móvil, foco dirigido sin sombra.
   LUZ.vent=[]; const somb=!matchMedia('(pointer:coarse)').matches; if(somb){ ren.shadowMap.enabled=true; ren.shadowMap.type=THREE.PCFSoftShadowMap; }
-  const V=(fx,fy,fz,tx,ty,tz,ang,i,sh)=>{ const l=new THREE.SpotLight(0xfff2dc,i,12,ang,0.45,1.2); l.position.set(fx,fy,fz); l.target.position.set(tx,ty,tz); scene.add(l,l.target);
+  const V=(fx,fy,fz,tx,ty,tz,ang,i,sh)=>{ const l=new THREE.SpotLight(0xfff2dc,i,12,ang,0.45,1.2); l.position.set(MX(fx),fy,fz); l.target.position.set(MX(tx),ty,tz); scene.add(l,l.target);
     if(sh&&somb){ l.castShadow=true; l.shadow.mapSize.set(1024,1024); l.shadow.camera.near=0.5; l.shadow.camera.far=12; l.shadow.bias=-0.0015; } LUZ.vent.push(l); return l; };
   // sol de mañana: entra de lleno por el este (cocina) y de soslayo por la fachada sur; por el oeste y el norte, solo luz de cielo
   V(9.2,F1+4.0,-3.6,5.4,F1+0.1,2.6,0.24,3.2,true); /* despacho: su única ventana, sobre la mesa y el suelo */
@@ -418,7 +425,7 @@ const LUZ={sal:[],noche:[],vent:[]}; { const P=(c,i,d,x,y,z)=>{ const l=new THRE
   if(somb){ V(14.3,F1+3.8,-4.8,14.3,F1+0.1,1.8,0.22,1.8,false); V(-4.5,F1+2.6,7.45,1.8,F1+0.1,8.2,0.24,1.3,false); V(-4.5,F1+2.6,5.8,2.2,F1+0.1,5.8,0.22,1.1,false); V(10.4,F1+3.4,15.5,10.4,F1+0.1,8.2,0.24,1.2,false); } /* terraza, mi habitación, pasillo y distribuidor (en el móvil, solo las cuatro principales) */
   LBK.lap=P(0x4a8aff,0.35,1.8,5.15,0.95+F1,3.25); /* el resplandor del portátil */
   const hz=new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.75,2.6,4,1,true),new THREE.MeshBasicMaterial({color:0xfff0d0,transparent:true,opacity:0.06,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));
-  const A=new THREE.Vector3(6,F1+1.75,-0.3), B=new THREE.Vector3(5.4,F1+0.2,2.4); hz.position.copy(A).add(B).multiplyScalar(0.5); hz.quaternion.setFromUnitVectors(new THREE.Vector3(0,-1,0),B.clone().sub(A).normalize()); hz.rotateY(Math.PI/4); hz.visible=false; LUZ.haz=hz; /* sin prisma de polvo: la mancha del foco basta */ /* el haz de la ventana, con polvo en suspensión */ }
+  const A=new THREE.Vector3(MX(6),F1+1.75,-0.3), B=new THREE.Vector3(MX(5.4),F1+0.2,2.4); hz.position.copy(A).add(B).multiplyScalar(0.5); hz.quaternion.setFromUnitVectors(new THREE.Vector3(0,-1,0),B.clone().sub(A).normalize()); hz.rotateY(Math.PI/4); hz.visible=false; LUZ.haz=hz; /* sin prisma de polvo: la mancha del foco basta */ /* el haz de la ventana, con polvo en suspensión */ }
 /* las páginas del libro de Luis: código sin comentarios en la lengua de los errantes. Las 24 runas básicas salen de la
    «Guía visual del sistema rúnico» (04_COMIC_E_IMAGEN, img/runas_senda.png, rejilla 8×3) y algunas palabras sueltas en letra:
    el lector no entiende el lenguaje, pero reconoce que es código (sangrados, llaves, flechas) */
@@ -440,9 +447,9 @@ LBK.pag=(()=>{ const W=1024,H=768, c=document.createElement('canvas'); c.width=W
     t.needsUpdate=true; };
   pintar(null); const im=new Image(); im.onload=()=>pintar(im); im.src='img/runas_senda.png';
   const m=new THREE.Mesh(new THREE.PlaneGeometry(0.31,0.245),new THREE.MeshStandardMaterial({map:t,roughness:0.95,polygonOffset:true,polygonOffsetFactor:-2}));
-  m.rotation.set(-Math.PI/2,0,Math.PI/2); m.position.set(4.95,0.78+F1+0.061,2.5); /* el lector mira al oeste: la cabecera de la página hacia la pared */ m.visible=false; scene.add(m); return m; })();
+  m.rotation.set(-Math.PI/2,0,-Math.PI/2); m.position.set(MX(4.95),0.78+F1+0.061,2.5); /* el lector mira al oeste: la cabecera de la página hacia la pared */ m.visible=false; scene.add(m); return m; })();
 /* sombras de la casa: muros, muebles y figura proyectan y reciben (solo donde hay foco con sombra, en PC) */
-addEventListener('load',()=>{ if(!ren.shadowMap.enabled) return; const marca=()=>scene.traverse(o=>{ if(!o.isMesh||o.material&&o.material.transparent) return; const p=o.getWorldPosition(new THREE.Vector3()); if(p.x>-0.5&&p.x<9&&p.z>-1&&p.z<6&&p.y>F1-0.5){ o.castShadow=true; o.receiveShadow=true; } });
+addEventListener('load',()=>{ if(!ren.shadowMap.enabled) return; const marca=()=>scene.traverse(o=>{ if(!o.isMesh||o.material&&o.material.transparent) return; const p=o.getWorldPosition(new THREE.Vector3()); if(p.x>7&&p.x<16.5&&p.z>-1&&p.z<6&&p.y>F1-0.5){ o.castShadow=true; o.receiveShadow=true; } });
   [2500,8000].forEach(t=>setTimeout(marca,t)); });
 window.__TI={get s(){ return {px,pz,zona,fig:figOk}; }, ir:irA, scene};
 // ================= bucle =================
