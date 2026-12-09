@@ -12,7 +12,7 @@
   "esquivar": 47,
   "alerta": 59,
   "movimiento": 15,
-  "alto": 1.75,
+  "alto": 1.87,
   "habilidades": {
     "distancia_media": 41,
     "arma_cc_media": 68,
@@ -84,6 +84,7 @@
     "armas.uzi.cargador": "Inventado",
     "armas.uzi.reservas": "Inventado",
     "movimiento": "Canon: 15 m (CAP03)",
+    "alto": "Canon: Miguel confirmó 1,87 m y complexión de unos 100 kg",
     "objetos.medikit": "Inventado",
     "implantes.aceleracion_nerviosa": "Inventado el efecto (una actuación más, cada 3 rondas, acción menor). El implante sale en el asedio (cap. 12); su regla no está en el canon"
   }
