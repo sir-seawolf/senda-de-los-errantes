@@ -5,7 +5,7 @@
   "arco": "I — El Zippo, la Distorsión y el Despertar",
   "url": "https://elpeciodeseawolf.blogspot.com/2025/10/el-regreso.html",
   "fuente": "BlogCapitulos/cap_06_El_regreso.md",
-  "resumen": "Dos días sobreviviendo en la jungla con Isthar hasta que Luis vuelve con dos chocobos. Isthar despierta sin memoria. Tres naves cruzan el cielo y una se estrella en el bosque: entre los restos, un piloto armado que llama «hermana» a Isthar. El Hacedor le dispara a la pierna. En la mansión, al quitarle el casco, descubre que es Miguel, su hijo, y que tampoco le reconoce.",
+  "resumen": "Dos días sobreviviendo en la jungla con Isthar hasta que Luis vuelve con dos ikarús. Isthar despierta sin memoria. Tres naves cruzan el cielo y una se estrella en el bosque: entre los restos, un piloto armado que llama «hermana» a Isthar. El Hacedor le dispara a la pierna. En la mansión, al quitarle el casco, descubre que es Miguel, su hijo, y que tampoco le reconoce.",
   "recorrido": {
     "mundo": "oasis",
     "destino": "finca",
@@ -55,14 +55,14 @@
     {
       "id": "orange",
       "nombre": "Orange",
-      "rol": "chocobo naranja del Hacedor",
+      "rol": "ikarú naranja del Hacedor",
       "jugable": false,
       "nota": "Montura; sin modelo."
     },
     {
       "id": "flash",
       "nombre": "Flash",
-      "rol": "chocobo amarillo de Isthar",
+      "rol": "ikarú amarillo de Isthar",
       "jugable": false,
       "nota": "Montura; sin modelo."
     }
@@ -174,7 +174,7 @@
       "camara": {
         "tipo": "fija",
         "desde": "el refugio",
-        "hacia": "Luis llegando con los dos chocobos",
+        "hacia": "Luis llegando con los dos ikarús",
         "propuesta": true
       },
       "escena": [
@@ -195,7 +195,7 @@
           "dur": 13,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Cuando finalmente vi a Luis regresar montado en lo que solo puedo describir como aves enormes de plumaje brillante, sentí un alivio indescriptible. Los dos chocobos —así los llamaba Totovía— eran criaturas magníficas.",
+          "texto": "Cuando finalmente vi a Luis regresar montado en lo que solo puedo describir como aves enormes de plumaje brillante, sentí un alivio indescriptible. Los dos ikarús —así los llamaba Totovía— eran criaturas magníficas.",
           "plano": {
             "tipo": "subjetivo",
             "ve": {
@@ -317,7 +317,7 @@
         {
           "quien": "totovia",
           "animacion": "Idle_Talking_Loop",
-          "donde": "junto a los chocobos",
+          "donde": "junto a los ikarús",
           "propuesta": true
         },
         {
@@ -337,7 +337,7 @@
           "dur": 13,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Totovía, con su habitual serenidad y amabilidad, nos ayudó en todo momento. Me regaló el chocobo naranja —decidí llamarlo Orange— y sugirió que Isthar se quedara con Flash, el de plumaje amarillo.",
+          "texto": "Totovía, con su habitual serenidad y amabilidad, nos ayudó en todo momento. Me regaló el ikarú naranja —decidí llamarlo Orange— y sugirió que Isthar se quedara con Flash, el de plumaje amarillo.",
           "plano": {
             "tipo": "medio",
             "ve": {
@@ -1390,7 +1390,7 @@
   "hitos": [
     {
       "id": "cap06_sobrevivir_la_jungla",
-      "texto": "Dos días en la jungla: Luis vuelve con dos chocobos e Isthar llega a la mansión.",
+      "texto": "Dos días en la jungla: Luis vuelve con dos ikarús e Isthar llega a la mansión.",
       "cuando": {
         "alTerminarTramo": "cap06_los_chocobos"
       }
@@ -1439,7 +1439,7 @@
   },
   "avisosCanon": [
     "«Las palabras de Totovía sobre una enorme pantera que acechaba en el bosque»: en el capítulo 5 publicado Totovía no la menciona (solo se oyen «fieras»). Se deja literal.",
-    "«Chocobo» es el nombre de una criatura de Final Fantasy (Square Enix). El texto del blog se copia tal cual, pero si Orange y Flash llegan a tener modelo, debe ser un ave de diseño propio, sin imitar la de la saga. Conviene valorar si el nombre se queda en el material público.",
+    "«Chocobo» es el nombre de una criatura de Final Fantasy (Square Enix). En el texto del blog se sustituyó por «ikarú» (09/12/2026). Si Orange y Flash llegan a tener modelo, debe ser un ave de diseño propio, sin imitar la de la saga.",
     "El hijo se llama Miguel, y en el capítulo 3 el narrador también se llama «Miguel» (nombreEnCapitulo). Son personajes distintos: hacedor y miguel_jr.",
     "El Hacedor aparece ya con «mi propia armadura» y un arma de energía de potencia ajustable que el blog no ha mostrado antes. Se asume que salen del taller de la casita (cap. 5); es una propuesta.",
     "Los tramos jugables (refugio, el piloto, el disparo y la cura) los lleva el jugador como el Hacedor. Ningún fallo cambia lo que pasa: el piloto no se calma, el disparo le da en la pierna y no es mortal, y Miguel no reconoce a su padre. Calmarlo es muy difícil a propósito: el éxito solo le hace dudar.",

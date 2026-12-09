@@ -55,7 +55,7 @@
     {
       "id": "orange",
       "nombre": "Orange",
-      "rol": "chocobo naranja del Hacedor",
+      "rol": "ikarú naranja del Hacedor",
       "jugable": false,
       "nota": "Montura de los viajes por piezas; sin modelo."
     },
@@ -467,7 +467,7 @@
           "dur": 13,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Comencé a hacer viajes regulares en Orange, mi chocobo naranja, siguiendo las rutas que llevaban hacia lo que Totovía llamaba Oasis, la capital de esta región. Los viajes eran largos pero necesarios.",
+          "texto": "Comencé a hacer viajes regulares en Orange, mi ikarú naranja, siguiendo las rutas que llevaban hacia lo que Totovía llamaba Oasis, la capital de esta región. Los viajes eran largos pero necesarios.",
           "plano": {
             "tipo": "travelling",
             "ve": {

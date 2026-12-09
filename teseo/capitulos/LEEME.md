@@ -78,7 +78,7 @@ jugador y su ficha del QS:
 
 ## Capítulo 6 · El regreso (`finca.html`, modo mixto)
 
-Película: Luis vuelve con dos chocobos y las parihuelas, Isthar despierta sin memoria, Orange y Flash, las
+Película: Luis vuelve con dos ikarús y las parihuelas, Isthar despierta sin memoria, Orange y Flash, las
 naves en el cielo, el camino de vuelta con el piloto atado, el casco (es Miguel, el hijo), el cuarto de pensar y
 el té del final. Jugables:
 
@@ -93,7 +93,7 @@ el té del final. Jugables:
   dudar. El disparo le da en la pierna y no es mortal; si se falla, se pierde un disparo y el segundo le da. Miguel
   no reconoce a su padre.
 - Personajes nuevos: `miguel_jr` (el piloto; usa `miguel_jr.glb` de la línea de personajes), `orange` y `flash`
-  (los chocobos, sin modelo). Isthar ya está despierta y monta a Flash.
+  (los ikarús, sin modelo). Isthar ya está despierta y monta a Flash.
 - Animaciones de pistola para el enfrentamiento: `Pistol_Aim_Neutral` y `Pistol_Aim_Down`, `Pistol_Shoot` y
   `Hit_Knockback` (el piloto cae). Todas van ya en `anim_teseo.glb`.
 - **`decorados.json`**: el decorado `selva` gana dos salas, Refugio y Nave estrellada. `finca` gana cuatro salas de la
@@ -142,7 +142,7 @@ que la animación esté en la biblioteca. Las animaciones nuevas que piden los p
 - **Cap. 5:** Los tramos jugables (taller, cápsula, jungla) los lleva el jugador como el Hacedor, con su ficha del QS. Cada fallo solo cuesta tiempo o componentes y nunca cambia lo que pasa en el capítulo: Isthar no despierta y las fieras no atacan. Es una propuesta: se pueden volver película quitando sus puntos de tirada.
 - **Cap. 5:** enPantalla corrige solo en pantalla las tildes del blog (ayudó, acompañó, llevó, él). El dato sigue literal. Si se quiere, se puede corregir también el MD del blog.
 - **Cap. 6:** «Las palabras de Totovía sobre una enorme pantera que acechaba en el bosque»: en el capítulo 5 publicado Totovía no la menciona (solo se oyen «fieras»). Se deja literal.
-- **Cap. 6:** «Chocobo» es el nombre de una criatura de Final Fantasy (Square Enix). El texto del blog se copia tal cual, pero si Orange y Flash llegan a tener modelo, debe ser un ave de diseño propio, sin imitar la de la saga. Conviene valorar si el nombre se queda en el material público.
+- **Cap. 6:** «Chocobo» es el nombre de una criatura de Final Fantasy (Square Enix). En el texto del blog se sustituyó por «ikarú» (09/12/2026). Si Orange y Flash llegan a tener modelo, debe ser un ave de diseño propio, sin imitar la de la saga.
 - **Cap. 6:** El hijo se llama Miguel, y en el capítulo 3 el narrador también se llama «Miguel» (nombreEnCapitulo). Son personajes distintos: hacedor y miguel_jr.
 - **Cap. 6:** El Hacedor aparece ya con «mi propia armadura» y un arma de energía de potencia ajustable que el blog no ha mostrado antes. Se asume que salen del taller de la casita (cap. 5); es una propuesta.
 - **Cap. 6:** Los tramos jugables (refugio, el piloto, el disparo y la cura) los lleva el jugador como el Hacedor. Ningún fallo cambia lo que pasa: el piloto no se calma, el disparo le da en la pierna y no es mortal, y Miguel no reconoce a su padre. Calmarlo es muy difícil a propósito: el éxito solo le hace dudar.
