@@ -160,8 +160,9 @@ box(8.8,9.3,10.8,9.9,0,0.9,M.plaster,true); box(8.8,9.3,10.8,9.9,0.9,0.95,M.losa
   const cam=new THREE.Mesh(new THREE.CylinderGeometry(0.38,0.95,0.7,4,1),M.plaster); cam.rotation.y=Math.PI/4; cam.scale.set(1.15,1,0.55); cam.position.set(8.0,2.25,9.7); scene.add(cam); box(7.75,9.6,8.25,9.95,2.6,H,M.plaster); }
 cyl(7.65,1.0,9.55,0.06,0.08,0.2,M.metal); box(8.4,10,10.6,10.02,0.9,2.4,new THREE.MeshStandardMaterial({color:0x9ab8c8,transparent:true,opacity:0.25,roughness:0.1}));
 // despacho de Luis: estantería de tratados antiguos, escritorio con el portátil (luz azul), el zippo en el estante, una ventana
-box(13.5,5.6,13.9,9.8,0,2.6,M.wood,true); const TLIB=[], TLP=[]; for(let y=0.4;y<2.5;y+=0.5){ for(let z=5.7;z<9.6;z+=0.12+rnd()*0.08) TLIB.push(box(13.52,z,13.82,z+0.07,y,y+0.3+rnd()*0.08,rnd()<0.5?M.book:M.wood));
-  box(13.24,5.6,13.5,9.8,y-0.03,y,M.wood); for(let z=5.7;z<9.6;){ const r=rnd(), k=1.0+rnd()*0.3; if(r<0.08){ z+=0.14; continue; } if(r<0.18){ const w=0.227*k; TLP.push([13.37,y+YOFF,z+w/2,Math.PI/2+rnd()*0.3-0.15,k]); z+=w+0.03; continue; }
+/* la estantería se parte en dos cuerpos para dejar libre la única ventana (z 7–8): antes la tapaba */
+box(13.5,5.6,13.9,6.85,0,2.6,M.wood,true); box(13.5,8.15,13.9,9.8,0,2.6,M.wood,true); const VEN=z=>z>6.8&&z<8.2; const TLIB=[], TLP=[]; for(let y=0.4;y<2.5;y+=0.5){ for(let z=5.7;z<9.6;z+=0.12+rnd()*0.08) if(!VEN(z)&&!VEN(z+0.07)) TLIB.push(box(13.52,z,13.82,z+0.07,y,y+0.3+rnd()*0.08,rnd()<0.5?M.book:M.wood));
+  box(13.24,5.6,13.5,6.85,y-0.03,y,M.wood); box(13.24,8.15,13.5,9.8,y-0.03,y,M.wood); for(let z=5.7;z<9.6;){ const r=rnd(), k=1.0+rnd()*0.3; if(r<0.08){ z+=0.14; continue; } if(VEN(z)||VEN(z+0.25)){ z=8.2; continue; } if(r<0.18){ const w=0.227*k; TLP.push([13.37,y+YOFF,z+w/2,Math.PI/2+rnd()*0.3-0.15,k]); z+=w+0.03; continue; }
     const w=0.17*k; TLP.push([13.37,y+YOFF+0.114*k,z+w/2,-Math.PI/2,k,Math.PI/2]); z+=w+0.006; } } /* tratados antiguos: los libros de cuero de la biblioteca de Totovía (catálogo finca) */
 box(11.8,9.0,13.3,9.7,0.74,0.78,M.wood,true); const LAP=new THREE.Group(); LAP.position.set(12.68,0.78+F1,9.52); LAP.rotation.y=0.18; scene.add(LAP); /* no está recto: girado, al fondo y a la izquierda del que lee */ { const b=new THREE.Mesh(new THREE.BoxGeometry(0.36,0.02,0.25),M.dark); LAP.add(b);
   const kc=document.createElement('canvas'); kc.width=512; kc.height=352; { const g=kc.getContext('2d'); g.fillStyle='#2a2c30'; g.fillRect(0,0,512,352); g.fillStyle='#16171a';
@@ -169,7 +170,7 @@ box(11.8,9.0,13.3,9.7,0.74,0.78,M.wood,true); const LAP=new THREE.Group(); LAP.p
     g.fillStyle='#202226'; g.fillRect(186,262,140,78); g.strokeStyle='#3a3c42'; g.lineWidth=2; g.strokeRect(186,262,140,78); /* panel táctil */ }
   const kt=new THREE.CanvasTexture(kc); kt.encoding=THREE.sRGBEncoding; const kb=new THREE.Mesh(new THREE.PlaneGeometry(0.34,0.235),new THREE.MeshStandardMaterial({map:kt,roughness:0.6,metalness:0.3})); kb.rotation.x=-Math.PI/2; kb.position.y=0.0105; LAP.add(kb); const s=new THREE.Mesh(new THREE.BoxGeometry(0.36,0.24,0.015),M.dark); s.position.set(0,0.12,0.12); s.rotation.x=-0.25; LAP.add(s);
   const scr=new THREE.Mesh(new THREE.PlaneGeometry(0.32,0.2),glow(0x2a6aff)); LAP.userData.cara=new THREE.TextureLoader().load('img/portatil_cap3.jpg',t=>{ t.encoding=THREE.sRGBEncoding; }); /* la cara que aparece en la pantalla (imagen del blog, cap. 3) */ scr.position.set(0,0.12,0.11); scr.rotation.x=-0.25; scr.rotation.y=Math.PI; LAP.add(scr); LAP.userData.scr=scr; const led=new THREE.Mesh(new THREE.BoxGeometry(0.02,0.006,0.006),glow(0x3a8aff)); led.position.set(0.15,0.012,-0.12); LAP.add(led); LAP.userData.led=led; }
-box(11.85,8.2,12.35,8.7,0,0.46,M.wood); /* el taburete, bajo el lector */ box(13.5,7.5,13.86,7.56,1.45,1.47,M.metal); cyl(13.68,1.52,7.53,0.018,0.018,0.06,M.metal); // el zippo (Alfa y Omega)
+box(11.85,8.2,12.35,8.7,0,0.46,M.wood); /* el taburete, bajo el lector */ box(13.5,8.55,13.86,8.61,1.45,1.47,M.metal); cyl(13.68,1.52,8.58,0.018,0.018,0.06,M.metal); // el zippo (Alfa y Omega)
 const LIBRO=box(11.9,9.1,12.3,9.4,0.78,0.86,M.book); // el libro antiguo de cuero (se cambia por el del catálogo al cargar)
 // dormitorio de Luis: pequeño y espartano, cama deshecha, mochila abierta sobre una silla
 box(12.2,0.3,13.8,2.3,0,0.5,M.wood,true); box(12.25,0.35,13.75,2.25,0.5,0.6,M.linen); const sab=box(12.3,1.2,13.5,2.1,0.6,0.7,M.linen); sab.rotation.y=0.3; box(11.4,3.4,11.85,3.85,0,0.46,M.wood); box(11.45,3.45,11.8,3.8,0.46,0.85,M.green);
@@ -294,7 +295,7 @@ window.SENDA_ESCENA={
    if(v.personaje==='hacedor'){ const sent=P.fig&&P.fig[4]!=null, tumb=P.tumbado&&!P._lev, ag=/Crouch/.test((P.fig&&P.fig[3])||''); return {x:F.x,y:F.y,z:F.z,ry:FIG.rotation.y,alto:tumb?0.55:sent?1.05+(P.fig[4]||0)*0.5:ag?1.1:1.75}; }
    if(v.personaje==='luis') return {x:12.68,y:1.0+F1,z:9.55,cam:[12.45,1.22+F1,8.95]}; /* Luis es el rostro de la pantalla */
    const O={'cama con dosel':[2.5,0.9,8.6],'cortinas de gasa':[1.25,1.7,7.5],'cafetera al fuego':[7.65,1.0,9.55],'cigarrillo de liar':[F.x,F.y+1.5,F.z],'coche aparcado':[9,0.9,-5.5],'portón con candado':[2.8,1.0,-8],'cámaras de seguridad':[0.2,2.9,-0.25],
-     'mochila abierta sobre una silla':[11.62,0.7,3.62],'zippo con grabado de Alfa y Omega':F.z>10&&zona==='casa'?[F.x,F.y+1.2,F.z]:[13.68,1.52,7.53],'estantería de tratados antiguos':[13.6,1.4,7.6],'libro antiguo de cuero con código':[12.1,0.82,9.25],'mesa del patio':[9,0.75,12.5],'móvil':[F.x,F.y+1.55,F.z],
+     'mochila abierta sobre una silla':[11.62,0.7,3.62],'zippo con grabado de Alfa y Omega':F.z>10&&zona==='casa'?[F.x,F.y+1.2,F.z]:[13.68,1.52,8.58],'estantería de tratados antiguos':[13.6,1.4,9.0],'libro antiguo de cuero con código':[12.1,0.82,9.25],'mesa del patio':[9,0.75,12.5],'móvil':[F.x,F.y+1.55,F.z],
      'portátil de Luis (luz azul de suspensión)':[12.68,0.92,9.55],'portátil de Luis':zona==='selva'?[F.x+0.35,0.25,F.z+0.2]:[12.68,0.92,9.55],'vegetación densa':[X-4,1.6,-2],'columnas y frontones de imitación':[X-2.2,3.2,-4.2],'tronco hueco':[X+12,1.4,12],'calzada empedrada':[X,0.1,46],
      'casa colonial al final de la calzada':[X,2.2,78],'ventana con cortina de la casa colonial':[X-2.5,1.85,75.6],'gallinas':[9,0.3,14]}[v.objeto];
    if(O){ const fijo=!['cigarrillo de liar','móvil'].includes(v.objeto); return {x:O[0],y:fijo?up(O[0],O[2],O[1]):O[1],z:O[2],cam:zona==='selva'?undefined:{'libro antiguo de cuero con código':upv([12.3,1.42,8.68]),'portátil de Luis':upv([12.42,1.22,8.92]),'portátil de Luis (luz azul de suspensión)':upv([12.42,1.22,8.92])}[v.objeto],camDetalle:zona!=='selva'&&/^(libro antiguo|portátil de Luis)/.test(v.objeto||'') /* planos de detalle propios: el tabique tapaba el automático */,r:{'tronco hueco':2.5,'casa colonial al final de la calzada':6,'coche aparcado':1.6,'columnas y frontones de imitación':4,'mesa del patio':0.4}[v.objeto]||0}; }
@@ -321,11 +322,18 @@ addEventListener('load',()=>{ if(!window.SENDA_PROPS) return; /* libros de cuero
   /* el libro de Luis: cerrado sobre la mesa; abierto mientras el narrador lo lee (cap03_el_libro) */
   Promise.all([SENDA_PROPS.poner('finca','libro_cuero',12.1,0.78+F1,9.25,0.35,{par:scene}),SENDA_PROPS.poner('finca','libro_cuero_abierto',12.1,0.78+F1,9.25,Math.PI,{par:scene})]).then(([c,a])=>{ if(c&&a){ LIBRO.visible=false; a.visible=false; LBK.c=c; LBK.a=a; } }); });
 const LBK={};
-const LUZ={sal:[]}; { const P=(c,i,d,x,y,z)=>{ const l=new THREE.PointLight(c,i,d,2); l.position.set(x,y,z); scene.add(l); LUZ.sal.push(l); return l; };
-  P(0xffc48a,0.55,6,2.5,F1+2.3,7.3); /* dormitorio: lámpara cálida */ P(0xff9a50,0.7,5,8.6,F1+1.4,9.2); /* cocina: el fogón */ P(0xffd0a0,0.45,6,9,F1+2.3,2.5); /* comedor */ P(0xffc890,0.3,5,5.5,F1+2.3,3); /* recibidor y distribuidor */
-  P(0xdde8ff,0.85,5,13.6,F1+1.8,7.5); /* despacho: la luz fría de su única ventana */ LBK.lap=P(0x4a8aff,0.35,1.8,12.62,0.95+F1,9.35); /* el resplandor del portátil */
+const LUZ={sal:[],noche:[],vent:[]}; { const P=(c,i,d,x,y,z)=>{ const l=new THREE.PointLight(c,i,d,2); l.position.set(x,y,z); scene.add(l); LUZ.sal.push(l); return l; };
+  LUZ.noche=[P(0xffc48a,0.55,6,2.5,F1+2.3,7.3),P(0xffd0a0,0.45,6,9,F1+2.3,2.5),P(0xffc890,0.3,5,5.5,F1+2.3,3)]; /* lámparas: solo de noche */ P(0xff9a50,0.6,4,8.6,F1+1.4,9.2); /* cocina: el fogón */
+  // de día, la luz entra por los huecos que dan fuera: un foco por ventana, desde fuera y hacia dentro, que ilumina lo que tiene delante.
+  // En PC con sombra real (los muebles recortan la mancha); en el móvil, foco dirigido sin sombra.
+  LUZ.vent=[]; const somb=!matchMedia('(pointer:coarse)').matches; if(somb){ ren.shadowMap.enabled=true; ren.shadowMap.type=THREE.PCFSoftShadowMap; }
+  const V=(fx,fy,fz,tx,ty,tz,ang,i,sh)=>{ const l=new THREE.SpotLight(0xfff2dc,i,12,ang,0.45,1.2); l.position.set(fx,fy,fz); l.target.position.set(tx,ty,tz); scene.add(l,l.target);
+    if(sh&&somb){ l.castShadow=true; l.shadow.mapSize.set(1024,1024); l.shadow.camera.near=0.5; l.shadow.camera.far=12; l.shadow.bias=-0.0015; } LUZ.vent.push(l); return l; };
+  V(16.6,F1+3.4,7.5,12.7,F1+0.2,8.3,0.26,3.2,true); /* despacho: la ventana de la pared este cae sobre la mesa y el suelo */
+  V(9.5,F1+3.2,12.8,9.4,F1+0.2,8.3,0.32,2.4,false); /* cocina: el ventanal del patio */
+  V(6,F1+2.8,-3.2,6,F1+0.2,1.8,0.3,2.2,false); /* recibidor: la puerta del balcón */ V(-3.2,F1+2.8,7.8,1.8,F1+0.2,7.8,0.3,2.2,false); /* dormitorio: la puerta de la terraza */ LBK.lap=P(0x4a8aff,0.35,1.8,12.62,0.95+F1,9.35); /* el resplandor del portátil */
   const hz=new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.75,2.6,4,1,true),new THREE.MeshBasicMaterial({color:0xfff0d0,transparent:true,opacity:0.06,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));
-  const A=new THREE.Vector3(14.1,F1+1.75,7.5), B=new THREE.Vector3(12.5,F1+0.2,8.3); hz.position.copy(A).add(B).multiplyScalar(0.5); hz.quaternion.setFromUnitVectors(new THREE.Vector3(0,-1,0),B.clone().sub(A).normalize()); hz.rotateY(Math.PI/4); scene.add(hz); LUZ.haz=hz; /* el haz de la ventana, con polvo en suspensión */ }
+  const A=new THREE.Vector3(14.1,F1+1.75,7.5), B=new THREE.Vector3(12.5,F1+0.2,8.3); hz.position.copy(A).add(B).multiplyScalar(0.5); hz.quaternion.setFromUnitVectors(new THREE.Vector3(0,-1,0),B.clone().sub(A).normalize()); hz.rotateY(Math.PI/4); hz.visible=false; LUZ.haz=hz; /* sin prisma de polvo: la mancha del foco basta */ /* el haz de la ventana, con polvo en suspensión */ }
 /* las páginas del libro de Luis: código sin comentarios en la lengua de los errantes. Las 24 runas básicas salen de la
    «Guía visual del sistema rúnico» (04_COMIC_E_IMAGEN, img/runas_senda.png, rejilla 8×3) y algunas palabras sueltas en letra:
    el lector no entiende el lenguaje, pero reconoce que es código (sangrados, llaves, flechas) */
@@ -348,6 +356,9 @@ LBK.pag=(()=>{ const W=1024,H=768, c=document.createElement('canvas'); c.width=W
   pintar(null); const im=new Image(); im.onload=()=>pintar(im); im.src='img/runas_senda.png';
   const m=new THREE.Mesh(new THREE.PlaneGeometry(0.31,0.245),new THREE.MeshStandardMaterial({map:t,roughness:0.95,polygonOffset:true,polygonOffsetFactor:-2}));
   m.rotation.set(-Math.PI/2,0,Math.PI); m.position.set(12.1,0.78+F1+0.061,9.25); m.visible=false; scene.add(m); return m; })();
+/* sombras de la casa: muros, muebles y figura proyectan y reciben (solo donde hay foco con sombra, en PC) */
+addEventListener('load',()=>{ if(!ren.shadowMap.enabled) return; const marca=()=>scene.traverse(o=>{ if(!o.isMesh||o.material&&o.material.transparent) return; const p=o.getWorldPosition(new THREE.Vector3()); if(p.x>-3.5&&p.x<17&&p.z>-1.5&&p.z<10.5&&p.y>F1-0.5){ o.castShadow=true; o.receiveShadow=true; } });
+  [2500,8000].forEach(t=>setTimeout(marca,t)); });
 window.__TI={get s(){ return {px,pz,zona,fig:figOk}; }, ir:irA, scene};
 // ================= bucle =================
 function resize(){ ren.setSize(innerWidth,innerHeight,false); cam.aspect=innerWidth/innerHeight; cam.updateProjectionMatrix(); } addEventListener('resize',resize); resize();
@@ -361,7 +372,7 @@ function loop(now){ requestAnimationFrame(loop); const dt=Math.min(0.05,(now-las
   // pintar con la luz: dentro de la casa baja el cielo y el sol (no hay sombras, atravesarían los muros) y mandan las luces de cada sala
   { const c=cam.position, ins=zona==='casa'&&dentro(c.x,c.z)?1:0; INT+=(ins-INT)*Math.min(1,dt*3); const tor=PEL&&P0&&P0.rayos;
     if(!tor&&hemi.userData.b!=null){ hemi.intensity=hemi.userData.b*(1-0.72*INT); sun.intensity=sun.userData.b*(1-0.85*INT); }
-    LUZ.haz.visible=INT>0.3&&(AMBK==='dia'||AMBK==='amanecer'); LUZ.haz.material.opacity=0.06*INT; LUZ.sal.forEach(l=>l.visible=INT>0.05); }
+    LUZ.sal.forEach(l=>l.visible=INT>0.05); const dia=AMBK!=='noche'; LUZ.vent.forEach(l=>l.visible=dia&&INT>0.05); LUZ.noche.forEach(l=>l.visible=!dia&&INT>0.05); }
   ren.render(scene,cam); }
 requestAnimationFrame(loop);
 }

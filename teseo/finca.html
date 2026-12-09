@@ -258,7 +258,7 @@ function shelf(x0,z0,x1,z1,y0,y1){ box(x0,z0,x1,z1,y0,y1,SHW,true); const L=Math
   const rail=(x0,z0,x1,z1)=>{ box(x0,z0,x1,z1,UF+0.95,UF+1.03,bal); const L=Math.max(x1-x0,z1-z0); for(let t=0;t<=L;t+=0.3) add(C(0.025,0.025,0.95,6),bal,x1-x0>z1-z0?x0+t:(x0+x1)/2,UF+0.47,x1-x0>z1-z0?(z0+z1)/2:z0+t); obst1.push([x0,z0,x1,z1]); };
   rail(74.75,37,74.85,51); rail(74.8,50.95,79.2,51.05); rail(79.15,39,79.25,51); rail(74.8,36.95,77.5,37.05); rail(77.45,35.2,77.55,37); rail(79.2,38.95,80.8,39.05);
   // escalera de biblioteca apoyada en la estantería sur
-  [76.2,76.7].forEach(x=>add(B(0.05,3.4,0.05),M.wood,x,2.0,52.05,-0.12,0,0)); for(let y=0.7;y<3.6;y+=0.35) add(B(0.5,0.04,0.04),M.wood,76.45,y,52.25-(y-0.35)*0.12);
+  [76.2,76.7].forEach(x=>add(B(0.05,3.4,0.05),M.wood,x,2.05,51.75,0.12,0,0)); for(let y=0.7;y<3.6;y+=0.35) add(B(0.5,0.04,0.04),M.wood,76.45,y,51.55+(y-0.35)*0.12); /* delante de los montantes: pie en la sala, cabeza apoyada en la balda */
   // mesa de lectura con lámpara y planos, globo terráqueo de un mundo que no es la Tierra
   const MTB=S(0x5a3a24,0,0.42,{map:tx('brown_planks_09_diff',[1,1]),normalMap:tx('brown_planks_09_nor',[1,1],true)}); MTB.userData.uvm=2.8; /* mesa de lectura: madera oscura encerada, no la caja beige */
   box(75.6,43.6,78.4,46.4,1.0,1.06,MTB); box(75.75,43.75,78.25,46.25,0.9,1.0,MTB); [[75.8,43.8],[78.2,43.8],[75.8,46.2],[78.2,46.2]].forEach(([x,z])=>add(C(0.07,0.05,0.65,10),MTB,x,0.68,z)); obst.push([75.4,43.4,78.6,46.6]);
