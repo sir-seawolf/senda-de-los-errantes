@@ -99,7 +99,7 @@ const F1=2.6, H=3.6, HD=1.5;
 M.cast=new THREE.MeshStandardMaterial({map:TX.madera,color:col(0x5e4430),roughness:0.7}); /* madera castellana, oscura */
 M.blanco=new THREE.MeshStandardMaterial({map:TX.cal,color:col(0xffffff),roughness:0.92}); /* cal blanca */
 M.fach=new THREE.MeshStandardMaterial({map:TX.cal,color:col(0xf6f2ea),roughness:0.95});
-const RAMP=[], PLAT=[];
+const RAMP=[], PLAT=[], SIL=[]; /* SIL: muebles de bloque que el catálogo (finca.glb) sustituye al cargar */
 function marco(axis,at,a0,a1,y0,y1,prof,reja){ const k=0.1, P=prof||0.34, B=(a,b,ya,yb)=>axis==='x'?box(a,at-P/2,b,at+P/2,ya,yb,M.marco):box(at-P/2,a,at+P/2,b,ya,yb,M.marco);
   const e=0.008; B(a0-k,a0+e,y0,y1+k); B(a1-e,a1+k,y0,y1+k); B(a0-k-0.12,a1+k+0.12,y1-e,y1+0.18); if(y0>0.05) B(a0-k,a1+k,y0-0.06,y0+e); /* el marco tapa el canto del hueco unos mm: sin caras coplanarias que parpadeen */
   if(reja){ const o=reja*(P/2+0.04); for(let v=a0+0.14;v<a1-0.05;v+=0.16){ if(axis==='x') box(v-0.012,at+o-0.012,v+0.012,at+o+0.012,y0,y1,M.hierro); else box(at+o-0.012,v-0.012,at+o+0.012,v+0.012,y0,y1,M.hierro); } [0.3,0.7].forEach(f=>{ const y=y0+(y1-y0)*f; if(axis==='x') box(a0,at+o-0.015,a1,at+o+0.015,y,y+0.03,M.hierro); else box(at+o-0.015,a0,at+o+0.015,a1,y,y+0.03,M.hierro); }); } }
@@ -167,13 +167,20 @@ box(-18,-10.2,-14,-8.4,0.3,1.0,M.car); box(-17.2,-10.1,-14.8,-8.5,1.0,1.5,M.car)
 { box(9,-3.4,16.2,0,0,0.12,M.cast); [[9.1,-3.3],[12,-3.3],[16.1,-3.3]].forEach(([x,z])=>box(x-0.09,z-0.09,x+0.09,z+0.09,0.12,F1-0.2,M.cast,true));
   for(let x=9.1;x<12;x+=0.35) box(x-0.03,-3.4,x+0.03,0,2.36,2.42,M.cast); box(9,-3.42,12,-3.3,2.3,2.42,M.cast); /* pérgola: sombra rayada sobre la mesa */
   box(12,-3.4,16.2,0,F1-0.22,F1-0.002,M.cast); /* techo del porche = suelo de la terraza */
-  box(12.7,-2.4,14.3,-1.2,0.84,0.88,M.cast,true); [[12.8,-2.3],[14.2,-2.3],[12.8,-1.3],[14.2,-1.3]].forEach(([x,z])=>cyl(x,0.48,z,0.035,0.035,0.72,M.cast)); [[12.3,-1.8],[14.7,-1.8],[13.5,-0.75]].forEach(([x,z])=>box(x-0.22,z-0.22,x+0.22,z+0.22,0.12,0.58,M.cast)); /* la mesa del porche y sus sillas */
+  box(12.7,-2.4,14.3,-1.2,0.84,0.88,M.cast,true); [[12.8,-2.3],[14.2,-2.3],[12.8,-1.3],[14.2,-1.3]].forEach(([x,z])=>cyl(x,0.48,z,0.035,0.035,0.72,M.cast)); [[12.3,-1.8],[14.7,-1.8],[13.5,-0.75]].forEach(([x,z])=>SIL.push({x,y:0.12,z,ry:Math.atan2(13.5-x,-1.8-z),m:[box(x-0.22,z-0.22,x+0.22,z+0.22,0.12,0.58,M.cast)]})); /* la mesa del porche y sus sillas */
   [[9.6,-0.6],[15.6,-0.6],[15.6,-2.9],[11.2,-0.6]].forEach(([x,z])=>{ cyl(x,0.42,z,0.3,0.22,0.6,M.terra,12); const l=new THREE.Mesh(new THREE.IcosahedronGeometry(0.45,0),M.leaf); l.position.set(x,1.05,z); scene.add(l); }); }
 // el corral de las gallinas, detrás de la casa
 { for(let x=2;x<=14;x+=1.5){ box(x-0.04,11.6,x+0.04,11.68,0,1.1,M.cast); box(x-0.04,17,x+0.04,17.08,0,1.1,M.cast); } for(let z=11.6;z<=17;z+=1.5){ box(1.96,z,2.04,z+0.08,0,1.1,M.cast); box(13.96,z,14.04,z+0.08,0,1.1,M.cast); }
   [0.4,0.95].forEach(y=>{ box(2,11.62,14,11.66,y,y+0.05,M.cast); box(2,17.02,14,17.06,y,y+0.05,M.cast); box(1.98,11.6,2.02,17.08,y,y+0.05,M.cast); box(13.98,11.6,14.02,17.08,y,y+0.05,M.cast); });
   box(2,11.6,14,17.08,-0.05,0.01,M.soil); box(10.5,14.8,13.6,16.8,0,1.6,M.cast); }
 
+// la pequeña ermita, en un alto al noroeste: se ve desde la cuesta y por los ventanales de mi habitación (genérica: cal, teja y espadaña)
+{ const ex=-25, ez=9; box(ex-4,ez-6,ex+5,ez+6,-0.1,0.25,M.rastrojo); box(ex-3,ez-1.9,ex+3,ez+1.9,0.25,3.6,M.fach); tejado(ex-3,ez-1.9,ex+3,ez+1.9,3.6,1.3,'x');
+  box(ex+2.4,ez-1.6,ex+4.2,ez+1.6,0.25,3.0,M.fach); tejado(ex+2.4,ez-1.6,ex+4.2,ez+1.6,3.0,0.9,'x'); /* la cabecera, más baja */
+  box(ex-3.25,ez-0.9,ex-2.95,ez+0.9,3.6,5.6,M.fach); { const g=new THREE.CylinderGeometry(0.02,0.95,0.7,3); const p=new THREE.Mesh(g,M.fach); p.rotation.set(0,0,0); p.scale.set(0.3,1,1); p.position.set(ex-3.1,5.95,ez); scene.add(p); }
+  box(ex-3.3,ez-0.35,ex-2.9,ez+0.35,4.4,5.2,M.dark); cyl(ex-3.1,4.7,ez,0.16,0.24,0.34,M.bronce||M.metal,10); /* espadaña con su campana */
+  box(ex-3.06,ez-0.5,ex-2.98,ez+0.5,0.25,2.3,M.cast); box(ex-3.1,ez-0.62,ex-2.98,ez+0.62,2.3,2.45,M.stone); box(ex-0.5,ez-1.95,ex+0.5,ez-1.88,1.9,2.6,M.dark); /* puerta y ventanuco */
+  [[ex-4,ez+3.2],[ex+1,ez+3.4],[ex+4.5,ez-3.2]].forEach(([x,z])=>{ cyl(x,0.4,z,0.08,0.12,0.8,M.bark,6); const c=new THREE.Mesh(new THREE.ConeGeometry(0.55,4.2,8),M.pino); c.position.set(x,2.6,z); scene.add(c); }); /* cipreses */ }
 // ---------------- planta baja (baja de techo): zaguán con la escalera imperial; el resto, bodega y leñera cerradas ----------------
 NIV=0; YOFF=0;
 muro('x',-0.2,0,16,0,F1,M.fach,[[2,3,2.0,0.9],[5,6,2.0,0.9],[9.6,11.2,2.3],[13.5,14.5,2.0,0.9]],0.4); box(-0.4,-0.47,16.4,-0.4,0,0.7,M.mamp); /* fachada y zócalo de piedra */
@@ -218,7 +225,7 @@ cuadro('x',5.0,1,4.0,1.7,1.0,0.75,61,'paisaje'); cuadro('x',6.6,-1,1.6,1.7,1.2,0
 box(0.6,8.4,2.8,10.9,0,0.5,M.cast,true); box(0.65,8.45,2.75,10.85,0.5,0.72,M.linen); box(0.8,10.3,2.6,10.82,0.72,0.92,M.white); box(0.62,10.86,2.78,10.98,0,1.5,M.cast);
 [[0.6,8.4],[2.8,8.4],[0.6,10.9],[2.8,10.9]].forEach(([x,z])=>cyl(x,1.4,z,0.05,0.05,2.8,M.cast)); box(0.55,8.35,2.85,10.95,2.75,2.85,M.cast);
 [[0.6,8.4,2.8,8.45],[0.55,8.4,0.6,10.9],[2.8,8.4,2.85,10.9]].forEach(([a,b,c,d])=>box(a,b,c,d,0.6,2.75,M.gauze));
-[[0.1,10.5],[2.95,10.5]].forEach(([x,z])=>{ box(x,z,x+0.42,z+0.42,0,0.6,M.cast,true); }); box(3.7,9.4,4.3,10.9,0,2.1,M.cast,true); box(3.85,8.1,4.3,9.2,0,0.85,M.cast,true); box(3.9,7.0,4.3,7.7,0,0.8,M.blanco,true); cyl(4.1,0.82,7.35,0.18,0.14,0.06,M.white,14);
+[[0.1,10.5],[2.95,10.5]].forEach(([x,z])=>{ SIL.push({n:'mesilla',x:x+0.21,y:F1,z:z+0.3,ry:Math.PI,m:[box(x,z,x+0.42,z+0.42,0,0.6,M.cast,true)]}); }); box(3.7,9.4,4.3,10.9,0,2.1,M.cast,true); box(3.85,8.1,4.3,9.2,0,0.85,M.cast,true); box(3.9,7.0,4.3,7.7,0,0.8,M.blanco,true); cyl(4.1,0.82,7.35,0.18,0.14,0.06,M.white,14);
 // el despacho de Luis (despacho y dormitorio): mesa contra la pared, estanterías a los lados de la única ventana, su cama
 box(4.5,1.3,5.2,3.7,0.74,0.78,M.cast,true); [[4.56,1.36],[5.14,1.36],[4.56,3.64],[5.14,3.64]].forEach(([x,z])=>box(x-0.03,z-0.03,x+0.03,z+0.03,0,0.74,M.cast));
 const TLIB=[], TLP=[]; [[4.5,5.3],[6.7,8.3]].forEach(([a,b])=>{ box(a,0.0,b,0.06,0,2.5,M.cast); box(a,0,a+0.04,0.46,0,2.5,M.cast); box(b-0.04,0,b,0.46,0,2.5,M.cast); box(a,0,b,0.46,2.46,2.5,M.cast); box(a,0.06,b,0.46,0,0.12,M.cast); W.push([a,0,b,0.46,1]);
@@ -226,10 +233,10 @@ const TLIB=[], TLP=[]; [[4.5,5.3],[6.7,8.3]].forEach(([a,b])=>{ box(a,0.0,b,0.06
     for(let x=a+0.06;x<b-0.1;x+=0.12+rnd()*0.06) if(!zip(x)&&!zip(x+0.07)) TLIB.push(box(x,0.1,x+0.07,0.42,y,y+0.28+rnd()*0.08,rnd()<0.5?M.book:M.cast));
     for(let x=a+0.06;x<b-0.22;){ const r=rnd(), k=1.0+rnd()*0.3; if(zip(x)||zip(x+0.25)){ x=7.74; continue; } if(r<0.08){ x+=0.14; continue; } if(r<0.18){ const w=0.227*k; TLP.push([x+w/2,y+YOFF,0.25,rnd()*0.3-0.15,k]); x+=w+0.03; continue; }
       const w=0.17*k; TLP.push([x+w/2,y+YOFF+0.114*k,0.25,0,k,Math.PI/2]); x+=w+0.006; } } }); /* tratados antiguos: los libros de cuero de Totovía */
-box(5.3,2.25,5.8,2.75,0,0.46,M.cast); /* el taburete, bajo el lector */ box(7.3,0.12,7.62,0.44,1.4,1.42,M.metal); cyl(7.45,1.45,0.28,0.018,0.018,0.06,M.metal); // el zippo (Alfa y Omega), en la balda
+SIL.push({n:'taburete',x:5.55,y:F1,z:2.5,ry:0,m:[box(5.3,2.25,5.8,2.75,0,0.46,M.cast)]}); /* el taburete, bajo el lector */ box(7.3,0.12,7.62,0.44,1.4,1.42,M.metal); cyl(7.45,1.45,0.28,0.018,0.018,0.06,M.metal); // el zippo (Alfa y Omega), en la balda
 const LIBRO=box(4.8,2.3,5.1,2.7,0.78,0.86,M.book); // el libro antiguo de cuero (se cambia por el del catálogo al cargar)
 box(7.2,2.4,8.3,4.6,0,0.45,M.cast,true); box(7.25,2.45,8.25,4.55,0.45,0.55,M.linen); { const sab=box(7.3,2.6,8.2,3.8,0.55,0.62,M.linen); sab.rotation.y=0.25; } /* la cama de Luis, deshecha */
-box(6.85,0.9,7.25,1.3,0,0.46,M.cast,true); box(6.9,0.95,7.2,1.25,0.46,0.85,M.green); /* la silla con la mochila abierta */
+SIL.push({x:7.05,y:F1,z:1.1,ry:-2.3,m:[box(6.85,0.9,7.25,1.3,0,0.46,M.cast,true)]}); box(6.9,0.95,7.2,1.25,0.47,0.85,M.green); /* la silla con la mochila abierta */
 const LAP=new THREE.Group(); LAP.position.set(4.88,0.78+F1,3.3); LAP.rotation.y=-Math.PI/2+0.2; scene.add(LAP); /* no está recto: girado, al fondo de la mesa y a la izquierda del que lee */ { const b=new THREE.Mesh(new THREE.BoxGeometry(0.36,0.02,0.25),M.dark); LAP.add(b);
   const kc=document.createElement('canvas'); kc.width=512; kc.height=352; { const g=kc.getContext('2d'); g.fillStyle='#2a2c30'; g.fillRect(0,0,512,352); g.fillStyle='#16171a';
     const filas=[[14,0],[14,10],[13,16],[12,24]]; filas.forEach(([n,o],r)=>{ const w=(512-40-o*2)/n; for(let i=0;i<n;i++) g.fillRect(20+o+i*w+2,24+r*44,w-4,38); }); g.fillRect(140,24+4*44,232,38); /* barra espaciadora */
@@ -246,7 +253,7 @@ muro('x',7.2,12.4,16,0,H,M.blanco,[[12.8,13.6,2.2],[14.4,15.2,2.2]],0.16,[-1,1])
   box(15.3,5.4,16,6.3,0,0.9,fe,true); [[5.62],[6.08]].forEach(([z],i)=>cyl(15.65,0.905,z,0.15,0.15,0.012,new THREE.MeshStandardMaterial({color:col(0x111111),roughness:0.2,metalness:0.5,emissive:col(i?0x000000:0x501008)}),24));
   cyl(15.65,1.0,5.62,0.06,0.08,0.2,M.metal); /* la cafetera al fuego */ }
 box(13.2,1.9,14.8,3.5,0.74,0.78,M.cast,true); [[13.3,2.0],[14.7,2.0],[13.3,3.4],[14.7,3.4]].forEach(([x,z])=>box(x-0.03,z-0.03,x+0.03,z+0.03,0,0.74,M.cast));
-[[12.85,2.7],[15.15,2.7],[14.0,1.55],[14.0,3.85]].forEach(([x,z])=>{ box(x-0.21,z-0.21,x+0.21,z+0.21,0.42,0.46,M.cast); box(x-0.21,z-0.21,x+0.21,z+0.21,0,0.42,M.cast); }); /* la mesa y sus cuatro sillas */
+[[12.85,2.7],[15.15,2.7],[14.0,1.55],[14.0,3.85]].forEach(([x,z])=>{ SIL.push({x,y:F1,z,ry:Math.atan2(14-x,2.7-z),m:[box(x-0.21,z-0.21,x+0.21,z+0.21,0.42,0.46,M.cast),box(x-0.21,z-0.21,x+0.21,z+0.21,0,0.42,M.cast)]}); }); /* la mesa y sus cuatro sillas */
 for(let x=0.35;x<16;x+=0.7) box(x-0.08,0.1,x+0.08,10.9,H-0.2,H,M.cast); box(0,0,16,11,H,H+0.2,M.blanco); /* vigas castellanas y techo */
 // desván (no se entra): murete con ventanucos y el tejado
 NIV=2; YOFF=F1+H+0.2;
@@ -393,6 +400,7 @@ document.querySelectorAll('[data-cap]').forEach(b=>b.addEventListener('click',()
 addEventListener('load',()=>{ if(location.hash==='#selva') irA('selva'); const m=/^#cap(\d+)$/.exec(location.hash), c=m&&SENDA_CAPITULOS.find(q=>q.n===+m[1]); if(c&&window.SENDA_PELICULA) setTimeout(()=>SENDA_PELICULA.jugar(c.url),1500); });
 addEventListener('load',()=>{ if(!window.SENDA_PROPS) return; /* libros de cuero de verdad (los de la mesa de lectura de Totovía) en el despacho de Luis */
   SENDA_PROPS.instancias('finca','libros_pila',TLP,scene).then(r=>{ if(r&&r.length) TLIB.forEach(m=>m.visible=false); });
+  SIL.forEach(o=>SENDA_PROPS.poner('finca',o.n||'silla',o.x,o.y,o.z,o.ry,{par:scene}).then(c=>{ if(c) o.m.forEach(m=>m.visible=false); })); /* sillas, taburete y mesitas de verdad */
   /* el libro de Luis: cerrado sobre la mesa; abierto mientras el narrador lo lee (cap03_el_libro) */
   Promise.all([SENDA_PROPS.poner('finca','libro_cuero',4.95,0.78+F1,2.5,Math.PI/2+0.3,{par:scene}),SENDA_PROPS.poner('finca','libro_cuero_abierto',4.95,0.78+F1,2.5,Math.PI/2,{par:scene})]).then(([c,a])=>{ if(c&&a){ LIBRO.visible=false; a.visible=false; LBK.c=c; LBK.a=a; } }); });
 const LBK={};
