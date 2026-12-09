@@ -280,6 +280,7 @@ window.SENDA_ESCENA={
    if(p._t0!=null){ const k=Math.min(1,(t-p._t0)/1.5); FIG.position.y=L(up(p.fig[0],p.fig[1],p.fig[5]||0),up(p.fig[0],p.fig[1],0),k); if(p.bajaA) FIG.position.x=L(p.fig[0],p.bajaA,k); } /* se levanta y baja de la cama al suelo */
    if(p.flash){ fl.style.opacity=t>D-8?Math.min(1,(t-(D-8))/7):0; }
    if(p.rayos){ rayo-=dt; if(rayo<=0&&Math.random()<dt*0.4){ rayo=0.25; } hemi.intensity=rayo>0?1.4:0.18; RAIN.position.set(cam.position.x,0,cam.position.z); RAIN.position.y=-((t*14)%0.6); }
+   if(LBK.a){ const ab=tr.id==='cap03_el_libro'; LBK.a.visible=ab; LBK.c.visible=!ab; }
    if(LAP.userData.scr) LAP.userData.scr.material.color.setHex(tr.id==='cap04_desconexion'||tr.id==='cap03_el_portatil'?(Math.random()<0.15?0xbfe0ff:0x3a7aff):0x0a1a3a); },
  // planos por frase (pelicula.js): dónde está cada cosa nombrada en capitulos/decorados.json
  diana(v){ const F=FIG.position, P=P0||{};
@@ -303,14 +304,16 @@ window.SENDA_ESCENA={
      if(d<=0.6){ figAnim('Idle_Loop'); return; } P0._ruta=SENDA_MODELO.ruta(FIG,[[x0,z0],[x0+fx*d,z0+fz*d]],{anim:n,y:(x,z)=>zona==='selva'?0:up(x,z,0)}); return; }
    if(P0&&P0._ruta&&P0._ruta.andando) return; /* mientras anda no se cambia la animación (patinaría) */ figAnim(n); },
  alTerminar(c){ if(c.capitulo===4){ if(window.SENDA_AVENTURA) SENDA_AVENTURA.aviso('La casa colonial es la finca de Totovía: sigue en el capítulo 5'); setTimeout(()=>{ location.href='finca.html#cap5'; },3200); } },
- salir(){ PEL=null; P0=null; FIG.visible=false; fl.style.opacity=0; RAIN.visible=false; irA(zona); }
+ salir(){ if(LBK.a){ LBK.a.visible=false; LBK.c.visible=true; } PEL=null; P0=null; FIG.visible=false; fl.style.opacity=0; RAIN.visible=false; irA(zona); }
 };
 window.SENDA_CAPITULOS=[{n:2,titulo:'El Zippo I',url:'capitulos/cap_02.json',pagina:'tierra.html'},{n:3,titulo:'El Zippo II',url:'capitulos/cap_03.json',pagina:'tierra.html'},{n:4,titulo:'Sonríe, esto no es una broma',url:'capitulos/cap_04.json',pagina:'tierra.html'},{n:5,titulo:'La mansión del bosque',url:'capitulos/cap_05.json',pagina:'finca.html'},{n:6,titulo:'El regreso',url:'capitulos/cap_06.json',pagina:'finca.html'}];
 document.querySelectorAll('[data-cap]').forEach(b=>b.addEventListener('click',()=>{ const c=SENDA_CAPITULOS.find(q=>q.n===+b.dataset.cap); if(c&&window.SENDA_PELICULA) SENDA_PELICULA.jugar(c.url); }));
 addEventListener('load',()=>{ if(location.hash==='#selva') irA('selva'); const m=/^#cap(\d+)$/.exec(location.hash), c=m&&SENDA_CAPITULOS.find(q=>q.n===+m[1]); if(c&&window.SENDA_PELICULA) setTimeout(()=>SENDA_PELICULA.jugar(c.url),1500); });
 addEventListener('load',()=>{ if(!window.SENDA_PROPS) return; /* libros de cuero de verdad (los de la mesa de lectura de Totovía) en el despacho de Luis */
   SENDA_PROPS.instancias('finca','libros_pila',TLP,scene).then(r=>{ if(r&&r.length) TLIB.forEach(m=>m.visible=false); });
-  SENDA_PROPS.poner('finca','libros_pila',12.1,0.78+F1,9.25,0.35,{par:scene}).then(c=>{ if(c) LIBRO.visible=false; }); });
+  /* el libro de Luis: cerrado sobre la mesa; abierto mientras el narrador lo lee (cap03_el_libro) */
+  Promise.all([SENDA_PROPS.poner('finca','libro_cuero',12.1,0.78+F1,9.25,0.35,{par:scene}),SENDA_PROPS.poner('finca','libro_cuero_abierto',12.1,0.78+F1,9.25,Math.PI,{par:scene})]).then(([c,a])=>{ if(c&&a){ LIBRO.visible=false; a.visible=false; LBK.c=c; LBK.a=a; } }); });
+const LBK={};
 window.__TI={get s(){ return {px,pz,zona,fig:figOk}; }, ir:irA, scene};
 // ================= bucle =================
 function resize(){ ren.setSize(innerWidth,innerHeight,false); cam.aspect=innerWidth/innerHeight; cam.updateProjectionMatrix(); } addEventListener('resize',resize); resize();

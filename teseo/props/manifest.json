@@ -10,7 +10,7 @@
     "nave": {
       "titulo": "Nave (Teseo)",
       "archivo": "nave.glb",
-      "bytes": 1528868,
+      "bytes": 2552764,
       "objetos": [
         {
           "nombre": "puerta_automatica",
@@ -127,6 +127,30 @@
           "primitivas": 1,
           "origen": "Prop_Mug",
           "nota": "Taza (también para la mano de un personaje)."
+        },
+        {
+          "nombre": "libros_pila",
+          "medidas": [
+            0.227,
+            0.17,
+            0.18
+          ],
+          "triangulos": 208,
+          "primitivas": 1,
+          "origen": "Book_Stack_1",
+          "nota": "Pila de libros."
+        },
+        {
+          "nombre": "libro_cuero",
+          "medidas": [
+            0.184,
+            0.055,
+            0.248
+          ],
+          "triangulos": 96,
+          "primitivas": 1,
+          "origen": "Book_5",
+          "nota": "Libro de cuero cerrado, con el atlas de libros_pila."
         },
         {
           "nombre": "cama_nave",
@@ -964,7 +988,7 @@
     "finca": {
       "titulo": "Finca victoriana",
       "archivo": "finca.glb",
-      "bytes": 1411764,
+      "bytes": 2162024,
       "objetos": [
         {
           "nombre": "sillon",
@@ -1061,6 +1085,30 @@
           "primitivas": 1,
           "origen": "Book_Stack_1",
           "nota": "Pila de libros."
+        },
+        {
+          "nombre": "libro_cuero",
+          "medidas": [
+            0.184,
+            0.055,
+            0.248
+          ],
+          "triangulos": 96,
+          "primitivas": 1,
+          "origen": "Book_5",
+          "nota": "Libro de cuero cerrado, con el atlas de libros_pila."
+        },
+        {
+          "nombre": "libro_cuero_abierto",
+          "medidas": [
+            0.329,
+            0.059,
+            0.258
+          ],
+          "triangulos": 60,
+          "primitivas": 5,
+          "origen": "propio (build_props.mjs)",
+          "nota": "Libro de cuero abierto; tapas y páginas usan el mismo atlas que libros_pila."
         },
         {
           "nombre": "atril",
