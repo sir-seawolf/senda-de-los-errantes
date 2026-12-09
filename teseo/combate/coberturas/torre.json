@@ -129,5 +129,220 @@
       "z": -1.8,
       "nota": "puerta de la caseta"
     }
-  ]
+  ],
+  "azoteasVecinas": {
+    "nota": "Las dos torres enlazadas por cable en asedio.js (este y oeste). Coordenadas LOCALES: metros desde el centro de cada azotea, ejes x y z del mundo; la caja es [x0,z0,x1,z1,y0,y1] con y desde el suelo de la azotea. Si la torre queda a más de ±3 m de nuestra azotea, asedio.js le adosa un anexo (medidas en «anexo») en la cara que mira a la nuestra, y la azotea es la del anexo. Los pretiles (0,9 m, parcial) los pone asedio.js en el borde.",
+    "lista": [
+      {
+        "id": "este",
+        "lado": 1,
+        "nombre": "la azotea del anexo este",
+        "anexo": {
+          "ancho": 16,
+          "fondo": 14,
+          "altura": 2
+        },
+        "medidas": "anexo 16 × 14 m (x ±8, z ±7), a +2 m de la nuestra",
+        "cable": {
+          "x": -5.5,
+          "z": -5
+        },
+        "entrada": {
+          "x": 3.3,
+          "z": 4.6
+        },
+        "piezas": [
+          {
+            "id": "caseta_e",
+            "tipo": "caseta",
+            "caja": [
+              4,
+              3,
+              7,
+              6.5,
+              0,
+              2.6
+            ],
+            "solidez": "solida",
+            "nombre": "la caseta de la escalera"
+          },
+          {
+            "id": "chimenea_e1",
+            "tipo": "chimenea",
+            "caja": [
+              -2,
+              -1.2,
+              -1,
+              -0.2,
+              0,
+              2.4
+            ],
+            "solidez": "solida",
+            "nombre": "una chimenea"
+          },
+          {
+            "id": "chimenea_e2",
+            "tipo": "chimenea",
+            "caja": [
+              1.5,
+              -4,
+              2.5,
+              -3,
+              0,
+              2.4
+            ],
+            "solidez": "solida",
+            "nombre": "una chimenea"
+          },
+          {
+            "id": "deposito_e",
+            "tipo": "deposito",
+            "caja": [
+              -7,
+              2,
+              -4.6,
+              4.4,
+              0,
+              3.2
+            ],
+            "solidez": "solida",
+            "nombre": "el depósito de agua"
+          },
+          {
+            "id": "antena_e",
+            "tipo": "antena",
+            "caja": [
+              5.6,
+              -5.6,
+              6,
+              -5.2,
+              0,
+              7
+            ],
+            "solidez": "parcial",
+            "nombre": "la antena"
+          },
+          {
+            "id": "maquina_e",
+            "tipo": "maquina",
+            "caja": [
+              -3.5,
+              -5.8,
+              -1.5,
+              -4.4,
+              0,
+              1.3
+            ],
+            "solidez": "solida",
+            "nombre": "una máquina de aire"
+          }
+        ]
+      },
+      {
+        "id": "oeste",
+        "lado": -1,
+        "nombre": "la azotea de la torre oeste",
+        "anexo": {
+          "ancho": 14,
+          "fondo": 12,
+          "altura": -1.5
+        },
+        "medidas": "la torre mide 17,7 × 13,4 m (x ±8,85, z ±6,7) y su azotea está a 13,1 m (−1,4 m): se usa tal cual",
+        "cable": {
+          "x": 7,
+          "z": -4.8
+        },
+        "entrada": {
+          "x": -4,
+          "z": 4.2
+        },
+        "piezas": [
+          {
+            "id": "caseta_o",
+            "tipo": "caseta",
+            "caja": [
+              -7.5,
+              2.5,
+              -4.5,
+              6,
+              0,
+              2.6
+            ],
+            "solidez": "solida",
+            "nombre": "la caseta de la escalera"
+          },
+          {
+            "id": "chimenea_o1",
+            "tipo": "chimenea",
+            "caja": [
+              -1,
+              -2,
+              0,
+              -1,
+              0,
+              2.4
+            ],
+            "solidez": "solida",
+            "nombre": "una chimenea"
+          },
+          {
+            "id": "chimenea_o2",
+            "tipo": "chimenea",
+            "caja": [
+              3,
+              1.5,
+              4,
+              2.5,
+              0,
+              2.4
+            ],
+            "solidez": "solida",
+            "nombre": "una chimenea"
+          },
+          {
+            "id": "deposito_o",
+            "tipo": "deposito",
+            "caja": [
+              -7.6,
+              -5.8,
+              -5.2,
+              -3.4,
+              0,
+              3.2
+            ],
+            "solidez": "solida",
+            "nombre": "el depósito de agua"
+          },
+          {
+            "id": "antena_o",
+            "tipo": "antena",
+            "caja": [
+              1,
+              -6,
+              1.4,
+              -5.6,
+              0,
+              8
+            ],
+            "solidez": "parcial",
+            "nombre": "la antena"
+          },
+          {
+            "id": "maquina_o",
+            "tipo": "maquina",
+            "caja": [
+              4.6,
+              -4.5,
+              6.4,
+              -3.2,
+              0,
+              1.3
+            ],
+            "solidez": "solida",
+            "nombre": "una máquina de aire"
+          }
+        ]
+      }
+    ]
+  }
 }

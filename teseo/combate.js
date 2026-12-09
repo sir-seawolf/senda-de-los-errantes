@@ -23,7 +23,8 @@
   else raiz.SENDA_COMBATE = fabrica(raiz);
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (G) {
   'use strict';
-  var VERSION = '1.0.0';
+  var VERSION = '1.2.0';
+  var AGACHADO = { alto: 0.6, apoyo: 10, defensa: 10, distancia: 10 }, MEDIKIT_ALCANCE = 2; // agacharse: propuesta (no está en el manual)
   var R = G.SENDA_REGLAS || null;
   function usarReglas(r) { R = r; }
   function reglas() { if (!R) throw new Error('SENDA_COMBATE: falta SENDA_REGLAS (carga reglas/reglas.js antes)'); return R; }
@@ -252,6 +253,10 @@
   }
   function habilidadArma(c, arma) { return arma.pct != null ? arma.pct : ((c.ficha.habilidades || {})[arma.habilidad] || 0); }
 
+  /* Ganchos de la versión 1.1.0 (opcionales):
+     escena.enfocar(c)  → al empezar cualquier actuación (también la del jugador): la escena puede llevar la cámara al que actúa.
+     escena.soltar(c)   → al acabar una actuación de la IA.
+     op.turnoPropio(api, c, a) → antes de la IA; si devuelve true, esa actuación ya la ha resuelto la escena (p. ej. un cruce por un cable). */
   function iniciar(op) {
     var Rg = reglas(), rng = op.rng || Math.random, E = op.escena || {}, THREE = E.THREE || G.THREE;
     var cajas = E.cajas || [], todos = [], cola = [], ronda = 0, fin = false, pausado = false, reloj = 0, esperas = [], tweens = [], actual = null;
@@ -275,8 +280,9 @@
 
     // ---- posiciones ----
     function pos(c) { if (c.jugador && E.posJugador) { var p = E.posJugador(); return { x: p.x, y: p.y, z: p.z }; } var o = c.obj && c.obj.position; return o ? { x: o.x, y: o.y + (c.ficha.desfaseY || 0), z: o.z } : { x: 0, y: 0, z: 0 }; }
-    function ojo(c) { var p = pos(c); p.y += (c.ficha.alto || 1.75) * 0.86; return p; }
-    function cob(a, b) { return cobertura(cajas, ojo(a), pos(b), b.ficha.alto || 1.75); }
+    function altoDe(c) { return (c.ficha.alto || 1.75) * (c.agachado ? AGACHADO.alto : 1); }
+    function ojo(c) { var p = pos(c); p.y += altoDe(c) * 0.86; return p; }
+    function cob(a, b) { return cobertura(cajas, ojo(a), pos(b), altoDe(b)); }
     function vivos(bando) { return todos.filter(function (c) { return c.activo && !c.muerto && (bando == null || c.bando === bando); }); }
     function rivales(c) { return vivos().filter(function (o) { return o.bando !== c.bando && !o.noBlanco; }); }
     function herida(c) { var n = nivelPV(c.pv); return n === 'muerto' ? 'tullido' : n; }
@@ -308,6 +314,14 @@
       derribar: function (c) { c.muerto = true; c.activo = false; if (E.caer) E.caer(c); if (interfaz) interfaz.quitarEtiqueta(c); }
     };
 
+    /* Agacharse (propuesta, no está en el manual): tu silueta baja al 60 % para la cobertura; +10 a tus disparos (apoyo estable);
+       −10 a quien te dispare desde más de 10 m; andas la mitad. Acción menor para agacharte o levantarte; correr te levanta. */
+    function sitAgachado(at, bl, tipo) { var l = []; if (tipo !== 'distancia') return l;
+      if (at.agachado) l.push({ origen: 'agachado', valor: AGACHADO.apoyo });
+      if (bl.agachado && d2(pos(at), pos(bl)) > AGACHADO.distancia) l.push({ origen: bl.corto + ' agachado', valor: -AGACHADO.defensa }); return l; }
+    function agachar(c, v) { c.agachado = !!v; if (E.agachar) E.agachar(c, c.agachado); }
+    function medikitCura(b) { return nivelPV(b.pv) === 'tullido' ? 8 : 15; } // MKB: 15 PV; en Tullido, la mitad (8) — CAP03
+
     // ---- ataque completo ----
     async function atacar(at, bl, o) {
       o = o || {}; var ai = o.arma != null ? o.arma : at.armaActiva, arma = at.armas[ai], tipo = arma.tipo;
@@ -315,6 +329,7 @@
       var sit = [];
       if (tipo === 'distancia' && bl.evasivo) sit.push({ origen: 'movimiento evasivo', valor: bl.evasivo });
       if (bl.iluminado && at.jugador) sit.push({ origen: 'Becky lo ilumina', valor: 10 });
+      sit = sit.concat(sitAgachado(at, bl, tipo));
       var modo = tipo === 'distancia' ? (o.modo || 'tiro') : null, cad = modo ? CADENCIA[modo] : null;
       if (cad && arma.balas < cad.balas) { modo = 'tiro'; cad = CADENCIA.tiro; }
       var apunt = null;
@@ -395,7 +410,7 @@
           if (!dest) break; st.mov -= await moverA(c, dest); continue;
         }
         if (d.tipo === 'evasivo') { var ev = evasivo(c.ficha.esquivar || 0, herida(c), rng); c.evasivo = ev.penalizador; st.principal = false; log(c.corto + ' se mueve de forma imprevisible (Esquivar ' + ev.tirada.tiradaTexto + '): ' + (ev.penalizador ? ev.penalizador + ' a quien le dispare' : 'sin efecto'), 'mov'); if (d.destino) await moverA(c, d.destino); break; }
-        if (d.tipo === 'cambiar') { c.armaActiva = d.arma; st.menor = false; log(c.corto + ' cambia a ' + c.armas[d.arma].nombre + '.', 'mov'); continue; }
+        if (d.tipo === 'cambiar') { c.armaActiva = d.arma; st.menor = false; if (E.arma) E.arma(c, c.armas[c.armaActiva]); log(c.corto + ' cambia a ' + c.armas[d.arma].nombre + '.', 'mov'); continue; }
         if (d.tipo === 'desencasquillar') { var ar = c.armas[c.armaActiva]; if (ar.encasquillada === 'grave') st.principal = false; else st.menor = false; ar.encasquillada = null; log(c.corto + ' desencasquilla su ' + ar.nombre + '.', 'mov'); continue; }
         if (d.tipo === 'recargar') { var aw = c.armas[c.armaActiva]; aw.reservas--; aw.balas = aw.cargador; st.principal = false; log(c.corto + ' recarga.', 'mov'); continue; }
         if (d.tipo === 'iluminar') { d.blanco.iluminado = 10; c.ilumina = d.blanco; st.principal = false; log(c.corto + ' ilumina a ' + d.blanco.corto + ': +10 para tus disparos contra él.', 'mov'); if (E.iluminar) E.iluminar(c, d.blanco); emitir('iluminar', { a: d.blanco.id }); break; }
@@ -414,7 +429,7 @@
     function turnoJugador(c, a) {
       return new Promise(function (res) {
         var p = pos(c);
-        turnoJ = { c: c, a: a, principal: true, menor: true, presupuesto: c.ficha.movimiento || 15, movido: 0, ult: p, correr: false, apuntando: false, res: res };
+        turnoJ = { c: c, a: a, principal: true, menor: true, presupuesto: (c.ficha.movimiento || 15) * (c.agachado ? 0.5 : 1), movido: 0, ult: p, correr: false, apuntando: false, res: res };
         if (E.bloquearJugador) E.bloquearJugador(false);
         if (op.auto || !interfaz) { autopiloto(c).then(fin1); return; }
         interfaz.menu(turnoJ, opcionesJugador(c));
@@ -441,7 +456,15 @@
       if (arma && arma.tipo === 'distancia' && !arma.rota && arma.balas < arma.cargador && arma.reservas > 0) o.push({ id: 'recargar', texto: 'Recargar (' + arma.reservas + ' cargadores)', ok: t.principal });
       if (c.armas.length > 1) o.push({ id: 'cambiar', texto: 'Cambiar de arma (acción menor)', ok: t.menor });
       (c.ficha.implantes || []).forEach(function (im) { o.push({ id: 'implante:' + im.id, texto: im.nombre + (c.implanteCd > 0 ? ' (lista en ' + c.implanteCd + ' rondas)' : '') + ' (acción menor)', ok: t.menor && c.implanteCd <= 0 }); });
-      var obj = c.ficha.objetos || {}; if (obj.medikit > 0) o.push({ id: 'medikit', texto: 'Medikit (' + obj.medikit + ')', ok: t.principal && c.pv.danio > 0 });
+      o.push({ id: 'agacharse', texto: c.agachado ? 'Levantarte (acción menor)' : 'Agacharte (acción menor)', nota: c.agachado ? 'Vuelves a andar entero.' : 'Silueta baja tras la cobertura · +' + AGACHADO.apoyo + ' a tus disparos · −' + AGACHADO.defensa + ' a quien te dispare de lejos · andas la mitad', ok: t.menor && !t.correr });
+      var obj = c.ficha.objetos || {};
+      if (obj.medikit > 0) {
+        var completo = t.principal && t.menor && t.movido < 0.05 && !t.correr;
+        var porque = completo ? '' : t.movido >= 0.05 ? 'Ocupa el asalto completo: no puedes haberte movido en esta actuación.' : 'Ocupa el asalto completo: ya has hecho otra cosa en esta actuación.';
+        o.push({ id: 'medikit', texto: 'Medikit en ti (te quedan ' + obj.medikit + ')', nota: c.pv.danio <= 0 ? 'No estás herido.' : porque || 'Asalto completo · recuperas ' + medikitCura(c) + ' PV.', ok: completo && c.pv.danio > 0 });
+        vivos(c.bando).filter(function (b) { return b !== c && b.pv.danio > 0; }).forEach(function (b) { var dd = d2(pos(b), pos(c)), cerca = dd <= MEDIKIT_ALCANCE;
+          o.push({ id: 'medikit:' + b.id, texto: 'Medikit en ' + b.nombre + ' (' + textoPV(b.pv).split(' ')[0] + ')', nota: !cerca ? 'Acércate: está a ' + dd.toFixed(1) + ' m (hace falta tocarle, ' + MEDIKIT_ALCANCE + ' m).' : porque || 'Asalto completo · recupera ' + medikitCura(b) + ' PV.', ok: completo && cerca }); });
+      }
       (op.accionesEscena ? op.accionesEscena(api, c) : []).forEach(function (x) { o.push({ id: 'escena:' + x.id, texto: x.texto, ok: t.principal && x.disponible !== false, nota: x.nota, escena: x }); });
       o.push({ id: 'terminar', texto: 'Terminar la actuación', ok: true });
       return o;
@@ -451,7 +474,7 @@
       var arma = c.armas[c.armaActiva], modo = (opciones && opciones.modo) || 'tiro';
       return rivales(c).map(function (b) {
         var dist = d2(pos(c), pos(b)), cb = arma.tipo === 'cc' ? { lineaDeTiro: dist <= (arma.alcance || 1.8) + 0.2, blindaje: 0, nombre: 'cuerpo a cuerpo', visibilidad: 'ninguna' } : cob(c, b);
-        var sit = []; if (arma.tipo === 'distancia' && b.evasivo) sit.push({ origen: 'evasivo', valor: b.evasivo }); if (b.iluminado) sit.push({ origen: 'Becky', valor: 10 });
+        var sit = []; if (arma.tipo === 'distancia' && b.evasivo) sit.push({ origen: 'evasivo', valor: b.evasivo }); if (b.iluminado) sit.push({ origen: 'Becky', valor: 10 }); sit = sit.concat(sitAgachado(c, b, arma.tipo));
         var h = Rg.habilidadEfectiva({ habilidad: habilidadArma(c, arma), situacionales: sit, herida: herida(c) });
         var bz = typeof b.ficha.blindaje === 'number' ? b.ficha.blindaje : (b.ficha.blindaje || {}).torso || 0;
         var alcance = arma.tipo === 'cc' ? (arma.alcance || 1.8) + 0.2 : (arma.alcance || 60);
@@ -467,17 +490,21 @@
         if (!extra.blanco) return; t.principal = false; if (id === 'apuntar') { t.presupuesto = t.movido; }
         if (interfaz) interfaz.cerrarMenu();
         await atacar(c, extra.blanco, { modo: extra.modo, apuntado: id === 'apuntar' ? (extra.loc || 'pecho') : null });
-      } else if (id === 'correr') { t.principal = false; t.correr = true; t.presupuesto = (c.ficha.movimiento || 15) * 2; log('Corres: hasta ' + t.presupuesto + ' m este asalto, sin atacar.', 'mov'); }
+      } else if (id === 'correr') { if (c.agachado) agachar(c, false); t.principal = false; t.correr = true; t.presupuesto = (c.ficha.movimiento || 15) * 2; log('Corres: hasta ' + t.presupuesto + ' m este asalto, sin atacar.', 'mov'); }
       else if (id === 'evasivo') { var ev = evasivo(c.ficha.esquivar || 0, herida(c), rng); c.evasivo = ev.penalizador; t.principal = false; log('Movimiento evasivo (Esquivar ' + ev.tirada.tiradaTexto + ' contra ' + ev.tirada.desglose.habilidad + '): ' + (ev.penalizador ? ev.penalizador + ' a quien te dispare hasta tu siguiente actuación' : 'no sale bien'), 'mov'); }
       else if (id === 'esquiva') { c.esquivaTotal = true; t.principal = false; t.presupuesto = t.movido; log('Esquiva total contra el cuerpo a cuerpo hasta tu siguiente actuación.', 'mov'); }
       else if (id === 'desencasquillar') { if (arma.encasquillada === 'grave') t.principal = false; else t.menor = false; arma.encasquillada = null; log('Desencasquillas el arma.', 'mov'); }
       else if (id === 'recargar') { arma.reservas--; arma.balas = arma.cargador; t.principal = false; log('Recargas: ' + arma.balas + ' balas.', 'mov'); }
-      else if (id === 'cambiar') { c.armaActiva = (c.armaActiva + 1) % c.armas.length; t.menor = false; log('Empuñas ' + c.armas[c.armaActiva].nombre + '.', 'mov'); }
+      else if (id === 'cambiar') { c.armaActiva = (c.armaActiva + 1) % c.armas.length; t.menor = false; if (E.arma) E.arma(c, c.armas[c.armaActiva]); log('Empuñas ' + c.armas[c.armaActiva].nombre + '.', 'mov'); }
       else if (id.indexOf('implante:') === 0) {
         var im = (c.ficha.implantes || []).find(function (x) { return 'implante:' + x.id === id; }); t.menor = false; c.implanteCd = im.recarga || 3;
         var i = cola.indexOf(t.a); cola.splice(i + 1, 0, { c: c, valor: t.a.valor, extra: true, jugador: true }); decir(im.texto || (im.nombre + ': ganas una actuación más ahora mismo.'));
         if (E.implante) E.implante(c, im);
-      } else if (id === 'medikit') { var n = nivelPV(c.pv) === 'tullido' ? 7 : 15; curar(c.pv, n); c.ficha.objetos.medikit--; t.principal = false; log('Medikit: recuperas ' + n + ' PV → ' + textoPV(c.pv), 'mov'); }
+      } else if (id === 'agacharse') { agachar(c, !c.agachado); t.menor = false; var rest = t.presupuesto - t.movido; t.presupuesto = t.movido + (c.agachado ? rest / 2 : Math.min(rest * 2, (c.ficha.movimiento || 15) - t.movido)); log(c.agachado ? 'Te agachas.' : 'Te levantas.', 'mov'); }
+      else if (id === 'medikit' || id.indexOf('medikit:') === 0) {
+        var bm = id === 'medikit' ? c : api.buscar(id.slice(8)); if (!bm) return; var n = medikitCura(bm); curar(bm.pv, n); c.ficha.objetos.medikit--; t.principal = false; t.menor = false; t.presupuesto = t.movido;
+        if (E.curar) E.curar(c, bm, n); if (interfaz) interfaz.flotar(pos(bm), '+' + n, 'cura');
+        log('Medikit' + (bm === c ? '' : ' en ' + bm.nombre) + ': ' + (bm === c ? 'recuperas ' : 'recupera ') + n + ' PV → ' + textoPV(bm.pv), 'mov'); }
       else if (id.indexOf('escena:') === 0) {
         var x = (op.accionesEscena ? op.accionesEscena(api, c) : []).find(function (s) { return 'escena:' + s.id === id; }); if (!x) return; t.principal = false; if (interfaz) interfaz.cerrarMenu(); await x.fn(api, c);
       }
@@ -507,7 +534,8 @@
           c.evasivo = 0; c.esquivaTotal = false; if (c.ilumina) { c.ilumina.iluminado = 0; c.ilumina = null; }
           if (c.saltar > 0) { c.saltar--; log(c.corto + ' no actúa: está a cubierto, recuperándose.', 'mov'); continue; }
           emitir('actuacion', { id: c.id, valor: a.valor });
-          if (c.jugador) await turnoJugador(c, a); else { if (E.anim) E.anim(c, 'apuntar'); await turnoIA(c); await esperar(0.3); }
+          if (E.enfocar) E.enfocar(c);
+          if (c.jugador) await turnoJugador(c, a); else { if (E.anim) E.anim(c, 'apuntar'); var propio = op.turnoPropio ? await op.turnoPropio(api, c, a) : false; if (!propio && !fin) await turnoIA(c); await esperar(0.3); if (E.soltar) E.soltar(c); }
           if (await comprobarFin()) break;
         }
         actual = null;
@@ -539,11 +567,22 @@
       emitir('fin', res); if (op.alTerminar) op.alTerminar(res);
     }
 
+    /** Marcas en pantalla: sitios de acción de escena (con «lugar») y aliados caídos o heridos (si llevas medikit). */
+    function marcas() {
+      var l = [], j = todos.find(function (c) { return c.jugador; }); if (!j || fin) return l;
+      (op.accionesEscena ? op.accionesEscena(api, j) : []).forEach(function (x) { if (x.lugar) l.push({ id: 'esc:' + x.id, p: x.lugar, icono: x.icono || '◆', texto: x.corto || x.texto, listo: x.disponible !== false }); });
+      var mk = (j.ficha.objetos || {}).medikit > 0, pj = pos(j);
+      vivos(j.bando).forEach(function (a) { if (a === j || a.noBlanco) return; var n = nivelPV(a.pv); if (!(a.saltar || n === 'tullido' || (mk && a.pv.danio > 0))) return;
+        var q = pos(a); q.y += altoDe(a) + 0.95; l.push({ id: 'al:' + a.id, p: q, icono: '✚', texto: a.corto + (a.saltar ? ' · caído' : ' · ' + n), aliado: true, listo: mk && d2(pos(a), pj) <= MEDIKIT_ALCANCE }); });
+      return l;
+    }
+
     // ---- interfaz ----
-    if (op.ui !== false && typeof document !== 'undefined') interfaz = crearInterfaz({ THREE: THREE, camara: E.camara, api: api, elegir: elegir, blancos: blancosJugador, todos: function () { return todos; }, pos: pos, jugador: function () { return todos.find(function (c) { return c.jugador; }); }, turno: function () { return turnoJ; }, opciones: function () { return turnoJ ? opcionesJugador(turnoJ.c) : []; }, escena: E });
+    if (op.ui !== false && typeof document !== 'undefined') interfaz = crearInterfaz({ THREE: THREE, camara: E.camara, api: api, elegir: elegir, blancos: blancosJugador, todos: function () { return todos; }, pos: pos, jugador: function () { return todos.find(function (c) { return c.jugador; }); }, turno: function () { return turnoJ; }, opciones: function () { return turnoJ ? opcionesJugador(turnoJ.c) : []; }, escena: E, marcas: marcas });
 
     (op.combatientes || []).forEach(function (d) { var c = combatiente(d); todos.push(c); if (interfaz) interfaz.etiqueta(c); });
     if (E.bloquearJugador) E.bloquearJugador(true);
+    todos.forEach(function (c) { if (c.jugador && E.arma) E.arma(c, c.armas[c.armaActiva]); });
     if (interfaz && objetivo) interfaz.objetivo(objetivo);
     var promesa = bucle().catch(function (e) { log('Error del combate: ' + e.message, 'fallo'); if (G.console) console.error(e); });
 
@@ -571,7 +610,11 @@
     '.cbFlo{position:fixed;z-index:35;transform:translate(-50%,-100%);pointer-events:none;font:800 20px "Barlow Condensed",Inter,sans-serif;text-shadow:0 2px 6px #000;transition:none}.cbFlo small{display:block;font:600 12px Inter;opacity:.85;text-align:center}.cbFlo.impacto{color:#ff6a5a}.cbFlo.fallo{color:#d0d8dc}' +
     '#cbObj{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:30;padding:6px 14px;font:700 14px Inter,sans-serif}' +
     '#cbIni{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:50;max-width:min(560px,94vw);padding:18px 20px}#cbIni h2{margin:0 0 8px;font:700 24px "Barlow Condensed",Inter,sans-serif;color:#ffb648}#cbIni table{border-collapse:collapse;width:100%;font-size:14px}#cbIni td{padding:3px 6px;border-bottom:1px solid #26303a}#cbIni button{margin-top:12px;font:700 15px Inter;min-height:44px;padding:8px 18px;border-radius:8px;border:0;background:#ffb648;color:#1a1205;cursor:pointer}' +
-    '#cbCola:empty,#cbLog:empty{display:none}' +
+    '#cbCola:empty,#cbLog:empty{display:none}.cbFlo.cura{color:#7dff9a}' +
+    '.cbMarca{position:fixed;z-index:28;transform:translate(-50%,-100%);pointer-events:none;display:flex;flex-direction:column;align-items:center;font:700 12px Inter,sans-serif;color:#ffd9a0;text-shadow:0 1px 4px #000}' +
+    '.cbMarca b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:2px solid #ffb648;background:rgba(20,16,8,.8);font-size:16px;line-height:1}.cbMarca.aliado{color:#9fe8ff}.cbMarca.aliado b{border-color:#5fe0ff}' +
+    '.cbMarca.listo b{background:#ffb648;color:#1a1205;box-shadow:0 0 12px #ffb648}.cbMarca.aliado.listo b{background:#5fe0ff;box-shadow:0 0 12px #5fe0ff}.cbMarca i{font-style:normal;margin-top:2px;white-space:nowrap;background:rgba(10,12,14,.7);padding:0 5px;border-radius:4px}' +
+    '.cbMarca.borde{transform:translate(-50%,-50%)}.cbMarca.borde i{display:none}.cbMarca u{text-decoration:none;position:absolute;font-size:14px}' +
     '@media(max-width:700px){#cbLog{width:calc(100vw - 24px);bottom:auto;top:96px;max-height:18vh}#cbPanel{max-height:52vh}}';
 
   function crearInterfaz(o) {
@@ -587,7 +630,23 @@
     function proyectar(p) { if (!THREE || !o.camara) return null; V.set(p.x, p.y, p.z).project(o.camara); if (V.z > 1 || V.z < -1) return null; return { x: (V.x + 1) / 2 * innerWidth, y: (1 - V.y) / 2 * innerHeight }; }
     function etiqueta(c) { if (c.jugador || tags.has(c)) return; var t = d.createElement('div'); t.className = 'cbTag ' + (c.bando === 'enemigo' ? 'enemigo' : 'pj'); d.body.appendChild(t); tags.set(c, t); }
     function quitarEtiqueta(c) { var t = tags.get(c); if (t) { t.remove(); tags.delete(c); } }
+    var marcasE = new Map();
+    function proyectarBorde(p) { // como proyectar, pero si está fuera de la vista lo pega al borde (y da la flecha)
+      V.set(p.x, p.y, p.z).project(o.camara); var x = V.x, y = V.y, detras = V.z > 1; if (detras) { x = -x; y = -y; }
+      var dentro = !detras && Math.abs(x) <= 0.95 && Math.abs(y) <= 0.9; if (dentro) return { x: (x + 1) / 2 * innerWidth, y: (1 - y) / 2 * innerHeight, borde: false };
+      if (Math.abs(x) < 1e-3 && Math.abs(y) < 1e-3) y = -1; var k = Math.max(Math.abs(x) / 0.9, Math.abs(y) / 0.82); x /= k; y /= k;
+      return { x: (x + 1) / 2 * innerWidth, y: (1 - y) / 2 * innerHeight, borde: true, ang: Math.atan2(-y, x) };
+    }
+    function pintarMarcas() {
+      if (!THREE || !o.camara || !o.marcas) return; var l = o.marcas(), vistos = {}, pj = o.escena.posJugador ? o.escena.posJugador() : null;
+      l.forEach(function (m) { vistos[m.id] = 1; var e = marcasE.get(m.id); if (!e) { e = d.createElement('div'); e.innerHTML = '<b></b><i></i><u>➤</u>'; d.body.appendChild(e); marcasE.set(m.id, e); }
+        var s = proyectarBorde(m.p); e.className = 'cbMarca' + (m.aliado ? ' aliado' : '') + (m.listo ? ' listo' : '') + (s.borde ? ' borde' : '');
+        e.children[0].textContent = m.icono; var dist = pj ? Math.hypot(m.p.x - pj.x, m.p.z - pj.z) : null; e.children[1].textContent = m.texto + (dist != null && !m.listo ? ' · ' + Math.round(dist) + ' m' : '');
+        e.title = m.texto; e.style.left = s.x + 'px'; e.style.top = s.y + 'px'; var u = e.children[2]; u.style.display = s.borde ? 'block' : 'none'; if (s.borde) { u.style.transform = 'translate(' + Math.cos(s.ang) * 24 + 'px,' + Math.sin(s.ang) * 24 + 'px) rotate(' + s.ang + 'rad)'; } });
+      marcasE.forEach(function (e, id) { if (!vistos[id]) { e.remove(); marcasE.delete(id); } });
+    }
     function tick(dt) {
+      pintarMarcas();
       tags.forEach(function (t, c) { var p = o.pos(c); p.y += (c.ficha.alto || 1.75) + 0.35; var s = proyectar(p); if (!s || !c.activo) { t.style.display = 'none'; return; } t.style.display = 'block'; t.style.left = s.x + 'px'; t.style.top = s.y + 'px'; var n = nivelPV(c.pv); t.textContent = c.corto + (n !== 'sano' ? ' · ' + n : ''); t.classList.toggle('sel', selec === c); });
       for (var i = flos.length - 1; i >= 0; i--) { var f = flos[i]; f.t += dt; var s = proyectar({ x: f.p.x, y: f.p.y + 2 + f.t * 0.6, z: f.p.z }); if (s) { f.e.style.left = s.x + 'px'; f.e.style.top = s.y + 'px'; f.e.style.display = 'block'; } else f.e.style.display = 'none'; f.e.style.opacity = Math.max(0, 1 - Math.max(0, f.t - 1.2) / 0.6); if (f.t > 1.8) { f.e.remove(); flos.splice(i, 1); } }
       var tj = o.turno(); if (anillo) { if (tj && o.escena.posJugador) { var pj = o.escena.posJugador(), r = Math.max(0.05, tj.presupuesto - tj.movido); anillo.visible = r > 0.3; anillo.position.set(pj.x, pj.y + 0.04, pj.z); anillo.scale.set(r, r, r); anillo.material.color.set(tj.correr ? 0xffb648 : 0x7dff9a); } else anillo.visible = false; }
@@ -635,7 +694,7 @@
       pintar();
     }
     function cerrarMenu() { panel.style.display = 'none'; teclas = []; selec = null; }
-    function cerrar() { cerrarMenu(); colaE.remove(); logE.style.opacity = '0.6'; setTimeout(function () { logE.remove(); }, 8000); objE.remove(); tags.forEach(function (t) { t.remove(); }); tags.clear(); if (anillo && anillo.parent) anillo.parent.remove(anillo); }
+    function cerrar() { cerrarMenu(); colaE.remove(); logE.style.opacity = '0.6'; setTimeout(function () { logE.remove(); }, 8000); objE.remove(); tags.forEach(function (t) { t.remove(); }); tags.clear(); marcasE.forEach(function (e) { e.remove(); }); marcasE.clear(); if (anillo && anillo.parent) anillo.parent.remove(anillo); }
     addEventListener('keydown', function (e) { if (panel.style.display === 'none') return; var n = +e.key; if (n >= 1 && n <= 9 && teclas[n - 1]) { e.preventDefault(); teclas[n - 1](); } else if (e.key === 'Enter' && o.turno() && d.activeElement === d.body) { o.elegir('terminar'); } });
     var I = { tick: tick, flotar: flotar, log: log, cola: cola, objetivo: objetivo, cartelIniciativa: cartelIniciativa, menu: menu, cerrarMenu: cerrarMenu, cerrar: cerrar, etiqueta: etiqueta, quitarEtiqueta: quitarEtiqueta };
     return I;

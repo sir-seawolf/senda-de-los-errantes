@@ -5,7 +5,9 @@
   "fuente": "Drive · hacedor.json (transcripción del escaneo de su ficha)",
   "leyenda": {
     "Drive": "leído de la ficha en el Drive de Miguel (FICHAS_Grupo_del_Hacedor), con la etiqueta de fiabilidad que ya traía",
-    "Inventado": "número propuesto para el combate: no está en ninguna ficha ni en el canon; revisar"
+    "Inventado": "número propuesto para el combate: no está en ninguna ficha ni en el canon; revisar",
+    "Manual": "tabla de armas del manual (CAP04d, Armas a distancia)",
+    "Miguel": "aprobado por Miguel para el combate; pendiente de pasar al manual"
   },
   "pvBase": 23,
   "iniciativa": 45,
@@ -42,7 +44,7 @@
       "nombre": "Uzi",
       "tipo": "distancia",
       "habilidad": "distancia_media",
-      "danio": 4,
+      "danio": 3,
       "pen": 0,
       "alcance": 40,
       "modos": [
@@ -52,7 +54,9 @@
       ],
       "cargador": 30,
       "reservas": 2,
-      "mira": false
+      "mira": false,
+      "fue": 20,
+      "inic": 10
     }
   ],
   "objetos": {
@@ -79,13 +83,16 @@
     "habilidades.primeros_auxilios": "Drive: 48 + 17 = 65",
     "blindaje": "Drive: armadura «(3)» en todas las zonas; la de energía (+2, Suposición) no se usa: los soldados disparan balas",
     "armas.vibroespada": "Drive: «Vibro filo 6+2» → daño 6, Pen 2 (Suposición: lectura de «6+2»). En el asedio es la vibroespada del capítulo",
-    "armas.uzi.danio": "Inventado: la hoja dice «13/9», ilegible como daño; se pone 4 (subfusil ligero)",
     "armas.uzi.alcance": "Inventado",
     "armas.uzi.cargador": "Inventado",
     "armas.uzi.reservas": "Inventado",
     "movimiento": "Canon: 15 m (CAP03)",
     "alto": "Canon: Miguel confirmó 1,87 m y complexión de unos 100 kg",
     "objetos.medikit": "Inventado",
-    "implantes.aceleracion_nerviosa": "Inventado el efecto (una actuación más, cada 3 rondas, acción menor). El implante sale en el asedio (cap. 12); su regla no está en el canon"
+    "implantes.aceleracion_nerviosa": "Miguel (09/12/26): una actuación más, como acción menor, cada 3 rondas. Anotado en HISTORIAL para el manual",
+    "armas.uzi.danio": "Manual: subfusil = arma pequeña a distancia, daño 3 (CAP04d)",
+    "armas.uzi.modos": "Manual: Cad 1/3/9 (tiro, ráfaga, cargador). El «13/9» de la hoja del Drive es esta cadencia mal leída, no el daño",
+    "armas.uzi.fue": "Manual: FUE mínima 20",
+    "armas.uzi.inic": "Manual: Inic +10. El combate no la suma: el manual no dice cómo entra en la tirada y la iniciativa 45 de la hoja puede llevarla ya"
   }
 }

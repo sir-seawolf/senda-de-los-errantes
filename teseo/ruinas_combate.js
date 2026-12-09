@@ -31,12 +31,13 @@
     T.sigilo(false); window.SFX&&SFX('alarm'); T.say('¡Alto! ¡Federales! Te han visto. No hay tiempo de huir: a cubierto.');
     const c3=(c,h)=>{ const p=CB.api.pos(c); return new THREE.Vector3(p.x,p.y+h,p.z); }, BEAMS=[];
     function beam(a,b,col){ const d=b.clone().sub(a), L=d.length(), m=new THREE.Mesh(new THREE.BoxGeometry(0.04,0.04,L),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:0.95,blending:THREE.AdditiveBlending,depthWrite:false})); m.position.copy(a).add(b).multiplyScalar(0.5); m.lookAt(b); T.scene.add(m); BEAMS.push([m,0.14]); }
-    const hook=dt=>{ if(CB) CB.tick(dt); for(let i=BEAMS.length-1;i>=0;i--){ BEAMS[i][1]-=dt; BEAMS[i][0].material.opacity=Math.max(0,BEAMS[i][1]*7); if(BEAMS[i][1]<=0){ const m=BEAMS[i][0]; T.scene.remove(m); m.geometry.dispose(); m.material.dispose(); BEAMS.splice(i,1); } } };
+    let AGR=false; const hook=dt=>{ if(CB) CB.tick(dt); if(AGR) T.cam.position.y=Math.min(T.cam.position.y,1.05); for(let i=BEAMS.length-1;i>=0;i--){ BEAMS[i][1]-=dt; BEAMS[i][0].material.opacity=Math.max(0,BEAMS[i][1]*7); if(BEAMS[i][1]<=0){ const m=BEAMS[i][0]; T.scene.remove(m); m.geometry.dispose(); m.material.dispose(); BEAMS.splice(i,1); } } };
     T.HOOKS.push(hook);
     const porObj=new Map(enem.map(G=>[G.g,G])), A={andar:'walk',correr:'walk',quieto:'Pistol_Aim_Neutral',apuntar:'Pistol_Aim_Neutral',disparo:'Pistol_Shoot',golpe:'Pistol_Shoot'};
     const E={ THREE, scene:T.scene, camara:T.cam, cajas, libre:(x,z)=>T.libre(x,z)&&x>zona[0]&&x<zona[2]&&z>zona[1]&&z<zona[3], sueloEn:()=>0,
       posJugador:()=>{ const p=T.p; return {x:p.px,y:0,z:p.pz}; }, colocarJugador:p=>T.setP({px:p.x,pz:p.z}), bloquearJugador:v=>T.lock(v), decir:x=>T.say(x),
       disparo(a,b,r,tipo){ if(tipo==='cc'){ window.SFX&&SFX(r.impacto?'hit':'clang'); return; } const pa=c3(a,a.jugador?1.3:1.35), pb=c3(b,1.1); if(!r.exito){ pb.x+=(Math.random()-0.5)*2.4; pb.y+=(Math.random()-0.5); pb.z+=(Math.random()-0.5)*2.4; } beam(pa,pb,a.bando==='enemigo'?0xffb648:0x9fe8ff); window.SFX&&SFX('laser'); },
+      agachar(c,v){ if(c.jugador) AGR=!!v; },
       anim(c,n){ const G=c.obj&&porObj.get(c.obj); if(G&&G.g.userData.modelo&&window.SENDA_MODELO) SENDA_MODELO.anim(G.g,A[n]||'idle'); },
       mirar(c){ const G=c.obj&&porObj.get(c.obj); if(G){ const p=T.p; G.g.rotation.y=Math.atan2(-(p.px-G.g.position.x),-(p.pz-G.g.position.z)); } },
       caer(c){ const G=c.obj&&porObj.get(c.obj); if(G) caer(G); },
