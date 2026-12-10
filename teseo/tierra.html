@@ -335,6 +335,7 @@ box(X-6,20,X+6,30,0,0.07,M.grass); box(X-1.6,30,X+1.6,72,0,0.09,M.cobble); for(l
 // lluvia y relámpagos (tormenta tropical de noche)
 const RAIN=(()=>{ const n=2200, g=new THREE.BufferGeometry(), p=new Float32Array(n*6); for(let i=0;i<n;i++){ const x=(rnd()-0.5)*40, y=rnd()*20, z=(rnd()-0.5)*40; p.set([x,y,z,x+0.05,y-0.6,z],i*6); } g.setAttribute('position',new THREE.BufferAttribute(p,3)); const l=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0x9ab0c8,transparent:true,opacity:0.5})); l.visible=false; scene.add(l); return l; })();
 // ================= el narrador (el Hacedor; en el cap. 3 se llama Miguel) =================
+window.SENDA=window.SENDA||{}; SENDA.scene=()=>scene; SENDA.cam=()=>cam; /* para «jugar juntos» (multi.js) */
 const FIG=new THREE.Group(); scene.add(FIG); FIG.visible=false; FIG.userData.cojea=true; FIG.userData.alt=1.87;
 const ANIMS={}; // alias por si alguna no está en la biblioteca
 let figOk=false; function figAnim(n,o){ if(window.SENDA_MODELO&&figOk) SENDA_MODELO.anim(FIG,ANIMS[n]||n,o); }
@@ -515,6 +516,7 @@ requestAnimationFrame(loop);
 <script src="aventura.js"></script>
 <script src="pelicula.js"></script>
 <script src="movil.js"></script>
+<script src="multi.js"></script>
 <script src="vineta.js"></script>
 </body>
 </html>

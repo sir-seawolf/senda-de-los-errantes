@@ -683,7 +683,7 @@ addEventListener('load',()=>{ }); if(window.llegada) llegada();
 window.SENDA={estetica:()=>({ // la finca: claro en la selva de Oasis, luz cálida de casa habitada (ESTILO.md)
   entorno:{base:0x1a2414,mate:0.3,brillante:1.0,paneles:[[0xbfd8e8,1.6,0,9,0,14,14],[0xffe0b0,2.4,-8,4,-4,6,3],[0x4a7a3a,1.2,6,1,6,10,2]]},
   brillo:{fuerza:0.5,radio:0.4,umbral:0.92}, sombras:()=>CASA.gente.map(p=>[p.g,0.38,0.37]) }),
-  ren:()=>ren,scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>false,keep:()=>[LIBG,...SALON,...BEDS.flatMap(b=>b.ms),...DOORS.map(d=>d.piv),...CASA.gente.map(p=>p.g),...TALLER.gente.map(p=>p.g),LUISP].filter(Boolean),audio:()=>({AC,master}),audioInit:()=>audioInit()};
+  ren:()=>ren,scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>false,keep:()=>[LIBG,...SALON,...BEDS.flatMap(b=>b.ms),...DOORS.map(d=>d.piv),...CASA.gente.map(p=>p.g),...TALLER.gente.map(p=>p.g),LUISP,...(window.__AVES||[])] /* las aves se mueven: no se funden con lo estático */.filter(Boolean),audio:()=>({AC,master}),audioInit:()=>audioInit()};
 // ===== capítulo 5 (capitulos/cap_05.json, pelicula.js): el cráter de la cápsula en la jungla, el meteoro, Totovía y el Hacedor =====
 // ¿algo tapa la vista de p a m? (para los planos de las películas; no cuentan los personajes ni lo transparente)
 const RAY=new THREE.Raycaster(); function ocluido(p,m,fuera){ const o=new THREE.Vector3(...p), t=new THREE.Vector3(...m), dir=t.clone().sub(o), L=dir.length(); RAY.set(o,dir.normalize()); RAY.far=L-0.3;
@@ -704,7 +704,14 @@ const CAP5=(()=>{ const G=new THREE.Group(); scene.add(G); const dk=cm(0x2a2218)
     SENDA_MODELO.poner('modelos/hacedor_oasis.glb',[HAC],{altura:1.87}).then(ok=>{ okH=!!ok; ['baston','katana_oculta'].forEach(n=>{ const k=HAC.getObjectByName(n); if(k) k.visible=false; }); });
     SENDA_MODELO.poner('modelos/isthar.glb',[IST],{altura:1.67}).then(ok=>{ okI=!!ok; });
     SENDA_MODELO.poner('modelos/totovia.glb',[TOT],{altura:1.74,anim:'idle'});
-    SENDA_MODELO.poner('modelos/miguel_jr.glb',[MJ],{altura:1.79}).then(ok=>{ okM=!!ok; }); }); /* si no carga, sigue la figura sencilla */
+    SENDA_MODELO.poner('modelos/miguel_jr.glb',[MJ],{altura:1.79}).then(ok=>{ okM=!!ok; if(ok) cascoMJ(); }); });
+  /* (la figura mira a −z dentro de su grupo) el casco cerrado del piloto (cap. 6): hasta que el Hacedor se lo quita en la mansión no se le ve la cara; va pegado al hueso de la cabeza */
+  function cascoMJ(){ const d=MJ.userData.modelo, hd=d&&d.m.getObjectByName('Head'); if(!hd) return; MJ.updateMatrixWorld(true);
+    const c=new THREE.Group(), S=(col,r,mt)=>new THREE.MeshStandardMaterial({color:col,roughness:r,metalness:mt}); const cuerpo=S(0x3a4250,0.45,0.6), vis=S(0x0a0c10,0.08,0.9); vis.emissive=new THREE.Color(0x10202c);
+    const sh=new THREE.Mesh(new THREE.SphereGeometry(0.152,20,14),cuerpo); sh.scale.set(1,1.1,1.12); c.add(sh);
+    const v=new THREE.Mesh(new THREE.SphereGeometry(0.156,20,10,-Math.PI*0.86,Math.PI*0.72,Math.PI*0.32,Math.PI*0.3),vis); v.scale.set(1,1.1,1.14); c.add(v);
+    const bar=new THREE.Mesh(new THREE.BoxGeometry(0.16,0.07,0.05),cuerpo); bar.position.set(0,-0.12,-0.14); c.add(bar); const cr=new THREE.Mesh(new THREE.BoxGeometry(0.03,0.04,0.24),S(0xd08a2a,0.5,0.4)); cr.position.set(0,0.16,-0.02); c.add(cr);
+    const w=new THREE.Vector3(); hd.getWorldPosition(w); const f=new THREE.Vector3(0,0,-1).applyQuaternion(MJ.getWorldQuaternion(new THREE.Quaternion())); c.position.copy(w).add(new THREE.Vector3(0,0.1,0)).addScaledVector(f,0.02); c.quaternion.copy(MJ.getWorldQuaternion(new THREE.Quaternion())); scene.add(c); hd.attach(c); c.visible=false; MJ.userData.casco=c; } /* si no carga, sigue la figura sencilla */
   const an=(g,n,o)=>{ n=(typeof ALIAS!=='undefined'&&ALIAS[n])||n; const d=g.userData.modelo; if(window.SENDA_MODELO&&d){ d.mixer.stopAllAction(); d.actual=null; SENDA_MODELO.anim(g,n,o); } }; /* sin mezclar con la pose anterior */
   const L=(a,b,k)=>a+(b-a)*Math.max(0,Math.min(1,k));
   let P=null, lluvia0=null;
@@ -759,7 +766,7 @@ const CAP5=(()=>{ const G=new THREE.Group(); scene.add(G); const dk=cm(0x2a2218)
   const ALIAS={Hit_Knockback:'Hit_Chest'};
   function ponerIsthar(k){ IST.visible=!!k&&okI; if(!k) return; const pos={capsula:[148.6,116.4,0.6],arrastra:[146.4,113.6,0.6],tras:[146,114,0.75],trocha:[124,92.3,2.3]}[k]; IST.position.set(pos[0],0,pos[1]); IST.rotation.y=pos[2]; an(IST,'LayToIdle',{congelar:0}); }
   window.SENDA_ESCENA={
-    preparar(tr,cap,o){ let p=PRE[tr.id]; if(p&&o&&o.comoPelicula&&p.peli) p=Object.assign({},p.peli); P=p; if(!p) return; p._t=0; delete p._rw; if(p.hac){ delete p.hac._q; delete p.hac._r; } if(p.tot&&!Array.isArray(p.tot)) delete p.tot._r;
+    preparar(tr,cap,o){ if(MJ.userData.casco) MJ.userData.casco.visible=/^cap06_(el_piloto|disparo|de_vuelta|el_casco)$/.test(tr.id); let p=PRE[tr.id]; if(p&&o&&o.comoPelicula&&p.peli) p=Object.assign({},p.peli); P=p; if(!p) return; p._t=0; delete p._rw; if(p.hac){ delete p.hac._q; delete p.hac._r; } if(p.tot&&!Array.isArray(p.tot)) delete p.tot._r;
       if(lluvia0===null) lluvia0=RAIN; if(!!p.lluvia!==RAIN) document.getElementById('brain').click();
       met.visible=!!p.meteoro; TOT.visible=!!p.tot; HAC.visible=!!p.hac&&okH; ponerIsthar(p.isthar);
       C6.visible=!!p.c6; NAVES.forEach(n=>n.visible=false); LASER.forEach(m=>m.visible=false); DISP.visible=false; PARI.visible=!!p.pari; SILLA.visible=!!p.silla; if(p.silla){ SILLA.position.set(p.silla[0],0.35,p.silla[1]); SILLA.rotation.y=p.silla[2]; } BOTI.visible=!!p.boti; if(p.boti) BOTI.position.set(57.75,UF+0.7,35.75);
@@ -776,6 +783,7 @@ const CAP5=(()=>{ const G=new THREE.Group(); scene.add(G); const dk=cm(0x2a2218)
         if(p.naves){ const k=(t-6)/12; NAVES.forEach((n,i)=>{ const kk=k-i*0.04; n.visible=kk>0&&kk<1; n.position.set(L(62,150,kk),L(30,16,kk)+Math.sin(kk*9+i)*1.5,L(36,140,kk)+(i-1)*3); n.lookAt(n.position.x+8.8,n.position.y-1.4,n.position.z+10.4); });
           LASER.forEach((m,i)=>{ const a=NAVES[i+1], b=NAVES[0]; m.visible=a.visible&&b.visible&&Math.sin(t*9+i*2)>0.55; if(m.visible) rayo(m,a.position,b.position); }); }
         if(p.disparo!=null){ DISP.visible=t>p.disparo&&t<p.disparo+0.25; if(DISP.visible) rayo(DISP,new THREE.Vector3(HAC.position.x+0.25,1.35,HAC.position.z-0.5),new THREE.Vector3(MJ.position.x+0.1,0.55,MJ.position.z)); if(t>p.disparo&&!p._dm){ p._dm=1; an(HAC,'Pistol_Shoot'); an(MJ,'Hit_Chest'); setTimeout(()=>{ if(P===p) an(MJ,'Crouch_Idle_Loop'); },900); } }
+        if(MJ.userData.casco&&MJ.userData.casco.visible&&tr.id==='cap06_el_casco'&&t>5) MJ.userData.casco.visible=false; /* se lo quita al llegar */
         if(p.aveIst&&AVES6[1]&&MJ.visible){ const a=AVES6[1], r=HAC.rotation.y; a.position.set(HAC.position.x-Math.cos(r)*1.6+Math.sin(r)*1.4,0,HAC.position.z+Math.sin(r)*1.6+Math.cos(r)*1.4); a.rotation.y=r-Math.PI/2; if(IST.visible){ IST.position.set(a.position.x,1.12,a.position.z); IST.rotation.y=r; } } } /* Isthar va sobre Flash detrás de ellos */
       if(p.jug){ if(p.isthar==='arrastra'&&IST.visible){ IST.position.set(px+Math.sin(yaw)*1.1,0,pz+Math.cos(yaw)*1.1); IST.rotation.y=yaw+Math.PI; } return; }
       if(p.viaje){ const k=Math.min(1,t/(D*0.85)); cam.position.set(L(p.cam[0],p.viaje[0],k),L(p.cam[1],p.viaje[1],k),L(p.cam[2],p.viaje[2],k)); cam.lookAt(...p.mira); }
@@ -826,6 +834,7 @@ window.__F={hit(x,z,y){ const L=y<2.2?obst:obst1; return {h:hAt(x,z,y),f:free(x,
 <script src="estetica.js"></script>
 <script src="perf.js"></script>
 <script src="movil.js"></script>
+<script src="multi.js"></script>
 <script src="vineta.js"></script>
 </body>
 </html>
