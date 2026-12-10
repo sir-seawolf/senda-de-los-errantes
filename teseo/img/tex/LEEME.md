@@ -22,3 +22,4 @@ Reducidas para la web: color a 512–1024 px (JPG ~80 %), relieve (normal, conve
 |---|---|---|
 | `cesped_diff.jpg` | Grass004 | Césped del jardín y claro de la selva (tierra.html) |
 | `campo_diff.jpg` | Ground037 (menos saturado) | Campo alrededor de la casa (tierra.html) |
+| `../cielo_dia.jpg` | DaySkyHDRI008A (mitad superior, horizonte fundido en bruma) | Cielo de día de tierra.html |
