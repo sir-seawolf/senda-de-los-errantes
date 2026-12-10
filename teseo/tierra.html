@@ -207,12 +207,12 @@ cuadro('z',8.4,1,2.0,3.6,2.4,1.7,11,'paisaje'); cuadro('z',12.4,-1,2.0,3.6,2.4,1
 NIV=1; YOFF=F1;
 box(0,0,8.4,11,0,0.04,M.floor); box(12.4,0,16,11,0,0.04,M.floor); box(8.4,5.0,12.4,11,0,0.04,M.floor); box(12,-3.4,16.2,0,0,0.04,M.cast); /* suelos de barro; la terraza, de tablas */
 muro('x',-0.2,0,16,0,H,M.fach,[[1.6,2.8,2.6,0.1],[5.4,6.6,2.6,0.1],[9.8,11.0,3.0,0.9],[13.6,15.0,2.6]],0.4,[1],[[8.4,12.4]]);
-muro('x',11.2,0,16,0,H,M.fach,[[2.6,3.4,2.4,1.2],[9.8,11.0,3.0,0.9],[14.4,15.0,2.0,1.4]],0.4,[-1]);
+muro('x',11.2,0,16,0,H,M.fach,[[2.6,3.4,2.4,1.2],[8.7,9.3,3.0,0.9],[11.5,12.1,3.0,0.9],[14.4,15.0,2.0,1.4]],0.4,[-1]); /* dos ventanas estrechas a los lados del bodegón */
 muro('z',-0.2,0,11,0,H,M.fach,[[5.3,6.3,2.4,0.9],[6.9,8.0,2.6,0.3]],0.4,[1]); muro('z',16.2,0,11,0,H,M.fach,[[1.0,2.2,2.3,1.0],[5.0,6.4,2.3,1.05]],0.4,[-1]);
 [[1.6,2.8],[5.4,6.6]].forEach(([a,b])=>{ box(a-0.1,-0.75,b+0.1,-0.4,-0.08,0.02,M.stone); reja('x',-0.75,a-0.05,b+0.05,0.02,1.0); }); /* balcones de forja */
 reja('x',-3.4,12,16.2,0.04,1.0); reja('z',16.2,-3.4,0,0.04,1.0); reja('z',12,-3.4,0,0.04,1.0); /* la terraza sobre el porche */
 marco('x',-0.2,1.6,2.8,0.1,2.6,0.44,-1); marco('x',-0.2,5.4,6.6,0.1,2.6,0.44,-1); marco('x',-0.2,9.8,11.0,0.9,3.0,0.44,-1); marco('x',-0.2,13.6,15.0,0,2.6,0.44);
-marco('x',11.2,2.6,3.4,1.2,2.4,0.44); marco('x',11.2,9.8,11.0,0.9,3.0,0.44); marco('x',11.2,14.4,15.0,1.4,2.0,0.44); marco('z',-0.2,5.3,6.3,0.9,2.4,0.44); marco('z',-0.2,6.9,8.0,0.3,2.6,0.44); marco('z',16.2,1.0,2.2,1.0,2.3,0.44); marco('z',16.2,5.0,6.4,1.05,2.3,0.44);
+marco('x',11.2,2.6,3.4,1.2,2.4,0.44); marco('x',11.2,8.7,9.3,0.9,3.0,0.44); marco('x',11.2,11.5,12.1,0.9,3.0,0.44); marco('x',11.2,14.4,15.0,1.4,2.0,0.44); marco('z',-0.2,5.3,6.3,0.9,2.4,0.44); marco('z',-0.2,6.9,8.0,0.3,2.6,0.44); marco('z',16.2,1.0,2.2,1.0,2.3,0.44); marco('z',16.2,5.0,6.4,1.05,2.3,0.44);
 // distribuidor: los dos muros altos del hueco, la barandilla sobre la escalera y las puertas a cada ala
 muro('z',8.4,0,11,0,H,M.blanco,[[5.15,6.45,2.4]],0.2,[1,-1],[[0,5]]); muro('z',12.4,0,11,0,H,M.blanco,[[5.15,6.45,2.4]],0.2,[1,-1],[[0,5]]); /* el rodapié del lado del hueco solo donde hay suelo */
 reja('x',5.0,9.4,11.45,0.04,0.92); box(9.4,4.97,11.45,5.03,0.92,0.98,M.cast); W.push([9.4,4.9,11.45,5.1,1]); /* barandilla del hueco */
@@ -239,7 +239,7 @@ const TLIB=[], TLP=[]; [[4.5,5.3],[6.7,8.3]].forEach(([a,b])=>{ box(a,0.0,b,0.06
       const w=0.17*k; TLP.push([x+w/2,y+YOFF+0.114*k,0.25,0,k,Math.PI/2]); x+=w+0.006; } } }); /* tratados antiguos: los libros de cuero de Totovía */
 SIL.push({n:'taburete',x:5.55,y:F1,z:2.5,ry:0,m:[box(5.3,2.25,5.8,2.75,0,0.46,M.cast)]}); /* el taburete, bajo el lector */ box(7.3,0.12,7.62,0.44,1.4,1.42,M.metal); cyl(7.45,1.45,0.28,0.018,0.018,0.06,M.metal); // el zippo (Alfa y Omega), en la balda
 const LIBRO=box(4.8,2.3,5.1,2.7,0.78,0.86,M.book); // el libro antiguo de cuero (se cambia por el del catálogo al cargar)
-box(7.2,2.4,8.3,4.6,0,0.45,M.cast,true); box(7.25,2.45,8.25,4.55,0.45,0.55,M.linen); { const sab=box(7.3,2.6,8.2,3.8,0.55,0.62,M.linen); sab.rotation.y=0.25; } /* la cama de Luis, deshecha */
+SIL.push({n:'cama_2',x:7.5,y:F1,z:3.55,ry:0,m:[box(7.2,2.4,8.3,4.6,0,0.45,M.cast,true),box(7.25,2.45,8.25,4.55,0.45,0.55,M.linen)]}); /* la cama de Luis (del catálogo; si no carga, bloques) */
 SIL.push({x:7.05,y:F1,z:1.1,ry:-2.3,m:[box(6.85,0.9,7.25,1.3,0,0.46,M.cast,true)]}); box(6.9,0.95,7.2,1.25,0.47,0.85,M.green); /* la silla con la mochila abierta */
 const LAP=new THREE.Group(); LAP.position.set(4.88,0.78+F1,3.3); LAP.rotation.y=-Math.PI/2+0.2; scene.add(LAP); /* no está recto: girado, al fondo de la mesa y a la izquierda del que lee */ { const b=new THREE.Mesh(new THREE.BoxGeometry(0.36,0.02,0.25),M.dark); LAP.add(b);
   const kc=document.createElement('canvas'); kc.width=512; kc.height=352; { const g=kc.getContext('2d'); g.fillStyle='#2a2c30'; g.fillRect(0,0,512,352); g.fillStyle='#16171a';
@@ -255,7 +255,9 @@ muro('x',7.2,12.4,16,0,H,M.blanco,[[12.8,13.6,2.2],[14.4,15.2,2.2]],0.16,[-1,1])
   for(let k=0;k<3;k++) cyl(15.7,0.22,2.9+k*0.18,0.04,0.04,0.5,M.bark,6).rotation.x=Math.PI/2; /* la chimenea con leña */ }
 { box(15.3,4.4,16,7.1,0,0.88,M.blanco,true); box(15.28,4.38,16,7.12,0.88,0.93,M.losa); const fe=new THREE.MeshStandardMaterial({color:col(0x1e1c1a),roughness:0.45,metalness:0.7});
   box(15.3,5.4,16,6.3,0,0.9,fe,true); [[5.62],[6.08]].forEach(([z],i)=>cyl(15.65,0.905,z,0.15,0.15,0.012,new THREE.MeshStandardMaterial({color:col(0x111111),roughness:0.2,metalness:0.5,emissive:col(i?0x000000:0x501008)}),24));
-  cyl(15.65,1.0,5.62,0.06,0.08,0.2,M.metal); /* la cafetera al fuego */ }
+  { const mk=new THREE.Group(); mk.position.set(15.65,0.92+YOFF,5.62); scene.add(mk); const al=new THREE.MeshStandardMaterial({color:col(0xb8bcc0),roughness:0.3,metalness:0.9});
+    [[0.055,0.07,0.09,0.045,8],[0.03,0.055,0.03,0.105,8],[0.06,0.032,0.1,0.17,8],[0.012,0.06,0.02,0.23,8]].forEach(([a,b,h,y,n])=>{ const m=new THREE.Mesh(new THREE.CylinderGeometry(a,b,h,n),al); m.position.y=y; mk.add(m); });
+    const asa=new THREE.Mesh(new THREE.BoxGeometry(0.015,0.09,0.025),new THREE.MeshStandardMaterial({color:col(0x111111)})); asa.position.set(-0.085,0.16,0); mk.add(asa); const pi=new THREE.Mesh(new THREE.ConeGeometry(0.018,0.04,6),al); pi.position.set(0.07,0.2,0); pi.rotation.z=-1.1; mk.add(pi); } /* la cafetera italiana, al fuego */ }
 box(13.2,1.9,14.8,3.5,0.74,0.78,M.cast,true); [[13.3,2.0],[14.7,2.0],[13.3,3.4],[14.7,3.4]].forEach(([x,z])=>box(x-0.03,z-0.03,x+0.03,z+0.03,0,0.74,M.cast));
 [[12.85,2.7],[15.15,2.7],[14.0,1.55],[14.0,3.85]].forEach(([x,z])=>{ SIL.push({x,y:F1,z,ry:Math.atan2(14-x,2.7-z),m:[box(x-0.21,z-0.21,x+0.21,z+0.21,0.42,0.46,M.cast),box(x-0.21,z-0.21,x+0.21,z+0.21,0,0.42,M.cast)]}); }); /* la mesa y sus cuatro sillas */
 for(let x=0.35;x<16;x+=0.7) box(x-0.08,0.1,x+0.08,10.9,H-0.2,H,M.cast); box(0,0,16,11,H,H+0.2,M.blanco); /* vigas castellanas y techo */
@@ -417,12 +419,12 @@ const LUZ={sal:[],noche:[],vent:[]}; { const P=(c,i,d,x,y,z)=>{ const l=new THRE
   // En PC con sombra real (los muebles recortan la mancha); en el móvil, foco dirigido sin sombra.
   LUZ.vent=[]; const somb=!matchMedia('(pointer:coarse)').matches; if(somb){ ren.shadowMap.enabled=true; ren.shadowMap.type=THREE.PCFSoftShadowMap; }
   const V=(fx,fy,fz,tx,ty,tz,ang,i,sh)=>{ const l=new THREE.SpotLight(0xfff2dc,i,12,ang,0.45,1.2); l.position.set(MX(fx),fy,fz); l.target.position.set(MX(tx),ty,tz); scene.add(l,l.target);
-    if(sh&&somb){ l.castShadow=true; l.shadow.mapSize.set(1024,1024); l.shadow.camera.near=0.5; l.shadow.camera.far=12; l.shadow.bias=-0.0015; } LUZ.vent.push(l); return l; };
+    if(sh&&somb){ l.castShadow=true; l.shadow.mapSize.set(1024,1024); l.shadow.camera.near=0.5; l.shadow.camera.far=12; l.shadow.bias=-0.0006; l.shadow.normalBias=0.035; /* sin rayas en paredes y suelos */ } LUZ.vent.push(l); return l; };
   // sol de mañana: entra de lleno por el este (cocina) y de soslayo por la fachada sur; por el oeste y el norte, solo luz de cielo
   V(9.2,F1+4.0,-3.6,5.4,F1+0.1,2.6,0.24,3.2,true); /* despacho: su única ventana, sobre la mesa y el suelo */
   V(20,F1+3.4,1.6,14.2,F1+0.1,2.6,0.22,3.4,false); /* cocina: la ventana junto a la chimenea */ V(20,F1+3.4,5.7,14.8,F1+0.1,5.4,0.2,3.0,false); /* cocina: la ventana del fogón */
   V(10.4,F1+4.4,-4.2,10.4,0.2,2.4,0.2,3.0,false); /* el ventanal sobre la puerta: cae por la escalera hasta el zaguán */
-  if(somb){ V(14.3,F1+3.8,-4.8,14.3,F1+0.1,1.8,0.22,1.8,false); V(-4.5,F1+2.6,7.45,1.8,F1+0.1,8.2,0.24,1.3,false); V(-4.5,F1+2.6,5.8,2.2,F1+0.1,5.8,0.22,1.1,false); V(10.4,F1+3.4,15.5,10.4,F1+0.1,8.2,0.24,1.2,false); } /* terraza, mi habitación, pasillo y distribuidor (en el móvil, solo las cuatro principales) */
+  if(somb){ V(14.3,F1+3.8,-4.8,14.3,F1+0.1,1.8,0.22,1.8,false); V(-4.5,F1+2.6,7.45,1.8,F1+0.1,8.2,0.24,1.3,false); V(-4.5,F1+2.6,5.8,2.2,F1+0.1,5.8,0.22,1.1,false); V(9.0,F1+3.4,15.5,9.0,F1+0.1,8.6,0.2,1.0,false); } /* terraza, mi habitación, pasillo y distribuidor (en el móvil, solo las cuatro principales) */
   LBK.lap=P(0x4a8aff,0.35,1.8,5.15,0.95+F1,3.25); /* el resplandor del portátil */
   const hz=new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.75,2.6,4,1,true),new THREE.MeshBasicMaterial({color:0xfff0d0,transparent:true,opacity:0.06,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));
   const A=new THREE.Vector3(MX(6),F1+1.75,-0.3), B=new THREE.Vector3(MX(5.4),F1+0.2,2.4); hz.position.copy(A).add(B).multiplyScalar(0.5); hz.quaternion.setFromUnitVectors(new THREE.Vector3(0,-1,0),B.clone().sub(A).normalize()); hz.rotateY(Math.PI/4); hz.visible=false; LUZ.haz=hz; /* sin prisma de polvo: la mancha del foco basta */ /* el haz de la ventana, con polvo en suspensión */ }

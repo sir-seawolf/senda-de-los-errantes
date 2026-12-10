@@ -195,7 +195,8 @@ const YARD={x0:28,z0:48,x1:72,z1:78};
   // focos de obra parpadeantes
   [[40,74.8],[64,55]].forEach(([x,z])=>{ add(C(0.06,0.08,4,8),M.metal,x,2,z); add(B(0.6,0.4,0.3),M.dark,x,4,z); const l=new THREE.PointLight(0xd8e8ff,1.3,16,1.6); l.position.set(x,3.6,z); grp.add(l); YLIGHTS.push(l); }); }
 // referencias de luz en las rutas: bombillas colgadas en el callejón amplio, la entrada del patio y el callejón trasero del bar
-[[31,43.5,0xffc880],[31,47.5,0xffc880],[33,51.5,0xffb060],[44,60,0xd8e8ff],[35,24.5,0x9fd8ff],[35,17,0x9fd8ff]].forEach(([x,z,c])=>{ add(C(0.01,0.01,1.2,4),M.dark,x,3.6,z); add(new THREE.SphereGeometry(0.09,8,6),bm(c),x,2.95,z); const l=new THREE.PointLight(c,0.9,9,1.8); l.position.set(x,2.8,z); grp.add(l); YLIGHTS.push(l); });
+const BOMB=[]; /* cada bombilla cuelga de un cable tendido entre las dos fachadas más cercanas (se busca al cargar) */
+[[31,43.5,0xffc880],[31,47.5,0xffc880],[33,51.5,0xffb060],[44,60,0xd8e8ff],[35,24.5,0x9fd8ff],[35,17,0x9fd8ff]].forEach(([x,z,c])=>{ BOMB.push([x,z]); add(C(0.008,0.008,0.6,4),M.dark,x,3.3,z); add(new THREE.SphereGeometry(0.09,8,6),bm(c),x,2.95,z); add(C(0.07,0.05,0.1,8),M.dark,x,3.05,z); const l=new THREE.PointLight(c,0.9,9,1.8); l.position.set(x,2.8,z); grp.add(l); YLIGHTS.push(l); });
 // la autocaravana: puesto de implantes de segunda mano (DLC Oasis: «una trampilla oculta bajo un puesto de implantes de segunda mano»).
 // Retrofuturista y de Oasis: casco de aluminio redondeado, ojos de buey, ribete de neón, antenas y cacharros añadidos encima.
 const RV={x:50,z:66};
@@ -288,7 +289,7 @@ function person(x,z,ry,o,par){ const g=new THREE.Group(); g.position.set(x,0,z);
   const hy=(sit?1.38:1.62)*s; a(new THREE.SphereGeometry(0.14*s,12,10),skin,0,hy,0);
   if(o.hair) a(new THREE.SphereGeometry(0.15*s,12,10,0,Math.PI*2,0,Math.PI*0.55),cm(o.hair),0,hy+0.03*s,0.01);
   if(o.long){ const mh=a(new THREE.SphereGeometry(0.16*s,12,10),cm(o.hair||0x1e1a1a),0,hy-0.1*s,0.07*s); mh.scale.set(1,1.6,0.55); } // melena larga
-  if(o.ears) [0.08,-0.08].forEach(e=>a(new THREE.ConeGeometry(0.05*s,0.12*s,4),cm(o.hair||0x2a2420),e*s,hy+0.16*s,0.01)); // orejas de gato (Nadine)
+  if(o.ears) [1,-1].forEach(e=>a(new THREE.ConeGeometry(0.04*s,0.11*s,4),cm(o.hair||0x2a2420),e*0.1*s,hy+0.03*s,0.0,0,0,-e*0.55)); // orejas: las suyas son de gata, a los lados (no dos conos encima) de gato (Nadine)
   if(o.visor) a(B(0.26*s,0.07*s,0.05),M.cyan,0,hy+0.01,-0.13*s);
   const eyes=new THREE.MeshBasicMaterial({color:o.eyes||0x222222}); if(o.glow) eyes.toneMapped=false; [0.045,-0.045].forEach(e=>a(B(0.03*s,0.018*s,0.01),eyes,e*s,hy+0.01*s,-0.135*s)); g.userData.eyes=eyes;
   if(o.bionic) a(new THREE.TorusGeometry(0.035*s,0.01*s,6,14),M.cyan,0.05*s,hy+0.01*s,-0.135*s); // el ojo biónico de Crix
@@ -329,6 +330,15 @@ const BARV=(()=>{ const P=[]; [22.5,24.5,26.5,28.5,30.5].forEach((x,i)=>P.push({
   const OB=[[21,16.6,31,17.4],[20,14,20.3,27],[33.7,14,34,27],[20,26.7,26.2,27],[27.8,26.7,34,27],...[[22.5,25],[25,25],[30,25],[32.4,25],[23.5,21.5],[30.5,21.5]].map(([x,z])=>[x-0.45,z-0.45,x+0.45,z+0.45])];
   return VIDA.mundo({par:dyn,obst:OB,pois:P,nodos:[[27,28.6],[27,26.2],[27,23.3],[21.2,23.3],[33,23.3],[27,19.4],[21.2,19.4],[33,19.4],[32.4,17.0],[32.4,15.7],[26,15.7],[21.6,15.7],[28.3,26.2],[20.8,26.2],[33.2,26.2]],
     camarero:{x0:21.6,x1:30.4,z:15.75,ry:Math.PI},jugador:()=>({x:px,z:pz})}); })();
+addEventListener('load',()=>setTimeout(()=>{ const rc=new THREE.Raycaster(), V=THREE.Vector3, ms=[]; grp.traverse(o=>{ if(o.isMesh&&!o.isSkinnedMesh) ms.push(o); });
+  const hit=(o,d)=>{ rc.set(o,d); rc.far=7; const h=rc.intersectObjects(ms,false).find(h=>h.distance>0.2); return h&&h.point; };
+  const tira=(a,b)=>{ const d=b.clone().sub(a), L=d.length(), m=new THREE.Mesh(new THREE.CylinderGeometry(0.008,0.008,L,4),M.dark); m.position.copy(a).add(b).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(new V(0,1,0),d.normalize()); grp.add(m); };
+  BOMB.forEach(([x,z])=>{ const o=new V(x,4.1,z), top=new V(x,3.6,z); let best=null;
+    [[1,0],[0,1]].forEach(([dx,dz])=>{ const p=hit(o,new V(dx,0,dz)), q=hit(o,new V(-dx,0,-dz)); if(p&&q){ const L=p.distanceTo(q); if(!best||L<best.L) best={p,q,L}; } });
+    if(best){ tira(best.p,top); tira(top,best.q); return; }
+    let near=null; [[1,0],[0,1],[-1,0],[0,-1]].forEach(([dx,dz])=>{ const p=hit(o,new V(dx,0,dz)); if(p&&(!near||p.distanceTo(o)<near.distanceTo(o))) near=p; });
+    if(near){ tira(near,top); return; } /* un solo muro: brazo desde la fachada */
+    add(C(0.04,0.05,3.6,6),M.metal,x+0.6,1.8,z); tira(new V(x+0.6,3.6,z),top); }); /* sin fachadas cerca: farola */ },1500));
 window.__BAR=BARV; const CRIX=BARV.persona({body:0x3a4a32,skin:0xc8a088,eyes:0x333333,bionic:true},{rol:'camarero',x:28.4,z:15.75,ry:Math.PI,cuerpo:'modelos/crix.glb',alto:1.78}); // calvo, camisa verde, ojo biónico cian (referencia del bar)
 const HACEDOR=BARV.persona({body:0x3a3430,skin:0xc8a088,hair:0xb8b0a8,coat:0x2a2420},{fija:true,solo:true,en:'t2r',cuerpo:'modelos/hacedor_oasis.glb',alto:1.87,listo:(ok,g)=>{ if(!ok) return; ['baston','katana_oculta'].forEach(n=>{ const k=g.getObjectByName(n); if(k) k.visible=false; }); }}); /* su bastón ya está apoyado en la mesa; la katana, oculta */ /* el Hacedor de Oasis, sentado con su café y el bastón apoyado al lado */
 const NADINE=BARV.persona({body:0x6a2e22,legs:0x1a1a1e,skin:0xd8b898,hair:0x1e1a1a,long:true,ears:true,tail:true,eyes:0xffd23a,glow:true},{fija:true,anclas:['b3','t2l'],en:'b3',cuerpo:'modelos/nadine.glb',alto:1.724,listo:(ok,g)=>{ const k=ok&&g.getObjectByName('arma'); if(k) k.visible=false; }}); /* en el bar, sin el arma a la vista */
