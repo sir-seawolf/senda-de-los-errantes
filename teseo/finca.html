@@ -477,7 +477,7 @@ CASA.persona({body:0x4a5a3a,legs:0x2a3020,skin:0xd8b494,hair:0x3a2a1a},{en:'i3',
     // silla de montar y arreos
     a(B(0.65,0.12,0.75),CU,0.05,1.82,0); a(B(0.12,0.22,0.6),CU,0.35,1.92,0); [0.4,-0.4].forEach(sd=>{ a(B(0.05,0.55,0.06),CU,0.05,1.5,sd); a(new THREE.TorusGeometry(0.06,0.015,4,8),MT,0.05,1.2,sd); });
     a(new THREE.TorusGeometry(0.2,0.025,6,14),CU,-0.62,1.95,0,0,Math.PI/2,0.6); a(C(0.012,0.012,0.95,4),CU,-0.35,2.05,0.14,0,0,-1.2); a(C(0.012,0.012,0.95,4),CU,-0.35,2.05,-0.14,0,0,-1.2);
-    g.userData.ave=true; obst.push([x-1.0,z-1.0,x+1.0,z+1.0]); return g; };
+    g.userData.ave=true; g.userData.ob=[x-1.0,z-1.0,x+1.0,z+1.0]; obst.push(g.userData.ob); return g; };
   /* el paso: cada ave (y sus copias para las películas) anda según lo que avanza; quieta, respira y cabecea */
   { const EST=new WeakMap(), w=new THREE.Vector3(); let t0=performance.now(); const paso=()=>{ const t=performance.now(), dt=Math.min(0.05,(t-t0)/1000); t0=t;
       scene.traverse(o=>{ if(!o.userData.ave||!o.visible) return; let e=EST.get(o); o.getWorldPosition(w); if(!e){ e={p:w.clone(),f:0,v:0,cad:[o.getObjectByName('cadera0'),o.getObjectByName('cadera1')],rod:[o.getObjectByName('rodilla0'),o.getObjectByName('rodilla1')],cue:o.getObjectByName('cuello'),cu:o.getObjectByName('cuerpo'),co:o.getObjectByName('cola')}; EST.set(o,e); }
@@ -485,7 +485,7 @@ CASA.persona({body:0x4a5a3a,legs:0x2a3020,skin:0xd8b494,hair:0x3a2a1a},{en:'i3',
         e.cad.forEach((h,i)=>{ if(!h) return; const s=Math.sin(e.f+i*Math.PI); h.rotation.z=-0.55*k*s; h.position.y=h.userData.abs.y+0.08*k*Math.max(0,Math.cos(e.f+i*Math.PI)); const r=e.rod[i]; if(r) r.rotation.z=0.75*k*Math.max(0,Math.cos(e.f+i*Math.PI)); });
         if(e.cu) e.cu.position.y=0.05*k*Math.abs(Math.sin(e.f))+(1-k)*0.012*Math.sin(tt*2.2); if(e.cue) e.cue.rotation.z=0.18*k*Math.sin(e.f*2)+(1-k)*0.06*Math.sin(tt*0.9+o.id); if(e.co) e.co.rotation.x=0.1*Math.sin(tt*(k?6:1.3)); });
       requestAnimationFrame(paso); }; requestAnimationFrame(paso); }
-  window.__AVES=[bird(41,64.5,0.3,0xe07a28,0xa04a18),bird(47,62.5,2.6,0xe8c23a,0xb0902a)]; } /* Orange (naranja) y Flash (amarilla) */
+  window.__AVES=[bird(41,64.5,0.3,0xe07a28,0xa04a18),bird(47,62.5,2.6,0xe8c23a,0xb0902a)]; window.__AVES[0].userData.nombre='Orange'; window.__AVES[1].userData.nombre='Flash'; } /* Orange (naranja) y Flash (amarilla) */
 // huerto y animalillos del bosque
 { SEED=81; for(let r=0;r<5;r++){ box(29,71+r*2.2,48,71.9+r*2.2,0,0.18,cm(0x4a3424)); for(let x=29.5;x<48;x+=0.8) add(new THREE.ConeGeometry(0.18,0.35,6),cm(0x5a9a3a),x,0.35,71.45+r*2.2); } }
 // claro de aterrizaje: hierba aplastada, marcas de quemado, balizas
@@ -583,6 +583,7 @@ function free(x,z,y){ y=y||0; if(!inClear(x,z,1.02)&&!nearPath(x,z,1.6)) return 
 function tryMove(dx,dz){ let h=hAt(px+dx,pz,py); if(h!=null&&free(px+dx,pz,h)){ px+=dx; py=h; } h=hAt(px,pz+dz,py); if(h!=null&&free(px,pz+dz,h)){ pz+=dz; py=h; } }
 let camY=1.62;
 // ===== controles =====
+let MONTA=null; /* el ikarú en el que vas montado (Orange o Flash) */
 const keys={}; addEventListener('keydown',e=>{ keys[e.code]=true; if(e.code==='KeyE'&&ladAct) ladAct(); }); addEventListener('keyup',e=>{ keys[e.code]=false; });
 let drag=null; cv.addEventListener('pointerdown',e=>{ drag={x:e.clientX,y:e.clientY,id:e.pointerId}; cv.setPointerCapture(e.pointerId); cv.style.cursor='grabbing'; audioInit(); });
 cv.addEventListener('pointermove',e=>{ if(!drag||drag.id!==e.pointerId) return; yaw-=(e.clientX-drag.x)*0.005; pitch=Math.max(-1.2,Math.min(1.2,pitch-(e.clientY-drag.y)*0.004)); drag.x=e.clientX; drag.y=e.clientY; });
@@ -626,6 +627,10 @@ lad.addEventListener('click',()=>{ if(ladAct) ladAct(); });
 const go=url=>{ if(window.viajar) viajar(url); else location.href=url; };
 function ui(){ const z=zoneAt(px,pz), name=z?z[0]:'El claro'; if(name!==lastZ){ lastZ=name; sendaEv('zona',name); rn.textContent=name; ra.textContent='La finca de Totovía · Oasis, caps. 10–11'; note.style.display=z&&z[5]?'block':'none'; if(z&&z[5]) note.textContent=z[5]; }
   let act=null, txt='';
+  const aveCerca=!MONTA&&window.__AVES&&window.__AVES.find(a=>a.visible&&Math.hypot(px-a.position.x,pz-a.position.z)<2.4);
+  if(MONTA){ txt='⬇ Bajar de '+MONTA.userData.nombre; act=()=>{ const a=MONTA, r=yaw; MONTA=null; const ox=Math.cos(r)*1.5, oz=-Math.sin(r)*1.5; if(free(px+ox,pz+oz,py)){ px+=ox; pz+=oz; } a.userData.ob.splice(0,4,a.position.x-1,a.position.z-1,a.position.x+1,a.position.z+1); }; }
+  else if(aveCerca){ txt='🐦 Montar a '+aveCerca.userData.nombre; act=()=>{ MONTA=aveCerca; MONTA.userData.ob.splice(0,4,-1e4,-1e4,-1e4,-1e4); px=MONTA.position.x; pz=MONTA.position.z; yaw=MONTA.rotation.y+Math.PI/2; }; }
+  else
   if(Math.hypot(px-60,pz-47)<2.2){ txt='Hablar con Totovía'; act=()=>{ note.style.display='block'; note.textContent='Totovía: «Usa la tinta rúnica con cuidado. Y recuerda que toda magia tiene un precio.» (cap. 8)'; }; }
   else if(Math.hypot(px-58,pz-48.2)<2){ txt='Sentarte con Kais'; act=()=>{ note.style.display='block'; note.textContent='Kais aún pita de vez en cuando; sus articulaciones silban, sin calibrar del todo. Te mira y dice: «Papá» (caps. 9–10).'; }; }
   else if(Math.hypot(px-109,pz-64.5)<2.6){ txt='Mirar a Becky'; act=()=>{ note.style.display='block'; note.textContent='Becky todavía rueda: chasis blindado de placas, ruedas de taco, el núcleo naranja latiendo en la horquilla… y el sidecar que te pidió Miguel. Su IA ya sugiere sus propias mejoras (cap. 11).'; }; }
@@ -638,10 +643,11 @@ function resize(){ const w=innerWidth, h=innerHeight; ren.setSize(w,h,false); ca
 let last=performance.now(), t0=0, stepT=0, mapT=0;
 function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt;
   let f=0,s=0; if(keys.KeyW||keys.ArrowUp)f+=1; if(keys.KeyS||keys.ArrowDown)f-=1; if(keys.KeyA)s-=1; if(keys.KeyD)s+=1; if(keys.ArrowLeft)yaw+=1.8*dt; if(keys.ArrowRight)yaw-=1.8*dt;
-  f-=jv[1]; s+=jv[0]; const sp=(keys.ShiftLeft?4.0:2.2)*dt, L=Math.hypot(f,s); if(L>1){f/=L;s/=L;}
+  f-=jv[1]; s+=jv[0]; const sp=(keys.ShiftLeft?4.0:2.2)*(MONTA?2.8:1)*dt, L=Math.hypot(f,s); if(L>1){f/=L;s/=L;}
   if(window.__peliCam){ f=0; s=0; } /* película: la cámara la lleva la escena */
-  if(f||s){ const fx=-Math.sin(yaw), fz=-Math.cos(yaw), rx=Math.cos(yaw), rz=-Math.sin(yaw); tryMove((fx*f+rx*s)*sp,(fz*f+rz*s)*sp); stepT+=sp; if(stepT>0.8){ stepT=0; window.SFX&&SFX('step'); } }
-  camY+=(py+1.62-camY)*Math.min(1,dt*12); { const k=inHouse(px,pz)?0.28:1, hb=(RAIN?0.45:0.75)*k, sb=(RAIN?0.35:1.0)*k; hemi.groundColor.setHex(k<1?0x3a2a1e:0x2c3a22); if(hemi.intensity<1.5) hemi.intensity+=(hb-hemi.intensity)*Math.min(1,dt*3); sun.intensity+=(sb-sun.intensity)*Math.min(1,dt*3); } if(!window.__peliCam) cam.position.set(px,camY,pz); if(RUNAS) RUNAS.material.opacity=0.42+Math.sin(t0*1.3)*0.13; if(!window.__peliCam) cam.rotation.set(pitch,yaw,0);
+  if(f||s){ const fx=-Math.sin(yaw), fz=-Math.cos(yaw), rx=Math.cos(yaw), rz=-Math.sin(yaw), mx=(fx*f+rx*s)*sp, mz=(fz*f+rz*s)*sp; if(!MONTA||!inHouse(px+mx*8,pz+mz*8)) tryMove(mx,mz); /* montado no se entra en casa */ stepT+=sp; if(stepT>0.8){ stepT=0; window.SFX&&SFX('step'); } }
+  if(MONTA){ MONTA.position.set(px,py,pz); const ry=yaw-Math.PI/2; let d=ry-MONTA.rotation.y; d=Math.atan2(Math.sin(d),Math.cos(d)); MONTA.rotation.y+=d*Math.min(1,dt*6); } /* el ave va debajo y gira hacia donde miras */
+  camY+=(py+(MONTA?3.05:1.62)-camY)*Math.min(1,dt*12); { const k=inHouse(px,pz)?0.28:1, hb=(RAIN?0.45:0.75)*k, sb=(RAIN?0.35:1.0)*k; hemi.groundColor.setHex(k<1?0x3a2a1e:0x2c3a22); if(hemi.intensity<1.5) hemi.intensity+=(hb-hemi.intensity)*Math.min(1,dt*3); sun.intensity+=(sb-sun.intensity)*Math.min(1,dt*3); } if(!window.__peliCam) cam.position.set(px,camY,pz); if(RUNAS) RUNAS.material.opacity=0.42+Math.sin(t0*1.3)*0.13; if(!window.__peliCam) cam.rotation.set(pitch,yaw,0);
   if(RAIN){ rainM.position.set(px,0,pz); const a=rainG2.attributes.position.array; for(let i=0;i<rainN;i++){ let y=a[i*6+1]-dt*22; if(y<0) y+=25; a[i*6+1]=y; a[i*6+4]=y-0.6; } rainG2.attributes.position.needsUpdate=true;
     if(Math.random()<dt*0.08){ hemi.intensity=2.2; setTimeout(()=>hemi.intensity=0.45*(inHouse(px,pz)?0.28:1),90); } }
   DOORS.forEach(d=>{ const near=Math.hypot(px-d.cx,pz-d.cz)<1.8&&Math.abs(py-d.y)<1.6; if(near&&!d.near&&d.o<0.2) window.SFX&&SFX('door'); d.near=near; d.o+=((near?1:0)-d.o)*Math.min(1,dt*5); d.piv.rotation.y=d.sw*d.o*1.45; });
