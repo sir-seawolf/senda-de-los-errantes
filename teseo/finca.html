@@ -111,15 +111,19 @@ const inClear=(x,z,k)=>Math.pow((x-CL.x)/(CL.a*k),2)+Math.pow((z-CL.z)/(CL.b*k),
 function capClaro(x,z){ if(Math.hypot(x-150,z-118)<11||Math.hypot(x-121,z-128)<10) return true; /* cráter de la cápsula (cap. 5) y claro de la nave estrellada (cap. 6) */ const ax=150,az=118,bx=121,bz=88, t=Math.max(0,Math.min(1,((x-ax)*(bx-ax)+(z-az)*(bz-az))/((bx-ax)**2+(bz-az)**2))); return Math.hypot(x-(ax+(bx-ax)*t),z-(az+(bz-az)*t))<3.2; }
 // árboles instanciados: troncos y copas; densos fuera del claro, dejando abiertas las sendas
 { const N=900, tr=new THREE.InstancedMesh(C(0.35,0.55,1,7),cm(0x4a3626),N), cp=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),cm(0x355a26),N), cp2=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),cm(0x2c4d22),N);
-  const o=new THREE.Object3D(); let n=0; SEED=5;
+  const o=new THREE.Object3D(); let n=0; SEED=5; const VF={}, VFi=[]; /* los árboles junto a sendas y claros se cambian por los del catálogo (los lejanos quedan sencillos: 900 de verdad pesarían demasiado en móvil) */
   for(let i=0;i<6000&&n<N;i++){ const x=-60+rnd()*270, z=-50+rnd()*210; if(inClear(x,z,1.04)||nearPath(x,z,3.2)||capClaro(x,z)) continue; const h=8+rnd()*14, s=0.8+rnd()*0.7;
     o.position.set(x,h/2,z); o.scale.set(s,h,s); o.rotation.set(0,rnd()*6,0); o.updateMatrix(); tr.setMatrixAt(n,o.matrix);
     o.position.set(x,h+1,z); const k=3+rnd()*4; o.scale.set(k,k*0.8,k); o.updateMatrix(); cp.setMatrixAt(n,o.matrix);
-    o.position.set(x+rnd()*2-1,h-2,z+rnd()*2-1); o.scale.set(k*0.8,k*0.6,k*0.8); o.updateMatrix(); cp2.setMatrixAt(n,o.matrix); n++; }
+    o.position.set(x+rnd()*2-1,h-2,z+rnd()*2-1); o.scale.set(k*0.8,k*0.6,k*0.8); o.updateMatrix(); cp2.setMatrixAt(n,o.matrix);
+    if(VFi.length<280&&(nearPath(x,z,20)||inClear(x,z,1.35)||Math.hypot(x-150,z-118)<26||Math.hypot(x-121,z-128)<24)){ const tp=['arbol_comun_2','arbol_comun_3','arbol_retorcido','arbol_comun_1','pino_2'][n%5], hh=h+k; (VF[tp]=VF[tp]||[]).push([x,0,z,(n*2.39)%6.283,tp==='arbol_retorcido'?hh/18.9:tp==='pino_2'?hh/10.2:hh/8.2]); VFi.push(n); }
+    n++; }
   tr.count=cp.count=cp2.count=n; scene.add(tr,cp,cp2);
+  addEventListener('load',()=>{ if(!window.SENDA_PROPS) return; Promise.all(Object.entries(VF).map(([t,L])=>SENDA_PROPS.instancias('naturaleza',t,L,scene))).then(rs=>{ if(!rs.every(r=>r&&r.length)) return; const z=new THREE.Matrix4().makeScale(0,0,0); VFi.forEach(i=>[tr,cp,cp2].forEach(m=>m.setMatrixAt(i,z))); [tr,cp,cp2].forEach(m=>m.instanceMatrix.needsUpdate=true); }); });
   const fern=new THREE.InstancedMesh(new THREE.ConeGeometry(1,1.2,6),cm(0x4b7a30),700); let m=0; SEED=9;
   for(let i=0;i<5000&&m<700;i++){ const x=10+rnd()*130, z=5+rnd()*100; if(!inClear(x,z,1.12)||inClear(x,z,0.9)||nearPath(x,z,2.2)) continue; const s=0.6+rnd()*0.9; o.position.set(x,0.5*s,z); o.scale.set(s,s,s); o.rotation.set(0,rnd()*6,0); o.updateMatrix(); fern.setMatrixAt(m++,o.matrix); }
-  fern.count=m; scene.add(fern); }
+  fern.count=m; scene.add(fern);
+  { const HL=[]; const e=new THREE.Vector3(), q=new THREE.Quaternion(), sc=new THREE.Vector3(), mm=new THREE.Matrix4(); for(let i=0;i<m;i++){ fern.getMatrixAt(i,mm); mm.decompose(e,q,sc); HL.push([e.x,0,e.z,i*1.7%6.283,sc.x*(i%3?0.9:0.6)]); } addEventListener('load',()=>{ if(window.SENDA_PROPS) SENDA_PROPS.instancias('naturaleza','helecho',HL,scene).then(r=>{ if(r&&r.length) fern.visible=false; }); }); } }
 // ===== la mansión victoriana (x 55–81, z 35–53): dos plantas, buhardilla, torre en la esquina, porche =====
 const X0=55,X1=81,Z0=35,Z1=53, H1=4, H2=8;
 // paredes exteriores con huecos: puerta principal al sur (x 66.5–69.5)
