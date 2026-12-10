@@ -14,3 +14,11 @@ Reducidas para la web: color a 512–1024 px (JPG ~80 %), relieve (normal, conve
 | `metal_plate_*` | metal_plate | Plataforma de la torre; suelos de EP-7 y el Teseo |
 | `brown_planks_09_*` | brown_planks_09 | Madera de la finca |
 | `forest_leaves_02_*` | forest_leaves_02 | Suelo de selva de las ruinas |
+
+
+## ambientCG (https://ambientcg.com), licencia CC0
+
+| Archivo | Original | Uso |
+|---|---|---|
+| `cesped_diff.jpg` | Grass004 | Césped del jardín y claro de la selva (tierra.html) |
+| `campo_diff.jpg` | Ground037 (menos saturado) | Campo alrededor de la casa (tierra.html) |

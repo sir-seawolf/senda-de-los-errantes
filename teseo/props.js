@@ -28,7 +28,7 @@
   // muchas copias de un mismo objeto (filas de libros en estanterías…) en una sola llamada de dibujo: SENDA_PROPS.instancias(amb,n,[[x,y,z,ry,esc,rz,rx,color],…],par) → InstancedMesh(es)
   function instancias(amb,n,L,par){ return cargar(amb).then(m=>{ if(!m||!m[n]||!L.length) return null; const raiz=new T.Group(); raiz.add(m[n].clone(true)); raiz.updateMatrixWorld(true); const res=[];
     raiz.traverse(o=>{ if(!o.isMesh) return; const loc=o.matrixWorld.clone(), im=new T.InstancedMesh(o.geometry,o.material,L.length), M4=new T.Matrix4(), q=new T.Quaternion(), e=new T.Euler(), v=new T.Vector3(), sc=new T.Vector3();
-      L.forEach((p,i)=>{ e.set(p[6]||0,p[3]||0,p[5]||0,'YXZ'); q.setFromEuler(e); v.set(p[0],p[1],p[2]); const k=p[4]||1; sc.set(k,k,k); M4.compose(v,q,sc).multiply(loc); im.setMatrixAt(i,M4); if(p[7]!=null) im.setColorAt(i,Array.isArray(p[7])?new T.Color(p[7][0],p[7][1],p[7][2]):new T.Color(p[7])); }); /* p[7]: tono que multiplica el material (lomos de colores distintos) */
+      L.forEach((p,i)=>{ e.set(p[6]||0,p[3]||0,p[5]||0,'YXZ'); q.setFromEuler(e); v.set(p[0],p[1],p[2]); const k=p[4]||1; if(Array.isArray(k)) sc.set(k[0],k[1],k[2]); else sc.set(k,k,k); /* p[4]: escala, o [x,y,z] para estirar (cipreses) */ M4.compose(v,q,sc).multiply(loc); im.setMatrixAt(i,M4); if(p[7]!=null) im.setColorAt(i,Array.isArray(p[7])?new T.Color(p[7][0],p[7][1],p[7][2]):new T.Color(p[7])); }); /* p[7]: tono que multiplica el material (lomos de colores distintos) */
       im.instanceMatrix.needsUpdate=true; im.castShadow=im.receiveShadow=false; (par||window.SENDA&&SENDA.grp&&SENDA.grp()).add(im); res.push(im); });
     return res; }); }
   window.SENDA_PROPS={cargar,poner,puerta,enMano,instancias,get manifest(){ return man; }};
