@@ -1,0 +1,40 @@
+{
+  "file": "D:\\SendaErrantesDev\\JUEGO_QS\\assets\\3d\\civil_mujer_2.glb",
+  "bytes": 674480,
+  "triangles": 9694,
+  "height": 1.62,
+  "skinnedMeshes": 7,
+  "animations": [
+    "idle",
+    "walk",
+    "sit",
+    "Idle_Talking_Loop",
+    "Sitting_Talking_Loop"
+  ],
+  "nodes": {
+    "cuerpo": [
+      "cuerpo"
+    ],
+    "iris": [
+      "iris"
+    ],
+    "cejas": [
+      "cejas"
+    ]
+  },
+  "groundContact": {
+    "idle": "2.5 mm",
+    "walk": "14.1 mm",
+    "Walk_Loop (biblioteca adaptada)": "14.1 mm"
+  },
+  "rigScale": 0.92301,
+  "biblioteca": {
+    "paquetes": 8,
+    "clips": 83,
+    "bytes": 6097788
+  },
+  "cloneTest": "2 esqueletos y mixers independientes",
+  "noSkeletonUtils": "1 GLB + 1 figura sencilla",
+  "status": "PASS",
+  "failures": []
+}

@@ -1,0 +1,36 @@
+{
+  "input": "D:\\SendaErrantesDev\\JUEGO_QS\\assets\\3d\\props\\finca.glb",
+  "output": "D:\\SendaErrantesDev\\JUEGO_QS\\experimentos\\finca.optimized.glb",
+  "beforeBytes": 2089824,
+  "afterBytes": 1363892,
+  "reduction": 0.3474,
+  "extension": "KHR_mesh_quantization",
+  "meshopt": false,
+  "draco": false,
+  "resized": [
+    {
+      "name": "T_Trim_Furniture_BaseColor",
+      "change": "1024x1024->512x512",
+      "before": 108252,
+      "after": 49708
+    },
+    {
+      "name": "T_Trim_Metal_BaseColor",
+      "change": "1024x1024->512x512",
+      "before": 82168,
+      "after": 42386
+    },
+    {
+      "name": "T_Trim_Cloth_BaseColor",
+      "change": "1024x1024->512x512",
+      "before": 87559,
+      "after": 43884
+    },
+    {
+      "name": "T_Trim_Props_BaseColor",
+      "change": "1024x1024->512x512",
+      "before": 140223,
+      "after": 60992
+    }
+  ]
+}

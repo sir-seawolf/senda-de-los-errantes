@@ -1,0 +1,51 @@
+{
+  "file": "D:\\SendaErrantesDev\\JUEGO_QS\\assets\\3d\\totovia.glb",
+  "bytes": 644664,
+  "triangles": 9596,
+  "height": 1.74,
+  "skinnedMeshes": 15,
+  "animations": [
+    "idle",
+    "walk",
+    "sit",
+    "Idle_Talking_Loop"
+  ],
+  "nodes": {
+    "cuerpo": [
+      "cuerpo"
+    ],
+    "iris": [
+      "iris"
+    ],
+    "cejas": [
+      "cejas"
+    ],
+    "pelo": [
+      "pelo"
+    ],
+    "barba": [
+      "barba"
+    ],
+    "tunica": [
+      "tunica"
+    ],
+    "falda": [
+      "falda"
+    ]
+  },
+  "groundContact": {
+    "idle": "4.2 mm",
+    "walk": "10.9 mm",
+    "Walk_Loop (biblioteca adaptada)": "10.9 mm"
+  },
+  "rigScale": 0.99272,
+  "biblioteca": {
+    "paquetes": 8,
+    "clips": 83,
+    "bytes": 6097788
+  },
+  "cloneTest": "2 esqueletos y mixers independientes",
+  "noSkeletonUtils": "1 GLB + 1 figura sencilla",
+  "status": "PASS",
+  "failures": []
+}

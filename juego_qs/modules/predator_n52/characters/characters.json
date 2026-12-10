@@ -36,10 +36,10 @@
         "Diagnóstico": 30,
         "Investigación": 30
       },
-      "arma": { "equipoId": "weapon:subfusil", "nombre": "Subfusil", "danio": 5, "cadenciaMax": "Fuego sostenido", "ammoPerShot": 1, "ammoPerBurst": 3, "magazineSize": 30, "ammoReserve": 60, "magazineSizeCanon": "CANON_PENDING — QS/manual no especifican capacidad de cargador para armas personales estándar (solo la PREDATOR N-5.2: Cargador 25, y armas VEHICULARES en CAP05b). 30+60 es un valor provisional razonable (SMG real-world-ish, y ≥9 para poder completar un 'cargador'/fuego sostenido de la tabla de cadencia QS L.166-168 sin quedarse corto a media ráfaga).", "penetracion": 0, "tamano": "mediana", "sistemaPunteria": true },
+      "arma": { "equipoId": "weapon:subfusil", "nombre": "Subfusil", "danio": 3, "cadenciaMax": "Fuego sostenido", "ammoPerShot": 1, "ammoPerBurst": 3, "magazineSize": 30, "ammoReserve": 60, "magazineSizeCanon": "CANON_PENDING — QS/manual no especifican capacidad de cargador para armas personales estándar (solo la PREDATOR N-5.2: Cargador 25, y armas VEHICULARES en CAP05b). 30+60 es un valor provisional razonable (SMG real-world-ish, y ≥9 para poder completar un 'cargador'/fuego sostenido de la tabla de cadencia QS L.166-168 sin quedarse corto a media ráfaga).", "penetracion": 0, "tamano": "pequena", "sistemaPunteria": true },
       "armaCC": { "equipoId": "weapon:machete", "nombre": "Machete", "danio": 4, "fuerzaMinima": 40, "tamano": "pequena" },
       "armadura": { "equipoId": "armor:ligera", "nombre": "Armadura ligera", "blindaje": 2, "zonas": ["torso", "cabeza"] },
-      "equipo": ["armadura ligera (Blindaje 2 torso+cabeza)", "subfusil (daño 5)", "machete (daño 4)", "cuchillo de bota (daño 4)", "mochila"],
+      "equipo": ["armadura ligera (Blindaje 2 torso+cabeza)", "subfusil (daño 3)", "machete (daño 4)", "cuchillo de bota (daño 4)", "mochila"],
       "equipoIds": ["armor:ligera", "ranged:subfusil", "melee:machete", "melee:cuchilloBota", "gear:mochila"],
       "rasgoOpcional": "Furia desbocada: ignora dolor, +1 daño CC, +5 combate/proezas; tira Voluntad si la ofenden.",
       "fortaleza": "combate cuerpo a cuerpo y a distancia"
@@ -219,10 +219,10 @@
         "Diagnóstico": 20,
         "Investigación": 25
       },
-      "arma": { "equipoId": "weapon:subfusil", "nombre": "Subfusil", "danio": 5, "cadenciaMax": "Fuego sostenido", "ammoPerShot": 1, "ammoPerBurst": 3, "magazineSize": 30, "ammoReserve": 60, "magazineSizeCanon": "CANON_PENDING — QS/manual no especifican capacidad de cargador para armas personales estándar (solo la PREDATOR N-5.2: Cargador 25, y armas VEHICULARES en CAP05b). 30+60 es un valor provisional razonable (SMG real-world-ish, y ≥9 para poder completar un 'cargador'/fuego sostenido de la tabla de cadencia QS L.166-168 sin quedarse corto a media ráfaga).", "penetracion": 0, "tamano": "mediana", "sistemaPunteria": true },
+      "arma": { "equipoId": "weapon:subfusil", "nombre": "Subfusil", "danio": 3, "cadenciaMax": "Fuego sostenido", "ammoPerShot": 1, "ammoPerBurst": 3, "magazineSize": 30, "ammoReserve": 60, "magazineSizeCanon": "CANON_PENDING — QS/manual no especifican capacidad de cargador para armas personales estándar (solo la PREDATOR N-5.2: Cargador 25, y armas VEHICULARES en CAP05b). 30+60 es un valor provisional razonable (SMG real-world-ish, y ≥9 para poder completar un 'cargador'/fuego sostenido de la tabla de cadencia QS L.166-168 sin quedarse corto a media ráfaga).", "penetracion": 0, "tamano": "pequena", "sistemaPunteria": true },
       "armaCC": { "equipoId": "weapon:machete", "nombre": "Machete", "danio": 4, "fuerzaMinima": 40, "tamano": "pequena" },
       "armadura": { "equipoId": "armor:media", "nombre": "Armadura media", "blindaje": 3, "zonas": ["torso", "cabeza"], "blindajeExtremidades": 2 },
-      "equipo": ["armadura media (Blindaje 3 torso+cabeza, 2 extremidades)", "subfusil (daño 5)", "pistola (daño 3)", "machete (daño 4)", "mochila"],
+      "equipo": ["armadura media (Blindaje 3 torso+cabeza, 2 extremidades)", "subfusil (daño 3)", "pistola (daño 3)", "machete (daño 4)", "mochila"],
       "equipoIds": ["armor:media", "ranged:subfusil", "ranged:pistola", "melee:machete", "gear:mochila"],
       "rasgoOpcional": "Ola de adrenalina: +2 daño CC, +10 atléticas/combate; tras 5 turnos pierde nivel Sano.",
       "fortaleza": "combate directo y resistencia"

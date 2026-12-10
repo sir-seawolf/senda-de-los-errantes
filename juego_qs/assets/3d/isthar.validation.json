@@ -1,0 +1,53 @@
+{
+  "file": "D:\\SendaErrantesDev\\JUEGO_QS\\assets\\3d\\isthar.glb",
+  "bytes": 701200,
+  "triangles": 9400,
+  "height": 1.67,
+  "skinnedMeshes": 22,
+  "animations": [
+    "idle",
+    "walk",
+    "sit",
+    "Sitting_Talking_Loop",
+    "Driving_Loop",
+    "Pistol_Idle_Loop",
+    "Pistol_Aim_Neutral",
+    "Pistol_Shoot"
+  ],
+  "nodes": {
+    "cuerpo": [
+      "cuerpo"
+    ],
+    "ojos": [
+      "ojos"
+    ],
+    "cejas": [
+      "cejas"
+    ],
+    "gafas": [
+      "gafas"
+    ],
+    "equipo": [
+      "equipo"
+    ],
+    "arma": [
+      "armature",
+      "arma"
+    ]
+  },
+  "groundContact": {
+    "idle": "2.5 mm",
+    "walk": "13.4 mm",
+    "Walk_Loop (biblioteca adaptada)": "13.4 mm"
+  },
+  "rigScale": 0.95253,
+  "biblioteca": {
+    "paquetes": 8,
+    "clips": 83,
+    "bytes": 6097788
+  },
+  "cloneTest": "2 esqueletos y mixers independientes",
+  "noSkeletonUtils": "1 GLB + 1 figura sencilla",
+  "status": "PASS",
+  "failures": []
+}

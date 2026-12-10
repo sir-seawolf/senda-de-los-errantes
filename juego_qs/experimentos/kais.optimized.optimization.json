@@ -1,0 +1,11 @@
+{
+  "input": "D:\\SendaErrantesDev\\JUEGO_QS\\assets\\3d\\kais.glb",
+  "output": "D:\\SendaErrantesDev\\JUEGO_QS\\experimentos\\kais.optimized.glb",
+  "beforeBytes": 859616,
+  "afterBytes": 543168,
+  "reduction": 0.3681,
+  "extension": "KHR_mesh_quantization",
+  "meshopt": false,
+  "draco": false,
+  "resized": []
+}

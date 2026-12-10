@@ -1,0 +1,72 @@
+{
+  "input": "D:\\SendaErrantesDev\\JUEGO_QS\\assets\\3d\\props\\nave.glb",
+  "output": "D:\\SendaErrantesDev\\JUEGO_QS\\experimentos\\nave.optimized.glb",
+  "beforeBytes": 2136448,
+  "afterBytes": 1364988,
+  "reduction": 0.3611,
+  "extension": "KHR_mesh_quantization",
+  "meshopt": false,
+  "draco": false,
+  "resized": [
+    {
+      "name": "T_Trim_01_BaseColor_Red",
+      "change": "1024x1024->512x512",
+      "before": 95928,
+      "after": 38244
+    },
+    {
+      "name": "T_Trim_02_BaseColor_Red",
+      "change": "1024x1024->512x512",
+      "before": 82742,
+      "after": 32607
+    },
+    {
+      "name": "T_Props_Batch2_BaseColor",
+      "change": "1024x1024->512x512",
+      "before": 129663,
+      "after": 63598
+    },
+    {
+      "name": "T_Trim_02_BaseColor",
+      "change": "1024x1024->512x512",
+      "before": 76087,
+      "after": 28880
+    },
+    {
+      "name": "T_Trim_03_BaseColor",
+      "change": "1024x1024->512x512",
+      "before": 49937,
+      "after": 19704
+    },
+    {
+      "name": "T_Trim_03_Cables",
+      "change": "1024x1024->512x512",
+      "before": 22987,
+      "after": 7243
+    },
+    {
+      "name": "T_PaddedWall_BaseColor",
+      "change": "1024x1024->512x512",
+      "before": 106920,
+      "after": 50083
+    },
+    {
+      "name": "T_Trim_01_BaseColor",
+      "change": "1024x1024->512x512",
+      "before": 95870,
+      "after": 38181
+    },
+    {
+      "name": "navegacion",
+      "change": "1024x512->512x256",
+      "before": 72063,
+      "after": 19871
+    },
+    {
+      "name": "estado",
+      "change": "1024x512->512x256",
+      "before": 76725,
+      "after": 20953
+    }
+  ]
+}

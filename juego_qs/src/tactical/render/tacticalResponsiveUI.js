@@ -153,6 +153,7 @@ const CSS = `
 .tui-flow-cancelar { background: rgba(184,75,71,0.12); color: var(--color-peligro); border-color: var(--color-peligro); }
 .tui-fire-head { display:flex; align-items:center; justify-content:space-between; gap:12px; }
 .tui-fire-head strong { color:#e7eef0; text-transform:uppercase; letter-spacing:.12em; }
+.tui-spread-help { padding:6px 8px; border-left:1px solid var(--color-informacion); color:#a9c2ca; font-size:11px; letter-spacing:.04em; }
 .tui-fire-modes { display:flex; gap:4px; }
 .tui-fire-mode { min-height:34px; padding:5px 10px; border:1px solid #344a53; background:#0c1519; color:#aebec4; }
 .tui-fire-mode[aria-pressed="true"] { border-color:var(--color-seleccion); color:var(--color-seleccion); background:rgba(215,179,92,.1); }
@@ -247,7 +248,9 @@ const MOTIVO_LEGIBLE = {
   NO_TARGETS_AVAILABLE: "sin objetivos", WEAPON_ALREADY_READY: "arma ya lista",
   POSITION_OCCUPIED: "posición ocupada por otro actor",
   NO_SIGHT_SYSTEM: "arma sin sistema de puntería", AIM_REQUIRES_NO_PRIOR_MOVEMENT: "no puedes apuntar después de moverte",
-  PRECISE_SHOT_BELOW_MINIMUM_SKILL: "requiere Distancia Media 75"
+  PRECISE_SHOT_BELOW_MINIMUM_SKILL: "requiere Distancia Media 75",
+  SPREAD_FIRE_NEEDS_MULTIPLE_TARGETS: "requiere dos objetivos",
+  SKILL_BELOW_MINIMUM: "requiere Distancia Media 50", PART_BELOW_MINIMUM: "cada reparto debe ser al menos 25"
 };
 function motivoLegible(reasons) {
   if (!reasons?.length) return "";
@@ -262,7 +265,7 @@ function motivoLegible(reasons) {
 export function montarInterfazResponsive(rootEl, scene) {
   asegurarEstilos();
 
-  const estado = { fichaAbierta: false, familiaAbierta: null, accionPreparada: null, modoFuego: "tiroATiro", modoPunteria: "normal", localizacion: "Pecho", hoverTimer: null };
+  const estado = { fichaAbierta: false, familiaAbierta: null, accionPreparada: null, modoFuego: "tiroATiro", modoPunteria: "normal", localizacion: "Pecho", objetivosMultiples: [], hoverTimer: null };
 
   const root = document.createElement("div");
   root.className = "tui-root";
@@ -339,7 +342,7 @@ export function montarInterfazResponsive(rootEl, scene) {
   let ultimoSnapshot = construirSnapshotUI(scene.session, scene.adapter, scene.session.currentActorId, { modoMoverActivo: scene._modoMover, cadenciaData: scene._cadenciaDataEntrante });
 
   function cerrarTray() { estado.familiaAbierta = null; tray.hidden = true; for (const fam in botonesFamilia) botonesFamilia[fam].setAttribute("aria-expanded", "false"); }
-  function cerrarFlow() { estado.accionPreparada = null; flow.hidden = true; scene.actualizarIntencionVisual?.(null); }
+  function cerrarFlow() { estado.accionPreparada = null; estado.objetivosMultiples = []; flow.hidden = true; scene.actualizarIntencionVisual?.(null); }
   function cerrarFicha() { estado.fichaAbierta = false; sheet.hidden = true; }
 
   // CORRECCIÓN (verificación de activación 6B, 2026-08-21): la barra de
@@ -380,6 +383,7 @@ export function montarInterfazResponsive(rootEl, scene) {
     estado.modoFuego = "tiroATiro";
     estado.modoPunteria = "normal";
     estado.localizacion = "Pecho";
+    estado.objetivosMultiples = [];
     cerrarTray();
     renderFlow();
     ajustarSobreBarra(flow);
@@ -388,7 +392,7 @@ export function montarInterfazResponsive(rootEl, scene) {
 
   function onAccionElegida(accion) {
     if (!accion.legal) return;
-    if (accion.id === "disparar" || accion.id === "cc" || accion.id === "ataqueMultipleCC") prepararAccionConObjetivo(accion);
+    if (["disparar", "cc", "ataqueMultipleCC", "fuegoRepartido"].includes(accion.id)) prepararAccionConObjetivo(accion);
     else ejecutarAccionSimple(accion.id);
   }
 
@@ -413,8 +417,9 @@ export function montarInterfazResponsive(rootEl, scene) {
     const preparada = estado.accionPreparada;
     const a = preparada ? Object.values(ultimoSnapshot.catalogo.familias).flat().find(item => item.id === preparada.id) ?? preparada : null;
     if (!a) return;
-    const necesitaObjetivo = a.id === "disparar" || a.id === "cc" || a.id === "ataqueMultipleCC";
-    const objetivoListo = !necesitaObjetivo || !!ultimoSnapshot.targetActorId;
+    const esFuegoRepartido = a.id === "fuegoRepartido";
+    const necesitaObjetivo = ["disparar", "cc", "ataqueMultipleCC", "fuegoRepartido"].includes(a.id);
+    const objetivoListo = esFuegoRepartido ? estado.objetivosMultiples.length === (a.objetivosRequeridos ?? 2) : (!necesitaObjetivo || !!ultimoSnapshot.targetActorId);
     const modos = a.id === "disparar" ? (a.modosFuego ?? []) : [];
     const punterias = a.id === "disparar" ? (a.modosPunteria ?? []) : [];
     const objetivos = a.objetivos ?? [];
@@ -422,17 +427,26 @@ export function montarInterfazResponsive(rootEl, scene) {
     scene.actualizarIntencionVisual?.({ tipo: "ataque", accionId: a.id, modoFuego: estado.modoFuego, objetivos });
     flow.innerHTML = `
       <div class="tui-fire-head"><strong>${a.id === "disparar" ? "Consola de tiro" : a.label}</strong>${modos.length ? `<div class="tui-fire-modes">${modos.map(m => `<button type="button" class="tui-fire-mode" data-fire-mode="${m.id}" aria-pressed="${m.id === estado.modoFuego}" ${m.legal ? "" : "disabled"}>${m.label} · ${m.municion} ${m.municion === 1 ? "bala" : "balas"}${m.bonusExitos ? ` · +${m.bonusExitos}` : ""}</button>`).join("")}</div>` : ""}${punterias.length ? `<div class="tui-fire-modes">${punterias.map(m => `<button type="button" class="tui-fire-mode" data-aim-mode="${m.id}" aria-pressed="${m.id === estado.modoPunteria}" ${m.legal ? "" : "disabled"} title="${motivoLegible(m.reasons)}">${m.label}${m.bonusDanio ? ` · +${m.bonusDanio} daño base` : ""}</button>`).join("")}</div>` : ""}${estado.modoPunteria !== "normal" ? `<label>Localización <select class="tui-aim-location">${(a.localizaciones ?? []).map(l => `<option ${l === estado.localizacion ? "selected" : ""}>${l}</option>`).join("")}</select></label>` : ""}</div>
+      ${esFuegoRepartido ? `<div class="tui-spread-help">Selecciona dos objetivos · 1 proyectil por objetivo · reparto ${a.reparto?.join("/")}</div>` : ""}
       <div class="tui-targets" aria-label="Objetivos posibles">${objetivos.map(o => {
         const lectura = probabilidadObjetivo(o, estado.modoFuego);
         const cobertura = etiquetaCobertura(o.cover, o.canAttack);
-        const probabilidad = a.id === "disparar" ? `<span class="tui-target-chance"><strong>${lectura.final}%</strong><small>sin cobertura ${lectura.base}%</small></span>` : `<span class="tui-target-chance"><strong>CC</strong></span>`;
-        return `<button type="button" class="tui-target" data-target-id="${o.targetId}" aria-pressed="${o.targetId === ultimoSnapshot.targetActorId}" ${o.valid ? "" : "disabled"}><span class="tui-target-name">${o.nombre}</span><span class="tui-target-data tui-target-distance">${o.distance} m</span><span class="tui-target-data tui-target-cover">${cobertura}</span>${probabilidad}</button>`;
+        const probabilidad = (a.id === "disparar" || esFuegoRepartido) ? `<span class="tui-target-chance"><strong>${lectura.final}%</strong><small>sin cobertura ${lectura.base}%</small></span>` : `<span class="tui-target-chance"><strong>CC</strong></span>`;
+        const seleccionado = esFuegoRepartido ? estado.objetivosMultiples.includes(o.targetId) : o.targetId === ultimoSnapshot.targetActorId;
+        return `<button type="button" class="tui-target" data-target-id="${o.targetId}" aria-pressed="${seleccionado}" ${o.valid ? "" : "disabled"}><span class="tui-target-name">${o.nombre}</span><span class="tui-target-data tui-target-distance">${o.distance} m</span><span class="tui-target-data tui-target-cover">${cobertura}</span>${probabilidad}</button>`;
       }).join("")}</div>
       <div class="tui-flow-botones">
         <button class="tui-flow-confirmar" type="button" ${objetivoListo && (modoElegido?.legal ?? true) ? "" : "disabled"}>${a.id === "disparar" ? "Abrir fuego" : "Confirmar"}</button>
         <button class="tui-flow-cancelar" type="button">Cancelar</button>
       </div>`;
-    flow.querySelectorAll("[data-target-id]").forEach(btn => btn.addEventListener("click", () => scene.seleccionarObjetivo(btn.dataset.targetId)));
+    flow.querySelectorAll("[data-target-id]").forEach(btn => btn.addEventListener("click", () => {
+      if (!esFuegoRepartido) { scene.seleccionarObjetivo(btn.dataset.targetId); return; }
+      const id = btn.dataset.targetId;
+      if (estado.objetivosMultiples.includes(id)) estado.objetivosMultiples = estado.objetivosMultiples.filter(targetId => targetId !== id);
+      else if (estado.objetivosMultiples.length < (a.objetivosRequeridos ?? 2)) estado.objetivosMultiples.push(id);
+      scene.seleccionarObjetivo(id);
+      renderFlow();
+    }));
     flow.querySelectorAll("[data-fire-mode]").forEach(btn => btn.addEventListener("click", () => { estado.modoFuego = btn.dataset.fireMode; renderFlow(); }));
     flow.querySelectorAll("[data-aim-mode]").forEach(btn => btn.addEventListener("click", () => { estado.modoPunteria = btn.dataset.aimMode; renderFlow(); }));
     flow.querySelector(".tui-aim-location")?.addEventListener("change", event => { estado.localizacion = event.target.value; });
@@ -440,6 +454,7 @@ export function montarInterfazResponsive(rootEl, scene) {
       if (a.id === "disparar") scene._accionAtacar(ultimoSnapshot.targetActorId, { cc: false, modoFuego: estado.modoFuego, apuntando: estado.modoPunteria !== "normal", tiroCertero: estado.modoPunteria === "tiroCertero", localizacionElegida: estado.localizacion });
       else if (a.id === "cc") scene._accionAtacar(ultimoSnapshot.targetActorId, { cc: true });
       else if (a.id === "ataqueMultipleCC") scene._accionAtaqueMultipleCC(ultimoSnapshot.targetActorId);
+      else if (a.id === "fuegoRepartido") scene._accionFuegoRepartido(estado.objetivosMultiples);
       cerrarFlow();
     });
     flow.querySelector(".tui-flow-cancelar").addEventListener("click", cerrarFlow);

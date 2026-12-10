@@ -116,6 +116,24 @@ export function construirCatalogoAcciones({ session, adapter, actorId = session.
     localizaciones: ["Cabeza", "Ojos", "Pecho", "Oídos", "Lengua/mandíbula", "Espalda", "Brazo derecho", "Brazo izquierdo", "Pierna derecha", "Pierna izquierda"]
   });
 
+  const objetivosRepartidos = disparar.objetivosValidos.slice(0, 2);
+  const habilidadRepartida = actor.habilidadDisparoId === "Distancia Media" ? actor.habilidadDisparo : 0;
+  const repartoFuego = [Math.ceil(habilidadRepartida / 2), Math.floor(habilidadRepartida / 2)];
+  const intentFuegoRepartido = {
+    type: "SPREAD_FIRE", distanciaMedia: habilidadRepartida,
+    targets: objetivosRepartidos.map((targetId, i) => ({ targetId, skillAllocation: repartoFuego[i], proyectiles: 1 }))
+  };
+  const validacionFuegoRepartido = objetivosRepartidos.length >= 2
+    ? validateIntent(qsActor, intentFuegoRepartido, activation)
+    : { valid: false, reasons: ["SPREAD_FIRE_NEEDS_MULTIPLE_TARGETS"] };
+  acciones.push({
+    id: "fuegoRepartido", label: "Fuego repartido", familia: FAMILIA.OFENSIVAS,
+    legal: disparar.legal && validacionFuegoRepartido.valid,
+    reasons: disparar.legal ? validacionFuegoRepartido.reasons : disparar.reasons,
+    objetivosValidos: disparar.objetivosValidos, objetivos: disparar.objetivos,
+    reparto: repartoFuego, proyectiles: [1, 1], objetivosRequeridos: 2
+  });
+
   const cc = actor.armaCC?.noDisponible
     ? { legal: false, reasons: ["NO_MELEE_WEAPON"], objetivosValidos: [], objetivos: [] }
     : evaluarAtaque(session, adapter, actorId, actor, activation, objetivosVivos, true, 0);

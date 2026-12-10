@@ -1,0 +1,11 @@
+{
+  "input": "D:\\SendaErrantesDev\\JUEGO_QS\\assets\\3d\\anim\\distorsion.glb",
+  "output": "D:\\SendaErrantesDev\\JUEGO_QS\\experimentos\\optimizados\\anim\\distorsion.glb",
+  "beforeBytes": 234320,
+  "afterBytes": 140764,
+  "reduction": 0.3993,
+  "extension": "KHR_mesh_quantization",
+  "meshopt": false,
+  "draco": false,
+  "resized": []
+}

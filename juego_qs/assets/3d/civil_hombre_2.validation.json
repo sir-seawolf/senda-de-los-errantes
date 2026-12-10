@@ -1,0 +1,40 @@
+{
+  "file": "D:\\SendaErrantesDev\\JUEGO_QS\\assets\\3d\\civil_hombre_2.glb",
+  "bytes": 642468,
+  "triangles": 9690,
+  "height": 1.7195,
+  "skinnedMeshes": 8,
+  "animations": [
+    "idle",
+    "walk",
+    "sit",
+    "Idle_Talking_Loop",
+    "Sitting_Talking_Loop"
+  ],
+  "nodes": {
+    "cuerpo": [
+      "cuerpo"
+    ],
+    "iris": [
+      "iris"
+    ],
+    "cejas": [
+      "cejas"
+    ]
+  },
+  "groundContact": {
+    "idle": "4.1 mm",
+    "walk": "10.8 mm",
+    "Walk_Loop (biblioteca adaptada)": "10.8 mm"
+  },
+  "rigScale": 0.97944,
+  "biblioteca": {
+    "paquetes": 8,
+    "clips": 83,
+    "bytes": 6097788
+  },
+  "cloneTest": "2 esqueletos y mixers independientes",
+  "noSkeletonUtils": "1 GLB + 1 figura sencilla",
+  "status": "PASS",
+  "failures": []
+}

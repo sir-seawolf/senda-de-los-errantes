@@ -30,7 +30,7 @@ import {
   resolverEsquivaTotal,
   resolverMovimientoEvasivo,
   resolverConsecuenciaPifiaAtaque, estadoArmaInicial,
-  resolveMultiAttack
+  resolveMultiAttack, cadenciaPorProyectilesRepartidos, penalizadorSeparacionObjetivos
 } from "../../combat/rulesEngine.js";
 import { valorCobertura } from "../../rules/cover.js";
 import { penalizadorPorNivel } from "../../rules/woundPenalty.js";
@@ -57,10 +57,15 @@ export {
   COSTO_MUNICION, TAMANO_ACCIONES, costeAccionesPorTamano, avanzarProgreso, cambiarArma,
   validarDivisionDefensiva, resolverDefensaDividida, resolverEsquivaTotal, resolverMovimientoEvasivo,
   resolverConsecuenciaPifiaAtaque, estadoArmaInicial,
-  resolveMultiAttack,
+  resolveMultiAttack, cadenciaPorProyectilesRepartidos, penalizadorSeparacionObjetivos,
   penalizadorPorNivel, nivelHeridaDe,
   tirarIniciativa, ordenDeActuacion, modificadorCadencia
 };
+
+export function valorCoberturaSpatial(spatialContext) {
+  const claveQs = claveQsDeNivelSpatial(spatialContext?.level ?? "none");
+  return valorCobertura(claveQs);
+}
 
 /**
  * validateIntent() del Rules Engine real, con UNA frontera añadida antes:

@@ -1,0 +1,11 @@
+{
+  "input": "D:\\SendaErrantesDev\\JUEGO_QS\\assets\\3d\\miguel_jr.glb",
+  "output": "D:\\SendaErrantesDev\\JUEGO_QS\\experimentos\\optimizados\\miguel_jr.glb",
+  "beforeBytes": 620036,
+  "afterBytes": 620036,
+  "reduction": 0,
+  "extension": "KHR_mesh_quantization",
+  "meshopt": false,
+  "draco": false,
+  "resized": []
+}

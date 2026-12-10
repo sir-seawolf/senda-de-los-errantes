@@ -1,0 +1,11 @@
+{
+  "input": "D:\\SendaErrantesDev\\JUEGO_QS\\assets\\3d\\anim\\disparo.glb",
+  "output": "D:\\SendaErrantesDev\\JUEGO_QS\\experimentos\\optimizados\\anim\\disparo.glb",
+  "beforeBytes": 345688,
+  "afterBytes": 193108,
+  "reduction": 0.4414,
+  "extension": "KHR_mesh_quantization",
+  "meshopt": false,
+  "draco": false,
+  "resized": []
+}

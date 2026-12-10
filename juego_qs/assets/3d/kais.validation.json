@@ -1,0 +1,45 @@
+{
+  "file": "D:\\SendaErrantesDev\\JUEGO_QS\\assets\\3d\\kais.glb",
+  "bytes": 859616,
+  "triangles": 8926,
+  "height": 1.38,
+  "skinnedMeshes": 14,
+  "animations": [
+    "idle",
+    "walk",
+    "sit",
+    "despertar",
+    "sit_enter",
+    "sit_exit"
+  ],
+  "nodes": {
+    "ojos": [
+      "ojos",
+      "ojos_l",
+      "ojos_r"
+    ],
+    "paneles": [
+      "paneles",
+      "paneles_pecho_l",
+      "paneles_pecho_r",
+      "paneles_abdomen",
+      "paneles_espalda"
+    ]
+  },
+  "groundContact": {
+    "idle": "0.4 mm",
+    "walk": "15.7 mm",
+    "sit": "0.5 mm",
+    "Walk_Loop (biblioteca adaptada)": "15.7 mm"
+  },
+  "rigScale": 0.75186,
+  "biblioteca": {
+    "paquetes": 8,
+    "clips": 83,
+    "bytes": 6097788
+  },
+  "cloneTest": "2 esqueletos y mixers independientes",
+  "noSkeletonUtils": "1 GLB + 1 figura sencilla",
+  "status": "PASS",
+  "failures": []
+}

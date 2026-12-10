@@ -1,0 +1,11 @@
+{
+  "input": "D:\\SendaErrantesDev\\JUEGO_QS\\assets\\3d\\robogato.glb",
+  "output": "D:\\SendaErrantesDev\\JUEGO_QS\\experimentos\\optimizados\\robogato.glb",
+  "beforeBytes": 646384,
+  "afterBytes": 478824,
+  "reduction": 0.2592,
+  "extension": "KHR_mesh_quantization",
+  "meshopt": false,
+  "draco": false,
+  "resized": []
+}

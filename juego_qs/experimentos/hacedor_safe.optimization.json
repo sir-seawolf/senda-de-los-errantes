@@ -1,0 +1,11 @@
+{
+  "input": "D:\\SendaErrantesDev\\JUEGO_QS\\assets\\3d\\hacedor_oasis.glb",
+  "output": "D:\\SendaErrantesDev\\JUEGO_QS\\experimentos\\hacedor_safe.glb",
+  "beforeBytes": 593988,
+  "afterBytes": 593988,
+  "reduction": 0,
+  "extension": "KHR_mesh_quantization",
+  "meshopt": false,
+  "draco": false,
+  "resized": []
+}

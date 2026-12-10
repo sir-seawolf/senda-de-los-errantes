@@ -1,0 +1,55 @@
+{
+  "file": "D:\\SendaErrantesDev\\JUEGO_QS\\assets\\3d\\hacedor_oasis.glb",
+  "bytes": 754648,
+  "triangles": 9734,
+  "height": 1.8741,
+  "skinnedMeshes": 29,
+  "animations": [
+    "idle",
+    "walk",
+    "sit",
+    "Idle_Talking_Loop"
+  ],
+  "nodes": {
+    "cuerpo": [
+      "cuerpo"
+    ],
+    "iris": [
+      "iris"
+    ],
+    "cejas": [
+      "cejas"
+    ],
+    "abrigo": [
+      "abrigo"
+    ],
+    "brazal_runico": [
+      "brazal_runico"
+    ],
+    "baston": [
+      "baston",
+      "baston_vaina",
+      "baston_empunadura",
+      "baston_pomo",
+      "baston_contera"
+    ],
+    "katana_oculta": [
+      "katana_oculta"
+    ]
+  },
+  "groundContact": {
+    "idle": "0.0 mm",
+    "walk": "12.1 mm",
+    "Walk_Loop (biblioteca adaptada)": "12.1 mm"
+  },
+  "rigScale": 1.06252,
+  "biblioteca": {
+    "paquetes": 8,
+    "clips": 83,
+    "bytes": 6097788
+  },
+  "cloneTest": "2 esqueletos y mixers independientes",
+  "noSkeletonUtils": "1 GLB + 1 figura sencilla",
+  "status": "PASS",
+  "failures": []
+}

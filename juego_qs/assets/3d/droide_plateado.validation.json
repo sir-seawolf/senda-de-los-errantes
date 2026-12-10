@@ -1,0 +1,42 @@
+{
+  "file": "D:\\SendaErrantesDev\\JUEGO_QS\\assets\\3d\\droide_plateado.glb",
+  "bytes": 775676,
+  "triangles": 3908,
+  "height": 0.9,
+  "skinnedMeshes": 14,
+  "animations": [
+    "idle",
+    "walk",
+    "Interact",
+    "Fixing_Kneeling",
+    "PickUp_Table",
+    "Crouch_Idle_Loop"
+  ],
+  "nodes": {
+    "ojos": [
+      "ojos",
+      "ojos_lente"
+    ],
+    "herramienta": [
+      "herramienta"
+    ],
+    "estado_pecho": [
+      "estado_pecho"
+    ]
+  },
+  "groundContact": {
+    "idle": "0.3 mm",
+    "walk": "10.4 mm",
+    "Walk_Loop (biblioteca adaptada)": "10.4 mm"
+  },
+  "rigScale": 0.48002,
+  "biblioteca": {
+    "paquetes": 8,
+    "clips": 83,
+    "bytes": 6097788
+  },
+  "cloneTest": "2 esqueletos y mixers independientes",
+  "noSkeletonUtils": "1 GLB + 1 figura sencilla",
+  "status": "PASS",
+  "failures": []
+}

@@ -651,6 +651,11 @@ export class TacticalScene extends Phaser.Scene {
     if (resultado.ok && resultado.terminado) this._mostrarResultado();
   }
 
+  _accionFuegoRepartido(targetIds) {
+    const resultado = this.controlador.fuegoRepartido(targetIds);
+    if (resultado.ok && resultado.terminado) this._mostrarResultado();
+  }
+
   _accionDesencasquillar() {
     this.controlador.desencasquillar();
   }

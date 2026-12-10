@@ -1,0 +1,646 @@
+{
+  "rig": "quaternius-ual",
+  "version": 1,
+  "escala": "referencia",
+  "alturaReferenciaM": 1.829,
+  "licencia": "CC0 1.0 — Quaternius, Universal Animation Library 1 y 2 (Standard)",
+  "nota": "Nombres de animación estables. Posiciones a escala de referencia: adaptar con modelos.js/adaptarClip(clip, userData.senda.rigScale).",
+  "paquetes": {
+    "locomocion": {
+      "archivo": "locomocion.glb",
+      "bytes": 1341208,
+      "clips": [
+        {
+          "nombre": "Idle_Loop",
+          "duracion": 2.5,
+          "bucle": true,
+          "desplaza": false,
+          "origen": "UAL1"
+        },
+        {
+          "nombre": "Walk_Loop",
+          "duracion": 1.333,
+          "bucle": true,
+          "desplaza": false,
+          "origen": "UAL1"
+        },
+        {
+          "nombre": "Walk_Limp_Loop",
+          "duracion": 1.467,
+          "bucle": true,
+          "desplaza": false,
+          "origen": "derivado de Walk_Loop"
+        },
+        {
+          "nombre": "Walk_Formal_Loop",
+          "duracion": 1.333,
+          "bucle": true,
+          "desplaza": false,
+          "origen": "UAL1"
+        },
+        {
+          "nombre": "Walk_Carry_Loop",
+          "duracion": 2,
+          "bucle": true,
+          "desplaza": false,
+          "origen": "UAL2"
+        },
+        {
+          "nombre": "Jog_Fwd_Loop",
+          "duracion": 0.933,
+          "bucle": true,
+          "desplaza": false,
+          "origen": "UAL1"
+        },
+        {
+          "nombre": "Sprint_Loop",
+          "duracion": 0.667,
+          "bucle": true,
+          "desplaza": false,
+          "origen": "UAL1"
+        },
+        {
+          "nombre": "Crouch_Idle_Loop",
+          "duracion": 2.933,
+          "bucle": true,
+          "desplaza": false,
+          "origen": "UAL1"
+        },
+        {
+          "nombre": "Crouch_Fwd_Loop",
+          "duracion": 2,
+          "bucle": true,
+          "desplaza": false,
+          "origen": "UAL1"
+        },
+        {
+          "nombre": "Roll",
+          "duracion": 1.467,
+          "bucle": false,
+          "desplaza": false,
+          "origen": "UAL1"
+        },
+        {
+          "nombre": "Roll_RM",
+          "duracion": 1.467,
+          "bucle": false,
+          "desplaza": true,
+          "origen": "UAL1"
+        },
+        {
+          "nombre": "Slide_Start",
+          "duracion": 0.833,
+          "bucle": false,
+          "desplaza": false,
+          "origen": "UAL2"
+        },
+        {
+          "nombre": "Slide_Loop",
+          "duracion": 2,
+          "bucle": true,
+          "desplaza": false,
+          "origen": "UAL2"
+        },
+        {
+          "nombre": "Slide_Exit",
+          "duracion": 0.5,
+          "bucle": false,
+          "desplaza": false,
+          "origen": "UAL2"
+        },
+        {
+          "nombre": "Swim_Idle_Loop",
+          "duracion": 3.333,
+          "bucle": true,
+          "desplaza": false,
+          "origen": "UAL1"
+        },
+        {
+          "nombre": "Swim_Fwd_Loop",
+          "duracion": 1.333,
+          "bucle": true,
+          "desplaza": false,
+          "origen": "UAL1"
+        },
+        {
+          "nombre": "Push_Loop",
+          "duracion": 2.667,
+          "bucle": true,
+          "desplaza": false,
+          "origen": "UAL1"
+        }
+      ]
+    },
+    "social": {
+      "archivo": "social.glb",
+      "bytes": 1874244,
+      "clips": [
+        {
+          "nombre": "Idle_Talking_Loop",
+          "duracion": 2.933,
+          "bucle": true,
+          "desplaza": false,
+          "origen": "UAL1"
+        },
+        {
+          "nombre": "Idle_TalkingPhone_Loop",
+          "duracion": 2.933,
+          "bucle": true,
+          "desplaza": false,
+          "origen": "UAL2"
+        },
+        {
+          "nombre": "Idle_FoldArms_Loop",
+          "duracion": 2.5,
+          "bucle": true,
+          "desplaza": false,
+          "origen": "UAL2"
+        },
+        {
+          "nombre": "Idle_No_Loop",
+          "duracion": 2.5,
+          "bucle": true,
+          "desplaza": false,
+          "origen": "UAL2"
+        },
+        {
+          "nombre": "Yes",
+          "duracion": 2.5,
+          "bucle": false,
+          "desplaza": false,
+          "origen": "UAL2"
+        },
+        {
+          "nombre": "Dance_Loop",
+          "duracion": 1,
+          "bucle": true,
+          "desplaza": false,
+          "origen": "UAL1"
+        },
+        {
+          "nombre": "Sitting_Enter",
+          "duracion": 1.3,
+          "bucle": false,
+          "desplaza": false,
+          "origen": "UAL1"
+        },
+        {
+          "nombre": "Sitting_Idle_Loop",
+          "duracion": 1.667,
+          "bucle": true,
+          "desplaza": false,
+          "origen": "UAL1"
+        },
+        {
+          "nombre": "Sitting_Talking_Loop",
+          "duracion": 2.933,
+          "bucle": true,
+          "desplaza": false,
+          "origen": "UAL1"
+        },
+        {
+          "nombre": "Sitting_Exit",
+          "duracion": 1.033,
+          "bucle": false,
+          "desplaza": false,
+          "origen": "UAL1"
+        },
+        {
+          "nombre": "LayToIdle",
+          "duracion": 1.533,
+          "bucle": false,
+          "desplaza": false,
+          "origen": "UAL2"
+        },
+        {
+          "nombre": "Interact",
+          "duracion": 2,
+          "bucle": false,
+          "desplaza": false,
+          "origen": "UAL1"
+        },
+        {
+          "nombre": "PickUp_Table",
+          "duracion": 0.833,
+          "bucle": false,
+          "desplaza": false,
+          "origen": "UAL1"
+        },
+        {
+          "nombre": "Consume",
+          "duracion": 1.333,
+          "bucle": false,
+          "desplaza": false,
+          "origen": "UAL2"
+        },
+        {
+          "nombre": "Chest_Open",
+          "duracion": 1.367,
+          "bucle": false,
+          "desplaza": false,
+          "origen": "UAL2"
+        },
+        {
+          "nombre": "Fixing_Kneeling",
+          "duracion": 5.2,
+          "bucle": false,
+          "desplaza": false,
+          "origen": "UAL1"
+        },
+        {
+          "nombre": "Driving_Loop",
+          "duracion": 1.667,
+          "bucle": true,
+          "desplaza": false,
+          "origen": "UAL1"
+        },
+        {
+          "nombre": "Idle_Rail_Loop",
+          "duracion": 2.5,
+          "bucle": true,
+          "desplaza": false,
+          "origen": "UAL2"
+        },
+        {
+          "nombre": "Idle_Rail_Call",
+          "duracion": 2.5,
+          "bucle": false,
+          "desplaza": false,
+          "origen": "UAL2"
+        },
+        {
+          "nombre": "Idle_Lantern_Loop",
+          "duracion": 2.5,
+          "bucle": true,
+          "desplaza": false,
+          "origen": "UAL2"
+        },
+        {
+          "nombre": "Idle_Torch_Loop",
+          "duracion": 1.267,
+          "bucle": true,
+          "desplaza": false,
+          "origen": "UAL1"
+        }
+      ]
+    },
+    "cuerpo_a_cuerpo": {
+      "archivo": "cuerpo_a_cuerpo.glb",
+      "bytes": 1335008,
+      "clips": [
+        {
+          "nombre": "Punch_Enter",
+          "duracion": 0.867,
+          "bucle": false,
+          "desplaza": false,
+          "origen": "UAL1"
+        },
+        {
+          "nombre": "Punch_Jab",
+          "duracion": 0.867,
+          "bucle": false,
+          "desplaza": false,
+          "origen": "UAL1"
+        },
+        {
+          "nombre": "Punch_Cross",
+          "duracion": 1,
+          "bucle": false,
+          "desplaza": false,
+          "origen": "UAL1"
+        },
+        {
+          "nombre": "Melee_Hook",
+          "duracion": 0.467,
+          "bucle": false,
+          "desplaza": false,
+          "origen": "UAL2"
+        },
+        {
+          "nombre": "Melee_Hook_Rec",
+          "duracion": 0.6,
+          "bucle": false,
+          "desplaza": false,
+          "origen": "UAL2"
+        },
+        {
+          "nombre": "Sword_Idle",
+          "duracion": 1.667,
+          "bucle": true,
+          "desplaza": false,
+          "origen": "UAL1"
+        },
+        {
+          "nombre": "Sword_Attack",
+          "duracion": 1.533,
+          "bucle": false,
+          "desplaza": false,
+          "origen": "UAL1"
+        },
+        {
+          "nombre": "Sword_Attack_RM",
+          "duracion": 1.533,
+          "bucle": false,
+          "desplaza": true,
+          "origen": "UAL1"
+        },
+        {
+          "nombre": "Sword_Block",
+          "duracion": 1.233,
+          "bucle": false,
+          "desplaza": false,
+          "origen": "UAL2"
+        },
+        {
+          "nombre": "Sword_Dash_RM",
+          "duracion": 1.567,
+          "bucle": false,
+          "desplaza": true,
+          "origen": "UAL2"
+        },
+        {
+          "nombre": "Sword_Regular_A",
+          "duracion": 0.433,
+          "bucle": false,
+          "desplaza": false,
+          "origen": "UAL2"
+        },
+        {
+          "nombre": "Sword_Regular_A_Rec",
+          "duracion": 0.967,
+          "bucle": false,
+          "desplaza": false,
+          "origen": "UAL2"
+        },
+        {
+          "nombre": "Sword_Regular_B",
+          "duracion": 0.533,
+          "bucle": false,
+          "desplaza": false,
+          "origen": "UAL2"
+        },
+        {
+          "nombre": "Sword_Regular_B_Rec",
+          "duracion": 1.033,
+          "bucle": false,
+          "desplaza": false,
+          "origen": "UAL2"
+        },
+        {
+          "nombre": "Sword_Regular_C",
+          "duracion": 2,
+          "bucle": false,
+          "desplaza": false,
+          "origen": "UAL2"
+        },
+        {
+          "nombre": "Sword_Regular_Combo",
+          "duracion": 3,
+          "bucle": false,
+          "desplaza": false,
+          "origen": "UAL2"
+        },
+        {
+          "nombre": "Idle_Shield_Loop",
+          "duracion": 2.5,
+          "bucle": true,
+          "desplaza": false,
+          "origen": "UAL2"
+        },
+        {
+          "nombre": "Idle_Shield_Break",
+          "duracion": 1.067,
+          "bucle": false,
+          "desplaza": false,
+          "origen": "UAL2"
+        },
+        {
+          "nombre": "Shield_OneShot",
+          "duracion": 0.833,
+          "bucle": false,
+          "desplaza": false,
+          "origen": "UAL2"
+        },
+        {
+          "nombre": "Shield_Dash_RM",
+          "duracion": 1.1,
+          "bucle": false,
+          "desplaza": true,
+          "origen": "UAL2"
+        }
+      ]
+    },
+    "disparo": {
+      "archivo": "disparo.glb",
+      "bytes": 345688,
+      "clips": [
+        {
+          "nombre": "Pistol_Idle_Loop",
+          "duracion": 1.667,
+          "bucle": true,
+          "desplaza": false,
+          "origen": "UAL1"
+        },
+        {
+          "nombre": "Pistol_Aim_Up",
+          "duracion": 0.167,
+          "bucle": true,
+          "desplaza": false,
+          "origen": "UAL1"
+        },
+        {
+          "nombre": "Pistol_Aim_Neutral",
+          "duracion": 0.167,
+          "bucle": true,
+          "desplaza": false,
+          "origen": "UAL1"
+        },
+        {
+          "nombre": "Pistol_Aim_Down",
+          "duracion": 0.167,
+          "bucle": true,
+          "desplaza": false,
+          "origen": "UAL1"
+        },
+        {
+          "nombre": "Pistol_Shoot",
+          "duracion": 0.633,
+          "bucle": false,
+          "desplaza": false,
+          "origen": "UAL1"
+        },
+        {
+          "nombre": "Pistol_Reload",
+          "duracion": 1.667,
+          "bucle": false,
+          "desplaza": false,
+          "origen": "UAL1"
+        },
+        {
+          "nombre": "OverhandThrow",
+          "duracion": 1.333,
+          "bucle": false,
+          "desplaza": false,
+          "origen": "UAL2"
+        }
+      ]
+    },
+    "distorsion": {
+      "archivo": "distorsion.glb",
+      "bytes": 234320,
+      "clips": [
+        {
+          "nombre": "Spell_Simple_Enter",
+          "duracion": 0.533,
+          "bucle": false,
+          "desplaza": false,
+          "origen": "UAL1"
+        },
+        {
+          "nombre": "Spell_Simple_Idle_Loop",
+          "duracion": 2.1,
+          "bucle": true,
+          "desplaza": false,
+          "origen": "UAL1"
+        },
+        {
+          "nombre": "Spell_Simple_Shoot",
+          "duracion": 0.5,
+          "bucle": false,
+          "desplaza": false,
+          "origen": "UAL1"
+        },
+        {
+          "nombre": "Spell_Simple_Exit",
+          "duracion": 0.433,
+          "bucle": false,
+          "desplaza": false,
+          "origen": "UAL1"
+        }
+      ]
+    },
+    "salto_trepa": {
+      "archivo": "salto_trepa.glb",
+      "bytes": 509016,
+      "clips": [
+        {
+          "nombre": "Jump_Start",
+          "duracion": 1.333,
+          "bucle": false,
+          "desplaza": false,
+          "origen": "UAL1"
+        },
+        {
+          "nombre": "Jump_Loop",
+          "duracion": 2.5,
+          "bucle": true,
+          "desplaza": false,
+          "origen": "UAL1"
+        },
+        {
+          "nombre": "Jump_Land",
+          "duracion": 1.267,
+          "bucle": false,
+          "desplaza": false,
+          "origen": "UAL1"
+        },
+        {
+          "nombre": "NinjaJump_Start",
+          "duracion": 0.967,
+          "bucle": false,
+          "desplaza": false,
+          "origen": "UAL2"
+        },
+        {
+          "nombre": "NinjaJump_Idle_Loop",
+          "duracion": 2,
+          "bucle": true,
+          "desplaza": false,
+          "origen": "UAL2"
+        },
+        {
+          "nombre": "NinjaJump_Land",
+          "duracion": 1.267,
+          "bucle": false,
+          "desplaza": false,
+          "origen": "UAL2"
+        },
+        {
+          "nombre": "ClimbUp_1m_RM",
+          "duracion": 0.667,
+          "bucle": false,
+          "desplaza": true,
+          "origen": "UAL2"
+        }
+      ]
+    },
+    "impactos": {
+      "archivo": "impactos.glb",
+      "bytes": 292092,
+      "clips": [
+        {
+          "nombre": "Hit_Chest",
+          "duracion": 0.333,
+          "bucle": false,
+          "desplaza": false,
+          "origen": "UAL1"
+        },
+        {
+          "nombre": "Hit_Head",
+          "duracion": 0.433,
+          "bucle": false,
+          "desplaza": false,
+          "origen": "UAL1"
+        },
+        {
+          "nombre": "Hit_Knockback",
+          "duracion": 0.833,
+          "bucle": false,
+          "desplaza": false,
+          "origen": "UAL2"
+        },
+        {
+          "nombre": "Hit_Knockback_RM",
+          "duracion": 0.833,
+          "bucle": false,
+          "desplaza": true,
+          "origen": "UAL2"
+        },
+        {
+          "nombre": "Death01",
+          "duracion": 2.4,
+          "bucle": false,
+          "desplaza": false,
+          "origen": "UAL1"
+        }
+      ]
+    },
+    "criaturas": {
+      "archivo": "criaturas.glb",
+      "bytes": 241792,
+      "clips": [
+        {
+          "nombre": "Zombie_Idle_Loop",
+          "duracion": 1.333,
+          "bucle": true,
+          "desplaza": false,
+          "origen": "UAL2"
+        },
+        {
+          "nombre": "Zombie_Walk_Fwd_Loop",
+          "duracion": 1.333,
+          "bucle": true,
+          "desplaza": false,
+          "origen": "UAL2"
+        },
+        {
+          "nombre": "Zombie_Scratch",
+          "duracion": 1.8,
+          "bucle": false,
+          "desplaza": false,
+          "origen": "UAL2"
+        }
+      ]
+    }
+  }
+}

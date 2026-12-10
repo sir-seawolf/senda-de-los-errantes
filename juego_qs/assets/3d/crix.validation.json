@@ -1,0 +1,38 @@
+{
+  "file": "D:\\SendaErrantesDev\\JUEGO_QS\\assets\\3d\\crix.glb",
+  "bytes": 877620,
+  "triangles": 8884,
+  "height": 1.78,
+  "skinnedMeshes": 6,
+  "animations": [
+    "idle",
+    "walk",
+    "sit",
+    "Idle_Talking_Loop",
+    "Sitting_Talking_Loop",
+    "Interact"
+  ],
+  "nodes": {
+    "ojos": [
+      "ojos"
+    ],
+    "ojo_bionico": [
+      "ojo_bionico"
+    ]
+  },
+  "groundContact": {
+    "idle": "4.3 mm",
+    "walk": "11.2 mm",
+    "Walk_Loop (biblioteca adaptada)": "11.2 mm"
+  },
+  "rigScale": 1.0156,
+  "biblioteca": {
+    "paquetes": 8,
+    "clips": 84,
+    "bytes": 6173368
+  },
+  "cloneTest": "2 esqueletos y mixers independientes",
+  "noSkeletonUtils": "1 GLB + 1 figura sencilla",
+  "status": "PASS",
+  "failures": []
+}

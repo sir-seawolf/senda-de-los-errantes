@@ -1,0 +1,11 @@
+{
+  "input": "D:\\SendaErrantesDev\\JUEGO_QS\\assets\\3d\\anim\\cuerpo_a_cuerpo.glb",
+  "output": "D:\\SendaErrantesDev\\JUEGO_QS\\experimentos\\optimizados\\anim\\cuerpo_a_cuerpo.glb",
+  "beforeBytes": 1335008,
+  "afterBytes": 818568,
+  "reduction": 0.3868,
+  "extension": "KHR_mesh_quantization",
+  "meshopt": false,
+  "draco": false,
+  "resized": []
+}

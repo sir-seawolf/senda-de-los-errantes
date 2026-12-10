@@ -18,7 +18,8 @@ import {
   validateIntent, resolveIntent, avanzarProgreso, costeAccionesPorTamano, cambiarArma,
   resolverEsquivaTotal, resolverMovimientoEvasivo, penalizadorPorNivel, nivelHeridaDe,
   COSTO_MUNICION, modificadorCadencia,
-  resolverConsecuenciaPifiaAtaque, estadoArmaInicial, resolveMultiAttack
+  resolverConsecuenciaPifiaAtaque, estadoArmaInicial, resolveMultiAttack,
+  cadenciaPorProyectilesRepartidos, penalizadorSeparacionObjetivos, valorCoberturaSpatial
 } from "../bridge/qsRulesBridge.js";
 import { toQsActor, toQsAttackIntent, armaActivaDe, municionArmaActivaDe } from "../bridge/qsDataAdapter.js";
 import { puntoAlcanzable } from "../spatial/terrainZones.js";
@@ -305,6 +306,92 @@ export function crearControladorAcciones({ session, adapter, rng = Math.random, 
     return { ok: true, resultados: detalles, reparto, terminado };
   }
 
+  // Fuego repartido canónico (CAP03:1067-1137). La API admite cualquier
+  // reparto válido; la UI inicial elige dos objetivos, divide la habilidad
+  // de forma equilibrada y asigna un proyectil a cada uno.
+  function fuegoRepartido(targetIds, allocations = null, proyectiles = null) {
+    const actorId = s.currentActorId;
+    const atacanteConfig = s.configDe(actorId);
+    const objetivos = [...new Set(Array.isArray(targetIds) ? targetIds : [targetIds])];
+    if (objetivos.length < 2) return { ok: false, reasons: ["SPREAD_FIRE_NEEDS_MULTIPLE_TARGETS"] };
+    if (armaActivaDe(atacanteConfig).noDisponible) return { ok: false, reasons: ["NO_RANGED_WEAPON"] };
+
+    const armaRuntime = estadoArmaDe(atacanteConfig, false);
+    if (armaRuntime.estado.broken) return { ok: false, reasons: ["WEAPON_BROKEN"] };
+    if (armaRuntime.estado.jammed) return { ok: false, reasons: ["WEAPON_JAMMED"] };
+
+    const distanciaMedia = atacanteConfig.habilidadDisparoId === "Distancia Media" ? atacanteConfig.habilidadDisparo : 0;
+    const reparto = allocations ?? objetivos.map((_, i) => Math.floor(distanciaMedia / objetivos.length) + (i < distanciaMedia % objetivos.length ? 1 : 0));
+    const balas = proyectiles ?? objetivos.map(() => 1);
+    const targets = objetivos.map((targetId, i) => ({ targetId, skillAllocation: reparto[i], proyectiles: balas[i] }));
+    const intent = { type: "SPREAD_FIRE", distanciaMedia, targets };
+    let activation = s.activations.get(actorId);
+    const contexts = objetivos.map(targetId => adapter.getCover(actorId, targetId));
+    if (contexts.some(context => context.canAttack === false)) {
+      const reasons = ["TARGET_FULLY_COVERED"];
+      onRechazo({ attacker: actorId, targets: objetivos, reasons });
+      return { ok: false, reasons };
+    }
+    const validacion = validateIntent(toQsActor(atacanteConfig), intent, activation);
+    if (!validacion.valid) {
+      onRechazo({ attacker: actorId, targets: objetivos, reasons: validacion.reasons });
+      return { ok: false, reasons: validacion.reasons };
+    }
+
+    const arma = armaActivaDe(atacanteConfig);
+    const principalId = objetivos[0];
+    const parts = objetivos.map((targetId, i) => ({
+      targetId,
+      habilidadAsignada: reparto[i],
+      dificultad: i === 0 ? 0 : penalizadorSeparacionObjetivos(adapter.getDistance(principalId, targetId)),
+      penetracion: arma.penetracion ?? 0,
+      blindajeObjetivo: s.configDe(targetId).blindaje,
+      coberturaObjetivo: valorCoberturaSpatial(contexts[i]),
+      cadenciaBonus: cadenciaPorProyectilesRepartidos(balas[i]),
+      danioBase: arma.danioBase
+    }));
+    ({ activation } = applyResourceCost(activation, intent));
+    s.activations.set(actorId, activation);
+    const municionConsumida = balas.reduce((total, n) => total + n, 0);
+    municionArmaActivaDe(atacanteConfig).cargador -= municionConsumida;
+    const { results, events } = resolveMultiAttack(toQsActor(atacanteConfig), parts, { rng });
+
+    const detalles = results.map((result, i) => {
+      const downOcurrido = result.impacto ? s.aplicarDanioLocal(result.targetId, result.danioFinal) : false;
+      let consecuenciaPifia = null;
+      if (result.esPifia) {
+        const resuelta = resolverConsecuenciaPifiaAtaque({
+          tirada: result.tirada, cc: false, estadoArma: atacanteConfig.armaEstado[armaRuntime.clave], materialArma: arma.material
+        });
+        atacanteConfig.armaEstado[armaRuntime.clave] = resuelta.estadoArma;
+        consecuenciaPifia = resuelta.consecuencia;
+      }
+      let progreso = null;
+      if (s.esParty(actorId) && atacanteConfig.habilidadDisparoId) {
+        const evaluado = evaluarProgreso(result);
+        if (evaluado) {
+          const anterior = atacanteConfig.habilidadDisparo;
+          atacanteConfig.habilidadDisparo += evaluado.incremento;
+          progreso = { actorId, skillId: atacanteConfig.habilidadDisparoId, anterior, nuevo: atacanteConfig.habilidadDisparo, tirada: result.tirada, esCritico: result.esCritico, esPifia: result.esPifia, ...evaluado };
+          s.progresion ||= [];
+          s.progresion.push(progreso);
+        }
+      }
+      const detalle = {
+        attacker: actorId, target: result.targetId, tirada: result.tiradaTexto, exito: result.exito,
+        esCritico: result.esCritico, esPifia: result.esPifia, impacto: result.impacto,
+        danioFinal: result.danioFinal, localizacion: result.localizacion, downOcurrido,
+        cobertura: contexts[i].level, proyectiles: balas[i], consecuenciaPifia, progreso
+      };
+      onAtaqueResuelto(detalle);
+      return detalle;
+    });
+    log(`SPREAD_FIRE (${actorId}): ${detalles.map(d => `${d.target} ${d.impacto ? `${d.danioFinal} daño` : "sin impacto"}`).join(" · ")}. Eventos: ${events.map(e => e.type).join(", ")}.`);
+    onEstadoCambiado();
+    const terminado = s.comprobarFinDeCombate();
+    return { ok: true, resultados: detalles, reparto, proyectiles: balas, municionConsumida, terminado };
+  }
+
   function recargar() {
     const actorId = s.currentActorId;
     const actor = s.configDe(actorId);
@@ -414,7 +501,7 @@ export function crearControladorAcciones({ session, adapter, rng = Math.random, 
     return { ok: true };
   }
 
-  return { moverA, atacar, ataqueMultipleCC, recargar, desencasquillar, cambiarArma: cambiarArmaActiva, evadir, defender, terminarActuacion };
+  return { moverA, atacar, ataqueMultipleCC, fuegoRepartido, recargar, desencasquillar, cambiarArma: cambiarArmaActiva, evadir, defender, terminarActuacion };
 }
 
 export { createActivation };

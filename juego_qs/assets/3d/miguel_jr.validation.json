@@ -1,0 +1,49 @@
+{
+  "file": "D:\\SendaErrantesDev\\JUEGO_QS\\assets\\3d\\miguel_jr.glb",
+  "bytes": 622176,
+  "triangles": 9945,
+  "height": 1.8,
+  "skinnedMeshes": 18,
+  "animations": [
+    "idle",
+    "walk",
+    "sit",
+    "Pistol_Idle_Loop",
+    "Pistol_Aim_Neutral",
+    "Pistol_Shoot",
+    "Driving_Loop"
+  ],
+  "nodes": {
+    "cuerpo": [
+      "cuerpo"
+    ],
+    "ojos": [
+      "ojos"
+    ],
+    "cejas": [
+      "cejas"
+    ],
+    "equipo": [
+      "equipo"
+    ],
+    "arma": [
+      "armature",
+      "arma"
+    ]
+  },
+  "groundContact": {
+    "idle": "4.2 mm",
+    "walk": "11.5 mm",
+    "Walk_Loop (biblioteca adaptada)": "11.5 mm"
+  },
+  "rigScale": 1.0105,
+  "biblioteca": {
+    "paquetes": 8,
+    "clips": 83,
+    "bytes": 6097788
+  },
+  "cloneTest": "2 esqueletos y mixers independientes",
+  "noSkeletonUtils": "1 GLB + 1 figura sencilla",
+  "status": "PASS",
+  "failures": []
+}

@@ -1,0 +1,39 @@
+{
+  "falda": {
+    "abertura": 66,
+    "largo": 0.34,
+    "margen": 0.03,
+    "vuelo": 0.55,
+    "filas": 18,
+    "columnas": 19
+  },
+  "comprobacion": [
+    {
+      "clip": "walk",
+      "muestras": 48,
+      "comprobados": 6410,
+      "fuera": 0,
+      "holguraMinMm": 28.3,
+      "enS": 0.06,
+      "donde": "thigh_r, -39° desde atrás, 16 cm bajo la cadera"
+    },
+    {
+      "clip": "sit",
+      "muestras": 48,
+      "comprobados": 912,
+      "fuera": 0,
+      "holguraMinMm": 40.7,
+      "enS": 0,
+      "donde": "thigh_l, 109° desde atrás, 3 cm bajo la cadera"
+    },
+    {
+      "clip": "Idle_Talking_Loop",
+      "muestras": 48,
+      "comprobados": 10565,
+      "fuera": 0,
+      "holguraMinMm": 30.4,
+      "enS": 0.61,
+      "donde": "thigh_r, -93° desde atrás, 6 cm bajo la cadera"
+    }
+  ]
+}

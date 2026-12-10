@@ -1,0 +1,33 @@
+{
+  "status": "PASS",
+  "file": "D:\\SendaErrantesDev\\JUEGO_QS\\experimentos\\sculta\\contenedor_teseo_three.glb",
+  "bytes": 110516,
+  "triangles": 3304,
+  "meshes": 20,
+  "materials": [
+    "acero_pintado",
+    "refuerzo",
+    "tuberia_oxido",
+    "tuberia_cobre",
+    "registro",
+    "aviso"
+  ],
+  "bounds": {
+    "min": [
+      -2.9600000381469727,
+      -2.980232241545089e-9,
+      -1.1749999523162842
+    ],
+    "max": [
+      2.9600000381469727,
+      2.480000002980232,
+      1.4169999986886979
+    ],
+    "size": [
+      5.920000076293945,
+      2.480000005960464,
+      2.591999951004982
+    ]
+  },
+  "failures": []
+}
