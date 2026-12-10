@@ -1077,12 +1077,14 @@ function cmbUpdate(dt){ const c=CMB; c.t+=dt; c.cool=Math.max(0,c.cool-dt);
   c.en.forEach(e=>{ if(e.st!=='on') { if(e.st==='off'){ e.m.position.y-=dt*0.6; e.m.rotation.z+=dt*0.3; } return; } e.ph+=dt; let vel;
     if(c.ret){ vel=new THREE.Vector3(-1,0.2,-0.6).normalize().multiplyScalar(45); e.m.position.addScaledVector(vel,dt); e.m.lookAt(e.m.position.clone().add(vel)); e.m.rotateY(Math.PI/2); return; }
     if(c.k==='fly'){ const to=c.P.clone().sub(e.m.position), d=to.length(); vel=to.normalize().multiplyScalar(d>30?24:-10).add(new THREE.Vector3(Math.sin(e.ph*1.3),Math.cos(e.ph)*0.5,Math.cos(e.ph*1.1)).multiplyScalar(9)); }
-    else { if(!e.pass||e.pass.t>e.pass.T){ const a=rnd()*6.283, b=a+Math.PI+(rnd()-0.5)*0.9, R=130, h=F_TOP+12+6+rnd()*9, off=(rnd()-0.5)*20; e.pass={a:new THREE.Vector3(Math.cos(a)*R,h+20,Math.sin(a)*R),b:new THREE.Vector3(Math.cos(b)*R,h+20,Math.sin(b)*R),mid:new THREE.Vector3(c.P.x+off,h,c.P.z+off),t:0,T:6+rnd()*2}; }
+    else { if(!e.pass||e.pass.t>e.pass.T){ const a=rnd()*6.283, b=a+Math.PI+(rnd()-0.5)*0.6, R=130, bajo=e.ph<3||rnd()<0.55, h=bajo?F_TOP+7.5+rnd()*2.5:F_TOP+16+rnd()*8, off=bajo?(rnd()-0.5)*5:(rnd()-0.5)*20, yE=h+22;
+      e.pass={a:new THREE.Vector3(Math.cos(a)*R,yE,Math.sin(a)*R),b:new THREE.Vector3(Math.cos(b)*R,yE,Math.sin(b)*R),mid:new THREE.Vector3(c.P.x+off,2*h-yE,c.P.z+off),t:0,T:6+rnd()*2,bajo}; /* el punto más bajo de la curva queda a la altura h: en las pasadas bajas, al alcance de un salto (antes nunca bajaban de ~30 m y no se podía cazar ninguno) */ }
       const p=e.pass; p.t+=dt; const u=Math.min(1,p.t/p.T), q=new THREE.Vector3().copy(p.a).multiplyScalar((1-u)*(1-u)).addScaledVector(p.mid,2*u*(1-u)).addScaledVector(p.b,u*u); vel=q.clone().sub(e.m.position).divideScalar(Math.max(dt,1e-3)); e.m.position.copy(q); }
     if(c.k==='fly'){ const np=e.m.position.clone().addScaledVector(vel,dt); if(!inFang(np,4)) e.m.position.copy(np); }
     if(vel.lengthSq()>1){ e.m.lookAt(e.m.position.clone().add(vel)); e.m.rotateY(Math.PI/2); }
     const d=e.m.position.distanceTo(c.P); e.cd-=dt;
-    if(c.k==='casco'&&c.air&&!c.grab&&d<6.5){ c.grab=e; e.st='held'; cHud('¡Lo abraza en el aire!'); return; }
+    if(c.k==='casco'&&c.air&&!c.grab&&d<8){ c.grab=e; e.st='held'; cHud('¡Lo abraza en el aire!'); return; }
+    if(c.k==='casco'&&!c.air&&e.pass&&e.pass.bajo&&!c.over){ const u=e.pass.t/e.pass.T; if(u>0.2&&u<0.34&&Math.hypot(e.m.position.x-c.P.x,e.m.position.z-c.P.z)<40) cHud('¡Pasada baja! Salta ahora (Espacio)'); } /* aviso para el salto */
     if(e.cd<=0&&d<(c.k==='fly'?160:90)&&!c.over){ e.cd=(c.k==='fly'?2.2:1.6)+rnd()*1.8; const b=new THREE.Mesh(new THREE.SphereGeometry(0.35,8,6),cRED); b.position.copy(e.m.position); CW.add(b);
       const aim=c.P.clone().add(new THREE.Vector3(0,c.k==='casco'?3:0.8,0)).sub(e.m.position).normalize(); c.bolts.push({m:b,v:aim.multiplyScalar(48),t:0,dmg:c.k==='fly'?4:5}); } });
   c.shots=c.shots.filter(s=>{ s.t+=dt; s.m.position.addScaledVector(s.v,dt); if(s.t>2.2||inFang(s.m.position,0)){ CW.remove(s.m); return false; }
