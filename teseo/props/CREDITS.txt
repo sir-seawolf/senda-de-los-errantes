@@ -1,5 +1,5 @@
 Catálogo de objetos (assets/3d/props/)
-Quaternius, "Modular Sci-Fi MegaKit", "Sci-Fi Essentials Kit", "Fantasy Props MegaKit" y "Stylized Nature MegaKit" (Standard). Licencia CC0 1.0.
+Quaternius, "Modular Sci-Fi MegaKit", "Sci-Fi Essentials Kit", "Fantasy Props MegaKit" , "Stylized Nature MegaKit" y "Realistic Car Pack" (Standard). Licencia CC0 1.0.
   https://quaternius.com
 Geometría propia adicional de camas, almohadas, vajilla, bancos y otros objetos:
   JUEGO_QS/tools/lib/propios.mjs; ensamblaje: JUEGO_QS/tools/build_props.mjs.
