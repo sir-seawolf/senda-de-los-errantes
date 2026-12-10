@@ -4,7 +4,7 @@
   "frente": "+Z",
   "base": "y = 0, centrado en el origen",
   "maxBytesPorEscena": 3145728,
-  "licencia": "CC0 1.0 — Quaternius (Modular Sci-Fi MegaKit, Sci-Fi Essentials Kit, Fantasy Props MegaKit) y piezas propias",
+  "licencia": "CC0 1.0 — Quaternius (Modular Sci-Fi MegaKit, Sci-Fi Essentials Kit, Fantasy Props MegaKit, Stylized Nature MegaKit) y piezas propias",
   "nota": "Nombres de objeto estables. Cada objeto es un nodo de primer nivel con transformación identidad.",
   "ambientaciones": {
     "nave": {
@@ -1890,6 +1890,212 @@
           "primitivas": 1,
           "origen": "Prop_HealthPack",
           "nota": "Maletín médico."
+        }
+      ]
+    },
+    "naturaleza": {
+      "titulo": "Naturaleza (Tierra, Oasis)",
+      "archivo": "naturaleza.glb",
+      "bytes": 2700520,
+      "origen": "Quaternius, Stylized Nature MegaKit (CC0); texturas reducidas, sin mapas normales",
+      "objetos": [
+        {
+          "nombre": "arbol_comun_1",
+          "medidas": [
+            4.311,
+            7.265,
+            4.577
+          ],
+          "base": -0.243,
+          "triangulos": 6265,
+          "nota": "Árbol frondoso de copa redonda (vale por encina o frutal escalado)."
+        },
+        {
+          "nombre": "arbol_comun_2",
+          "medidas": [
+            4.063,
+            9.425,
+            4.241
+          ],
+          "base": -0.243,
+          "triangulos": 3505,
+          "nota": "Árbol frondoso de copa redonda (vale por encina o frutal escalado)."
+        },
+        {
+          "nombre": "arbol_comun_3",
+          "medidas": [
+            3.671,
+            7.006,
+            4.22
+          ],
+          "base": -0.243,
+          "triangulos": 3182,
+          "nota": "Árbol frondoso de copa redonda (vale por encina o frutal escalado)."
+        },
+        {
+          "nombre": "pino_1",
+          "medidas": [
+            5.728,
+            7.376,
+            5.221
+          ],
+          "base": -0.235,
+          "triangulos": 3648,
+          "nota": "Pino de copa alta."
+        },
+        {
+          "nombre": "pino_2",
+          "medidas": [
+            5.803,
+            10.236,
+            5.371
+          ],
+          "base": -0.235,
+          "triangulos": 3370,
+          "nota": "Pino de copa alta."
+        },
+        {
+          "nombre": "arbol_seco_1",
+          "medidas": [
+            6.149,
+            9.495,
+            5.749
+          ],
+          "base": -0.336,
+          "triangulos": 6169,
+          "nota": "Árbol muerto, sin hojas."
+        },
+        {
+          "nombre": "arbol_seco_2",
+          "medidas": [
+            6.388,
+            13.28,
+            6.43
+          ],
+          "base": -0.336,
+          "triangulos": 5802,
+          "nota": "Árbol muerto, sin hojas."
+        },
+        {
+          "nombre": "arbol_retorcido",
+          "medidas": [
+            10.563,
+            18.949,
+            9.203
+          ],
+          "base": -0.201,
+          "triangulos": 9134,
+          "nota": "Árbol grande de tronco retorcido (selva)."
+        },
+        {
+          "nombre": "arbusto",
+          "medidas": [
+            1.915,
+            1.582,
+            1.965
+          ],
+          "base": -0.235,
+          "triangulos": 900,
+          "nota": "Mata redonda."
+        },
+        {
+          "nombre": "arbusto_flores",
+          "medidas": [
+            1.915,
+            1.582,
+            1.965
+          ],
+          "base": -0.235,
+          "triangulos": 1368,
+          "nota": "Mata redonda."
+        },
+        {
+          "nombre": "helecho",
+          "medidas": [
+            2.827,
+            0.84,
+            2.652
+          ],
+          "base": -0.077,
+          "triangulos": 288,
+          "nota": "Helecho bajo y ancho."
+        },
+        {
+          "nombre": "planta_grande",
+          "medidas": [
+            1.807,
+            2.348,
+            1.954
+          ],
+          "base": -0.035,
+          "triangulos": 360,
+          "nota": "Planta de hojas grandes (maceta o sotobosque)."
+        },
+        {
+          "nombre": "planta_hojas",
+          "medidas": [
+            1.311,
+            0.253,
+            1.362
+          ],
+          "base": 0.05,
+          "triangulos": 112,
+          "nota": "Roseta baja de hojas."
+        },
+        {
+          "nombre": "hierba_alta",
+          "medidas": [
+            1.54,
+            1.672,
+            1.594
+          ],
+          "base": -0.036,
+          "triangulos": 622,
+          "nota": "Mata de hierba alta."
+        },
+        {
+          "nombre": "roca_1",
+          "medidas": [
+            3.225,
+            2.26,
+            2.989
+          ],
+          "base": -0.271,
+          "triangulos": 342,
+          "nota": "Roca mediana."
+        },
+        {
+          "nombre": "roca_2",
+          "medidas": [
+            3.049,
+            1.899,
+            2.479
+          ],
+          "base": -0.051,
+          "triangulos": 244,
+          "nota": "Roca mediana."
+        },
+        {
+          "nombre": "roca_3",
+          "medidas": [
+            3.42,
+            2.316,
+            3.476
+          ],
+          "base": -0.316,
+          "triangulos": 522,
+          "nota": "Roca mediana."
+        },
+        {
+          "nombre": "flores",
+          "medidas": [
+            1.781,
+            2.487,
+            1.367
+          ],
+          "base": -0.057,
+          "triangulos": 1690,
+          "nota": "Grupo de flores."
         }
       ]
     }
