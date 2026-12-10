@@ -189,6 +189,12 @@ const YARD={x0:28,z0:48,x1:72,z1:78};
 { box(28,41,34,48,0,0.03,cm(0x2a2830)); box(26,41,28,78,0,10,M.wall,true); box(34,41,72,48,0,12,M.wall,true);
   const CNOR=tx('container_side_nor',[2,1],1); const ccol=[0x8a3a2a,0x2a5a7a,0x7a6a2a,0x3a6a3a,0x6a6a6a,0xa85a2a]; SEED=43; const cont=(x,z,ry,lvl)=>{ const w=ry?2.44:6.1, d=ry?6.1:2.44; const t=ctex(128,64,(g,W,H)=>{ g.fillStyle='#'+ccol[(x*3+z+lvl)%6|0].toString(16).padStart(6,'0'); g.fillRect(0,0,W,H); g.fillStyle='rgba(0,0,0,.25)'; for(let i=0;i<W;i+=6) g.fillRect(i,0,2,H); g.fillStyle='rgba(90,50,20,.35)'; for(let i=0;i<10;i++) g.fillRect(rnd()*W,rnd()*H,4,10); });
     const m=S(0xffffff,0.5,0.6,{map:t,normalMap:CNOR}); box(x-w/2,z-d/2,x+w/2,z+d/2,lvl*2.6,lvl*2.6+2.59,m,lvl===0); };
+  // el callejón amplio no deja ver el patio desde la calle: una lona tendida en la boca y dos muros de chatarra en zigzag (mini laberinto)
+  { const mA=S(0x6a5a3a,0.5,0.7,{normalMap:CNOR}), mB=S(0x3a5a6a,0.5,0.7,{normalMap:CNOR}), lona=new THREE.MeshStandardMaterial({color:0x4a5038,roughness:0.95,side:THREE.DoubleSide});
+    box(28,42.8,32.3,43.6,0,2.6,mA,true); box(28,42.85,31.2,43.55,2.6,3.4,mB); /* primer muro: se pasa por la derecha */
+    box(29.7,45.3,34,46.1,0,2.6,mB,true); box(30.6,45.35,34,46.05,2.6,3.2,mA); /* segundo: se pasa por la izquierda */
+    for(let x=28.1;x<31.8;x+=0.9) add(B(0.85,2.4,0.02),lona,x+0.42,1.5+Math.sin(x*3)*0.04,41.25,0.03*Math.sin(x*5),0,0); add(C(0.02,0.02,6,4),M.dark,31,2.75,41.22,0,0,Math.PI/2); /* la lona de la boca */
+    [[28.45,44.2,0.9],[33.5,47.4,0.7]].forEach(([x,z,h])=>box(x-0.4,z-0.4,x+0.4,z+0.4,0,h,M.dark,true)); /* bidones y cajas en los recodos */ }
   for(let x=31;x<70;x+=6.2) for(let l=0;l<3;l++) if(!(l===2&&(x|0)%2)) cont(x,76.7,0,l);           // fondo
   for(let z=52;z<74;z+=6.2) for(let l=0;l<3;l++){ cont(29.3,z,1,l); if(!(l===2&&z>60)) cont(70.7,z,1,l); } // laterales
   for(let l=0;l<2;l++) cont(60,50,0,l); cont(38,50,0,0);                                                 // cierre del patio a medias
@@ -557,7 +563,7 @@ HORA='anochecer'; document.getElementById('load').remove(); startEp(location.has
 // figura GLB opcional de Kais (si no está o no carga, se queda la sencilla)
 // objetos del catálogo QS (oasis.glb): cajas apiladas que tapan los huecos entre fachadas y bidones junto a los puestos y el control
 addEventListener('load',()=>{ if(!window.SENDA_PROPS) return; const put=(n,x,y,z,ry)=>SENDA_PROPS.poner('oasis',n,x,y,z,ry,{par:grp,solido:y<0.1?obst:null});
-  [['caja_lona_larga',19,0,27.55,0],['caja',18.95,0.95,27.6,0.1],['caja_larga',35,0,27.55,0],['caja_lona',35.4,0.9,27.6,-0.1],['caja_lona_larga',81,0,27.55,0],['bidon_cerrado',80.6,0.95,27.6,0],
+  [['caja_lona_larga',19,0,27.55,0],['caja',18.95,0.95,27.6,0.1],['caja_larga',37.6,0,27.55,0],['caja_lona',37.9,0.9,27.6,-0.1],['caja_lona_larga',81,0,27.55,0],['bidon_cerrado',80.6,0.95,27.6,0],
    ['bidon',60.6,0,40.7,0.4],['bidon_abierto',86.4,0,27.45,0],['bidon',91,0,27.5,-0.3],['caja',2.6,0,29.0,0.2],['bidon',2.5,0,30.2,0],['caja_lona',97.3,0,39.2,-0.2],['bidon_cerrado',97.4,0,37.9,0],['caja_municion',97.3,1.0,39.2,0.5]].forEach(a=>put(...a)); });
 addEventListener('load',()=>{ if(!window.SENDA_MODELO) return; SENDA_MODELO.poner('modelos/kais.glb',[KAIS],{altura:1.38,paneles:true,ojos:false,anim:'idle'}); SENDA_MODELO.poner('modelos/kais.glb',[KAISF],{altura:1.38,paneles:true,ojos:true,anim:'idle'}); }); requestAnimationFrame(loop); if(window.llegada) llegada();
 window.SENDA={estetica:()=>({
