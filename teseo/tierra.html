@@ -49,8 +49,8 @@ button:focus-visible{outline:3px solid #6fd3ff;outline-offset:2px}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
-const cv=document.getElementById('c'), ren=new THREE.WebGLRenderer({canvas:cv,antialias:true}); ren.setPixelRatio(Math.min(devicePixelRatio,2)); ren.outputEncoding=THREE.sRGBEncoding; ren.toneMapping=THREE.ACESFilmicToneMapping; ren.shadowMap.enabled=false;
-const scene=new THREE.Scene(), cam=new THREE.PerspectiveCamera(65,1,0.05,600); cam.rotation.order='YXZ';
+const cv=document.getElementById('c'), ren=new THREE.WebGLRenderer({canvas:cv,antialias:true,logarithmicDepthBuffer:true}); ren.setPixelRatio(Math.min(devicePixelRatio,2)); ren.outputEncoding=THREE.sRGBEncoding; ren.toneMapping=THREE.ACESFilmicToneMapping; ren.shadowMap.enabled=false;
+const scene=new THREE.Scene(), cam=new THREE.PerspectiveCamera(65,1,0.08,600); cam.rotation.order='YXZ';
 const hemi=new THREE.HemisphereLight(0xdfe8ff,0x40362a,0.75); scene.add(hemi); const sun=new THREE.DirectionalLight(0xfff0d8,1.2); sun.position.set(-30,40,-20); scene.add(sun);
 const col=h=>new THREE.Color(h).convertSRGBToLinear();
 const M={}; const mat=(k,c,r,m)=>M[k]=new THREE.MeshStandardMaterial({color:c,roughness:r==null?0.85:r,metalness:m||0});
