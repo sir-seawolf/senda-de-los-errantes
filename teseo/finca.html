@@ -454,26 +454,37 @@ CASA.persona({body:0x4a5a3a,legs:0x2a3020,skin:0xd8b494,hair:0x3a2a1a},{en:'i3',
   SEED=71; for(let i=0;i<60;i++) add(B(0.4,0.05,0.05),cm(0xc8b060),x0+0.5+rnd()*11,0.08,z0+0.5+rnd()*7,0,rnd()*3,0);
   // Corredores de Oasis (DLC Oasis §12–13): aves de monta grandes, de plumaje llamativo, a la altura de un hombre o más.
   // Diseño propio con aire de ave prehistórica corredora: pico alto y ganchudo, cresta de plumas en punta, muslos potentes, silla y arreos.
-  const bird=(x,z,ry,col,col2)=>{ const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=ry; grp.add(g); const a=(ge,m,px,py,pz,rx,ryy,rz)=>{ const q=new THREE.Mesh(ge,m); q.position.set(px,py,pz); q.rotation.set(rx||0,ryy||0,rz||0); g.add(q); return q; };
+  const bird=(x,z,ry,col,col2)=>{ const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=ry; grp.add(g); const a=(ge,m,px,py,pz,rx,ryy,rz)=>{ const q=new THREE.Mesh(ge,m); q.position.set(px,py,pz); q.rotation.set(rx||0,ryy||0,rz||0); (a.par||g).add(q); return q; };
+    /* «huesos»: grupos pivote (caderas, rodillas, cuello, cola) que el bucle de abajo mueve al andar; las piezas se crean en coordenadas del ave y luego se pasan al pivote */
+    const hueso=(nom,px,py,pz,padre)=>{ const h=new THREE.Group(); h.name=nom; h.userData.abs=new THREE.Vector3(px,py,pz); (padre||g).add(h); return h; }, encaja=h=>{ const p=h.parent.userData.abs||new THREE.Vector3(); h.position.copy(h.userData.abs).sub(p); h.children.forEach(c=>{ if(!c.isGroup) c.position.sub(h.userData.abs); }); };
     const P=cm(col), P2=cm(col2), PK=S(0x3a3230,0.2,0.5), LG=cm(0x5a5048), CU=cm(0x4a2a18), MT=S(0x9a8a6a,0.7,0.4);
     // cuerpo, plumas de la cola en abanico y muñones de ala
-    a(new THREE.SphereGeometry(0.55,16,12),P,0.05,1.3,0).scale.set(1.45,0.95,0.9); for(let k=0;k<7;k++) a(new THREE.ConeGeometry(0.09,0.85,5),P2,0.78,1.42+Math.abs(k-3)*0.03,-0.3+k*0.1,0,0,-2.0+Math.abs(k-3)*0.05);
-    [0.42,-0.42].forEach(sd=>{ const w=a(new THREE.SphereGeometry(0.3,10,8),P2,0.1,1.38,sd); w.scale.set(1.3,0.6,0.35); for(let k=0;k<3;k++) a(new THREE.ConeGeometry(0.05,0.45,4),P2,0.35+k*0.08,1.2-k*0.05,sd*1.05,0,0,-1.9); });
+    a(new THREE.SphereGeometry(0.55,16,12),P,0.05,1.3,0).scale.set(1.45,0.95,0.9); const cola=hueso('cola',0.6,1.4,0); a.par=cola; for(let k=0;k<7;k++) a(new THREE.ConeGeometry(0.09,0.85,5),P2,0.78,1.42+Math.abs(k-3)*0.03,-0.3+k*0.1,0,0,-2.0+Math.abs(k-3)*0.05);
+    a.par=null; encaja(cola); [0.42,-0.42].forEach(sd=>{ const w=a(new THREE.SphereGeometry(0.3,10,8),P2,0.1,1.38,sd); w.scale.set(1.3,0.6,0.35); for(let k=0;k<3;k++) a(new THREE.ConeGeometry(0.05,0.45,4),P2,0.35+k*0.08,1.2-k*0.05,sd*1.05,0,0,-1.9); });
     // cuello grueso con plumón, cabeza grande y pico alto y ganchudo
-    a(C(0.13,0.2,0.95,10),P,-0.5,1.85,0,0,0,-0.5); for(let k=0;k<5;k++) a(new THREE.ConeGeometry(0.07,0.3,5),P2,-0.38-k*0.08,1.75+k*0.12,0.12*((k%2)*2-1),0.3,0,-0.6);
+    const cue=hueso('cuello',-0.32,1.55,0); a.par=cue; a(C(0.13,0.2,0.95,10),P,-0.5,1.85,0,0,0,-0.5); for(let k=0;k<5;k++) a(new THREE.ConeGeometry(0.07,0.3,5),P2,-0.38-k*0.08,1.75+k*0.12,0.12*((k%2)*2-1),0.3,0,-0.6);
     // cabeza grande; el pico alto y ganchudo forma casi toda la cara, y el ojo va encajado en la base del pico (aire de ave prehistórica)
     a(new THREE.SphereGeometry(0.3,14,10),P,-0.8,2.32,0).scale.set(1.15,1.0,0.85);
     const pk=a(B(0.62,0.38,0.24),PK,-1.18,2.27,0,0,0,0.1); a(B(0.5,0.12,0.2),PK,-1.13,2.06,0,0,0,0.04); a(new THREE.ConeGeometry(0.11,0.26,6),PK,-1.52,2.1,0,0,0,Math.PI*0.78);
     a(B(0.3,0.06,0.25),P2,-0.95,2.45,0,0,0,0.25); // ceja de plumas sobre el pico
     [0.13,-0.13].forEach(e=>{ a(new THREE.SphereGeometry(0.055,10,8),cm(0x1a1410),-0.98,2.37,e).scale.set(1,0.8,0.5); a(new THREE.SphereGeometry(0.04,8,6),cm(0xf0b020),-0.99,2.37,e*1.04).scale.set(1,1,0.5); a(new THREE.SphereGeometry(0.018,6,4),cm(0x050505),-1.0,2.37,e*1.1); });
     for(let k=0;k<8;k++) a(new THREE.ConeGeometry(0.06,0.46,5),P2,-0.72+k*0.07,2.6+Math.sin(k*0.5)*0.06,(k%2?0.06:-0.06),0,0,-0.9-k*0.1); // cresta
-    // patas: muslos emplumados, tarsos escamosos, tres dedos con garra
-    [0.2,-0.2].forEach(sd=>{ a(new THREE.SphereGeometry(0.22,10,8),P,0.15,0.95,sd).scale.set(0.9,1.3,0.8); a(C(0.06,0.05,0.7,8),LG,0.12,0.42,sd,0,0,0.15);
-      for(let k=-1;k<=1;k++){ a(B(0.25,0.05,0.06),LG,-0.02,0.04,sd+k*0.07,0,k*0.35,0); a(new THREE.ConeGeometry(0.02,0.08,4),PK,-0.15,0.04,sd+k*0.09,0,0,Math.PI/2); } });
+    a.par=null; encaja(cue);
+    // patas: muslos emplumados, tarsos escamosos, tres dedos con garra; cadera y rodilla son pivotes
+    [0.2,-0.2].forEach((sd,i)=>{ const ca=hueso('cadera'+i,0.15,1.0,sd), ro=hueso('rodilla'+i,0.13,0.72,sd,ca); a.par=ca; a(new THREE.SphereGeometry(0.22,10,8),P,0.15,0.95,sd).scale.set(0.9,1.3,0.8); a.par=ro; a(C(0.06,0.05,0.7,8),LG,0.12,0.42,sd,0,0,0.15);
+      for(let k=-1;k<=1;k++){ a(B(0.25,0.05,0.06),LG,-0.02,0.04,sd+k*0.07,0,k*0.35,0); a(new THREE.ConeGeometry(0.02,0.08,4),PK,-0.15,0.04,sd+k*0.09,0,0,Math.PI/2); } a.par=null; encaja(ca); encaja(ro); });
+    { const cu=hueso('cuerpo',0,0,0); g.children.slice().forEach(c=>{ if(c!==cu&&!/^cadera/.test(c.name)) cu.add(c); }); } /* todo lo que no son patas sube y baja con el paso */
     // silla de montar y arreos
     a(B(0.65,0.12,0.75),CU,0.05,1.82,0); a(B(0.12,0.22,0.6),CU,0.35,1.92,0); [0.4,-0.4].forEach(sd=>{ a(B(0.05,0.55,0.06),CU,0.05,1.5,sd); a(new THREE.TorusGeometry(0.06,0.015,4,8),MT,0.05,1.2,sd); });
     a(new THREE.TorusGeometry(0.2,0.025,6,14),CU,-0.62,1.95,0,0,Math.PI/2,0.6); a(C(0.012,0.012,0.95,4),CU,-0.35,2.05,0.14,0,0,-1.2); a(C(0.012,0.012,0.95,4),CU,-0.35,2.05,-0.14,0,0,-1.2);
-    obst.push([x-1.0,z-1.0,x+1.0,z+1.0]); return g; };
+    g.userData.ave=true; obst.push([x-1.0,z-1.0,x+1.0,z+1.0]); return g; };
+  /* el paso: cada ave (y sus copias para las películas) anda según lo que avanza; quieta, respira y cabecea */
+  { const EST=new WeakMap(), w=new THREE.Vector3(); let t0=performance.now(); const paso=()=>{ const t=performance.now(), dt=Math.min(0.05,(t-t0)/1000); t0=t;
+      scene.traverse(o=>{ if(!o.userData.ave||!o.visible) return; let e=EST.get(o); o.getWorldPosition(w); if(!e){ e={p:w.clone(),f:0,v:0,cad:[o.getObjectByName('cadera0'),o.getObjectByName('cadera1')],rod:[o.getObjectByName('rodilla0'),o.getObjectByName('rodilla1')],cue:o.getObjectByName('cuello'),cu:o.getObjectByName('cuerpo'),co:o.getObjectByName('cola')}; EST.set(o,e); }
+        const d=w.distanceTo(e.p); e.p.copy(w); const v=d>2?0:d/Math.max(dt,1e-3); e.v+=(Math.min(v,9)-e.v)*Math.min(1,dt*6); e.f+=d>2?0:d/1.5*Math.PI; const k=Math.min(1,e.v/2.5), tt=t/1000;
+        e.cad.forEach((h,i)=>{ if(!h) return; const s=Math.sin(e.f+i*Math.PI); h.rotation.z=-0.55*k*s; h.position.y=h.userData.abs.y+0.08*k*Math.max(0,Math.cos(e.f+i*Math.PI)); const r=e.rod[i]; if(r) r.rotation.z=0.75*k*Math.max(0,Math.cos(e.f+i*Math.PI)); });
+        if(e.cu) e.cu.position.y=0.05*k*Math.abs(Math.sin(e.f))+(1-k)*0.012*Math.sin(tt*2.2); if(e.cue) e.cue.rotation.z=0.18*k*Math.sin(e.f*2)+(1-k)*0.06*Math.sin(tt*0.9+o.id); if(e.co) e.co.rotation.x=0.1*Math.sin(tt*(k?6:1.3)); });
+      requestAnimationFrame(paso); }; requestAnimationFrame(paso); }
   window.__AVES=[bird(41,64.5,0.3,0xe07a28,0xa04a18),bird(47,62.5,2.6,0xe8c23a,0xb0902a)]; } /* Orange (naranja) y Flash (amarilla) */
 // huerto y animalillos del bosque
 { SEED=81; for(let r=0;r<5;r++){ box(29,71+r*2.2,48,71.9+r*2.2,0,0.18,cm(0x4a3424)); for(let x=29.5;x<48;x+=0.8) add(new THREE.ConeGeometry(0.18,0.35,6),cm(0x5a9a3a),x,0.35,71.45+r*2.2); } }
