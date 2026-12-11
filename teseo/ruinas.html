@@ -334,6 +334,12 @@ addEventListener('load',()=>{ if(!window.SENDA_PROPS){ cochesSencillos(); return
   const bol=[]; for(let k=0;k<10;k++){ const a=k/10*Math.PI*2+0.3; if(k%3===2) continue; bol.push([62+Math.cos(a)*10.6,0,44+Math.sin(a)*10.6,a,1,k%4===0?0.5:0]); } /* alguno torcido */
   Promise.all([P.instancias('ciudad','calle_2carriles',calles,scene),P.instancias('ciudad','linea_discontinua',lineas,scene),P.instancias('ciudad','paso_cebra',cebras.map(c=>c.concat([0,0,[0.6,0.6,0.56]])),scene),P.instancias('ciudad','tapa_alcantarilla',tapas,scene),P.instancias('ciudad','sumidero',sumi,scene),P.instancias('ciudad','bolardo',bol,scene)])
     .then(rs=>{ if(rs[0]&&rs[0].length){ AVP.visible=CAP.visible=false; } }).catch(()=>{});
+  /* fachadas a la avenida (Downtown City MegaKit, CC0): módulos de 2 m pegados a los muros de hormigón, sucios; en la torre caída faltan a trozos */
+  { const F={}, put=(n,x,y,z,sy)=>(F[n]=F[n]||[]).push([x,y,z,0,[1,sy||1.067,1],0,0,[0.9,0.87,0.82]]); SEED=91;
+    for(let x=37;x<52;x+=2) put(x===45?'puerta_metal':(x%4===1?'escaparate_verde':'cristalera'),x,0,30.4); for(let x=37;x<52;x+=2) put('cornisa_metal',x,3.0,30.4,0.4); /* la tienda: escaparates */
+    for(let x=97;x<116;x+=2) put(x===107?'puerta_metal':(x%6===1?'cristalera':'metal_liso'),x,0,30.4,x%6===1?1.067:3.2); for(let x=97;x<116;x+=2) put('cornisa_metal',x,3.0,30.4,0.4); /* el centro de datos: chapa ciega y alguna cristalera */
+    for(let f=0;f<3;f++) for(let x=15;x<32;x+=2){ if(f===0&&(x===19||x===21||x===25||x===27)) continue; if(f>0&&rnd()<0.45) continue; put(f===0?(x===23?'puerta_metal':'escaparate_metal'):(rnd()<0.5?'ladrillo_ventana':'moldura_ventana'),x,f*3.2,34.4); } /* la torre caída */
+    Object.entries(F).forEach(([n,L])=>P.instancias('fachadas',n,L,scene)); }
   /* coches abandonados (Quaternius, CC0), teñidos de óxido y hollín */
   const porTipo={}; COCHES.forEach(([x,z,r,t,c,rz])=>(porTipo[t]=porTipo[t]||[]).push([x,rz?0.9:0,z,r,1,rz||0,0,c]));
   const ent=Object.entries(porTipo); Promise.all(ent.map(([t,L])=>P.instancias('vehiculos',t,L,scene))).then(rs=>{ if(!rs.every(r=>r&&r.length)){ cochesSencillos(); return; }

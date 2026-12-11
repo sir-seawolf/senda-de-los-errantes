@@ -2586,6 +2586,74 @@
           "nota": "Jardinera cuadrada de 2×2 con tierra."
         }
       ]
+    },
+    "fachadas": {
+      "titulo": "Fachadas de ciudad (Ruinas)",
+      "archivo": "fachadas.glb",
+      "bytes": 240760,
+      "origen": "Quaternius, Downtown City MegaKit, CC0; módulos de 2 m de ancho, fachada hacia +z, cara en z=0; sólo color base",
+      "objetos": [
+        {
+          "nombre": "ladrillo_liso",
+          "nota": "Muro de ladrillo de 2×1"
+        },
+        {
+          "nombre": "ladrillo_ventana",
+          "nota": "Ladrillo con ventana (2×3)"
+        },
+        {
+          "nombre": "ladrillo_ventana_doble",
+          "nota": "Ladrillo blanco y rojo con ventana doble (4×3)"
+        },
+        {
+          "nombre": "ladrillo_remate",
+          "nota": "Ladrillo con remate superior (2×3)"
+        },
+        {
+          "nombre": "ladrillo_zocalo",
+          "nota": "Ladrillo con zócalo (2×3)"
+        },
+        {
+          "nombre": "ladrillo_ventana_honda",
+          "nota": "Ladrillo con ventana rehundida (4×3)"
+        },
+        {
+          "nombre": "metal_ventana_doble",
+          "nota": "Chapa con ventana doble (4×3)"
+        },
+        {
+          "nombre": "escaparate_metal",
+          "nota": "Escaparate de planta baja en chapa (2×3)"
+        },
+        {
+          "nombre": "cristalera",
+          "nota": "Cristalera de suelo a techo (2×3)"
+        },
+        {
+          "nombre": "metal_liso",
+          "nota": "Chapa lisa de 2×1"
+        },
+        {
+          "nombre": "moldura_ventana",
+          "nota": "Moldura con ventana (2×3)"
+        },
+        {
+          "nombre": "escaparate_verde",
+          "nota": "Escaparate con moldura verde (2×3)"
+        },
+        {
+          "nombre": "cornisa_ladrillo",
+          "nota": "Cornisa de ladrillo (2×1)"
+        },
+        {
+          "nombre": "cornisa_metal",
+          "nota": "Cornisa de chapa (2×1)"
+        },
+        {
+          "nombre": "puerta_metal",
+          "nota": "Marco de puerta de chapa con cristal (2×3)"
+        }
+      ]
     }
   }
 }
