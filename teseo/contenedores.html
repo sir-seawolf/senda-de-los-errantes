@@ -540,6 +540,11 @@ function ui(){ const z=zoneAt(px,pz), name=z?z[0]:'Oasis'; if(name!==lastZ){ las
   }
   if(!act&&!UNDER&&!ROOFED&&window.SENDA_TIENDA){ const t=TIENDAS.find(t=>Math.hypot(px-t.x,pz-t.z)<t.r); if(t){ txt='🛒 '+t.txt; act=()=>SENDA_TIENDA.abrir(t.id); } } /* los locales: se puede entrar a comprar */
   ladAct=act; lad.style.display=act?'block':'none'; if(act) lad.textContent=txt; }
+// lo que se compra sirve: el medikit devuelve vitalidad (CAP07: recupera 15 PV) y un lote de componentes sustituye la pieza que te falte en el taller del vendedor
+addEventListener('load',()=>{ if(!window.SENDA_TIENDA) return; SENDA_TIENDA.alUsar('medikit',()=>{ if(EP!==1||VIT>=100) return false; VIT=Math.min(100,VIT+15); const v=document.getElementById('vit'); if(v) v.style.setProperty('--v',VIT+'%'); return 'El medikit zumba contra la piel: +15 de vitalidad ('+VIT+').'; });
+  const pieza=()=>{ if(EP!==2||!UNDER||ST!==1) return false; const p=PARTS.find(p=>!p.taken); if(!p) return false; p.taken=true; p.m.visible=false; LUISU.visible=true; if(PARTS.every(q=>q.taken)) ST=2; setObj();
+    say('Luis revisa tu lote, gruñe y lo da por bueno: «No es lo que pedía, pero servirá. Una pieza menos que buscar entre… esto.»'); return 'Tus componentes sustituyen '+p.n+' (un lote por pieza).'; };
+  SENDA_TIENDA.alUsar('componentes_basicos',pieza); SENDA_TIENDA.alUsar('componentes_funcionales',pieza); }); /* tienda.js se carga después */
 const TIENDAS=[{id:'noodles',x:8,z:28.4,r:2.2,txt:'Comer en Noodles'},{id:'repuestos',x:42,z:28.4,r:2.2,txt:'Entrar en Repuestos'},{id:'24h',x:14,z:39.6,r:2.2,txt:'Entrar en el 24 H'},{id:'farmacia',x:86,z:39.6,r:2.2,txt:'Entrar en la farmacia'},{id:'bar',x:23,z:17.9,r:1.3,txt:'Pedir algo en la barra'}];
 // ===== bucle =====
 function resize(){ const w=innerWidth, h=innerHeight; ren.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); } addEventListener('resize',resize); resize();

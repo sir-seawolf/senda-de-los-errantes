@@ -6,6 +6,14 @@ compatibility_date = "2025-01-01"
 name = "SALAS"
 class_name = "Sala"
 
+[[durable_objects.bindings]]
+name = "BOLSAS"
+class_name = "Bolsa"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Sala"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Bolsa"]

@@ -1,5 +1,6 @@
 // senda-salas: salas en directo para recorrer juntos los escenarios de La Senda (2 a 6 personas por sala).
 // Cada sala es un Durable Object con WebSockets en hibernación: sólo reparte mensajes, no guarda nada.
+// Además guarda la bolsa de cada jugador (PC y mochila de las tiendas) bajo un código largo al azar: /bolsa/CODIGO (GET y PUT).
 // Mensajes (JSON): hola {nombre,pj,pag} · pos {pag,x,y,z,r,m,mo (montura)} · chat {txt}. El servidor añade el id y los reenvía a los demás.
 const MAX=6, ORIGENES=/^(https:\/\/sir-seawolf\.github\.io|http:\/\/localhost(:\d+)?|http:\/\/127\.0\.0\.1(:\d+)?)$/;
 const txt=(v,n)=>String(v==null?'':v).replace(/[\u0000-\u001f]/g,'').slice(0,n);
@@ -34,12 +35,32 @@ export class Sala {
   async webSocketError(ws){ const a=ws.deserializeAttachment()||{}; this.reparte(ws,{t:'adios',id:a.id}); }
 }
 
+// La bolsa: un objeto por código. Guarda {pc, moch:{id:n}, v}. PUT con la versión que leíste; si otro dispositivo escribió antes, 409 con la actual.
+export class Bolsa {
+  constructor(state){ this.state=state; this.t=0; this.n=0; }
+  async fetch(req){
+    const cab={'access-control-allow-origin':'*','content-type':'application/json; charset=utf-8','cache-control':'no-store'};
+    const cur=(await this.state.storage.get('b'))||{pc:null,moch:{},v:0};
+    if(req.method==='GET') return new Response(JSON.stringify(cur),{headers:cab});
+    if(req.method!=='PUT') return new Response('{"error":"método"}',{status:405,headers:cab});
+    const now=Date.now(); if(now-this.t>60000){ this.t=now; this.n=0; } if(++this.n>60) return new Response('{"error":"despacio"}',{status:429,headers:cab});
+    let d; try{ const tx=await req.text(); if(tx.length>4000) throw 0; d=JSON.parse(tx); }catch(e){ return new Response('{"error":"datos"}',{status:400,headers:cab}); }
+    if((d.v|0)!==cur.v) return new Response(JSON.stringify(cur),{status:409,headers:cab});
+    const pc=Math.round(+d.pc); if(!Number.isFinite(pc)||pc<0||pc>1e7) return new Response('{"error":"pc"}',{status:400,headers:cab});
+    const moch={}; let k=0; for(const [id,n] of Object.entries(d.moch||{})){ if(++k>60) break; const c=Math.round(+n); if(/^[a-z0-9_]{1,32}$/.test(id)&&Number.isFinite(c)&&c>0&&c<10000) moch[id]=c; }
+    const nb={pc,moch,v:cur.v+1}; await this.state.storage.put('b',nb); return new Response(JSON.stringify(nb),{headers:cab});
+  }
+}
+
 export default {
   async fetch(req,env){
     const u=new URL(req.url), cab={'access-control-allow-origin':'*','content-type':'text/plain; charset=utf-8'};
     if(u.pathname==='/'||u.pathname==='/salud') return new Response('senda-salas: en marcha',{headers:cab});
-    const m=u.pathname.match(/^\/sala\/([A-Z0-9]{4,8})$/); if(!m) return new Response('No encontrado',{status:404,headers:cab});
     const o=req.headers.get('Origin'); if(o&&!ORIGENES.test(o)) return new Response('Origen no permitido',{status:403,headers:cab});
+    const b=u.pathname.match(/^\/bolsa\/([A-Z0-9]{16})$/);
+    if(b){ if(req.method==='OPTIONS') return new Response(null,{headers:{'access-control-allow-origin':'*','access-control-allow-methods':'GET, PUT','access-control-allow-headers':'content-type','access-control-max-age':'86400'}});
+      return env.BOLSAS.get(env.BOLSAS.idFromName(b[1])).fetch(req); }
+    const m=u.pathname.match(/^\/sala\/([A-Z0-9]{4,8})$/); if(!m) return new Response('No encontrado',{status:404,headers:cab});
     return env.SALAS.get(env.SALAS.idFromName(m[1])).fetch(req);
   }
 };
