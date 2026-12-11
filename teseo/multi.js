@@ -15,7 +15,7 @@
 
   // ---------- interfaz ----------
   const css=document.createElement('style'); css.textContent=`
-  #mjBtn{position:fixed;right:12px;bottom:150px;z-index:35;font:600 15px system-ui,sans-serif;background:rgba(14,18,24,.78);color:#ffd9a0;border:1px solid rgba(255,182,72,.45);border-radius:22px;padding:8px 12px;cursor:pointer}
+  body.peli #mjBtn,body.peli #mjPan,body.peli #mjChat,body.peli #tdaMoch{display:none!important} #mjBtn{position:fixed;right:12px;bottom:150px;z-index:35;font:600 15px system-ui,sans-serif;background:rgba(14,18,24,.78);color:#ffd9a0;border:1px solid rgba(255,182,72,.45);border-radius:22px;padding:8px 12px;cursor:pointer}
   #mjBtn.on{background:#ffb648;color:#1a1208}
   #mjPan{position:fixed;right:12px;bottom:134px;z-index:36;width:min(320px,calc(100vw - 24px));max-height:70vh;overflow:auto;background:rgba(14,18,24,.94);color:#eee;border:1px solid rgba(255,182,72,.35);border-radius:12px;padding:12px;font:14px system-ui,sans-serif;display:none}
   #mjPan h3{margin:0 0 8px;font-size:15px;color:#ffd9a0} #mjPan label{display:block;margin:6px 0 2px;font-size:12px;color:#bbb}

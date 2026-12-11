@@ -32,7 +32,10 @@ body.pelij .card,body.pelij #avP{display:none!important}
   const nombrar=tx=>NOMBRES.reduce((a,[de,a2])=>a.split(de).join(a2),tx);
   const E=()=>window.SENDA_ESCENA||{};
   function tramo(){ return cap&&cap.tramos[i]; }
-  function empezarTramo(){ const tr=tramo(); if(!tr){ terminar(true); return; } t=0; txt=null; PL=null; sub.style.opacity=0;
+  function empezarTramo(){ const tr=tramo(); if(!tr){ terminar(true); return; }
+    /* el tramo se rueda en otra página (p. ej. el cap. 4 pasa de la casa a las ruinas y a la finca): se sigue allí desde este tramo */
+    const op=E().otraPagina&&E().otraPagina(tr); if(op&&capURL){ try{ sessionStorage.setItem('sendaPeli',JSON.stringify({url:capURL,i,comoPeli,n:cap.capitulo})); }catch(e){} callar(); location.href=op+'#cap'+cap.capitulo+'@'+i; return; }
+    t=0; txt=null; PL=null; sub.style.opacity=0;
     tit.textContent='Cap. '+cap.capitulo+' · '+cap.titulo+' — '+(tr.titulo||'');
     jug=tr.tipo==='jugable'&&!comoPeli; O.classList.toggle('jug',jug); document.body.classList.toggle('peli',!jug); document.body.classList.toggle('pelij',jug); hechos={};
     try{ E().preparar&&E().preparar(tr,cap,{comoPelicula:tr.tipo==='jugable'&&comoPeli}); }catch(e){ console.warn('escena',e); } if(jug) pintarPts(); }
@@ -60,7 +63,8 @@ body.pelij .card,body.pelij #avP{display:none!important}
     const fin=cap; cerrar(); if(completo&&fin){ try{ E().alTerminar&&E().alTerminar(fin); }catch(e){} } if(completo&&cap&&window.SENDA_AVENTURA) SENDA_AVENTURA.aviso('Fin del capítulo '+cap.capitulo+(cap.siguiente?' · sigue en el '+cap.siguiente.capitulo:'')); cap=null; }
   O.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; if(b.dataset.a==='voz'){ VOZ=!VOZ; try{ localStorage.setItem('sendaVoz',VOZ?'1':'0'); }catch(e){} pintarVoz(); if(!VOZ) callar(); else if(txt) decir(nombrar(txt.texto)); return; } if(b.dataset.a==='saltar'){ if(jug) return; callar(); finTramo(); } else if(b.dataset.a==='salir') terminar(false); });
   addEventListener('keydown',e=>{ if(!cap||jug) return; if(e.code==='Escape') terminar(false); if(e.code==='Space'||e.code==='Enter'){ e.preventDefault(); callar(); finTramo(); } },true);
-  function reproducir(c){ if(c.modo==='mixto'&&!c._elegido){ elegir(c); return; } cap=c; i=0; NOMBRES=(c.enPantalla||[]).concat((c.personajes||[]).filter(p=>p.nombreEnCapitulo&&p.nombreEnPantalla).map(p=>[p.nombreEnCapitulo,p.nombreEnPantalla])); /* frases enteras primero, luego nombres sueltos */ pintarVoz(); last=performance.now(); O.style.display='block'; document.body.classList.add('peli'); empezarTramo(); cancelAnimationFrame(raf); raf=requestAnimationFrame(frame); }
+  let capURL=null;
+  function reproducir(c,desde){ if(c.modo==='mixto'&&!c._elegido){ elegir(c); return; } cap=c; i=desde|0; NOMBRES=(c.enPantalla||[]).concat((c.personajes||[]).filter(p=>p.nombreEnCapitulo&&p.nombreEnPantalla).map(p=>[p.nombreEnCapitulo,p.nombreEnPantalla])); /* frases enteras primero, luego nombres sueltos */ pintarVoz(); last=performance.now(); O.style.display='block'; document.body.classList.add('peli'); empezarTramo(); cancelAnimationFrame(raf); raf=requestAnimationFrame(frame); }
   // capítulo mixto: verlo (y escucharlo) como película, o jugar sus tramos con tu ficha
   function elegir(c){ O.style.display='block'; document.body.classList.add('peli'); ELG.style.display='flex'; O.querySelector('.ctl').style.display='none';
     ELG.innerHTML='<b>Cap. '+c.capitulo+' · '+esc(c.titulo)+'</b><span>Tiene tramos que se pueden jugar con tu ficha. ¿Cómo lo quieres?</span>'+
@@ -115,6 +119,10 @@ body.pelij .card,body.pelij #avP{display:none!important}
     if(P.per&&P.p&&e.ocluye){ P.oc=(e.ocluye(c,m)?(P.oc||0)+dt:0); if(P.oc>0.6&&t-ultCorte>1.5) encuadre(P.p,null,true); } }
   function cargar(url){ return fetch(url,{cache:'no-cache'}).then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); }); }
   function montar(){ document.body.appendChild(O); }
+  // llegada desde otra página a mitad de capítulo: pagina.html#capN@tramo (el resto lo guarda sessionStorage). Empieza cuando la escena ha cargado
+  addEventListener('load',()=>{ const m=/^#cap(\d+)@(\d+)$/.exec(location.hash); if(!m) return; let s=null; try{ s=JSON.parse(sessionStorage.getItem('sendaPeli')||'null'); }catch(e){} if(!s||s.n!==+m[1]) return;
+    let ya=false; const go=()=>{ if(ya) return; ya=true; capURL=s.url; cargar(s.url).then(c=>{ c._elegido=true; comoPeli=!!s.comoPeli; reproducir(c,+m[2]); }).catch(()=>{}); };
+    if(window.SENDA_CARGA&&!SENDA_CARGA.lista()){ addEventListener('senda-cargada',()=>setTimeout(go,400)); setTimeout(go,40000); } else setTimeout(go,1500); });
   if(document.readyState==='loading') addEventListener('DOMContentLoaded',montar); else montar();
-  window.SENDA_PELICULA={reproducir, cargar, jugar:url=>cargar(url).then(reproducir), get activo(){ return !!cap; }, _encuadre:encuadre, get _plano(){ return PL; }};
+  window.SENDA_PELICULA={reproducir, cargar, jugar:url=>{ capURL=url; return cargar(url).then(c=>reproducir(c)); }, get activo(){ return !!cap; }, _encuadre:encuadre, get _plano(){ return PL; }};
 })();

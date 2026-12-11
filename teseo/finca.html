@@ -717,6 +717,7 @@ const CAP5=(()=>{ const G=new THREE.Group(); scene.add(G); const dk=cm(0x2a2218)
   const L=(a,b,k)=>a+(b-a)*Math.max(0,Math.min(1,k));
   let P=null, lluvia0=null;
   const PRE={
+    cap04_calzada:{cam:[68,1.7,97],viaje:[68,1.8,73],mira:[68,3.6,48],hac:{de:[68,93],a:[68,61.5],an:'Walk_Loop'},lap:true}, /* cap. 4: por la calzada hasta la casa colonial, que es esta mansión */
     cap05_la_mansion:{lluvia:true,cam:[68,1.7,92],viaje:[68,1.8,66],mira:[68,4,48],hac:{de:[68,88],a:[68,60.6],an:'Walk_Loop'},tot:[68,58.3,Math.PI]},
     cap05_la_casita:{cam:[101.5,1.7,78],mira:[95,1.6,65],tot:{de:[99.5,73],a:[95.6,67.2]},hac:{de:[100.5,75],a:[96.8,68.6],an:'Walk_Loop'}},
     cap05_el_taller:{jug:[106,64.2,0],peli:{cam:[108.6,1.75,64.2],mira:[106,1.0,59.3],hac:{de:[106.2,60.2],an:'Idle_Loop',ry:0}}},
@@ -766,10 +767,12 @@ const CAP5=(()=>{ const G=new THREE.Group(); scene.add(G); const dk=cm(0x2a2218)
   const poner6=(G,m,ok)=>{ G.visible=!!m&&ok; if(!m||!ok) return; G.position.set(m.de[0],m.y||0,m.de[1]); if(m.ry!=null) G.rotation.y=m.ry; an(G,m.an||'Idle_Loop'); };
   const ALIAS={Hit_Knockback:'Hit_Chest'};
   function ponerIsthar(k){ IST.visible=!!k&&okI; if(!k) return; const pos={capsula:[148.6,116.4,0.6],arrastra:[146.4,113.6,0.6],tras:[146,114,0.75],trocha:[124,92.3,2.3]}[k]; IST.position.set(pos[0],0,pos[1]); IST.rotation.y=pos[2]; an(IST,'LayToIdle',{congelar:0}); }
+  const LAPF=new THREE.Group(); { const k=new THREE.MeshStandardMaterial({color:0x22252a,roughness:0.5,metalness:0.4}), sc=new THREE.MeshBasicMaterial({color:0x3a7aff}); const b=new THREE.Mesh(new THREE.BoxGeometry(0.34,0.02,0.24),k); LAPF.add(b); const t=new THREE.Mesh(new THREE.BoxGeometry(0.34,0.23,0.015),k); t.position.set(0,0.11,-0.12); t.rotation.x=-0.25; LAPF.add(t); const s2=new THREE.Mesh(new THREE.PlaneGeometry(0.31,0.19),sc); s2.position.set(0,0.112,-0.11); s2.rotation.x=-0.25; LAPF.add(s2); LAPF.userData.scr=sc; } LAPF.visible=false; scene.add(LAPF); /* el portátil de Luis, en las manos del Hacedor (cap. 4) */
   window.SENDA_ESCENA={
+    otraPagina(tr){ return /^cap04_/.test(tr.id)&&!PRE[tr.id]?(tr.id==='cap04_desconexion'?'tierra.html':'ruinas.html'):null; },
     preparar(tr,cap,o){ if(MJ.userData.casco) MJ.userData.casco.visible=/^cap06_(el_piloto|disparo|de_vuelta|el_casco)$/.test(tr.id); let p=PRE[tr.id]; if(p&&o&&o.comoPelicula&&p.peli) p=Object.assign({},p.peli); P=p; if(!p) return; p._t=0; delete p._rw; if(p.hac){ delete p.hac._q; delete p.hac._r; } if(p.tot&&!Array.isArray(p.tot)) delete p.tot._r;
       if(lluvia0===null) lluvia0=RAIN; if(!!p.lluvia!==RAIN) document.getElementById('brain').click();
-      met.visible=!!p.meteoro; TOT.visible=!!p.tot; HAC.visible=!!p.hac&&okH; ponerIsthar(p.isthar);
+      met.visible=!!p.meteoro; LAPF.visible=!!p.lap&&okH; TOT.visible=!!p.tot; HAC.visible=!!p.hac&&okH; ponerIsthar(p.isthar);
       C6.visible=!!p.c6; NAVES.forEach(n=>n.visible=false); LASER.forEach(m=>m.visible=false); DISP.visible=false; PARI.visible=!!p.pari; SILLA.visible=!!p.silla; if(p.silla){ SILLA.position.set(p.silla[0],0.35,p.silla[1]); SILLA.rotation.y=p.silla[2]; } BOTI.visible=!!p.boti; if(p.boti) BOTI.position.set(57.75,UF+0.7,35.75);
       avesCap6(!!p.aves); if(p.aves) p.aves.forEach((q,i)=>{ const a=AVES6[i]; if(!a||!q[0]) return; a.visible=true; a.position.set(q[0],0,q[1]); a.rotation.y=-0.9; }); armas(!!p.armas);
       poner6(MJ,p.mj,okM); if(p.ist) poner6(IST,p.ist,okI); if(p.tot&&!Array.isArray(p.tot)&&!p.tot.a){ TOT.position.set(p.tot.de[0],p.tot.y!=null?p.tot.y:groundY(p.tot.de[0],p.tot.de[1]),p.tot.de[1]); if(p.tot.ry!=null) TOT.rotation.y=p.tot.ry; an(TOT,p.tot.an||'idle'); }
@@ -779,6 +782,7 @@ const CAP5=(()=>{ const G=new THREE.Group(); scene.add(G); const dk=cm(0x2a2218)
       if(p.tot){ const t=Array.isArray(p.tot)?p.tot:null; if(t){ TOT.position.set(t[0],groundY(t[0],t[1]),t[1]); TOT.rotation.y=t[2]; } else if(p.tot.a) TOT.position.set(p.tot.de[0],0,p.tot.de[1]); }
       if(p.hac){ HAC.position.set(p.hac.de[0],p.hac.y||0,p.hac.de[1]); if(p.hac.ry!=null) HAC.rotation.y=p.hac.ry; an(HAC,p.hac.an); } },
     tick(dt,t,tr){ const p=P; if(!p) return; const D=tr.duracionS||30;
+      if(LAPF.visible){ const r=HAC.rotation.y; LAPF.position.set(HAC.position.x-Math.sin(r)*0.32,HAC.position.y+1.02,HAC.position.z-Math.cos(r)*0.32); LAPF.rotation.y=r+Math.PI; LAPF.userData.scr.color.setHex(Math.random()<0.1?0xbfe0ff:0x3a7aff); }
       humo.forEach(h=>{ const f=(h.userData.f+t*0.08)%1; h.position.set(150+f*1.5,0.8+f*7,118+f*0.6); h.scale.setScalar(0.5+f*2.2); h.material.opacity=0.35*(1-f); });
       if(p.c6){ humo6.forEach(h=>{ const f=(h.userData.f+t*0.06)%1; h.position.set(125+f*2,1+f*16,124+f*1.2); h.scale.setScalar(0.8+f*3.2); h.material.opacity=0.5*(1-f); });
         if(p.naves){ const k=(t-6)/12; NAVES.forEach((n,i)=>{ const kk=k-i*0.04; n.visible=kk>0&&kk<1; n.position.set(L(62,150,kk),L(30,16,kk)+Math.sin(kk*9+i)*1.5,L(36,140,kk)+(i-1)*3); n.lookAt(n.position.x+8.8,n.position.y-1.4,n.position.z+10.4); });
@@ -798,14 +802,14 @@ const CAP5=(()=>{ const G=new THREE.Group(); scene.add(G); const dk=cm(0x2a2218)
       if(v.personaje==='totovia') return TOT.visible?{x:TOT.position.x,y:TOT.position.y,z:TOT.position.z,ry:TOT.rotation.y,alto:1.74}:null;
       if(v.personaje==='isthar') return IST.visible?(P&&P.ist?{x:IST.position.x,y:IST.position.y,z:IST.position.z,ry:IST.rotation.y,alto:alto(IST,1.62)}:{x:IST.position.x,y:0,z:IST.position.z,alto:0.35,cam:null}):null;
       if(v.personaje==='luis') return P&&P.aves&&AVES6[0]&&AVES6[0].visible?{x:AVES6[0].position.x,y:1.9,z:AVES6[0].position.z}:{x:106,y:1.2,z:59.3}; /* cap. 6: Luis llega montado en las aves */
-      const O={'túnica vieja de buena factura':TOT.visible?[TOT.position.x,1.1,TOT.position.z]:null,'chatarra, pequeños electrodomésticos, cables y piezas de robots':[108.5,1.0,59.0],'manuales de los Antiguos':[105.2,1.0,59.0],'cuerpo DummyBot de Luis':[106,1.2,59.3],
+      const O={'calzada empedrada':[68,0.1,78],'casa colonial al final de la calzada':[68,4.2,52],'ventana con cortina de la casa colonial':[61.6,1.8,53.2],'portátil de Luis':LAPF.visible?LAPF.position.toArray():null,'túnica vieja de buena factura':TOT.visible?[TOT.position.x,1.1,TOT.position.z]:null,'chatarra, pequeños electrodomésticos, cables y piezas de robots':[108.5,1.0,59.0],'manuales de los Antiguos':[105.2,1.0,59.0],'cuerpo DummyBot de Luis':[106,1.2,59.3],
         'estela del meteoro en el cielo':met.visible?[met.position.x,met.position.y,met.position.z]:[110,30,130],'cápsula de salvamento con vapores (cap. 5)':[150,1.0,118],
         'vegetación densa':[119.5,1.2,88.5],'refugio improvisado de ramas (cap. 6)':[123.4,0.7,90.9],'parihuelas improvisadas (cap. 6)':PARI.visible?[H.x-Math.sin(HAC.rotation.y)*1.3,0.8,H.z-Math.cos(HAC.rotation.y)*1.3]:null,
         'tres naves en formación y disparos láser en el cielo (cap. 6)':NAVES[0].visible?NAVES[0].position.toArray():[118,24,108],'columna de humo negro sobre el bosque (cap. 6)':[125.5,9,124.6],'restos humeantes de la nave estrellada (cap. 6)':[121.5,1.0,127.4],
         'casco cerrado del piloto (cap. 6)':MJ.visible?[MJ.position.x,MJ.position.y+1.62,MJ.position.z]:null,'casco del piloto (cap. 6)':MJ.visible?[MJ.position.x,MJ.position.y+1.2,MJ.position.z]:null,'arma de energía (cap. 6)':HAC.visible?[H.x+0.25,1.3,H.z-0.5]:null,
         'cama cómoda del cuarto de pensar (cap. 6)':[56.3,UF+0.6,36.5],'botiquín (cap. 6)':[57.75,UF+0.7,35.75],'juego de té (cap. 6)':[59,0.85,47.5],'ventana del salón hacia la casita (cap. 6)':[61.6,1.8,53.2]}[v.objeto];
       if(O) return {x:O[0],y:O[1],z:O[2],r:{'cápsula de salvamento con vapores (cap. 5)':2.2,'túnica vieja de buena factura':0.5}[v.objeto]||0};
-      const L={'Mansión':[68,4,47,[62.5,2.4,66]],'Casita':[95,1.6,64.8,[101.5,1.8,77]],'Jardín delantero':[68,1,62,[63,2.6,70]],'Jardín de la casita':[100,1,72,[106,2.2,79]],'Taller':[108,1,62,[106,1.8,65.6]],'Jungla':[136,1,105,[129,1.8,96.5]],'Refugio':[123.8,0.8,91.6,[127.6,1.9,97]],'Dormitorio de Isthar':[56.4,UF+1,51.6,[61.6,UF+2.1,49.6]],'Nave estrellada':[121.5,1.2,127.6,[128.4,2.6,136]],'Vestíbulo':[71,1.4,47,[64.2,2.6,51.8]],'Cuarto de pensar':[57.5,UF+1,36.8,[62,UF+2.2,39]],'Salón del té':[59,1.2,47.5,[56.2,2.4,44.2]]}[v.lugar];
+      const L={'Calzada':[68,1,77,[70.6,1.9,85]],'Mansión':[68,4,47,[62.5,2.4,66]],'Casita':[95,1.6,64.8,[101.5,1.8,77]],'Jardín delantero':[68,1,62,[63,2.6,70]],'Jardín de la casita':[100,1,72,[106,2.2,79]],'Taller':[108,1,62,[106,1.8,65.6]],'Jungla':[136,1,105,[129,1.8,96.5]],'Refugio':[123.8,0.8,91.6,[127.6,1.9,97]],'Dormitorio de Isthar':[56.4,UF+1,51.6,[61.6,UF+2.1,49.6]],'Nave estrellada':[121.5,1.2,127.6,[128.4,2.6,136]],'Vestíbulo':[71,1.4,47,[64.2,2.6,51.8]],'Cuarto de pensar':[57.5,UF+1,36.8,[62,UF+2.2,39]],'Salón del té':[59,1.2,47.5,[56.2,2.4,44.2]]}[v.lugar];
       return L?{x:L[0],y:L[1],z:L[2],cam:L[3]}:null; },
     ocluye(p,m){ return ocluido(p,m,[HAC,TOT,IST,MJ,C6,SILLA,...AVES6]); },
     camara(p,m){ window.__peliCam=true; cam.position.set(p[0],p[1],p[2]); cam.lookAt(m[0],m[1],m[2]); },
@@ -815,8 +819,9 @@ const CAP5=(()=>{ const G=new THREE.Group(); scene.add(G); const dk=cm(0x2a2218)
       if(q==='totovia'){ if(!anda) an(TOT,n); return; }
       if(q==='hacedor'){ if(anda){ if(!P||(P.hac&&P.hac._r)||P._rw||!window.SENDA_MODELO||!SENDA_MODELO.ruta) return; const r=HAC.rotation.y, x0=HAC.position.x, z0=HAC.position.z; P._rw=SENDA_MODELO.ruta(HAC,[[x0,z0],[x0-Math.sin(r)*2.4,z0-Math.cos(r)*2.4]],{anim:n}); return; } if((P&&P._rw&&P._rw.andando)||(P&&P.hac&&P.hac._r&&P.hac._r.andando)) return; an(HAC,n); } /* nunca anda en el sitio: si un plano pide andar, da unos pasos */
       else if(q==='isthar'&&!anda) an(IST,n); },
-    alTerminar(c){ if(c&&c.capitulo===5&&window.SENDA_PELICULA) setTimeout(()=>SENDA_PELICULA.jugar('capitulos/cap_06.json'),1200); }, /* el 6 sigue aquí mismo */
-    salir(){ window.__peliCam=false; P=null; met.visible=TOT.visible=HAC.visible=IST.visible=MJ.visible=C6.visible=SILLA.visible=BOTI.visible=PARI.visible=DISP.visible=false; NAVES.concat(LASER,AVES6).forEach(n=>n.visible=false); armas(false); if(lluvia0!==null&&RAIN!==lluvia0) document.getElementById('brain').click(); lluvia0=null; }
+    alTerminar(c){ if(c&&c.capitulo===4&&window.SENDA_PELICULA){ if(window.SENDA_AVENTURA) SENDA_AVENTURA.aviso('La casa colonial es la finca de Totovía: sigue el capítulo 5'); setTimeout(()=>SENDA_PELICULA.jugar('capitulos/cap_05.json'),2600); return; }
+      if(c&&c.capitulo===5&&window.SENDA_PELICULA) setTimeout(()=>SENDA_PELICULA.jugar('capitulos/cap_06.json'),1200); }, /* el 6 sigue aquí mismo */
+    salir(){ window.__peliCam=false; P=null; LAPF.visible=false; met.visible=TOT.visible=HAC.visible=IST.visible=MJ.visible=C6.visible=SILLA.visible=BOTI.visible=PARI.visible=DISP.visible=false; NAVES.concat(LASER,AVES6).forEach(n=>n.visible=false); armas(false); if(lluvia0!==null&&RAIN!==lluvia0) document.getElementById('brain').click(); lluvia0=null; }
   };
   return {G};
 })();
