@@ -1,0 +1,124 @@
+{
+  "id": "predator_escena1",
+  "modulo": "Predator N-5.2 — Las guerras secretas",
+  "titulo": "Escena 1 · El callejón",
+  "fuente": "Quick Starter Predator N-5.2; textos y tiradas de JUEGO_QS/modules/predator_n52 (callejon, decision, esconderse, persecucion, combate_inicial, finales). Posiciones 3D: predator.html.",
+  "nota": "Coordenadas en metros. El callejón va a lo largo de +Z desde la calle (z < 0). Las tiradas usan SENDA_REGLAS; «ayuda» = tirada colaborativa del CAP03 (todos tiran y se suman los grados, también los negativos).",
+  "inicio": { "x": 0.2, "z": 15, "yaw": 0 },
+  "intro": "Es una tarde gris de entre semana. Caminas por una calle cualquiera cuando los oyes: disparos secos, cerca. La gente echa a correr; no hay sirenas. Te metes en un callejón estrecho entre cubos de basura y cajas, esperando a que pase. Los disparos suenan cada vez más cerca. Algo cae pesadamente sobre unas bolsas junto a la entrada del callejón. Luego, pasos metálicos, rápidos, que pasan de largo y se alejan. Cuando te asomas, ves a un hombre de mediana edad tirado entre la basura, sangrando de la cabeza y el pecho. No se mueve. Tiene el puño apretado, y entre los dedos asoma algo de color rojo oscuro.",
+  "puntos": [
+    {
+      "id": "cuerpo", "etiqueta": "Hombre caído", "x": -1.9, "z": 2.6, "radio": 2.2,
+      "acciones": [
+        { "id": "mirar", "texto": "Examinar el cuerpo", "si": { "no": ["cuerpo_examinado"] },
+          "tirada": { "habilidad": "Diagnóstico", "alternativa": "Percepción", "dificultad": -10, "etiqueta": "Examinar el cuerpo (Difícil)", "ayuda": true },
+          "exito": { "flags": ["cuerpo_examinado"], "pistas": ["La muerte fue un disparo limpio y profesional: una ejecución, no un atraco."],
+            "texto": "No es un robo que salió mal. El disparo es limpio, colocado. A este hombre lo han ejecutado. En el puño aprieta un chip pequeño, de un tipo que no reconoces: no encaja en ninguna ranura común." },
+          "fallo": { "flags": ["cuerpo_examinado"],
+            "texto": "La sangre y la confusión no dejan ver mucho más: hay una herida en la cabeza y otra en el pecho, nada más claro. Aun así, se ve que aprieta algo pequeño en el puño." } },
+        { "id": "mirar_otra", "texto": "Mirarlo otra vez", "si": { "todos": ["cuerpo_examinado"] },
+          "siempre": { "texto": "Ya lo has examinado. Un disparo limpio, colocado. Le han ejecutado." } },
+        { "id": "coger", "texto": "Registrarle", "si": { "todos": ["cuerpo_examinado"], "no": ["chip_cogido"] },
+          "siempre": { "flags": ["chip_cogido"], "objetos": ["Chip (logo CHAFRY CORP)", "Cartera con documentación de Arthur Dicking", "Tarjeta con 940 PC", "Tarjeta-llave electrónica"],
+            "texto": "Le abres la mano con cuidado. Un chip pequeño, con el logo de CHAFRY CORP grabado. Junto al cuerpo: una cartera a nombre de Arthur Dicking, una tarjeta con 940 PC y una tarjeta-llave electrónica." } },
+        { "id": "coger_antes", "texto": "Registrarle", "si": { "no": ["cuerpo_examinado"] },
+          "siempre": { "texto": "Prefieres mirar antes de tocar nada: podría haber algo que se te escape." } },
+        { "id": "hablar", "texto": "Hablarle", "siempre": { "texto": "No responde. Está muerto." } }
+      ]
+    },
+    {
+      "id": "cobertura", "etiqueta": "Contenedores y cajas", "x": 1.6, "z": 8.2, "radio": 2.4,
+      "acciones": [
+        { "id": "mirar", "texto": "Mirar la cobertura",
+          "siempre": { "flags": ["cobertura_vista"], "pistas": ["Cobertura disponible: contenedores y cajas apiladas junto al callejón."],
+            "texto": "Contenedores metálicos y cajas apiladas. Si esto se pone feo, ahí podrías cubrirte." } }
+      ]
+    },
+    {
+      "id": "salida", "etiqueta": "Boca del callejón", "x": 0, "z": 0.8, "radio": 2.6,
+      "acciones": [
+        { "id": "mirar", "texto": "Mirar la calle", "si": { "no": ["perseguidores_detectados"] },
+          "siempre": { "texto": "La boca del callejón da a una calle en penumbra. No se ve movimiento, de momento." } },
+        { "id": "salir", "texto": "Salir a la calle", "si": { "no": ["perseguidores_detectados"] },
+          "tirada": { "habilidad": "Percepción", "alternativa": "Alerta", "dificultad": 0, "etiqueta": "Darte cuenta a tiempo (Normal)" },
+          "exito": { "flags": ["perseguidores_detectados"], "pistas": ["Dos figuras metálicas cierran las dos salidas de la manzana."], "decision": "Perseguidores detectados en la boca del callejón.", "ir": "decision",
+            "texto": "Antes de dar dos pasos, algo te hace pararte: un reflejo metálico al fondo de la calle. Ahora que te fijas, son dos figuras, demasiado rígidas para ser normales, con algo en las manos que no es un teléfono. No solo vienen hacia aquí: se están abriendo para cerrar las dos salidas de la manzana." },
+          "fallo": { "flags": ["perseguidores_detectados"], "decision": "Perseguidores detectados en la boca del callejón.", "ir": "decision",
+            "texto": "Sales del callejón sin pensarlo demasiado. Un segundo tarde: dos figuras giran la esquina, directas hacia ti. No hay tiempo de estudiarlas." } },
+        { "id": "decidir", "texto": "Enfrentarte a lo que viene", "si": { "todos": ["perseguidores_detectados"] }, "siempre": { "ir": "decision" } }
+      ]
+    }
+  ],
+  "decision": {
+    "texto": "Dos siluetas cierran el paso. Se mueven demasiado sincronizadas para ser policía, demasiado calladas para ser una pandilla. Tienes segundos para decidir qué haces.",
+    "opciones": [
+      { "id": "huir", "texto": "HUIR", "decision": "Decisión: HUIR", "ir": "persecucion" },
+      { "id": "luchar", "texto": "LUCHAR", "decision": "Decisión: LUCHAR", "ir": "combate" },
+      { "id": "esconder", "texto": "ESCONDERSE", "decision": "Decisión: ESCONDERSE", "ir": "esconder" }
+    ],
+    "votacion": "Con varios jugadores vota cada uno; gana la mayoría y, si hay empate, decide quien abrió la partida (propuesta, no está en el módulo)."
+  },
+  "esconder": {
+    "texto": "Te lanzas tras los contenedores, conteniendo la respiración. Los pasos metálicos se acercan, lentos, metódicos. Están registrando el callejón centímetro a centímetro.",
+    "accion": "Contener la respiración (Sigilo)",
+    "tirada": { "habilidad": "Sigilo", "dificultad": -10, "etiqueta": "Pasar desapercibido (Difícil)" },
+    "grupo": "Con varios jugadores, cada uno tira por su cuenta: basta con que falle uno para que los encuentren (propuesta).",
+    "exito": { "decision": "Esconderse: éxito, perseguidores despistados.", "final": "escondido",
+      "texto": "Uno de ellos se detiene a menos de un metro. El reflejo de sus ojos barre la cobertura sin encontrarte. Tras un instante que dura una eternidad, ambos se alejan hacia la calle principal. Cuando el silencio vuelve, te permites respirar y notas algo duro en el bolsillo: la tarjeta-llave del muerto." },
+    "fallo": { "decision": "Esconderse: fallo, descubierto, combate forzado.", "ir": "combate",
+      "texto": "Una lata rueda bajo tu pie. Los dos giran a la vez, directos hacia el escondite. No hay más remedio: te han encontrado." }
+  },
+  "persecucion": {
+    "texto": "Echas a correr por las calles de atrás. Detrás, pasos metálicos que no se cansan. Llega al refugio o a un vehículo antes de que te alcancen.",
+    "celda": 4,
+    "origen": { "x": 60, "z": -10 },
+    "mapa": [[1,1,1,1,1,1,1,1,1,1],[1,0,0,1,0,0,0,1,3,1],[1,0,0,1,0,5,0,1,0,1],[1,0,0,0,0,5,0,0,0,1],[1,2,2,1,0,1,1,2,0,1],[1,0,0,0,0,0,0,1,0,1],[1,0,1,1,1,1,0,1,0,1],[1,0,1,0,0,1,0,0,0,1],[1,0,0,0,4,1,0,1,1,1],[1,1,1,1,1,1,1,1,1,1]],
+    "muros": { "1": "hormigón", "2": "ladrillo", "5": "metal" },
+    "salida": { "x": 4.5, "y": 2.5 },
+    "perseguidor": { "x": 8.5, "y": 1.5, "velocidad": 0.62, "alcanza": 0.7 },
+    "nota": "Mapa, puntos y metas del módulo (callejon_entorno). Velocidades del módulo: jugador 0,045 y perseguidor 0,028 celdas por paso → el perseguidor va al 62 % de tu paso. Las pausas y acelerones en pasos de 60 por segundo.",
+    "puntos": [
+      { "id": "puerta", "x": 4.5, "y": 3.5, "etiqueta": "Forzar la puerta",
+        "tirada": { "habilidad": "Seguridad", "alternativa": "Tecnológica", "dificultad": -10, "etiqueta": "Forzar la puerta (Difícil)", "ayuda": true },
+        "exito": { "texto": "La cerradura cede. Ganas terreno.", "flags": ["puerta_forzada"], "pausa": 60 },
+        "fallo": { "texto": "La cerradura no cede. Pierdes un instante precioso.", "acelera": 30 } },
+      { "id": "contenedor", "x": 1.5, "y": 5.5, "etiqueta": "Esconderte tras el contenedor",
+        "tirada": { "habilidad": "Sigilo", "dificultad": 0, "etiqueta": "Esconderte un instante (Normal)" },
+        "exito": { "texto": "Te pegas al metal frío. El perseguidor duda de rumbo y pierde el paso.", "pausa": 90 },
+        "fallo": { "texto": "No hay tiempo de esconderse bien: sigue tu rastro.", "acelera": 20 } },
+      { "id": "cruce", "x": 6.5, "y": 5.5, "etiqueta": "Buscar el atajo",
+        "tirada": { "habilidad": "Alerta", "alternativa": "Percepción", "dificultad": 0, "etiqueta": "Encontrar la ruta más rápida (Normal)", "ayuda": true },
+        "exito": { "texto": "Reconoces el cruce: un atajo entre contenedores te ahorra distancia.", "pausa": 45 },
+        "fallo": { "texto": "Dudas de ruta un segundo de más.", "acelera": 15 } },
+      { "id": "verja", "x": 8.5, "y": 7.5, "etiqueta": "Saltar la verja",
+        "tirada": { "habilidad": "Atlética", "dificultad": -10, "etiqueta": "Saltar la verja (Difícil)", "ayuda": true },
+        "exito": { "texto": "Saltas limpio y sigues corriendo.", "pausa": 50 },
+        "fallo": { "texto": "Te enganchas en la verja y pierdes el equilibrio un momento.", "acelera": 25 } }
+    ],
+    "metas": {
+      "3": { "id": "refugio", "etiqueta": "Refugio", "final": "refugio" },
+      "4": { "id": "vehiculo", "etiqueta": "Puentear el coche",
+        "tirada": { "habilidad": "Tecnológica", "dificultad": -10, "etiqueta": "Puentear el vehículo (Difícil)", "ayuda": true },
+        "exito": { "final": "vehiculo" }, "fallo": { "ir": "combate", "texto": "El motor tose y se calla. Los pasos metálicos ya están aquí." } }
+    },
+    "alcanzado": { "ir": "combate", "decision": "Persecución: alcanzado por el perseguidor.", "texto": "Una mano metálica te agarra del hombro y te lanza contra la pared. No hay salida: toca pelear." }
+  },
+  "combate": {
+    "texto": "Las figuras metálicas cierran el paso. Empieza el combate.",
+    "enemigo": "ejecutor_mort",
+    "porJugadores": { "1": 2, "2": 3, "3": 4, "4": 6, "5": 6, "6": 6 },
+    "coberturas": [ { "id": "cajas", "etiqueta": "Cajas apiladas", "nivel": "parcial" }, { "id": "contenedor", "etiqueta": "Contenedor metálico", "nivel": "solida" } ],
+    "victoria": { "decision": "Combate: victoria, los ejecutores corporativos caen.", "final": "victoria" },
+    "huida": { "decision": "Combate: huida a mitad de combate.", "ir": "persecucion" },
+    "muerteConPuntoEpico": { "decision": "Combate: «Parecía que había muerto», Punto Épico gastado.", "final": "casi_muerto" },
+    "muerte": { "decision": "Combate: derrota.", "final": "muerte" }
+  },
+  "finales": {
+    "refugio": { "titulo": "A salvo, por ahora", "texto": "Cierras la puerta del refugio de un golpe y te dejas caer contra la pared, sin aliento. Fuera, los pasos metálicos se alejan, indecisos. Has escapado del callejón, pero el chip que llevas encima dice CHAFRY CORP, y algo te dice que esto no ha hecho más que empezar.", "sigue": "Rastrear la tarjeta" },
+    "vehiculo": { "titulo": "La calle queda atrás", "texto": "El motor arranca al segundo intento. Aceleras entre callejones estrechos, dejando atrás las luces del perseguidor en el retrovisor. En el asiento del copiloto, el chip de Arthur Dicking sigue ahí, esperando a que alguien decida qué hacer con él.", "sigue": "Rastrear la tarjeta" },
+    "escondido": { "titulo": "Nadie te ha visto", "texto": "Esperas hasta que el callejón vuelve a ser solo un callejón. La tarjeta-llave pesa en el bolsillo más de lo que debería. Detrás de los edificios hay un aparcamiento; quizá allí haya algo que la abra.", "sigue": "El aparcamiento trasero" },
+    "victoria": { "titulo": "Silencio en el callejón", "texto": "Los ejecutores corporativos caen. El silencio que deja el último disparo es peor que el ruido. No van a tardar en mandar a otros: lo que lleve encima el muerto vale mucho para alguien.", "sigue": "El aparcamiento trasero" },
+    "casi_muerto": { "titulo": "Parecía que habías muerto", "texto": "El mundo se apaga de golpe. Cuando vuelves en ti, sigues en el suelo del callejón, el pecho ardiendo, pero vivo. Alguien, o algo, decidió que tu historia no terminaba aquí.", "sigue": "Rastrear la tarjeta" },
+    "muerte": { "titulo": "Fin de la partida", "texto": "El disparo no da lugar a una segunda oportunidad. Tu historia con La Senda de los Errantes termina en un callejón cualquiera, un martes lluvioso, con un chip que ya no significa nada para ti.", "definitivo": true }
+  }
+}

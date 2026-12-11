@@ -1,0 +1,97 @@
+{
+  "id": "drago",
+  "nombre": "Drago",
+  "corto": "Drago",
+  "rol": "Mercenario (Combatiente)",
+  "fuente": "Pregenerado del Quick Starter Predator N-5.2",
+  "leyenda": {
+    "QS": "Quick Starter Predator N-5.2, vía JUEGO_QS/modules/predator_n52 (characters.json / enemies.json)",
+    "Inventado": "propuesto para el combate 3D: no está en el módulo; revisar"
+  },
+  "pvBase": 20,
+  "iniciativa": 45,
+  "esquivar": 43,
+  "alerta": 30,
+  "movimiento": 15,
+  "alto": 1.78,
+  "habilidades": {
+    "arma_cc_corta": 59,
+    "distancia_media": 48,
+    "arma_cc_media": 44,
+    "arma_cc_larga": 44,
+    "distancia_corta": 43,
+    "distancia_larga": 43,
+    "atletica": 50,
+    "tecnologica": 43,
+    "iniciativa": 45,
+    "esquivar": 43,
+    "sin_armas": 40,
+    "alerta": 30,
+    "academicas": 30,
+    "social": 30,
+    "percepcion": 30,
+    "sigilo": 30,
+    "diagnostico": 20,
+    "investigacion": 25
+  },
+  "blindaje": {
+    "cabeza": 3,
+    "torso": 3,
+    "brazos": 2,
+    "piernas": 2
+  },
+  "armas": [
+    {
+      "id": "subfusil",
+      "nombre": "Subfusil",
+      "tipo": "distancia",
+      "habilidad": "distancia_media",
+      "danio": 3,
+      "pen": 0,
+      "alcance": 40,
+      "modos": [
+        "tiro",
+        "rafaga",
+        "cargador"
+      ],
+      "cargador": 30,
+      "reservas": 2,
+      "mira": false
+    },
+    {
+      "id": "machete",
+      "nombre": "Machete",
+      "tipo": "cc",
+      "habilidad": "arma_cc_corta",
+      "danio": 4,
+      "pen": 0,
+      "alcance": 1.6
+    }
+  ],
+  "objetos": {
+    "medikit": 0
+  },
+  "puntosEpicos": 3,
+  "atributos": {
+    "AGI": 45,
+    "CON": 30,
+    "FUE": 45,
+    "HAB": 40,
+    "CAR": 25,
+    "INT": 25,
+    "PER": 35,
+    "VOL": 35
+  },
+  "creditos": 2500,
+  "aspecto": {
+    "cuerpo": "cuerpo_hombre",
+    "skin": "drago.jpg"
+  },
+  "origen": {
+    "*": "QS",
+    "alcance": "Inventado",
+    "movimiento": "Inventado",
+    "alto": "Inventado",
+    "armas.reservas": "QS (munición de reserva ÷ cargador)"
+  }
+}

@@ -12,6 +12,8 @@
   const LS={ get(k){ try{ return localStorage.getItem('senda_'+k); }catch(e){ return null; } }, set(k,v){ try{ localStorage.setItem('senda_'+k,v); }catch(e){} } };
   let ws=null, yo=null, sala=null, vivo=false, reintento=0, ALT={};
   const OTROS=new Map(); /* id → {nombre,pj,pag,g,et,obj:{x,y,z,r},m} */
+  const JUEGO=[]; let OCULTOS=false; /* mensajes «j» de las aventuras compartidas (predator.html) y figuras ocultas mientras la página las pinta ella */
+  const avisarJuego=d=>JUEGO.forEach(f=>{ try{ f(d); }catch(e){ console.warn(e); } });
 
   // ---------- interfaz ----------
   const css=document.createElement('style'); css.textContent=`
@@ -71,12 +73,13 @@
       if(reintento<6){ reintento++; setTimeout(conectar,1000*reintento); } };
   }
   function recibir(d){
-    if(d.t==='tu'){ yo=d.id; (d.otros||[]).forEach(o=>alta(o)); pintar(); return; }
-    if(d.t==='hola'){ const o=alta(d); aviso('',o.nombre+' ha entrado'+(o.pag===PAG?' aquí':'')); ultimo=''; tEnv=0; pintar(); return; } /* el recién llegado ya tiene la lista; le basta con nuestra próxima posición */
+    if(d.t==='j'){ avisarJuego(d); return; }
+    if(d.t==='tu'){ yo=d.id; (d.otros||[]).forEach(o=>alta(o)); pintar(); avisarJuego({t:'_tu',id:yo,otros:d.otros||[]}); return; }
+    if(d.t==='hola'){ avisarJuego({t:'_hola',id:d.id,nombre:d.nombre,pj:d.pj,pag:d.pag}); const o=alta(d); aviso('',o.nombre+' ha entrado'+(o.pag===PAG?' aquí':'')); ultimo=''; tEnv=0; pintar(); return; } /* el recién llegado ya tiene la lista; le basta con nuestra próxima posición */
     if(d.t==='pos'){ let o=OTROS.get(d.id); if(!o) o=alta({id:d.id,nombre:'…',pj:'',pag:d.pag}); if(o.pag!==d.pag){ o.pag=d.pag; pintar(); } o.obj={x:d.x,y:d.y,z:d.z,r:d.r}; o.m=d.m; if((d.mo||'')!==(o.mo||'')){ o.mo=d.mo||''; pintar(); } o.t=performance.now();
       if(IR_A&&o.nombre===IR_A&&o.pag===PAG&&window.SENDA_IR){ IR_A=''; setTimeout(()=>irA(o),300); } return; }
     if(d.t==='chat'){ const o=OTROS.get(d.id); aviso(d.nombre||(o&&o.nombre),d.txt); if(o&&o.et) bocadillo(o,d.txt); return; }
-    if(d.t==='adios'){ const o=OTROS.get(d.id); if(o){ aviso('',o.nombre+' se ha ido'); quitar(o); OTROS.delete(d.id); pintar(); } }
+    if(d.t==='adios'){ avisarJuego({t:'_adios',id:d.id}); const o=OTROS.get(d.id); if(o){ aviso('',o.nombre+' se ha ido'); quitar(o); OTROS.delete(d.id); pintar(); } }
   }
   function alta(d){ let o=OTROS.get(d.id); if(!o){ o={id:d.id}; OTROS.set(d.id,o); } const cambia=o.pj!==d.pj&&d.pj; Object.assign(o,{nombre:d.nombre||o.nombre||'Errante',pj:d.pj||o.pj,pag:d.pag||o.pag}); if(cambia&&o.g){ quitar(o); } return o; }
 
@@ -98,7 +101,7 @@
   function bucle(now){ requestAnimationFrame(bucle); const dt=Math.min(0.1,(now-tPrev)/1000); tPrev=now; if(!sala||!window.SENDA||!SENDA.cam) return; const cam=SENDA.cam(); if(!cam) return;
     if(vivo&&now-tEnv>125){ tEnv=now; cam.getWorldPosition(v); cam.getWorldDirection(dir); const r=Math.atan2(dir.x,dir.z), y=v.y-1.62;
       const k=[v.x.toFixed(2),y.toFixed(2),v.z.toFixed(2),r.toFixed(2)].join(','); if(k!==ultimo){ const mov=ultimo&&k.split(',').slice(0,3).join()!==ultimo.split(',').slice(0,3).join(); ultimo=k; ULT={t:'pos',pag:PAG,x:v.x,y,z:v.z,r,m:mov,mo:(window.SENDA_MONTURA&&SENDA_MONTURA())||''}; enviar(ULT); } }
-    OTROS.forEach(o=>{ const aqui=o.pag===PAG&&o.obj&&now-(o.t||0)<15000; if(!aqui){ if(o.g) o.g.visible=false; return; } if(!o.g) crear(o); if(!o.g) return; o.g.visible=true;
+    OTROS.forEach(o=>{ const aqui=!OCULTOS&&o.pag===PAG&&o.obj&&now-(o.t||0)<15000; if(!aqui){ if(o.g) o.g.visible=false; return; } if(!o.g) crear(o); if(!o.g) return; o.g.visible=true;
       const a=Math.min(1,dt*8), vv=o.vis, dx=o.obj.x-vv.x, dz=o.obj.z-vv.z, lejos=Math.hypot(dx,dz)>6; vv.x=lejos?o.obj.x:vv.x+dx*a; vv.z=lejos?o.obj.z:vv.z+dz*a; vv.y+=(o.obj.y-vv.y)*a;
       let dr=o.obj.r-vv.r; dr=Math.atan2(Math.sin(dr),Math.cos(dr)); vv.r+=dr*a; o.g.rotation.y=vv.r+Math.PI; /* las figuras miran a −z dentro de su grupo */
       const ave=o.mo&&window.__AVES?window.__AVES.find(b=>b.userData.nombre===o.mo):null;
@@ -116,5 +119,6 @@
     else if(q){ pan.style.display='block'; pintar(); } /* llega por un enlace de invitación: sólo falta el nombre y el personaje */
     requestAnimationFrame(bucle); }
   if(document.readyState==='complete') iniciar(); else addEventListener('load',iniciar);
-  window.SENDA_JUNTOS={ sala:()=>sala, otros:()=>OTROS };
+  window.SENDA_JUNTOS={ sala:()=>sala, otros:()=>OTROS, yo:()=>yo, conectado:()=>vivo, pag:PAG,
+    enviar:o=>enviar(Object.assign({},o,{t:'j'})), on:f=>{ JUEGO.push(f); }, ocultar:v=>{ OCULTOS=!!v; }, figura:id=>{ const o=OTROS.get(id); return o&&o.g; } }; /* para las aventuras compartidas */
 })();

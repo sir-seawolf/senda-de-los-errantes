@@ -1,0 +1,89 @@
+{
+  "id": "bishop",
+  "nombre": "Bishop",
+  "corto": "Bishop",
+  "rol": "Técnico (Especialista Técnico)",
+  "fuente": "Pregenerado del Quick Starter Predator N-5.2",
+  "leyenda": {
+    "QS": "Quick Starter Predator N-5.2, vía JUEGO_QS/modules/predator_n52 (characters.json / enemies.json)",
+    "Inventado": "propuesto para el combate 3D: no está en el módulo; revisar"
+  },
+  "pvBase": 15,
+  "iniciativa": 40,
+  "esquivar": 40,
+  "alerta": 43,
+  "movimiento": 15,
+  "alto": 1.78,
+  "habilidades": {
+    "tecnologica": 55,
+    "primeros_auxilios": 50,
+    "academicas": 40,
+    "persuasion": 40,
+    "engano": 40,
+    "distancia_corta": 45,
+    "iniciativa": 40,
+    "alerta": 43,
+    "esquivar": 40,
+    "distancia_media": 40,
+    "distancia_larga": 40,
+    "arma_cc_corta": 37,
+    "arma_cc_media": 37,
+    "arma_cc_larga": 37,
+    "sin_armas": 30,
+    "atletica": 30,
+    "percepcion": 43,
+    "sigilo": 30,
+    "seguridad": 55,
+    "diagnostico": 40,
+    "investigacion": 40
+  },
+  "blindaje": {
+    "cabeza": 0,
+    "torso": 0,
+    "brazos": 0,
+    "piernas": 0
+  },
+  "armas": [
+    {
+      "id": "pistolaPequena",
+      "nombre": "Pistola pequeña",
+      "tipo": "distancia",
+      "habilidad": "distancia_corta",
+      "danio": 3,
+      "pen": 0,
+      "alcance": 30,
+      "modos": [
+        "tiro"
+      ],
+      "cargador": 12,
+      "reservas": 2,
+      "mira": false
+    }
+  ],
+  "objetos": {
+    "medikit": 0
+  },
+  "puntosEpicos": 3,
+  "atributos": {
+    "AGI": 30,
+    "CON": 30,
+    "FUE": 30,
+    "HAB": 50,
+    "CAR": 30,
+    "INT": 45,
+    "PER": 40,
+    "VOL": 25
+  },
+  "creditos": 4500,
+  "aspecto": {
+    "cuerpo": "cuerpo_hombre",
+    "skin": "bishop.jpg"
+  },
+  "origen": {
+    "*": "QS",
+    "alcance": "Inventado",
+    "movimiento": "Inventado",
+    "alto": "Inventado",
+    "armas.reservas": "QS (munición de reserva ÷ cargador)"
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "id": "ejecutor_mort",
+  "nombre": "Ejecutor corporativo",
+  "nombreReal": "Ejecutor MORT",
+  "revelarConFlag": "identidad_mort_revelada",
+  "corto": "Ejecutor",
+  "fuente": "QUICKSTART_Kit_de_Inicio_v2.md líneas 545-551 (Ejecutores MORT CORP, Drake Street / asalto)",
+  "leyenda": {
+    "QS": "Quick Starter Predator N-5.2, vía JUEGO_QS/modules/predator_n52 (characters.json / enemies.json)",
+    "Inventado": "propuesto para el combate 3D: no está en el módulo; revisar"
+  },
+  "pvBase": 18,
+  "iniciativa": 35,
+  "esquivar": 35,
+  "alerta": 40,
+  "movimiento": 15,
+  "alto": 1.85,
+  "habilidades": {
+    "distancia_media": 35,
+    "distancia_corta": 35,
+    "arma_cc_corta": 35,
+    "sigilo": 40,
+    "combate": 45
+  },
+  "blindaje": {
+    "cabeza": 2,
+    "torso": 2,
+    "brazos": 0,
+    "piernas": 0
+  },
+  "armas": [
+    {
+      "id": "fusil",
+      "nombre": "Fusil",
+      "tipo": "distancia",
+      "habilidad": "distancia_media",
+      "danio": 5,
+      "pen": 0,
+      "alcance": 90,
+      "modos": [
+        "tiro",
+        "rafaga",
+        "cargador"
+      ],
+      "cargador": 40,
+      "reservas": 2,
+      "mira": true
+    },
+    {
+      "id": "pistola",
+      "nombre": "Pistola",
+      "tipo": "distancia",
+      "habilidad": "distancia_corta",
+      "danio": 3,
+      "pen": 0,
+      "alcance": 30,
+      "modos": [
+        "tiro"
+      ],
+      "cargador": 12,
+      "reservas": 2,
+      "mira": false
+    },
+    {
+      "id": "machete",
+      "nombre": "Machete",
+      "tipo": "cc",
+      "habilidad": "arma_cc_corta",
+      "danio": 4,
+      "pen": 0,
+      "alcance": 1.6
+    }
+  ],
+  "aspecto": {
+    "cuerpo": "cuerpo_hombre",
+    "skin": "ejecutor_mort.jpg"
+  },
+  "origen": {
+    "*": "QS",
+    "esquivar": "QS (categorías secundarias)",
+    "alcance": "Inventado",
+    "movimiento": "Inventado",
+    "alto": "Inventado",
+    "pistola.cargador": "Inventado"
+  }
+}

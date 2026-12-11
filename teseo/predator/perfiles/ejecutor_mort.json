@@ -1,0 +1,11 @@
+{
+  "id": "ejecutor_mort",
+  "base": "cautious",
+  "siPierdeMitad": "defensive",
+  "distancia": [
+    8,
+    30
+  ],
+  "fuente": "enemies.json · comportamiento «dispara_a_distancia_alterna_cadencia»",
+  "nota": "Dispara a distancia desde cobertura y alterna tiro y ráfaga; si cae la mitad del grupo, se repliega."
+}
