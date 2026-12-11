@@ -4,7 +4,7 @@
   "frente": "+Z",
   "base": "y = 0, centrado en el origen",
   "maxBytesPorEscena": 3145728,
-  "licencia": "CC0 1.0 — Quaternius (Modular Sci-Fi MegaKit, Sci-Fi Essentials Kit, Fantasy Props MegaKit, Stylized Nature MegaKit, Realistic Car Pack) y piezas propias",
+  "licencia": "CC0 1.0 — Quaternius (Modular Sci-Fi MegaKit, Sci-Fi Essentials Kit, Fantasy Props MegaKit, Stylized Nature MegaKit, Realistic Car Pack, Downtown City MegaKit) y piezas propias",
   "nota": "Nombres de objeto estables. Cada objeto es un nodo de primer nivel con transformación identidad.",
   "ambientaciones": {
     "nave": {
@@ -2477,6 +2477,113 @@
           "primitivas": 2,
           "origen": "propio (lib/ep7_piezas.mjs)",
           "nota": "Botella de agua."
+        }
+      ]
+    },
+    "ciudad": {
+      "titulo": "Ciudad (Ruinas, Contenedores)",
+      "archivo": "ciudad.glb",
+      "bytes": 393376,
+      "origen": "Quaternius, Downtown City MegaKit, CC0; sólo color base (sin normales ni ORM), texturas a 512",
+      "objetos": [
+        {
+          "nombre": "calle_2carriles",
+          "medidas": [
+            6,
+            0.15,
+            12
+          ],
+          "nota": "Tramo de calle de 6 m: calzada de 2 carriles (6 m) con acera y bordillo a cada lado (12 m de ancho). Calzada a −0,15."
+        },
+        {
+          "nombre": "asfalto_9x9",
+          "medidas": [
+            9,
+            0,
+            9
+          ],
+          "nota": "Losa de asfalto de 9×9 (esquina en el origen)."
+        },
+        {
+          "nombre": "acera",
+          "medidas": [
+            3,
+            0.15,
+            3.01
+          ],
+          "nota": "Acera de 3×3 con bordillo."
+        },
+        {
+          "nombre": "paso_cebra",
+          "medidas": [
+            4.54,
+            0,
+            5.43
+          ],
+          "nota": "Paso de cebra (marca vial)."
+        },
+        {
+          "nombre": "linea_discontinua",
+          "medidas": [
+            6,
+            0,
+            0.2
+          ],
+          "nota": "Línea discontinua de 6 m."
+        },
+        {
+          "nombre": "doble_amarilla",
+          "medidas": [
+            6,
+            0,
+            0.39
+          ],
+          "nota": "Doble línea amarilla de 6 m."
+        },
+        {
+          "nombre": "sumidero",
+          "medidas": [
+            0.59,
+            0.04,
+            0.59
+          ],
+          "nota": "Rejilla de sumidero."
+        },
+        {
+          "nombre": "tapa_alcantarilla",
+          "medidas": [
+            0.93,
+            0.03,
+            0.93
+          ],
+          "nota": "Tapa de alcantarilla."
+        },
+        {
+          "nombre": "bolardo",
+          "medidas": [
+            0.22,
+            0.89,
+            0.23
+          ],
+          "nota": "Bolardo de hormigón y metal."
+        },
+        {
+          "nombre": "aire_acondicionado",
+          "medidas": [
+            0.89,
+            0.6,
+            0.35
+          ],
+          "nota": "Aparato de aire acondicionado de fachada."
+        },
+        {
+          "nombre": "jardinera",
+          "medidas": [
+            2,
+            0.6,
+            2
+          ],
+          "nota": "Jardinera cuadrada de 2×2 con tierra."
         }
       ]
     }

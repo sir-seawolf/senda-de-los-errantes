@@ -70,7 +70,7 @@ let SEED=7; const rnd=()=>{ SEED=(SEED*16807)%2147483647; return SEED/2147483647
 function ctex(w,h,draw,rep){ const c=document.createElement('canvas'); c.width=w; c.height=h; draw(c.getContext('2d'),w,h); const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; if(rep){ t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(rep[0],rep[1]); } t.anisotropy=8; return t; }
 const S=(c,m,r,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,metalness:m,roughness:r},o||{}));
 const CM={}; const cm=c=>CM[c]||(CM[c]=S(c,0.05,0.9));
-const grp=new THREE.Group(); scene.add(grp); const obst=[];
+const grp=new THREE.Group(); scene.add(grp); const obst=[]; let AVP=null, CAP=null; /* asfalto sencillo: se oculta si llegan las calles del catálogo */
 /* vegetación del catálogo (Stylized Nature, CC0): se apunta aquí y se dibuja por instancias al cargar; si el catálogo no llega, la de cerca se hace sencilla */
 const VEGR={}, vr=(n,x,y,z,s)=>(VEGR[n]=VEGR[n]||[]).push([x,y,z,(x*7.3+z*3.1)%6.283,s]), VSIM=[];
 function box(x0,z0,x1,z1,y0,y1,mat,solid){ const m=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0),mat); m.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2); grp.add(m); if(solid) obst.push([x0,z0,x1,z1]); return m; }
@@ -90,8 +90,8 @@ const M={ conc:S(0xb0aca4,0,0.95,{map:tx('concrete_wall_008_diff',[1,1]),normalM
   leaf:cm(0x2f4a22), khaki:cm(0x6a6a48), fed:S(0x1c1e22,0.55,0.45), fedA:S(0xc8902a,0.7,0.35,{emissive:0x3a2400}), cable:cm(0x151515), lamp:new THREE.MeshBasicMaterial({color:0xfff0c8}), crate:cm(0x55553c) };
 // ===== terreno y selva =====
 { const g=new THREE.Mesh(new THREE.PlaneGeometry(320,280),S(0x9a9a80,0,1,{map:tx('forest_leaves_02_diff',[60,52]),normalMap:tx('forest_leaves_02_nor',[60,52],1)})); g.rotation.x=-Math.PI/2; g.position.set(65,0,48); scene.add(g);
-  const av=new THREE.Mesh(new THREE.PlaneGeometry(108,8),M.asph); av.rotation.x=-Math.PI/2; av.position.set(64,0.03,44); scene.add(av);
-  const ca=new THREE.Mesh(new THREE.PlaneGeometry(8,80),M.asphV); ca.rotation.x=-Math.PI/2; ca.position.set(62,0.045,48); scene.add(ca);
+  const av=new THREE.Mesh(new THREE.PlaneGeometry(108,8),M.asph); av.rotation.x=-Math.PI/2; av.position.set(64,0.03,44); scene.add(av); AVP=av;
+  const ca=new THREE.Mesh(new THREE.PlaneGeometry(8,80),M.asphV); ca.rotation.x=-Math.PI/2; ca.position.set(62,0.045,48); scene.add(ca); CAP=ca;
   const pl=new THREE.Mesh(new THREE.CircleGeometry(10,32),S(0x8a8478,0,0.95,{map:rep(tConc,4,4)})); pl.rotation.x=-Math.PI/2; pl.position.set(62,0.06,44); scene.add(pl);
   const se=new THREE.Mesh(new THREE.PlaneGeometry(14,2.4),S(0x8c8272,0,1)); se.rotation.x=-Math.PI/2; se.position.set(125,0.03,44); scene.add(se); }
 const inArea=(x,z)=>x>3&&x<131&&z>3&&z<93;
@@ -131,8 +131,11 @@ ruin(96,14,116,30,1,{door:['s',106],roof:true,screens:[[96.2,1.6,20,Math.PI/2,1.
   const mast=(x,z,h,y0,rz)=>{ const g=new THREE.Group(); g.position.set(x,y0,z); g.rotation.z=rz||0; grp.add(g); for(let k=0;k<4;k++){ const m=new THREE.Mesh(C(0.08,0.08,h,6),M.metal); m.position.set((k%2?0.8:-0.8),h/2,(k<2?0.8:-0.8)); g.add(m); } for(let y=1;y<h;y+=1.5){ const m=new THREE.Mesh(B(1.7,0.06,0.06),M.metal); m.position.set(0,y,0.8); m.rotation.z=0.7; g.add(m); const m2=m.clone(); m2.position.z=-0.8; g.add(m2); } return g; };
   mast(110,34,24,0); mast(117,36,14,0,-1.35); add(C(1.4,1.4,0.15,16),M.metal,112,23.5,34,0.5,0,0.3); add(new THREE.SphereGeometry(0.2,8,6),M.glowR,110,24.2,34); obst.push([108.8,32.8,111.2,35.2]); }
 // coches calcinados en la avenida
-{ SEED=41; [[24,42.3,0.2],[40,46,-0.4],[78,42.5,3.0],[94,45.7,0.1],[108,43,2.6]].forEach(([x,z,r])=>{ const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=r; grp.add(g); const a=(ge,m,px,py,pz)=>{ const q=new THREE.Mesh(ge,m); q.position.set(px,py,pz); g.add(q); };
-  a(B(4,0.8,1.8),M.rust,0,0.6,0); a(B(2.2,0.6,1.6),M.rust,0.2,1.3,0); a(B(2.1,0.5,1.62),M.dark,0.2,1.3,0); [[-1.3,0.9],[1.3,0.9],[-1.3,-0.9],[1.3,-0.9]].forEach(([dx,dz])=>a(C(0.3,0.3,0.25,10),M.dark,dx,0.25,dz)); obst.push([x-2.1,z-1.4,x+2.1,z+1.4]); }); }
+const COCHES=[[24,42.3,0.2,'coche_1',[0.42,0.3,0.22]],[40,46,-0.4,'todoterreno',[0.3,0.28,0.26]],[78,42.5,3.0,'coche_2',[0.5,0.36,0.26]],[94,45.7,0.1,'taxi',[0.46,0.4,0.24]],[108,43,2.6,'coche_policia',[0.32,0.3,0.3]],
+  [17,46.5,1.4,'coche_2',[0.38,0.33,0.28]],[50,41.2,-0.15,'coche_1',[0.4,0.32,0.27]],[86,47.6,1.9,'deportivo',[0.36,0.26,0.22]],[63,24,1.65,'coche_1',[0.34,0.3,0.27]],[61,70,1.4,'todoterreno',[0.44,0.34,0.25]],[64.5,79,0.4,'coche_2',[0.3,0.29,0.28],Math.PI/2],[101,40.6,0.3,'coche_1',[0.42,0.38,0.33]]];
+COCHES.forEach(([x,z])=>obst.push([x-2.1,z-1.4,x+2.1,z+1.4])); /* coches abandonados: oxidados, calcinados o volcados; sirven de cobertura */
+function cochesSencillos(){ COCHES.forEach(([x,z,r])=>{ const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=r; scene.add(g); const a=(ge,m,px,py,pz)=>{ const q=new THREE.Mesh(ge,m); q.position.set(px,py,pz); g.add(q); };
+  a(B(4,0.8,1.8),M.rust,0,0.6,0); a(B(2.2,0.6,1.6),M.rust,0.2,1.3,0); a(B(2.1,0.5,1.62),M.dark,0.2,1.3,0); [[-1.3,0.9],[1.3,0.9],[-1.3,-0.9],[1.3,-0.9]].forEach(([dx,dz])=>a(C(0.3,0.3,0.25,10),M.dark,dx,0.25,dz)); }); }
 // la plaza: el cartel gigante corroído de la red única
 { const t=ctex(512,256,(g,w,h)=>{ const gr=g.createLinearGradient(0,0,w,h); gr.addColorStop(0,'#2a4a8a'); gr.addColorStop(1,'#8a2a6a'); g.fillStyle=gr; g.fillRect(0,0,w,h);
     g.fillStyle='#f0f0ff'; g.beginPath(); g.arc(110,128,70,0,7); g.lineWidth=14; g.strokeStyle='#f0f0ff'; g.stroke(); g.beginPath(); g.arc(110,128,30,0,7); g.fill();
@@ -321,6 +324,20 @@ function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt;
   holdT-=dt; if(SIGILO) updGuards(dt); HOOKS.forEach(h=>h(dt)); night(dt); ui(); if((mapT+=dt)>0.15){ mapT=0; drawMap(); } ren.render(scene,cam); requestAnimationFrame(loop); }
 document.getElementById('load').remove(); setDay(false); reset(); requestAnimationFrame(loop); if(window.llegada) llegada();
 // los federales con el soldado GLB de la línea QS: negro con ribetes y visor ámbar (canon); la linterna y su luz siguen siendo suyas
+addEventListener('load',()=>{ if(!window.SENDA_PROPS){ cochesSencillos(); return; } const P=SENDA_PROPS, T=[0.78,0.76,0.72];
+  /* calles de la ciudad (Downtown City MegaKit, CC0): tramos de 6 m con acera y bordillo; la calzada queda a ras del suelo */
+  const AV=[13,19,25,31,37,43,49,75,81,87,93,99,105,111,115], CR=[11,17,23,29,59,65,71,77,83];
+  const calles=AV.map(x=>[x,0.15,44,0,1,0,0,T]).concat(CR.map(z=>[62,0.15,z,Math.PI/2,1,0,0,T]));
+  const lineas=AV.filter((x,i)=>i%3!==1).map(x=>[x,0.15,44,0,1,0,0,[0.7,0.7,0.66]]).concat(CR.filter((z,i)=>i%2===0).map(z=>[62,0.15,z,Math.PI/2,1,0,0,[0.7,0.7,0.66]])); /* medio borradas */
+  const cebras=[[49.5,0.172,44,0,1],[74.5,0.172,44,0,1],[62,0.172,29.5,Math.PI/2,1],[62,0.172,58.5,Math.PI/2,1]];
+  const tapas=[[30,0.012,43,0.4,1],[90,0.012,45,1.2,1],[62.5,0.012,20,0,1],[61.5,0.012,74,2,1]], sumi=[[20,0.004,41.3,0,1],[46,0.004,46.7,0,1],[84,0.004,41.3,0,1],[110,0.004,46.7,0,1],[59.3,0.004,26,0,1],[64.7,0.004,66,0,1]];
+  const bol=[]; for(let k=0;k<10;k++){ const a=k/10*Math.PI*2+0.3; if(k%3===2) continue; bol.push([62+Math.cos(a)*10.6,0,44+Math.sin(a)*10.6,a,1,k%4===0?0.5:0]); } /* alguno torcido */
+  Promise.all([P.instancias('ciudad','calle_2carriles',calles,scene),P.instancias('ciudad','linea_discontinua',lineas,scene),P.instancias('ciudad','paso_cebra',cebras.map(c=>c.concat([0,0,[0.6,0.6,0.56]])),scene),P.instancias('ciudad','tapa_alcantarilla',tapas,scene),P.instancias('ciudad','sumidero',sumi,scene),P.instancias('ciudad','bolardo',bol,scene)])
+    .then(rs=>{ if(rs[0]&&rs[0].length){ AVP.visible=CAP.visible=false; } }).catch(()=>{});
+  /* coches abandonados (Quaternius, CC0), teñidos de óxido y hollín */
+  const porTipo={}; COCHES.forEach(([x,z,r,t,c,rz])=>(porTipo[t]=porTipo[t]||[]).push([x,rz?0.9:0,z,r,1,rz||0,0,c]));
+  const ent=Object.entries(porTipo); Promise.all(ent.map(([t,L])=>P.instancias('vehiculos',t,L,scene))).then(rs=>{ if(!rs.every(r=>r&&r.length)){ cochesSencillos(); return; }
+    rs.forEach((ms,i)=>{ const c=ent[i][1][0][7]; ms.forEach(m=>{ m.material=m.material.clone(); m.material.color.multiply(new THREE.Color(c[0]*1.15,c[1]*1.15,c[2]*1.15)); m.material.roughness=0.95; m.material.metalness=0.15; }); }); }).catch(cochesSencillos); }); /* óxido y hollín: el tono va en el material (three r128 no aplica bien el color por instancia aquí) */
 addEventListener('load',()=>{ const sim=()=>{ const tr=new THREE.InstancedMesh(C(0.35,0.55,1,7),cm(0x2e2418),VSIM.length), cp=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),cm(0x1f3a1a),VSIM.length), o=new THREE.Object3D();
     VSIM.forEach(([x,z,h,s,ry,k],i)=>{ o.position.set(x,h/2,z); o.scale.set(s,h,s); o.rotation.set(0,ry,0); o.updateMatrix(); tr.setMatrixAt(i,o.matrix); o.position.set(x,h+1,z); o.scale.set(k,k*0.8,k); o.updateMatrix(); cp.setMatrixAt(i,o.matrix); }); scene.add(tr,cp); };
   if(!window.SENDA_PROPS){ sim(); return; } Promise.all(Object.entries(VEGR).map(([n,L])=>SENDA_PROPS.instancias('naturaleza',n,L,scene))).then(rs=>{ if(!rs.every(r=>r&&r.length)) sim(); }).catch(sim); }); /* si no llega el catálogo, los árboles cercanos sencillos */
