@@ -824,7 +824,7 @@ function turretTop(Y){ const X=12.45, Z=5.0, P=cur||grp, add=(o,a,b,c,par)=>{ o.
 const SHB=[]; // en tierra el escudo va apagado
 let SHM=null, EXT=false, eth=-2.3, eph=-0.08, er=34; const extL=new THREE.DirectionalLight(0xffe6c8,1.0); extL.position.set(-40,30,-30); const extF=new THREE.DirectionalLight(0x9fc4ff,0.5); extF.position.set(40,-10,40); extL.visible=extF.visible=false; scene.add(extL,extF);
 // ===== jugador y colisiones =====
-let TUR=null, TURM=false, tcool=0, FURN=true, ver='ok', lvl=0, px=7.2, pz=3.65, py=0, yaw=-Math.PI/2, pitch=0;
+let TUR=null, TURM=false, tcool=0, FURN=true, ver='ok', lvl=0, px=7.2, pz=3.65, py=0, yaw=-Math.PI/2, pitch=0; window.SENDA_IR=(x,y,z)=>{ px=x; pz=z; let b=0; FL.forEach((h,i)=>{ if(Math.abs(h-y)<Math.abs(FL[b]-y)) b=i; }); lvl=b; py=FL[lvl]; }; /* «ir a donde está» de jugar juntos */
 function inR(x,z,r){ return x>=r[0]&&x<=r[2]&&z>=r[1]&&z<=r[3]; }
 function walkRects(l){ const out=ROOMS.filter(r=>r[3]===l).map(r=>[r[4]+R0,r[5]+R0,r[6]-R0,r[7]-R0]);
   DOORS.filter(d=>d[0]===l).forEach(([,a,at,c])=>out.push(a==='x'?[at-0.4,c-0.27,at+0.4,c+0.27]:[c-0.27,at-0.4,c+0.27,at+0.4]));

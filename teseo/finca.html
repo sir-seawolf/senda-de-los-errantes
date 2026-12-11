@@ -572,7 +572,7 @@ function cuadro(n,w,h,x,y,z,ry,marco){ const g=new THREE.Group(); g.position.set
   g.add(f); const t=TXL.load('img/oasis/'+n+'.jpg'); t.encoding=THREE.sRGBEncoding; t.anisotropy=8; const p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:t,roughness:0.45})); p.position.z=0.022; g.add(p); return g; }
 cuadro('robogato_lamina',0.9,0.93,111.3,2.0,58.12,0,0x4a4a4a); cuadro('kais_camilla',0.8,0.83,56.9,2.0,42.22,0);
 // ===== jugador =====
-let px=68, pz=66, py=0, yaw=0, pitch=0.02; if(location.hash==='#ruinas'){ px=30; pz=37; yaw=-Math.PI/2; } if(location.hash==='#despertar'){ px=75; pz=24; yaw=Math.PI; setTimeout(()=>{ const n=document.getElementById('note'); if(n){ n.style.display='block'; n.textContent='Despiertas en el bosque, junto a la finca, con el olor a musgo y tierra mojada. Todos vivos. Totovía se acerca entre los árboles… con un uniforme militar impecable: «Comandante Totovía. Al menos, eso era» (cap. 13).'; } },1500); } const R=0.3;
+let px=68, pz=66, py=0, yaw=0, pitch=0.02; window.SENDA_IR=(x,y,z)=>{ px=x; pz=z; }; /* «ir a donde está» de jugar juntos */ if(location.hash==='#ruinas'){ px=30; pz=37; yaw=-Math.PI/2; } if(location.hash==='#despertar'){ px=75; pz=24; yaw=Math.PI; setTimeout(()=>{ const n=document.getElementById('note'); if(n){ n.style.display='block'; n.textContent='Despiertas en el bosque, junto a la finca, con el olor a musgo y tierra mojada. Todos vivos. Totovía se acerca entre los árboles… con un uniforme militar impecable: «Comandante Totovía. Al menos, eso era» (cap. 13).'; } },1500); } const R=0.3;
 // alturas: suelo (0 / 0,35 en la mansión / 0,15 en la casita), escalera principal (rampa) y planta alta (UF) con la galería de la biblioteca
 const inHouse=(x,z)=>x>X0&&x<X1&&z>Z0&&z<Z1, inSt=(x,z)=>x>ST.x0&&x<ST.x1&&z>ST.z0&&z<ST.z1;
 const stH=z=>0.35+Math.max(0,Math.min(1,(ST.z1-z)/(ST.z1-ST.z0)))*(UF-0.35);
@@ -583,7 +583,7 @@ function free(x,z,y){ y=y||0; if(!inClear(x,z,1.02)&&!nearPath(x,z,1.6)) return 
 function tryMove(dx,dz){ let h=hAt(px+dx,pz,py); if(h!=null&&free(px+dx,pz,h)){ px+=dx; py=h; } h=hAt(px,pz+dz,py); if(h!=null&&free(px,pz+dz,h)){ pz+=dz; py=h; } }
 let camY=1.62;
 // ===== controles =====
-let MONTA=null; /* el ikarú en el que vas montado (Orange o Flash) */
+let MONTA=null; /* el ikarú en el que vas montado (Orange o Flash) */ window.SENDA_MONTURA=()=>MONTA?MONTA.userData.nombre:'';
 const keys={}; addEventListener('keydown',e=>{ keys[e.code]=true; if(e.code==='KeyE'&&ladAct) ladAct(); }); addEventListener('keyup',e=>{ keys[e.code]=false; });
 let drag=null; cv.addEventListener('pointerdown',e=>{ drag={x:e.clientX,y:e.clientY,id:e.pointerId}; cv.setPointerCapture(e.pointerId); cv.style.cursor='grabbing'; audioInit(); });
 cv.addEventListener('pointermove',e=>{ if(!drag||drag.id!==e.pointerId) return; yaw-=(e.clientX-drag.x)*0.005; pitch=Math.max(-1.2,Math.min(1.2,pitch-(e.clientY-drag.y)*0.004)); drag.x=e.clientX; drag.y=e.clientY; });

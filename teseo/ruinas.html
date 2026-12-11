@@ -206,7 +206,7 @@ const ZONES=[['La torre caída',14,12,43,34,'Tres plantas en pie y un trozo ente
   ['El búnker',BK.x-1,BK.z-1,BK.x+25,BK.z+31,'Tecnología intacta: comunicaciones avanzadas y fuentes de energía compactas']];
 const zoneAt=(x,z)=>ZONES.find(q=>x>=q[1]&&x<=q[3]&&z>=q[2]&&z<=q[4]);
 // ===== jugador =====
-let px=126, pz=44, yaw=Math.PI/2, pitch=0, UNDER=false; const R=0.3;
+let px=126, pz=44, yaw=Math.PI/2, pitch=0, UNDER=false; window.SENDA_IR=(x,y,z)=>{ px=x; pz=z; }; /* «ir a donde está» de jugar juntos */ const R=0.3;
 function free(x,z){ if(UNDER){ if(x<BK.x+0.3||x>BK.x+23.7||z<BK.z+0.3||z>BK.z+29.7) return false; } else if(!inArea(x,z)) return false; return !obst.some(([a,b,c,d])=>x>a-R&&x<c+R&&z>b-R&&z<d+R); }
 function tryMove(dx,dz){ if(free(px+dx,pz)) px+=dx; if(free(px,pz+dz)) pz+=dz; }
 // ===== controles =====

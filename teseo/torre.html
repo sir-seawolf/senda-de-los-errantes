@@ -295,7 +295,7 @@ function cuadro(n,w,h,x,y,z,ry,marco){ const g=new THREE.Group(); g.position.set
 { const r=ROOMS.find(q=>q.k===4); if(r){ cuadro('torre_familia',0.8,0.8,r.x+0.09,r.y+1.55,r.z0+4.2,Math.PI/2); cuadro('federales_isthar_miguel',0.62,0.58,r.x+0.09,r.y+1.5,r.z0+5.4,Math.PI/2,0x5a4a3a); } }
 cuadro('becky_ruedas',1.6,1.0,26.5,2.3,10.18,0,0x3a3a3a);
 // ===== jugador =====
-let px=6, pz=28, yaw=0, pitch=0.12;
+let px=6, pz=28, yaw=0, pitch=0.12; window.SENDA_IR=(x,y,z)=>{ px=x; pz=z; }; /* «ir a donde está» de jugar juntos */
 function tryMove(dx,dz){ let h=free(px+dx,pz); if(h!=null){ px+=dx; py=h; } h=free(px,pz+dz); if(h!=null){ pz+=dz; py=h; } }
 // ===== controles =====
 let ladAct=null; const keys={}; addEventListener('keydown',e=>{ keys[e.code]=true; if(e.code==='KeyE'&&ladAct) ladAct(); }); addEventListener('keyup',e=>{ keys[e.code]=false; });

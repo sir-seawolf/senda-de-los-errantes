@@ -44,13 +44,18 @@
     const url=location.origin+location.pathname+'?sala='+sala, lista=[...OTROS.values()];
     pan.innerHTML=`<h3>Sala <span class="cod">${sala}</span></h3><div class="peq">${vivo?'Conectado':'Conectando…'} · tú: ${esc(LS.get('nombre')||'')}</div>
       <button id="mjCop">Copiar enlace de invitación</button>
-      <label>En la sala (${lista.length+1}/6)</label><ul>${lista.length?lista.map(o=>`<li>${esc(o.nombre)} <span class="peq">${o.pag===PAG?'· aquí':'· en '+esc((o.pag||'').replace('.html',''))}</span></li>`).join(''):'<li class="peq">Aún no ha llegado nadie</li>'}</ul>
+      <label>En la sala (${lista.length+1}/6)</label><ul>${lista.length?lista.map(o=>`<li>${esc(o.nombre)} <span class="peq">${o.pag===PAG?'· aquí':'· en '+esc((o.pag||'').replace('.html',''))}${o.mo?' · a lomos de '+esc(o.mo):''}</span> <button class="sec mjIr" data-id="${esc(o.id)}" style="padding:3px 8px;margin:2px 0 0 4px;font-size:12px">Ir</button></li>`).join(''):'<li class="peq">Aún no ha llegado nadie</li>'}</ul>
       <label>Mensaje</label><input id="mjM" maxlength="200" placeholder="Escribe y pulsa Intro"><button id="mjS" class="sec">Salir de la sala</button>`;
     pan.querySelector('#mjCop').onclick=e=>{ const ok=()=>{ e.target.textContent='¡Copiado!'; setTimeout(()=>e.target.textContent='Copiar enlace de invitación',1500); };
       if(navigator.share) navigator.share({title:'La Senda: jugar juntos',url}).catch(()=>{}); else if(navigator.clipboard) navigator.clipboard.writeText(url).then(ok,()=>prompt('Copia este enlace',url)); else prompt('Copia este enlace',url); };
     const m=pan.querySelector('#mjM'); m.addEventListener('keydown',e=>{ e.stopPropagation(); if(e.key==='Enter'&&m.value.trim()){ enviar({t:'chat',txt:m.value.trim()}); aviso(LS.get('nombre'),m.value.trim()); m.value=''; } });
     m.addEventListener('keyup',e=>e.stopPropagation());
+    pan.querySelectorAll('.mjIr').forEach(b=>b.onclick=()=>irA(OTROS.get(b.dataset.id)));
     pan.querySelector('#mjS').onclick=salir; }
+  /* ir a donde está otro: en esta página, se salta a su lado; en otra, se cambia de página y al llegar se salta a su lado */
+  function irA(o){ if(!o) return; if(o.pag===PAG){ if(o.obj&&window.SENDA_IR){ const a=o.obj.r; SENDA_IR(o.obj.x-Math.sin(a)*1.2,o.obj.y,o.obj.z-Math.cos(a)*1.2); pan.style.display='none'; } return; }
+    if(!o.pag||!/^[a-z0-9_]+\.html$/.test(o.pag)) return; location.href=o.pag+'?sala='+sala+'&ir='+encodeURIComponent(o.nombre); }
+  let IR_A=(new URLSearchParams(location.search).get('ir')||'');
   function aviso(nombre,t){ if(!chat) return; const d=$('div',null,(nombre?`<b>${esc(nombre)}:</b> `:'')+esc(t)); chat.appendChild(d); setTimeout(()=>d.style.opacity=0,7000); setTimeout(()=>d.remove(),8200); while(chat.children.length>4) chat.firstChild.remove(); }
 
   // ---------- conexión ----------
@@ -67,7 +72,8 @@
   function recibir(d){
     if(d.t==='tu'){ yo=d.id; (d.otros||[]).forEach(o=>alta(o)); pintar(); return; }
     if(d.t==='hola'){ const o=alta(d); aviso('',o.nombre+' ha entrado'+(o.pag===PAG?' aquí':'')); ultimo=''; tEnv=0; pintar(); return; } /* el recién llegado ya tiene la lista; le basta con nuestra próxima posición */
-    if(d.t==='pos'){ let o=OTROS.get(d.id); if(!o) o=alta({id:d.id,nombre:'…',pj:'',pag:d.pag}); if(o.pag!==d.pag){ o.pag=d.pag; pintar(); } o.obj={x:d.x,y:d.y,z:d.z,r:d.r}; o.m=d.m; o.t=performance.now(); return; }
+    if(d.t==='pos'){ let o=OTROS.get(d.id); if(!o) o=alta({id:d.id,nombre:'…',pj:'',pag:d.pag}); if(o.pag!==d.pag){ o.pag=d.pag; pintar(); } o.obj={x:d.x,y:d.y,z:d.z,r:d.r}; o.m=d.m; if((d.mo||'')!==(o.mo||'')){ o.mo=d.mo||''; pintar(); } o.t=performance.now();
+      if(IR_A&&o.nombre===IR_A&&o.pag===PAG&&window.SENDA_IR){ IR_A=''; setTimeout(()=>irA(o),300); } return; }
     if(d.t==='chat'){ const o=OTROS.get(d.id); aviso(d.nombre||(o&&o.nombre),d.txt); if(o&&o.et) bocadillo(o,d.txt); return; }
     if(d.t==='adios'){ const o=OTROS.get(d.id); if(o){ aviso('',o.nombre+' se ha ido'); quitar(o); OTROS.delete(d.id); pintar(); } }
   }
@@ -86,14 +92,17 @@
   function quitar(o){ if(o.g&&o.g.parent) o.g.parent.remove(o.g); o.g=null; o.et=null; o.bo=null; }
 
   // ---------- bucle: mandar mi posición y mover a los demás ----------
+  let ULT=null; setInterval(()=>{ if(vivo&&ULT){ ULT.m=false; enviar(ULT); } },2000); /* latido: aunque estés quieto (o con la pestaña atrás) los demás te siguen viendo */
   let ultimo='', tEnv=0, tPrev=performance.now(); const v=window.THREE?new THREE.Vector3():null, dir=window.THREE?new THREE.Vector3():null;
   function bucle(now){ requestAnimationFrame(bucle); const dt=Math.min(0.1,(now-tPrev)/1000); tPrev=now; if(!sala||!window.SENDA||!SENDA.cam) return; const cam=SENDA.cam(); if(!cam) return;
     if(vivo&&now-tEnv>125){ tEnv=now; cam.getWorldPosition(v); cam.getWorldDirection(dir); const r=Math.atan2(dir.x,dir.z), y=v.y-1.62;
-      const k=[v.x.toFixed(2),y.toFixed(2),v.z.toFixed(2),r.toFixed(2)].join(','); if(k!==ultimo||now%2000<130){ const mov=ultimo&&k.split(',').slice(0,3).join()!==ultimo.split(',').slice(0,3).join(); ultimo=k; enviar({t:'pos',pag:PAG,x:v.x,y,z:v.z,r,m:mov}); } }
+      const k=[v.x.toFixed(2),y.toFixed(2),v.z.toFixed(2),r.toFixed(2)].join(','); if(k!==ultimo){ const mov=ultimo&&k.split(',').slice(0,3).join()!==ultimo.split(',').slice(0,3).join(); ultimo=k; ULT={t:'pos',pag:PAG,x:v.x,y,z:v.z,r,m:mov,mo:(window.SENDA_MONTURA&&SENDA_MONTURA())||''}; enviar(ULT); } }
     OTROS.forEach(o=>{ const aqui=o.pag===PAG&&o.obj&&now-(o.t||0)<15000; if(!aqui){ if(o.g) o.g.visible=false; return; } if(!o.g) crear(o); if(!o.g) return; o.g.visible=true;
       const a=Math.min(1,dt*8), vv=o.vis, dx=o.obj.x-vv.x, dz=o.obj.z-vv.z, lejos=Math.hypot(dx,dz)>6; vv.x=lejos?o.obj.x:vv.x+dx*a; vv.z=lejos?o.obj.z:vv.z+dz*a; vv.y+=(o.obj.y-vv.y)*a;
-      let dr=o.obj.r-vv.r; dr=Math.atan2(Math.sin(dr),Math.cos(dr)); vv.r+=dr*a; o.g.position.set(vv.x,vv.y,vv.z); o.g.rotation.y=vv.r;
-      const anda=Math.hypot(dx,dz)>0.05&&now-(o.t||0)<600; if(window.SENDA_MODELO&&o.g.userData.modelo&&anda!==o.anda){ o.anda=anda; SENDA_MODELO.anim(o.g,anda?'Walk_Loop':'idle'); } }); }
+      let dr=o.obj.r-vv.r; dr=Math.atan2(Math.sin(dr),Math.cos(dr)); vv.r+=dr*a; o.g.rotation.y=vv.r+Math.PI; /* las figuras miran a −z dentro de su grupo */
+      const ave=o.mo&&window.__AVES?window.__AVES.find(b=>b.userData.nombre===o.mo):null;
+      if(ave){ ave.position.set(vv.x,vv.y-1.43,vv.z); ave.rotation.y=vv.r+Math.PI/2; o.g.position.set(vv.x,vv.y-0.15,vv.z); } else o.g.position.set(vv.x,vv.y,vv.z); /* a lomos de un ikarú: el ave va debajo y la figura sentada */
+      const anda=Math.hypot(dx,dz)>0.05&&now-(o.t||0)<600, est=ave?'Sitting_Idle_Loop':anda?'Walk_Loop':'idle'; if(window.SENDA_MODELO&&o.g.userData.modelo&&est!==o.est){ o.est=est; SENDA_MODELO.anim(o.g,est); } }); }
 
   // ---------- arranque ----------
   function iniciar(){ if(!window.SENDA||!SENDA.scene||!SENDA.cam) return;

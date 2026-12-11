@@ -1,6 +1,6 @@
 // senda-salas: salas en directo para recorrer juntos los escenarios de La Senda (2 a 6 personas por sala).
 // Cada sala es un Durable Object con WebSockets en hibernación: sólo reparte mensajes, no guarda nada.
-// Mensajes (JSON): hola {nombre,pj,pag} · pos {pag,x,y,z,r,m} · chat {txt}. El servidor añade el id y los reenvía a los demás.
+// Mensajes (JSON): hola {nombre,pj,pag} · pos {pag,x,y,z,r,m,mo (montura)} · chat {txt}. El servidor añade el id y los reenvía a los demás.
 const MAX=6, ORIGENES=/^(https:\/\/sir-seawolf\.github\.io|http:\/\/localhost(:\d+)?|http:\/\/127\.0\.0\.1(:\d+)?)$/;
 const txt=(v,n)=>String(v==null?'':v).replace(/[\u0000-\u001f]/g,'').slice(0,n);
 const num=v=>{ const x=+v; return Number.isFinite(x)?Math.round(Math.max(-1e5,Math.min(1e5,x))*100)/100:0; };
@@ -25,7 +25,7 @@ export class Sala {
     if(a.n>25){ ws.serializeAttachment(a); return; } /* más de 25 mensajes por segundo: se ignoran */
     let out=null;
     if(d.t==='hola'){ a.nombre=txt(d.nombre,24)||'Errante'; a.pj=txt(d.pj,40); a.pag=txt(d.pag,60); out={t:'hola',id:a.id,nombre:a.nombre,pj:a.pj,pag:a.pag}; }
-    else if(d.t==='pos'){ a.pag=txt(d.pag,60)||a.pag; out={t:'pos',id:a.id,pag:a.pag,x:num(d.x),y:num(d.y),z:num(d.z),r:num(d.r),m:d.m?1:0}; }
+    else if(d.t==='pos'){ a.pag=txt(d.pag,60)||a.pag; out={t:'pos',id:a.id,pag:a.pag,x:num(d.x),y:num(d.y),z:num(d.z),r:num(d.r),m:d.m?1:0,mo:txt(d.mo,16)}; }
     else if(d.t==='chat'&&a.nombre){ const t=txt(d.txt,200).trim(); if(t) out={t:'chat',id:a.id,nombre:a.nombre,txt:t}; }
     ws.serializeAttachment(a);
     if(out) this.reparte(ws,out);

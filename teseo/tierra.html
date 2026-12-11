@@ -342,7 +342,7 @@ let figOk=false; function figAnim(n,o){ if(window.SENDA_MODELO&&figOk) SENDA_MOD
 addEventListener('load',()=>{ if(!window.SENDA_MODELO) return; SENDA_MODELO.biblioteca('modelos/anim_teseo.glb'); SENDA_MODELO.poner('modelos/hacedor_oasis.glb',[FIG],{altura:1.87,anim:'idle'}).then(ok=>{ figOk=!!ok; if(ok){ ['baston','katana_oculta','brazal_runico'].forEach(n=>{ const k=FIG.getObjectByName(n); if(k) k.visible=false; }); } }); });
 function sentar(on,seat){ const pv=FIG.children.find(c=>c.type==='Group'&&c!==FIG); const k=1.87/1.72; FIG.children.forEach(c=>{ if(c.isGroup&&c.children.length){ c.position.y=on?seat-0.36*k:0; c.position.z=on?-0.22*k:0; } }); }
 // ================= paseo en primera persona =================
-let px=2.5, pz=-2.5, py=1.62, yaw=Math.PI, pitch=0, zona='casa';
+let px=2.5, pz=-2.5, py=1.62, yaw=Math.PI, pitch=0, zona='casa'; window.SENDA_IR=(x,y,z)=>{ px=x; pz=z; lvl=y>F1*0.5?1:0; }; /* «ir a donde está» de jugar juntos */
 const keys={}; addEventListener('keydown',e=>{ keys[e.code]=true; }); addEventListener('keyup',e=>keys[e.code]=false);
 let drag=null; cv.addEventListener('pointerdown',e=>{ drag={x:e.clientX,y:e.clientY}; cv.setPointerCapture(e.pointerId); }); cv.addEventListener('pointerup',()=>drag=null);
 cv.addEventListener('pointermove',e=>{ if(!drag||PEL) return; yaw-=(e.clientX-drag.x)*0.005; pitch=Math.max(-1.2,Math.min(1.2,pitch-(e.clientY-drag.y)*0.004)); drag.x=e.clientX; drag.y=e.clientY; });

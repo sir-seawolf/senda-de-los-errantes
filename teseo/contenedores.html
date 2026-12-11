@@ -401,7 +401,7 @@ const ZONES=[['El bar sin nombre',20,14,34,27,'Café quemado, aceite reutilizado
   ['El túnel de los búnkeres',UG.x-0.3,UG.z,UG.x+3.3,UG.z+16,'Hormigón reforzado, cables y tuberías: los mismos búnkeres que viste en las ruinas'],['El taller',UG.x-4,UG.z+16,UG.x+7,UG.z+25,'']];
 const zoneAt=(x,z)=>{ if(ROOFED) return ZONES[2]; return ZONES.find(q=>x>=q[1]&&x<=q[3]&&z>=q[2]&&z<=q[4]); };
 // ===== jugador =====
-let px=6, pz=33, yaw=-Math.PI/2, pitch=0, ROOFED=false, UNDER=false; const R=0.28;
+let px=6, pz=33, yaw=-Math.PI/2, pitch=0, ROOFED=false, UNDER=false; window.SENDA_IR=(x,y,z)=>{ px=x; pz=z; }; /* «ir a donde está» de jugar juntos */ const R=0.28;
 let LIMIT=false; // true si el último paso chocó con el borde del mapa (no con un objeto)
 function free(x,z){ LIMIT=false; if(ROOFED) return x>ROOF.x0+0.6&&x<ROOF.x1-0.6&&z>ROOF.z0+0.6&&z<ROOF.z1-0.6&&!(Math.abs(x-55)<0.9&&Math.abs(z-19)<0.9)&&Math.hypot(x-59,z-18)>0.7;
   if(UNDER){ const X=UG.x, Z=UG.z; const inT=x>X+R&&x<X+3-R&&z>Z+R&&z<Z+16.2, inC=x>X-3.5+R&&x<X+6.5-R&&z>Z+16&&z<Z+24-R; if(!(inT||inC)) return false; }
