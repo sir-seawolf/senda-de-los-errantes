@@ -174,10 +174,10 @@ Es un Cloudflare Worker (`senda-salas`), distinto de `senda-partida`. Usa dos Du
   - jugar juntos con «Ir», monturas y chat;
   - bolsa compartida entre dispositivos.
 - **Isthar:** gafas y ojos marrones.
+- **Cap. 4 en tres páginas:** casa (`tierra`), templo, tronco hueco y claro (`ruinas`), calzada hasta la mansión (`finca`), que enlaza con el cap. 5.
 
 ## 10. Pendiente
 
-- Cap. 4 repartido entre tres páginas (en curso).
 - Mecha y caza del hangar del Teseo (a mano: no hay CC0 que sirva).
 - El horno de la casa, que parpadea: falta captura.
 - Marcar «en uso» en `indice.csv`.
