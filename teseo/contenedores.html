@@ -111,6 +111,7 @@ const M={ wall:S(0xffffff,0.1,0.9,{map:rep(tWall,3,3)}), wet:S(0x8a8a96,0.55,0.3
 { const g=new THREE.Mesh(P(220,180),S(0x24222a,0.4,0.6,{map:rep(tWet,30,24)})); g.rotation.x=-Math.PI/2; g.position.set(50,0,40); grp.add(g);
   const st=new THREE.Mesh(P(110,8),M.wet); st.rotation.x=-Math.PI/2; st.position.set(50,0.02,34); grp.add(st);
   [[28.5],[39.5]].forEach(([z])=>box(-5,z-1.5,105,z+1.5,0,0.15,M.walk)); }
+function ACERA(x,z){ return x>-5&&x<105&&((z>27&&z<30)||(z>38&&z<41))?0.15:0; } /* altura de las aceras (15 cm) para los que andan por la calle */
 // ===== torres de Oasis: fachadas con ventanas, neones, pasarelas =====
 const TOWERS=[], TOWERM=[]; function tower(x0,z0,x1,z1,h,o){ o=o||{}; const w=Math.max(x1-x0,z1-z0), y0=o.y0||0, yb=y0?y0:4.5;
   if(!y0){ const ts=rep(tShop,Math.max(1,Math.round(w/16)),1), te=rep(tShopE,Math.max(1,Math.round(w/16)),1); box(x0,z0,x1,z1,0,yb,S(0xffffff,0.2,0.7,{map:ts,emissive:0xffffff,emissiveMap:te,emissiveIntensity:0.6}),true); box(x0-0.05,z0-0.05,x1+0.05,z1+0.05,yb,yb+0.35,cm(0x1c1a20)); }
@@ -377,7 +378,7 @@ const CALLE=(()=>{ const P=[], O=obst.filter(([a,b,c,d])=>d>26&&b<42&&c>-1&&a<10
   [10,20,50,70,80,94].forEach((x,i)=>P.push({id:'en'+i,tipo:'escaparate',x,z:39.4,ry:Math.PI,efecto:{inq:0.8,social:0.1},dur:[5,14]}));
   [[8,27.7],[42,27.7],[70,27.7],[14,40.4],[86,40.4],[31,42.5]].forEach(([x,z],i)=>P.push({id:'s'+i,tipo:'salir',x,z,ry:0,efecto:{inq:0.5,sed:0.3}}));
   const N=[]; for(let x=3;x<=97;x+=6) [29.4,34,38.7].forEach(z=>N.push([x,z]));
-  return VIDA.mundo({par:dyn,obst:O,pois:P,nodos:N,maxArista:9,lejos:55,jugador:()=>({x:px,z:pz})}); })(); window.__CALLE=CALLE;
+  return VIDA.mundo({par:dyn,obst:O,pois:P,nodos:N,maxArista:9,lejos:55,jugador:()=>({x:px,z:pz}),sueloEn:ACERA}); })(); window.__CALLE=CALLE;
 [[0x5a4a3a,0xc8a080,0x2a2a2a],[0x3a5a5a,0x8a6040,0x1a1a1a],[0x6a3a5a,0xe0c0a8,0x6a3a20],[0x4a4a2a,0xd8b494,0xa0a0a0]].forEach(([b,k,h],i)=>CALLE.persona({body:b,skin:k,hair:h,coat:i%2?0x2a2a30:null},{rol:'puestero',fija:true,en:'v'+i,...CIV(4+i)}));
 SEED=303; const PAL=[0x3a4a5a,0x6a2e2a,0x2a3a2a,0x5a5a6a,0x7a5a3a,0x2a2a3a,0x6a6a4a,0x4a2a4a,0x3a3a3a]; PAL.forEach((b,i)=>CALLE.persona({body:b,skin:[0xc8a080,0xe0c0a0,0x8a6040,0xd8b494,0xb88a60][i%5],hair:[0x2a2a2a,0x6a4a2a,0x1a1a1a,0xa0a0a0][i%4],long:i%3===1,coat:i%2?0x24242a:null,visor:i===4,paraguas:i%3===0?[0xff5ab4,0x5fe0ff,0xffd25a][i%3===0?(i/3)%3:0]:null,s:0.92+rnd()*0.14},
   {x:4+rnd()*92,z:i%2?29.4:38.7,ry:i%2?-Math.PI/2:Math.PI/2,...CIV(8+i)}));
@@ -552,8 +553,8 @@ let last=performance.now(), t0=0, stepT=0, mapT=0, flT=0;
 // los que te siguen van por tus huellas (puntos por los que tú ya pasaste) y chocan con las paredes como tú
 const TRAIL=[]; function trail(){ const l=TRAIL[TRAIL.length-1]; if(UNDER||ROOFED) return; if(!l||Math.hypot(px-l[0],pz-l[1])>0.45){ TRAIL.push([px,pz]); if(TRAIL.length>80) TRAIL.shift(); } }
 function follow(f,i,dt){ if(!TRAIL.length) return; const k=Math.max(0,TRAIL.length-1-(3+i*2)), t=TRAIL[k]; const dx=t[0]-f.position.x, dz=t[1]-f.position.z, d=Math.hypot(dx,dz);
-  if(d>12){ f.position.set(t[0],0,t[1]); return; } if(d<0.25){ window.SENDA_MODELO&&SENDA_MODELO.anim(f,'idle'); return; } window.SENDA_MODELO&&SENDA_MODELO.anim(f,'walk'); const sp=Math.min(d,(d>3?4.2:2.4)*dt), mx=dx/d*sp, mz=dz/d*sp;
-  if(free(f.position.x+mx,f.position.z)) f.position.x+=mx; if(free(f.position.x,f.position.z+mz)) f.position.z+=mz; f.rotation.y=Math.atan2(-dx,-dz); }
+  if(d>12){ f.position.set(t[0],ACERA(t[0],t[1]),t[1]); return; } if(d<0.25){ window.SENDA_MODELO&&SENDA_MODELO.anim(f,'idle'); return; } window.SENDA_MODELO&&SENDA_MODELO.anim(f,'walk'); const sp=Math.min(d,(d>3?4.2:2.4)*dt), mx=dx/d*sp, mz=dz/d*sp;
+  if(free(f.position.x+mx,f.position.z)) f.position.x+=mx; if(free(f.position.x,f.position.z+mz)) f.position.z+=mz; f.rotation.y=Math.atan2(-dx,-dz); f.position.y=ACERA(f.position.x,f.position.z); }
 function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt; if(giro>0){ const d=Math.min(giro,dt*5); yaw+=d; giro-=d; }
   let f=0,s=0; if(keys.KeyW||keys.ArrowUp)f+=1; if(keys.KeyS||keys.ArrowDown)f-=1; if(keys.KeyA)s-=1; if(keys.KeyD)s+=1; if(keys.ArrowLeft)yaw+=1.8*dt; if(keys.ArrowRight)yaw-=1.8*dt;
   f-=jv[1]; s+=jv[0]; const tired=EP===1&&VIT<40, sp=(keys.ShiftLeft&&!tired?4.0:tired?1.6:2.2)*dt, L=Math.hypot(f,s); if(L>1){f/=L;s/=L;}
