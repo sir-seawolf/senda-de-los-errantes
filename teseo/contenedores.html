@@ -181,7 +181,7 @@ addEventListener('load',()=>{ if(!window.SENDA_PROPS){ for(let i=0;i<12;i++) add
   [[20.33,1.9,19.5,Math.PI/2,2.2,1.6],[20.33,1.6,23.8,Math.PI/2,1.6,1.2],[33.67,1.7,18.6,-Math.PI/2,1.8,1.4],[25,2.2,14.3,0,1.5,0.9]].forEach(([x,y,z,ry,w,h])=>add(P(w,h),cart,x+Math.sin(ry)*0.02,y,z+Math.cos(ry)*0.02,0,ry)); }
 // grafitis de Oasis en los bajos y los callejones (los mismos estilos que en el casco del Teseo): hasta donde llega un brazo
 { const tl=new THREE.TextureLoader(), mats={}, gm=k=>mats[k]||(mats[k]=(()=>{ const m=new THREE.MeshStandardMaterial({transparent:true,alphaTest:0.04,roughness:0.85,depthWrite:false}); tl.load('img/grafitis/'+k+'.png',t=>{ t.encoding=THREE.sRGBEncoding; t.anisotropy=8; m.map=t; m.needsUpdate=true; }); return m; })());
-  [['oas1',3.2,27.03,0,2.6,1.4],['run2',17.2,27.03,0,1.4,1.4],['oas2',35.2,27.03,0,2.2,1.3],['mort',57,27.03,0,2,1.2],['kaw1',62,27.03,0,1.8,1.3],['tec',81,27.03,0,2,1.2],['oas1',95.5,27.03,0,2.4,1.3],
+  [['oas1',3.2,27.03,0,2.6,1.4],['oas2',12,27.03,0,2.2,1.3],['run2',17.2,27.03,0,1.4,1.4],['mort',40.5,27.03,0,2,1.2],['kaw1',46,27.03,0,1.6,1.2],['tec',70,27.03,0,2,1.2],['oas1',95.5,27.03,0,2.4,1.3], /* siempre dentro de una fachada: nada sobre los huecos de los callejones */
    ['sta',6,40.97,Math.PI,2,1.3],['oas2',22,40.97,Math.PI,2.6,1.4],['run1',78,40.97,Math.PI,1.6,1.5],['chaf',96,40.97,Math.PI,2.4,1.2],['run3',34.03,22,Math.PI/2,1.5,1.5],['nom',35.97,24.5,-Math.PI/2,2,1.2]].forEach(([k,x,z,ry,w,h])=>{ const p=add(P(w,h),gm(k),x,0.35+h/2,z,0,ry); p.renderOrder=2; }); }
 // callejón trasero del bar (entre el bar y la torre de al lado): para la cápsula de Totovía
 box(34,14,36,27,0,0.04,cm(0x2a2830)); [[34.4,17],[35.5,21.5]].forEach(([x,z])=>{ box(x-0.4,z-0.5,x+0.4,z+0.5,0,1.1,cm(0x2a5a3a),true); });
