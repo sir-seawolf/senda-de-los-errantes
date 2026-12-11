@@ -172,10 +172,24 @@ hatch(24,62,'A'); hatch(46,61,'B'); hatch(86,66,'fed');
 { SEED=71; for(let i=0;i<120;i++){ const x=6+rnd()*120, z=6+rnd()*84; if(x>10&&x<118&&Math.abs(z-44)<4.5) continue; if(Math.abs(x-62)<4.5) continue; if(x>72&&x<98&&z>53&&z<78) continue; const k=0.4+rnd()*0.8; rnd(); vr(['arbusto','helecho','hierba_alta','arbusto_flores','helecho','roca_2'][i%6],x,0,z,i%6===5?k*0.6:k*1.1); } }
 // ===== el templo de las redes (cap. 4): «unas falsas ruinas griegas imitando lo que parecía ser un templo donde se veneraban las redes sociales, quizás un centro comercial».
 //       Aquí despierta Miguel al llegar a Oasis; las mismas ruinas del cap. 7 (Miguel, 7-dic). Columnas de imitación, frontón con el corazón de «me gusta», la selva comiéndoselo todo
-{ const mar=S(0xd8d4ca,0,0.6), marS=S(0xb8b2a6,0,0.75), vin=cm(0x2a5a24), cx=38, cz=82;
+{ const mar=S(0xcdbda4,0,0.75), marS=S(0xae9c84,0,0.85), vin=cm(0x2a5a24), cx=38, cz=82;
   box(cx-8,cz-6,cx+8,cz+5,0,0.35,marS,false); box(cx-7,cz-5,cx+7,cz+4,0.35,0.6,mar,false); for(let k=0;k<3;k++) box(cx-7.5+k*0.0,cz+4+k*0.35,cx+7.5,cz+4.35+k*0.35,0,0.35-k*0.1,marS,false);
-  SEED=41; for(let k=0;k<7;k++){ const x=cx-6+k*2; [cz-4,cz+3].forEach((z,j)=>{ const roto=(k+j)%3===1, h=roto?1.4+rnd()*1.6:4.4; add(C(0.34,0.38,h,14),mar,x,0.6+h/2,z); obst.push([x-0.4,z-0.4,x+0.4,z+0.4]);
-      if(roto){ const d=add(C(0.34,0.34,1.4,12),mar,x+0.9,0.95,z+0.7,0,0,Math.PI/2); d.rotation.y=rnd()*2; } }); }
+  const TPR=new THREE.Group(); scene.add(TPR); const COLS=[]; /* columnas sencillas: se ocultan si llega el templo del catálogo */
+  SEED=41; for(let k=0;k<7;k++){ const x=cx-6+k*2; [cz-4,cz+3].forEach((z,j)=>{ const roto=(k+j)%3===1, h=roto?1.4+rnd()*1.6:4.4; add(C(0.34,0.38,h,14),mar,x,0.6+h/2,z,0,0,0,TPR); obst.push([x-0.4,z-0.4,x+0.4,z+0.4]); const c={x,z,roto,h};
+      if(roto){ c.dr=rnd()*2; const d=add(C(0.34,0.34,1.4,12),mar,x+0.9,0.95,z+0.7,0,0,Math.PI/2,TPR); d.rotation.y=c.dr; } COLS.push(c); }); }
+  // el templo del catálogo (Modular Temple, CC0): losas rotas, columnas apiladas, muros laterales caídos, vasijas y cascotes
+  addEventListener('load',()=>{ const P=window.SENDA_PROPS; if(!P) return; const s=0.8, L={pilar_base:[],pilar_fuste:[],pilar_capitel:[],cascotes_1:[],cascotes_2:[],suelo:[],suelo_roto_1:[],suelo_roto_2:[],suelo_roto_esquina:[],muro_roto_1:[],muro_roto_2:[],muro_medio_1:[],muro_medio_2:[],muro_agrietado:[],vasija_1:[],vasija_3:[],vasija_4:[]}; SEED=47;
+    const y0=0.63, FH=1.325, pil=(x,z,n,caido)=>{ const ox=x+0.5*s, oz=z-0.5*s; L.pilar_base.push([ox,y0,oz,0,[s,s,s]]); let y=y0+s; for(let i=0;i<n;i++){ L.pilar_fuste.push([ox,y,oz,0,[s,FH*(i<n-1||!caido?1:0.4+rnd()*0.5),s]]); y+=s*FH; } if(!caido) L.pilar_capitel.push([ox,y,oz,0,[s,s,s]]); };
+    COLS.forEach(c=>{ if(!c.roto){ pil(c.x,c.z,2,false); return; } pil(c.x,c.z,c.h>2.2?1:0,true);
+      const a=c.dr||0; L.pilar_fuste.push([c.x+0.9+Math.cos(a)*0.6,y0+0.3,c.z+0.7-Math.sin(a)*0.6,a,[s,FH*0.9,s],Math.PI/2]); /* tambor caído */
+      for(let i=0;i<3;i++) L[i?'cascotes_2':'cascotes_1'].push([c.x-0.8+rnd()*1.6,y0,c.z-0.9+rnd()*1.8,rnd()*6,1.2+rnd()]); });
+    const tip=['suelo','suelo','suelo','suelo_roto_1','suelo_roto_2','suelo_roto_esquina'];
+    for(let i=0;i<7;i++) for(let j=0;j<4;j++){ if(rnd()<0.1) continue; const t=tip[(rnd()*tip.length)|0]; L[t].push([cx-6+i*2,y0,cz-4+j*2,((rnd()*4)|0)*Math.PI/2,[2,1,2]]); }
+    const mur=['muro_roto_1','muro_roto_2','muro_medio_1','muro_medio_2','muro_agrietado']; /* los muros laterales del «centro comercial», a medio caer */
+    [[cx-7.6,1],[cx+7.6,-1]].forEach(([wx,sg])=>{ for(let z=cz-4;z<=cz+2;z+=2){ if(rnd()<0.25) continue; const t=mur[(rnd()*mur.length)|0]; L[t].push([wx-sg*1.0,0.6,z,sg*Math.PI/2,[2,2+rnd()*0.6,2]]); obst.push([wx-0.25,z-1,wx+0.25,z+1]); } });
+    [[cx-5.2,cz-2.2,'vasija_4'],[cx+5.4,cz+1.6,'vasija_3'],[cx-6.3,cz+1.9,'vasija_1'],[cx+2.2,cz-2.6,'vasija_1']].forEach(([x,z,n])=>L[n].push([x,y0,z,rnd()*6,1.6]));
+    const T=[0.96,0.94,0.9]; Promise.all(Object.entries(L).filter(([n,l])=>l.length).map(([n,l])=>P.instancias('templo',n,l.map(p=>{ const q=p.slice(); while(q.length<7) q.push(0); q[7]=T; return q; }),scene)))
+      .then(rs=>{ if(rs.some(r=>r&&r.length)) TPR.visible=false; }).catch(()=>{}); });
   box(cx-7,cz-4.5,cx+1,cz-3.6,5.0,5.45,mar); { const g=new THREE.CylinderGeometry(0.01,4,1.5,3,1); g.rotateZ(Math.PI/2); g.rotateY(Math.PI/2); const f=add(g,mar,cx-3,6.2,cz-4.05); f.scale.set(1,1,0.55); }
   // el corazón de «me gusta» en el frontón, desconchado; y un rótulo de galería comercial caído
   { const h=new THREE.Shape(); h.moveTo(0,-0.6); h.bezierCurveTo(-1.2,0.1,-0.6,0.9,0,0.35); h.bezierCurveTo(0.6,0.9,1.2,0.1,0,-0.6); const m=add(new THREE.ShapeGeometry(h),S(0xb05a5a,0,0.8),cx-3,6.15,cz-3.68); m.scale.set(0.6,0.6,1); }

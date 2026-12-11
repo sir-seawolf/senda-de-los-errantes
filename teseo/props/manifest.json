@@ -1,2659 +1,2787 @@
 {
-  "version": 1,
-  "unidades": "metros",
-  "frente": "+Z",
-  "base": "y = 0, centrado en el origen",
-  "maxBytesPorEscena": 3145728,
-  "licencia": "CC0 1.0 — Quaternius (Modular Sci-Fi MegaKit, Sci-Fi Essentials Kit, Fantasy Props MegaKit, Stylized Nature MegaKit, Realistic Car Pack, Downtown City MegaKit) y piezas propias",
-  "nota": "Nombres de objeto estables. Cada objeto es un nodo de primer nivel con transformación identidad.",
-  "ambientaciones": {
-    "nave": {
-      "titulo": "Nave (Teseo)",
-      "archivo": "nave.glb",
-      "bytes": 2552764,
-      "objetos": [
-        {
-          "nombre": "puerta_automatica",
-          "medidas": [
-            2.637,
-            2.724,
-            0.275
-          ],
-          "triangulos": 312,
-          "primitivas": 5,
-          "origen": "Door_Metal",
-          "nota": "Puerta doble corredera de nave.",
-          "piezas": [
-            "puerta_automatica_marco",
-            "puerta_automatica_hoja_L",
-            "puerta_automatica_hoja_R"
-          ],
-          "recorridoM": 1.144,
-          "apertura": "hoja_L se desplaza hacia −X y hoja_R hacia +X, cada una recorridoM",
-          "base": -0.007
-        },
-        {
-          "nombre": "caja_metal",
-          "medidas": [
-            0.6,
-            0.6,
-            0.6
-          ],
-          "triangulos": 204,
-          "primitivas": 1,
-          "origen": "Prop_Crate3",
-          "nota": "Caja metálica de carga."
-        },
-        {
-          "nombre": "cofre_metal",
-          "medidas": [
-            0.928,
-            0.45,
-            0.465
-          ],
-          "triangulos": 324,
-          "primitivas": 4,
-          "origen": "Prop_Chest",
-          "nota": "Arcón metálico."
-        },
-        {
-          "nombre": "caja_municion",
-          "medidas": [
-            0.346,
-            0.25,
-            0.438
-          ],
-          "triangulos": 1499,
-          "primitivas": 1,
-          "origen": "Prop_Ammo_Closed",
-          "nota": "Caja de munición cerrada."
-        },
-        {
-          "nombre": "bidon_grande",
-          "medidas": [
-            0.415,
-            0.9,
-            0.434
-          ],
-          "triangulos": 502,
-          "primitivas": 2,
-          "origen": "Prop_Barrel_Large",
-          "nota": "Depósito de nave."
-        },
-        {
-          "nombre": "taquilla",
-          "medidas": [
-            0.681,
-            1.85,
-            0.346
-          ],
-          "triangulos": 424,
-          "primitivas": 1,
-          "origen": "Prop_Locker",
-          "nota": "Taquilla."
-        },
-        {
-          "nombre": "consola",
-          "medidas": [
-            0.56,
-            1.2,
-            0.424
-          ],
-          "triangulos": 519,
-          "primitivas": 3,
-          "origen": "Prop_Computer",
-          "nota": "Consola con pantalla."
-        },
-        {
-          "nombre": "botiquin",
-          "medidas": [
-            0.258,
-            0.36,
-            0.104
-          ],
-          "triangulos": 1500,
-          "primitivas": 1,
-          "origen": "Prop_HealthPack",
-          "nota": "Maletín médico."
-        },
-        {
-          "nombre": "taza",
-          "medidas": [
-            0.106,
-            0.1,
-            0.077
-          ],
-          "triangulos": 552,
-          "primitivas": 1,
-          "origen": "Prop_Mug",
-          "nota": "Taza (también para la mano de un personaje)."
-        },
-        {
-          "nombre": "libros_pila",
-          "medidas": [
-            0.227,
-            0.17,
-            0.18
-          ],
-          "triangulos": 208,
-          "primitivas": 1,
-          "origen": "Book_Stack_1",
-          "nota": "Pila de libros."
-        },
-        {
-          "nombre": "libro_cuero",
-          "medidas": [
-            0.184,
-            0.055,
-            0.248
-          ],
-          "triangulos": 96,
-          "primitivas": 1,
-          "origen": "Book_5",
-          "nota": "Libro de cuero cerrado, con el atlas de libros_pila."
-        },
-        {
-          "nombre": "cama_nave",
-          "medidas": [
-            0.95,
-            0.54,
-            2
-          ],
-          "triangulos": 804,
-          "primitivas": 8,
-          "origen": "propio (build_props.mjs)",
-          "nota": "Catre metálico con colchón y manta."
-        },
-        {
-          "nombre": "litera_nave",
-          "medidas": [
-            1,
-            1.8,
-            2
-          ],
-          "triangulos": 132,
-          "primitivas": 11,
-          "origen": "propio (build_props.mjs)",
-          "nota": "Litera de dos alturas."
-        },
-        {
-          "nombre": "almohada",
-          "medidas": [
-            0.55,
-            0.15,
-            0.36
-          ],
-          "triangulos": 720,
-          "primitivas": 1,
-          "origen": "propio (build_props.mjs)",
-          "nota": "Almohada suelta."
-        },
-        {
-          "nombre": "manta",
-          "medidas": [
-            0.85,
-            0.035,
-            0.55
-          ],
-          "triangulos": 12,
-          "primitivas": 1,
-          "origen": "propio (build_props.mjs)",
-          "nota": "Manta doblada."
-        },
-        {
-          "nombre": "mesa_comedor",
-          "medidas": [
-            1.5,
-            0.8,
-            0.85
-          ],
-          "triangulos": 60,
-          "primitivas": 5,
-          "origen": "propio (build_props.mjs)",
-          "nota": "Mesa de comedor para seis."
-        },
-        {
-          "nombre": "banco_comedor",
-          "medidas": [
-            1.25,
-            0.538,
-            0.42
-          ],
-          "triangulos": 72,
-          "primitivas": 6,
-          "origen": "propio (build_props.mjs)",
-          "nota": "Banco metálico de comedor con cojín."
-        },
-        {
-          "nombre": "silla_nave",
-          "medidas": [
-            0.48,
-            1.145,
-            0.48
-          ],
-          "triangulos": 72,
-          "primitivas": 6,
-          "origen": "propio (build_props.mjs)",
-          "nota": "Silla de nave."
-        },
-        {
-          "nombre": "bandeja",
-          "medidas": [
-            0.45,
-            0.027,
-            0.32
-          ],
-          "triangulos": 60,
-          "primitivas": 5,
-          "origen": "propio (build_props.mjs)",
-          "nota": "Bandeja metálica."
-        },
-        {
-          "nombre": "plato_nave",
-          "medidas": [
-            0.26,
-            0.018,
-            0.26
-          ],
-          "triangulos": 96,
-          "primitivas": 1,
-          "origen": "propio (build_props.mjs)",
-          "nota": "Plato de nave."
-        },
-        {
-          "nombre": "vaso",
-          "medidas": [
-            0.09,
-            0.12,
-            0.09
-          ],
-          "triangulos": 32,
-          "primitivas": 1,
-          "origen": "propio (build_props.mjs)",
-          "nota": "Vaso."
-        },
-        {
-          "nombre": "jarra_metal",
-          "medidas": [
-            0.16,
-            0.222,
-            0.16
-          ],
-          "triangulos": 400,
-          "primitivas": 2,
-          "origen": "propio (build_props.mjs)",
-          "nota": "Jarra metálica."
-        },
-        {
-          "nombre": "termo",
-          "medidas": [
-            0.104,
-            0.285,
-            0.104
-          ],
-          "triangulos": 128,
-          "primitivas": 2,
-          "origen": "propio (build_props.mjs)",
-          "nota": "Termo."
-        },
-        {
-          "nombre": "cubiertos",
-          "medidas": [
-            0.018,
-            0.22,
-            0.108
-          ],
-          "triangulos": 36,
-          "primitivas": 3,
-          "origen": "propio (build_props.mjs)",
-          "nota": "Cubiertos."
-        },
-        {
-          "nombre": "taza_teseo",
-          "medidas": [
-            0.142,
-            0.11,
-            0.091
-          ],
-          "triangulos": 304,
-          "primitivas": 3,
-          "origen": "propio (build_props.mjs)",
-          "nota": "Taza con emblema del Teseo."
-        },
-        {
-          "nombre": "taza_hestia",
-          "medidas": [
-            0.142,
-            0.11,
-            0.091
-          ],
-          "triangulos": 304,
-          "primitivas": 3,
-          "origen": "propio (build_props.mjs)",
-          "nota": "Taza con emblema de Hestia."
-        },
-        {
-          "nombre": "taza_lisa",
-          "medidas": [
-            0.142,
-            0.11,
-            0.09
-          ],
-          "triangulos": 288,
-          "primitivas": 2,
-          "origen": "propio (build_props.mjs)",
-          "nota": "Taza lisa."
-        },
-        {
-          "nombre": "taza_desconchada",
-          "medidas": [
-            0.142,
-            0.11,
-            0.09
-          ],
-          "triangulos": 288,
-          "primitivas": 2,
-          "origen": "propio (build_props.mjs)",
-          "nota": "Taza desconchada."
-        },
-        {
-          "nombre": "asiento_camarote",
-          "medidas": [
-            0.51,
-            0.95,
-            0.649
-          ],
-          "triangulos": 1134,
-          "primitivas": 2,
-          "origen": "Prop_Chair",
-          "nota": "Asiento de camarote."
-        },
-        {
-          "nombre": "escritorio_plegable",
-          "medidas": [
-            0.9,
-            0.79,
-            0.45
-          ],
-          "triangulos": 36,
-          "primitivas": 3,
-          "origen": "propio (build_props.mjs)",
-          "nota": "Escritorio plegable."
-        },
-        {
-          "nombre": "estante_pared_nave",
-          "medidas": [
-            0.959,
-            0.25,
-            0.237
-          ],
-          "triangulos": 480,
-          "primitivas": 1,
-          "origen": "Shelf_Simple",
-          "nota": "Estante de pared."
-        },
-        {
-          "nombre": "banco_pasillo",
-          "medidas": [
-            1.25,
-            0.538,
-            0.42
-          ],
-          "triangulos": 72,
-          "primitivas": 6,
-          "origen": "propio (build_props.mjs)",
-          "nota": "Banco metálico de pasillo con cojín."
-        },
-        {
-          "nombre": "pantalla_pasillo",
-          "medidas": [
-            0.72,
-            0.46,
-            0.055
-          ],
-          "triangulos": 24,
-          "primitivas": 2,
-          "origen": "propio (build_props.mjs)",
-          "nota": "Pantalla fina de pared."
-        },
-        {
-          "nombre": "senal_pasillo",
-          "medidas": [
-            0.7,
-            0.3,
-            0.047
-          ],
-          "triangulos": 24,
-          "primitivas": 2,
-          "origen": "propio (build_props.mjs)",
-          "nota": "Señal de pasillo editable."
-        },
-        {
-          "nombre": "cables_suelo",
-          "medidas": [
-            0.553,
-            0.079,
-            0.895
-          ],
-          "triangulos": 1498,
-          "primitivas": 2,
-          "origen": "Prop_Cable_1",
-          "nota": "Manojo de cables por el suelo."
-        },
-        {
-          "nombre": "cables_suelo_largo",
-          "medidas": [
-            0.845,
-            0.062,
-            3.113
-          ],
-          "triangulos": 1498,
-          "primitivas": 2,
-          "origen": "Prop_Cable_3",
-          "nota": "Cables largos por el suelo (3 m)."
-        },
-        {
-          "nombre": "tuberias_suelo",
-          "medidas": [
-            2.236,
-            0.504,
-            0.631
-          ],
-          "triangulos": 2916,
-          "primitivas": 3,
-          "origen": "Prop_PipeHolder",
-          "nota": "Tuberías sobre soporte, a ras de suelo."
-        },
-        {
-          "nombre": "columna_tuberias",
-          "medidas": [
-            0.475,
-            2.716,
-            0.475
-          ],
-          "triangulos": 2998,
-          "primitivas": 3,
-          "origen": "Column_Pipes",
-          "nota": "Columna de tuberías de suelo a techo (2,7 m)."
-        },
-        {
-          "nombre": "cables_techo",
-          "medidas": [
-            0.24,
-            2.685,
-            2.173
-          ],
-          "triangulos": 2502,
-          "primitivas": 4,
-          "origen": "TopCables_Straight_Hanging",
-          "nota": "Cables que cuelgan del techo junto a una pared (2,7 m de alto, 2,2 m de largo)."
-        },
-        {
-          "nombre": "rejilla",
-          "medidas": [
-            1.087,
-            0.037,
-            0.53
-          ],
-          "triangulos": 328,
-          "primitivas": 2,
-          "origen": "Prop_Vent_Big",
-          "nota": "Rejilla de ventilación de suelo o pared."
-        },
-        {
-          "nombre": "rejilla_estrecha",
-          "medidas": [
-            1.053,
-            0.032,
-            0.158
-          ],
-          "triangulos": 208,
-          "primitivas": 3,
-          "origen": "Prop_Vent_Wide",
-          "nota": "Rejilla estrecha."
-        },
-        {
-          "nombre": "puesto_pilotaje",
-          "medidas": [
-            1.349,
-            1.387,
-            1.387
-          ],
-          "triangulos": 2694,
-          "primitivas": 30,
-          "origen": "propio (build_props.mjs)",
-          "nota": "Asiento de piloto mirando a +Z con consola curva, tres pantallas (radar, navegación, estado), palancas y mando."
-        },
-        {
-          "nombre": "asiento_piloto",
-          "medidas": [
-            0.7,
-            1.387,
-            0.726
-          ],
-          "triangulos": 1608,
-          "primitivas": 13,
-          "origen": "propio (build_props.mjs)",
-          "nota": "Asiento de piloto o copiloto suelto (mira a +Z; palanca de potencia a su derecha, −X; mando a su izquierda, +X). Asiento a 0,5 m."
-        },
-        {
-          "nombre": "asiento_auxiliar",
-          "medidas": [
-            0.58,
-            1.099,
-            0.516
-          ],
-          "triangulos": 1000,
-          "primitivas": 9,
-          "origen": "propio (build_props.mjs)",
-          "nota": "Asiento auxiliar (traspuesto) con arnés ámbar. Mira a +Z."
-        },
-        {
-          "nombre": "monitor_radar",
-          "medidas": [
-            0.36,
-            0.509,
-            0.16
-          ],
-          "triangulos": 242,
-          "primitivas": 5,
-          "origen": "propio (build_props.mjs)",
-          "nota": "Monitor de sobremesa con radar (pantalla 0,32 × 0,32 m), mirando a +Z."
-        },
-        {
-          "nombre": "monitor_navegacion",
-          "medidas": [
-            0.54,
-            0.489,
-            0.16
-          ],
-          "triangulos": 242,
-          "primitivas": 5,
-          "origen": "propio (build_props.mjs)",
-          "nota": "Monitor de sobremesa con navegación (0,5 × 0,3 m)."
-        },
-        {
-          "nombre": "monitor_estado",
-          "medidas": [
-            0.54,
-            0.489,
-            0.16
-          ],
-          "triangulos": 242,
-          "primitivas": 5,
-          "origen": "propio (build_props.mjs)",
-          "nota": "Monitor de sobremesa con estado de sistemas (0,5 × 0,3 m)."
-        },
-        {
-          "nombre": "monitor_terminal",
-          "medidas": [
-            0.36,
-            0.509,
-            0.16
-          ],
-          "triangulos": 242,
-          "primitivas": 5,
-          "origen": "propio (build_props.mjs)",
-          "nota": "Monitor de sobremesa con terminal (0,32 × 0,32 m)."
-        },
-        {
-          "nombre": "panel_mandos",
-          "medidas": [
-            0.9,
-            0.185,
-            0.3
-          ],
-          "triangulos": 860,
-          "primitivas": 33,
-          "origen": "propio (build_props.mjs)",
-          "nota": "Tablero de mandos para apoyar sobre una consola (0,9 × 0,3 m): teclas iluminadas, diales y dos palancas. Operador en +Z."
-        },
-        {
-          "nombre": "consola_mando",
-          "medidas": [
-            0.66,
-            1.056,
-            0.438
-          ],
-          "triangulos": 302,
-          "primitivas": 10,
-          "origen": "propio (build_props.mjs)",
-          "nota": "Consola de pie con pantalla de estado y teclas iluminadas; el operador se pone en +Z."
-        },
-        {
-          "nombre": "pantalla_radar",
-          "medidas": [
-            0.78,
-            0.78,
-            0.067
-          ],
-          "triangulos": 122,
-          "primitivas": 3,
-          "origen": "propio (build_props.mjs)",
-          "nota": "Pantalla de pared: radar (0,7 × 0,7 m). Base en y = 0: colgar a la altura deseada."
-        },
-        {
-          "nombre": "pantalla_navegacion",
-          "medidas": [
-            1.28,
-            0.76,
-            0.067
-          ],
-          "triangulos": 122,
-          "primitivas": 3,
-          "origen": "propio (build_props.mjs)",
-          "nota": "Pantalla de pared: mapa de navegación (1,2 × 0,68 m)."
-        },
-        {
-          "nombre": "pantalla_estado",
-          "medidas": [
-            1.28,
-            0.76,
-            0.067
-          ],
-          "triangulos": 122,
-          "primitivas": 3,
-          "origen": "propio (build_props.mjs)",
-          "nota": "Pantalla de pared: estado de sistemas del Teseo (1,2 × 0,68 m)."
-        },
-        {
-          "nombre": "pantalla_terminal",
-          "medidas": [
-            0.68,
-            0.68,
-            0.067
-          ],
-          "triangulos": 122,
-          "primitivas": 3,
-          "origen": "propio (build_props.mjs)",
-          "nota": "Pantalla de pared: terminal de texto (0,6 × 0,6 m)."
-        },
-        {
-          "nombre": "pantalla_holo",
-          "medidas": [
-            1,
-            0.9,
-            0.52
-          ],
-          "triangulos": 194,
-          "primitivas": 3,
-          "origen": "propio (build_props.mjs)",
-          "nota": "Proyector con panel holográfico translúcido (material holo)."
-        },
-        {
-          "nombre": "emblema_teseo",
-          "medidas": [
-            0.68,
-            0.68,
-            0.041
-          ],
-          "triangulos": 200,
-          "primitivas": 2,
-          "origen": "propio (build_props.mjs)",
-          "nota": "Emblema del Teseo (laberinto) en placa redonda de pared, Ø 0,68 m."
-        },
-        {
-          "nombre": "emblema_hestia",
-          "medidas": [
-            0.68,
-            0.68,
-            0.041
-          ],
-          "triangulos": 200,
-          "primitivas": 2,
-          "origen": "propio (build_props.mjs)",
-          "nota": "Emblema de Hestia (llama) en placa redonda de pared, Ø 0,68 m."
-        },
-        {
-          "nombre": "ventanal",
-          "medidas": [
-            2.173,
-            1.731,
-            0.174
-          ],
-          "triangulos": 397,
-          "primitivas": 4,
-          "origen": "WallWindow_Straight",
-          "nota": "Módulo de pared con ventanal (2,2 m de ancho)."
-        },
-        {
-          "nombre": "claraboya",
-          "medidas": [
-            2.173,
-            1.097,
-            0.364
-          ],
-          "triangulos": 375,
-          "primitivas": 4,
-          "origen": "TopWindow_Straight",
-          "nota": "Remate superior de pared con ventana."
-        },
-        {
-          "nombre": "ventana_suelo",
-          "medidas": [
-            2.173,
-            0.225,
-            2.173
-          ],
-          "triangulos": 508,
-          "primitivas": 4,
-          "origen": "Platform_Window_Wide",
-          "nota": "Placa de suelo con ventana (2,2 × 2,2 m)."
-        },
-        {
-          "nombre": "luz_pared",
-          "medidas": [
-            0.717,
-            0.099,
-            0.242
-          ],
-          "triangulos": 160,
-          "primitivas": 2,
-          "origen": "Prop_Light_Wide",
-          "nota": "Foco ancho emisivo."
-        },
-        {
-          "nombre": "luz_suelo",
-          "medidas": [
-            0.724,
-            0.114,
-            0.285
-          ],
-          "triangulos": 144,
-          "primitivas": 2,
-          "origen": "Prop_Light_Floor",
-          "nota": "Baliza de suelo emisiva."
-        },
-        {
-          "nombre": "luz_pequena",
-          "medidas": [
-            0.468,
-            0.099,
-            0.242
-          ],
-          "triangulos": 160,
-          "primitivas": 2,
-          "origen": "Prop_Light_Small",
-          "nota": "Foco pequeño emisivo."
-        },
-        {
-          "nombre": "panel_acceso",
-          "medidas": [
-            0.24,
-            0.254,
-            0.704
-          ],
-          "triangulos": 738,
-          "primitivas": 4,
-          "origen": "Prop_AccessPoint",
-          "nota": "Panel de acceso de pared con pantalla de terminal."
-        },
-        {
-          "nombre": "ventilador",
-          "medidas": [
-            0.911,
-            0.24,
-            0.911
-          ],
-          "triangulos": 434,
-          "primitivas": 5,
-          "origen": "Prop_Fan_Small",
-          "nota": "Ventilador de techo o suelo."
-        },
-        {
-          "nombre": "columna",
-          "medidas": [
-            0.543,
-            2.716,
-            0.543
-          ],
-          "triangulos": 572,
-          "primitivas": 2,
-          "origen": "Column_Round",
-          "nota": "Columna redonda de suelo a techo (2,7 m)."
-        }
-      ]
+ "version": 1,
+ "unidades": "metros",
+ "frente": "+Z",
+ "base": "y = 0, centrado en el origen",
+ "maxBytesPorEscena": 3145728,
+ "licencia": "CC0 1.0 — Quaternius (Modular Sci-Fi MegaKit, Sci-Fi Essentials Kit, Fantasy Props MegaKit, Stylized Nature MegaKit, Realistic Car Pack, Downtown City MegaKit) y piezas propias",
+ "nota": "Nombres de objeto estables. Cada objeto es un nodo de primer nivel con transformación identidad.",
+ "ambientaciones": {
+  "nave": {
+   "titulo": "Nave (Teseo)",
+   "archivo": "nave.glb",
+   "bytes": 2552764,
+   "objetos": [
+    {
+     "nombre": "puerta_automatica",
+     "medidas": [
+      2.637,
+      2.724,
+      0.275
+     ],
+     "triangulos": 312,
+     "primitivas": 5,
+     "origen": "Door_Metal",
+     "nota": "Puerta doble corredera de nave.",
+     "piezas": [
+      "puerta_automatica_marco",
+      "puerta_automatica_hoja_L",
+      "puerta_automatica_hoja_R"
+     ],
+     "recorridoM": 1.144,
+     "apertura": "hoja_L se desplaza hacia −X y hoja_R hacia +X, cada una recorridoM",
+     "base": -0.007
     },
-    "clinica": {
-      "titulo": "EP-7, clínica",
-      "archivo": "clinica.glb",
-      "bytes": 1133616,
-      "objetos": [
-        {
-          "nombre": "puerta_clinica",
-          "medidas": [
-            2.646,
-            2.803,
-            0.493
-          ],
-          "triangulos": 268,
-          "primitivas": 8,
-          "origen": "Door_Simple",
-          "nota": "Puerta doble corredera con marco señalizado.",
-          "piezas": [
-            "puerta_clinica_marco",
-            "puerta_clinica_hoja_L",
-            "puerta_clinica_hoja_R"
-          ],
-          "recorridoM": 1.144,
-          "apertura": "hoja_L se desplaza hacia −X y hoja_R hacia +X, cada una recorridoM",
-          "base": -0.065
-        },
-        {
-          "nombre": "camilla",
-          "medidas": [
-            0.748,
-            0.898,
-            1.95
-          ],
-          "triangulos": 736,
-          "primitivas": 18,
-          "origen": "propio (build_props.mjs)",
-          "nota": "Camilla con ruedas. Superficie del colchón a 0,82 m; cabecera hacia −Z."
-        },
-        {
-          "nombre": "botiquin",
-          "medidas": [
-            0.258,
-            0.36,
-            0.104
-          ],
-          "triangulos": 1500,
-          "primitivas": 1,
-          "origen": "Prop_HealthPack",
-          "nota": "Maletín médico."
-        },
-        {
-          "nombre": "botiquin_tubo",
-          "medidas": [
-            0.095,
-            0.2,
-            0.095
-          ],
-          "triangulos": 340,
-          "primitivas": 1,
-          "origen": "Prop_HealthPack_Tube",
-          "nota": "Cartucho médico."
-        },
-        {
-          "nombre": "jeringuilla",
-          "medidas": [
-            0.028,
-            0.16,
-            0.028
-          ],
-          "triangulos": 1118,
-          "primitivas": 1,
-          "origen": "Prop_Syringe",
-          "nota": "Inyector."
-        },
-        {
-          "nombre": "taquilla",
-          "medidas": [
-            0.681,
-            1.85,
-            0.346
-          ],
-          "triangulos": 424,
-          "primitivas": 1,
-          "origen": "Prop_Locker",
-          "nota": "Taquilla."
-        },
-        {
-          "nombre": "consola",
-          "medidas": [
-            0.56,
-            1.2,
-            0.424
-          ],
-          "triangulos": 519,
-          "primitivas": 3,
-          "origen": "Prop_Computer",
-          "nota": "Consola con pantalla."
-        },
-        {
-          "nombre": "bidon_grande",
-          "medidas": [
-            0.415,
-            0.9,
-            0.434
-          ],
-          "triangulos": 502,
-          "primitivas": 2,
-          "origen": "Prop_Barrel_Large",
-          "nota": "Depósito de nave."
-        },
-        {
-          "nombre": "cables_suelo",
-          "medidas": [
-            0.553,
-            0.079,
-            0.895
-          ],
-          "triangulos": 1498,
-          "primitivas": 2,
-          "origen": "Prop_Cable_1",
-          "nota": "Manojo de cables por el suelo."
-        },
-        {
-          "nombre": "columna_tuberias",
-          "medidas": [
-            0.475,
-            2.716,
-            0.475
-          ],
-          "triangulos": 2998,
-          "primitivas": 3,
-          "origen": "Column_Pipes",
-          "nota": "Columna de tuberías de suelo a techo (2,7 m)."
-        },
-        {
-          "nombre": "rejilla_estrecha",
-          "medidas": [
-            1.053,
-            0.032,
-            0.158
-          ],
-          "triangulos": 208,
-          "primitivas": 3,
-          "origen": "Prop_Vent_Wide",
-          "nota": "Rejilla estrecha."
-        },
-        {
-          "nombre": "pantalla_terminal",
-          "medidas": [
-            0.68,
-            0.68,
-            0.067
-          ],
-          "triangulos": 122,
-          "primitivas": 3,
-          "origen": "propio (build_props.mjs)",
-          "nota": "Pantalla de pared: terminal de texto (0,6 × 0,6 m)."
-        },
-        {
-          "nombre": "luz_pared",
-          "medidas": [
-            0.717,
-            0.099,
-            0.242
-          ],
-          "triangulos": 160,
-          "primitivas": 2,
-          "origen": "Prop_Light_Wide",
-          "nota": "Foco ancho emisivo."
-        }
-      ]
+    {
+     "nombre": "caja_metal",
+     "medidas": [
+      0.6,
+      0.6,
+      0.6
+     ],
+     "triangulos": 204,
+     "primitivas": 1,
+     "origen": "Prop_Crate3",
+     "nota": "Caja metálica de carga."
     },
-    "finca": {
-      "titulo": "Finca victoriana",
-      "archivo": "finca.glb",
-      "bytes": 2162024,
-      "objetos": [
-        {
-          "nombre": "sillon",
-          "medidas": [
-            0.9,
-            0.968,
-            0.867
-          ],
-          "triangulos": 3144,
-          "primitivas": 23,
-          "origen": "propio (build_props.mjs)",
-          "nota": "Sillón victoriano capitoné (0,9 m de ancho, asiento a 0,45 m). Tapicería en el material tapiceria; botones de latón."
-        },
-        {
-          "nombre": "sofa",
-          "medidas": [
-            1.55,
-            0.968,
-            0.867
-          ],
-          "triangulos": 3984,
-          "primitivas": 39,
-          "origen": "propio (build_props.mjs)",
-          "nota": "Sofá de dos plazas, mismo diseño que sillon (1,55 m de ancho)."
-        },
-        {
-          "nombre": "mesa_te",
-          "medidas": [
-            1.1,
-            0.755,
-            1.1
-          ],
-          "triangulos": 1140,
-          "primitivas": 9,
-          "origen": "propio (build_props.mjs)",
-          "nota": "Mesa redonda de té con pie central (Ø 1,1 m, 0,75 m de alto)."
-        },
-        {
-          "nombre": "cama",
-          "medidas": [
-            1.514,
-            0.65,
-            1.947
-          ],
-          "triangulos": 1497,
-          "primitivas": 3,
-          "origen": "Bed_Twin1",
-          "nota": "Cama individual con dosel bajo."
-        },
-        {
-          "nombre": "cama_2",
-          "medidas": [
-            1.531,
-            0.62,
-            1.969
-          ],
-          "triangulos": 1497,
-          "primitivas": 3,
-          "origen": "Bed_Twin2",
-          "nota": "Cama individual, variante."
-        },
-        {
-          "nombre": "libreria",
-          "medidas": [
-            1.263,
-            2.2,
-            0.371
-          ],
-          "triangulos": 1499,
-          "primitivas": 2,
-          "origen": "Bookcase_2",
-          "nota": "Librería alta con libros."
-        },
-        {
-          "nombre": "libros",
-          "medidas": [
-            0.891,
-            0.25,
-            0.207
-          ],
-          "triangulos": 416,
-          "primitivas": 1,
-          "origen": "BookGroup_Medium_1",
-          "nota": "Hilera de libros para estantes."
-        },
-        {
-          "nombre": "libros_pila",
-          "medidas": [
-            0.227,
-            0.17,
-            0.18
-          ],
-          "triangulos": 208,
-          "primitivas": 1,
-          "origen": "Book_Stack_1",
-          "nota": "Pila de libros."
-        },
-        {
-          "nombre": "libro_cuero",
-          "medidas": [
-            0.184,
-            0.055,
-            0.248
-          ],
-          "triangulos": 96,
-          "primitivas": 1,
-          "origen": "Book_5",
-          "nota": "Libro de cuero cerrado, con el atlas de libros_pila."
-        },
-        {
-          "nombre": "libro_cuero_abierto",
-          "medidas": [
-            0.329,
-            0.059,
-            0.258
-          ],
-          "triangulos": 60,
-          "primitivas": 5,
-          "origen": "propio (build_props.mjs)",
-          "nota": "Libro de cuero abierto; tapas y páginas usan el mismo atlas que libros_pila."
-        },
-        {
-          "nombre": "atril",
-          "medidas": [
-            0.421,
-            1.2,
-            0.424
-          ],
-          "triangulos": 1500,
-          "primitivas": 1,
-          "origen": "BookStand",
-          "nota": "Atril con libro abierto."
-        },
-        {
-          "nombre": "aparador",
-          "medidas": [
-            1.229,
-            0.9,
-            0.322
-          ],
-          "triangulos": 1501,
-          "primitivas": 2,
-          "origen": "Cabinet",
-          "nota": "Aparador bajo."
-        },
-        {
-          "nombre": "silla",
-          "medidas": [
-            0.491,
-            0.95,
-            0.464
-          ],
-          "triangulos": 496,
-          "primitivas": 2,
-          "origen": "Chair_1",
-          "nota": "Silla de madera."
-        },
-        {
-          "nombre": "banco",
-          "medidas": [
-            2.343,
-            0.45,
-            0.451
-          ],
-          "triangulos": 404,
-          "primitivas": 2,
-          "origen": "Bench",
-          "nota": "Banco largo."
-        },
-        {
-          "nombre": "cafetera_italiana",
-          "medidas": [
-            0.18,
-            0.26,
-            0.18
-          ],
-          "triangulos": 112,
-          "primitivas": 2,
-          "origen": "propio (build_props.mjs)",
-          "nota": "Cafetera italiana."
-        },
-        {
-          "nombre": "taza_loza",
-          "medidas": [
-            0.142,
-            0.11,
-            0.09
-          ],
-          "triangulos": 288,
-          "primitivas": 2,
-          "origen": "propio (build_props.mjs)",
-          "nota": "Taza de loza."
-        },
-        {
-          "nombre": "vaso_vino",
-          "medidas": [
-            0.09,
-            0.18,
-            0.09
-          ],
-          "triangulos": 44,
-          "primitivas": 2,
-          "origen": "propio (build_props.mjs)",
-          "nota": "Vaso de vino."
-        },
-        {
-          "nombre": "porron",
-          "medidas": [
-            0.259,
-            0.343,
-            0.24
-          ],
-          "triangulos": 336,
-          "primitivas": 2,
-          "origen": "propio (build_props.mjs)",
-          "nota": "Porrón."
-        },
-        {
-          "nombre": "cesta_mimbre",
-          "medidas": [
-            0.36,
-            0.18,
-            0.36
-          ],
-          "triangulos": 32,
-          "primitivas": 1,
-          "origen": "propio (build_props.mjs)",
-          "nota": "Cesta de mimbre."
-        },
-        {
-          "nombre": "ristra_ajos",
-          "medidas": [
-            0.09,
-            0.37,
-            0.086
-          ],
-          "triangulos": 700,
-          "primitivas": 5,
-          "origen": "propio (build_props.mjs)",
-          "nota": "Ristra de ajos."
-        },
-        {
-          "nombre": "cantaro_barro",
-          "medidas": [
-            0.36,
-            0.525,
-            0.36
-          ],
-          "triangulos": 416,
-          "primitivas": 2,
-          "origen": "propio (build_props.mjs)",
-          "nota": "Cántaro de barro."
-        },
-        {
-          "nombre": "almohada_lino",
-          "medidas": [
-            0.55,
-            0.15,
-            0.36
-          ],
-          "triangulos": 720,
-          "primitivas": 1,
-          "origen": "propio (build_props.mjs)",
-          "nota": "Almohada de lino."
-        },
-        {
-          "nombre": "colcha",
-          "medidas": [
-            0.85,
-            0.035,
-            0.55
-          ],
-          "triangulos": 12,
-          "primitivas": 1,
-          "origen": "propio (build_props.mjs)",
-          "nota": "Colcha para vestir camas."
-        },
-        {
-          "nombre": "mesa_grande",
-          "medidas": [
-            2.661,
-            0.76,
-            1.025
-          ],
-          "triangulos": 986,
-          "primitivas": 2,
-          "origen": "Table_Large",
-          "nota": "Mesa de comedor (también isla de cocina)."
-        },
-        {
-          "nombre": "mesilla",
-          "medidas": [
-            0.428,
-            0.75,
-            0.243
-          ],
-          "triangulos": 262,
-          "primitivas": 1,
-          "origen": "Nightstand_Shelf",
-          "nota": "Mesilla con estante."
-        },
-        {
-          "nombre": "estante_pared",
-          "medidas": [
-            0.959,
-            0.25,
-            0.237
-          ],
-          "triangulos": 480,
-          "primitivas": 1,
-          "origen": "Shelf_Simple",
-          "nota": "Estante de pared (colgar a la altura deseada)."
-        },
-        {
-          "nombre": "taburete",
-          "medidas": [
-            0.387,
-            0.48,
-            0.387
-          ],
-          "triangulos": 152,
-          "primitivas": 1,
-          "origen": "Stool",
-          "nota": "Taburete."
-        },
-        {
-          "nombre": "lampara_arana",
-          "medidas": [
-            0.804,
-            0.9,
-            0.804
-          ],
-          "triangulos": 4540,
-          "primitivas": 3,
-          "origen": "Chandelier",
-          "nota": "Lámpara de araña. Base en y = 0: colgarla con su parte alta en el techo (y = techo − 0,9)."
-        },
-        {
-          "nombre": "candelabro",
-          "medidas": [
-            0.382,
-            0.4,
-            0.118
-          ],
-          "triangulos": 1517,
-          "primitivas": 2,
-          "origen": "CandleStick_Triple",
-          "nota": "Candelabro de tres velas, de mesa."
-        },
-        {
-          "nombre": "candelabro_pie",
-          "medidas": [
-            0.809,
-            1.45,
-            0.808
-          ],
-          "triangulos": 3049,
-          "primitivas": 2,
-          "origen": "CandleStick_Stand",
-          "nota": "Candelabro de pie."
-        },
-        {
-          "nombre": "vela",
-          "medidas": [
-            0.235,
-            0.14,
-            0.162
-          ],
-          "triangulos": 730,
-          "primitivas": 1,
-          "origen": "CandleStick",
-          "nota": "Palmatoria con vela."
-        },
-        {
-          "nombre": "farol_pared",
-          "medidas": [
-            0.16,
-            0.6,
-            0.584
-          ],
-          "triangulos": 1969,
-          "primitivas": 1,
-          "origen": "Lantern_Wall",
-          "nota": "Farol de pared (fachada colonial)."
-        },
-        {
-          "nombre": "jarron",
-          "medidas": [
-            0.673,
-            0.5,
-            0.673
-          ],
-          "triangulos": 598,
-          "primitivas": 1,
-          "origen": "Vase_2",
-          "nota": "Jarrón ancho."
-        },
-        {
-          "nombre": "jarron_alto",
-          "medidas": [
-            0.333,
-            0.45,
-            0.333
-          ],
-          "triangulos": 598,
-          "primitivas": 1,
-          "origen": "Vase_4",
-          "nota": "Jarrón estrecho."
-        },
-        {
-          "nombre": "jarra",
-          "medidas": [
-            0.125,
-            0.12,
-            0.096
-          ],
-          "triangulos": 268,
-          "primitivas": 2,
-          "origen": "Mug",
-          "nota": "Jarra con asa."
-        },
-        {
-          "nombre": "botella",
-          "medidas": [
-            0.093,
-            0.3,
-            0.093
-          ],
-          "triangulos": 312,
-          "primitivas": 1,
-          "origen": "Bottle_1",
-          "nota": "Botella."
-        },
-        {
-          "nombre": "plato",
-          "medidas": [
-            0.331,
-            0.02,
-            0.334
-          ],
-          "triangulos": 172,
-          "primitivas": 1,
-          "origen": "Table_Plate",
-          "nota": "Plato."
-        },
-        {
-          "nombre": "olla",
-          "medidas": [
-            0.482,
-            0.2,
-            0.434
-          ],
-          "triangulos": 1068,
-          "primitivas": 1,
-          "origen": "Pot_1",
-          "nota": "Olla de cocina."
-        },
-        {
-          "nombre": "baul",
-          "medidas": [
-            0.981,
-            0.55,
-            0.581
-          ],
-          "triangulos": 1506,
-          "primitivas": 4,
-          "origen": "Chest_Wood",
-          "nota": "Baúl de madera."
-        },
-        {
-          "nombre": "barril",
-          "medidas": [
-            0.7,
-            0.9,
-            0.7
-          ],
-          "triangulos": 824,
-          "primitivas": 2,
-          "origen": "Barrel",
-          "nota": "Barril de madera."
-        },
-        {
-          "nombre": "cubo",
-          "medidas": [
-            0.415,
-            0.28,
-            0.367
-          ],
-          "triangulos": 976,
-          "primitivas": 2,
-          "origen": "Bucket_Wooden_1",
-          "nota": "Cubo de madera."
-        },
-        {
-          "nombre": "caja_madera",
-          "medidas": [
-            0.543,
-            0.6,
-            0.585
-          ],
-          "triangulos": 1514,
-          "primitivas": 2,
-          "origen": "Crate_Wooden",
-          "nota": "Caja de madera."
-        }
-      ]
+    {
+     "nombre": "cofre_metal",
+     "medidas": [
+      0.928,
+      0.45,
+      0.465
+     ],
+     "triangulos": 324,
+     "primitivas": 4,
+     "origen": "Prop_Chest",
+     "nota": "Arcón metálico."
     },
-    "armas": {
-      "titulo": "Armas en mano",
-      "archivo": "armas.glb",
-      "bytes": 870684,
-      "objetos": [
-        {
-          "nombre": "pistola",
-          "medidas": [
-            0.037,
-            0.137,
-            0.24
-          ],
-          "triangulos": 1500,
-          "primitivas": 1,
-          "origen": "Gun_Pistol",
-          "nota": "Pistola.",
-          "agarre": "origen del objeto",
-          "montajeMano": {
-            "hueso": "hand_r",
-            "posicion": [
-              -0.0318,
-              0.1239,
-              -0.0047
-            ],
-            "rotacion": [
-              -0.001,
-              0.69184,
-              0.72205,
-              0.00342
-            ],
-            "nota": "Hijo de hand_r con esta posición (× rigScale del personaje) y esta rotación (cuaternión x,y,z,w)."
-          }
-        },
-        {
-          "nombre": "revolver",
-          "medidas": [
-            0.046,
-            0.148,
-            0.3
-          ],
-          "triangulos": 1965,
-          "primitivas": 2,
-          "origen": "Gun_Revolver",
-          "nota": "Revólver.",
-          "agarre": "origen del objeto",
-          "montajeMano": {
-            "hueso": "hand_r",
-            "posicion": [
-              -0.0318,
-              0.1239,
-              -0.0047
-            ],
-            "rotacion": [
-              -0.001,
-              0.69184,
-              0.72205,
-              0.00342
-            ],
-            "nota": "Hijo de hand_r con esta posición (× rigScale del personaje) y esta rotación (cuaternión x,y,z,w)."
-          }
-        },
-        {
-          "nombre": "rifle",
-          "medidas": [
-            0.078,
-            0.335,
-            0.95
-          ],
-          "triangulos": 2500,
-          "primitivas": 1,
-          "origen": "Gun_Rifle",
-          "nota": "Rifle de asalto.",
-          "agarre": "origen del objeto",
-          "montajeMano": {
-            "hueso": "hand_r",
-            "posicion": [
-              -0.0318,
-              0.1239,
-              -0.0047
-            ],
-            "rotacion": [
-              -0.001,
-              0.69184,
-              0.72205,
-              0.00342
-            ],
-            "nota": "Hijo de hand_r con esta posición (× rigScale del personaje) y esta rotación (cuaternión x,y,z,w)."
-          }
-        },
-        {
-          "nombre": "subfusil",
-          "medidas": [
-            0.067,
-            0.187,
-            0.335
-          ],
-          "triangulos": 108,
-          "primitivas": 9,
-          "origen": "propio (build_props.mjs)",
-          "nota": "Subfusil compacto tipo Uzi; cargador en la empuñadura. Origen en el agarre, cañón hacia +Z.",
-          "agarre": "origen del objeto",
-          "montajeMano": {
-            "hueso": "hand_r",
-            "posicion": [
-              -0.0318,
-              0.1239,
-              -0.0047
-            ],
-            "rotacion": [
-              -0.001,
-              0.69184,
-              0.72205,
-              0.00342
-            ],
-            "nota": "Hijo de hand_r con esta posición (× rigScale del personaje) y esta rotación (cuaternión x,y,z,w)."
-          }
-        },
-        {
-          "nombre": "vibroespada",
-          "medidas": [
-            0.185,
-            0.046,
-            0.913
-          ],
-          "triangulos": 72,
-          "primitivas": 5,
-          "origen": "propio (build_props.mjs)",
-          "nota": "Vibroespada de una mano; hoja hacia +Z y canal vibratorio cian. Origen en el agarre.",
-          "agarre": "origen del objeto",
-          "montajeMano": {
-            "hueso": "hand_r",
-            "posicion": [
-              -0.0318,
-              0.1239,
-              -0.0047
-            ],
-            "rotacion": [
-              -0.001,
-              0.69184,
-              0.72205,
-              0.00342
-            ],
-            "nota": "Hijo de hand_r con esta posición (× rigScale del personaje) y esta rotación (cuaternión x,y,z,w)."
-          }
-        },
-        {
-          "nombre": "francotirador",
-          "medidas": [
-            0.043,
-            0.24,
-            1.25
-          ],
-          "triangulos": 2500,
-          "primitivas": 1,
-          "origen": "Gun_Sniper",
-          "nota": "Fusil de precisión.",
-          "agarre": "origen del objeto",
-          "montajeMano": {
-            "hueso": "hand_r",
-            "posicion": [
-              -0.0318,
-              0.1239,
-              -0.0047
-            ],
-            "rotacion": [
-              -0.001,
-              0.69184,
-              0.72205,
-              0.00342
-            ],
-            "nota": "Hijo de hand_r con esta posición (× rigScale del personaje) y esta rotación (cuaternión x,y,z,w)."
-          }
-        },
-        {
-          "nombre": "granada",
-          "medidas": [
-            0.033,
-            0.09,
-            0.048
-          ],
-          "triangulos": 1500,
-          "primitivas": 1,
-          "origen": "Prop_Grenade",
-          "nota": "Granada (origen en su centro).",
-          "agarre": "origen del objeto",
-          "montajeMano": {
-            "hueso": "hand_r",
-            "posicion": [
-              -0.0318,
-              0.1239,
-              -0.0047
-            ],
-            "rotacion": [
-              -0.001,
-              0.69184,
-              0.72205,
-              0.00342
-            ],
-            "nota": "Hijo de hand_r con esta posición (× rigScale del personaje) y esta rotación (cuaternión x,y,z,w)."
-          }
-        }
-      ]
+    {
+     "nombre": "caja_municion",
+     "medidas": [
+      0.346,
+      0.25,
+      0.438
+     ],
+     "triangulos": 1499,
+     "primitivas": 1,
+     "origen": "Prop_Ammo_Closed",
+     "nota": "Caja de munición cerrada."
     },
-    "oasis": {
-      "titulo": "Oasis callejero",
-      "archivo": "oasis.glb",
-      "bytes": 1283740,
-      "objetos": [
-        {
-          "nombre": "caja",
-          "medidas": [
-            0.941,
-            0.9,
-            0.9
-          ],
-          "triangulos": 2636,
-          "primitivas": 1,
-          "origen": "Prop_Crate",
-          "nota": "Caja de transporte."
-        },
-        {
-          "nombre": "caja_larga",
-          "medidas": [
-            2.08,
-            0.9,
-            0.9
-          ],
-          "triangulos": 2792,
-          "primitivas": 1,
-          "origen": "Prop_Crate_Large",
-          "nota": "Caja de transporte alargada."
-        },
-        {
-          "nombre": "caja_lona",
-          "medidas": [
-            1.04,
-            0.95,
-            1.039
-          ],
-          "triangulos": 1924,
-          "primitivas": 1,
-          "origen": "Prop_Crate_Tarp",
-          "nota": "Caja cubierta con lona."
-        },
-        {
-          "nombre": "caja_lona_larga",
-          "medidas": [
-            1.951,
-            0.95,
-            1.04
-          ],
-          "triangulos": 2486,
-          "primitivas": 1,
-          "origen": "Prop_Crate_Tarp_Large",
-          "nota": "Caja alargada cubierta con lona."
-        },
-        {
-          "nombre": "bidon",
-          "medidas": [
-            0.585,
-            0.9,
-            0.525
-          ],
-          "triangulos": 2048,
-          "primitivas": 1,
-          "origen": "Prop_Barrel1",
-          "nota": "Bidón metálico."
-        },
-        {
-          "nombre": "bidon_cerrado",
-          "medidas": [
-            0.439,
-            0.62,
-            0.439
-          ],
-          "triangulos": 2474,
-          "primitivas": 1,
-          "origen": "Prop_Barrel2_Closed",
-          "nota": "Barril cerrado."
-        },
-        {
-          "nombre": "bidon_abierto",
-          "medidas": [
-            0.435,
-            0.88,
-            0.435
-          ],
-          "triangulos": 2125,
-          "primitivas": 1,
-          "origen": "Prop_Barrel2_Open",
-          "nota": "Barril abierto."
-        },
-        {
-          "nombre": "caja_municion",
-          "medidas": [
-            0.346,
-            0.25,
-            0.438
-          ],
-          "triangulos": 1499,
-          "primitivas": 1,
-          "origen": "Prop_Ammo_Closed",
-          "nota": "Caja de munición cerrada."
-        }
-      ]
+    {
+     "nombre": "bidon_grande",
+     "medidas": [
+      0.415,
+      0.9,
+      0.434
+     ],
+     "triangulos": 502,
+     "primitivas": 2,
+     "origen": "Prop_Barrel_Large",
+     "nota": "Depósito de nave."
     },
-    "ruinas": {
-      "titulo": "Ruinas",
-      "archivo": "ruinas.glb",
-      "bytes": 1160732,
-      "objetos": [
-        {
-          "nombre": "caja",
-          "medidas": [
-            0.941,
-            0.9,
-            0.9
-          ],
-          "triangulos": 2636,
-          "primitivas": 1,
-          "origen": "Prop_Crate",
-          "nota": "Caja de transporte."
-        },
-        {
-          "nombre": "caja_lona",
-          "medidas": [
-            1.04,
-            0.95,
-            1.039
-          ],
-          "triangulos": 1924,
-          "primitivas": 1,
-          "origen": "Prop_Crate_Tarp",
-          "nota": "Caja cubierta con lona."
-        },
-        {
-          "nombre": "caja_municion",
-          "medidas": [
-            0.346,
-            0.25,
-            0.438
-          ],
-          "triangulos": 1499,
-          "primitivas": 1,
-          "origen": "Prop_Ammo_Closed",
-          "nota": "Caja de munición cerrada."
-        },
-        {
-          "nombre": "bidon",
-          "medidas": [
-            0.585,
-            0.9,
-            0.525
-          ],
-          "triangulos": 2048,
-          "primitivas": 1,
-          "origen": "Prop_Barrel1",
-          "nota": "Bidón metálico."
-        },
-        {
-          "nombre": "bidon_abierto",
-          "medidas": [
-            0.435,
-            0.88,
-            0.435
-          ],
-          "triangulos": 2125,
-          "primitivas": 1,
-          "origen": "Prop_Barrel2_Open",
-          "nota": "Barril abierto."
-        },
-        {
-          "nombre": "cofre_metal",
-          "medidas": [
-            0.928,
-            0.45,
-            0.465
-          ],
-          "triangulos": 324,
-          "primitivas": 4,
-          "origen": "Prop_Chest",
-          "nota": "Arcón metálico."
-        },
-        {
-          "nombre": "botiquin",
-          "medidas": [
-            0.258,
-            0.36,
-            0.104
-          ],
-          "triangulos": 1500,
-          "primitivas": 1,
-          "origen": "Prop_HealthPack",
-          "nota": "Maletín médico."
-        }
-      ]
+    {
+     "nombre": "taquilla",
+     "medidas": [
+      0.681,
+      1.85,
+      0.346
+     ],
+     "triangulos": 424,
+     "primitivas": 1,
+     "origen": "Prop_Locker",
+     "nota": "Taquilla."
     },
-    "naturaleza": {
-      "titulo": "Naturaleza (Tierra, Oasis)",
-      "archivo": "naturaleza.glb",
-      "bytes": 2700520,
-      "origen": "Quaternius, Stylized Nature MegaKit (CC0); texturas reducidas, sin mapas normales",
-      "objetos": [
-        {
-          "nombre": "arbol_comun_1",
-          "medidas": [
-            4.311,
-            7.265,
-            4.577
-          ],
-          "base": -0.243,
-          "triangulos": 6265,
-          "nota": "Árbol frondoso de copa redonda (vale por encina o frutal escalado)."
-        },
-        {
-          "nombre": "arbol_comun_2",
-          "medidas": [
-            4.063,
-            9.425,
-            4.241
-          ],
-          "base": -0.243,
-          "triangulos": 3505,
-          "nota": "Árbol frondoso de copa redonda (vale por encina o frutal escalado)."
-        },
-        {
-          "nombre": "arbol_comun_3",
-          "medidas": [
-            3.671,
-            7.006,
-            4.22
-          ],
-          "base": -0.243,
-          "triangulos": 3182,
-          "nota": "Árbol frondoso de copa redonda (vale por encina o frutal escalado)."
-        },
-        {
-          "nombre": "pino_1",
-          "medidas": [
-            5.728,
-            7.376,
-            5.221
-          ],
-          "base": -0.235,
-          "triangulos": 3648,
-          "nota": "Pino de copa alta."
-        },
-        {
-          "nombre": "pino_2",
-          "medidas": [
-            5.803,
-            10.236,
-            5.371
-          ],
-          "base": -0.235,
-          "triangulos": 3370,
-          "nota": "Pino de copa alta."
-        },
-        {
-          "nombre": "arbol_seco_1",
-          "medidas": [
-            6.149,
-            9.495,
-            5.749
-          ],
-          "base": -0.336,
-          "triangulos": 6169,
-          "nota": "Árbol muerto, sin hojas."
-        },
-        {
-          "nombre": "arbol_seco_2",
-          "medidas": [
-            6.388,
-            13.28,
-            6.43
-          ],
-          "base": -0.336,
-          "triangulos": 5802,
-          "nota": "Árbol muerto, sin hojas."
-        },
-        {
-          "nombre": "arbol_retorcido",
-          "medidas": [
-            10.563,
-            18.949,
-            9.203
-          ],
-          "base": -0.201,
-          "triangulos": 9134,
-          "nota": "Árbol grande de tronco retorcido (selva)."
-        },
-        {
-          "nombre": "arbusto",
-          "medidas": [
-            1.915,
-            1.582,
-            1.965
-          ],
-          "base": -0.235,
-          "triangulos": 900,
-          "nota": "Mata redonda."
-        },
-        {
-          "nombre": "arbusto_flores",
-          "medidas": [
-            1.915,
-            1.582,
-            1.965
-          ],
-          "base": -0.235,
-          "triangulos": 1368,
-          "nota": "Mata redonda."
-        },
-        {
-          "nombre": "helecho",
-          "medidas": [
-            2.827,
-            0.84,
-            2.652
-          ],
-          "base": -0.077,
-          "triangulos": 288,
-          "nota": "Helecho bajo y ancho."
-        },
-        {
-          "nombre": "planta_grande",
-          "medidas": [
-            1.807,
-            2.348,
-            1.954
-          ],
-          "base": -0.035,
-          "triangulos": 360,
-          "nota": "Planta de hojas grandes (maceta o sotobosque)."
-        },
-        {
-          "nombre": "planta_hojas",
-          "medidas": [
-            1.311,
-            0.253,
-            1.362
-          ],
-          "base": 0.05,
-          "triangulos": 112,
-          "nota": "Roseta baja de hojas."
-        },
-        {
-          "nombre": "hierba_alta",
-          "medidas": [
-            1.54,
-            1.672,
-            1.594
-          ],
-          "base": -0.036,
-          "triangulos": 622,
-          "nota": "Mata de hierba alta."
-        },
-        {
-          "nombre": "roca_1",
-          "medidas": [
-            3.225,
-            2.26,
-            2.989
-          ],
-          "base": -0.271,
-          "triangulos": 342,
-          "nota": "Roca mediana."
-        },
-        {
-          "nombre": "roca_2",
-          "medidas": [
-            3.049,
-            1.899,
-            2.479
-          ],
-          "base": -0.051,
-          "triangulos": 244,
-          "nota": "Roca mediana."
-        },
-        {
-          "nombre": "roca_3",
-          "medidas": [
-            3.42,
-            2.316,
-            3.476
-          ],
-          "base": -0.316,
-          "triangulos": 522,
-          "nota": "Roca mediana."
-        },
-        {
-          "nombre": "flores",
-          "medidas": [
-            1.781,
-            2.487,
-            1.367
-          ],
-          "base": -0.057,
-          "triangulos": 1690,
-          "nota": "Grupo de flores."
-        }
-      ]
+    {
+     "nombre": "consola",
+     "medidas": [
+      0.56,
+      1.2,
+      0.424
+     ],
+     "triangulos": 519,
+     "primitivas": 3,
+     "origen": "Prop_Computer",
+     "nota": "Consola con pantalla."
     },
-    "vehiculos": {
-      "titulo": "Vehículos (Tierra, Oasis)",
-      "archivo": "vehiculos.glb",
-      "bytes": 607984,
-      "origen": "Quaternius, Realistic Car Pack (nov. 2018), CC0",
-      "objetos": [
-        {
-          "nombre": "coche_1",
-          "medidas": [
-            1.81,
-            1.18,
-            4.22
-          ],
-          "nota": "Berlina corriente (azul)."
-        },
-        {
-          "nombre": "coche_2",
-          "medidas": [
-            1.64,
-            1.15,
-            3.31
-          ],
-          "nota": "Utilitario pequeño."
-        },
-        {
-          "nombre": "todoterreno",
-          "medidas": [
-            2.11,
-            1.53,
-            4.21
-          ],
-          "nota": "Todoterreno."
-        },
-        {
-          "nombre": "taxi",
-          "medidas": [
-            1.81,
-            1.31,
-            4.22
-          ],
-          "nota": "Taxi amarillo."
-        },
-        {
-          "nombre": "coche_policia",
-          "medidas": [
-            1.78,
-            1.24,
-            3.73
-          ],
-          "nota": "Coche patrulla."
-        },
-        {
-          "nombre": "deportivo",
-          "medidas": [
-            1.8,
-            1.16,
-            3.97
-          ],
-          "nota": "Deportivo."
-        }
-      ]
+    {
+     "nombre": "botiquin",
+     "medidas": [
+      0.258,
+      0.36,
+      0.104
+     ],
+     "triangulos": 1500,
+     "primitivas": 1,
+     "origen": "Prop_HealthPack",
+     "nota": "Maletín médico."
     },
-    "ep7": {
-      "titulo": "EP-7 habitable (camarotes, gimnasio y comedor)",
-      "archivo": "ep7.glb",
-      "bytes": 1478104,
-      "objetos": [
-        {
-          "nombre": "escritorio",
-          "medidas": [
-            1.4,
-            0.76,
-            0.7
-          ],
-          "triangulos": 504,
-          "primitivas": 3,
-          "origen": "Prop_Desk_Medium",
-          "nota": "Mesa de trabajo (kit), 1,4 × 0,7 m."
-        },
-        {
-          "nombre": "escritorio_l",
-          "medidas": [
-            1.5,
-            0.76,
-            1.5
-          ],
-          "triangulos": 686,
-          "primitivas": 3,
-          "origen": "Prop_Desk_L",
-          "nota": "Mesa de trabajo en L (kit), 1,5 × 1,5 m."
-        },
-        {
-          "nombre": "silla_trabajo",
-          "medidas": [
-            0.51,
-            0.95,
-            0.649
-          ],
-          "triangulos": 1134,
-          "primitivas": 2,
-          "origen": "Prop_Chair",
-          "nota": "Silla de trabajo (kit). Se sienta mirando a +Z."
-        },
-        {
-          "nombre": "estanteria",
-          "medidas": [
-            1.796,
-            1.1,
-            0.491
-          ],
-          "triangulos": 1499,
-          "primitivas": 1,
-          "origen": "Prop_Shelves_WideShort",
-          "nota": "Estantería baja (kit)."
-        },
-        {
-          "nombre": "estanteria_alta",
-          "medidas": [
-            0.977,
-            1.9,
-            0.385
-          ],
-          "triangulos": 1499,
-          "primitivas": 1,
-          "origen": "Prop_Shelves_ThinTall",
-          "nota": "Estantería alta y estrecha (kit)."
-        },
-        {
-          "nombre": "taza",
-          "medidas": [
-            0.106,
-            0.1,
-            0.077
-          ],
-          "triangulos": 552,
-          "primitivas": 1,
-          "origen": "Prop_Mug",
-          "nota": "Taza (kit)."
-        },
-        {
-          "nombre": "teclado",
-          "medidas": [
-            0.545,
-            0.026,
-            0.15
-          ],
-          "triangulos": 1728,
-          "primitivas": 3,
-          "origen": "propio (lib/ep7_piezas.mjs)",
-          "nota": "Teclado con ratón a su derecha (+X); el usuario está en +Z."
-        },
-        {
-          "nombre": "monitor_trabajo",
-          "medidas": [
-            0.58,
-            0.555,
-            0.15
-          ],
-          "triangulos": 922,
-          "primitivas": 4,
-          "origen": "propio (lib/ep7_piezas.mjs)",
-          "nota": "Monitor de sobremesa encendido, pantalla hacia +Z (0,58 × 0,37 m)."
-        },
-        {
-          "nombre": "holograma",
-          "medidas": [
-            0.399,
-            0.49,
-            0.32
-          ],
-          "triangulos": 1246,
-          "primitivas": 3,
-          "origen": "propio (lib/ep7_piezas.mjs)",
-          "nota": "Proyector de mesa con holograma translúcido (material ep7_holo). Puede girar sobre Y."
-        },
-        {
-          "nombre": "armadura_colgada",
-          "medidas": [
-            0.694,
-            1.74,
-            0.35
-          ],
-          "triangulos": 6660,
-          "primitivas": 7,
-          "origen": "propio (lib/ep7_piezas.mjs)",
-          "nota": "Armadura completa colgada en su soporte de pared (poste contra la pared, −Z), 1,75 m."
-        },
-        {
-          "nombre": "armero_pared",
-          "medidas": [
-            1.1,
-            0.568,
-            0.124
-          ],
-          "triangulos": 5116,
-          "primitivas": 5,
-          "origen": "propio + Gun_Rifle + Gun_Pistol",
-          "nota": "Placa de pared con un fusil y una pistola colgados (armas del kit). Base en y = 0: colgar con la base a ~1,1 m."
-        },
-        {
-          "nombre": "camiseta_suelo",
-          "medidas": [
-            0.836,
-            0.104,
-            0.675
-          ],
-          "triangulos": 908,
-          "primitivas": 1,
-          "origen": "propio (lib/ep7_piezas.mjs)",
-          "nota": "Camiseta arrugada en el suelo."
-        },
-        {
-          "nombre": "camiseta_suelo_roja",
-          "medidas": [
-            0.836,
-            0.078,
-            0.675
-          ],
-          "triangulos": 908,
-          "primitivas": 1,
-          "origen": "propio (lib/ep7_piezas.mjs)",
-          "nota": "Camiseta roja arrugada en el suelo."
-        },
-        {
-          "nombre": "sudadera_suelo",
-          "medidas": [
-            0.836,
-            0.091,
-            0.675
-          ],
-          "triangulos": 908,
-          "primitivas": 1,
-          "origen": "propio (lib/ep7_piezas.mjs)",
-          "nota": "Prenda verde arrugada en el suelo."
-        },
-        {
-          "nombre": "pantalon_suelo",
-          "medidas": [
-            0.427,
-            0.066,
-            1.02
-          ],
-          "triangulos": 1240,
-          "primitivas": 1,
-          "origen": "propio (lib/ep7_piezas.mjs)",
-          "nota": "Pantalón vaquero tirado en el suelo."
-        },
-        {
-          "nombre": "ropa_doblada",
-          "medidas": [
-            0.368,
-            0.19,
-            0.29
-          ],
-          "triangulos": 1200,
-          "primitivas": 4,
-          "origen": "propio (lib/ep7_piezas.mjs)",
-          "nota": "Montón de ropa doblada (cama, silla, estante)."
-        },
-        {
-          "nombre": "chaqueta_silla",
-          "medidas": [
-            0.655,
-            0.604,
-            0.293
-          ],
-          "triangulos": 1204,
-          "primitivas": 2,
-          "origen": "propio (lib/ep7_piezas.mjs)",
-          "nota": "Chaqueta colgada del respaldo de una silla: centrada en el respaldo; su parte alta coincide con lo alto del respaldo."
-        },
-        {
-          "nombre": "toalla_doblada",
-          "medidas": [
-            0.324,
-            0.093,
-            0.221
-          ],
-          "triangulos": 600,
-          "primitivas": 1,
-          "origen": "propio (lib/ep7_piezas.mjs)",
-          "nota": "Toalla doblada."
-        },
-        {
-          "nombre": "toalla_azul",
-          "medidas": [
-            0.324,
-            0.093,
-            0.221
-          ],
-          "triangulos": 600,
-          "primitivas": 1,
-          "origen": "propio (lib/ep7_piezas.mjs)",
-          "nota": "Toalla azul doblada."
-        },
-        {
-          "nombre": "modulo_bano",
-          "medidas": [
-            1.2,
-            2.25,
-            1.225
-          ],
-          "triangulos": 5976,
-          "primitivas": 10,
-          "origen": "propio (lib/ep7_piezas.mjs)",
-          "nota": "Módulo de baño compacto 1,2 × 1,2 × 2,25 m (inodoro, lavabo, espejo, toallero), abierto hacia +Z con puerta corredera."
-        },
-        {
-          "nombre": "planta_grande",
-          "medidas": [
-            0.832,
-            1.411,
-            0.9
-          ],
-          "triangulos": 680,
-          "primitivas": 3,
-          "origen": "propio + Plant_1_Big",
-          "nota": "Planta grande en maceta (~1,4 m)."
-        },
-        {
-          "nombre": "helecho",
-          "medidas": [
-            0.65,
-            0.393,
-            0.61
-          ],
-          "triangulos": 608,
-          "primitivas": 3,
-          "origen": "propio + Fern_1",
-          "nota": "Helecho en maceta pequeña."
-        },
-        {
-          "nombre": "helecho_grande",
-          "medidas": [
-            1,
-            0.627,
-            0.938
-          ],
-          "triangulos": 608,
-          "primitivas": 3,
-          "origen": "propio + Fern_1",
-          "nota": "Helecho grande en maceta."
-        },
-        {
-          "nombre": "arbusto_maceta",
-          "medidas": [
-            0.828,
-            1.014,
-            0.85
-          ],
-          "triangulos": 1220,
-          "primitivas": 3,
-          "origen": "propio + Bush_Common",
-          "nota": "Arbusto verde en maceta (hojas del árbol común del mismo kit)."
-        },
-        {
-          "nombre": "esterilla",
-          "medidas": [
-            0.62,
-            0.14,
-            1.65
-          ],
-          "triangulos": 364,
-          "primitivas": 1,
-          "origen": "propio (lib/ep7_piezas.mjs)",
-          "nota": "Esterilla de gimnasio extendida, con un extremo enrollado (−Z)."
-        },
-        {
-          "nombre": "botella_agua",
-          "medidas": [
-            0.068,
-            0.252,
-            0.07
-          ],
-          "triangulos": 144,
-          "primitivas": 2,
-          "origen": "propio (lib/ep7_piezas.mjs)",
-          "nota": "Botella de agua."
-        }
-      ]
+    {
+     "nombre": "taza",
+     "medidas": [
+      0.106,
+      0.1,
+      0.077
+     ],
+     "triangulos": 552,
+     "primitivas": 1,
+     "origen": "Prop_Mug",
+     "nota": "Taza (también para la mano de un personaje)."
     },
-    "ciudad": {
-      "titulo": "Ciudad (Ruinas, Contenedores)",
-      "archivo": "ciudad.glb",
-      "bytes": 393376,
-      "origen": "Quaternius, Downtown City MegaKit, CC0; sólo color base (sin normales ni ORM), texturas a 512",
-      "objetos": [
-        {
-          "nombre": "calle_2carriles",
-          "medidas": [
-            6,
-            0.15,
-            12
-          ],
-          "nota": "Tramo de calle de 6 m: calzada de 2 carriles (6 m) con acera y bordillo a cada lado (12 m de ancho). Calzada a −0,15."
-        },
-        {
-          "nombre": "asfalto_9x9",
-          "medidas": [
-            9,
-            0,
-            9
-          ],
-          "nota": "Losa de asfalto de 9×9 (esquina en el origen)."
-        },
-        {
-          "nombre": "acera",
-          "medidas": [
-            3,
-            0.15,
-            3.01
-          ],
-          "nota": "Acera de 3×3 con bordillo."
-        },
-        {
-          "nombre": "paso_cebra",
-          "medidas": [
-            4.54,
-            0,
-            5.43
-          ],
-          "nota": "Paso de cebra (marca vial)."
-        },
-        {
-          "nombre": "linea_discontinua",
-          "medidas": [
-            6,
-            0,
-            0.2
-          ],
-          "nota": "Línea discontinua de 6 m."
-        },
-        {
-          "nombre": "doble_amarilla",
-          "medidas": [
-            6,
-            0,
-            0.39
-          ],
-          "nota": "Doble línea amarilla de 6 m."
-        },
-        {
-          "nombre": "sumidero",
-          "medidas": [
-            0.59,
-            0.04,
-            0.59
-          ],
-          "nota": "Rejilla de sumidero."
-        },
-        {
-          "nombre": "tapa_alcantarilla",
-          "medidas": [
-            0.93,
-            0.03,
-            0.93
-          ],
-          "nota": "Tapa de alcantarilla."
-        },
-        {
-          "nombre": "bolardo",
-          "medidas": [
-            0.22,
-            0.89,
-            0.23
-          ],
-          "nota": "Bolardo de hormigón y metal."
-        },
-        {
-          "nombre": "aire_acondicionado",
-          "medidas": [
-            0.89,
-            0.6,
-            0.35
-          ],
-          "nota": "Aparato de aire acondicionado de fachada."
-        },
-        {
-          "nombre": "jardinera",
-          "medidas": [
-            2,
-            0.6,
-            2
-          ],
-          "nota": "Jardinera cuadrada de 2×2 con tierra."
-        }
-      ]
+    {
+     "nombre": "libros_pila",
+     "medidas": [
+      0.227,
+      0.17,
+      0.18
+     ],
+     "triangulos": 208,
+     "primitivas": 1,
+     "origen": "Book_Stack_1",
+     "nota": "Pila de libros."
     },
-    "fachadas": {
-      "titulo": "Fachadas de ciudad (Ruinas)",
-      "archivo": "fachadas.glb",
-      "bytes": 240760,
-      "origen": "Quaternius, Downtown City MegaKit, CC0; módulos de 2 m de ancho, fachada hacia +z, cara en z=0; sólo color base",
-      "objetos": [
-        {
-          "nombre": "ladrillo_liso",
-          "nota": "Muro de ladrillo de 2×1"
-        },
-        {
-          "nombre": "ladrillo_ventana",
-          "nota": "Ladrillo con ventana (2×3)"
-        },
-        {
-          "nombre": "ladrillo_ventana_doble",
-          "nota": "Ladrillo blanco y rojo con ventana doble (4×3)"
-        },
-        {
-          "nombre": "ladrillo_remate",
-          "nota": "Ladrillo con remate superior (2×3)"
-        },
-        {
-          "nombre": "ladrillo_zocalo",
-          "nota": "Ladrillo con zócalo (2×3)"
-        },
-        {
-          "nombre": "ladrillo_ventana_honda",
-          "nota": "Ladrillo con ventana rehundida (4×3)"
-        },
-        {
-          "nombre": "metal_ventana_doble",
-          "nota": "Chapa con ventana doble (4×3)"
-        },
-        {
-          "nombre": "escaparate_metal",
-          "nota": "Escaparate de planta baja en chapa (2×3)"
-        },
-        {
-          "nombre": "cristalera",
-          "nota": "Cristalera de suelo a techo (2×3)"
-        },
-        {
-          "nombre": "metal_liso",
-          "nota": "Chapa lisa de 2×1"
-        },
-        {
-          "nombre": "moldura_ventana",
-          "nota": "Moldura con ventana (2×3)"
-        },
-        {
-          "nombre": "escaparate_verde",
-          "nota": "Escaparate con moldura verde (2×3)"
-        },
-        {
-          "nombre": "cornisa_ladrillo",
-          "nota": "Cornisa de ladrillo (2×1)"
-        },
-        {
-          "nombre": "cornisa_metal",
-          "nota": "Cornisa de chapa (2×1)"
-        },
-        {
-          "nombre": "puerta_metal",
-          "nota": "Marco de puerta de chapa con cristal (2×3)"
-        }
-      ]
+    {
+     "nombre": "libro_cuero",
+     "medidas": [
+      0.184,
+      0.055,
+      0.248
+     ],
+     "triangulos": 96,
+     "primitivas": 1,
+     "origen": "Book_5",
+     "nota": "Libro de cuero cerrado, con el atlas de libros_pila."
+    },
+    {
+     "nombre": "cama_nave",
+     "medidas": [
+      0.95,
+      0.54,
+      2
+     ],
+     "triangulos": 804,
+     "primitivas": 8,
+     "origen": "propio (build_props.mjs)",
+     "nota": "Catre metálico con colchón y manta."
+    },
+    {
+     "nombre": "litera_nave",
+     "medidas": [
+      1,
+      1.8,
+      2
+     ],
+     "triangulos": 132,
+     "primitivas": 11,
+     "origen": "propio (build_props.mjs)",
+     "nota": "Litera de dos alturas."
+    },
+    {
+     "nombre": "almohada",
+     "medidas": [
+      0.55,
+      0.15,
+      0.36
+     ],
+     "triangulos": 720,
+     "primitivas": 1,
+     "origen": "propio (build_props.mjs)",
+     "nota": "Almohada suelta."
+    },
+    {
+     "nombre": "manta",
+     "medidas": [
+      0.85,
+      0.035,
+      0.55
+     ],
+     "triangulos": 12,
+     "primitivas": 1,
+     "origen": "propio (build_props.mjs)",
+     "nota": "Manta doblada."
+    },
+    {
+     "nombre": "mesa_comedor",
+     "medidas": [
+      1.5,
+      0.8,
+      0.85
+     ],
+     "triangulos": 60,
+     "primitivas": 5,
+     "origen": "propio (build_props.mjs)",
+     "nota": "Mesa de comedor para seis."
+    },
+    {
+     "nombre": "banco_comedor",
+     "medidas": [
+      1.25,
+      0.538,
+      0.42
+     ],
+     "triangulos": 72,
+     "primitivas": 6,
+     "origen": "propio (build_props.mjs)",
+     "nota": "Banco metálico de comedor con cojín."
+    },
+    {
+     "nombre": "silla_nave",
+     "medidas": [
+      0.48,
+      1.145,
+      0.48
+     ],
+     "triangulos": 72,
+     "primitivas": 6,
+     "origen": "propio (build_props.mjs)",
+     "nota": "Silla de nave."
+    },
+    {
+     "nombre": "bandeja",
+     "medidas": [
+      0.45,
+      0.027,
+      0.32
+     ],
+     "triangulos": 60,
+     "primitivas": 5,
+     "origen": "propio (build_props.mjs)",
+     "nota": "Bandeja metálica."
+    },
+    {
+     "nombre": "plato_nave",
+     "medidas": [
+      0.26,
+      0.018,
+      0.26
+     ],
+     "triangulos": 96,
+     "primitivas": 1,
+     "origen": "propio (build_props.mjs)",
+     "nota": "Plato de nave."
+    },
+    {
+     "nombre": "vaso",
+     "medidas": [
+      0.09,
+      0.12,
+      0.09
+     ],
+     "triangulos": 32,
+     "primitivas": 1,
+     "origen": "propio (build_props.mjs)",
+     "nota": "Vaso."
+    },
+    {
+     "nombre": "jarra_metal",
+     "medidas": [
+      0.16,
+      0.222,
+      0.16
+     ],
+     "triangulos": 400,
+     "primitivas": 2,
+     "origen": "propio (build_props.mjs)",
+     "nota": "Jarra metálica."
+    },
+    {
+     "nombre": "termo",
+     "medidas": [
+      0.104,
+      0.285,
+      0.104
+     ],
+     "triangulos": 128,
+     "primitivas": 2,
+     "origen": "propio (build_props.mjs)",
+     "nota": "Termo."
+    },
+    {
+     "nombre": "cubiertos",
+     "medidas": [
+      0.018,
+      0.22,
+      0.108
+     ],
+     "triangulos": 36,
+     "primitivas": 3,
+     "origen": "propio (build_props.mjs)",
+     "nota": "Cubiertos."
+    },
+    {
+     "nombre": "taza_teseo",
+     "medidas": [
+      0.142,
+      0.11,
+      0.091
+     ],
+     "triangulos": 304,
+     "primitivas": 3,
+     "origen": "propio (build_props.mjs)",
+     "nota": "Taza con emblema del Teseo."
+    },
+    {
+     "nombre": "taza_hestia",
+     "medidas": [
+      0.142,
+      0.11,
+      0.091
+     ],
+     "triangulos": 304,
+     "primitivas": 3,
+     "origen": "propio (build_props.mjs)",
+     "nota": "Taza con emblema de Hestia."
+    },
+    {
+     "nombre": "taza_lisa",
+     "medidas": [
+      0.142,
+      0.11,
+      0.09
+     ],
+     "triangulos": 288,
+     "primitivas": 2,
+     "origen": "propio (build_props.mjs)",
+     "nota": "Taza lisa."
+    },
+    {
+     "nombre": "taza_desconchada",
+     "medidas": [
+      0.142,
+      0.11,
+      0.09
+     ],
+     "triangulos": 288,
+     "primitivas": 2,
+     "origen": "propio (build_props.mjs)",
+     "nota": "Taza desconchada."
+    },
+    {
+     "nombre": "asiento_camarote",
+     "medidas": [
+      0.51,
+      0.95,
+      0.649
+     ],
+     "triangulos": 1134,
+     "primitivas": 2,
+     "origen": "Prop_Chair",
+     "nota": "Asiento de camarote."
+    },
+    {
+     "nombre": "escritorio_plegable",
+     "medidas": [
+      0.9,
+      0.79,
+      0.45
+     ],
+     "triangulos": 36,
+     "primitivas": 3,
+     "origen": "propio (build_props.mjs)",
+     "nota": "Escritorio plegable."
+    },
+    {
+     "nombre": "estante_pared_nave",
+     "medidas": [
+      0.959,
+      0.25,
+      0.237
+     ],
+     "triangulos": 480,
+     "primitivas": 1,
+     "origen": "Shelf_Simple",
+     "nota": "Estante de pared."
+    },
+    {
+     "nombre": "banco_pasillo",
+     "medidas": [
+      1.25,
+      0.538,
+      0.42
+     ],
+     "triangulos": 72,
+     "primitivas": 6,
+     "origen": "propio (build_props.mjs)",
+     "nota": "Banco metálico de pasillo con cojín."
+    },
+    {
+     "nombre": "pantalla_pasillo",
+     "medidas": [
+      0.72,
+      0.46,
+      0.055
+     ],
+     "triangulos": 24,
+     "primitivas": 2,
+     "origen": "propio (build_props.mjs)",
+     "nota": "Pantalla fina de pared."
+    },
+    {
+     "nombre": "senal_pasillo",
+     "medidas": [
+      0.7,
+      0.3,
+      0.047
+     ],
+     "triangulos": 24,
+     "primitivas": 2,
+     "origen": "propio (build_props.mjs)",
+     "nota": "Señal de pasillo editable."
+    },
+    {
+     "nombre": "cables_suelo",
+     "medidas": [
+      0.553,
+      0.079,
+      0.895
+     ],
+     "triangulos": 1498,
+     "primitivas": 2,
+     "origen": "Prop_Cable_1",
+     "nota": "Manojo de cables por el suelo."
+    },
+    {
+     "nombre": "cables_suelo_largo",
+     "medidas": [
+      0.845,
+      0.062,
+      3.113
+     ],
+     "triangulos": 1498,
+     "primitivas": 2,
+     "origen": "Prop_Cable_3",
+     "nota": "Cables largos por el suelo (3 m)."
+    },
+    {
+     "nombre": "tuberias_suelo",
+     "medidas": [
+      2.236,
+      0.504,
+      0.631
+     ],
+     "triangulos": 2916,
+     "primitivas": 3,
+     "origen": "Prop_PipeHolder",
+     "nota": "Tuberías sobre soporte, a ras de suelo."
+    },
+    {
+     "nombre": "columna_tuberias",
+     "medidas": [
+      0.475,
+      2.716,
+      0.475
+     ],
+     "triangulos": 2998,
+     "primitivas": 3,
+     "origen": "Column_Pipes",
+     "nota": "Columna de tuberías de suelo a techo (2,7 m)."
+    },
+    {
+     "nombre": "cables_techo",
+     "medidas": [
+      0.24,
+      2.685,
+      2.173
+     ],
+     "triangulos": 2502,
+     "primitivas": 4,
+     "origen": "TopCables_Straight_Hanging",
+     "nota": "Cables que cuelgan del techo junto a una pared (2,7 m de alto, 2,2 m de largo)."
+    },
+    {
+     "nombre": "rejilla",
+     "medidas": [
+      1.087,
+      0.037,
+      0.53
+     ],
+     "triangulos": 328,
+     "primitivas": 2,
+     "origen": "Prop_Vent_Big",
+     "nota": "Rejilla de ventilación de suelo o pared."
+    },
+    {
+     "nombre": "rejilla_estrecha",
+     "medidas": [
+      1.053,
+      0.032,
+      0.158
+     ],
+     "triangulos": 208,
+     "primitivas": 3,
+     "origen": "Prop_Vent_Wide",
+     "nota": "Rejilla estrecha."
+    },
+    {
+     "nombre": "puesto_pilotaje",
+     "medidas": [
+      1.349,
+      1.387,
+      1.387
+     ],
+     "triangulos": 2694,
+     "primitivas": 30,
+     "origen": "propio (build_props.mjs)",
+     "nota": "Asiento de piloto mirando a +Z con consola curva, tres pantallas (radar, navegación, estado), palancas y mando."
+    },
+    {
+     "nombre": "asiento_piloto",
+     "medidas": [
+      0.7,
+      1.387,
+      0.726
+     ],
+     "triangulos": 1608,
+     "primitivas": 13,
+     "origen": "propio (build_props.mjs)",
+     "nota": "Asiento de piloto o copiloto suelto (mira a +Z; palanca de potencia a su derecha, −X; mando a su izquierda, +X). Asiento a 0,5 m."
+    },
+    {
+     "nombre": "asiento_auxiliar",
+     "medidas": [
+      0.58,
+      1.099,
+      0.516
+     ],
+     "triangulos": 1000,
+     "primitivas": 9,
+     "origen": "propio (build_props.mjs)",
+     "nota": "Asiento auxiliar (traspuesto) con arnés ámbar. Mira a +Z."
+    },
+    {
+     "nombre": "monitor_radar",
+     "medidas": [
+      0.36,
+      0.509,
+      0.16
+     ],
+     "triangulos": 242,
+     "primitivas": 5,
+     "origen": "propio (build_props.mjs)",
+     "nota": "Monitor de sobremesa con radar (pantalla 0,32 × 0,32 m), mirando a +Z."
+    },
+    {
+     "nombre": "monitor_navegacion",
+     "medidas": [
+      0.54,
+      0.489,
+      0.16
+     ],
+     "triangulos": 242,
+     "primitivas": 5,
+     "origen": "propio (build_props.mjs)",
+     "nota": "Monitor de sobremesa con navegación (0,5 × 0,3 m)."
+    },
+    {
+     "nombre": "monitor_estado",
+     "medidas": [
+      0.54,
+      0.489,
+      0.16
+     ],
+     "triangulos": 242,
+     "primitivas": 5,
+     "origen": "propio (build_props.mjs)",
+     "nota": "Monitor de sobremesa con estado de sistemas (0,5 × 0,3 m)."
+    },
+    {
+     "nombre": "monitor_terminal",
+     "medidas": [
+      0.36,
+      0.509,
+      0.16
+     ],
+     "triangulos": 242,
+     "primitivas": 5,
+     "origen": "propio (build_props.mjs)",
+     "nota": "Monitor de sobremesa con terminal (0,32 × 0,32 m)."
+    },
+    {
+     "nombre": "panel_mandos",
+     "medidas": [
+      0.9,
+      0.185,
+      0.3
+     ],
+     "triangulos": 860,
+     "primitivas": 33,
+     "origen": "propio (build_props.mjs)",
+     "nota": "Tablero de mandos para apoyar sobre una consola (0,9 × 0,3 m): teclas iluminadas, diales y dos palancas. Operador en +Z."
+    },
+    {
+     "nombre": "consola_mando",
+     "medidas": [
+      0.66,
+      1.056,
+      0.438
+     ],
+     "triangulos": 302,
+     "primitivas": 10,
+     "origen": "propio (build_props.mjs)",
+     "nota": "Consola de pie con pantalla de estado y teclas iluminadas; el operador se pone en +Z."
+    },
+    {
+     "nombre": "pantalla_radar",
+     "medidas": [
+      0.78,
+      0.78,
+      0.067
+     ],
+     "triangulos": 122,
+     "primitivas": 3,
+     "origen": "propio (build_props.mjs)",
+     "nota": "Pantalla de pared: radar (0,7 × 0,7 m). Base en y = 0: colgar a la altura deseada."
+    },
+    {
+     "nombre": "pantalla_navegacion",
+     "medidas": [
+      1.28,
+      0.76,
+      0.067
+     ],
+     "triangulos": 122,
+     "primitivas": 3,
+     "origen": "propio (build_props.mjs)",
+     "nota": "Pantalla de pared: mapa de navegación (1,2 × 0,68 m)."
+    },
+    {
+     "nombre": "pantalla_estado",
+     "medidas": [
+      1.28,
+      0.76,
+      0.067
+     ],
+     "triangulos": 122,
+     "primitivas": 3,
+     "origen": "propio (build_props.mjs)",
+     "nota": "Pantalla de pared: estado de sistemas del Teseo (1,2 × 0,68 m)."
+    },
+    {
+     "nombre": "pantalla_terminal",
+     "medidas": [
+      0.68,
+      0.68,
+      0.067
+     ],
+     "triangulos": 122,
+     "primitivas": 3,
+     "origen": "propio (build_props.mjs)",
+     "nota": "Pantalla de pared: terminal de texto (0,6 × 0,6 m)."
+    },
+    {
+     "nombre": "pantalla_holo",
+     "medidas": [
+      1,
+      0.9,
+      0.52
+     ],
+     "triangulos": 194,
+     "primitivas": 3,
+     "origen": "propio (build_props.mjs)",
+     "nota": "Proyector con panel holográfico translúcido (material holo)."
+    },
+    {
+     "nombre": "emblema_teseo",
+     "medidas": [
+      0.68,
+      0.68,
+      0.041
+     ],
+     "triangulos": 200,
+     "primitivas": 2,
+     "origen": "propio (build_props.mjs)",
+     "nota": "Emblema del Teseo (laberinto) en placa redonda de pared, Ø 0,68 m."
+    },
+    {
+     "nombre": "emblema_hestia",
+     "medidas": [
+      0.68,
+      0.68,
+      0.041
+     ],
+     "triangulos": 200,
+     "primitivas": 2,
+     "origen": "propio (build_props.mjs)",
+     "nota": "Emblema de Hestia (llama) en placa redonda de pared, Ø 0,68 m."
+    },
+    {
+     "nombre": "ventanal",
+     "medidas": [
+      2.173,
+      1.731,
+      0.174
+     ],
+     "triangulos": 397,
+     "primitivas": 4,
+     "origen": "WallWindow_Straight",
+     "nota": "Módulo de pared con ventanal (2,2 m de ancho)."
+    },
+    {
+     "nombre": "claraboya",
+     "medidas": [
+      2.173,
+      1.097,
+      0.364
+     ],
+     "triangulos": 375,
+     "primitivas": 4,
+     "origen": "TopWindow_Straight",
+     "nota": "Remate superior de pared con ventana."
+    },
+    {
+     "nombre": "ventana_suelo",
+     "medidas": [
+      2.173,
+      0.225,
+      2.173
+     ],
+     "triangulos": 508,
+     "primitivas": 4,
+     "origen": "Platform_Window_Wide",
+     "nota": "Placa de suelo con ventana (2,2 × 2,2 m)."
+    },
+    {
+     "nombre": "luz_pared",
+     "medidas": [
+      0.717,
+      0.099,
+      0.242
+     ],
+     "triangulos": 160,
+     "primitivas": 2,
+     "origen": "Prop_Light_Wide",
+     "nota": "Foco ancho emisivo."
+    },
+    {
+     "nombre": "luz_suelo",
+     "medidas": [
+      0.724,
+      0.114,
+      0.285
+     ],
+     "triangulos": 144,
+     "primitivas": 2,
+     "origen": "Prop_Light_Floor",
+     "nota": "Baliza de suelo emisiva."
+    },
+    {
+     "nombre": "luz_pequena",
+     "medidas": [
+      0.468,
+      0.099,
+      0.242
+     ],
+     "triangulos": 160,
+     "primitivas": 2,
+     "origen": "Prop_Light_Small",
+     "nota": "Foco pequeño emisivo."
+    },
+    {
+     "nombre": "panel_acceso",
+     "medidas": [
+      0.24,
+      0.254,
+      0.704
+     ],
+     "triangulos": 738,
+     "primitivas": 4,
+     "origen": "Prop_AccessPoint",
+     "nota": "Panel de acceso de pared con pantalla de terminal."
+    },
+    {
+     "nombre": "ventilador",
+     "medidas": [
+      0.911,
+      0.24,
+      0.911
+     ],
+     "triangulos": 434,
+     "primitivas": 5,
+     "origen": "Prop_Fan_Small",
+     "nota": "Ventilador de techo o suelo."
+    },
+    {
+     "nombre": "columna",
+     "medidas": [
+      0.543,
+      2.716,
+      0.543
+     ],
+     "triangulos": 572,
+     "primitivas": 2,
+     "origen": "Column_Round",
+     "nota": "Columna redonda de suelo a techo (2,7 m)."
     }
+   ]
+  },
+  "clinica": {
+   "titulo": "EP-7, clínica",
+   "archivo": "clinica.glb",
+   "bytes": 1133616,
+   "objetos": [
+    {
+     "nombre": "puerta_clinica",
+     "medidas": [
+      2.646,
+      2.803,
+      0.493
+     ],
+     "triangulos": 268,
+     "primitivas": 8,
+     "origen": "Door_Simple",
+     "nota": "Puerta doble corredera con marco señalizado.",
+     "piezas": [
+      "puerta_clinica_marco",
+      "puerta_clinica_hoja_L",
+      "puerta_clinica_hoja_R"
+     ],
+     "recorridoM": 1.144,
+     "apertura": "hoja_L se desplaza hacia −X y hoja_R hacia +X, cada una recorridoM",
+     "base": -0.065
+    },
+    {
+     "nombre": "camilla",
+     "medidas": [
+      0.748,
+      0.898,
+      1.95
+     ],
+     "triangulos": 736,
+     "primitivas": 18,
+     "origen": "propio (build_props.mjs)",
+     "nota": "Camilla con ruedas. Superficie del colchón a 0,82 m; cabecera hacia −Z."
+    },
+    {
+     "nombre": "botiquin",
+     "medidas": [
+      0.258,
+      0.36,
+      0.104
+     ],
+     "triangulos": 1500,
+     "primitivas": 1,
+     "origen": "Prop_HealthPack",
+     "nota": "Maletín médico."
+    },
+    {
+     "nombre": "botiquin_tubo",
+     "medidas": [
+      0.095,
+      0.2,
+      0.095
+     ],
+     "triangulos": 340,
+     "primitivas": 1,
+     "origen": "Prop_HealthPack_Tube",
+     "nota": "Cartucho médico."
+    },
+    {
+     "nombre": "jeringuilla",
+     "medidas": [
+      0.028,
+      0.16,
+      0.028
+     ],
+     "triangulos": 1118,
+     "primitivas": 1,
+     "origen": "Prop_Syringe",
+     "nota": "Inyector."
+    },
+    {
+     "nombre": "taquilla",
+     "medidas": [
+      0.681,
+      1.85,
+      0.346
+     ],
+     "triangulos": 424,
+     "primitivas": 1,
+     "origen": "Prop_Locker",
+     "nota": "Taquilla."
+    },
+    {
+     "nombre": "consola",
+     "medidas": [
+      0.56,
+      1.2,
+      0.424
+     ],
+     "triangulos": 519,
+     "primitivas": 3,
+     "origen": "Prop_Computer",
+     "nota": "Consola con pantalla."
+    },
+    {
+     "nombre": "bidon_grande",
+     "medidas": [
+      0.415,
+      0.9,
+      0.434
+     ],
+     "triangulos": 502,
+     "primitivas": 2,
+     "origen": "Prop_Barrel_Large",
+     "nota": "Depósito de nave."
+    },
+    {
+     "nombre": "cables_suelo",
+     "medidas": [
+      0.553,
+      0.079,
+      0.895
+     ],
+     "triangulos": 1498,
+     "primitivas": 2,
+     "origen": "Prop_Cable_1",
+     "nota": "Manojo de cables por el suelo."
+    },
+    {
+     "nombre": "columna_tuberias",
+     "medidas": [
+      0.475,
+      2.716,
+      0.475
+     ],
+     "triangulos": 2998,
+     "primitivas": 3,
+     "origen": "Column_Pipes",
+     "nota": "Columna de tuberías de suelo a techo (2,7 m)."
+    },
+    {
+     "nombre": "rejilla_estrecha",
+     "medidas": [
+      1.053,
+      0.032,
+      0.158
+     ],
+     "triangulos": 208,
+     "primitivas": 3,
+     "origen": "Prop_Vent_Wide",
+     "nota": "Rejilla estrecha."
+    },
+    {
+     "nombre": "pantalla_terminal",
+     "medidas": [
+      0.68,
+      0.68,
+      0.067
+     ],
+     "triangulos": 122,
+     "primitivas": 3,
+     "origen": "propio (build_props.mjs)",
+     "nota": "Pantalla de pared: terminal de texto (0,6 × 0,6 m)."
+    },
+    {
+     "nombre": "luz_pared",
+     "medidas": [
+      0.717,
+      0.099,
+      0.242
+     ],
+     "triangulos": 160,
+     "primitivas": 2,
+     "origen": "Prop_Light_Wide",
+     "nota": "Foco ancho emisivo."
+    }
+   ]
+  },
+  "finca": {
+   "titulo": "Finca victoriana",
+   "archivo": "finca.glb",
+   "bytes": 2162024,
+   "objetos": [
+    {
+     "nombre": "sillon",
+     "medidas": [
+      0.9,
+      0.968,
+      0.867
+     ],
+     "triangulos": 3144,
+     "primitivas": 23,
+     "origen": "propio (build_props.mjs)",
+     "nota": "Sillón victoriano capitoné (0,9 m de ancho, asiento a 0,45 m). Tapicería en el material tapiceria; botones de latón."
+    },
+    {
+     "nombre": "sofa",
+     "medidas": [
+      1.55,
+      0.968,
+      0.867
+     ],
+     "triangulos": 3984,
+     "primitivas": 39,
+     "origen": "propio (build_props.mjs)",
+     "nota": "Sofá de dos plazas, mismo diseño que sillon (1,55 m de ancho)."
+    },
+    {
+     "nombre": "mesa_te",
+     "medidas": [
+      1.1,
+      0.755,
+      1.1
+     ],
+     "triangulos": 1140,
+     "primitivas": 9,
+     "origen": "propio (build_props.mjs)",
+     "nota": "Mesa redonda de té con pie central (Ø 1,1 m, 0,75 m de alto)."
+    },
+    {
+     "nombre": "cama",
+     "medidas": [
+      1.514,
+      0.65,
+      1.947
+     ],
+     "triangulos": 1497,
+     "primitivas": 3,
+     "origen": "Bed_Twin1",
+     "nota": "Cama individual con dosel bajo."
+    },
+    {
+     "nombre": "cama_2",
+     "medidas": [
+      1.531,
+      0.62,
+      1.969
+     ],
+     "triangulos": 1497,
+     "primitivas": 3,
+     "origen": "Bed_Twin2",
+     "nota": "Cama individual, variante."
+    },
+    {
+     "nombre": "libreria",
+     "medidas": [
+      1.263,
+      2.2,
+      0.371
+     ],
+     "triangulos": 1499,
+     "primitivas": 2,
+     "origen": "Bookcase_2",
+     "nota": "Librería alta con libros."
+    },
+    {
+     "nombre": "libros",
+     "medidas": [
+      0.891,
+      0.25,
+      0.207
+     ],
+     "triangulos": 416,
+     "primitivas": 1,
+     "origen": "BookGroup_Medium_1",
+     "nota": "Hilera de libros para estantes."
+    },
+    {
+     "nombre": "libros_pila",
+     "medidas": [
+      0.227,
+      0.17,
+      0.18
+     ],
+     "triangulos": 208,
+     "primitivas": 1,
+     "origen": "Book_Stack_1",
+     "nota": "Pila de libros."
+    },
+    {
+     "nombre": "libro_cuero",
+     "medidas": [
+      0.184,
+      0.055,
+      0.248
+     ],
+     "triangulos": 96,
+     "primitivas": 1,
+     "origen": "Book_5",
+     "nota": "Libro de cuero cerrado, con el atlas de libros_pila."
+    },
+    {
+     "nombre": "libro_cuero_abierto",
+     "medidas": [
+      0.329,
+      0.059,
+      0.258
+     ],
+     "triangulos": 60,
+     "primitivas": 5,
+     "origen": "propio (build_props.mjs)",
+     "nota": "Libro de cuero abierto; tapas y páginas usan el mismo atlas que libros_pila."
+    },
+    {
+     "nombre": "atril",
+     "medidas": [
+      0.421,
+      1.2,
+      0.424
+     ],
+     "triangulos": 1500,
+     "primitivas": 1,
+     "origen": "BookStand",
+     "nota": "Atril con libro abierto."
+    },
+    {
+     "nombre": "aparador",
+     "medidas": [
+      1.229,
+      0.9,
+      0.322
+     ],
+     "triangulos": 1501,
+     "primitivas": 2,
+     "origen": "Cabinet",
+     "nota": "Aparador bajo."
+    },
+    {
+     "nombre": "silla",
+     "medidas": [
+      0.491,
+      0.95,
+      0.464
+     ],
+     "triangulos": 496,
+     "primitivas": 2,
+     "origen": "Chair_1",
+     "nota": "Silla de madera."
+    },
+    {
+     "nombre": "banco",
+     "medidas": [
+      2.343,
+      0.45,
+      0.451
+     ],
+     "triangulos": 404,
+     "primitivas": 2,
+     "origen": "Bench",
+     "nota": "Banco largo."
+    },
+    {
+     "nombre": "cafetera_italiana",
+     "medidas": [
+      0.18,
+      0.26,
+      0.18
+     ],
+     "triangulos": 112,
+     "primitivas": 2,
+     "origen": "propio (build_props.mjs)",
+     "nota": "Cafetera italiana."
+    },
+    {
+     "nombre": "taza_loza",
+     "medidas": [
+      0.142,
+      0.11,
+      0.09
+     ],
+     "triangulos": 288,
+     "primitivas": 2,
+     "origen": "propio (build_props.mjs)",
+     "nota": "Taza de loza."
+    },
+    {
+     "nombre": "vaso_vino",
+     "medidas": [
+      0.09,
+      0.18,
+      0.09
+     ],
+     "triangulos": 44,
+     "primitivas": 2,
+     "origen": "propio (build_props.mjs)",
+     "nota": "Vaso de vino."
+    },
+    {
+     "nombre": "porron",
+     "medidas": [
+      0.259,
+      0.343,
+      0.24
+     ],
+     "triangulos": 336,
+     "primitivas": 2,
+     "origen": "propio (build_props.mjs)",
+     "nota": "Porrón."
+    },
+    {
+     "nombre": "cesta_mimbre",
+     "medidas": [
+      0.36,
+      0.18,
+      0.36
+     ],
+     "triangulos": 32,
+     "primitivas": 1,
+     "origen": "propio (build_props.mjs)",
+     "nota": "Cesta de mimbre."
+    },
+    {
+     "nombre": "ristra_ajos",
+     "medidas": [
+      0.09,
+      0.37,
+      0.086
+     ],
+     "triangulos": 700,
+     "primitivas": 5,
+     "origen": "propio (build_props.mjs)",
+     "nota": "Ristra de ajos."
+    },
+    {
+     "nombre": "cantaro_barro",
+     "medidas": [
+      0.36,
+      0.525,
+      0.36
+     ],
+     "triangulos": 416,
+     "primitivas": 2,
+     "origen": "propio (build_props.mjs)",
+     "nota": "Cántaro de barro."
+    },
+    {
+     "nombre": "almohada_lino",
+     "medidas": [
+      0.55,
+      0.15,
+      0.36
+     ],
+     "triangulos": 720,
+     "primitivas": 1,
+     "origen": "propio (build_props.mjs)",
+     "nota": "Almohada de lino."
+    },
+    {
+     "nombre": "colcha",
+     "medidas": [
+      0.85,
+      0.035,
+      0.55
+     ],
+     "triangulos": 12,
+     "primitivas": 1,
+     "origen": "propio (build_props.mjs)",
+     "nota": "Colcha para vestir camas."
+    },
+    {
+     "nombre": "mesa_grande",
+     "medidas": [
+      2.661,
+      0.76,
+      1.025
+     ],
+     "triangulos": 986,
+     "primitivas": 2,
+     "origen": "Table_Large",
+     "nota": "Mesa de comedor (también isla de cocina)."
+    },
+    {
+     "nombre": "mesilla",
+     "medidas": [
+      0.428,
+      0.75,
+      0.243
+     ],
+     "triangulos": 262,
+     "primitivas": 1,
+     "origen": "Nightstand_Shelf",
+     "nota": "Mesilla con estante."
+    },
+    {
+     "nombre": "estante_pared",
+     "medidas": [
+      0.959,
+      0.25,
+      0.237
+     ],
+     "triangulos": 480,
+     "primitivas": 1,
+     "origen": "Shelf_Simple",
+     "nota": "Estante de pared (colgar a la altura deseada)."
+    },
+    {
+     "nombre": "taburete",
+     "medidas": [
+      0.387,
+      0.48,
+      0.387
+     ],
+     "triangulos": 152,
+     "primitivas": 1,
+     "origen": "Stool",
+     "nota": "Taburete."
+    },
+    {
+     "nombre": "lampara_arana",
+     "medidas": [
+      0.804,
+      0.9,
+      0.804
+     ],
+     "triangulos": 4540,
+     "primitivas": 3,
+     "origen": "Chandelier",
+     "nota": "Lámpara de araña. Base en y = 0: colgarla con su parte alta en el techo (y = techo − 0,9)."
+    },
+    {
+     "nombre": "candelabro",
+     "medidas": [
+      0.382,
+      0.4,
+      0.118
+     ],
+     "triangulos": 1517,
+     "primitivas": 2,
+     "origen": "CandleStick_Triple",
+     "nota": "Candelabro de tres velas, de mesa."
+    },
+    {
+     "nombre": "candelabro_pie",
+     "medidas": [
+      0.809,
+      1.45,
+      0.808
+     ],
+     "triangulos": 3049,
+     "primitivas": 2,
+     "origen": "CandleStick_Stand",
+     "nota": "Candelabro de pie."
+    },
+    {
+     "nombre": "vela",
+     "medidas": [
+      0.235,
+      0.14,
+      0.162
+     ],
+     "triangulos": 730,
+     "primitivas": 1,
+     "origen": "CandleStick",
+     "nota": "Palmatoria con vela."
+    },
+    {
+     "nombre": "farol_pared",
+     "medidas": [
+      0.16,
+      0.6,
+      0.584
+     ],
+     "triangulos": 1969,
+     "primitivas": 1,
+     "origen": "Lantern_Wall",
+     "nota": "Farol de pared (fachada colonial)."
+    },
+    {
+     "nombre": "jarron",
+     "medidas": [
+      0.673,
+      0.5,
+      0.673
+     ],
+     "triangulos": 598,
+     "primitivas": 1,
+     "origen": "Vase_2",
+     "nota": "Jarrón ancho."
+    },
+    {
+     "nombre": "jarron_alto",
+     "medidas": [
+      0.333,
+      0.45,
+      0.333
+     ],
+     "triangulos": 598,
+     "primitivas": 1,
+     "origen": "Vase_4",
+     "nota": "Jarrón estrecho."
+    },
+    {
+     "nombre": "jarra",
+     "medidas": [
+      0.125,
+      0.12,
+      0.096
+     ],
+     "triangulos": 268,
+     "primitivas": 2,
+     "origen": "Mug",
+     "nota": "Jarra con asa."
+    },
+    {
+     "nombre": "botella",
+     "medidas": [
+      0.093,
+      0.3,
+      0.093
+     ],
+     "triangulos": 312,
+     "primitivas": 1,
+     "origen": "Bottle_1",
+     "nota": "Botella."
+    },
+    {
+     "nombre": "plato",
+     "medidas": [
+      0.331,
+      0.02,
+      0.334
+     ],
+     "triangulos": 172,
+     "primitivas": 1,
+     "origen": "Table_Plate",
+     "nota": "Plato."
+    },
+    {
+     "nombre": "olla",
+     "medidas": [
+      0.482,
+      0.2,
+      0.434
+     ],
+     "triangulos": 1068,
+     "primitivas": 1,
+     "origen": "Pot_1",
+     "nota": "Olla de cocina."
+    },
+    {
+     "nombre": "baul",
+     "medidas": [
+      0.981,
+      0.55,
+      0.581
+     ],
+     "triangulos": 1506,
+     "primitivas": 4,
+     "origen": "Chest_Wood",
+     "nota": "Baúl de madera."
+    },
+    {
+     "nombre": "barril",
+     "medidas": [
+      0.7,
+      0.9,
+      0.7
+     ],
+     "triangulos": 824,
+     "primitivas": 2,
+     "origen": "Barrel",
+     "nota": "Barril de madera."
+    },
+    {
+     "nombre": "cubo",
+     "medidas": [
+      0.415,
+      0.28,
+      0.367
+     ],
+     "triangulos": 976,
+     "primitivas": 2,
+     "origen": "Bucket_Wooden_1",
+     "nota": "Cubo de madera."
+    },
+    {
+     "nombre": "caja_madera",
+     "medidas": [
+      0.543,
+      0.6,
+      0.585
+     ],
+     "triangulos": 1514,
+     "primitivas": 2,
+     "origen": "Crate_Wooden",
+     "nota": "Caja de madera."
+    }
+   ]
+  },
+  "armas": {
+   "titulo": "Armas en mano",
+   "archivo": "armas.glb",
+   "bytes": 870684,
+   "objetos": [
+    {
+     "nombre": "pistola",
+     "medidas": [
+      0.037,
+      0.137,
+      0.24
+     ],
+     "triangulos": 1500,
+     "primitivas": 1,
+     "origen": "Gun_Pistol",
+     "nota": "Pistola.",
+     "agarre": "origen del objeto",
+     "montajeMano": {
+      "hueso": "hand_r",
+      "posicion": [
+       -0.0318,
+       0.1239,
+       -0.0047
+      ],
+      "rotacion": [
+       -0.001,
+       0.69184,
+       0.72205,
+       0.00342
+      ],
+      "nota": "Hijo de hand_r con esta posición (× rigScale del personaje) y esta rotación (cuaternión x,y,z,w)."
+     }
+    },
+    {
+     "nombre": "revolver",
+     "medidas": [
+      0.046,
+      0.148,
+      0.3
+     ],
+     "triangulos": 1965,
+     "primitivas": 2,
+     "origen": "Gun_Revolver",
+     "nota": "Revólver.",
+     "agarre": "origen del objeto",
+     "montajeMano": {
+      "hueso": "hand_r",
+      "posicion": [
+       -0.0318,
+       0.1239,
+       -0.0047
+      ],
+      "rotacion": [
+       -0.001,
+       0.69184,
+       0.72205,
+       0.00342
+      ],
+      "nota": "Hijo de hand_r con esta posición (× rigScale del personaje) y esta rotación (cuaternión x,y,z,w)."
+     }
+    },
+    {
+     "nombre": "rifle",
+     "medidas": [
+      0.078,
+      0.335,
+      0.95
+     ],
+     "triangulos": 2500,
+     "primitivas": 1,
+     "origen": "Gun_Rifle",
+     "nota": "Rifle de asalto.",
+     "agarre": "origen del objeto",
+     "montajeMano": {
+      "hueso": "hand_r",
+      "posicion": [
+       -0.0318,
+       0.1239,
+       -0.0047
+      ],
+      "rotacion": [
+       -0.001,
+       0.69184,
+       0.72205,
+       0.00342
+      ],
+      "nota": "Hijo de hand_r con esta posición (× rigScale del personaje) y esta rotación (cuaternión x,y,z,w)."
+     }
+    },
+    {
+     "nombre": "subfusil",
+     "medidas": [
+      0.067,
+      0.187,
+      0.335
+     ],
+     "triangulos": 108,
+     "primitivas": 9,
+     "origen": "propio (build_props.mjs)",
+     "nota": "Subfusil compacto tipo Uzi; cargador en la empuñadura. Origen en el agarre, cañón hacia +Z.",
+     "agarre": "origen del objeto",
+     "montajeMano": {
+      "hueso": "hand_r",
+      "posicion": [
+       -0.0318,
+       0.1239,
+       -0.0047
+      ],
+      "rotacion": [
+       -0.001,
+       0.69184,
+       0.72205,
+       0.00342
+      ],
+      "nota": "Hijo de hand_r con esta posición (× rigScale del personaje) y esta rotación (cuaternión x,y,z,w)."
+     }
+    },
+    {
+     "nombre": "vibroespada",
+     "medidas": [
+      0.185,
+      0.046,
+      0.913
+     ],
+     "triangulos": 72,
+     "primitivas": 5,
+     "origen": "propio (build_props.mjs)",
+     "nota": "Vibroespada de una mano; hoja hacia +Z y canal vibratorio cian. Origen en el agarre.",
+     "agarre": "origen del objeto",
+     "montajeMano": {
+      "hueso": "hand_r",
+      "posicion": [
+       -0.0318,
+       0.1239,
+       -0.0047
+      ],
+      "rotacion": [
+       -0.001,
+       0.69184,
+       0.72205,
+       0.00342
+      ],
+      "nota": "Hijo de hand_r con esta posición (× rigScale del personaje) y esta rotación (cuaternión x,y,z,w)."
+     }
+    },
+    {
+     "nombre": "francotirador",
+     "medidas": [
+      0.043,
+      0.24,
+      1.25
+     ],
+     "triangulos": 2500,
+     "primitivas": 1,
+     "origen": "Gun_Sniper",
+     "nota": "Fusil de precisión.",
+     "agarre": "origen del objeto",
+     "montajeMano": {
+      "hueso": "hand_r",
+      "posicion": [
+       -0.0318,
+       0.1239,
+       -0.0047
+      ],
+      "rotacion": [
+       -0.001,
+       0.69184,
+       0.72205,
+       0.00342
+      ],
+      "nota": "Hijo de hand_r con esta posición (× rigScale del personaje) y esta rotación (cuaternión x,y,z,w)."
+     }
+    },
+    {
+     "nombre": "granada",
+     "medidas": [
+      0.033,
+      0.09,
+      0.048
+     ],
+     "triangulos": 1500,
+     "primitivas": 1,
+     "origen": "Prop_Grenade",
+     "nota": "Granada (origen en su centro).",
+     "agarre": "origen del objeto",
+     "montajeMano": {
+      "hueso": "hand_r",
+      "posicion": [
+       -0.0318,
+       0.1239,
+       -0.0047
+      ],
+      "rotacion": [
+       -0.001,
+       0.69184,
+       0.72205,
+       0.00342
+      ],
+      "nota": "Hijo de hand_r con esta posición (× rigScale del personaje) y esta rotación (cuaternión x,y,z,w)."
+     }
+    }
+   ]
+  },
+  "oasis": {
+   "titulo": "Oasis callejero",
+   "archivo": "oasis.glb",
+   "bytes": 1283740,
+   "objetos": [
+    {
+     "nombre": "caja",
+     "medidas": [
+      0.941,
+      0.9,
+      0.9
+     ],
+     "triangulos": 2636,
+     "primitivas": 1,
+     "origen": "Prop_Crate",
+     "nota": "Caja de transporte."
+    },
+    {
+     "nombre": "caja_larga",
+     "medidas": [
+      2.08,
+      0.9,
+      0.9
+     ],
+     "triangulos": 2792,
+     "primitivas": 1,
+     "origen": "Prop_Crate_Large",
+     "nota": "Caja de transporte alargada."
+    },
+    {
+     "nombre": "caja_lona",
+     "medidas": [
+      1.04,
+      0.95,
+      1.039
+     ],
+     "triangulos": 1924,
+     "primitivas": 1,
+     "origen": "Prop_Crate_Tarp",
+     "nota": "Caja cubierta con lona."
+    },
+    {
+     "nombre": "caja_lona_larga",
+     "medidas": [
+      1.951,
+      0.95,
+      1.04
+     ],
+     "triangulos": 2486,
+     "primitivas": 1,
+     "origen": "Prop_Crate_Tarp_Large",
+     "nota": "Caja alargada cubierta con lona."
+    },
+    {
+     "nombre": "bidon",
+     "medidas": [
+      0.585,
+      0.9,
+      0.525
+     ],
+     "triangulos": 2048,
+     "primitivas": 1,
+     "origen": "Prop_Barrel1",
+     "nota": "Bidón metálico."
+    },
+    {
+     "nombre": "bidon_cerrado",
+     "medidas": [
+      0.439,
+      0.62,
+      0.439
+     ],
+     "triangulos": 2474,
+     "primitivas": 1,
+     "origen": "Prop_Barrel2_Closed",
+     "nota": "Barril cerrado."
+    },
+    {
+     "nombre": "bidon_abierto",
+     "medidas": [
+      0.435,
+      0.88,
+      0.435
+     ],
+     "triangulos": 2125,
+     "primitivas": 1,
+     "origen": "Prop_Barrel2_Open",
+     "nota": "Barril abierto."
+    },
+    {
+     "nombre": "caja_municion",
+     "medidas": [
+      0.346,
+      0.25,
+      0.438
+     ],
+     "triangulos": 1499,
+     "primitivas": 1,
+     "origen": "Prop_Ammo_Closed",
+     "nota": "Caja de munición cerrada."
+    }
+   ]
+  },
+  "ruinas": {
+   "titulo": "Ruinas",
+   "archivo": "ruinas.glb",
+   "bytes": 1160732,
+   "objetos": [
+    {
+     "nombre": "caja",
+     "medidas": [
+      0.941,
+      0.9,
+      0.9
+     ],
+     "triangulos": 2636,
+     "primitivas": 1,
+     "origen": "Prop_Crate",
+     "nota": "Caja de transporte."
+    },
+    {
+     "nombre": "caja_lona",
+     "medidas": [
+      1.04,
+      0.95,
+      1.039
+     ],
+     "triangulos": 1924,
+     "primitivas": 1,
+     "origen": "Prop_Crate_Tarp",
+     "nota": "Caja cubierta con lona."
+    },
+    {
+     "nombre": "caja_municion",
+     "medidas": [
+      0.346,
+      0.25,
+      0.438
+     ],
+     "triangulos": 1499,
+     "primitivas": 1,
+     "origen": "Prop_Ammo_Closed",
+     "nota": "Caja de munición cerrada."
+    },
+    {
+     "nombre": "bidon",
+     "medidas": [
+      0.585,
+      0.9,
+      0.525
+     ],
+     "triangulos": 2048,
+     "primitivas": 1,
+     "origen": "Prop_Barrel1",
+     "nota": "Bidón metálico."
+    },
+    {
+     "nombre": "bidon_abierto",
+     "medidas": [
+      0.435,
+      0.88,
+      0.435
+     ],
+     "triangulos": 2125,
+     "primitivas": 1,
+     "origen": "Prop_Barrel2_Open",
+     "nota": "Barril abierto."
+    },
+    {
+     "nombre": "cofre_metal",
+     "medidas": [
+      0.928,
+      0.45,
+      0.465
+     ],
+     "triangulos": 324,
+     "primitivas": 4,
+     "origen": "Prop_Chest",
+     "nota": "Arcón metálico."
+    },
+    {
+     "nombre": "botiquin",
+     "medidas": [
+      0.258,
+      0.36,
+      0.104
+     ],
+     "triangulos": 1500,
+     "primitivas": 1,
+     "origen": "Prop_HealthPack",
+     "nota": "Maletín médico."
+    }
+   ]
+  },
+  "naturaleza": {
+   "titulo": "Naturaleza (Tierra, Oasis)",
+   "archivo": "naturaleza.glb",
+   "bytes": 2700520,
+   "origen": "Quaternius, Stylized Nature MegaKit (CC0); texturas reducidas, sin mapas normales",
+   "objetos": [
+    {
+     "nombre": "arbol_comun_1",
+     "medidas": [
+      4.311,
+      7.265,
+      4.577
+     ],
+     "base": -0.243,
+     "triangulos": 6265,
+     "nota": "Árbol frondoso de copa redonda (vale por encina o frutal escalado)."
+    },
+    {
+     "nombre": "arbol_comun_2",
+     "medidas": [
+      4.063,
+      9.425,
+      4.241
+     ],
+     "base": -0.243,
+     "triangulos": 3505,
+     "nota": "Árbol frondoso de copa redonda (vale por encina o frutal escalado)."
+    },
+    {
+     "nombre": "arbol_comun_3",
+     "medidas": [
+      3.671,
+      7.006,
+      4.22
+     ],
+     "base": -0.243,
+     "triangulos": 3182,
+     "nota": "Árbol frondoso de copa redonda (vale por encina o frutal escalado)."
+    },
+    {
+     "nombre": "pino_1",
+     "medidas": [
+      5.728,
+      7.376,
+      5.221
+     ],
+     "base": -0.235,
+     "triangulos": 3648,
+     "nota": "Pino de copa alta."
+    },
+    {
+     "nombre": "pino_2",
+     "medidas": [
+      5.803,
+      10.236,
+      5.371
+     ],
+     "base": -0.235,
+     "triangulos": 3370,
+     "nota": "Pino de copa alta."
+    },
+    {
+     "nombre": "arbol_seco_1",
+     "medidas": [
+      6.149,
+      9.495,
+      5.749
+     ],
+     "base": -0.336,
+     "triangulos": 6169,
+     "nota": "Árbol muerto, sin hojas."
+    },
+    {
+     "nombre": "arbol_seco_2",
+     "medidas": [
+      6.388,
+      13.28,
+      6.43
+     ],
+     "base": -0.336,
+     "triangulos": 5802,
+     "nota": "Árbol muerto, sin hojas."
+    },
+    {
+     "nombre": "arbol_retorcido",
+     "medidas": [
+      10.563,
+      18.949,
+      9.203
+     ],
+     "base": -0.201,
+     "triangulos": 9134,
+     "nota": "Árbol grande de tronco retorcido (selva)."
+    },
+    {
+     "nombre": "arbusto",
+     "medidas": [
+      1.915,
+      1.582,
+      1.965
+     ],
+     "base": -0.235,
+     "triangulos": 900,
+     "nota": "Mata redonda."
+    },
+    {
+     "nombre": "arbusto_flores",
+     "medidas": [
+      1.915,
+      1.582,
+      1.965
+     ],
+     "base": -0.235,
+     "triangulos": 1368,
+     "nota": "Mata redonda."
+    },
+    {
+     "nombre": "helecho",
+     "medidas": [
+      2.827,
+      0.84,
+      2.652
+     ],
+     "base": -0.077,
+     "triangulos": 288,
+     "nota": "Helecho bajo y ancho."
+    },
+    {
+     "nombre": "planta_grande",
+     "medidas": [
+      1.807,
+      2.348,
+      1.954
+     ],
+     "base": -0.035,
+     "triangulos": 360,
+     "nota": "Planta de hojas grandes (maceta o sotobosque)."
+    },
+    {
+     "nombre": "planta_hojas",
+     "medidas": [
+      1.311,
+      0.253,
+      1.362
+     ],
+     "base": 0.05,
+     "triangulos": 112,
+     "nota": "Roseta baja de hojas."
+    },
+    {
+     "nombre": "hierba_alta",
+     "medidas": [
+      1.54,
+      1.672,
+      1.594
+     ],
+     "base": -0.036,
+     "triangulos": 622,
+     "nota": "Mata de hierba alta."
+    },
+    {
+     "nombre": "roca_1",
+     "medidas": [
+      3.225,
+      2.26,
+      2.989
+     ],
+     "base": -0.271,
+     "triangulos": 342,
+     "nota": "Roca mediana."
+    },
+    {
+     "nombre": "roca_2",
+     "medidas": [
+      3.049,
+      1.899,
+      2.479
+     ],
+     "base": -0.051,
+     "triangulos": 244,
+     "nota": "Roca mediana."
+    },
+    {
+     "nombre": "roca_3",
+     "medidas": [
+      3.42,
+      2.316,
+      3.476
+     ],
+     "base": -0.316,
+     "triangulos": 522,
+     "nota": "Roca mediana."
+    },
+    {
+     "nombre": "flores",
+     "medidas": [
+      1.781,
+      2.487,
+      1.367
+     ],
+     "base": -0.057,
+     "triangulos": 1690,
+     "nota": "Grupo de flores."
+    }
+   ]
+  },
+  "vehiculos": {
+   "titulo": "Vehículos (Tierra, Oasis)",
+   "archivo": "vehiculos.glb",
+   "bytes": 607984,
+   "origen": "Quaternius, Realistic Car Pack (nov. 2018), CC0",
+   "objetos": [
+    {
+     "nombre": "coche_1",
+     "medidas": [
+      1.81,
+      1.18,
+      4.22
+     ],
+     "nota": "Berlina corriente (azul)."
+    },
+    {
+     "nombre": "coche_2",
+     "medidas": [
+      1.64,
+      1.15,
+      3.31
+     ],
+     "nota": "Utilitario pequeño."
+    },
+    {
+     "nombre": "todoterreno",
+     "medidas": [
+      2.11,
+      1.53,
+      4.21
+     ],
+     "nota": "Todoterreno."
+    },
+    {
+     "nombre": "taxi",
+     "medidas": [
+      1.81,
+      1.31,
+      4.22
+     ],
+     "nota": "Taxi amarillo."
+    },
+    {
+     "nombre": "coche_policia",
+     "medidas": [
+      1.78,
+      1.24,
+      3.73
+     ],
+     "nota": "Coche patrulla."
+    },
+    {
+     "nombre": "deportivo",
+     "medidas": [
+      1.8,
+      1.16,
+      3.97
+     ],
+     "nota": "Deportivo."
+    }
+   ]
+  },
+  "ep7": {
+   "titulo": "EP-7 habitable (camarotes, gimnasio y comedor)",
+   "archivo": "ep7.glb",
+   "bytes": 1478104,
+   "objetos": [
+    {
+     "nombre": "escritorio",
+     "medidas": [
+      1.4,
+      0.76,
+      0.7
+     ],
+     "triangulos": 504,
+     "primitivas": 3,
+     "origen": "Prop_Desk_Medium",
+     "nota": "Mesa de trabajo (kit), 1,4 × 0,7 m."
+    },
+    {
+     "nombre": "escritorio_l",
+     "medidas": [
+      1.5,
+      0.76,
+      1.5
+     ],
+     "triangulos": 686,
+     "primitivas": 3,
+     "origen": "Prop_Desk_L",
+     "nota": "Mesa de trabajo en L (kit), 1,5 × 1,5 m."
+    },
+    {
+     "nombre": "silla_trabajo",
+     "medidas": [
+      0.51,
+      0.95,
+      0.649
+     ],
+     "triangulos": 1134,
+     "primitivas": 2,
+     "origen": "Prop_Chair",
+     "nota": "Silla de trabajo (kit). Se sienta mirando a +Z."
+    },
+    {
+     "nombre": "estanteria",
+     "medidas": [
+      1.796,
+      1.1,
+      0.491
+     ],
+     "triangulos": 1499,
+     "primitivas": 1,
+     "origen": "Prop_Shelves_WideShort",
+     "nota": "Estantería baja (kit)."
+    },
+    {
+     "nombre": "estanteria_alta",
+     "medidas": [
+      0.977,
+      1.9,
+      0.385
+     ],
+     "triangulos": 1499,
+     "primitivas": 1,
+     "origen": "Prop_Shelves_ThinTall",
+     "nota": "Estantería alta y estrecha (kit)."
+    },
+    {
+     "nombre": "taza",
+     "medidas": [
+      0.106,
+      0.1,
+      0.077
+     ],
+     "triangulos": 552,
+     "primitivas": 1,
+     "origen": "Prop_Mug",
+     "nota": "Taza (kit)."
+    },
+    {
+     "nombre": "teclado",
+     "medidas": [
+      0.545,
+      0.026,
+      0.15
+     ],
+     "triangulos": 1728,
+     "primitivas": 3,
+     "origen": "propio (lib/ep7_piezas.mjs)",
+     "nota": "Teclado con ratón a su derecha (+X); el usuario está en +Z."
+    },
+    {
+     "nombre": "monitor_trabajo",
+     "medidas": [
+      0.58,
+      0.555,
+      0.15
+     ],
+     "triangulos": 922,
+     "primitivas": 4,
+     "origen": "propio (lib/ep7_piezas.mjs)",
+     "nota": "Monitor de sobremesa encendido, pantalla hacia +Z (0,58 × 0,37 m)."
+    },
+    {
+     "nombre": "holograma",
+     "medidas": [
+      0.399,
+      0.49,
+      0.32
+     ],
+     "triangulos": 1246,
+     "primitivas": 3,
+     "origen": "propio (lib/ep7_piezas.mjs)",
+     "nota": "Proyector de mesa con holograma translúcido (material ep7_holo). Puede girar sobre Y."
+    },
+    {
+     "nombre": "armadura_colgada",
+     "medidas": [
+      0.694,
+      1.74,
+      0.35
+     ],
+     "triangulos": 6660,
+     "primitivas": 7,
+     "origen": "propio (lib/ep7_piezas.mjs)",
+     "nota": "Armadura completa colgada en su soporte de pared (poste contra la pared, −Z), 1,75 m."
+    },
+    {
+     "nombre": "armero_pared",
+     "medidas": [
+      1.1,
+      0.568,
+      0.124
+     ],
+     "triangulos": 5116,
+     "primitivas": 5,
+     "origen": "propio + Gun_Rifle + Gun_Pistol",
+     "nota": "Placa de pared con un fusil y una pistola colgados (armas del kit). Base en y = 0: colgar con la base a ~1,1 m."
+    },
+    {
+     "nombre": "camiseta_suelo",
+     "medidas": [
+      0.836,
+      0.104,
+      0.675
+     ],
+     "triangulos": 908,
+     "primitivas": 1,
+     "origen": "propio (lib/ep7_piezas.mjs)",
+     "nota": "Camiseta arrugada en el suelo."
+    },
+    {
+     "nombre": "camiseta_suelo_roja",
+     "medidas": [
+      0.836,
+      0.078,
+      0.675
+     ],
+     "triangulos": 908,
+     "primitivas": 1,
+     "origen": "propio (lib/ep7_piezas.mjs)",
+     "nota": "Camiseta roja arrugada en el suelo."
+    },
+    {
+     "nombre": "sudadera_suelo",
+     "medidas": [
+      0.836,
+      0.091,
+      0.675
+     ],
+     "triangulos": 908,
+     "primitivas": 1,
+     "origen": "propio (lib/ep7_piezas.mjs)",
+     "nota": "Prenda verde arrugada en el suelo."
+    },
+    {
+     "nombre": "pantalon_suelo",
+     "medidas": [
+      0.427,
+      0.066,
+      1.02
+     ],
+     "triangulos": 1240,
+     "primitivas": 1,
+     "origen": "propio (lib/ep7_piezas.mjs)",
+     "nota": "Pantalón vaquero tirado en el suelo."
+    },
+    {
+     "nombre": "ropa_doblada",
+     "medidas": [
+      0.368,
+      0.19,
+      0.29
+     ],
+     "triangulos": 1200,
+     "primitivas": 4,
+     "origen": "propio (lib/ep7_piezas.mjs)",
+     "nota": "Montón de ropa doblada (cama, silla, estante)."
+    },
+    {
+     "nombre": "chaqueta_silla",
+     "medidas": [
+      0.655,
+      0.604,
+      0.293
+     ],
+     "triangulos": 1204,
+     "primitivas": 2,
+     "origen": "propio (lib/ep7_piezas.mjs)",
+     "nota": "Chaqueta colgada del respaldo de una silla: centrada en el respaldo; su parte alta coincide con lo alto del respaldo."
+    },
+    {
+     "nombre": "toalla_doblada",
+     "medidas": [
+      0.324,
+      0.093,
+      0.221
+     ],
+     "triangulos": 600,
+     "primitivas": 1,
+     "origen": "propio (lib/ep7_piezas.mjs)",
+     "nota": "Toalla doblada."
+    },
+    {
+     "nombre": "toalla_azul",
+     "medidas": [
+      0.324,
+      0.093,
+      0.221
+     ],
+     "triangulos": 600,
+     "primitivas": 1,
+     "origen": "propio (lib/ep7_piezas.mjs)",
+     "nota": "Toalla azul doblada."
+    },
+    {
+     "nombre": "modulo_bano",
+     "medidas": [
+      1.2,
+      2.25,
+      1.225
+     ],
+     "triangulos": 5976,
+     "primitivas": 10,
+     "origen": "propio (lib/ep7_piezas.mjs)",
+     "nota": "Módulo de baño compacto 1,2 × 1,2 × 2,25 m (inodoro, lavabo, espejo, toallero), abierto hacia +Z con puerta corredera."
+    },
+    {
+     "nombre": "planta_grande",
+     "medidas": [
+      0.832,
+      1.411,
+      0.9
+     ],
+     "triangulos": 680,
+     "primitivas": 3,
+     "origen": "propio + Plant_1_Big",
+     "nota": "Planta grande en maceta (~1,4 m)."
+    },
+    {
+     "nombre": "helecho",
+     "medidas": [
+      0.65,
+      0.393,
+      0.61
+     ],
+     "triangulos": 608,
+     "primitivas": 3,
+     "origen": "propio + Fern_1",
+     "nota": "Helecho en maceta pequeña."
+    },
+    {
+     "nombre": "helecho_grande",
+     "medidas": [
+      1,
+      0.627,
+      0.938
+     ],
+     "triangulos": 608,
+     "primitivas": 3,
+     "origen": "propio + Fern_1",
+     "nota": "Helecho grande en maceta."
+    },
+    {
+     "nombre": "arbusto_maceta",
+     "medidas": [
+      0.828,
+      1.014,
+      0.85
+     ],
+     "triangulos": 1220,
+     "primitivas": 3,
+     "origen": "propio + Bush_Common",
+     "nota": "Arbusto verde en maceta (hojas del árbol común del mismo kit)."
+    },
+    {
+     "nombre": "esterilla",
+     "medidas": [
+      0.62,
+      0.14,
+      1.65
+     ],
+     "triangulos": 364,
+     "primitivas": 1,
+     "origen": "propio (lib/ep7_piezas.mjs)",
+     "nota": "Esterilla de gimnasio extendida, con un extremo enrollado (−Z)."
+    },
+    {
+     "nombre": "botella_agua",
+     "medidas": [
+      0.068,
+      0.252,
+      0.07
+     ],
+     "triangulos": 144,
+     "primitivas": 2,
+     "origen": "propio (lib/ep7_piezas.mjs)",
+     "nota": "Botella de agua."
+    }
+   ]
+  },
+  "ciudad": {
+   "titulo": "Ciudad (Ruinas, Contenedores)",
+   "archivo": "ciudad.glb",
+   "bytes": 393376,
+   "origen": "Quaternius, Downtown City MegaKit, CC0; sólo color base (sin normales ni ORM), texturas a 512",
+   "objetos": [
+    {
+     "nombre": "calle_2carriles",
+     "medidas": [
+      6,
+      0.15,
+      12
+     ],
+     "nota": "Tramo de calle de 6 m: calzada de 2 carriles (6 m) con acera y bordillo a cada lado (12 m de ancho). Calzada a −0,15."
+    },
+    {
+     "nombre": "asfalto_9x9",
+     "medidas": [
+      9,
+      0,
+      9
+     ],
+     "nota": "Losa de asfalto de 9×9 (esquina en el origen)."
+    },
+    {
+     "nombre": "acera",
+     "medidas": [
+      3,
+      0.15,
+      3.01
+     ],
+     "nota": "Acera de 3×3 con bordillo."
+    },
+    {
+     "nombre": "paso_cebra",
+     "medidas": [
+      4.54,
+      0,
+      5.43
+     ],
+     "nota": "Paso de cebra (marca vial)."
+    },
+    {
+     "nombre": "linea_discontinua",
+     "medidas": [
+      6,
+      0,
+      0.2
+     ],
+     "nota": "Línea discontinua de 6 m."
+    },
+    {
+     "nombre": "doble_amarilla",
+     "medidas": [
+      6,
+      0,
+      0.39
+     ],
+     "nota": "Doble línea amarilla de 6 m."
+    },
+    {
+     "nombre": "sumidero",
+     "medidas": [
+      0.59,
+      0.04,
+      0.59
+     ],
+     "nota": "Rejilla de sumidero."
+    },
+    {
+     "nombre": "tapa_alcantarilla",
+     "medidas": [
+      0.93,
+      0.03,
+      0.93
+     ],
+     "nota": "Tapa de alcantarilla."
+    },
+    {
+     "nombre": "bolardo",
+     "medidas": [
+      0.22,
+      0.89,
+      0.23
+     ],
+     "nota": "Bolardo de hormigón y metal."
+    },
+    {
+     "nombre": "aire_acondicionado",
+     "medidas": [
+      0.89,
+      0.6,
+      0.35
+     ],
+     "nota": "Aparato de aire acondicionado de fachada."
+    },
+    {
+     "nombre": "jardinera",
+     "medidas": [
+      2,
+      0.6,
+      2
+     ],
+     "nota": "Jardinera cuadrada de 2×2 con tierra."
+    }
+   ]
+  },
+  "fachadas": {
+   "titulo": "Fachadas de ciudad (Ruinas)",
+   "archivo": "fachadas.glb",
+   "bytes": 240760,
+   "origen": "Quaternius, Downtown City MegaKit, CC0; módulos de 2 m de ancho, fachada hacia +z, cara en z=0; sólo color base",
+   "objetos": [
+    {
+     "nombre": "ladrillo_liso",
+     "nota": "Muro de ladrillo de 2×1"
+    },
+    {
+     "nombre": "ladrillo_ventana",
+     "nota": "Ladrillo con ventana (2×3)"
+    },
+    {
+     "nombre": "ladrillo_ventana_doble",
+     "nota": "Ladrillo blanco y rojo con ventana doble (4×3)"
+    },
+    {
+     "nombre": "ladrillo_remate",
+     "nota": "Ladrillo con remate superior (2×3)"
+    },
+    {
+     "nombre": "ladrillo_zocalo",
+     "nota": "Ladrillo con zócalo (2×3)"
+    },
+    {
+     "nombre": "ladrillo_ventana_honda",
+     "nota": "Ladrillo con ventana rehundida (4×3)"
+    },
+    {
+     "nombre": "metal_ventana_doble",
+     "nota": "Chapa con ventana doble (4×3)"
+    },
+    {
+     "nombre": "escaparate_metal",
+     "nota": "Escaparate de planta baja en chapa (2×3)"
+    },
+    {
+     "nombre": "cristalera",
+     "nota": "Cristalera de suelo a techo (2×3)"
+    },
+    {
+     "nombre": "metal_liso",
+     "nota": "Chapa lisa de 2×1"
+    },
+    {
+     "nombre": "moldura_ventana",
+     "nota": "Moldura con ventana (2×3)"
+    },
+    {
+     "nombre": "escaparate_verde",
+     "nota": "Escaparate con moldura verde (2×3)"
+    },
+    {
+     "nombre": "cornisa_ladrillo",
+     "nota": "Cornisa de ladrillo (2×1)"
+    },
+    {
+     "nombre": "cornisa_metal",
+     "nota": "Cornisa de chapa (2×1)"
+    },
+    {
+     "nombre": "puerta_metal",
+     "nota": "Marco de puerta de chapa con cristal (2×3)"
+    }
+   ]
+  },
+  "templo": {
+   "titulo": "Templo en ruinas (Ruinas, cap. 4)",
+   "archivo": "templo.glb",
+   "bytes": 212956,
+   "origen": "Keith at Fertile Soil Productions, Modular Temple Collection, CC0 (OpenGameArt); OBJ convertido, sólo color; módulos de 1 m",
+   "objetos": [
+    {
+     "nombre": "pilar_base",
+     "nota": "Basa de pilar 1×1×1 (centro en x −0.5, z +0.5)"
+    },
+    {
+     "nombre": "pilar_fuste",
+     "nota": "Fuste 0.6×1×0.6, se apila"
+    },
+    {
+     "nombre": "pilar_capitel",
+     "nota": "Capitel 1×1.15×1"
+    },
+    {
+     "nombre": "pilar_arco",
+     "nota": "Fuste con arranque de arco"
+    },
+    {
+     "nombre": "pilar_arco_capitel",
+     "nota": "Capitel con arranque de arco"
+    },
+    {
+     "nombre": "viga",
+     "nota": "Viga entre pilares (1 m)"
+    },
+    {
+     "nombre": "viga_alta",
+     "nota": "Viga fina"
+    },
+    {
+     "nombre": "suelo",
+     "nota": "Losa 1×1, cara superior en y=0"
+    },
+    {
+     "nombre": "suelo_roto_1",
+     "nota": "Losa rota"
+    },
+    {
+     "nombre": "suelo_roto_2",
+     "nota": "Losa rota"
+    },
+    {
+     "nombre": "suelo_roto_esquina",
+     "nota": "Esquina de losa rota"
+    },
+    {
+     "nombre": "muro_roto_1",
+     "nota": "Muro en ruinas 1×1 (grosor en z 0.4–0.6)"
+    },
+    {
+     "nombre": "muro_roto_2",
+     "nota": "Muro en ruinas"
+    },
+    {
+     "nombre": "muro_medio_1",
+     "nota": "Muro a media altura"
+    },
+    {
+     "nombre": "muro_medio_2",
+     "nota": "Muro bajo"
+    },
+    {
+     "nombre": "muro_agrietado",
+     "nota": "Muro agrietado"
+    },
+    {
+     "nombre": "zocalo",
+     "nota": "Zócalo de muro"
+    },
+    {
+     "nombre": "albardilla",
+     "nota": "Remate de muro"
+    },
+    {
+     "nombre": "escalera",
+     "nota": "Tramo de escalera 0.8 de ancho"
+    },
+    {
+     "nombre": "cascotes_1",
+     "nota": "Cascotes"
+    },
+    {
+     "nombre": "cascotes_2",
+     "nota": "Cascotes pequeños"
+    },
+    {
+     "nombre": "vasija_1",
+     "nota": "Vasija"
+    },
+    {
+     "nombre": "vasija_2",
+     "nota": "Vasija alta"
+    },
+    {
+     "nombre": "vasija_3",
+     "nota": "Vasija con asas"
+    },
+    {
+     "nombre": "vasija_4",
+     "nota": "Tinaja"
+    },
+    {
+     "nombre": "pilastra_base",
+     "nota": "Pilastra, base"
+    },
+    {
+     "nombre": "pilastra",
+     "nota": "Pilastra, fuste"
+    },
+    {
+     "nombre": "pilastra_alta",
+     "nota": "Pilastra, remate"
+    },
+    {
+     "nombre": "portico",
+     "nota": "Pórtico grande (puerta)"
+    },
+    {
+     "nombre": "arco",
+     "nota": "Arco 1×2"
+    }
+   ]
   }
+ }
 }

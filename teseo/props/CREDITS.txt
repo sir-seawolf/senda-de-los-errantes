@@ -3,3 +3,5 @@ Quaternius, "Modular Sci-Fi MegaKit", "Sci-Fi Essentials Kit", "Fantasy Props Me
   https://quaternius.com
 Geometría propia adicional de camas, almohadas, vajilla, bancos y otros objetos:
   JUEGO_QS/tools/lib/propios.mjs; ensamblaje: JUEGO_QS/tools/build_props.mjs.
+
+templo.glb — Modular Temple Collection, by Keith at Fertile Soil Productions. CC0 1.0 (OpenGameArt.org). Converted from OBJ to glTF; only base colours kept.
