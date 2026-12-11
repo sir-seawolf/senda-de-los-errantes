@@ -71,6 +71,8 @@ function ctex(w,h,draw,rep){ const c=document.createElement('canvas'); c.width=w
 const S=(c,m,r,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,metalness:m,roughness:r},o||{}));
 const CM={}; const cm=c=>CM[c]||(CM[c]=S(c,0.05,0.9));
 const grp=new THREE.Group(); scene.add(grp); const obst=[];
+/* vegetación del catálogo (Stylized Nature, CC0): se apunta aquí y se dibuja por instancias al cargar; si el catálogo no llega, la de cerca se hace sencilla */
+const VEGR={}, vr=(n,x,y,z,s)=>(VEGR[n]=VEGR[n]||[]).push([x,y,z,(x*7.3+z*3.1)%6.283,s]), VSIM=[];
 function box(x0,z0,x1,z1,y0,y1,mat,solid){ const m=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0),mat); m.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2); grp.add(m); if(solid) obst.push([x0,z0,x1,z1]); return m; }
 function add(geo,mat,x,y,z,rx,ry,rz,par){ const m=new THREE.Mesh(geo,mat); m.position.set(x,y,z); m.rotation.set(rx||0,ry||0,rz||0); (par||grp).add(m); return m; }
 const B=(a,b,c)=>new THREE.BoxGeometry(a,b,c), C=(r1,r2,h,n)=>new THREE.CylinderGeometry(r1,r2,h,n||12);
@@ -95,10 +97,11 @@ const M={ conc:S(0xb0aca4,0,0.95,{map:tx('concrete_wall_008_diff',[1,1]),normalM
 const inArea=(x,z)=>x>3&&x<131&&z>3&&z<93;
 { const N=700, tr=new THREE.InstancedMesh(C(0.35,0.55,1,7),cm(0x2e2418),N), cp=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),cm(0x1f3a1a),N), o=new THREE.Object3D(); let n=0; SEED=17;
   for(let i=0;i<6000&&n<N;i++){ const x=-70+rnd()*270, z=-60+rnd()*220; if(x>1&&x<133&&z>1&&z<95) continue; if(x>120&&Math.abs(z-44)<3) continue; const h=9+rnd()*14, s=0.8+rnd()*0.7;
-    o.position.set(x,h/2,z); o.scale.set(s,h,s); o.rotation.set(0,rnd()*6,0); o.updateMatrix(); tr.setMatrixAt(n,o.matrix); o.position.set(x,h+1,z); const k=3+rnd()*4; o.scale.set(k,k*0.8,k); o.updateMatrix(); cp.setMatrixAt(n,o.matrix); n++; }
+    const dr=Math.max(1-x,x-133,1-z,z-95,0); const ry=rnd()*6, k=3+rnd()*4; if(dr<30&&VSIM.length<260){ VSIM.push([x,z,h,s,ry,k]); vr(['arbol_comun_2','pino_2','arbol_comun_1','arbol_seco_1','arbol_comun_3'][VSIM.length%5],x,0,z,VSIM.length%5===1?(h+2)/10.2:VSIM.length%5===3?(h+1)/8:(h+2)/8.3); continue; } /* los de cerca, del catálogo */
+    o.position.set(x,h/2,z); o.scale.set(s,h,s); o.rotation.set(0,ry,0); o.updateMatrix(); tr.setMatrixAt(n,o.matrix); o.position.set(x,h+1,z); o.scale.set(k,k*0.8,k); o.updateMatrix(); cp.setMatrixAt(n,o.matrix); n++; }
   tr.count=cp.count=n; scene.add(tr,cp);
   // árboles que ya crecen entre las ruinas
-  [[8,8],[34,36],[56,72],[100,40],[120,30],[10,80],[68,90],[34,88],[122,70]].forEach(([x,z])=>{ add(C(0.3,0.45,9,8),cm(0x2e2418),x,4.5,z); const c=add(new THREE.IcosahedronGeometry(3.2,1),cm(0x22401c),x,10,z); obst.push([x-0.5,z-0.5,x+0.5,z+0.5]); }); }
+  [[8,8],[34,36],[56,72],[100,40],[120,30],[10,80],[68,90],[34,88],[122,70]].forEach(([x,z],i)=>{ vr(i%2?'arbol_retorcido':'arbol_comun_2',x,0,z,i%2?0.62:1.25); VSIM.push([x,z,9,1,0,3.2]); obst.push([x-0.5,z-0.5,x+0.5,z+0.5]); }); }
 // ===== ruinas: muros de hormigón con huecos, forjados rotos, varillas, cables y pantallas reventadas =====
 function ruin(x0,z0,x1,z1,fl,o){ o=o||{}; const H=3.2, th=0.3; SEED=(x0*13+z0*7)|0;
   for(let f=0;f<fl;f++){ const y0=f*H, y1=y0+H, keep=f===0?1:(o.collapse?0.55:0.8);
@@ -162,7 +165,7 @@ hatch(24,62,'A'); hatch(46,61,'B'); hatch(86,66,'fed');
 // el cráter de los explosivos de Miguel (cap. 7), junto al sendero
 { const m=new THREE.Mesh(new THREE.CircleGeometry(3.2,24),cm(0x14120e)); m.rotation.x=-Math.PI/2; m.position.set(125,0.05,55); grp.add(m); const r=new THREE.Mesh(new THREE.TorusGeometry(3.2,0.45,6,24),cm(0x3a3020)); r.rotation.x=-Math.PI/2; r.position.set(125,0.1,55); grp.add(r); }
 // vegetación devorando las ruinas
-{ SEED=71; for(let i=0;i<120;i++){ const x=6+rnd()*120, z=6+rnd()*84; if(x>10&&x<118&&Math.abs(z-44)<4.5) continue; if(Math.abs(x-62)<4.5) continue; if(x>72&&x<98&&z>53&&z<78) continue; add(new THREE.IcosahedronGeometry(0.4+rnd()*0.8,0),M.leaf,x,0.3+rnd()*0.4,z); } }
+{ SEED=71; for(let i=0;i<120;i++){ const x=6+rnd()*120, z=6+rnd()*84; if(x>10&&x<118&&Math.abs(z-44)<4.5) continue; if(Math.abs(x-62)<4.5) continue; if(x>72&&x<98&&z>53&&z<78) continue; const k=0.4+rnd()*0.8; rnd(); vr(['arbusto','helecho','hierba_alta','arbusto_flores','helecho','roca_2'][i%6],x,0,z,i%6===5?k*0.6:k*1.1); } }
 // ===== el templo de las redes (cap. 4): «unas falsas ruinas griegas imitando lo que parecía ser un templo donde se veneraban las redes sociales, quizás un centro comercial».
 //       Aquí despierta Miguel al llegar a Oasis; las mismas ruinas del cap. 7 (Miguel, 7-dic). Columnas de imitación, frontón con el corazón de «me gusta», la selva comiéndoselo todo
 { const mar=S(0xd8d4ca,0,0.6), marS=S(0xb8b2a6,0,0.75), vin=cm(0x2a5a24), cx=38, cz=82;
@@ -174,7 +177,7 @@ hatch(24,62,'A'); hatch(46,61,'B'); hatch(86,66,'fed');
   { const h=new THREE.Shape(); h.moveTo(0,-0.6); h.bezierCurveTo(-1.2,0.1,-0.6,0.9,0,0.35); h.bezierCurveTo(0.6,0.9,1.2,0.1,0,-0.6); const m=add(new THREE.ShapeGeometry(h),S(0xb05a5a,0,0.8),cx-3,6.15,cz-3.68); m.scale.set(0.6,0.6,1); }
   { const c=document.createElement('canvas'); c.width=512; c.height=96; const g=c.getContext('2d'); g.fillStyle='#e8e2d4'; g.fillRect(0,0,512,96); g.fillStyle='#5a4a3a'; g.font='bold 54px serif'; g.textAlign='center'; g.fillText('ÁGORA · SHOPPING',256,66); const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding;
     const r=add(new THREE.PlaneGeometry(5,0.95),new THREE.MeshStandardMaterial({map:t,roughness:0.9}),cx+4,0.5,cz+5.6,-Math.PI/2+0.25,0.4,0); }
-  SEED=43; for(let i=0;i<40;i++){ add(new THREE.IcosahedronGeometry(0.35+rnd()*0.6,0),vin,cx-7+rnd()*14,0.6+rnd()*4.6,cz-5+rnd()*9); }
+  SEED=43; for(let i=0;i<40;i++){ const k=0.35+rnd()*0.6, x=cx-7+rnd()*14; rnd(); vr(i%3?'helecho':'planta_grande',x,0,cz-5+rnd()*9,k*1.3); } /* la maleza que se come el centro comercial, a ras de suelo */
   for(let i=0;i<10;i++){ const x=cx-6+rnd()*12, z=cz-4+rnd()*7; add(C(0.02,0.02,3+rnd()*2,4),vin,x,3,z,rnd()*0.4,0,rnd()*0.4); } }
 // ===== el búnker (bajo la trampilla vigilada): se construye aparte, a 300 m, y se llega bajando =====
 const BK={x:300,z:0}; { const X=BK.x, Z=BK.z, W=24, D=30, h=3; box(X,Z,X+W,Z+D,-0.1,0,M.conc2); box(X,Z,X+W,Z+D,h,h+0.2,M.conc2);
@@ -193,8 +196,8 @@ const BK={x:300,z:0}; { const X=BK.x, Z=BK.z, W=24, D=30, h=3; box(X,Z,X+W,Z+D,-
 const GUARDS=[]; function fed(path,speed){ const g=new THREE.Group(); grp.add(g); const a=(ge,m,px,py,pz,rx,ry,rz)=>{ const q=new THREE.Mesh(ge,m); q.position.set(px,py,pz); q.rotation.set(rx||0,ry||0,rz||0); g.add(q); return q; };
   a(B(0.45,0.6,0.3),M.fed,0,1.25,0); a(B(0.42,0.12,0.32),cm(0x2a2e30),0,0.95,0); [0.11,-0.11].forEach(x=>{ a(B(0.15,0.85,0.17),cm(0x2a2e30),x,0.45,0); a(B(0.13,0.55,0.13),M.fed,x*2.5,1.25,0); });
   a(new THREE.SphereGeometry(0.15,12,10),cm(0xc8a888),0,1.72,0); a(new THREE.SphereGeometry(0.17,12,10,0,Math.PI*2,0,Math.PI/2),M.fed,0,1.76,0); a(B(0.22,0.05,0.04),new THREE.MeshBasicMaterial({color:0xffb648}),0,1.73,-0.15); a(B(0.47,0.05,0.32),M.fedA,0,1.42,0); [0.28,-0.28].forEach(x=>a(B(0.16,0.06,0.2),M.fedA,x,1.5,0)); // remates ámbar del traje federal
-  a(B(0.08,0.08,0.7),M.dark,0.2,1.2,-0.3); const lamp=a(new THREE.ConeGeometry(2.8,9,20,1,true),new THREE.MeshBasicMaterial({color:0xfff2c0,transparent:true,opacity:0.15,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}),0,1.3,-4.6,-Math.PI/2);
-  const pool=a(new THREE.CircleGeometry(1.6,20),new THREE.MeshBasicMaterial({color:0xfff2c0,transparent:true,opacity:0.22,depthWrite:false,blending:THREE.AdditiveBlending}),0,0.04,-6,-Math.PI/2); pool.scale.set(1,1.8,1);
+  a(B(0.08,0.08,0.7),M.dark,0.2,1.2,-0.3); const lamp=a(new THREE.ConeGeometry(2.8,9,20,1,true),new THREE.MeshBasicMaterial({color:0xfff2c0,transparent:true,opacity:0.045,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}),0,1.3,-4.6,Math.PI/2); /* la punta del cono en la linterna; apenas un velo en la niebla */
+  const pool=a(new THREE.CircleGeometry(1.6,20),new THREE.MeshBasicMaterial({color:0xfff2c0,transparent:true,opacity:0.12,depthWrite:false,blending:THREE.AdditiveBlending}),0,0.04,-6,-Math.PI/2); pool.scale.set(1,1.8,1);
   const sp=new THREE.SpotLight(0xfff2c0,2.4,16,0.42,0.6,1.5); sp.position.set(0,1.4,-0.2); g.add(sp); const tg=new THREE.Object3D(); tg.position.set(0,0.2,-6); g.add(tg); sp.target=tg;
   const G={g,path,seg:0,t:0,speed,down:false,lamp,sp,pool}; g.position.set(path[0][0],0,path[0][1]); GUARDS.push(G); return G; }
 fed([[71,53],[100,53],[100,80],[71,80]],1.35); fed([[84,63],[89,63],[89,69],[84,69]],0.9);
@@ -318,6 +321,9 @@ function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt;
   holdT-=dt; if(SIGILO) updGuards(dt); HOOKS.forEach(h=>h(dt)); night(dt); ui(); if((mapT+=dt)>0.15){ mapT=0; drawMap(); } ren.render(scene,cam); requestAnimationFrame(loop); }
 document.getElementById('load').remove(); setDay(false); reset(); requestAnimationFrame(loop); if(window.llegada) llegada();
 // los federales con el soldado GLB de la línea QS: negro con ribetes y visor ámbar (canon); la linterna y su luz siguen siendo suyas
+addEventListener('load',()=>{ const sim=()=>{ const tr=new THREE.InstancedMesh(C(0.35,0.55,1,7),cm(0x2e2418),VSIM.length), cp=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),cm(0x1f3a1a),VSIM.length), o=new THREE.Object3D();
+    VSIM.forEach(([x,z,h,s,ry,k],i)=>{ o.position.set(x,h/2,z); o.scale.set(s,h,s); o.rotation.set(0,ry,0); o.updateMatrix(); tr.setMatrixAt(i,o.matrix); o.position.set(x,h+1,z); o.scale.set(k,k*0.8,k); o.updateMatrix(); cp.setMatrixAt(i,o.matrix); }); scene.add(tr,cp); };
+  if(!window.SENDA_PROPS){ sim(); return; } Promise.all(Object.entries(VEGR).map(([n,L])=>SENDA_PROPS.instancias('naturaleza',n,L,scene))).then(rs=>{ if(!rs.every(r=>r&&r.length)) sim(); }).catch(sim); }); /* si no llega el catálogo, los árboles cercanos sencillos */
 addEventListener('load',()=>{ if(!window.SENDA_MODELO) return; const FED={uniforme:0x1c1e22,blindaje:0x26282c,mecanica:0x141518,correaje:0x5a3a14,ojos:{color:0xffb648,emissive:0xffa020}};
   GUARDS.forEach(G=>SENDA_MODELO.poner('modelos/soldado_prueba.glb',[G.g],{altura:1.85,anim:'walk',conservar:[G.lamp,G.pool,G.sp]}).then(ok=>{ if(ok) SENDA_MODELO.tinte(G.g,FED); })); });
 window.SENDA={estetica:()=>({ // Antiguo Oasis de noche: luna fría, selva, focos cálidos del campamento federal
@@ -332,6 +338,7 @@ window.__R={set(x,z,y,p){ px=x; pz=z; if(y!=null) yaw=y; if(p!=null) pitch=p; },
 <script src="sfx.js"></script>
 <script src="estetica.js"></script>
 <script src="modelos.js"></script>
+<script src="props.js"></script>
 <script src="perf.js"></script>
 <script src="reglas/reglas.js"></script>
 <script src="combate.js"></script>

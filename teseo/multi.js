@@ -5,7 +5,8 @@
    Necesita window.SENDA.scene() y window.SENDA.cam(); si la página no los da, este archivo no hace nada. */
 (function(){
   const SRV=(()=>{ try{ return localStorage.getItem('sendaSalasURL')||'wss://senda-salas.pascualcaballero.workers.dev'; }catch(e){ return 'wss://senda-salas.pascualcaballero.workers.dev'; } })();
-  const PJS=[['hacedor_oasis','El Hacedor'],['isthar','Isthar'],['miguel_jr','Miguel Jr.'],['nadine','Nadine'],['kais','Kais'],['totovia','Totovía'],['robogato','Luis (robogato)'],['civil_hombre_1','Civil'],['civil_mujer_1','Civil (mujer)']];
+  const PJS=[['hacedor_oasis','El Hacedor'],['isthar','Isthar'],['miguel_jr','Miguel Jr.'],['nadine','Nadine'],['kais','Kais'],['totovia','Totovía'],['robogato','Luis (robogato)'],['civil_hombre_1','Civil'],['civil_mujer_1','Civil (mujer)'],
+    ...[['civil','civil'],['soldado','soldado'],['tripulante_teseo','tripulante del Teseo'],['mecanico_contenedores','mecánico']].flatMap(([k,t])=>[['cuerpo_hombre:'+k,'Hombre, '+t],['cuerpo_mujer:'+k,'Mujer, '+t]])]; /* cuerpo base + skin (modelos/skins) */
   const PAG=(location.pathname.split('/').pop()||'index.html');
   const SS={ get(k){ try{ return sessionStorage.getItem('senda_'+k); }catch(e){ return null; } }, set(k,v){ try{ v==null?sessionStorage.removeItem('senda_'+k):sessionStorage.setItem('senda_'+k,v); }catch(e){} } };
   const LS={ get(k){ try{ return localStorage.getItem('senda_'+k); }catch(e){ return null; } }, set(k,v){ try{ localStorage.setItem('senda_'+k,v); }catch(e){} } };
@@ -87,8 +88,8 @@
   function bocadillo(o,t){ if(o.bo){ o.g.remove(o.bo); } const s=etiqueta(t.length>26?t.slice(0,25)+'…':t); s.position.y=(o.alt||1.8)+0.65; s.scale.set(2.2,0.55,1); o.g.add(s); o.bo=s; clearTimeout(o.boT); o.boT=setTimeout(()=>{ if(o.bo){ o.g.remove(o.bo); o.bo=null; } },6000); }
   function crear(o){ const sc=G(); if(!sc||!window.THREE) return; const g=new THREE.Group(); g.name='jugador_'+o.id;
     const caps=new THREE.Mesh(new THREE.CylinderGeometry(0.28,0.28,1.5,12),new THREE.MeshStandardMaterial({color:0xffb648,roughness:0.7})); caps.position.y=0.75; g.add(caps); /* figura sencilla mientras carga (o si falla) */
-    o.alt=ALT[o.pj]||1.8; o.et=etiqueta(o.nombre); o.et.position.y=o.alt+0.3; g.add(o.et); sc.add(g); o.g=g; o.vis={x:o.obj.x,y:o.obj.y,z:o.obj.z,r:o.obj.r};
-    if(window.SENDA_MODELO&&o.pj) SENDA_MODELO.poner('modelos/'+o.pj+'.glb',[g],{altura:ALT[o.pj],conservar:[o.et],ms:20000}).then(ok=>{ if(ok&&window.SENDA_MODELO.biblioteca) SENDA_MODELO.biblioteca('modelos/anim_teseo.glb'); }); }
+    const [cu,sk]=(o.pj||'').split(':'); o.alt=ALT[cu]||1.8; o.et=etiqueta(o.nombre); o.et.position.y=o.alt+0.3; g.add(o.et); sc.add(g); o.g=g; o.vis={x:o.obj.x,y:o.obj.y,z:o.obj.z,r:o.obj.r};
+    if(window.SENDA_MODELO&&o.pj) SENDA_MODELO.poner('modelos/'+cu+'.glb',[g],Object.assign({altura:ALT[cu],conservar:[o.et],ms:20000},sk?{skin:'modelos/skins/'+sk+'.jpg'}:{})).then(ok=>{ if(ok&&window.SENDA_MODELO.biblioteca) SENDA_MODELO.biblioteca('modelos/anim_teseo.glb'); }); }
   function quitar(o){ if(o.g&&o.g.parent) o.g.parent.remove(o.g); o.g=null; o.et=null; o.bo=null; }
 
   // ---------- bucle: mandar mi posición y mover a los demás ----------
