@@ -1,0 +1,25 @@
+{
+  "nota": "Tiendas de los recorridos. Moneda: Plasti-Créditos (PC), del glosario del manual. Precios con «provisional»: los he puesto yo y hay que validarlos con el manual; los demás salen del canon (fuente). Para cambiar algo, edita este archivo: las páginas lo leen al abrir la tienda.",
+  "bolsaInicial": 500,
+  "tiendas": {
+    "noodles": { "nombre": "Noodles", "lema": "Fideos de la calle, caldo de hueso y té de cebada. Se come de pie.", "articulos": [
+      { "id": "fideos", "nombre": "Cuenco de fideos", "precio": 8, "provisional": true, "desc": "Caldo turbio, fideos gruesos y algo que el cocinero llama cerdo." },
+      { "id": "te_cebada", "nombre": "Té de cebada", "precio": 3, "provisional": true, "desc": "Caliente, amargo, sin azúcar: el azúcar es caro en Oasis." },
+      { "id": "raciones", "nombre": "Raciones (una persona, una semana)", "precio": 200, "fuente": "CAP05 Exploración", "desc": "Comida envasada para el viaje." } ] },
+    "repuestos": { "nombre": "Repuestos", "lema": "Piezas de segunda mano. No preguntes de dónde salen.", "articulos": [
+      { "id": "componentes_basicos", "nombre": "Componentes básicos (lote)", "precio": 50, "provisional": true, "desc": "Tornillos, cables y plásticos (CAP04d Taller, §2)." },
+      { "id": "componentes_funcionales", "nombre": "Componentes funcionales (lote)", "precio": 250, "provisional": true, "desc": "Módulos de arma, piezas de motor (CAP04d Taller, §2)." },
+      { "id": "cargador", "nombre": "Cargador", "precio": 40, "provisional": true, "desc": "Lleno. Calibre estándar de Oasis." } ] },
+    "farmacia": { "nombre": "Farmacia", "lema": "Abierta toda la noche. La cruz verde parpadea.", "articulos": [
+      { "id": "medikit", "nombre": "Medikit droide", "precio": 300, "fuente": "CAP07 Bestiario", "desc": "Recupera 15 PV." },
+      { "id": "dosis", "nombre": "Dosis de la Farmacopea", "precio": 60, "provisional": true, "desc": "Del Anexo Farmacopea del Mosaico." } ] },
+    "24h": { "nombre": "24 H", "lema": "De todo un poco, a cualquier hora, a precio de madrugada.", "articulos": [
+      { "id": "sobres_azucar", "nombre": "Sobres de azúcar (puñado)", "precio": 5, "provisional": true, "desc": "Para endulzar… o para dibujar runas." },
+      { "id": "linterna", "nombre": "Linterna", "precio": 25, "provisional": true, "desc": "Dinamo de manivela. Dura lo que dura tu brazo." },
+      { "id": "chubasquero", "nombre": "Chubasquero", "precio": 15, "provisional": true, "desc": "En Oasis siempre llueve en los niveles medios." } ] },
+    "bar": { "nombre": "El bar sin nombre", "lema": "Crix sirve sin preguntar. Tampoco hace falta pedir dos veces.", "articulos": [
+      { "id": "cafe", "nombre": "Café quemado", "precio": 2, "provisional": true, "desc": "Lleva horas en la placa. Se nota." },
+      { "id": "aguardiente", "nombre": "Aguardiente de cereal", "precio": 6, "provisional": true, "desc": "Del que sirve Crix cuando alguien no vuelve." },
+      { "id": "bocadillo", "nombre": "Bocadillo de lo que haya", "precio": 9, "provisional": true, "desc": "Hoy hay algo frito." } ] }
+  }
+}
