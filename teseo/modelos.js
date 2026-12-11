@@ -4,7 +4,9 @@
    Cada grupo es la figura sencilla que la página ya dibuja. Si el GLB carga, se esconde la figura sencilla y se pone el modelo
    dentro del mismo grupo (misma posición y giro). Si no carga en 4 s, o falla, no pasa nada: se queda la figura sencilla.
    Convenciones del GLB: glTF 2.0, Y arriba, 1 unidad = 1 m, origen en los pies, mirando a +Z (estándar glTF; aquí se gira 180° porque las figuras de teseo/ miran a −Z); nodo o material «ojos»; nodo «paneles»;
-   animaciones «idle», «walk», «sit» y, opcional, «despertar». */
+   animaciones «idle», «walk», «sit» y, opcional, «despertar».
+   Skins: SENDA_MODELO.poner('modelos/cuerpo_hombre.glb', [G], {altura:1.78, skin:'modelos/skins/soldado.jpg'}) o, después,
+   SENDA_MODELO.skin(G, 'modelos/skins/civil.jpg'). Ver modelos/skins/LEEME.md. */
 (function(){
   if(!window.THREE) return;
   const CDN='https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/';
@@ -31,7 +33,7 @@
       G.children.forEach(c=>{ if(!(o.conservar&&o.conservar.includes(c))) c.visible=false; }); /* conservar: piezas propias que siguen (linterna, luces) */ const piv=new THREE.Group(); piv.rotation.y=o.frente==='-z'?0:Math.PI; if(o.dy) piv.position.y=o.dy; if(o.dz) piv.position.z=o.dz; piv.add(m); G.add(piv);
       const mixer=new THREE.AnimationMixer(m), acc={}; (g.animations||[]).forEach(cl=>acc[cl.name]=mixer.clipAction(cl));
       const d={m,mixer,acc,ojos,paneles,actual:null}; G.userData.modelo=d; vivos.push(d); bucle();
-      if(paneles&&o.paneles===false) paneles.visible=false; anim(G,o.anim||'idle'); if(o.ojos!=null) verOjos(G,o.ojos); });
+      if(paneles&&o.paneles===false) paneles.visible=false; if(o.skin) skin(G,o.skin); anim(G,o.anim||'idle'); if(o.ojos!=null) verOjos(G,o.ojos); });
     return true; }); }
   const UNAVEZ=/^(LayToIdle|Death|Hit_|Pistol_Shoot|Pistol_Reload|sit_enter|sit_exit|Sitting_Enter|Sitting_Exit|despertar|Interact)/; // se reproducen una vez y se quedan en la última pose
   // biblioteca compartida de animaciones (anim_teseo.glb, mismo esqueleto): si el modelo no trae una, se toma de ahí; la posición de la pelvis se escala por rigScale
@@ -41,6 +43,12 @@
   function anim(G,n,o){ if(n==='Walk_Loop'&&G&&G.userData.cojea) n='Walk_Limp_Loop'; /* el Hacedor cojea de la pierna izquierda */ const d=G&&G.userData.modelo; if(!d||d.actual===n) return; const a=d.acc[n]||deLib(d,n)||d.acc.idle; if(!a) return; if(UNAVEZ.test(n)){ a.setLoop(THREE.LoopOnce,1); a.clampWhenFinished=true; } a.paused=false;
     if(o&&o.congelar!=null){ d.actual=null; Object.values(d.acc).forEach(x=>x!==a&&x.stop()); a.reset().play(); a.time=o.congelar<0?Math.max(0,a.getClip().duration+o.congelar):o.congelar; a.paused=true; d.actual=n; return; } /* congelado en un fotograma (p. ej. Kais tumbada en la camilla) */ const prev=d.actual&&d.acc[d.actual]; a.reset().fadeIn(0.25).play(); if(prev&&prev!==a) prev.fadeOut(0.25); d.actual=n; }
   function verOjos(G,on){ const d=G&&G.userData.modelo; if(!d) return; d.ojos.forEach(mt=>{ if(mt.emissive){ mt.emissive.set(on?0x7fe3ff:0x000000); mt.emissiveIntensity=on?1.6:0; } }); }
+  // skins (cuerpos base cuerpo_hombre/cuerpo_mujer): una imagen JPG/WebP con la plantilla de modelos/skins/plantilla_uv.png
+  // sustituye la textura del material «cuerpo_skin». Un material por skin, compartido por todas las figuras que la llevan.
+  const TEX={}, MATSKIN={}; const texSkin=url=>TEX[url]||(TEX[url]=Object.assign(new THREE.TextureLoader().load(url),{flipY:false,encoding:THREE.sRGBEncoding}));
+  function skin(G,url){ const d=G&&G.userData.modelo; if(!d||!url) return; d.m.traverse(c=>{ if(!c.isMesh||!c.material||c.material.name!=='cuerpo_skin'&&!c.material.userData.skin) return;
+    const base=c.userData.matSkinBase||(c.userData.matSkinBase=c.material), k=base.uuid+'|'+url;
+    if(!MATSKIN[k]){ const m=base.clone(); m.map=texSkin(url); m.userData.skin=url; m.needsUpdate=true; MATSKIN[k]=m; } c.material=MATSKIN[k]; }); d.skin=url; }
   function paneles(G,on){ const d=G&&G.userData.modelo; if(d&&d.paneles) d.paneles.visible=!!on; }
   function tinte(G,mapa,o){ const d=G&&G.userData.modelo; if(!d) return; d.m.traverse(c=>{ if(!c.isMesh) return; if(o&&o.propio&&!c.userData.matPropio){ c.material=Array.isArray(c.material)?c.material.map(m=>m.clone()):c.material.clone(); c.userData.matPropio=1; } /* propio: cada clon con su color */ (Array.isArray(c.material)?c.material:[c.material]).forEach(mt=>{ const t=mapa[mt.name]; if(t==null) return; if(typeof t==='object'){ if(t.color!=null) mt.color.setHex(t.color).convertSRGBToLinear(); if(t.emissive!=null&&mt.emissive) mt.emissive.setHex(t.emissive).convertSRGBToLinear(); } else mt.color.setHex(t).convertSRGBToLinear(); /* glTF guarda el color en lineal */ }); }); } // recolorear por material (p. ej. el soldado por bando)
   // andar por una ruta con los pasos acompasados al avance (sin patinar) y mirando hacia donde va.
@@ -58,5 +66,5 @@
       const ac=d&&d.acc[clip]; if(ac) ac.timeScale=vel/nat; /* las piernas al ritmo del avance */
       if(s>=tot){ fin=true; if(ac) ac.timeScale=1; anim(G,o.alFinal||'Idle_Loop'); } return fin; } };
     return R; }
-  window.SENDA_MODELO={poner,anim,ojos:verOjos,paneles,cargar,tinte,biblioteca,ruta,PASO};
+  window.SENDA_MODELO={poner,anim,ojos:verOjos,paneles,cargar,tinte,skin,biblioteca,ruta,PASO};
 })();

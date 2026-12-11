@@ -92,6 +92,30 @@
       "archivo": "droide_plateado.glb",
       "altura": 0.9,
       "nota": "droide plateado, variante metálica del PD pequeño (mismo rig y animaciones)"
+    },
+    {
+      "archivo": "cuerpo_hombre.glb",
+      "altura": 1.78,
+      "skins": [
+        "skins/civil.jpg",
+        "skins/soldado.jpg",
+        "skins/tripulante_teseo.jpg",
+        "skins/mecanico_contenedores.jpg"
+      ],
+      "plantilla": "skins/plantilla_uv.png",
+      "nota": "cuerpo base con skin: un material «cuerpo_skin» y una textura; opción skin:'modelos/skins/x.jpg' en SENDA_MODELO.poner; animaciones idle, walk, sit y las de anim_teseo.glb"
+    },
+    {
+      "archivo": "cuerpo_mujer.glb",
+      "altura": 1.68,
+      "skins": [
+        "skins/civil.jpg",
+        "skins/soldado.jpg",
+        "skins/tripulante_teseo.jpg",
+        "skins/mecanico_contenedores.jpg"
+      ],
+      "plantilla": "skins/plantilla_uv.png",
+      "nota": "cuerpo base con skin: un material «cuerpo_skin» y una textura; opción skin:'modelos/skins/x.jpg' en SENDA_MODELO.poner; animaciones idle, walk, sit y las de anim_teseo.glb"
     }
   ]
 }
