@@ -1229,7 +1229,7 @@ function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt;
     const i=inS?(camTick++%SCAMS.length):((camTick++%2)?(k+3)%SCAMS.length:k); camObjs.forEach(o=>o.visible=false); ren.setRenderTarget(SRT[i]); ren.render(scene,SCC[i]); ren.setRenderTarget(null); camObjs.forEach(o=>o.visible=true); }
   ambUpdate();
   ui(); if(Math.round(t0*10)%2===0) drawMap(); ren.render(scene,cam); requestAnimationFrame(loop); }
-window.ship={muebles:fgrp,interior:grp,ren,scene,cam,ROOMS,FL,free,doorObjs,lights,inStair,MECHEYE,M};
+window.ship={ventanas:WINS,muebles:fgrp,interior:grp,ren,scene,cam,ROOMS,FL,free,doorObjs,lights,inStair,MECHEYE,M};
 
 window.SENDA={particulas:()=>({polvo:{color:0xffe0b0},vapor:[[31.2,0.05,1.6],[33.4,0.05,6.6]],chispas:[[15.5,3.95,6.6]]}),estetica:()=>({ // el Teseo: luz ámbar cálida de nave habitada (sin gramática canónica todavía; suposición)
   entorno:{base:0x14100c,mate:0.2,brillante:1.0,paneles:[[0xffb060,2.0,0,7,0,10,3],[0xfff0d8,1.4,-8,3,0,3,2],[0x4fc8d8,1.0,8,2,4,2,1]]},
@@ -1238,7 +1238,7 @@ window.SENDA={particulas:()=>({polvo:{color:0xffe0b0},vapor:[[31.2,0.05,1.6],[33
 }
 </script>
 
-<style>body>*:not(#c):not(#xrbar):not(#a3bar){display:none!important}
+<style>body>*:not(#c):not(#xrbar):not(#a3bar):not(#cabinaB){display:none!important}
 #xrbar{position:fixed;top:10px;left:10px;z-index:99999;background:#10212eef;color:white;padding:12px;font:14px/1.6 system-ui;max-width:90vw;border-left:3px solid #ffca91}
 #xrbar button,#xrbar select{padding:9px;background:#ffca91;color:#162739}
 #xrbar a{color:#ffca91}</style>
@@ -1250,4 +1250,4 @@ window.SENDA={particulas:()=>({polvo:{color:0xffe0b0},vapor:[[31.2,0.05,1.6],[33
 <style>#c{touch-action:none}#xrbar{max-height:30vh;overflow:auto}#report{display:block;color:#86f6eb}</style><br>
 B / X · siguiente / anterior · Y · cambiar cubierta · A · altura<br>
 Gatillo · salto al suelo · Palanca · giro · Palanca izquierda · andar · pulsa derecha para menú</div>
-<script src="props.js"></script><script type="module" src="experimental.js?v=a7236ef2a1"></script></body></html>
+<script src="props.js"></script><script type="module" src="experimental.js?v=5268995fca"></script></body></html>
