@@ -1,3 +1,158 @@
+// Nivel 1. Adaptación local del interior habitable de EP-7.
+function estacionEP(vehiculo,embarcar,mem){
+ const world=new T.Scene(),grp=new T.Group(),obst=[[]],TS=2,XL=56,HH=22,y0=0
+ const {steel,black,gold,texPlate,steelfang}=vehiculo
+ const materials=new Map()
+ const cm=color=>{
+  if(!materials.has(color))materials.set(color,new T.MeshStandardMaterial({color,roughness:.72}))
+  return materials.get(color)
+ }
+ const M={frame:cm(0x46535b),haz:gold,steel,glass:cm(0x174c58),dark:black}
+ const light=new T.MeshBasicMaterial({color:0x9af8ef})
+ const amber=new T.MeshBasicMaterial({color:0xffbc65})
+ let cur=null
+ function uvScale(g,w,h,d){ const uv=g.attributes.uv, dims=[[d,h],[d,h],[w,d],[w,d],[w,h],[w,h]]; for(let f=0;f<6;f++){ const [fw,fh]=dims[f]; for(let i=0;i<4;i++){ const k=f*4+i; uv.setXY(k,uv.getX(k)*fw/TS,uv.getY(k)*fh/TS);} } }
+function box(x0,z0,x1,z1,y0,y1,mat,o){ const w=Math.max(x1-x0,0.005),h=Math.max(y1-y0,0.005),d=Math.max(z1-z0,0.005); const g=new THREE.BoxGeometry(w,h,d); if(mat.map) uvScale(g,w,h,d);
+  const b=new THREE.Mesh(g,mat); b.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2); (cur||grp).add(b); if(o&&o.lvl!=null) obst[o.lvl].push([x0,z0,x1,z1]); return b; }
+function wall(axis,at,a0,a1,y0,y1,holes,mat,side){ const T=0.1, o=side*0.05; holes=(holes||[]).filter(h=>h[1]>a0&&h[0]<a1).sort((p,q)=>p[0]-q[0]);
+  const seg=(a,b,ya,yb)=>{ if(b-a<0.005||yb-ya<0.005) return; const m=axis==='x'?box(at+o-T/2,a,at+o+T/2,b,ya,yb,mat):box(a,at+o-T/2,b,at+o+T/2,ya,yb,mat); if(mat.map===texPlate){ const uv=m.geometry.attributes.uv, du=Math.floor(Math.abs(Math.sin(at*3.1+a*1.7)*4))*0.25, dv=Math.floor(Math.abs(Math.sin(at*2.3+a*5.9)*2))*0.5; for(let i=0;i<uv.count;i++) uv.setXY(i,uv.getX(i)+du,uv.getY(i)+dv); } };
+  let c=a0; for(const h of holes){ seg(c,h[0],y0,y1); seg(h[0],h[1],y0,y0+h[2]); seg(h[0],h[1],y0+h[3],y1); c=Math.max(c,h[1]); } seg(c,a1,y0,y1); }
+function crate(x,z,y,w,d,h,col,lvl){ const m=cm(col); box(x,z,x+w,z+d,y,y+h,m,lvl!=null?{lvl}:null); const t=0.035;
+  [[x,z],[x+w-t,z],[x,z+d-t],[x+w-t,z+d-t]].forEach(([a,b])=>box(a-0.005,b-0.005,a+t+0.005,b+t+0.005,y,y+h,M.frame));
+  [y+0.02,y+h-0.05].forEach(yy=>box(x-0.008,z-0.008,x+w+0.008,z+d+0.008,yy,yy+0.035,M.frame));
+  if(w>0.7) box(x+w/2-0.02,z-0.01,x+w/2+0.02,z,y,y+h,M.frame); if(d>0.7) box(x-0.01,z+d/2-0.02,x,z+d/2+0.02,y,y+h,M.frame);
+  box(x+w*0.15,z-0.012,x+w*0.55,z-0.004,y+h*0.55,y+h*0.75,M.haz); }
+
+ world.background=new T.Color(0x07141c)
+ world.add(grp,new T.HemisphereLight(0xfff0d7,0x829ccc,1.12))
+ const hang=new T.Group(),hall=new T.Group(),bay=new T.Group()
+ grp.add(hang,hall,bay)
+ const doors=[{x:42,z:26},{x:48,z:28.5}]
+ const labels=[]
+ function label(text,x,z,y,back=false){
+  const c=document.createElement('canvas');c.width=512;c.height=88
+  const g=c.getContext('2d')
+  g.fillStyle='#10212a';g.fillRect(0,0,512,88);g.fillStyle='#ffc574';g.fillRect(0,0,9,88)
+  g.fillStyle='#c9fff6';g.font='600 42px sans-serif';g.textAlign='center';g.fillText(text,256,58,482)
+  const m=new T.MeshBasicMaterial({map:new T.CanvasTexture(c)})
+  const o=new T.Mesh(new T.PlaneGeometry(2.4,.41),m)
+  o.position.set(x,y,z);if(back)o.rotation.y=Math.PI
+  cur.add(o);labels.push(m)
+ }
+ function lamp(x,z,y,color){
+  const l=new T.PointLight(color,1.45,10);l.position.set(x,y,z);cur.add(l)
+  box(x-1,z-.06,x+1,z+.06,y+.02,y+.07,amber)
+ }
+ cur=hang
+ for(let x=4;x<XL;x+=6){ const t=new THREE.Mesh(new THREE.TorusGeometry(13,0.28,6,36,Math.PI),M.frame); t.rotation.y=Math.PI/2; t.position.set(x,0.4,13); t.scale.set(1,(HH-0.6)/13,1); hang.add(t);
+    const t2=new THREE.Mesh(new THREE.TorusGeometry(12.7,0.08,6,36,Math.PI),M.steel); t2.rotation.y=Math.PI/2; t2.position.set(x,0.4,13); t2.scale.set(1,(HH-0.9)/12.7,1); hang.add(t2); }
+  
+ box(0,0,56,26,-.08,0,steel)
+ box(0,0,56,26,22,22.1,black)
+ wall('x',56,0,26,0,22,[],steel,-1)
+ wall('x',0,0,26,0,22,[],steel,1)
+ cur=hall
+ wall('z',26,0,56,0,22,[[41.35,42.65,0,2.2]],steel,-1)
+ cur=hang
+ // Silueta atracada y campo del exterior, sin duplicar la nave completa.
+ box(7,8.5,43,17.5,1,8,cm(0x4a3c30))
+ const craft=steelfang(51,6);craft.rotation.y=Math.PI/2;hang.add(craft)
+ lamp(47,15,3.8,0xb0deff)
+ lamp(49,6,4,0xffdab0);lamp(42,24,3.8,0xffcd92)
+ box(46.9,6,47.06,23.5,.001,.012,amber)
+ box(42,23.35,47,23.5,.001,.012,amber)
+ box(41.92,23.35,42.08,25.9,.001,.012,amber)
+ label('01   /   ESTACIÓN',42,25.85,2.54,true)
+ label('←   STEELFANG',45,25.85,1.65,true)
+ cur=hall
+ box(40,26,56,28.5,-.1,0,steel);box(40,26,56,28.5,3.2,3.3,black)
+ for(const x of [40,56])wall('x',x,26,28.5,0,3.2,[],steel,1)
+ wall('z',28.5,40,56,0,3.2,[[47.35,48.65,0,2.2]],steel,1)
+ lamp(45,27,3,0xa6dbff)
+ label('HANGAR   /   01',42,26.06,2.55)
+ label('ALMACÉN   /   01',48,28.43,2.55,true)
+ label('ALMACÉN   ←   6 m',42,28.43,1.6,true)
+ for(const [i,d] of doors.entries()){
+  d.open=mem[i]?1:0
+  d.mesh=box(d.x-.66,d.z-.04,d.x+.66,d.z+.04,0,2.21,M.frame)
+  d.mesh.position.x+=1.38*d.open
+  box(d.x+.78,d.z-.17,d.x+1.04,d.z+.17,1,1.48,black)
+  box(d.x+.81,d.z-.18,d.x+1.01,d.z+.18,1.13,1.36,light)
+ }
+ let loaded=false
+ function prepare(){
+  if(loaded)return
+  cur=bay
+  box(40,28.5,56,36,-.08,0,steel);box(40,28.5,56,36,3.2,3.3,black)
+  for(const x of [40,56])wall('x',x,28.5,36,0,3.2,[],steel,1)
+  wall('z',36,40,56,0,3.2,[],steel,-1)
+  label('SALIDA   /   CORREDOR',48,28.64,2.55)
+  lamp(48,32,2.95,0xffdfae)
+  for(let k=0;k<3;k++){ const x=41+k*5; [0.05,0.95,1.85].forEach(h=>box(x,34.4,x+3.6,35.9,y0+h,y0+h+0.06,M.frame)); [[x,34.4],[x+3.55,34.4],[x,35.85],[x+3.55,35.85]].forEach(([a,b])=>box(a,b,a+0.05,b+0.05,y0,y0+2.5,M.frame)); obst[0].push([x,34.4,x+3.6,35.9]);
+    for(let j=0;j<5;j++) crate(x+0.1+j*0.7,34.5,y0+[0.11,1.01,1.91][j%3],0.6,1.2,0.6,[0x5a3e2c,0x3f4d55,0x48513f,0x6a5442,0x343b40][(j+k)%5]); }
+  crate(42,30.5,y0,1.6,1.2,1.2,0x6b4a30,0); crate(52,30,y0,1.4,1.4,1.0,0x3f4d55,0); 
+  loaded=true
+ }
+ const place=()=>head().z<26?'Hangar':head().z<28.5?'Corredor':'Almacén'
+ const distance=(x,z)=>Math.hypot(head().x-x,head().z-z)
+ function valid(x,z){
+  if(x<=40.35||x>=55.65||z<.8||z>=35.65)return false
+  if(z<22&&x<45.8||Math.abs(x-51)<3.05&&Math.abs(z-6)<3.85)return false
+  if(z>28.5&&!loaded)return false
+  if(doors.some(d=>Math.abs(z-d.z)<.38&&(d.open<.99||Math.abs(x-d.x)>.39)))return false
+  return !obst[0].some(([a,b,c,d])=>x>a-.28&&x<c+.28&&z>b-.28&&z<d+.28)
+ }
+ let message='',until=0
+ function context(){
+  if(distance(47.1,6)<1.9)return ['Embarcar',embarcar]
+  const i=doors.findIndex(d=>distance(d.x,d.z)<1.78)
+  if(i>=0){
+   const d=doors[i]
+   if(Math.abs(head().z-d.z)<.39)return ['Despeja el umbral',()=>{}]
+   return [(mem[i]?'Cerrar':'Abrir')+' · '+(i?'almacén':'hangar'),()=>{
+    if(i)prepare()
+    mem[i]=!mem[i]
+    audioA5.tone(1,[d.x,1,d.z],210,mem[i]?500:90,.38)
+   }]
+  }
+  if(head().z>28.9&&obst[0].some(([a,b,c,d])=>distance(T.MathUtils.clamp(head().x,a,c),T.MathUtils.clamp(head().z,b,d))<1.6))
+   return ['Examinar carga',()=>{message='Repuestos, cajas del Vertedero y piezas para la Mecha';until=performance.now()+5000;audioA5.tone(1,head().toArray(),600,900,.15)}]
+  return [place()+' · Plano',()=>{entrada.display(true);mapOpen=true;wrist.visible=true;drawMenu()}]
+ }
+ function update(dt){
+  const p=head()
+  if(p.z>23||mem[1])prepare()
+  doors.forEach((d,i)=>{
+   if(Math.abs(p.z-d.z)<.4)mem[i]=true
+   d.open=T.MathUtils.clamp(d.open+(mem[i]?1:-1)*dt*1.65,0,1)
+   d.mesh.position.x=d.x+1.38*d.open
+  })
+  // Las paredes de separación permanecen visibles desde ambos lados.
+  hang.visible=p.z<26.4||doors[0].open>0
+  bay.visible=p.z>28.1||doors[1].open>0
+  if(mapOpen)drawMenu()
+ }
+ function map(){
+  ink.fillStyle='#ffe0a6';ink.fillText('EP-7   /   01   ·   '+place(),18,50)
+  ink.strokeStyle='#89cccb';ink.lineWidth=3
+  const X=x=>85+(x-40)*18,Z=z=>90+z*16
+  for(const [a,b,n] of [[0,26,'Hangar'],[26,28.5,'Corredor'],[28.5,36,'Almacén']]){
+   ink.strokeRect(X(40),Z(a),288,(b-a)*16);ink.fillText(n,126,Z(a)+31)
+  }
+  ink.fillText('Steelfang',X(48),Z(6))
+  for(const d of doors){ink.fillStyle=d.open>.99?'#8ff5ad':'#ffb04d';ink.fillRect(X(d.x)-11,Z(d.z)-5,22,10)}
+  ink.fillStyle='#ff6969';ink.beginPath();ink.arc(X(head().x),Z(head().z),8,0,7);ink.fill()
+  ink.fillText('●  Tú',80,731);textureMenu.needsUpdate=true
+ }
+ function dispose(){
+  const owned=new Set()
+  grp.traverse(o=>{if(o.geometry)owned.add(o.geometry);if(o.material&&![steel,black,gold,craft.children[2].material].includes(o.material))owned.add(o.material)})
+  for(const m of labels)m.map.dispose()
+  owned.forEach(x=>x.dispose())
+ }
+ return {world,valid,context,update,map,place,dispose,doors,bay,hang,notice:()=>performance.now()<until?message:''}
+}
+
 function crearSimulador(){
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(76,innerWidth/innerHeight,.035,4000)
 let parked=true
@@ -169,6 +324,7 @@ function display(){
 
 // Coordenadas métricas del exterior. Escena compartida, detalle de estancia local.
 function escalaOrbital(){
+ const cm=c=>new T.MeshStandardMaterial({color:c}),M={glass:basic(0x295970),frame:steel,dark:black}
  const lip=-50*.82*Math.sqrt(1-(28/50)**2)-.5
  const gate=new T.Vector3(23,8,-86),pad=new T.Vector3(23,1.65,lip+6)
  const p=ship.position,exit=pad.clone().add(new T.Vector3(-3.9,0,0))
@@ -184,13 +340,7 @@ function escalaOrbital(){
    zone=craft=null
   }
  }
- function prepare(){
-  if(zone)return true
-  const start=performance.now()
-  try{
-   zone=new T.Group()
-   const cm=c=>new T.MeshStandardMaterial({color:c}),M={glass:basic(0x295970),frame:steel,dark:black}
-   function steelfang(x,z){ const g=new THREE.Group(), add=(geo,m,a,b,c,rx,ry,rz)=>{ const o=new THREE.Mesh(geo,m); o.position.set(a,b,c); o.rotation.set(rx||0,ry||0,rz||0); g.add(o); return o; };
+ function steelfang(x,z){ const g=new THREE.Group(), add=(geo,m,a,b,c,rx,ry,rz)=>{ const o=new THREE.Mesh(geo,m); o.position.set(a,b,c); o.rotation.set(rx||0,ry||0,rz||0); g.add(o); return o; };
   const F=cm(0x6b6f72), D=cm(0x4b4440), C=cm(0x9a7b3a); add(new THREE.BoxGeometry(4.2,0.9,1.3),F,0,1.1,0,0.05,0,0.04); add(new THREE.ConeGeometry(0.65,1.4,4),F,-2.75,1.1,0,0,Math.PI/4,Math.PI/2);
   add(new THREE.BoxGeometry(1.0,0.5,0.8),M.glass,-1.2,1.65,0); add(new THREE.BoxGeometry(1.05,0.08,0.85),M.frame,-1.2,1.4,0);
   add(new THREE.BoxGeometry(1.6,0.12,2.2),D,0.6,1.0,1.5,0.15,0,0); add(new THREE.BoxGeometry(1.1,0.12,1.4),D,0.9,1.15,-1.1,-0.4,0,0.1);
@@ -198,6 +348,13 @@ function escalaOrbital(){
   [0.3,-0.3].forEach(zz=>add(new THREE.CylinderGeometry(0.28,0.34,0.7,14),M.dark,2.3,1.15,zz,0,0,Math.PI/2)); add(new THREE.BoxGeometry(0.6,0.05,1.3),C,0.2,1.56,0);
   add(new THREE.BoxGeometry(1.2,0.3,0.05),cm(0x2a2a2a),0.5,1.0,0.66,0,0,0.3); [[-1.5,0.5],[1.5,0.5],[-1.5,-0.5],[1.5,-0.5]].forEach(([a,c])=>add(new THREE.BoxGeometry(0.1,0.65,0.1),M.frame,a,0.33,c));
   g.position.set(x,0,z); g.rotation.y=0.5; return g;}
+ function prepare(){
+  if(zone)return true
+  const start=performance.now()
+  try{
+   zone=new T.Group()
+
+
    craft=steelfang(pad.x,pad.z)
    craft.rotation.y=Math.PI/2
    craft.visible=false;zone.add(craft)
@@ -262,7 +419,7 @@ function escalaOrbital(){
  function reset(){
   if(walking){p.copy(exit);walk(false)}
   route=[];landed=walking=false;error=''
-  if(craft)craft.traverse(o=>{if(o.material&&![steel,black].includes(o.material))o.material.dispose()})
+  if(craft)craft.traverse(o=>{if(o.material&&![steel,black,M.glass].includes(o.material))o.material.dispose()})
   release()
  }
  function hint(){
@@ -272,7 +429,7 @@ function escalaOrbital(){
   const d=gate.clone().sub(p).applyQuaternion(ship.quaternion.clone().invert())
   return (error?error+' · ':'')+'Baliza '+Math.round(d.length())+' m · '+(d.x<0?'←':'→')+Math.round(Math.abs(d.x))+' '+(d.y<0?'↓':'↑')+Math.round(Math.abs(d.y))+(d.z>0?' detrás':'')
  }
- return {prepare,assist,step,walk,stroll,reset,hint,stats,near,get landed(){return landed},get walking(){return walking},get guiding(){return !!route.length}}
+ return {steelfang,prepare,assist,step,walk,stroll,reset,hint,stats,near,get landed(){return landed},get walking(){return walking},get guiding(){return !!route.length}}
 }
 const basicLane=M.green,destino=escalaOrbital()
 
@@ -302,7 +459,7 @@ function render(time,frame,dt,stopped,xr,padB){
  if(time>next){display();next=time+100}
  r.render(scene,cam)
 }
-return {render,park,home,keys,ship,vel,destino,launch(){parked=false;next=0;destino.prepare()}}
+return {steel,black,gold,texPlate,steelfang:destino.steelfang,render,park,home,keys,ship,vel,destino,launch(){parked=false;next=0;destino.prepare()}}
 }
 
 // Separar los volúmenes opacos del casco de los elementos que pueden desaparecer.
@@ -384,6 +541,48 @@ function portalesVisita(){
 // Embarque por estación. La sesión y el renderizador pertenecen al recorrido.
 function transporte({acceso,crear,alSalir}){
  let perfil='exploracion',vehiculo,prev=0,guard=false
+ let station,saved,pending
+ function preload(){
+  if(!pending){
+   pending=estacionEP(vehiculo,boardAgain,memory)
+   r.compile(pending.world,cam)
+  }
+  return pending
+ }
+ const memory=[false,false]
+ function restore(){
+  pending?.dispose();pending=null
+  if(!station)return
+  entrada.display(false);setMenu(false);start=null;keys.clear()
+  for(const node of [rig,wrist,entrada.brace])if(node)scene.add(node)
+  rig.position.copy(saved.p);rig.quaternion.copy(saved.q)
+  cam.quaternion.copy(saved.c);cam.position.copy(saved.eye);rig.updateMatrixWorld(true)
+  for(const el of saved.disabled)el.disabled=false
+  $('a3bar').style.visibility='hidden'
+  station.dispose();station=null;audioA5.viaje(true)
+ }
+ function boardAgain(){
+  if(vehiculo.destino.walk(false)){restore();perfil='atracado';paint()}
+ }
+ function disembark(){
+  try{station=preload();pending=null}catch(e){pending?.dispose();pending=null;console.warn(e);$('navEP').textContent='Error en el muelle · reintentar o salir';return}
+  saved={p:rig.position.clone(),q:rig.quaternion.clone(),c:cam.quaternion.clone(),eye:cam.position.clone(),disabled:[]}
+  for(const el of $('xrbar').querySelectorAll('button,select')){
+   if(!el.disabled&&!el.closest('fieldset')&&!['comfort','height','stats','options','mapa'].includes(el.id)){saved.disabled.push(el);el.disabled=true}
+  }
+  vehiculo.destino.walk(true)
+  perfil='ep7';keys.clear();start=null
+  for(const node of [rig,wrist,entrada.brace])if(node)station.world.add(node)
+  rig.position.y-=deck;rig.rotation.set(0,Math.PI,0)
+  if(!session)cam.rotation.set(-.08,0,0,'YXZ')
+  rig.updateMatrixWorld(true);move(47.1,6);rig.updateMatrixWorld(true)
+  $('a3bar').style.visibility='';audioA5.viaje(false);paint()
+ }
+ function rows(){
+  return [['EP-7 · '+station.place(),()=>{}],['Mapa',()=>mapOpen=true],[station.notice()||station.context()[0],launch],
+   ['Giro · '+comfort.selectedOptions[0].text,()=>cycle(comfort)],['Audio',()=>audioMenu=true],
+   ['Métricas',()=>$('stats').click()],['Fin simulación',park],['Cerrar',()=>setMenu(false)],['Salir de VR',()=>session?.end()]]
+ }
  const tools=document.createElement('div')
  tools.id='cabinaB'
  tools.style.cssText='position:fixed;bottom:12px;left:4%;z-index:100010;color:#ffe4ae;background:#102535ed;padding:9px;font:14px system-ui;max-width:90vw'
@@ -391,22 +590,20 @@ function transporte({acceso,crear,alSalir}){
  tools.hidden=true
  function park(){
   if(!['pilotaje','ep7','atracado'].includes(perfil))return
-  vehiculo.park()
+  restore();vehiculo.park()
   perfil='estacionado';paint()
  }
  function leave(force=false){
   if(perfil==='exploracion'||(!force&&perfil!=='estacionado'))return false
-  vehiculo.park();vehiculo.keys.clear();perfil='exploracion';tools.hidden=true
+  restore();vehiculo.park();vehiculo.keys.clear();perfil='exploracion';tools.hidden=true
   $('a3bar').style.visibility='';keys.clear();alSalir()
   return true
  }
  function launch(){
   const d=vehiculo.destino
   if(perfil==='pilotaje'){d.assist();return}
-  if(perfil==='atracado'||perfil==='ep7'){
-   if(d.walk(perfil==='atracado')){perfil=d.walking?'ep7':'atracado';paint()}
-   return
-  }
+  if(perfil==='atracado')return disembark()
+  if(station)return station.context()[1]()
   if(perfil!=='estacionado')return
   vehiculo.launch();perfil='pilotaje';paint()
  }
@@ -417,6 +614,11 @@ function transporte({acceso,crear,alSalir}){
    const b=document.createElement('button');b.textContent=text
    b.style.cssText='padding:10px;background:#193b46;color:#a6eee4;border:1px solid #649495;touch-action:none'
    tools.append(b);b.onclick=fn;return b
+  }
+  tools.style.left=station?'max(122px,12%)':'4%'
+  if(station){
+   tools.replaceChildren();add('Acción',launch).id='epAction'
+   add('Mapa',()=>{entrada.display(true);$('mapa').click()});add('Fin SIM',park);return
   }
   if(!parked){
    tools.replaceChildren()
@@ -447,6 +649,11 @@ function transporte({acceso,crear,alSalir}){
  }
  function keyboard(e){
   if(perfil==='exploracion')return
+  if(station){
+   if(e.code==='KeyR'){e.stopImmediatePropagation();return}
+   if(!['Enter','Escape'].includes(e.code)||e.target.closest?.('#xrbar'))return
+  }
+  if(station&&e.code==='Escape'&&!$('xrbar').hidden)return
   e.stopImmediatePropagation()
   if(e.type==='keyup')vehiculo.keys.delete(e.code)
   else if(!e.repeat){
@@ -464,6 +671,11 @@ function transporte({acceso,crear,alSalir}){
   c.addEventListener('selectstart',()=>{if(perfil!=='exploracion')guard=false})
   c.addEventListener('select',()=>{
    if(perfil==='exploracion'||guard)return
+   if(station&&menuOpen){
+    ray.ray.origin.setFromMatrixPosition(c.matrixWorld)
+    ray.ray.direction.set(0,0,-1).transformDirection(c.matrixWorld)
+    wristHit()?.();drawMenu();return
+   }
    if(c.userData.side==='left')perfil==='estacionado'?leave():park()
    else launch()
   })
@@ -472,6 +684,15 @@ function transporte({acceso,crear,alSalir}){
  function tick(t,frame){
   if(perfil==='exploracion'){prev=t;return false}
   const dt=Math.max(0,Math.min(.05,(t-prev)/1000));prev=t
+  if(station){
+   drive(t)
+   if(!station)return true
+   station.update(dt);audioA5.update(t)
+   const btn=$('epAction'),msg=station.notice()||station.context()[0]
+   if(btn)btn.hidden=msg.endsWith('Plano')
+   if(btn&&btn.textContent!==msg)btn.textContent=msg
+   r.render(station.world,cam);sample(t);return true
+  }
   const pad=!session&&Array.from(navigator.getGamepads?.()||[]).find(g=>g?.mapping==='standard')
   if(pad){
    const b=pad.buttons.map(x=>x.pressed)
@@ -481,12 +702,15 @@ function transporte({acceso,crear,alSalir}){
   }
   if(perfil==='exploracion')return false
   vehiculo.render(t,frame,dt,perfil==='estacionado'||perfil==='atracado',session,pad)
+  if(vehiculo.destino.guiding&&!pending&&vehiculo.ship.position.z< -100){
+   try{preload()}catch(e){pending?.dispose();pending=null;console.warn(e);park();return true}
+  }
   if(perfil==='pilotaje'&&vehiculo.destino.landed){perfil='atracado';paint()}
   const info=tools.querySelector('#navEP')
   if(info&&info.textContent!==vehiculo.destino.hint())info.textContent=vehiculo.destino.hint()
   return true
  }
- return {enter,leave,launch,park,tick,get perfil(){return perfil},get vehiculo(){return vehiculo}}
+ return {rows,get station(){return station},enter,leave,launch,park,tick,get perfil(){return perfil},get vehiculo(){return vehiculo}}
 }
 
 function rutaHangar(){
@@ -592,6 +816,11 @@ function habitante({model,mixer,clips,points,valid,speed=.66,react,animation}){
   const len=Math.hypot(target.x-p.x,target.z-p.z)
   if(len<.05){
    if(follow){play('look');turn(eye.x,eye.z,dt);return}
+   if(target.rest){
+    p.x=target.x;p.z=target.z
+    if(!turn(target.face.x,target.face.z,dt)){play('turn');return}
+    model.rotation.y=Math.atan2(target.face.x-p.x,target.face.z-p.z)
+   }
    next=(next+1)%points.length
    if(target.action)react(target.action,p)
    face=target.face||null
@@ -612,8 +841,8 @@ function habitante({model,mixer,clips,points,valid,speed=.66,react,animation}){
  }}
 }
 function rutinaComedor(h){
- const points=[{x:4.35,z:1.52,rest:true},{x:4.86,z:2.6,action:'consulta',face:{x:5.68,z:2.77},wait:2.4},
-  {x:4.61,z:1.56},{x:2.64,z:1.54,wait:2},{x:1.26,z:1.54},{x:2.8,z:1.54}]
+ const points=[{x:4.35,z:1.22,rest:!!h.perch,face:{x:4.35,z:2}},{x:4.86,z:2.6,action:'consulta',face:{x:5.68,z:2.77},wait:2.4},
+  {x:4.61,z:1.56},{x:2.64,z:1.54,wait:2},{x:1.26,z:1.54},{x:2.8,z:1.54},{x:4.35,z:1.55,wait:.1}]
  const valid=(x,z)=>x>1&&x<5.13&&z>1.18&&z<3.05&&free(x,z,0)
  return habitante({model:h.robot,mixer:h.mix,clips:h.clips,points,valid,
   animation:{idle:'idle',walk:'walk',enter:'sit_enter',sit:'sit',exit:'sit_exit',look:'idle',turn:'idle'},
@@ -758,6 +987,7 @@ function ambienteNave(){
   if(delta<.55)travel+=delta
   else travel=0
   if(travel>.67){travel=0;tone(2,[p.x,deck+.1,p.z],148,42,.14,.24,'triangle')}
+  if(ruta.boarding.perfil==='ep7')return
   for(const d of doorObjs){
    if(!d.contextual&&oldDoors.has(d)&&d.open!==oldDoors.get(d))tone(1,[d.x,FL[d.lvl]+1,d.z],210,d.open?480:92,.38)
    oldDoors.set(d,d.open)
@@ -786,7 +1016,7 @@ function ambienteNave(){
  test.onclick=()=>{start();window.dispatchEvent(new CustomEvent('senda:evento',{detail:{tipo:'megafonia'}}))}
  field.append(test)
  sync()
- return {update,start,viaje(activo){if(master)master.gain.setTargetAtTime(activo||muted?0:.65,ac.currentTime,.08)},get ctx(){return ac},get levels(){return levels},get muted(){return muted},
+ return {tone,update,start,viaje(activo){if(master)master.gain.setTargetAtTime(activo||muted?0:.65,ac.currentTime,.08)},get ctx(){return ac},get levels(){return levels},get muted(){return muted},
  rows:()=>[[mute.textContent,()=>mute.click()],...names.map((n,i)=>[n+' · '+Math.round(levels[i]*100)+'%',()=>{levels[i]=levels[i]>=1?0:Math.min(1,levels[i]+.2);sync()}]),['Probar aviso',()=>test.click()],['Volver',()=>{audioMenu=false}]]}
 }
 
@@ -944,7 +1174,9 @@ function aged(src){
    s.traverse(o=>{if(o.isMesh){o.material=finish;o.castShadow=o.receiveShadow=true}})
    holder.add(s);group.add(holder)
   }),
-  path.loadAsync('a3/luis.glb').then(({scene:s,animations})=>{
+  path.loadAsync('a3/luis.glb').then(async ({scene:s,animations})=>{
+   const perch=await window.SENDA_PROPS?.poner('nave','caja_metal',4.35,0,1.02,0,{par:group}).catch(()=>null)
+   if(perch)perch.scale.set(.6,.345,.46)
    robot=s;clips=animations
    const box=new T.Box3().setFromObject(s)
    robot.position.set(4.35,-box.min.y,1.52);robot.rotation.y=.07
@@ -952,7 +1184,7 @@ function aged(src){
     o.material=aged(o.material);o.material.envMap=probe.texture;o.castShadow=o.receiveShadow=true
    }})
    group.add(robot);foot=contact(4.35,0,1.52,.88,.62)
-   mix=new T.AnimationMixer(robot);routine=rutinaComedor({robot,mix,clips});follow.disabled=false
+   mix=new T.AnimationMixer(robot);routine=rutinaComedor({robot,mix,clips,perch});follow.disabled=false
   })
  ]).then(results=>{
   failed=results.some(v=>v.status==='rejected')
@@ -981,7 +1213,7 @@ function aged(src){
   time=t
  }
  choose(0)
- return {choose,update,prepare,get ready(){return prepare()},get prepared(){return prepared},get failed(){return failed},follow,get routine(){return routine},get clips(){return clips},get robot(){return robot},get profile(){return profile},get count(){return changed.length},get mix(){return mix}}
+ return {choose,update,prepare,get ready(){return prepare()},get prepared(){return prepared},get failed(){return failed},follow,get routine(){return routine},get clips(){return clips},get perch(){return group.getObjectByName('caja_metal')},get robot(){return robot},get profile(){return profile},get count(){return changed.length},get mix(){return mix}}
 }
 
 // Adaptadores de exploración. El pilotaje vive en su página independiente.
@@ -1056,6 +1288,7 @@ function entradaUniversal(){
  joy.onlostpointercapture=()=>{touch=[0,0];stickId=null}
  window.addEventListener('blur',()=>{lastButtons=[];touch=[0,0]})
  function use(){
+  if(ruta.boarding.perfil==='ep7')return ruta.boarding.launch()
   ray.setFromCamera({x:0,y:0},cam)
   const item=comedorA1?.pick(ray)
   if(item)contexto?.mostrar(item.id)
@@ -1087,7 +1320,7 @@ function entradaUniversal(){
    }
   }else{
    if(down(0))use()
-   if(down(2)){
+   if(down(2)&&ruta.boarding.perfil!=='ep7'){
     ray.setFromCamera({x:0,y:0},cam)
     const item=comedorA1?.active||comedorA1?.pick(ray)
     if(item){comedorA1.toggle(item.id);display(false)}
@@ -1575,12 +1808,14 @@ move=function(x,z){
  anchor=true
 }
 function clearPath(a,b){
+ if(ruta.boarding.station)return ruta.boarding.station.valid(b.x,b.z)
  const length=Math.hypot(b.x-a.x,b.z-a.z)
  if(!Number.isFinite(length)||length>8)return false
  const steps=Math.max(1,Math.ceil(length/.045))
  const level=rooms[index][3]
  for(let i=1;i<=steps;i++){
   const x=a.x+(b.x-a.x)*i/steps,z=a.z+(b.z-a.z)*i/steps
+  if(level===0&&habitat?.perch&&Math.abs(x-4.35)<.39&&Math.abs(z-1.02)<.32)return false
   if(level===0&&habitat?.profile>=0&&habitat.robot&&Math.hypot(x-habitat.robot.position.x,z-habitat.robot.position.z)<.44)return false
   if(level===0&&Math.abs(x-5.68)<.45&&Math.abs(z-2.77)<.5)return false
   if(inStair(x,z)){
@@ -1815,14 +2050,14 @@ function inputs(){
 
 }
 let start
-r.domElement.onpointerdown=e=>{if(!session&&ruta.boarding.perfil==="exploracion"){start=[e.clientX,e.clientY,cam.rotation.y,cam.rotation.x];r.domElement.setPointerCapture(e.pointerId)}}
+r.domElement.onpointerdown=e=>{if(!session&&(ruta.boarding.station||ruta.boarding.perfil==="exploracion")){start=[e.clientX,e.clientY,cam.rotation.y,cam.rotation.x];r.domElement.setPointerCapture(e.pointerId)}}
 r.domElement.onpointermove=e=>{
  if(start&&!session){
  cam.rotation.y=start[2]+(start[0]-e.clientX)*.004*entrada.gain("X")
  cam.rotation.x=T.MathUtils.clamp(start[3]+(start[1]-e.clientY)*.004*entrada.gain("Y"),-1.48,1.48)
  }}
 r.domElement.onpointerup=e=>{
- if(start&&!session&&Math.hypot(start[0]-e.clientX,start[1]-e.clientY)<5){
+ if(!ruta.boarding.station&&start&&!session&&Math.hypot(start[0]-e.clientX,start[1]-e.clientY)<5){
  ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam)
  select(hit())
  }
@@ -1969,6 +2204,7 @@ wrist.visible=false
 let menuOpen=false,pressed=false,before=0,mapOpen=false
 let contextoXR=false,audioMenu=false,extraMenu=false
 function actions(){
+ if(ruta.boarding.station&&!audioMenu)return ruta.boarding.rows()
  if(contextoXR)return contexto.wristRows()
  if(audioMenu)return audioA5.rows()
  if(extraMenu)return [['Audio',()=>{audioA5.start();audioMenu=true}],[habitat.follow.textContent,()=>habitat.follow.click()],['Métricas',()=>$('stats').click()],['Volver',()=>{extraMenu=false}]]
@@ -1989,6 +2225,7 @@ function drawMenu(){
  ink.fillStyle='#102330';ink.fillRect(0,0,512,768)
  ink.font='bold 30px sans-serif'
  if(mapOpen){
+  if(ruta.boarding.station)return ruta.boarding.station.map()
   const p=head()
   ink.fillStyle='#ffcb86'
   ink.fillText(deck?'Cubierta superior':'Cubierta inferior',20,48)
@@ -2085,6 +2322,11 @@ if(window.vajillaA1)conectarMesa()
 else window.addEventListener('load',conectarMesa,{once:true})
 const habitat=estancias(),entrada=entradaUniversal(),audioA5=ambienteNave(),zonas=zonasVisita(),ruta=rutaHangar()
 if(new URLSearchParams(location.search).has('test'))window.testA3={habitat,entrada,r,scene,cam,rig,visit,rooms,move,zonas,audioA5,ruta,clearPath,links,climb,head,showLinks}
+const entryPoint=new URLSearchParams(location.search).get('zona')
+if(entryPoint==='hangar'){
+ visit(rooms.findIndex(a=>a[0]==='han'));move(22.1,2.4);rig.rotation.y=Math.PI;rig.updateMatrixWorld(true)
+}
+if(entryPoint==='ajustes')entrada.display(true)
 const clock=new T.Clock()
 r.setAnimationLoop((time,frame)=>{
  if(ruta.boarding.tick(time,frame))return
