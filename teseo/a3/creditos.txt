@@ -1,0 +1,8 @@
+Teseo experimental · A3
+Plastic_RubberGrid_01 / Materials_Tech · Julio Sillet https://www.artstation.com/juliovii
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Normal OpenGL y rugosidad reducidas a 512 px y recomprimidas. Aplicadas al tapizado con color propio.
+Furniture_Shelf_1 · loafbrr https://loafbrr.itch.io/wood-furnitures · CC0 1.0. Geometría adaptada y material sustituido.
+Metal plate · Poly Haven https://polyhaven.com · CC0 1.0.
+Luis · modelo y materiales de La Senda de los Errantes, rig y clips Universal Animation Library 1 y 2 de Quaternius https://quaternius.com · CC0 1.0.
+Brazal · geometría propia del Hacedor, aislada y reorientada. Catálogo de nave según ../props/CREDITS.txt.

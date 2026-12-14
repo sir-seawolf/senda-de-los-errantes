@@ -1,3 +1,346 @@
+const presets=[
+ ['Normal',0xffb36d,2.1,0x68bcff,1.3,.52,.034],
+ ['Nocturno',0xff904d,.7,0x5495ff,.95,.23,.06],
+ ['Emergencia',0xff3926,2.55,0xff9834,.56,.27,.078],
+ ['Combate',0xff8138,2.25,0x36dbff,1.9,.45,.045]]
+const masters={
+ acero_pulido:[0xb6b8af,.88,.29],junta_goma:[0x302f2b,.01,.88],
+ carcasa_marfil:[0xb6a789,.09,.63],metal_expuesto:[0x96948d,.77,.44],
+ mecanica:[0x434851,.68,.57],marcas_rojas:[0xbc4e2c,.32,.6],oxido:[0x9b4421,.14,.86]}
+// Las recetas y el shader aged se importan de arte.js en el generador del piloto.
+function estancias(){
+function aged(src){
+ if(variants.has(src))return variants.get(src)
+ const m=src.clone(),recipe=masters[src.name]
+ if(recipe){
+ const [color,metalness,roughness]=recipe
+ m.envMapIntensity=.38;m.color.setHex(color).convertSRGBToLinear();m.metalness=metalness;m.roughness=roughness
+ m.onBeforeCompile=s=>{
+ s.vertexShader='varying vec3 rest;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nrest=position;')
+ s.fragmentShader=`varying vec3 rest;
+ float grain(vec3 p){
+ vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+ vec4 d=dot(i,vec3(1.,57.,113.))+vec4(0.,1.,57.,58.);
+ vec4 a=mix(fract(sin(d)*43758.55),fract(sin(d+113.)*43758.55),f.z);
+ return mix(mix(a.x,a.y,f.x),mix(a.z,a.w,f.x),f.y);}
+ `+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+ float fine=grain(rest*310.);
+ float wear=smoothstep(.64,.82,grain(rest*36.)*.61+fine*.39);
+ diffuseColor.rgb*=.79+.26*fine;
+ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.21,.062,.019),wear*.86);`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+.3*(fine-.5)+wear*.2,.27,.96);')
+ }
+ }else if(src.name==='ojos'){m.color.setHex(0x54f792);m.emissive.setHex(0x03cd45)}
+ variants.set(src,m);return m
+}
+
+ const variants=new Map()
+ const group=new T.Group(),changed=[],cache=new Map(),assets=new T.TextureLoader()
+ scene.add(group)
+ const finish=new T.MeshStandardMaterial({color:0x587383,roughness:.58,metalness:.55})
+ const rubber=assets.load('a3/normalogl.jpg'),rough=assets.load('a3/roughness.jpg')
+ for(const t of [rubber,rough]){t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(2,2)}
+ const materials={wall:[0x738b98,.42,.71],wallW:[0x9ca5a3,.36,.78],frame:[0x365568,.63,.4],steel:masters.acero_pulido,
+  metal:[0x567485,.55,.49],white:masters.carcasa_marfil,fab:[0x83533b,.04,.8],ceil:[0x728189,.32,.82]}
+ const roomMaterials=new Map(Object.keys(materials).map(k=>[metal[k],k]))
+ const room=new T.Scene()
+ room.background=new T.Color(0x263244)
+ for(const s of [-1,1]){
+  const panel=new T.Mesh(new T.PlaneGeometry(3,2),new T.MeshBasicMaterial({color:s>0?0xa9dfff:0xffbd76,side:T.DoubleSide}))
+  panel.position.set(s*2,1,-1);panel.lookAt(0,0,0);room.add(panel)
+ }
+ const pm=new T.PMREMGenerator(r),probe=pm.fromScene(room,.06)
+ pm.dispose()
+ room.children.forEach(o=>{o.geometry.dispose();o.material.dispose()})
+ function adapt(o){
+  if(!o.isMesh||o.userData.a3)return
+  const p=o.getWorldPosition(new T.Vector3())
+  if(!(p.x>=0&&p.x<=6&&p.y<2.7&&p.z>=0&&p.z<7.3||p.x>=4&&p.x<18&&p.z>=3&&p.z<=4.3))return
+  const src=o.material,k=roomMaterials.get(src)
+  if(!src?.isMeshStandardMaterial)return
+  o.userData.a3=true
+  let m=src
+  if(k||o.parent?.parent?.name?.startsWith('taza')){
+   if(!cache.has(src)){
+    m=src.clone()
+    const [color,met,ro]=materials[k]||[0xffedce,.06,.36]
+    m.color.setHex(color);m.metalness=met;m.roughness=ro;m.envMap=probe.texture;m.envMapIntensity=.43
+    if(k==='fab'){m.normalMap=rubber;m.normalScale.set(.38,.38);m.roughnessMap=rough}
+    if(k==='wall'||k==='wallW'){m.normalScale.set(.28,.28);m.roughnessMap=null}
+    cache.set(src,m)
+   }
+   m=cache.get(src)
+  }
+  changed.push([o,src,m,o.castShadow,o.receiveShadow])
+ }
+ scene.updateMatrixWorld(true)
+ scene.traverse(adapt)
+ const sun=new T.SpotLight(0xffbf89,2,5,1.04,.66,1)
+ sun.position.set(2.15,2.52,3.43);sun.target.position.set(2.85,.65,3.6)
+ sun.castShadow=true;sun.shadow.mapSize.set(512,512);sun.shadow.bias=-.0006;sun.shadow.normalBias=.012
+ const rim=new T.PointLight(0x73caff,1,4.7),corridor=new T.PointLight(0xffbf81,1,4)
+ rim.position.set(4.95,1.86,1.56)
+ group.add(sun,sun.target,rim,corridor)
+ const hemi=scene.children.find(o=>o.isHemisphereLight)
+ const old=[hemi.intensity,hemi.color.clone(),scene.fog,fill.intensity]
+ const shade=document.createElement('canvas');shade.width=shade.height=64
+ const ctx=shade.getContext('2d'),g=ctx.createRadialGradient(32,32,1,32,32,32)
+ g.addColorStop(0,'rgba(3,10,20,.85)');g.addColorStop(1,'rgba(3,10,20,0)')
+ ctx.fillStyle=g;ctx.fillRect(0,0,64,64)
+ const shadow=new T.MeshBasicMaterial({map:new T.CanvasTexture(shade),transparent:true,depthWrite:false})
+ function contact(x,y,z,w,d){
+  const q=new T.Mesh(new T.PlaneGeometry(w,d),shadow)
+  q.rotation.x=-Math.PI/2;q.position.set(x,y+.005,z);group.add(q)
+  return q
+ }
+ contact(2.8,0,3.65,4.25,3.5)
+ for(const z of [2.33,4.98])contact(2.8,0,z,3.8,1.1)
+ const contacts=[]
+ let profile=-1,robot,mix,clips=[],time=0,zone=false
+ const path=new T.GLTFLoader()
+ function apply(i){
+  profile=i
+  const enabled=i>=0
+  group.visible=enabled
+  for(const [o,src,m,c,recv] of changed){
+   o.material=enabled?m:src
+   o.castShadow=enabled?o.position.y<2.36&&!src.transparent:c
+   o.receiveShadow=enabled||recv
+  }
+  r.shadowMap.enabled=enabled&&!session
+  if(!enabled){
+   hemi.intensity=old[0];hemi.color.copy(old[1]);scene.fog=old[2];fill.intensity=old[3]
+   return
+  }
+  const [,warm,a,cool,b,h,fog]=presets[i]
+  sun.color.setHex(warm);sun.intensity=a*1.65
+  rim.color.setHex(cool);rim.intensity=b*1.3
+  corridor.color.setHex(warm);corridor.intensity=a*.68
+  hemi.color.setHex(cool);hemi.intensity=h*.6
+  fill.intensity=.23
+  scene.fog=new T.FogExp2(new T.Color(cool).multiplyScalar(.095),fog*.72)
+ }
+ const select=document.createElement('select')
+ select.id='ambiente';select.ariaLabel='Iluminación'
+ select.add(new Option('Original','-1'))
+ presets.forEach(([name],i)=>select.add(new Option(name,i)))
+ let chosen=0
+ function choose(i){chosen=i;select.value=String(i);apply(zone?i:-1)}
+ select.onchange=()=>choose(Number(select.value))
+ document.querySelector('#xrbar').append(select)
+ const ready=Promise.all([
+  window.vajillaA1?.then(items=>{
+   for(const o of items)if(o){
+    o.updateMatrixWorld(true);o.traverse(adapt)
+    contacts.push([o,contact(0,.78,0,.32,.27)])
+   }
+   apply(profile)
+  }),
+  path.loadAsync('a3/estante.gltf').then(({scene:s})=>{
+   const box=new T.Box3().setFromObject(s),size=box.getSize(new T.Vector3())
+   const holder=new T.Group()
+   s.position.sub(box.getCenter(new T.Vector3()))
+   holder.scale.set(.92/size.x,.65/size.y,.32/size.z)
+   holder.position.set(4.02,1.27,.26)
+   finish.envMap=probe.texture;finish.envMapIntensity=.5
+   s.traverse(o=>{if(o.isMesh){o.material=finish;o.castShadow=o.receiveShadow=true}})
+   holder.add(s);group.add(holder)
+  }),
+  path.loadAsync('a3/luis.glb').then(({scene:s,animations})=>{
+   robot=s;clips=animations
+   const box=new T.Box3().setFromObject(s)
+   robot.position.set(4.35,-box.min.y,1.52);robot.rotation.y=.07
+   robot.traverse(o=>{if(o.isMesh){
+    o.material=aged(o.material);o.material.envMap=probe.texture;o.castShadow=o.receiveShadow=true
+   }})
+   group.add(robot);contact(4.35,0,1.52,.88,.62)
+   mix=new T.AnimationMixer(robot);mix.clipAction(clips.find(c=>c.name==='idle')).play()
+  })
+ ])
+ ready.catch(e=>console.warn('A3 · recurso opcional',e))
+ function update(t){
+  const p=head()
+  const near=p.x<6.2&&deck===0||p.x>=3.9&&p.x<18.1&&p.z>2.9&&p.z<4.4
+  if(near!==zone){zone=near;apply(zone?chosen:-1)}
+  if(profile>=0){
+   corridor.position.set(Math.max(6.7,Math.min(17,Math.round(p.x/3)*3)),deck+2.25,3.64)
+   r.shadowMap.enabled=!session&&p.x<7
+   for(const [o,q] of contacts)q.position.copy(o.position).y+=.005
+   if(mix&&p.x<9){
+    mix.update(Math.min(.06,(t-time)/1000))
+    for(const m of variants.values())if(m.name==='ojos')m.emissiveIntensity=.9+.1*Math.sin(t*.002)
+   }
+  }
+  time=t
+ }
+ choose(0)
+ return {choose,update,ready,get clips(){return clips},get robot(){return robot},get profile(){return profile},get count(){return changed.length},get mix(){return mix}}
+}
+
+// Adaptadores de exploración. El pilotaje vive en su página independiente.
+function entradaUniversal(){
+ const bar=$('xrbar'),ui=document.createElement('div')
+ ui.id='a3bar'
+ bar.before(ui)
+ const style=document.createElement('style')
+ style.textContent=`body>#a3bar{display:flex!important;position:fixed;top:10px;left:10px;z-index:100001;align-items:center;gap:8px;color:#b5eee9;font:12px system-ui}
+ #a3bar button,#xrbar button,#xrbar select{background:#122931;color:#a6eee4;border:1px solid #477579;border-radius:4px;padding:8px;cursor:pointer}
+ #a3bar button{background:#16353bee;min-height:40px}
+ #xrbar{top:58px;max-height:68vh;width:min(380px,86vw);overflow:auto;border:1px solid #558487;border-left:3px solid #65ddd0;border-radius:6px;box-shadow:0 6px 26px #0008}
+ #xrbar[hidden]{display:none!important} #xrbar button:focus,#xrbar select:focus{outline:2px solid #ffca91}
+ #xrbar button:disabled{opacity:.55} #xrbar fieldset{margin:8px 0;border:1px solid #467079}
+ #xrbar input[type=range]{width:115px;vertical-align:middle} #xrbar section{background:#173942}
+ #a3bar #joy{position:fixed;bottom:24px;left:20px;touch-action:none;width:92px;height:92px;border-radius:50%;background:#10232b99;font-size:22px}
+ #a3bar #joy[hidden]{display:none} #a3bar output{background:#0d2028dd;padding:5px;border-radius:4px}
+ @media(max-width:600px){#a3bar output{max-width:48vw;font-size:11px}}
+ `
+ document.body.append(style)
+ ui.innerHTML='<button id="wbtn">◈ Brazal · I</button><output id="device"></output><button hidden id="joy" aria-label="Desplazamiento">✥</button>'
+ const settings=document.createElement('fieldset')
+ settings.innerHTML='<legend>Exploración · mandos</legend><label>Sensibilidad <input id="sens" type="range" min=".3" max="2" step=".1" value="1"></label><br><label>Zona muerta <input id="dz" type="range" min=".05" max=".45" step=".01" value=".18"></label><br><label><input id="invX" type="checkbox">Invertir X</label> <label><input id="invY" type="checkbox">Invertir Y</label><br><button id="mapa">Mapa</button> <a href="a3/creditos.txt" target="_blank" rel="noopener">Créditos</a>'
+ bar.append(settings)
+ const key='teseo.entrada.1'
+ const options=['sens','dz','invX','invY']
+ for(const id of options){
+  const el=$(id),prop=el.type==='checkbox'?'checked':'value'
+  try{const val=JSON.parse(localStorage.getItem(key+'.'+id));if(val!==null)el[prop]=val}catch{}
+  el.oninput=()=>{try{localStorage.setItem(key+'.'+id,JSON.stringify(el[prop]))}catch{}}
+ }
+ const gain=axis=>Number($('sens').value)*($('inv'+axis).checked?-1:1)
+ const axis=v=>Math.sign(v)*Math.max(0,Math.abs(v)-Number($('dz').value))/(1-Number($('dz').value))
+ let device='',lastButtons=[],touch=[0,0],stickId=null,armed=true,raise=0,brace,fade
+ const labels={key:'WASD / flechas · I',mouse:'Arrastrar · mirar',touch:'Palanca · arrastrar',pad:'Mando · A usar · ☰ brazal',xr:'XR · gatillo y agarre'}
+ function input(id){
+  if(device===id)return
+  device=id;$('device').textContent=labels[id]
+  clearTimeout(fade);$('device').hidden=false
+  fade=setTimeout(()=>$('device').hidden=true,4200)
+  $('joy').hidden=id!=='touch'
+ }
+ input(matchMedia('(pointer:coarse)').matches?'touch':'key')
+ const button=$('wbtn')
+ bar.hidden=true
+ function display(v){
+  if(session){setMenu(v);return}
+  bar.hidden=!v;button.textContent=v?'× Cerrar · I':'◈ Brazal · I'
+  if(!v){mapOpen=false;wrist.visible=false;document.activeElement?.blur()}
+  else bar.scrollTop=0
+ }
+ button.onclick=()=>display(bar.hidden)
+ $('mapa').onclick=()=>{mapOpen=!mapOpen;drawMenu();wrist.visible=mapOpen}
+ new MutationObserver(changes=>{if(!session&&changes.some(c=>c.target.tagName==='SECTION'&&!c.target.hidden))display(true)}).observe(bar,{subtree:true,attributes:true,attributeFilter:['hidden']})
+ window.addEventListener('keydown',e=>{
+  if(session||e.repeat)return
+  input('key')
+  if(e.code==='KeyI'||e.code==='Escape')display(e.code!=='Escape'&&bar.hidden)
+  if(e.code==='KeyF'&&bar.hidden)use()
+  if(e.code==='KeyI')e.preventDefault()
+  if(e.code.startsWith('Arrow')&&bar.hidden)e.preventDefault()
+ })
+ window.addEventListener('pointerdown',e=>input(e.pointerType==='touch'?'touch':'mouse'),true)
+ const joy=$('joy')
+ function steer(e){
+  if(stickId!==e.pointerId)return
+  const b=joy.getBoundingClientRect()
+  touch=[(e.clientX-b.left-46)/38,(b.top+46-e.clientY)/38]
+ }
+ joy.onpointerdown=e=>{stickId=e.pointerId;joy.setPointerCapture(stickId);steer(e)}
+ joy.onpointermove=steer
+ joy.onlostpointercapture=()=>{touch=[0,0];stickId=null}
+ window.addEventListener('blur',()=>{lastButtons=[];touch=[0,0]})
+ function use(){
+  ray.setFromCamera({x:0,y:0},cam)
+  const item=comedorA1?.pick(ray)
+  if(item)contexto?.mostrar(item.id)
+  else select(hit())
+ }
+ function menuStep(step,confirm){
+  const buttons=[...bar.querySelectorAll('button:not(:disabled),select,input,a')].filter(b=>b.getClientRects().length)
+  if(!buttons.length)return
+  const n=buttons.indexOf(document.activeElement)
+  const el=buttons[n<0?0:(n+step+buttons.length)%buttons.length]
+  el.focus()
+  if(confirm){
+   if(el.tagName==='SELECT'){el.selectedIndex=(el.selectedIndex+1)%el.options.length;el.dispatchEvent(new Event('change'))}
+   else el.click()
+  }
+ }
+ function readPad(g,dt){
+  if(!g||!document.hasFocus()){lastButtons=[];return [0,0]}
+  const bits=g.buttons.map(b=>b.pressed),down=i=>bits[i]&&!lastButtons[i]
+  const [x,z,u,v]=g.axes.slice(0,4).map(axis)
+  if(bits.some(Boolean)||x||z||u||v)input('pad')
+  if(down(9))display(bar.hidden)
+  else if(down(1))display(false)
+  else if(!bar.hidden){
+   if(down(12)||down(13)||down(0))menuStep(down(12)?-1:down(13)?1:0,down(0))
+   if(down(14)||down(15)){
+    const el=document.activeElement
+    if(el.type==='range'){down(14)?el.stepDown():el.stepUp();el.dispatchEvent(new Event('input'))}
+   }
+  }else{
+   if(down(0))use()
+   if(down(2)){
+    ray.setFromCamera({x:0,y:0},cam)
+    const item=comedorA1?.active||comedorA1?.pick(ray)
+    if(item){comedorA1.toggle(item.id);display(false)}
+   }
+   if(comedorA1?.active&&device==='pad')comedorA1.follow()
+   cam.rotation.y-=u*dt*2*gain('X')
+   cam.rotation.x=T.MathUtils.clamp(cam.rotation.x-v*dt*1.6*gain('Y'),-1.48,1.48)
+  }
+  lastButtons=bits
+  return bar.hidden?[x,-z]:[0,0]
+ }
+ const ready=new T.GLTFLoader().loadAsync('a3/brazal.gltf').then(({scene:s})=>{
+  const center=s.getObjectByName('brazal')
+  const origin=center.position.clone(),q=center.quaternion.clone().invert()
+  s.children.forEach(o=>{
+   o.position.sub(origin).applyQuaternion(q);o.quaternion.premultiply(q)
+   o.material=new T.MeshStandardMaterial(o===center?{color:0x684b39,roughness:.65}:{color:0x7affed,emissive:0x21baa8})
+  })
+  s.scale.setScalar(.52);s.rotation.x=Math.PI/2
+  brace=new T.Group();brace.add(s);scene.add(brace);brace.visible=false
+ })
+ ready.catch(()=>console.warn('Brazal sin malla · se mantiene el panel'))
+ function tick(dt){
+  const left=[leftHand,otherHand].find(h=>h.visible&&h.userData.side==='left')
+  if(brace)brace.visible=false
+  if(session){
+   input('xr')
+   if(left){
+    const p=left.getWorldPosition(new T.Vector3()),eye=head()
+    const offset=p.clone().sub(eye),front=cam.getWorldDirection(new T.Vector3())
+    const raised=offset.y>-.25&&offset.y<.14&&offset.length()<.75&&offset.dot(front)>.22
+    if(offset.y<-.38){armed=true;raise=0}
+    raise=raised?raise+dt:0
+    if(armed&&raise>.45&&!menuOpen&&!comedorA1?.active){armed=false;setMenu(true)}
+    if(brace){
+     brace.visible=true;brace.quaternion.copy(left.getWorldQuaternion(new T.Quaternion()))
+     brace.position.copy(p).add(new T.Vector3(0,0,.135).applyQuaternion(brace.quaternion))
+    }
+   }
+   return [0,0]
+  }
+  if(!bar.hidden){
+   if(brace){
+    brace.visible=true;brace.position.copy(cam.localToWorld(new T.Vector3(.105,-.148,-.48)))
+    brace.quaternion.copy(cam.getWorldQuaternion(new T.Quaternion())).multiply(new T.Quaternion().setFromEuler(new T.Euler(0,1.24,.23))).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),-Math.PI/2))
+   }
+   if(mapOpen){
+    wrist.scale.setScalar(.67)
+    wrist.position.copy(cam.localToWorld(new T.Vector3(.15,.024,-.7)))
+    wrist.quaternion.copy(cam.getWorldQuaternion(new T.Quaternion()))
+   }
+  }
+  const pad=Array.from(navigator.getGamepads?.()||[]).find(g=>g?.mapping==='standard'&&g.axes.length>=4)
+  if(!pad&&device==='pad'){input('key');if(comedorA1?.active)comedorA1.cancelCarry()}
+  const [x,z]=readPad(pad,dt)
+  return [x+touch[0],z+touch[1]]
+ }
+ r.xr.addEventListener('sessionend',()=>{display(false);input('key')})
+ return {axis,gain,tick,ready,readPad,display,get device(){return device},get brace(){return brace}}
+}
+
 // Definiciones independientes de las instancias de Three y del guardado.
 const fichasA12={
  taza_teseo:{nombre:'Taza del Teseo',detalle:'Esmalte con el emblema de la nave.',contenidos:[
@@ -63,6 +406,7 @@ function conectarContexto(api,door,consoleModel){
  }
  function mostrar(id){
   focus=id;info='';render()
+  if(!session)entrada.display(true)
   if(session){contextoXR=true;setMenu(true)}
  }
  function cerrar(){focus=null;info='';contextoXR=false;render();if(menuOpen)setMenu(false)}
@@ -133,6 +477,10 @@ function conectarContexto(api,door,consoleModel){
   rig.updateMatrixWorld(true);cam.lookAt(6,1,3.15);mostrar('consola')
  }
  button.after(shortcut)
+ if(new URLSearchParams(location.search).get('zona')==='comedor'&&!session){
+  visit(rooms.findIndex(a=>a[0]==='com'));rig.rotation.set(0,0,0);move(5.04,5.97)
+  rig.updateMatrixWorld(true);cam.lookAt(2.4,1,2.55)
+ }
  api.onSelect=i=>{if(i&&!session)mostrar(i.id);else if(focus)cerrar()}
  api.refresh=render
  door.contextual=true
@@ -314,7 +662,12 @@ function objetosA1(zone,bounds,surfaces){
   const i=items.find(i=>i.id===id)
   if(i&&take(i,'carry',i.object.position))plane.constant=-i.object.position.y
  }
- const api={register,restore,update,reset,reachable,pick,toggle,get active(){return active},block:o=>fixed.push(new T.Box3().setFromObject(o))}
+ function follow(){
+  if(owner!=='carry')return
+  const p=head().addScaledVector(cam.getWorldDirection(new T.Vector3()),1.2)
+  place(active,p,false)
+ }
+ const api={register,restore,update,reset,reachable,pick,toggle,follow,cancelCarry:()=>release('carry',true),get active(){return active},block:o=>fixed.push(new T.Box3().setFromObject(o))}
  if(new URLSearchParams(location.search).has('test'))
   window.testA1={items,take,release,place,reset,head,cam,rig,nearest,update,hands,clear,get active(){return active}}
  return api
@@ -398,6 +751,7 @@ function clearPath(a,b){
  const level=rooms[index][3]
  for(let i=1;i<=steps;i++){
   const x=a.x+(b.x-a.x)*i/steps,z=a.z+(b.z-a.z)*i/steps
+  if(level===0&&habitat?.profile>=0&&Math.hypot(x-4.35,z-1.52)<.44)return false
   if(level===0&&Math.abs(x-5.68)<.45&&Math.abs(z-2.77)<.5)return false
   if(inStair(x,z)||!free(x,z,level))return false
   if(doorObjs.some(d=>d.lvl===level&&!d.open&&Math.hypot(x-d.x,z-d.z)<.34))return false
@@ -629,8 +983,8 @@ let start
 r.domElement.onpointerdown=e=>{if(!session){start=[e.clientX,e.clientY,cam.rotation.y,cam.rotation.x];r.domElement.setPointerCapture(e.pointerId)}}
 r.domElement.onpointermove=e=>{
  if(start&&!session){
- cam.rotation.y=start[2]+(start[0]-e.clientX)*.004
- cam.rotation.x=T.MathUtils.clamp(start[3]+(start[1]-e.clientY)*.004,-1.48,1.48)
+ cam.rotation.y=start[2]+(start[0]-e.clientX)*.004*entrada.gain("X")
+ cam.rotation.x=T.MathUtils.clamp(start[3]+(start[1]-e.clientY)*.004*entrada.gain("Y"),-1.48,1.48)
  }}
 r.domElement.onpointerup=e=>{
  if(start&&!session&&Math.hypot(start[0]-e.clientX,start[1]-e.clientY)<5){
@@ -788,7 +1142,7 @@ function actions(){
  ...(lab?['mode','env','clip'].map(id=>[$(id).textContent,()=>$(id).click()]):[
  ['Mapa · '+rooms[index][2],()=>{mapOpen=true}],
  ['Cambiar cubierta',changeDeck],
- ['Anterior',()=>visit(index-1)]]),
+ ['Luz · '+$('ambiente').selectedOptions[0].text,()=>{const el=$('ambiente');el.selectedIndex=(el.selectedIndex+1)%5;el.onchange()}]]),
  ['Métricas',()=>$('stats').click()],
  ['Cerrar menú',()=>setMenu(false)],
  ['Salir de VR',()=>session?.end()]
@@ -835,30 +1189,33 @@ const keys=new Set()
 window.addEventListener('keydown',e=>{if(!e.target.matches('input,select'))keys.add(e.code)})
 window.addEventListener('keyup',e=>keys.delete(e.code))
 window.addEventListener('blur',()=>keys.clear())
-const stick=v=>Math.sign(v)*Math.max(0,Math.abs(v)-.18)/.82
+const stick=v=>entrada.axis(v)
 const dir=new T.Vector3(),right=new T.Vector3(),up=new T.Vector3(0,1,0)
 function drive(time){
  const dt=Math.max(0,Math.min(.05,(time-before)/1000))
  before=time
  let x=Number(keys.has('KeyD'))-Number(keys.has('KeyA')),z=Number(keys.has('KeyW'))-Number(keys.has('KeyS')),yaw=0,push=false
+ const axes=entrada.tick(dt)
+ x+=axes[0]+Number(keys.has('ArrowRight'))-Number(keys.has('ArrowLeft'))
+ z+=axes[1]+Number(keys.has('ArrowUp'))-Number(keys.has('ArrowDown'))
  if(session)for(const src of session.inputSources){
  const g=src.gamepad
  if(!g)continue
  if(src.handedness==='left'){x=stick(g.axes[2]||0);z=-stick(g.axes[3]||0)}
- if(src.handedness==='right'){yaw=stick(g.axes[2]||0);push=g.buttons[3]?.pressed}
+ if(src.handedness==='right'){yaw=stick(g.axes[2]||0)*Math.sign(entrada.gain("X"));push=g.buttons[3]?.pressed}
  }
  if(push&&!pressed)setMenu(!menuOpen)
  pressed=push
  if(menuOpen){
  const hand=[leftHand,otherHand].find(h=>h.visible&&h.userData.side==='left')
- if(hand)hand.getWorldPosition(wrist.position)
+ if(hand)(entrada.brace||hand).getWorldPosition(wrist.position)
  else wrist.position.copy(head()).addScaledVector(cam.getWorldDirection(dir),.7)
- wrist.position.y+=.19
+ wrist.position.y+=.19;wrist.scale.setScalar(.68)
  wrist.lookAt(head());wrist.updateMatrixWorld()
  return
  }
  if(comfort.value==='-1'&&yaw){
- const p=head(),angle=-yaw*dt*.87
+ const p=head(),angle=-yaw*dt*.87*Math.abs(entrada.gain("X"))
  rig.rotateY(angle);rig.position.sub(p).applyAxisAngle(up,angle).add(p)
  rig.updateMatrixWorld(true)
  }else if(Number(comfort.value)>0){
@@ -889,6 +1246,8 @@ function conectarMesa(){window.vajillaA1?.then(async objects=>{
 })}
 if(window.vajillaA1)conectarMesa()
 else window.addEventListener('load',conectarMesa,{once:true})
+const habitat=estancias(),entrada=entradaUniversal()
+if(new URLSearchParams(location.search).has('test'))window.testA3={habitat,entrada,r,scene,cam,rig,visit,rooms,move}
 const clock=new T.Clock()
 r.setAnimationLoop((time,frame)=>{
  adjustHeight(frame)
@@ -896,6 +1255,7 @@ r.setAnimationLoop((time,frame)=>{
  navigate()
  showLinks()
  drive(time)
+ habitat.update(time)
  comedorA1?.update()
  contexto?.update(time)
  inputs()
