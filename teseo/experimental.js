@@ -1,3 +1,258 @@
+// Un agente recorre un grafo de puntos transitables. La ficha aporta clips, límites y reacciones.
+function habitante({model,mixer,clips,points,valid,speed=.66,react,animation}){
+ const actions=new Map(clips.map(c=>[c.name,mixer.clipAction(c)]))
+ let state='',current,remaining=0,next=1,follow=false,step=0,noticed=false,face=null
+ const p=model.position
+ function play(key,seconds=Infinity,once=false){
+  if(state===key)return
+  const a=actions.get(animation[key])||actions.get(animation.idle)
+  if(current!==a){
+   current?.fadeOut(.17)
+   a.reset().setLoop(once?T.LoopOnce:T.LoopRepeat,once?1:Infinity)
+   a.clampWhenFinished=once;a.fadeIn(.17).play();current=a
+  }
+  state=key;remaining=once?a.getClip().duration:seconds
+ }
+ function turn(x,z,dt){
+  const delta=Math.atan2(x-p.x,z-p.z)-model.rotation.y
+  const a=Math.atan2(Math.sin(delta),Math.cos(delta))
+  model.rotation.y+=T.MathUtils.clamp(a,-dt*3.8,dt*3.8)
+  return Math.abs(a)<.43
+ }
+ function clear(x,z){
+  const n=Math.ceil(Math.hypot(x-p.x,z-p.z)/.09)
+  for(let i=1;i<=n;i++)if(!valid(p.x+(x-p.x)*i/n,p.z+(z-p.z)*i/n))return false
+  return true
+ }
+ function tick(dt,eye){
+  const d=Math.hypot(p.x-eye.x,p.z-eye.z)
+  const near=d<1.38&&Math.abs(eye.y-p.y)<2.6
+  if(near&&!noticed)react('saludo',p)
+  noticed=near
+  remaining-=dt
+  if(state==='enter'||state==='exit'){
+   if(remaining<=0)state==='enter'?play('sit',3.6):play('idle',.6)
+   return
+  }
+  if(state==='sit'){
+   if(near||follow||remaining<=0)play('exit',0,true)
+   return
+  }
+  if(near){play('look',1);turn(eye.x,eye.z,dt);return}
+  if(state!=='walk'&&state!=='turn'&&remaining>0&&!follow){
+   if(face)turn(face.x,face.z,dt)
+   return
+  }
+  let target=points[next]
+  if(follow){
+   if(d<1.45){play('look',1);turn(eye.x,eye.z,dt);return}
+   // Elegir el punto visible más cercano al jugador si la mesa corta el trayecto.
+   const candidates=points.filter(q=>clear(q.x,q.z)).sort((a,b)=>Math.hypot(a.x-eye.x,a.z-eye.z)-Math.hypot(b.x-eye.x,b.z-eye.z))
+   target=clear(eye.x,eye.z)?eye:candidates[0]
+   if(!target){play('look');return}
+  }
+  if(!clear(target.x,target.z)){
+   next=points.findIndex(q=>clear(q.x,q.z))
+   if(next<0)next=0
+   play('idle',.5);return
+  }
+  const len=Math.hypot(target.x-p.x,target.z-p.z)
+  if(len<.05){
+   if(follow){play('look');turn(eye.x,eye.z,dt);return}
+   next=(next+1)%points.length
+   if(target.action)react(target.action,p)
+   face=target.face||null
+   play(target.rest?'enter':'idle',target.wait||1.7,!!target.rest)
+   return
+  }
+  if(!turn(target.x,target.z,dt)){play('turn');return}
+  play('walk')
+  const advance=Math.min(dt*speed,len)
+  p.x+=(target.x-p.x)*advance/len;p.z+=(target.z-p.z)*advance/len
+  step+=advance
+  if(step>.31){react('paso',p);step=0}
+ }
+ play('idle',2)
+ return {tick,get state(){return state},get follow(){return follow},toggle(){
+  follow=!follow;remaining=0
+  if(!follow){next=points.findIndex(q=>clear(q.x,q.z));if(next<0)next=0}
+ }}
+}
+function rutinaComedor(h){
+ const points=[{x:4.35,z:1.52,rest:true},{x:4.86,z:2.6,action:'consulta',face:{x:5.68,z:2.77},wait:2.4},
+  {x:4.61,z:1.56},{x:2.64,z:1.54,wait:2},{x:1.26,z:1.54},{x:2.8,z:1.54}]
+ const valid=(x,z)=>x>1&&x<5.13&&z>1.18&&z<3.05&&free(x,z,0)
+ return habitante({model:h.robot,mixer:h.mix,clips:h.clips,points,valid,
+  animation:{idle:'idle',walk:'walk',enter:'sit_enter',sit:'sit',exit:'sit_exit',look:'idle',turn:'idle'},
+  react:(accion,pos)=>window.dispatchEvent(new CustomEvent('senda:evento',{detail:{tipo:'habitante',id:'luis',accion,posicion:pos.toArray()}}))})
+}
+
+// Solo mobiliario inmóvil. No tocar puertas, personajes, pantallas ni objetos interactivos.
+function zonasVisita(){
+ const buckets=new Map(),lots=[],hidden=[],stats={grupos:0,piezas:0,ocultas:0}
+ const base=window.ship.muebles
+ scene.updateMatrixWorld(true)
+ const seen=new Set()
+ function id(g){
+  if(g.type!=='BoxGeometry')return g.uuid
+  // Las cajas con UV escaladas solo se agrupan si sus dimensiones coinciden.
+  return JSON.stringify(g.parameters)
+ }
+ for(const o of base.children){
+  if(!o.isMesh||o.children.length||!o.visible||o.isSkinnedMesh||o.isInstancedMesh||o.userData.a3||
+    !o.material?.isMeshStandardMaterial||o.material.transparent||o.material.emissiveMap||
+    o.geometry.type!=='BoxGeometry'||o.position.x<6.1||o.position.x>17.9)continue
+  const p=o.position
+  const key=[Math.floor(p.x/3),p.z<3?0:p.z>4.25?2:1,p.y>2.8,o.material.uuid,id(o.geometry)].join('|')
+  if(!buckets.has(key))buckets.set(key,[])
+  buckets.get(key).push(o)
+ }
+ for(const items of buckets.values()){
+  if(items.length<4)continue
+  const o=items[0],mesh=new T.InstancedMesh(o.geometry,o.material,items.length)
+  items.forEach((v,i)=>{mesh.setMatrixAt(i,v.matrix);seen.add(v)})
+  base.add(mesh);lots.push([mesh,items]);stats.grupos++;stats.piezas+=items.length
+ }
+ // Cajas de visibilidad en coordenadas mundiales. Solo se ocultan interiores tras mamparos cerrados.
+ const eligible=rooms.filter(a=>['camA','camB','nev','med','ban','dro','seg','comms','cap','obs','cyb'].includes(a[0]))
+ const zones=eligible.map(a=>({a,meshes:[],doors:doorObjs.filter(d=>d.lvl===a[3]&&d.x>=a[4]&&d.x<=a[6]&&Math.min(Math.abs(d.z-a[5]),Math.abs(d.z-a[7]))<.01)}))
+ const box=new T.Box3()
+ scene.traverse(o=>{
+  if(!o.isMesh||!o.visible||o.isSkinnedMesh||o.isInstancedMesh||seen.has(o)||o.children.length||o.userData.a3||!o.geometry?.attributes.position)return
+  if(o.parent!==base&&o.parent!==window.ship.interior)return
+  if(!o.geometry.boundingBox)o.geometry.computeBoundingBox()
+  box.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld)
+  const {min:l,max:h}=box
+  if(!Number.isFinite(l.x+h.x))return
+  const zone=zones.find(({a})=>l.y>=FL[a[3]]-.001&&h.y<FL[a[3]]+2.64&&l.x>a[4]+.08&&h.x<a[6]-.08&&l.z>a[5]+.08&&h.z<a[7]-.08)
+  if(zone)zone.meshes.push(o)
+ })
+ let enabled=!new URLSearchParams(location.search).has('sinZonas')
+ function update(){
+  const p=head()
+  while(hidden.length)hidden.pop().visible=true
+  for(const [mesh,items] of lots){
+   mesh.visible=enabled
+   for(const o of items)o.visible=!enabled
+  }
+  if(enabled&&p.x>6.36&&p.x<17.45&&p.z>=3.3&&p.z<=4){
+   for(const z of zones){
+    if(z.a[3]===rooms[index][3]&&(!z.doors.length||z.doors.some(d=>d.open)))continue
+    for(const o of z.meshes)if(o.visible){o.visible=false;hidden.push(o)}
+   }
+  }
+  stats.ocultas=hidden.length
+ }
+ return {update,stats,set(v){enabled=v;update()}}
+}
+
+// Síntesis local. Un contexto y un oyente para toda la visita.
+function ambienteNave(){
+ const names=['Ambiente','Mecanismos','Pasos','Habitantes','Comunicaciones','Alarmas']
+ const levels=[.42,.55,.42,.55,.45,.32],flows=[],controls=[]
+ const field=document.createElement('fieldset')
+ field.innerHTML='<legend>Audio espacial</legend>'
+ $('xrbar').append(field)
+ let ac,master,muted=false,lastStep,travel=0,alarm=0,profile=-1
+ const key='teseo.audio.1'
+ try{
+  const saved=JSON.parse(localStorage.getItem(key))
+  if(saved){muted=!!saved.muted;levels.forEach((v,i)=>{if(Number.isFinite(saved.levels[i]))levels[i]=T.MathUtils.clamp(saved.levels[i],0,1)})}
+ }catch{}
+ function sync(){
+  if(master)master.gain.setTargetAtTime(muted?0:.65,ac.currentTime,.025)
+  mute.textContent=muted?'Activar sonido':'Silenciar'
+  controls.forEach((el,i)=>{
+   el.value=levels[i]
+   if(flows[i])flows[i].gain.setTargetAtTime(levels[i],ac.currentTime,.03)
+  })
+  try{localStorage.setItem(key,JSON.stringify({muted,levels}))}catch{}
+ }
+ const mute=document.createElement('button')
+ field.append(mute)
+ mute.onclick=()=>{start();muted=!muted;sync()}
+ names.forEach((name,i)=>{
+  const l=document.createElement('label'),b=document.createElement('input')
+  b.type='range';b.min=0;b.max=1;b.step=.05
+  b.oninput=()=>{levels[i]=Number(b.value);sync()}
+  controls.push(b);l.append(name,b);field.append(document.createElement('br'),l)
+ })
+ const pos=(n,p)=>{n.positionX.value=p[0];n.positionY.value=p[1];n.positionZ.value=p[2]}
+ function source(i,p){
+  const node=ac.createPanner()
+  node.panningModel='equalpower';node.refDistance=1.1;node.rolloffFactor=1.45
+  pos(node,p);node.connect(flows[i]);return node
+ }
+ function tone(i,p,f,to,duration,volume=.11,type='sine'){
+  if(!ac||muted||!levels[i]||ac.state!=='running')return
+  const pan=source(i,p),o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime
+  o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+duration)
+  v.gain.setValueAtTime(.0001,t);v.gain.linearRampToValueAtTime(volume,t+.009);v.gain.exponentialRampToValueAtTime(.0001,t+duration)
+  o.connect(v);v.connect(pan);o.onended=()=>{pan.disconnect();o.disconnect();v.disconnect()}
+  o.start();o.stop(t+duration+.01)
+ }
+ function start(){
+  if(ac){if(ac.state==='suspended')ac.resume().catch(()=>{});return}
+  const C=window.AudioContext||window.webkitAudioContext
+  if(!C)return
+  ac=new C();master=ac.createGain();master.connect(ac.destination)
+  for(const name of names){const b=ac.createGain();b.connect(master);flows.push(b)}
+  sync()
+  const noise=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate)
+  const data=noise.getChannelData(0)
+  for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1
+  for(const [x,y,z,hz,gain] of [[32,1,6,46,.42],[32,1,1,92,.21],[24,2,4,58,.21],[3,2.4,.4,125,.065],[9,2.4,3.6,0,.24],[13,5.2,3.6,0,.24],[2,2.3,5,0,.29]]){
+   const v=ac.createGain();v.gain.value=gain;v.connect(source(0,[x,y,z]))
+   if(hz){const o=ac.createOscillator();o.frequency.value=hz;o.connect(v);o.start()}
+   else{const n=ac.createBufferSource(),f=ac.createBiquadFilter();n.buffer=noise;n.loop=true;f.frequency.value=580;n.connect(f);f.connect(v);n.start()}
+  }
+ }
+ for(const evt of ['pointerdown','keydown','touchend'])window.addEventListener(evt,start,{passive:true})
+ document.addEventListener('visibilitychange',()=>{if(ac)(document.hidden?ac.suspend():ac.resume()).catch(()=>{})})
+ const oldDoors=new Map()
+ function update(time){
+  if(!ac)return
+  const p=head(),dir=cam.getWorldDirection(new T.Vector3()),l=ac.listener
+  if(l.positionX){
+   pos(l,p.toArray());l.forwardX.value=dir.x;l.forwardY.value=dir.y;l.forwardZ.value=dir.z
+  }
+  const delta=lastStep?Math.hypot(p.x-lastStep.x,p.z-lastStep.z):0
+  lastStep=p
+  if(delta<.55)travel+=delta
+  else travel=0
+  if(travel>.67){travel=0;tone(2,[p.x,deck+.1,p.z],148,42,.14,.24,'triangle')}
+  for(const d of doorObjs){
+   if(!d.contextual&&oldDoors.has(d)&&d.open!==oldDoors.get(d))tone(1,[d.x,FL[d.lvl]+1,d.z],210,d.open?480:92,.38)
+   oldDoors.set(d,d.open)
+  }
+  if(profile!==habitat.profile){profile=habitat.profile;alarm=0}
+  if(profile>=2&&time>alarm){
+   const f=profile===2?620:430
+   tone(5,[p.x,deck+2.4,p.z],f,f*1.35,.55,.12)
+   alarm=time+(profile===2?3600:2200)
+  }
+ }
+ window.addEventListener('senda:evento',({detail:d})=>{
+  if(!d)return
+  if(d.tipo==='habitante'){
+   if(d.accion==='paso')tone(3,d.posicion,270,87,.09,.19,'triangle')
+   else tone(3,d.posicion,570,d.accion==='saludo'?1120:780,.26,.14)
+  }
+  if(d.accion==='puerta')tone(1,[6,1,3.65],310,d.estado.modo==='abierta'?620:155,.26)
+  if(d.accion==='depositar'&&d.posicion)tone(1,d.posicion,810,620,.1)
+  if(d.accion==='utilizar')tone(1,[3.1,.95,3.8],820,1120,.13)
+  if(d.accion==='consulta')tone(1,[5.68,1,2.77],820,1120,.13)
+  if(d.tipo==='megafonia')tone(4,d.posicion||head().toArray(),460,680,.48,.12)
+ })
+ const test=document.createElement('button')
+ test.textContent='Probar aviso'
+ test.onclick=()=>{start();window.dispatchEvent(new CustomEvent('senda:evento',{detail:{tipo:'megafonia'}}))}
+ field.append(test)
+ sync()
+ return {update,start,get ctx(){return ac},get levels(){return levels},get muted(){return muted},
+ rows:()=>[[mute.textContent,()=>mute.click()],...names.map((n,i)=>[n+' · '+Math.round(levels[i]*100)+'%',()=>{levels[i]=levels[i]>=1?0:Math.min(1,levels[i]+.2);sync()}]),['Probar aviso',()=>test.click()],['Volver',()=>{audioMenu=false}]]}
+}
+
 const presets=[
  ['Normal',0xffb36d,2.1,0x68bcff,1.3,.52,.034],
  ['Nocturno',0xff904d,.7,0x5495ff,.95,.23,.06],
@@ -95,7 +350,11 @@ function aged(src){
  contact(2.8,0,3.65,4.25,3.5)
  for(const z of [2.33,4.98])contact(2.8,0,z,3.8,1.1)
  const contacts=[]
- let profile=-1,robot,mix,clips=[],time=0,zone=false
+ let profile=-1,robot,mix,clips=[],time=0,zone=false,routine,foot
+ const follow=document.createElement('button')
+ follow.disabled=true;follow.textContent='Luis · seguir'
+ follow.onclick=()=>{routine.toggle();follow.textContent=routine.follow?'Luis · volver a rutina':'Luis · seguir'}
+ $('xrbar').append(follow)
  const path=new T.GLTFLoader()
  function apply(i){
   profile=i
@@ -152,8 +411,8 @@ function aged(src){
    robot.traverse(o=>{if(o.isMesh){
     o.material=aged(o.material);o.material.envMap=probe.texture;o.castShadow=o.receiveShadow=true
    }})
-   group.add(robot);contact(4.35,0,1.52,.88,.62)
-   mix=new T.AnimationMixer(robot);mix.clipAction(clips.find(c=>c.name==='idle')).play()
+   group.add(robot);foot=contact(4.35,0,1.52,.88,.62)
+   mix=new T.AnimationMixer(robot);routine=rutinaComedor({robot,mix,clips});follow.disabled=false
   })
  ])
  ready.catch(e=>console.warn('A3 · recurso opcional',e))
@@ -166,14 +425,17 @@ function aged(src){
    r.shadowMap.enabled=!session&&p.x<7
    for(const [o,q] of contacts)q.position.copy(o.position).y+=.005
    if(mix&&p.x<9){
-    mix.update(Math.min(.06,(t-time)/1000))
+    const dt=Math.min(.09,(t-time)/1000)
+    if(mix.timeScale)routine.tick(dt,p)
+    foot.position.x=robot.position.x;foot.position.z=robot.position.z
+    mix.update(dt)
     for(const m of variants.values())if(m.name==='ojos')m.emissiveIntensity=.9+.1*Math.sin(t*.002)
    }
   }
   time=t
  }
  choose(0)
- return {choose,update,ready,get clips(){return clips},get robot(){return robot},get profile(){return profile},get count(){return changed.length},get mix(){return mix}}
+ return {choose,update,ready,follow,get routine(){return routine},get clips(){return clips},get robot(){return robot},get profile(){return profile},get count(){return changed.length},get mix(){return mix}}
 }
 
 // Adaptadores de exploración. El pilotaje vive en su página independiente.
@@ -383,25 +645,13 @@ function conectarContexto(api,door,consoleModel){
  document.querySelector('#xrbar').prepend(panel)
  const term=estadoInteractivo('comedor.termo',{abierto:false})
  const port=puertaInteractiva('comedor.paso',()=>cerca(.53,.82))
- let focus=null,info='',audio,last=0,progress=port.modo==='abierta'?1:0
+ let focus=null,info='',last=0,progress=port.modo==='abierta'?1:0
  function cerca(dx=1.95,dz=1.8){
   const p=head()
   return deck===0&&Math.abs(p.x-door.x)<dx&&Math.abs(p.z-door.z)<dz
  }
- function sonido(){
-  try{
-   audio??=new AudioContext()
-   audio.resume().catch(()=>{})
-   const osc=audio.createOscillator(),gain=audio.createGain(),t=audio.currentTime
-   osc.frequency.setValueAtTime(310,t);osc.frequency.exponentialRampToValueAtTime(port.modo==='abierta'?620:155,t+.22)
-   gain.gain.setValueAtTime(.035,t);gain.gain.exponentialRampToValueAtTime(.0001,t+.25)
-   osc.connect(gain).connect(audio.destination);osc.start();osc.stop(t+.26)
-  }catch{}
- }
  function orden(m,prueba=false){
-  const prev=port.modo
   info=port.orden(m,prueba)
-  if(prev!==port.modo)sonido()
   render()
  }
  function mostrar(id){
@@ -503,10 +753,13 @@ function objetosA1(zone,bounds,surfaces){
  const ring=new T.Mesh(new T.RingGeometry(.08,.088,32),new T.MeshBasicMaterial({color:0x5effcd,side:T.DoubleSide}))
  scene.add(ring);ring.rotation.x=-Math.PI/2;ring.visible=false
  const inside=(p,d=0)=>Number.isFinite(p.x+p.y+p.z)&&p.x>=xmin+d&&p.x<=xmax-d&&p.z>=zmin+d&&p.z<=zmax-d&&p.y>=-.2&&p.y<=ceiling
- function support(p,d){
+ function support(p,d,drop){
   let y=0
   for(const [a,b,c,e,h] of surfaces)
-   if(p.x>a-d&&p.x<b+d&&p.z>c-d&&p.z<e+d)y=Math.max(y,h)
+   if(p.x>a-d&&p.x<b+d&&p.z>c-d&&p.z<e+d){
+    if(drop&&(p.x<a+d||p.x>b-d||p.z<c+d||p.z>e-d))return null
+    y=Math.max(y,h)
+   }
   return y
  }
  function persist(){
@@ -516,7 +769,8 @@ function objetosA1(zone,bounds,surfaces){
  function place(i,p,drop){
   const {radius:d,height:h,object}=i
   if(!inside(p,d))return false
-  const y=support(p,d)
+  const y=support(p,d,drop)
+  if(y===null)return false
   const base=drop?y:Math.min(ceiling-h,Math.max(y,p.y))
   for(const b of fixed)if(base<b.max.y&&base+h>b.min.y&&p.x>b.min.x-d&&p.x<b.max.x+d&&p.z>b.min.z-d&&p.z<b.max.z+d)return false
   for(const j of items)if(j!==i){
@@ -751,7 +1005,7 @@ function clearPath(a,b){
  const level=rooms[index][3]
  for(let i=1;i<=steps;i++){
   const x=a.x+(b.x-a.x)*i/steps,z=a.z+(b.z-a.z)*i/steps
-  if(level===0&&habitat?.profile>=0&&Math.hypot(x-4.35,z-1.52)<.44)return false
+  if(level===0&&habitat?.profile>=0&&habitat.robot&&Math.hypot(x-habitat.robot.position.x,z-habitat.robot.position.z)<.44)return false
   if(level===0&&Math.abs(x-5.68)<.45&&Math.abs(z-2.77)<.5)return false
   if(inStair(x,z)||!free(x,z,level))return false
   if(doorObjs.some(d=>d.lvl===level&&!d.open&&Math.hypot(x-d.x,z-d.z)<.34))return false
@@ -1132,9 +1386,11 @@ wrist.renderOrder=9998
 scene.add(wrist)
 wrist.visible=false
 let menuOpen=false,pressed=false,before=0,mapOpen=false
-let contextoXR=false
+let contextoXR=false,audioMenu=false,extraMenu=false
 function actions(){
  if(contextoXR)return contexto.wristRows()
+ if(audioMenu)return audioA5.rows()
+ if(extraMenu)return [['Audio',()=>{audioA5.start();audioMenu=true}],[habitat.follow.textContent,()=>habitat.follow.click()],['Métricas',()=>$('stats').click()],['Volver',()=>{extraMenu=false}]]
  return [
  ['Giro · '+comfort.selectedOptions[0].text,()=>cycle(comfort)],
  [heightSelect.value==='0'?'De pie · real':'Sentado · '+heightSelect.value+' m',()=>cycle(heightSelect)],
@@ -1143,7 +1399,7 @@ function actions(){
  ['Mapa · '+rooms[index][2],()=>{mapOpen=true}],
  ['Cambiar cubierta',changeDeck],
  ['Luz · '+$('ambiente').selectedOptions[0].text,()=>{const el=$('ambiente');el.selectedIndex=(el.selectedIndex+1)%5;el.onchange()}]]),
- ['Métricas',()=>$('stats').click()],
+ ['Audio · Luis · métricas',()=>{extraMenu=true}],
  ['Cerrar menú',()=>setMenu(false)],
  ['Salir de VR',()=>session?.end()]
  ]
@@ -1173,7 +1429,7 @@ function drawMenu(){
  })
  textureMenu.needsUpdate=true
 }
-function setMenu(v){if(!v)contextoXR=false;menuOpen=v;mapOpen=false;wrist.visible=v;drawMenu()}
+function setMenu(v){if(!v)contextoXR=audioMenu=extraMenu=false;menuOpen=v;mapOpen=false;wrist.visible=v;drawMenu()}
 $('options').onclick=()=>{cycle(comfort)}
 $('options').textContent='Cambiar giro'
 function wristHit(){
@@ -1246,8 +1502,8 @@ function conectarMesa(){window.vajillaA1?.then(async objects=>{
 })}
 if(window.vajillaA1)conectarMesa()
 else window.addEventListener('load',conectarMesa,{once:true})
-const habitat=estancias(),entrada=entradaUniversal()
-if(new URLSearchParams(location.search).has('test'))window.testA3={habitat,entrada,r,scene,cam,rig,visit,rooms,move}
+const habitat=estancias(),entrada=entradaUniversal(),audioA5=ambienteNave(),zonas=zonasVisita()
+if(new URLSearchParams(location.search).has('test'))window.testA3={habitat,entrada,r,scene,cam,rig,visit,rooms,move,zonas,audioA5}
 const clock=new T.Clock()
 r.setAnimationLoop((time,frame)=>{
  adjustHeight(frame)
@@ -1256,6 +1512,8 @@ r.setAnimationLoop((time,frame)=>{
  showLinks()
  drive(time)
  habitat.update(time)
+ zonas.update()
+ audioA5.update(time)
  comedorA1?.update()
  contexto?.update(time)
  inputs()
