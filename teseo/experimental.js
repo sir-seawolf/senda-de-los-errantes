@@ -159,16 +159,126 @@ function display(){
  const p=ship.position,v=delta.copy(p).negate().applyAxisAngle(new T.Vector3(0,1,0),-ship.rotation.y)
  g.fillStyle='#061621';g.fillRect(0,0,1024,256)
  g.fillStyle='#ffc170';g.font='bold 31px monospace';g.fillText('STEELFANG    /    '+(parked?'ESTACIONADO':warning?'LÍMITE':'VUELO LIBRE'),32,45)
- g.fillStyle='#9eeeff';g.font='bold 55px monospace';g.fillText(vel.length().toFixed(1)+' m/s',32,127);g.fillText(Math.round(p.length())+' m',382,127)
- g.font='28px monospace';g.fillText('VELOCIDAD          A EP-7',32,168)
- g.fillStyle='#ffc170';g.fillText(parked?'GATILLO D: VOLAR   I: BAJAR':'A FRENO · B INICIO · GAT. I FIN',32,226)
+ g.fillStyle='#9eeeff';g.font='bold 55px monospace';g.fillText(vel.length().toFixed(1)+' m/s',32,127);g.fillText(Math.round(p.distanceTo(new T.Vector3(23,8,-86)))+' m',382,127)
+ g.font='28px monospace';g.fillText('VELOCIDAD          A BALIZA',32,168)
+ g.fillStyle='#ffc170';g.fillText(destino.landed?'EP-7 · GATILLO D: BAJAR':parked?'GATILLO D: VOLAR   I: BAJAR':destino.hint(),32,226)
  g.strokeStyle='#4c9fae';g.beginPath();g.arc(864,128,100,0,7);g.stroke()
  const a=Math.atan2(v.x,-v.z)
  g.fillText('▲',856,136);g.fillStyle='#7dffdb';g.fillText('EP7',840+74*Math.sin(a),137-74*Math.cos(a));map.needsUpdate=true
 }
 
+// Coordenadas métricas del exterior. Escena compartida, detalle de estancia local.
+function escalaOrbital(){
+ const lip=-50*.82*Math.sqrt(1-(28/50)**2)-.5
+ const gate=new T.Vector3(23,8,-86),pad=new T.Vector3(23,1.65,lip+6)
+ const p=ship.position,exit=pad.clone().add(new T.Vector3(-3.9,0,0))
+ const stats={}
+ let zone,craft,route=[],walking=false,landed=false,error='',clockStart
+ const near=()=>p.distanceTo(exit)<1.9
+ function release(){
+  if(zone){
+   scene.remove(zone)
+   const owned=new Set()
+   zone.traverse(o=>{if(o.geometry&&o.geometry!==unit)owned.add(o.geometry)})
+   owned.forEach(x=>x.dispose())
+   zone=craft=null
+  }
+ }
+ function prepare(){
+  if(zone)return true
+  const start=performance.now()
+  try{
+   zone=new T.Group()
+   const cm=c=>new T.MeshStandardMaterial({color:c}),M={glass:basic(0x295970),frame:steel,dark:black}
+   function steelfang(x,z){ const g=new THREE.Group(), add=(geo,m,a,b,c,rx,ry,rz)=>{ const o=new THREE.Mesh(geo,m); o.position.set(a,b,c); o.rotation.set(rx||0,ry||0,rz||0); g.add(o); return o; };
+  const F=cm(0x6b6f72), D=cm(0x4b4440), C=cm(0x9a7b3a); add(new THREE.BoxGeometry(4.2,0.9,1.3),F,0,1.1,0,0.05,0,0.04); add(new THREE.ConeGeometry(0.65,1.4,4),F,-2.75,1.1,0,0,Math.PI/4,Math.PI/2);
+  add(new THREE.BoxGeometry(1.0,0.5,0.8),M.glass,-1.2,1.65,0); add(new THREE.BoxGeometry(1.05,0.08,0.85),M.frame,-1.2,1.4,0);
+  add(new THREE.BoxGeometry(1.6,0.12,2.2),D,0.6,1.0,1.5,0.15,0,0); add(new THREE.BoxGeometry(1.1,0.12,1.4),D,0.9,1.15,-1.1,-0.4,0,0.1);
+  [[1.4],[-1.4]].forEach(([zz])=>add(new THREE.CylinderGeometry(0.06,0.06,1.6,8),M.dark,-0.6,0.95,zz*0.75,0,0,Math.PI/2));
+  [0.3,-0.3].forEach(zz=>add(new THREE.CylinderGeometry(0.28,0.34,0.7,14),M.dark,2.3,1.15,zz,0,0,Math.PI/2)); add(new THREE.BoxGeometry(0.6,0.05,1.3),C,0.2,1.56,0);
+  add(new THREE.BoxGeometry(1.2,0.3,0.05),cm(0x2a2a2a),0.5,1.0,0.66,0,0,0.3); [[-1.5,0.5],[1.5,0.5],[-1.5,-0.5],[1.5,-0.5]].forEach(([a,c])=>add(new THREE.BoxGeometry(0.1,0.65,0.1),M.frame,a,0.33,c));
+  g.position.set(x,0,z); g.rotation.y=0.5; return g;}
+   craft=steelfang(pad.x,pad.z)
+   craft.rotation.y=Math.PI/2
+   craft.visible=false;zone.add(craft)
+   const lamp=new T.PointLight(0xffdfae,1.65,22)
+   lamp.position.set(21,6,pad.z);zone.add(lamp)
+   function strip(x,z,w,d,m){
+    const o=new T.Mesh(unit,m);o.scale.set(w,.02,d);o.position.set(x,m===steel ? .01 : .031,lip+z);zone.add(o)
+   }
+   strip(21,12,13.8,23.9,steel)
+   for(const side of [-1,1]){
+    for(let i=1;i<12;i+=2)strip(23+side*3.4,i,.09,1,gold)
+    strip(23+side*3.1,6,.045,7,basicLane)
+   }
+   for(let i=0;i<6;i++)strip(18,3+i*2,1.1,.18,gold)
+   scene.add(zone);error='';stats.prepareMs=performance.now()-start
+   return true
+  }catch(e){release();error='Fallo de muelle · reintentar o salir';console.warn(e);return false}
+ }
+ function assist(manual=false){
+  if(route.length||landed||!prepare())return false
+  if(p.z> -76 && !(manual&&p.distanceTo(gate)<=6)){error='Vuelve al frente · Z ≤ −76';return false}
+  if(manual&&(p.distanceTo(gate)>6||vel.length()>5)){error='Acércate a 6 m y frena';return false}
+  error='';warning=false;vel.setScalar(0);clockStart=0
+  route=[gate,new T.Vector3(23,8,lip-6),new T.Vector3(23,4,lip+6),pad]
+  return true
+ }
+ function step(dt){
+  if(!route.length)return false
+  clockStart+=dt
+  const d=route[0].clone().sub(p),dist=d.length()
+  ship.quaternion.rotateTowards(new T.Quaternion(0,1,0,0),dt*1.1)
+  vel.copy(d.normalize()).multiplyScalar(Math.min([0,1.5,4,10,22][route.length],dist/Math.max(.001,dt)))
+  p.addScaledVector(vel,dt)
+  if(p.distanceTo(route[0])<.001){
+   p.copy(route.shift())
+   if(!route.length){landed=true;vel.setScalar(0);stats.simulatedSeconds=+clockStart.toFixed(2)}
+  }
+  return true
+ }
+ function walk(on){
+  if(!landed||(!on&&!near()))return false
+  walking=on;keys.clear();center=true
+  ship.children.forEach(o=>{if(o!==seat)o.visible=!on})
+  craft.visible=on;p.copy(on?exit:pad);ship.rotation.set(0,on?-Math.PI/2:Math.PI,0)
+  return true
+ }
+ function stroll(dt,game){
+  let x=key('KeyD')-key('KeyA'),z=key('KeyS')-key('KeyW'),yaw=key('KeyE')-key('KeyQ')
+  for(const src of session?.inputSources||[]){
+   if(!src.gamepad)continue
+   const [a,b]=src.gamepad.axes.slice(-2)
+   if(src.handedness==='left'){x=axis(a);z=axis(b)}
+   else yaw=axis(a)
+  }
+  if(game){x+=axis(game.axes[0]);z+=axis(game.axes[1]);yaw+=axis(game.axes[2])}
+  ship.rotation.y-=yaw*dt*1.35
+  delta.set(x,0,z).clampLength(0,1).applyQuaternion(ship.quaternion).multiplyScalar(dt*1.65)
+  const safe=(x,z)=>x>16&&x<27.4&&z>lip+.8&&z<lip+20&&(Math.abs(x-pad.x)>3||Math.abs(z-pad.z)>3.8)
+  if(safe(p.x+delta.x,p.z))p.x+=delta.x
+  if(safe(p.x,p.z+delta.z))p.z+=delta.z
+ }
+ function reset(){
+  if(walking){p.copy(exit);walk(false)}
+  route=[];landed=walking=false;error=''
+  if(craft)craft.traverse(o=>{if(o.material&&![steel,black].includes(o.material))o.material.dispose()})
+  release()
+ }
+ function hint(){
+  if(walking)return near()?'EP-7 · Embarcar':'EP-7 · Vuelve a la franja junto al ala'
+  if(landed)return 'EP-7 · Desembarcar'
+  if(route.length)return 'EP-7 · Descenso guiado · '+Math.round(p.distanceTo(pad))+' m'
+  const d=gate.clone().sub(p).applyQuaternion(ship.quaternion.clone().invert())
+  return (error?error+' · ':'')+'Baliza '+Math.round(d.length())+' m · '+(d.x<0?'←':'→')+Math.round(Math.abs(d.x))+' '+(d.y<0?'↓':'↑')+Math.round(Math.abs(d.y))+(d.z>0?' detrás':'')
+ }
+ return {prepare,assist,step,walk,stroll,reset,hint,stats,near,get landed(){return landed},get walking(){return walking},get guiding(){return !!route.length}}
+}
+const basicLane=M.green,destino=escalaOrbital()
+
+
 function park(){
- home();keys.clear();center=true;warning=false;next=0;parked=true
+ destino.reset();home();keys.clear();center=true;warning=false;next=0;parked=true
 }
 function render(time,frame,dt,stopped,xr,padB){
  session=xr
@@ -187,11 +297,12 @@ function render(time,frame,dt,stopped,xr,padB){
    center=false
   }
  }
- if(!parked)controls(dt,padB)
+ if(destino.walking)destino.stroll(dt,padB)
+ else if(!parked&&!destino.landed&&!destino.step(dt))controls(dt,padB)
  if(time>next){display();next=time+100}
  r.render(scene,cam)
 }
-return {render,park,home,keys,ship,vel,launch(){parked=false;next=0}}
+return {render,park,home,keys,ship,vel,destino,launch(){parked=false;next=0;destino.prepare()}}
 }
 
 // Separar los volúmenes opacos del casco de los elementos que pueden desaparecer.
@@ -279,17 +390,23 @@ function transporte({acceso,crear,alSalir}){
  document.body.append(tools)
  tools.hidden=true
  function park(){
-  if(perfil!=='pilotaje')return
+  if(!['pilotaje','ep7','atracado'].includes(perfil))return
   vehiculo.park()
   perfil='estacionado';paint()
  }
  function leave(force=false){
   if(perfil==='exploracion'||(!force&&perfil!=='estacionado'))return false
-  vehiculo.keys.clear();perfil='exploracion';tools.hidden=true
+  vehiculo.park();vehiculo.keys.clear();perfil='exploracion';tools.hidden=true
   $('a3bar').style.visibility='';keys.clear();alSalir()
   return true
  }
  function launch(){
+  const d=vehiculo.destino
+  if(perfil==='pilotaje'){d.assist();return}
+  if(perfil==='atracado'||perfil==='ep7'){
+   if(d.walk(perfil==='atracado')){perfil=d.walking?'ep7':'atracado';paint()}
+   return
+  }
   if(perfil!=='estacionado')return
   vehiculo.launch();perfil='pilotaje';paint()
  }
@@ -301,10 +418,17 @@ function transporte({acceso,crear,alSalir}){
    b.style.cssText='padding:10px;background:#193b46;color:#a6eee4;border:1px solid #649495;touch-action:none'
    tools.append(b);b.onclick=fn;return b
   }
+  if(!parked){
+   tools.replaceChildren()
+   const info=document.createElement('span');info.id='navEP';tools.append(info)
+   if(perfil==='atracado')add('Desembarcar · Intro',launch)
+   else if(perfil==='ep7')add('Embarcar · Intro',launch)
+   else{add('Asistencia · Intro',launch);add('Aterrizar · L',()=>vehiculo.destino.assist(true))}
+  }
   if(parked){
    add('Iniciar · Intro',launch);add('Bajar · Esc',()=>leave())
   }else{
-   for(const [text,code] of [['←','KeyA'],['↑','KeyW'],['↓','KeyS'],['→','KeyD'],['↶','KeyQ'],['↷','KeyE'],['+','KeyR'],['−','KeyF'],['Freno','Space']]){
+   if(perfil!=='atracado')for(const [text,code] of [['←','KeyA'],['↑','KeyW'],['↓','KeyS'],['→','KeyD'],['↶','KeyQ'],['↷','KeyE'],['+','KeyR'],['−','KeyF'],['Freno','Space']]){
     const b=add(text,null)
     b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);vehiculo.keys.add(code)}
     b.onlostpointercapture=()=>vehiculo.keys.delete(code)
@@ -328,8 +452,9 @@ function transporte({acceso,crear,alSalir}){
   else if(!e.repeat){
    if(e.code==='Escape')perfil==='estacionado'?leave():park()
    else if(e.code==='Enter')launch()
-   else if(e.code==='Home')vehiculo.home()
-   else if(perfil==='pilotaje')vehiculo.keys.add(e.code)
+   else if(e.code==='Home'&&perfil==='pilotaje'&&!vehiculo.destino.guiding)vehiculo.home()
+   else if(e.code==='KeyL'&&perfil==='pilotaje')vehiculo.destino.assist(true)
+   else if(perfil==='pilotaje'||perfil==='ep7')vehiculo.keys.add(e.code)
   }
  }
  for(const evt of ['keydown','keyup'])window.addEventListener(evt,keyboard,true)
@@ -355,7 +480,10 @@ function transporte({acceso,crear,alSalir}){
    old=b
   }
   if(perfil==='exploracion')return false
-  vehiculo.render(t,frame,dt,perfil==='estacionado',session,pad)
+  vehiculo.render(t,frame,dt,perfil==='estacionado'||perfil==='atracado',session,pad)
+  if(perfil==='pilotaje'&&vehiculo.destino.landed){perfil='atracado';paint()}
+  const info=tools.querySelector('#navEP')
+  if(info&&info.textContent!==vehiculo.destino.hint())info.textContent=vehiculo.destino.hint()
   return true
  }
  return {enter,leave,launch,park,tick,get perfil(){return perfil},get vehiculo(){return vehiculo}}
