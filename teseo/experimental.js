@@ -1,3 +1,145 @@
+// Definiciones independientes de las instancias de Three y del guardado.
+const fichasA12={
+ taza_teseo:{nombre:'Taza del Teseo',detalle:'Esmalte con el emblema de la nave.',contenidos:[
+  {tipo:'capítulo',titulo:'7 · Ruinas y sombras',url:'https://elpeciodeseawolf.blogspot.com/2025/10/ruinas-y-sombras.html'}]},
+ vaso:{nombre:'Vaso',detalle:'Vaso de la mesa del comedor.'},
+ termo:{nombre:'Termo',detalle:'Tapón con cierre. Utilizar alterna entre abierto y cerrado.'},
+ consola:{nombre:'Consola del comedor',detalle:'Cubierta inferior · paso del comedor al pasillo.'}
+}
+const modosA2=['cerrada','abierta','bloqueada','averiada','acceso restringido']
+function estadoInteractivo(id,defaults){
+ const key='senda.contexto.1.'+id
+ const data={...defaults}
+ try{
+  const saved=JSON.parse(localStorage.getItem(key))
+  for(const k in defaults)if(typeof saved?.[k]===typeof defaults[k])data[k]=saved[k]
+ }catch{}
+ function emitir(accion){
+  window.dispatchEvent(new CustomEvent('senda:evento',{detail:{tipo:'interaccion',id,accion,estado:{...data}}}))
+ }
+ return {data,emitir,cambiar(accion,patch){
+  Object.assign(data,patch)
+  try{localStorage.setItem(key,JSON.stringify(data))}catch{}
+  emitir(accion)
+ }}
+}
+function puertaInteractiva(id,ocupada){
+ const s=estadoInteractivo(id,{modo:'cerrada'})
+ if(!modosA2.includes(s.data.modo))s.data.modo='cerrada'
+ return {get modo(){return s.data.modo},orden(modo,diagnostico=false){
+  if(!modosA2.includes(modo))return 'Orden desconocida'
+  if(!diagnostico&&(!modosA2.slice(0,2).includes(s.data.modo)||!modosA2.slice(0,2).includes(modo)))return 'Paso denegado · '+s.data.modo
+  if(modo!=='abierta'&&ocupada())return 'Umbral ocupado'
+  s.cambiar('puerta',{modo})
+  return 'Puerta · '+modo
+ }}
+}
+function conectarContexto(api,door,consoleModel){
+ const panel=document.createElement('section')
+ panel.style.cssText='padding:6px;border-top:1px solid #599;line-height:1.5'
+ document.querySelector('#xrbar').prepend(panel)
+ const term=estadoInteractivo('comedor.termo',{abierto:false})
+ const port=puertaInteractiva('comedor.paso',()=>cerca(.53,.82))
+ let focus=null,info='',audio,last=0,progress=port.modo==='abierta'?1:0
+ function cerca(dx=1.95,dz=1.8){
+  const p=head()
+  return deck===0&&Math.abs(p.x-door.x)<dx&&Math.abs(p.z-door.z)<dz
+ }
+ function sonido(){
+  try{
+   audio??=new AudioContext()
+   audio.resume().catch(()=>{})
+   const osc=audio.createOscillator(),gain=audio.createGain(),t=audio.currentTime
+   osc.frequency.setValueAtTime(310,t);osc.frequency.exponentialRampToValueAtTime(port.modo==='abierta'?620:155,t+.22)
+   gain.gain.setValueAtTime(.035,t);gain.gain.exponentialRampToValueAtTime(.0001,t+.25)
+   osc.connect(gain).connect(audio.destination);osc.start();osc.stop(t+.26)
+  }catch{}
+ }
+ function orden(m,prueba=false){
+  const prev=port.modo
+  info=port.orden(m,prueba)
+  if(prev!==port.modo)sonido()
+  render()
+ }
+ function mostrar(id){
+  focus=id;info='';render()
+  if(session){contextoXR=true;setMenu(true)}
+ }
+ function cerrar(){focus=null;info='';contextoXR=false;render();if(menuOpen)setMenu(false)}
+ function choices(){
+  if(!focus)return []
+  const f=fichasA12[focus]
+  const say=text=>{info=text;render()}
+  const list=[['Examinar',()=>say(f.detalle)]]
+  if(focus==='consola'){
+   list.push(['Activar · '+(port.modo==='abierta'?'cerrar':'abrir'),()=>orden(port.modo==='abierta'?'cerrada':'abierta')],
+    ['Información',()=>say('Cubierta inferior · comedor ↔ pasillo')],
+    ['Simular bloqueo',()=>orden('bloqueada',true)],['Simular avería',()=>orden('averiada',true)],
+    ['Simular restricción',()=>orden('acceso restringido',true)],['Restablecer',()=>orden('cerrada',true)])
+  }else{
+   list.push(['Información',()=>say(f.nombre+' · '+(api.active?'en mano':'depositado'))])
+   if(focus==='termo')list.push(['Utilizar · '+(term.data.abierto?'cerrar':'abrir'),()=>{
+    term.cambiar('utilizar',{abierto:!term.data.abierto});say(term.data.abierto?'Termo abierto':'Termo cerrado')
+   }])
+   if(!session)list.push([api.active?'Depositar':'Agarrar',()=>{api.toggle(focus);render()}])
+   for(const c of f.contenidos||[])list.push([c.tipo+' '+c.titulo,()=>{
+    if(c.url&&new URL(c.url,location.href).protocol==='https:'){
+     if(session){say('Sal de VR para leer en el navegador');return}
+     window.open(c.url,'_blank','noopener,noreferrer')
+    }else say(c.texto||c.titulo)
+   }])
+  }
+  return [...list,['Cerrar panel',cerrar]]
+ }
+ function title(){return focus==='consola'?'Puerta · '+port.modo:fichasA12[focus]?.nombre||''}
+ function render(){
+  panel.replaceChildren()
+  if(!focus){panel.hidden=true;return}
+  panel.hidden=false
+  const heading=document.createElement('div')
+  heading.textContent=title()+' · '+info
+  panel.append(heading)
+  for(const [text,fn] of choices()){
+   const b=document.createElement('button');b.textContent=text;b.onclick=fn;panel.append(b)
+  }
+  if(contextoXR)drawMenu()
+ }
+ function wristRows(){return [[info||title(),()=>{}],...choices()]}
+ function target(){
+  if(cerca()&&ray.intersectObjects([door.leaf.parent,consoleModel].filter(Boolean),true).length)return ()=>mostrar('consola')
+  if(session){
+   const item=api.pick(ray)
+   if(item)return ()=>mostrar(item.id)
+  }
+ }
+ function update(time){
+  if(port.modo!=='abierta'&&cerca(.43,.75)&&progress>.85)orden('abierta',true)
+  const dt=Math.max(0,Math.min(.1,(time-last)/1000));last=time
+  progress=T.MathUtils.clamp(progress+(port.modo==='abierta'?1:-1)*dt*1.6,0,1)
+  door.leaf.position.x=progress*1.08
+  door.leaf.visible=progress<1
+  door.open=Number(progress>.96)
+  if(focus==='consola'&&!cerca()||focus&&focus!=='consola'&&!api.reachable(focus))cerrar()
+  button.hidden=!cerca()
+ }
+ const button=document.createElement('button')
+ button.textContent='Consola · paso';button.onclick=()=>mostrar('consola')
+ document.querySelector('#xrbar').append(button)
+ const shortcut=document.createElement('button')
+ shortcut.textContent='Ir a consola'
+ shortcut.onclick=()=>{
+  if(session)return
+  visit(rooms.findIndex(a=>a[0]==='com'));rig.rotation.set(0,0,0);move(4.85,3.65)
+  rig.updateMatrixWorld(true);cam.lookAt(6,1,3.15);mostrar('consola')
+ }
+ button.after(shortcut)
+ api.onSelect=i=>{if(i&&!session)mostrar(i.id);else if(focus)cerrar()}
+ api.refresh=render
+ door.contextual=true
+ render();update(performance.now())
+ return {target,update,wristRows,mostrar,port,door,orden,api}
+}
+
 // A1. Coordenadas en metros. Las instancias registradas conservan el pivote inferior.
 function objetosA1(zone,bounds,surfaces){
  const items=[],fixed=[],hands=[leftHand,otherHand],canvas=r.domElement
@@ -41,6 +183,7 @@ function objetosA1(zone,bounds,surfaces){
  function selectItem(i){
   selected=i;store.hidden=!i
   label.textContent=i?' · '+i.text+' ':''
+  api.onSelect?.(i)
  }
  function clear(a,b){
   if(!inside(a)||!inside(b))return false
@@ -63,12 +206,17 @@ function objetosA1(zone,bounds,surfaces){
   const center=i.object.position.clone();center.y+=i.height/2
   if(!clear(head(),center)||!clear(p,center))return false
   active=i;owner=who;selectItem(i)
+  notify(i,'agarrar')
   return true
  }
  function release(who,recover=false){
   if(!active||owner!==who)return false
   if(recover||!place(active,active.object.position,true))active.object.position.copy(active.home)
-  active=owner=null;persist();return true
+  const i=active
+  active=owner=null;persist();notify(i,recover?'recuperar':'depositar');api.refresh?.();return true
+ }
+ function notify(i,accion){
+  window.dispatchEvent(new CustomEvent('senda:evento',{detail:{tipo:'interaccion',id:zone+'.'+i.id,accion,posicion:i.object.position.toArray()}}))
  }
  function reset(){
   active=owner=null
@@ -117,6 +265,7 @@ function objetosA1(zone,bounds,surfaces){
   ray.setFromCamera({x:2*(e.clientX-b.left)/b.width-1,y:1-2*(e.clientY-b.top)/b.height},cam)
  }
  canvas.addEventListener('pointerdown',e=>{
+  if(owner==='carry'){release(owner);e.stopImmediatePropagation();return}
   if(session||!e.isPrimary||e.button!==0||active||!inside(head()))return
   project(e)
   const hit=ray.intersectObjects(items.map(i=>i.object),true)[0]
@@ -128,7 +277,7 @@ function objetosA1(zone,bounds,surfaces){
   }
  },true)
  canvas.addEventListener('pointermove',e=>{
-  if(owner!==e.pointerId)return
+  if(owner!==e.pointerId&&owner!=='carry')return
   project(e)
   const p=ray.ray.intersectPlane(plane,new T.Vector3())
   if(p&&head().distanceTo(p)<2.35){p.y+=.12;place(active,p,false)}
@@ -139,7 +288,7 @@ function objetosA1(zone,bounds,surfaces){
  },true)
  function update(){
   if(active&&(!inside(head())||menuOpen||head().distanceTo(active.object.position)>2.5))recover()
-  if(active&&typeof owner!=='number'){
+  if(active&&typeof owner!=='number'&&owner!=='carry'){
    const p=owner.localToWorld(new T.Vector3(-.05,-.05,-.035))
    if(!owner.visible||!inside(p))recover()
    else place(active,p,false)
@@ -152,7 +301,20 @@ function objetosA1(zone,bounds,surfaces){
   ring.visible=!!focus
   if(focus){ring.position.copy(focus.object.position);ring.position.y+=.004}
  }
- const api={register,restore,update,reset,block:o=>fixed.push(new T.Box3().setFromObject(o))}
+ function reachable(id){
+  const i=items.find(i=>i.id===id)
+  return i&&inside(head())&&head().distanceTo(i.object.position)<2.35
+ }
+ function pick(ray){
+  const h=ray.intersectObjects(items.map(i=>i.object),true)[0]
+  return h&&items.find(i=>i.object.getObjectById(h.object.id)&&reachable(i.id)&&clear(head(),h.point))
+ }
+ function toggle(id){
+  if(owner==='carry')return release(owner)
+  const i=items.find(i=>i.id===id)
+  if(i&&take(i,'carry',i.object.position))plane.constant=-i.object.position.y
+ }
+ const api={register,restore,update,reset,reachable,pick,toggle,get active(){return active},block:o=>fixed.push(new T.Box3().setFromObject(o))}
  if(new URLSearchParams(location.search).has('test'))
   window.testA1={items,take,release,place,reset,head,cam,rig,nearest,update,hands,clear,get active(){return active}}
  return api
@@ -236,6 +398,7 @@ function clearPath(a,b){
  const level=rooms[index][3]
  for(let i=1;i<=steps;i++){
   const x=a.x+(b.x-a.x)*i/steps,z=a.z+(b.z-a.z)*i/steps
+  if(level===0&&Math.abs(x-5.68)<.45&&Math.abs(z-2.77)<.5)return false
   if(inStair(x,z)||!free(x,z,level))return false
   if(doorObjs.some(d=>d.lvl===level&&!d.open&&Math.hypot(x-d.x,z-d.z)<.34))return false
  }
@@ -348,6 +511,7 @@ function navigate(){
  if(last.distanceToSquared(p)<.04)return
  last.copy(p)
  doorObjs.forEach(d=>{
+ if(d.contextual)return
  const open=d.lvl===rooms[index][3]&&Math.hypot(p.x-d.x,p.z-d.z)<1.9
  d.open=Number(open)
  d.leaf.visible=!open
@@ -399,6 +563,7 @@ function climb(link){
 const previousHit=hit
 hit=function(){
  ray.camera=cam
+ const action=contexto?.target();if(action)return action
  for(const link of links){
  if(link.sign.visible&&ray.intersectObject(link.sign).length)return link
  }
@@ -613,7 +778,9 @@ wrist.renderOrder=9998
 scene.add(wrist)
 wrist.visible=false
 let menuOpen=false,pressed=false,before=0,mapOpen=false
+let contextoXR=false
 function actions(){
+ if(contextoXR)return contexto.wristRows()
  return [
  ['Giro · '+comfort.selectedOptions[0].text,()=>cycle(comfort)],
  [heightSelect.value==='0'?'De pie · real':'Sentado · '+heightSelect.value+' m',()=>cycle(heightSelect)],
@@ -652,7 +819,7 @@ function drawMenu(){
  })
  textureMenu.needsUpdate=true
 }
-function setMenu(v){menuOpen=v;mapOpen=false;wrist.visible=v;drawMenu()}
+function setMenu(v){if(!v)contextoXR=false;menuOpen=v;mapOpen=false;wrist.visible=v;drawMenu()}
 $('options').onclick=()=>{cycle(comfort)}
 $('options').textContent='Cambiar giro'
 function wristHit(){
@@ -660,7 +827,7 @@ function wristHit(){
  if(mapOpen)return ()=>{mapOpen=false;drawMenu()}
  const h=ray.intersectObject(wrist)[0]
  if(!h)return ()=>{}
- const action=actions()[Math.min(8,Math.floor((1-h.uv.y)*9))][1]
+ const action=actions()[Math.min(8,Math.floor((1-h.uv.y)*9))]?.[1]||(()=>{})
  return ()=>{action();drawMenu()}
 }
 r.xr.addEventListener('sessionend',()=>setMenu(false))
@@ -711,8 +878,15 @@ function drive(time){
 }
 
 
-let comedorA1
-function conectarMesa(){window.vajillaA1?.then(objects=>{comedorA1=iniciarComedor(objects)})}
+let comedorA1,contexto
+function conectarMesa(){window.vajillaA1?.then(async objects=>{
+ comedorA1=iniciarComedor(objects)
+ const door=doorObjs.find(d=>d.lvl===0&&d.x===6&&d.z===3.65)
+ if(!door)return
+ const model=await SENDA_PROPS.poner('nave','consola',5.68,0,2.77,-Math.PI/2,{par:scene})
+ contexto=conectarContexto(comedorA1,door,model)
+ if(location.search.includes('test'))window.testContexto={...contexto,clearPath}
+})}
 if(window.vajillaA1)conectarMesa()
 else window.addEventListener('load',conectarMesa,{once:true})
 const clock=new T.Clock()
@@ -723,6 +897,7 @@ r.setAnimationLoop((time,frame)=>{
  showLinks()
  drive(time)
  comedorA1?.update()
+ contexto?.update(time)
  inputs()
  r.render(scene,cam)
  sample(time)
