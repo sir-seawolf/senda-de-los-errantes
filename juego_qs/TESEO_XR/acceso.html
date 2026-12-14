@@ -1,0 +1,52 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teseo · La Senda de los Errantes</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% 20%,#193844,#091419 70%);color:#e6eeed;font:17px system-ui;min-height:100svh;display:grid;place-items:center}
+main{width:min(90%,32rem);padding:2rem 0}small{color:#f9ba72;letter-spacing:.15em}h1{font-size:clamp(52px,12vw,80px);margin:.1em 0;letter-spacing:.06em}p{color:#a7c7cb;margin:0 0 2rem}a,button{display:flex;width:100%;border:0;border-bottom:1px solid #406067;color:#c2f6ec;text-decoration:none;padding:1rem .7rem;align-items:center;font:inherit;justify-content:space-between;background:#0d222a}a:focus,a:hover{outline:2px solid #ffa65a;background:#223e45}button:disabled{color:#869ca1}span{font-size:.8rem}footer a{background:none;font-size:.88rem;margin-top:1rem}
+</style>
+<script>
+const params=new URLSearchParams(location.search)
+if(params.has('zona')||params.has('test')||params.has('prueba')||location.hash){
+ document.body.hidden=true
+ const page=new DOMParser().parseFromString(/*RECORRIDO*/,'text/html')
+ const scripts=[...page.scripts]
+ scripts.forEach(s=>s.remove())
+ const props=scripts.findIndex(s=>s.src.endsWith('/props.js'))
+ if(props>2)scripts.splice(2,0,...scripts.splice(props,1))
+ document.documentElement.replaceChildren(page.head,page.body)
+ ;(async()=>{
+  for(const src of scripts){
+   const el=document.createElement('script')
+   if(src.type)el.type=src.type
+   if(src.src){
+    el.src=src.src
+    await new Promise((ok,fail)=>{el.onload=ok;el.onerror=fail;document.body.append(el)})
+   }else{el.textContent=src.textContent;document.body.append(el)}
+  }
+
+ })().catch(()=>{document.body.innerHTML='<a style="display:block!important;color:white;padding:2em" href="?zona=hangar">Error de carga · Reintentar</a>'})
+}else document.addEventListener('DOMContentLoaded',()=>{
+ const links=[...document.links]
+ links[0].focus()
+ let held=false
+ function pad(){
+  const p=Array.from(navigator.getGamepads?.()||[]).find(p=>p?.mapping==='standard')
+  if(p){
+   const b=p.buttons,step=b[13].pressed||p.axes[1]>.6?1:b[12].pressed||p.axes[1]<-.6?-1:0
+   if(!held&&step)links[(links.indexOf(document.activeElement)+step+links.length)%links.length].focus()
+   if(!held&&b[0].pressed&&links.includes(document.activeElement))document.activeElement.click()
+   held=!!step||b[0].pressed
+  }
+  requestAnimationFrame(pad)
+ }
+ pad()
+})
+</script>
+<body><main><small>LA SENDA DE LOS ERRANTES</small><h1>TESEO</h1><p>Exploración a bordo · Canal experimental</p>
+<button disabled>Continuar <span>Guardado de viaje pendiente</span></button>
+<a href="?zona=comedor">Explorar <span>Comedor →</span></a>
+<button disabled>Aventuras <span>En preparación</span></button>
+<a href="?zona=hangar">Simulaciones <span>Steelfang · EP-7 →</span></a>
+<a href="?zona=entrenamiento">Entrenamiento <span>Drones y Arcanitas →</span></a>
+<a href="?zona=ajustes">Configuración <span>Brazal →</span></a>
+<footer><a href="xr.html">Versión estable ↗</a></footer></main></body></html>

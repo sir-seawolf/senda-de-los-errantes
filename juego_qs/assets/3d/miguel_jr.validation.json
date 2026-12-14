@@ -39,8 +39,8 @@
   "rigScale": 1.0105,
   "biblioteca": {
     "paquetes": 8,
-    "clips": 83,
-    "bytes": 6097788
+    "clips": 84,
+    "bytes": 6173368
   },
   "cloneTest": "2 esqueletos y mixers independientes",
   "noSkeletonUtils": "1 GLB + 1 figura sencilla",

@@ -23,7 +23,7 @@
   else raiz.SENDA_COMBATE = fabrica(raiz);
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (G) {
   'use strict';
-  var VERSION = '1.4.0';
+  var VERSION = '1.5.0';
   var AGACHADO = { alto: 0.6, apoyo: 10 }, MEDIKIT_ALCANCE = 2, REUBICAR = 5; // agacharse y reubicarse entre asaltos: propuestas de Miguel (no están en el manual)
   var R = G.SENDA_REGLAS || null;
   function usarReglas(r) { R = r; }
@@ -254,7 +254,7 @@
   /** Prepara un combatiente a partir de su ficha de combate. */
   function combatiente(def) {
     var f = def.ficha, c = {
-      id: def.id || f.id, nombre: def.nombre || f.nombre, corto: def.corto || f.corto || f.nombre, bando: def.bando, jugador: !!def.jugador, canon: !!def.canon,
+      id: def.id || f.id, nombre: def.nombre || f.nombre, corto: def.corto || f.corto || f.nombre, bando: def.bando, jugador: !!def.jugador, local: def.local !== false, canon: !!def.canon,
       ficha: f, perfil: def.perfil || {}, obj: def.obj || null, pv: crearPV(f.pvBase), armaActiva: 0, activo: def.activo !== false, muerto: false,
       evasivo: 0, iluminado: 0, saltar: 0, posicionado: false, fijo: !!def.fijo, implanteCd: 0, esquivaTotal: false, municionGastada: 0, color: def.color
     };
@@ -286,13 +286,13 @@
           if (tw.paso) { tw.t += dt * velocidad; if (tw.paso(dt * velocidad) || tw.t > 15) { tweens.splice(j, 1); tw.res(); } continue; }
           tw.u = Math.min(1, tw.u + dt * velocidad / tw.dur); tw.fn(tw.u); if (tw.u >= 1) { tweens.splice(j, 1); if (tw.res) tw.res(); } }
       }
-      if (turnoJ) vigilarMovimiento();
+      if (turnoJ && turnoJ.c.local) vigilarMovimiento();
       if (interfaz) interfaz.tick(dt);
     }
     function tween(dur, fn) { return new Promise(function (res) { tweens.push({ dur: Math.max(0.01, dur), u: 0, fn: fn, res: res }); }); }
 
     // ---- posiciones ----
-    function pos(c) { if (c.jugador && E.posJugador) { var p = E.posJugador(); return { x: p.x, y: p.y, z: p.z }; } var o = c.obj && c.obj.position; return o ? { x: o.x, y: o.y + (c.ficha.desfaseY || 0), z: o.z } : { x: 0, y: 0, z: 0 }; }
+    function pos(c) { if (c.jugador && c.local && E.posJugador) { var p = E.posJugador(); return { x: p.x, y: p.y, z: p.z }; } var o = c.obj && c.obj.position; return o ? { x: o.x, y: o.y + (c.ficha.desfaseY || 0), z: o.z } : { x: 0, y: 0, z: 0 }; }
     function altoDe(c) { return (c.ficha.alto || 1.75) * (c.agachado ? AGACHADO.alto : 1); }
     function ojo(c) { var p = pos(c); p.y += altoDe(c) * 0.86; return p; }
     function cob(a, b) { return cobertura(cajas, ojo(a), pos(b), altoDe(b)); }
@@ -447,6 +447,14 @@
       return new Promise(function (res) {
         var p = pos(c);
         turnoJ = { c: c, a: a, principal: true, menor: true, presupuesto: (c.ficha.movimiento || 15) * (c.agachado ? 0.5 : 1), movido: 0, ult: p, correr: false, apuntando: false, res: res };
+        // 1.5.0: PJ de otro jugador (partida compartida). Decide en su navegador; aquí solo se aplica lo que elige.
+        if (!c.local) {
+          if (!op.turnoRemoto) { autopiloto(c).then(terminarTurnoJugador); return; }
+          op.turnoRemoto({ c: c, turno: turnoJ, opciones: function () { return turnoJ && turnoJ.c === c ? opcionesJugador(c) : []; },
+            blancos: function (o) { return turnoJ && turnoJ.c === c ? blancosJugador(c, o) : []; }, elegir: elegir, mover: moverRemoto,
+            restante: function () { return turnoJ && turnoJ.c === c ? Math.max(0, turnoJ.presupuesto - turnoJ.movido) : 0; } }, api);
+          return;
+        }
         if (E.bloquearJugador) E.bloquearJugador(false);
         if (op.auto || !interfaz) { autopiloto(c).then(fin1); return; }
         interfaz.menu(turnoJ, opcionesJugador(c));
@@ -459,7 +467,16 @@
         turnoJ = { c: c, a: { valor: '—' }, principal: false, menor: false, presupuesto: REUBICAR * (c.agachado ? 0.5 : 1), movido: 0, ult: pos(c), correr: false, reubica: true, res: res };
         if (E.bloquearJugador) E.bloquearJugador(false); log('Entre asaltos: puedes reubicarte ' + REUBICAR + ' m.', 'mov'); interfaz.menu(turnoJ, opcionesJugador(c)); });
     }
-    function terminarTurnoJugador() { var t = turnoJ; if (!t) return; turnoJ = null; if (E.bloquearJugador) E.bloquearJugador(true); if (interfaz) interfaz.cerrarMenu(); t.res(); }
+    function terminarTurnoJugador() { var t = turnoJ; if (!t) return; turnoJ = null; if (t.c.local) { if (E.bloquearJugador) E.bloquearJugador(true); if (interfaz) interfaz.cerrarMenu(); } emitir('finTurno', { id: t.c.id }); t.res(); }
+    /** 1.5.0: mueve a un PJ remoto hacia `p` dentro de lo que le queda de movimiento (recorta el tramo si se pasa). */
+    async function moverRemoto(p) {
+      var t = turnoJ; if (!t || t.c.local || !t.c.obj) return 0; var c = t.c, de = pos(c), d = d2(de, p), queda = t.presupuesto - t.movido; if (d < 0.05 || queda <= 0.05) return 0;
+      var k = Math.min(1, queda / d), dest = { x: de.x + (p.x - de.x) * k, z: de.z + (p.z - de.z) * k };
+      if (E.libre && !E.libre(dest.x, dest.z)) return 0;
+      if (E.anim) E.anim(c, 'andar'); var o = c.obj.position, x0 = o.x, z0 = o.z;
+      await tween(Math.max(0.3, d * k / 4), function (u) { o.x = x0 + (dest.x - x0) * u; o.z = z0 + (dest.z - z0) * u; });
+      if (E.anim) E.anim(c, 'quieto'); t.movido += d * k; t.ult = pos(c); emitir('mover', { id: c.id, x: dest.x, z: dest.z }); return d * k;
+    }
     async function autopiloto(c) {
       var acc = op.accionesEscena ? op.accionesEscena(api, c) : [];
       var util = acc.filter(function (x) { return x.disponible !== false && x.auto; })[0];
@@ -512,8 +529,8 @@
       if (id === 'terminar') { terminarTurnoJugador(); return; }
       if (id === 'atacar' || id === 'apuntar') {
         if (!extra.blanco) return; t.principal = false; if (id === 'apuntar') { t.presupuesto = t.movido; }
-        if (interfaz) interfaz.cerrarMenu();
-        await atacar(c, extra.blanco, { modo: extra.modo, apuntado: id === 'apuntar' ? (extra.loc || 'pecho') : null });
+        if (interfaz && c.local) interfaz.cerrarMenu();
+        await atacar(c, typeof extra.blanco === 'string' ? api.buscar(extra.blanco) : extra.blanco, { modo: extra.modo, apuntado: id === 'apuntar' ? (extra.loc || 'pecho') : null });
       } else if (id === 'correr') { if (c.agachado) agachar(c, false); t.principal = false; t.correr = true; t.presupuesto = (c.ficha.movimiento || 15) * 2; log('Corres: hasta ' + t.presupuesto + ' m este asalto, sin atacar.', 'mov'); }
       else if (id === 'evasivo') { var ev = evasivo(c.ficha.esquivar || 0, herida(c), rng); c.evasivo = ev.penalizador; t.principal = false; log('Movimiento evasivo (Esquivar ' + ev.tirada.tiradaTexto + ' contra ' + ev.tirada.desglose.habilidad + '): ' + (ev.penalizador ? ev.penalizador + ' a quien te dispare hasta tu siguiente actuación' : 'no sale bien'), 'mov'); }
       else if (id === 'esquiva') { c.esquivaTotal = true; t.principal = false; t.presupuesto = t.movido; log('Esquiva total contra el cuerpo a cuerpo hasta tu siguiente actuación.', 'mov'); }
@@ -530,12 +547,13 @@
         if (E.curar) E.curar(c, bm, n); if (interfaz) interfaz.flotar(pos(bm), '+' + n, 'cura');
         log('Medikit' + (bm === c ? '' : ' en ' + bm.nombre) + ': ' + (bm === c ? 'recuperas ' : 'recupera ') + n + ' PV → ' + textoPV(bm.pv), 'mov'); }
       else if (id.indexOf('escena:') === 0) {
-        var x = (op.accionesEscena ? op.accionesEscena(api, c) : []).find(function (s) { return 'escena:' + s.id === id; }); if (!x) return; t.principal = false; if (interfaz) interfaz.cerrarMenu(); await x.fn(api, c);
+        var x = (op.accionesEscena ? op.accionesEscena(api, c) : []).find(function (s) { return 'escena:' + s.id === id; }); if (!x) return; t.principal = false; if (interfaz && c.local) interfaz.cerrarMenu(); await x.fn(api, c);
       }
       if (fin) { terminarTurnoJugador(); return; }
       var restante = t.presupuesto - t.movido;
       if (!t.principal && restante < 0.5) { terminarTurnoJugador(); return; } // con metros por gastar, sigues: muévete y pulsa «Terminar» (Enter)
-      if (interfaz && turnoJ) interfaz.menu(t, opcionesJugador(c));
+      if (interfaz && turnoJ && c.local) interfaz.menu(t, opcionesJugador(c));
+      if (turnoJ && !c.local) emitir('opciones', { id: c.id });
     }
 
     // ---- bucle de rondas ----
@@ -563,7 +581,7 @@
         }
         actual = null;
         if (op.alFinRonda && !fin) await op.alFinRonda(ronda, api);
-        if (!fin && op.reubicar !== false && interfaz && !op.auto) { var jr = todos.find(function (c) { return c.jugador && c.activo && !c.muerto; }); if (jr) await reubicar(jr); }
+        if (!fin && op.reubicar !== false && interfaz && !op.auto) { var jr = todos.find(function (c) { return c.jugador && c.local && c.activo && !c.muerto; }); if (jr) await reubicar(jr); }
         if (op.maxRondas && ronda >= op.maxRondas) terminar('limite');
       }
     }
@@ -571,12 +589,12 @@
       if (fin) return true;
       if (objetivo && objetivo.progreso >= objetivo.meta) { var f = op.alObjetivo; op.alObjetivo = null; if (f) await f(api); if (!fin) terminar('objetivo'); return true; }
       if (op.finSinEnemigos && !vivos().some(function (c) { return c.bando === 'enemigo'; })) { terminar('victoria'); return true; }
-      var j = todos.find(function (c) { return c.jugador; }); if (j && j.muerto) { terminar('derrota'); return true; }
+      var js = todos.filter(function (c) { return c.jugador; }); if (js.length && js.every(function (c) { return c.muerto; })) { terminar('derrota'); return true; }
       return false;
     }
     function terminar(motivo) {
       if (fin) return; fin = true; turnoJ && terminarTurnoJugador();
-      var j = todos.find(function (c) { return c.jugador; }), heridas = {};
+      var j = todos.find(function (c) { return c.jugador && c.local; }) || todos.find(function (c) { return c.jugador; }), heridas = {};
       todos.forEach(function (c) { heridas[c.id] = textoPV(c.pv); });
       var mun = todos.filter(function (c) { return c.bando === (j ? j.bando : 'pj'); }).reduce(function (s, c) { return s + (c.jugador ? c.municionGastada : 0); }, 0);
       // Las heridas se curan al acabar el combate (decisión de Miguel): no se guarda PV en la partida.
@@ -593,7 +611,7 @@
 
     /** Marcas en pantalla: sitios de acción de escena (con «lugar») y aliados caídos o heridos (si llevas medikit). */
     function marcas() {
-      var l = [], j = todos.find(function (c) { return c.jugador; }); if (!j || fin) return l;
+      var l = [], j = todos.find(function (c) { return c.jugador && c.local; }); if (!j || fin) return l;
       (op.accionesEscena ? op.accionesEscena(api, j) : []).forEach(function (x) { if (x.lugar) l.push({ id: 'esc:' + x.id, p: x.lugar, icono: x.icono || '◆', texto: x.corto || x.texto, listo: x.disponible !== false }); });
       var mk = (j.ficha.objetos || {}).medikit > 0, pj = pos(j);
       vivos(j.bando).forEach(function (a) { if (a === j || a.noBlanco) return; var n = nivelPV(a.pv); if (!(a.saltar || n === 'tullido' || (mk && a.pv.danio > 0))) return;
@@ -602,11 +620,11 @@
     }
 
     // ---- interfaz ----
-    if (op.ui !== false && typeof document !== 'undefined') interfaz = crearInterfaz({ THREE: THREE, camara: E.camara, api: api, elegir: elegir, blancos: blancosJugador, todos: function () { return todos; }, pos: pos, jugador: function () { return todos.find(function (c) { return c.jugador; }); }, turno: function () { return turnoJ; }, opciones: function () { return turnoJ ? opcionesJugador(turnoJ.c) : []; }, escena: E, marcas: marcas });
+    if (op.ui !== false && typeof document !== 'undefined') interfaz = crearInterfaz({ THREE: THREE, camara: E.camara, api: api, elegir: elegir, blancos: blancosJugador, todos: function () { return todos; }, pos: pos, jugador: function () { return todos.find(function (c) { return c.jugador && c.local; }); }, turno: function () { return turnoJ; }, opciones: function () { return turnoJ ? opcionesJugador(turnoJ.c) : []; }, escena: E, marcas: marcas });
 
     (op.combatientes || []).forEach(function (d) { var c = combatiente(d); todos.push(c); if (interfaz) interfaz.etiqueta(c); });
     if (E.bloquearJugador) E.bloquearJugador(true);
-    todos.forEach(function (c) { if (c.jugador && E.arma) E.arma(c, c.armas[c.armaActiva]); });
+    todos.forEach(function (c) { if (c.jugador && c.local && E.arma) E.arma(c, c.armas[c.armaActiva]); });
     if (interfaz && objetivo) interfaz.objetivo(objetivo);
     var promesa = bucle().catch(function (e) { log('Error del combate: ' + e.message, 'fallo'); if (G.console) console.error(e); });
 
@@ -675,7 +693,7 @@
     if (THREE && o.escena.scene) { anillo = new THREE.Mesh(new THREE.RingGeometry(0.96, 1, 64), new THREE.MeshBasicMaterial({ color: 0x7dff9a, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false })); anillo.rotation.x = -Math.PI / 2; anillo.visible = false; anillo.renderOrder = 5; o.escena.scene.add(anillo); }
     var selec = null, teclas = [];
     function proyectar(p) { if (!THREE || !o.camara) return null; V.set(p.x, p.y, p.z).project(o.camara); if (V.z > 1 || V.z < -1) return null; return { x: (V.x + 1) / 2 * innerWidth, y: (1 - V.y) / 2 * innerHeight }; }
-    function etiqueta(c) { if (c.jugador || tags.has(c)) return; var t = d.createElement('div'); t.className = 'cbTag ' + (c.bando === 'enemigo' ? 'enemigo' : 'pj'); d.body.appendChild(t); tags.set(c, t); }
+    function etiqueta(c) { if ((c.jugador && c.local) || tags.has(c)) return; var t = d.createElement('div'); t.className = 'cbTag ' + (c.bando === 'enemigo' ? 'enemigo' : 'pj'); d.body.appendChild(t); tags.set(c, t); }
     function quitarEtiqueta(c) { var t = tags.get(c); if (t) { t.remove(); tags.delete(c); } }
     var marcasE = new Map();
     function proyectarBorde(p) { // como proyectar, pero si está fuera de la vista lo pega al borde (y da la flecha)

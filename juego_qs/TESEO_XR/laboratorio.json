@@ -1,0 +1,50 @@
+[
+  {
+    "path": "JUEGO_QS/assets/3d/robogato.glb",
+    "bytes": 646384,
+    "sha256": "2cea83d7f1ad559cf43fed1226325e7bd77638004fa2343037b829aced8636fa",
+    "author": "Senda + Quaternius",
+    "license": "propio + CC0",
+    "evidence": "robogato.CREDITS.txt"
+  },
+  {
+    "path": "JUEGO_QS/assets/3d/props/nave.glb",
+    "bytes": 2552764,
+    "sha256": "984ecd1b85efab8beb8d042b078745cdeeb1e32a347d94072085a8503f516991",
+    "author": "Senda + Quaternius",
+    "license": "propio + CC0",
+    "evidence": "props/manifest.json"
+  },
+  {
+    "path": ".tmp/xr-release/teseo/img/tex/metal_plate_diff.jpg",
+    "bytes": 132448,
+    "sha256": "b272755dedab5c8538fdf07622cda1f8a23571295f99b71e5512fd7204e8b2c2",
+    "author": "Poly Haven / ambientCG según créditos locales",
+    "license": "CC0",
+    "evidence": "teseo/img/tex/LEEME.md"
+  },
+  {
+    "path": ".tmp/xr-release/teseo/img/tex/metal_plate_nor.jpg",
+    "bytes": 47889,
+    "sha256": "8c1b2cb23007d4440aecc5c3183c280dc621433a3006229b488c03e0274d8098",
+    "author": "Poly Haven / ambientCG según créditos locales",
+    "license": "CC0",
+    "evidence": "teseo/img/tex/LEEME.md"
+  },
+  {
+    "path": "JUEGO_QS/assets/shared/tactical/textures/concrete_floor_1k.jpg",
+    "bytes": 927975,
+    "sha256": "5e06d0fb226f671470f59bf7798954b6965c9ed56dd45084dfd012e15737e444",
+    "author": "Poly Haven",
+    "license": "CC0",
+    "evidence": "LICENSE_concrete_floor_1k.txt"
+  },
+  {
+    "path": "JUEGO_QS/TESEO_XR/arte.js",
+    "bytes": 10252,
+    "sha256": "4997d964c2061ee83086c24d4927ce63d049f02689fb8be180f8f89a61388e1c",
+    "author": "Senda",
+    "license": "propio",
+    "evidence": "receta de materiales, luces y variantes en ejecución"
+  }
+]

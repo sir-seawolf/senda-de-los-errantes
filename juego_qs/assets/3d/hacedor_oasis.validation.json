@@ -1,9 +1,9 @@
 {
   "file": "D:\\SendaErrantesDev\\JUEGO_QS\\assets\\3d\\hacedor_oasis.glb",
-  "bytes": 754648,
-  "triangles": 9734,
+  "bytes": 750592,
+  "triangles": 9742,
   "height": 1.8741,
-  "skinnedMeshes": 29,
+  "skinnedMeshes": 22,
   "animations": [
     "idle",
     "walk",
@@ -45,8 +45,8 @@
   "rigScale": 1.06252,
   "biblioteca": {
     "paquetes": 8,
-    "clips": 83,
-    "bytes": 6097788
+    "clips": 84,
+    "bytes": 6173368
   },
   "cloneTest": "2 esqueletos y mixers independientes",
   "noSkeletonUtils": "1 GLB + 1 figura sencilla",
