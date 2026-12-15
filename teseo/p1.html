@@ -207,8 +207,37 @@ addEventListener('load',()=>{ if(!window.SENDA_PROPS) return; const SP=SENDA_PRO
 
 });
 const puntos=[{"id": "cuerpo", "x": -1.9, "z": 2.6, "radio": 2.2}, {"id": "cobertura", "x": 1.6, "z": 8.2, "radio": 2.4}, {"id": "salida", "x": 0, "z": 0.8, "radio": 2.6}];
+// ===== P1 · presentación del callejón (solo esta página; predator.html no cambia) =====
+// Arthur yace sobre las bolsas: la pose se aplica cuando la biblioteca de animaciones ya está cargada.
+addEventListener('load',()=>{ if(!window.SENDA_MODELO) return;
+  SENDA_MODELO.biblioteca('modelos/anim_teseo.glb').then(()=>{ let n=0; const t=setInterval(()=>{ const d=MUERTO.userData.modelo;
+    if(d){ d.actual=null; SENDA_MODELO.anim(MUERTO,'Death01',{congelar:-0.02}); clearInterval(t); } else if(++n>120) clearInterval(t); },250); }); });
+// Luz dramática y suciedad: farol de sodio que parpadea sobre el cuerpo, contraluz frío desde la calle, charcos, grafitis y mancha.
+const P1L={}; { hemi.intensity=0.32; hemi.color.setHex(0x8f9cb0); scene.fog.density=0.05; scene.background.setHex(0x2e353e); scene.fog.color.setHex(0x2e353e); ren.toneMappingExposure=0.95; MUERTO.position.y=0.5;
+  P1L.farol=new THREE.PointLight(0xffa04a,2.2,9,1.6); P1L.farol.position.set(-1.4,3.3,2.2); scene.add(P1L.farol);
+  const bombilla=new THREE.Mesh(new THREE.SphereGeometry(0.07,8,6),new THREE.MeshBasicMaterial({color:0xffc070})); bombilla.position.copy(P1L.farol.position); scene.add(bombilla); P1L.bombilla=bombilla;
+  const brazo=new THREE.Mesh(new THREE.BoxGeometry(0.9,0.05,0.05),S_(0x2a2c30,0.6,0.5)); brazo.position.set(-2.55,3.4,2.2); scene.add(brazo);
+  const fria=new THREE.SpotLight(0x7fa6ff,1.6,22,0.5,0.7,1.4); fria.position.set(1.2,4.2,-3.5); fria.target.position.set(-1.9,0.4,2.6); scene.add(fria,fria.target);
+  const charco=new THREE.MeshStandardMaterial({color:0x0c0f14,roughness:0.04,metalness:0.55,transparent:true,opacity:0.82});
+  [[0.6,4.6,1.3,0.7,0.3],[-0.8,9.4,1.8,0.9,1.1],[1.0,13.5,1.1,0.6,2.0],[-0.2,19,2.2,1.0,0.6]].forEach(([x,z,w,h,r])=>{ const m=new THREE.Mesh(new THREE.CircleGeometry(0.5,20),charco); m.scale.set(w,h,1); m.rotation.set(-Math.PI/2,0,r); m.position.set(x,0.012,z); scene.add(m); });
+  const mancha=new THREE.Mesh(new THREE.CircleGeometry(0.45,18),new THREE.MeshStandardMaterial({color:0x1a0303,roughness:0.2,transparent:true,opacity:0.85})); mancha.rotation.x=-Math.PI/2; mancha.scale.set(1,0.6,1); mancha.position.set(-1.75,0.014,2.15); scene.add(mancha);
+  const TL=new THREE.TextureLoader(), cartel=(url,x,y,z,ry,w,h)=>{ const m=new THREE.MeshStandardMaterial({transparent:true,alphaTest:0.05,depthWrite:false,roughness:0.9}); TL.load(url,t=>{ t.encoding=THREE.sRGBEncoding; m.map=t; m.needsUpdate=true; }); const p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m); p.position.set(x,y,z); p.rotation.y=ry; scene.add(p); };
+  cartel('img/grafitis/chaf.png',-2.97,1.5,7.5,Math.PI/2,2.4,1.3); cartel('img/grafitis/kaw2.png',2.97,1.4,11.5,-Math.PI/2,1.8,1.3); cartel('img/decals/carteles_mort.png',-2.97,1.6,15.5,Math.PI/2,1.6,1.2); cartel('img/decals/tuberias.png',2.97,2.6,5,-Math.PI/2,2,2.2); }
+// Investigar con el cursor: al pasar sobre un punto cercano se resalta y sus opciones aparecen junto al puntero.
+let P1H=null, P1M=null; const P1V=new THREE.Vector3(), P1A=document.getElementById('acc');
+const anillo=new THREE.Mesh(new THREE.RingGeometry(0.55,0.66,32),new THREE.MeshBasicMaterial({color:0xffc070,transparent:true,opacity:0.7,depthWrite:false})); anillo.rotation.x=-Math.PI/2; anillo.visible=false; scene.add(anillo);
+function puntoBajoCursor(cx,cy){ let mejor=null, md=80; for(const q of puntos){ if(Math.hypot(q.x-px,q.z-pz)>q.radio+2.5) continue; P1V.set(q.x,0.7,q.z).project(cam); if(P1V.z>1) continue;
+    const sx=(P1V.x+1)/2*innerWidth, sy=(1-P1V.y)/2*innerHeight, d=Math.hypot(sx-cx,sy-cy); if(d<md){ md=d; mejor=q; } } return mejor; }
+addEventListener('pointermove',e=>{ if(e.buttons||casa||document.body.classList.contains('qs-motor')||document.body.classList.contains('trayecto')) return; const q=puntoBajoCursor(e.clientX,e.clientY); P1H=q?q.id:null; P1M=q?[e.clientX,e.clientY]:null; document.body.style.cursor=q?'pointer':''; });
+addEventListener('pointerdown',e=>{ if(e.pointerType==='touch'){ const q=puntoBajoCursor(e.clientX,e.clientY); if(q){ P1H=q.id; P1M=[e.clientX,e.clientY]; } } });
+function p1Tick(dt){ const t=performance.now()/1000, f=Math.sin(t*23)>0.93||Math.sin(t*3.1)>0.985?0.15:1; P1L.farol.intensity=2.2*f; P1L.bombilla.material.color.setHex(f<1?0x553a20:0xffc070);
+  const q=P1H&&puntos.find(p=>p.id===P1H); anillo.visible=!!q; if(q){ anillo.position.set(q.x,0.02,q.z); anillo.material.opacity=0.45+0.3*Math.sin(t*4); }
+  if(P1M&&P1A.style.display==='flex'){ P1A.style.left=Math.min(innerWidth-180,Math.max(10,P1M[0]+18))+'px'; P1A.style.top=Math.min(innerHeight-120,Math.max(10,P1M[1]-10))+'px'; P1A.style.bottom='auto'; P1A.style.transform='none'; }
+  else if(!P1M){ P1A.style.left=P1A.style.top=P1A.style.bottom=P1A.style.transform=''; } }
+window.SENDA_P1={muerto:MUERTO,cam,mirar:(y,p)=>{yaw=y;pitch=p;},hover:()=>P1H}; /* para las pruebas de navegador */
 
-    const cerca=()=>puntos.map(q=>({...q,d:Math.hypot(q.x-px,q.z-pz)})).filter(q=>q.d<q.radio).sort((a,b)=>a.d-b.d)[0]?.id;
+
+    const cerca=()=>P1H||puntos.map(q=>({...q,d:Math.hypot(q.x-px,q.z-pz)})).filter(q=>q.d<q.radio).sort((a,b)=>a.d-b.d)[0]?.id;
     let casa=QS.get('zona')==='casa';
     document.body.classList.toggle('casa',casa);
     let TF=0, acciones=()=>{};
@@ -217,7 +246,7 @@ const puntos=[{"id": "cuerpo", "x": -1.9, "z": 2.6, "radio": 2.2}, {"id": "cober
        casa=id==='arthur_apartamento';
        document.body.classList.toggle('casa',casa);
        document.body.classList.toggle('trayecto',!casa && id!=='callejon');
-       sol.intensity=id==='callejon'?0.95:0.45;
+       sol.intensity=id==='callejon'?0.35:0.45;
        if(ambG && AC && bamb.getAttribute('aria-pressed')==='true')
          ambG.gain.setTargetAtTime(casa?0.18:1,AC.currentTime,.25);
      },
@@ -227,7 +256,7 @@ const puntos=[{"id": "cuerpo", "x": -1.9, "z": 2.6, "radio": 2.2}, {"id": "cober
      .catch(e=>{$('load').textContent='No se pudo abrir la prueba. Recarga para reintentar.';console.error(e)});
     $('lad').onclick=()=>document.querySelector('#acc button')?.click();
     let last=performance.now(), t0=0, stepT=0, mapT=0, ui=0;
-function loop(){ const now=performance.now(), dt=Math.max(0,Math.min(0.05,(now-last)/1000)); last=now; /* reloj propio: algún guion envuelve requestAnimationFrame con otra marca de tiempo */ t0+=dt; TF+=dt;
+function loop(){ const now=performance.now(), dt=Math.max(0,Math.min(0.05,(now-last)/1000)); last=now; /* reloj propio: algún guion envuelve requestAnimationFrame con otra marca de tiempo */ t0+=dt; TF+=dt; p1Tick(dt);
   let f=0,s=0; if(keys.KeyW||keys.ArrowUp)f+=1; if(keys.KeyS||keys.ArrowDown)f-=1; if(keys.KeyA)s-=1; if(keys.KeyD)s+=1; if(keys.ArrowLeft)yaw+=1.8*dt; if(keys.ArrowRight)yaw-=1.8*dt;
   f-=jv[1]; s+=jv[0]; const L=Math.hypot(f,s); if(L>1){ f/=L; s/=L; }
   if(!LOCK&&(f||s)&&FASE!=='esconder'){ const sp=(keys.ShiftLeft||keys.ShiftRight||L>0.95&&jid!=null?4.0:2.2)*(AGR?0.5:1)*dt, fx=-Math.sin(yaw), fz=-Math.cos(yaw), rx=Math.cos(yaw), rz=-Math.sin(yaw); mover((fx*f+rx*s)*sp,(fz*f+rz*s)*sp); stepT+=sp; if(stepT>0.8){ stepT=0; window.SFX&&SFX('step'); } }
