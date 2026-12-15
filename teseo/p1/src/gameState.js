@@ -167,6 +167,7 @@ export function iniciarPartida(pregenerados, playerBaseId) {
   state.playerCharacterId = playerBaseId;
   state.flags = {};
   delete state.reloj;
+  delete state.pnj;
   state.objetosDescubiertos = [];
   state.pistasDescubiertas = [];
   state.decisiones = [];
@@ -540,6 +541,7 @@ export function cargar() {
     if (!raw) return false;
     const datos = JSON.parse(raw);
     delete state.reloj;
+    delete state.pnj;
     delete state.tiradaPendiente;
     Object.assign(state, datos);
     state.progresoEscenas ||= {};

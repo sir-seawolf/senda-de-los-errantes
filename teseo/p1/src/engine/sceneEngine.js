@@ -13,6 +13,7 @@ import { elegirEjecutor } from "../ui/delegation.js";
 import { elegirAyudantes } from "../ui/helpSelector.js";
 import { agregarResultadosColaborativos } from "../rules/helping.js";
 import { rutaDeManifiesto, moduloIdActivo } from "./moduleLoader.js";
+import { sembrar, cumpleRequisitosPnj, aplicarConsecuenciasPnj } from "./npcKnowledge.js";
 
 // Caché de escenas por módulo — dos módulos distintos pueden usar el mismo id
 // de escena sin colisionar entre sí.
@@ -29,10 +30,39 @@ export async function cargarEscena(id) {
   return data;
 }
 
+// Perfiles de PNJ del módulo (paths.npcs en module.json): datos fijos y saber
+// inicial. La escena declara `npcs: ["id"]`; su estado vivo se siembra una
+// sola vez en state.pnj y viaja con el guardado.
+const cachePerfiles = new Map();
+
+export async function cargarPerfilPnj(id) {
+  const clave = `${moduloIdActivo()}:${id}`;
+  if (cachePerfiles.has(clave)) return cachePerfiles.get(clave);
+  const res = await fetch(`${rutaDeManifiesto("npcs")}${id}.json`);
+  if (!res.ok) throw new Error(`PNJ no encontrado: ${id} (módulo ${moduloIdActivo()})`);
+  const perfil = await res.json();
+  cachePerfiles.set(clave, perfil);
+  return perfil;
+}
+
+export async function prepararPnjEscena(escena) {
+  const perfiles = {};
+  for (const id of escena.npcs ?? []) {
+    perfiles[id] = await cargarPerfilPnj(id);
+    sembrar(state, perfiles[id]);
+  }
+  return perfiles;
+}
+
 export function cumpleRequisitos(interaccion) {
   for (const { actor, id } of interaccion.requiresKnowledge || []) {
-    if (!obtenerMiembro(actor)?.conocimientos?.includes(id)) return false;
+    // "party": basta con que lo sepa un miembro del grupo presente en la partida.
+    const sabe = actor === "party"
+      ? Object.values(state.partyMembers).some(m => m.conocimientos?.includes(id))
+      : obtenerMiembro(actor)?.conocimientos?.includes(id);
+    if (!sabe) return false;
   }
+  if (!cumpleRequisitosPnj(state, interaccion)) return false;
   const req = interaccion.requiresFlags || [];
   const block = interaccion.blockedByFlags || [];
   if (!req.every(f => tieneFlag(f))) return false;
@@ -120,6 +150,7 @@ export function aplicarConsecuencias(consecuencia, actorId, { onTexto, onCustom 
       state.resources[id] = (Number(state.resources[id]) || 0) + Number(delta || 0);
     }
   }
+  aplicarConsecuenciasPnj(state, consecuencia, actorId);
   if (consecuencia.registerDecision) registrarDecision(consecuencia.registerDecision);
   if (consecuencia.setFinalTipo) state.finalTipo = consecuencia.setFinalTipo;
 

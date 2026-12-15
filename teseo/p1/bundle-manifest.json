@@ -516,8 +516,8 @@
     },
     {
       "path": "modules/predator_n52/module.json",
-      "bytes": 5254,
-      "sha256": "da0eadf944ab03cb3c2d0896a0b60efd16ff0ff0264a9d05f0898e1b4677487a"
+      "bytes": 5274,
+      "sha256": "ea7419dff9dbd7cfebd79bcd22e6756e57ad3c506fa90be8e0bdead86544c2c0"
     },
     {
       "path": "modules/predator_n52/scenes/aparcamiento_panoramico_piloto.json",
@@ -631,8 +631,13 @@
     },
     {
       "path": "src/engine/narrativeClock.js",
-      "bytes": 981,
-      "sha256": "fedcdfcf2b3f942665e02df73c11d00926fcc3bf8501ae156959ec1584c9c23f"
+      "bytes": 1345,
+      "sha256": "b0898ce235c3dff3c2b99d3204f09704576eea4f03b6722a77c535f4045691f7"
+    },
+    {
+      "path": "src/engine/npcKnowledge.js",
+      "bytes": 5722,
+      "sha256": "1ea2dc5c0cfe1b210114ca6852f8967018ba0bb4f1c5e4ec92f99440df8f2f61"
     },
     {
       "path": "src/engine/renderers/combat.js",
@@ -651,8 +656,8 @@
     },
     {
       "path": "src/engine/sceneEngine.js",
-      "bytes": 12727,
-      "sha256": "64bf32ceca00faf03c41b57471f2e81d0fc5ce28adad70f067ec419c7b7d015d"
+      "bytes": 14014,
+      "sha256": "cc547dc7c4a580bf07bcdf9b23870b7f19229718c43876b8a1029ff954039be5"
     },
     {
       "path": "src/engine/sceneRuntime.js",
@@ -661,13 +666,13 @@
     },
     {
       "path": "src/gameState.js",
-      "bytes": 25446,
-      "sha256": "1acada6b6afba64344ad72bad2d7f9d40dec11b9b88fb0c180f8711bf082ff82"
+      "bytes": 25488,
+      "sha256": "4a495b955e7451cd054d2ce163e5bfa3f74a58aa4dad11787742d2ac927cabca"
     },
     {
       "path": "src/inicio.js",
-      "bytes": 14377,
-      "sha256": "f15c6b6efeaec8697c8390f4df5a23d4315b942906be720cc48172681cb321f4"
+      "bytes": 14496,
+      "sha256": "4289f356451e0b1e29a22728cebf00891b43d6597a4d039f071da9b1f082b7a1"
     },
     {
       "path": "src/renderer/raycaster.js",

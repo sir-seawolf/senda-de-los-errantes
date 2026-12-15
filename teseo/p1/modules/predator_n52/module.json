@@ -21,7 +21,8 @@
     "characters": "characters/characters.json",
     "enemies": "enemies/enemies.json",
     "weapons": "weapons/weapons.json",
-    "assets": "assets/"
+    "assets": "assets/",
+    "npcs": "pnj/"
   },
   "engineRequirements": {
     "sceneTypes": [

@@ -64,7 +64,7 @@ export async function iniciar(vista) {
     if(MOTORES[escena.type]) return montar(previo);
     if(id===piso){
       state.flags.vigilados_por_chafry=true;
-      programar(state,"identificar",16*60,"chafry_identifica");
+      programar(state,"identificar",16*60,"chafry_identifica",{npcLearn:[{npc:"chafry",id:"grupo.identidad",via:"camaras_pasillo"}]}); // K3: CHAFRY sabe quiénes son (módulo: 16 h)
       programar(state,"domicilio",20*60,"llegada_domicilio");
     }
     cambiarEscena(id);
