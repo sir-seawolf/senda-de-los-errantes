@@ -99,6 +99,9 @@ body.min #tog,body.min #room span{display:none}
 #acc{max-height:42vh;overflow:auto}
 .casa #c,.casa #help,.casa #joy,.casa #lad{display:none!important}
 .casa{background:#121921 url('../juego_qs/modules/predator_n52/assets/backgrounds/arthur_apartamento.jpg') center/contain no-repeat}
+.trayecto #help,.trayecto #joy,.trayecto #lad{display:none!important}
+.trayecto #c{filter:blur(8px) brightness(.42)}
+.trayecto #acc,.casa #acc{width:min(660px,94vw);max-height:53vh}
 </style>
 <script>
 {
@@ -206,10 +209,18 @@ addEventListener('load',()=>{ if(!window.SENDA_PROPS) return; const SP=SENDA_PRO
 const puntos=[{"id": "cuerpo", "x": -1.9, "z": 2.6, "radio": 2.2}, {"id": "cobertura", "x": 1.6, "z": 8.2, "radio": 2.4}, {"id": "salida", "x": 0, "z": 0.8, "radio": 2.6}];
 
 const cerca=()=>puntos.map(q=>({...q,d:Math.hypot(q.x-px,q.z-pz)})).filter(q=>q.d<q.radio).sort((a,b)=>a.d-b.d)[0]?.id;
-const casa=QS.get('zona')==='casa';
+let casa=QS.get('zona')==='casa';
 document.body.classList.toggle('casa',casa);
 let TF=0, acciones=()=>{};
 import('./p1/inicio.js').then(m=>m.iniciar({narr,cerrar:cerrarNarr,cerca,
+ entorno:id=>{
+   casa=id==='arthur_apartamento';
+   document.body.classList.toggle('casa',casa);
+   document.body.classList.toggle('trayecto',!casa && id!=='callejon');
+   sol.intensity=id==='callejon'?0.95:0.45;
+   if(ambG && AC && bamb.getAttribute('aria-pressed')==='true')
+     ambG.gain.setTargetAtTime(casa?0.18:1,AC.currentTime,.25);
+ },
  posicion:()=>({px,pz,yaw,pitch}),
  volver:p=>{if(p && [p.px,p.pz,p.yaw,p.pitch].every(Number.isFinite) && libre(p.px,p.pz)) ({px,pz,yaw,pitch}=p);},
  leyendo:()=>narrE.style.display==='block',bloquear:v=>LOCK=v})).then(fn=>acciones=fn)

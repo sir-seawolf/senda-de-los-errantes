@@ -203,6 +203,16 @@ export function ejecutarInteraccion({ escenaId, escena, interaccion, onTexto, on
       aplicarConsecuencias(interaccion.onAlways, actorId, { onTexto, onCustom });
       return;
     }
+    // CAP03. Solo la dificultad de la tarea, sin sumar heridas o puntos épicos.
+    const dificultad = interaccion.roll.difficulty ?? 0;
+    if (dificultad < -20) {
+      onTexto?.("En estas condiciones la acción es imposible. Necesitas otro enfoque.", actor);
+      return;
+    }
+    if (dificultad > 20) {
+      aplicarConsecuencias(interaccion.onSuccess, actorId, { onTexto, onCustom });
+      return;
+    }
 
     // Ayudar (SOURCE_OVERRIDE: MANUAL_CANON, ver docs/QS_RULE_MAP.md y
     // src/rules/helping.js): solo se ofrece si la interacción lo declara
