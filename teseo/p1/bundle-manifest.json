@@ -666,8 +666,8 @@
     },
     {
       "path": "src/inicio.js",
-      "bytes": 13303,
-      "sha256": "813d02553af052e062f72f47f4f2124e63a776a9d443ca36b6aebba6118337f2"
+      "bytes": 14377,
+      "sha256": "f15c6b6efeaec8697c8390f4df5a23d4315b942906be720cc48172681cb321f4"
     },
     {
       "path": "src/renderer/raycaster.js",

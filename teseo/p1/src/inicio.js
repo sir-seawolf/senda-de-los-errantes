@@ -18,6 +18,13 @@ export async function iniciar(vista) {
   const rutas=["callejon","decision","esconderse","persecucion","combate_inicial","finales",parking,"rastrear_tarjeta","mapa_investigacion",piso,"decision_arthur","contacto_chafry"];
   // Persecución y combate se montan con sus renderers del QS, sin resolvedor propio.
   const MOTORES={raycast:montarPersecucion,"tactical-phaser":montarCombateTactico};
+  // D09 · acciones contextuales del callejón. Los verbos siguen en el motor; aquí solo se elige
+  // qué combinaciones tienen sentido y cómo se nombran: observar, manipular, moverse o habilidad.
+  const CONTEXTO={
+    cuerpo:{MIRAR:["Observar el cuerpo","obs"],COGER:["Registrar al hombre","man"]},
+    salida:{MIRAR:["Asomarse a la calle","obs"],MOVERSE:["Salir del callejón","mov"]},
+    cobertura:{MIRAR:["Examinar la cobertura","obs"]}
+  };
   const escenas=new Map((await Promise.all(rutas.map(cargarEscena))).map(s=>[s.id,s]));
   escenas.set("portal",{title:"Portal · Extrarradio",introText:"Siete lámparas aún funcionan. El papel amarillento se despega de la pared."});
   escenas.set("tercero",{title:"Tercer piso",introText:"El ascensor cruje al detenerse. Frente a la puerta hay un lector de tarjetas."});
@@ -34,6 +41,7 @@ export async function iniciar(vista) {
     b.textContent=t;
     b.onclick=fn;
     host.append(b);
+    return b;
   };
   const menu = el("pjs");
   const zona = el("acc");
@@ -64,6 +72,13 @@ export async function iniciar(vista) {
     anterior="";
     titulo("Experimental · "+obtenerJugador().base.nombre+" · "+escena.title);
     const intro=id==="rastrear_tarjeta" ? "La lluvia golpea el parabrisas. El lector portátil está encendido." : escena.introText;
+    // D12 · en el callejón la entrada del módulo se reparte en el tiempo y en el espacio (texto original, frase a frase).
+    if(id==="callejon" && !previo && !state.flags.p1_relato_callejon && vista.relato){
+      state.flags.p1_relato_callejon=true;
+      guardar();
+      zona.style.display="none";
+      return vista.relato(intro);
+    }
     mensaje([previo,intro].filter(Boolean).join("\n\n"));
   }
   // Hojas de estilo del QS solo mientras hay una escena suya montada.
@@ -206,13 +221,17 @@ export async function iniciar(vista) {
       const trigger={verb,zone:z.id};
       const interaccion=buscarInteraccion(escena,trigger);
       if(!interaccion) continue;
-      boton(zona,verb+" · "+z.label,()=>{
+      const ctx=id==="callejon" && CONTEXTO[z.id];
+      if(ctx && !ctx[verb]) continue;
+      const rotulo=ctx ? ctx[verb][0]+(interaccion.roll?" · "+interaccion.roll.skill:"") : verb+" · "+z.label;
+      const b=boton(zona,rotulo,()=>{
         if(!activo || transicion || ocupado() || vista.leyendo() ||
            (id==="callejon" && vista.cerca()!==z.id) || buscarInteraccion(escena,trigger)!==interaccion) return;
         zona.style.display="none";
         anterior="";
         ejecutar(interaccion);
       });
+      if(ctx) b.dataset.cat=interaccion.roll?"hab":ctx[verb][1];
     }
   }
   function fin(previo=""){
