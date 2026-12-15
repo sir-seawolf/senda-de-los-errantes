@@ -3,6 +3,10 @@ import { cargarEscena, buscarInteraccion, ejecutarInteraccion } from "./engine/s
 import { aislarSimulacion, iniciarPartida, state, obtenerJugador, cambiarEscena,
   hayPartidaGuardada, cargar, guardar } from "./gameState.js";
 import { reloj, avanzar, programar } from "./engine/narrativeClock.js";
+import { suscribirEscena } from "./gameState.js";
+import { montarPersecucion } from "./engine/renderers/raycast.js";
+import { montarCombateTactico } from "./tactical/tacticalPhaserRenderer.js";
+import { resolverTratamientoFinal } from "./engine/renderers/ending.js";
 
 export async function iniciar(vista) {
   const casa = new URLSearchParams(location.search).get("zona")==="casa";
@@ -11,7 +15,9 @@ export async function iniciar(vista) {
   await cargarModulo("predator_n52","p1/modules/");
   document.title = "PREDATOR · Simulación experimental";
   const parking="aparcamiento_panoramico_piloto", piso="arthur_apartamento";
-  const rutas=["callejon","decision","esconderse",parking,"rastrear_tarjeta","mapa_investigacion",piso,"decision_arthur","contacto_chafry"];
+  const rutas=["callejon","decision","esconderse","persecucion","combate_inicial","finales",parking,"rastrear_tarjeta","mapa_investigacion",piso,"decision_arthur","contacto_chafry"];
+  // Persecución y combate se montan con sus renderers del QS, sin resolvedor propio.
+  const MOTORES={raycast:montarPersecucion,"tactical-phaser":montarCombateTactico};
   const escenas=new Map((await Promise.all(rutas.map(cargarEscena))).map(s=>[s.id,s]));
   escenas.set("portal",{title:"Portal · Extrarradio",introText:"Siete lámparas aún funcionan. El papel amarillento se despega de la pared."});
   escenas.set("tercero",{title:"Tercer piso",introText:"El ascensor cruje al detenerse. Frente a la puerta hay un lector de tarjetas."});
@@ -44,8 +50,10 @@ export async function iniciar(vista) {
       return fin(previo);
     }
     if(!casa && destino===piso && (!llave() || !state.flags.direccion_arthur_localizada)) return mensaje("Necesitas la llave y la dirección.");
+    if(escenas.get(destino).type==="ending") return final(previo);
     id=destino;
     escena=escenas.get(id);
+    if(MOTORES[escena.type]) return montar(previo);
     if(id===piso){
       state.flags.vigilados_por_chafry=true;
       programar(state,"identificar",16*60,"chafry_identifica");
@@ -57,6 +65,59 @@ export async function iniciar(vista) {
     titulo("Experimental · "+obtenerJugador().base.nombre+" · "+escena.title);
     const intro=id==="rastrear_tarjeta" ? "La lluvia golpea el parabrisas. El lector portátil está encendido." : escena.introText;
     mensaje([previo,intro].filter(Boolean).join("\n\n"));
+  }
+  // Hojas de estilo del QS solo mientras hay una escena suya montada.
+  const hojas=["./ui/theme.css","./ui/style.css"].map(r=>{
+    const l=document.createElement("link");
+    l.rel="stylesheet";l.href=new URL(r,import.meta.url).href;l.disabled=true;
+    document.head.append(l);return l;
+  });
+  const capaCss=document.createElement("style");
+  capaCss.textContent="#qsMotor{position:fixed;inset:0;z-index:30;overflow:auto;background:var(--shell-fondo,#0b1117)}body.qs-motor #acc,body.qs-motor #help,body.qs-motor #joy,body.qs-motor #lad{display:none!important}";
+  document.head.append(capaCss);
+  function estilosQS(on){ for(const l of hojas) l.disabled=!on; }
+  // Monta la escena con el renderer del QS sobre la vista 3D. Al cambiar state.escena
+  // (victoria, huida, captura, final) se desmonta y se sigue por la ruta de P1.
+  function montar(previo){
+    cambiarEscena(id);
+    vista.entorno(id);
+    vista.bloquear(true);
+    zona.style.display="none";
+    anterior="";
+    titulo("Experimental · "+obtenerJugador().base.nombre+" · "+escena.title);
+    estilosQS(true);
+    const capa=document.createElement("div");
+    capa.id="qsMotor";
+    document.body.classList.add("qs-motor");
+    document.body.append(capa);
+    const propia=id;
+    const salir=suscribirEscena(()=>{
+      if(state.escena===propia) return;
+      salir();
+      capa.remove();
+      document.body.classList.remove("qs-motor");
+      estilosQS(false);
+      entrar(state.escena);
+    });
+    const empezar=()=>MOTORES[escena.type](capa,propia).catch(e=>{
+      salir();capa.remove();document.body.classList.remove("qs-motor");estilosQS(false);
+      mensaje("No se ha podido cargar esta escena: "+(e?.message||e));
+    });
+    if(previo) vista.narr(escena.title,textoPlano(previo),[],[{t:"Seguir",pri:true,fn:()=>{vista.cerrar();empezar();}}]);
+    else empezar();
+  }
+  // Finales del QS: los no definitivos continúan por su escena; en esta simulación
+  // un final definitivo cierra la prueba sin tocar ninguna ficha oficial.
+  function final(previo){
+    const t=resolverTratamientoFinal(escenas.get("finales"),state.finalTipo);
+    state.finalTipo=null;
+    const texto=[previo,t.final.texto].filter(Boolean).join("\n\n");
+    if(t.esDefinitivo || !t.final.continuacion || !escenas.has(t.final.continuacion)){
+      cambiarEscena("finales");
+      return fin(textoPlano(t.final.titulo+". "+texto));
+    }
+    guardar();
+    entrar(t.final.continuacion,t.final.titulo+"\n\n"+texto);
   }
   function ejecutar(original) {
     if(id==="callejon") state.progresoEscenas[id]={posicion:vista.posicion()};
@@ -101,7 +162,11 @@ export async function iniciar(vista) {
       if(i) agregar(t,()=>ejecutar(i));
     };
     const ir=(t,d)=>agregar(t,()=>entrar(d));
-    if(id==="decision") accion("Esconderse",{choice:"esconder"});
+    if(id==="decision"){
+      accion("Huir",{choice:"huir"});
+      accion("Luchar",{choice:"luchar"});
+      accion("Esconderse",{choice:"esconder"});
+    }
     if(id==="esconderse") accion(escena.actions[0].label,{action:"contener"});
     if(id===parking) for(const h of escena.hotspots)
       for(const a of h.actions) if(a.trigger) accion(h.label+" · "+a.label,{hotspot:a.trigger});
@@ -117,7 +182,7 @@ export async function iniciar(vista) {
       if(chip() || state.flags.documentos_revisados) accion("Contactar con CHAFRY",{choice:"chafry"});
       if(llave() && !state.flags.direccion_arthur_localizada) ir("Consultar el lector","rastrear_tarjeta");
       if(llave() && state.flags.direccion_arthur_localizada) ir("Volver al edificio","portal");
-    } else if(id!=="decision" && id!=="esconderse" && id!==parking) ir("Explorar otras líneas","decision_arthur");
+    } else if(id!=="decision" && id!=="esconderse" && id!==parking && !MOTORES[escena.type]) ir("Explorar otras líneas","decision_arthur");
     if(["portal","tercero","decision_arthur"].includes(id)) agregar("Esperar una hora",()=>{
       avanzar(state,60);guardar();mensaje("Ha transcurrido una hora.");
     });
@@ -126,7 +191,7 @@ export async function iniciar(vista) {
   function acciones(cerca) {
     const bloqueado = !activo || transicion || ocupado() || vista.leyendo();
     vista.bloquear(bloqueado || id!=="callejon");
-    if(bloqueado) { zona.style.display="none"; anterior=""; return; }
+    if(bloqueado || MOTORES[escena.type]) { zona.style.display="none"; anterior=""; return; }
     if(!escena.zones){
       if(anterior!==id){anterior=id;zona.replaceChildren();zona.style.display="flex";opciones();}
       return;
@@ -169,6 +234,8 @@ export async function iniciar(vista) {
     id=state.escena;
     escena=escenas.get(id);
     if(!escena) return fin();
+    if(MOTORES[escena.type]){ activo=true; return montar(); }
+    if(escena.type==="ending"){ activo=true; return final(); }
     if(id==="callejon") vista.volver(state.progresoEscenas[id]?.posicion);
     vista.entorno(id);
     activo=true;
@@ -190,7 +257,7 @@ export async function iniciar(vista) {
   el("breset").onclick=()=>location.reload();
   titulo("Experimental · Simulación individual");
   el("lobH").textContent=escena.title;
-  el("lobP").textContent=(casa?"Prueba aislada del apartamento. ":"Ruta experimental por Sigilo. Combate y persecución quedan fuera de esta prueba. ")+"Elegir personaje inicia una simulación sin efectos oficiales.";
+  el("lobP").textContent=(casa?"Prueba aislada del apartamento. ":"Ruta experimental: Sigilo, persecución y combate del QS. ")+"Elegir personaje inicia una simulación sin efectos oficiales.";
   menu.replaceChildren();
   if(hayPartidaGuardada()) boton(menu,"Continuar",()=>jugar());
   for(const pj of pregenerados) boton(menu,pj.nombre,()=>{

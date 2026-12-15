@@ -90,22 +90,22 @@ body.min #tog,body.min #room span{display:none}
 <audio id="mus" src="audio/senda_game_zone.mp3" loop preload="none"></audio>
 <script src="p1/three.min.js"></script>
 
-<style>
-.roll-overlay{position:fixed;inset:0;display:grid;place-items:center;z-index:100;background:#08121bdd;padding:12px}
-.roll-card{width:min(440px,94vw);max-height:85vh;overflow:auto;background:#18232c;padding:20px;border:1px solid #87999c;border-radius:12px}
-.roll-card button,.roll-card label,.roll-card span{display:block;margin:8px 0}
-.roll-card [hidden]{display:none}
-.roll-dado{font:42px monospace;color:#ffd69c}
-#acc{max-height:42vh;overflow:auto}
-.casa #c,.casa #help,.casa #joy,.casa #lad{display:none!important}
-.casa{background:#121921 url('../juego_qs/modules/predator_n52/assets/backgrounds/arthur_apartamento.jpg') center/contain no-repeat}
-.trayecto #help,.trayecto #joy,.trayecto #lad{display:none!important}
-.trayecto #c{filter:blur(8px) brightness(.42)}
-.trayecto #acc,.casa #acc{width:min(660px,94vw);max-height:53vh}
-</style>
-<script>
-{
-const $=id=>document.getElementById(id), esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    <style>
+    .roll-overlay{position:fixed;inset:0;display:grid;place-items:center;z-index:100;background:#08121bdd;padding:12px}
+    .roll-card{width:min(440px,94vw);max-height:85vh;overflow:auto;background:#18232c;padding:20px;border:1px solid #87999c;border-radius:12px}
+    .roll-card button,.roll-card label,.roll-card span{display:block;margin:8px 0}
+    .roll-card [hidden]{display:none}
+    .roll-dado{font:42px monospace;color:#ffd69c}
+    #acc{max-height:42vh;overflow:auto}
+    .casa #c,.casa #help,.casa #joy,.casa #lad{display:none!important}
+    .casa{background:#121921 url('p1/modules/predator_n52/assets/backgrounds/arthur_apartamento.jpg') center/contain no-repeat}
+    .trayecto #help,.trayecto #joy,.trayecto #lad{display:none!important}
+    .trayecto #c{filter:blur(8px) brightness(.42)}
+    .trayecto #acc,.casa #acc{width:min(660px,94vw);max-height:53vh}
+    </style>
+    <script>
+    {
+    const $=id=>document.getElementById(id), esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const QS=new URLSearchParams(location.search), VEL=Math.min(20,Math.max(1,+QS.get('vel')||1));
 // ===== base =====
 const cv=$('c'), ren=new THREE.WebGLRenderer({canvas:cv,antialias:true,logarithmicDepthBuffer:true}); ren.setPixelRatio(Math.min(devicePixelRatio,2)); ren.outputEncoding=THREE.sRGBEncoding;
@@ -208,25 +208,25 @@ addEventListener('load',()=>{ if(!window.SENDA_PROPS) return; const SP=SENDA_PRO
 });
 const puntos=[{"id": "cuerpo", "x": -1.9, "z": 2.6, "radio": 2.2}, {"id": "cobertura", "x": 1.6, "z": 8.2, "radio": 2.4}, {"id": "salida", "x": 0, "z": 0.8, "radio": 2.6}];
 
-const cerca=()=>puntos.map(q=>({...q,d:Math.hypot(q.x-px,q.z-pz)})).filter(q=>q.d<q.radio).sort((a,b)=>a.d-b.d)[0]?.id;
-let casa=QS.get('zona')==='casa';
-document.body.classList.toggle('casa',casa);
-let TF=0, acciones=()=>{};
-import('./p1/inicio.js').then(m=>m.iniciar({narr,cerrar:cerrarNarr,cerca,
- entorno:id=>{
-   casa=id==='arthur_apartamento';
-   document.body.classList.toggle('casa',casa);
-   document.body.classList.toggle('trayecto',!casa && id!=='callejon');
-   sol.intensity=id==='callejon'?0.95:0.45;
-   if(ambG && AC && bamb.getAttribute('aria-pressed')==='true')
-     ambG.gain.setTargetAtTime(casa?0.18:1,AC.currentTime,.25);
- },
- posicion:()=>({px,pz,yaw,pitch}),
- volver:p=>{if(p && [p.px,p.pz,p.yaw,p.pitch].every(Number.isFinite) && libre(p.px,p.pz)) ({px,pz,yaw,pitch}=p);},
- leyendo:()=>narrE.style.display==='block',bloquear:v=>LOCK=v})).then(fn=>acciones=fn)
- .catch(e=>{$('load').textContent='No se pudo abrir la prueba. Recarga para reintentar.';console.error(e)});
-$('lad').onclick=()=>document.querySelector('#acc button')?.click();
-let last=performance.now(), t0=0, stepT=0, mapT=0, ui=0;
+    const cerca=()=>puntos.map(q=>({...q,d:Math.hypot(q.x-px,q.z-pz)})).filter(q=>q.d<q.radio).sort((a,b)=>a.d-b.d)[0]?.id;
+    let casa=QS.get('zona')==='casa';
+    document.body.classList.toggle('casa',casa);
+    let TF=0, acciones=()=>{};
+    import('./p1/src/inicio.js').then(m=>m.iniciar({narr,cerrar:cerrarNarr,cerca,
+     entorno:id=>{
+       casa=id==='arthur_apartamento';
+       document.body.classList.toggle('casa',casa);
+       document.body.classList.toggle('trayecto',!casa && id!=='callejon');
+       sol.intensity=id==='callejon'?0.95:0.45;
+       if(ambG && AC && bamb.getAttribute('aria-pressed')==='true')
+         ambG.gain.setTargetAtTime(casa?0.18:1,AC.currentTime,.25);
+     },
+     posicion:()=>({px,pz,yaw,pitch}),
+     volver:p=>{if(p && [p.px,p.pz,p.yaw,p.pitch].every(Number.isFinite) && libre(p.px,p.pz)) ({px,pz,yaw,pitch}=p);},
+     leyendo:()=>narrE.style.display==='block',bloquear:v=>LOCK=v})).then(fn=>acciones=fn)
+     .catch(e=>{$('load').textContent='No se pudo abrir la prueba. Recarga para reintentar.';console.error(e)});
+    $('lad').onclick=()=>document.querySelector('#acc button')?.click();
+    let last=performance.now(), t0=0, stepT=0, mapT=0, ui=0;
 function loop(){ const now=performance.now(), dt=Math.max(0,Math.min(0.05,(now-last)/1000)); last=now; /* reloj propio: algún guion envuelve requestAnimationFrame con otra marca de tiempo */ t0+=dt; TF+=dt;
   let f=0,s=0; if(keys.KeyW||keys.ArrowUp)f+=1; if(keys.KeyS||keys.ArrowDown)f-=1; if(keys.KeyA)s-=1; if(keys.KeyD)s+=1; if(keys.ArrowLeft)yaw+=1.8*dt; if(keys.ArrowRight)yaw-=1.8*dt;
   f-=jv[1]; s+=jv[0]; const L=Math.hypot(f,s); if(L>1){ f/=L; s/=L; }
@@ -240,8 +240,9 @@ window.SENDA={estetica:()=>({ entorno:{base:0x3a3e44,mate:0.35,brillante:1.0,pan
   brillo:{fuerza:0.5,radio:0.4,umbral:0.9}, sombras:()=>[...ENE.filter(g=>g.visible).map(g=>[g,0.45]),...[...FIG.values()].map(F=>[F.g,0.42]),[MUERTO,0.5]] }),
   ren:()=>ren,scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>false,keep:()=>LUCES,audio:()=>({AC,master}),audioInit:()=>audioInit()};
 
-}
-</script>
-<script src="p1/GLTFLoader.js"></script><script src="p1/SkeletonUtils.js"></script><script src="modelos.js"></script>
-<script src="props.js"></script>
-</body></html>
+    }
+    </script>
+    <script src="p1/GLTFLoader.js"></script><script src="p1/SkeletonUtils.js"></script><script src="modelos.js"></script>
+    <script src="props.js"></script>
+    </body></html>
+    
