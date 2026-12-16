@@ -225,7 +225,9 @@ const P1L={}; { hemi.intensity=0.32; hemi.color.setHex(0x8f9cb0); scene.fog.dens
   const charco=new THREE.MeshStandardMaterial({color:0x10141a,roughness:0.18,metalness:0.25,transparent:true,opacity:0.55});
   [[0.6,4.6,1.3,0.7,0.3],[-0.8,9.4,1.8,0.9,1.1],[1.0,13.5,1.1,0.6,2.0],[-0.2,19,2.2,1.0,0.6]].forEach(([x,z,w,h,r])=>{ const m=new THREE.Mesh(new THREE.CircleGeometry(0.5,20),charco); m.scale.set(w,h,1); m.rotation.set(-Math.PI/2,0,r); m.position.set(x,0.012,z); scene.add(m); });
   const TL=new THREE.TextureLoader(), cartel=(url,x,y,z,ry,w,h)=>{ const m=new THREE.MeshStandardMaterial({transparent:true,alphaTest:0.05,depthWrite:false,roughness:0.9}); TL.load(url,t=>{ t.encoding=THREE.sRGBEncoding; m.map=t; m.needsUpdate=true; }); const p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m); p.position.set(x,y,z); p.rotation.y=ry; scene.add(p); };
-  cartel('img/grafitis/chaf.png',-2.97,1.5,7.5,Math.PI/2,2.4,1.3); cartel('img/grafitis/kaw2.png',2.97,1.4,11.5,-Math.PI/2,1.8,1.3); cartel('img/decals/carteles_mort.png',-2.97,1.6,15.5,Math.PI/2,1.6,1.2); cartel('img/decals/tuberias.png',2.97,2.6,5,-Math.PI/2,2,2.2); }
+  cartel('img/grafitis/chaf.png',-2.97,1.5,7.5,Math.PI/2,2.4,1.3); cartel('img/grafitis/kaw2.png',2.97,1.4,11.5,-Math.PI/2,1.8,1.3); cartel('img/decals/carteles_mort.png',-2.97,1.6,15.5,Math.PI/2,1.6,1.2); // Las tuberías son una imagen plana: en la pared se notaba; en el suelo, girada y medio oculta bajo el contenedor, pasa por suciedad.
+  { const m=new THREE.MeshStandardMaterial({transparent:true,alphaTest:0.05,depthWrite:false,roughness:0.95,opacity:0.8}); TL.load('img/decals/tuberias.png',t=>{ t.encoding=THREE.sRGBEncoding; m.map=t; m.needsUpdate=true; });
+    const p=new THREE.Mesh(new THREE.PlaneGeometry(1.6,1.75),m); p.rotation.set(-Math.PI/2,0,2.3); p.position.set(-2.05,0.022,4.15); scene.add(p); } }
 // Investigar con el cursor: al pasar sobre un punto cercano se resalta y sus opciones aparecen junto al puntero.
 let P1H=null, P1M=null; const P1V=new THREE.Vector3(), P1A=document.getElementById('acc');
 const anillo=new THREE.Mesh(new THREE.RingGeometry(0.55,0.66,32),new THREE.MeshBasicMaterial({color:0xffc070,transparent:true,opacity:0.7,depthWrite:false})); anillo.rotation.x=-Math.PI/2; anillo.visible=false; scene.add(anillo);
@@ -283,9 +285,9 @@ const _p1TickBase=p1Tick; p1Tick=function(dt){ if(P1H){ const q=puntos.find(p=>p
 // D09: paneles fijos mínimos. El panel superior empieza plegado y la ayuda de teclas se retira sola.
 addEventListener('load',()=>{ const bm=document.getElementById('bmenu'); if(bm&&!document.body.classList.contains('min')) bm.click(); setTimeout(()=>{ const h=document.getElementById('help'); if(h) h.style.display='none'; },12000); });
 window.SENDA_P1.estadoRelato=()=>P1R&&{i:P1R.i,t:P1R.t,cuando:P1R.cuando};
-// Cajas apiladas entre la boca del callejón y el cuerpo: desde la calle no se ve de inmediato.
+// Contenedor, cubo y cartones (biblioteca predator) entre la boca del callejón y el cuerpo: desde la calle no se ve de inmediato.
 addEventListener('load',()=>{ if(!window.SENDA_PROPS) return; const put=(a,n,x,y,z,ry)=>SENDA_PROPS.poner(a,n,x,y,z,ry,{par:grp});
-  put('oasis','caja_larga',-2.3,0,3.9,Math.PI/2); put('oasis','caja',-2.35,0.9,4.0,0.25); put('oasis','caja_lona',-1.75,0,4.2,0.5); OB.push([-2.95,3.3,-1.3,4.7]); });
+  put('predator','contenedor_basura',-2.25,0,4.0,Math.PI/2); put('predator','cubo_basura',-1.55,0,4.45,0.4); put('predator','cartones',-1.7,0,3.55,0.9); OB.push([-2.95,3.3,-1.3,4.7]); });
 
 
     const cerca=()=>P1H||puntos.map(q=>({...q,d:Math.hypot(q.x-px,q.z-pz)})).filter(q=>q.d<q.radio).sort((a,b)=>a.d-b.d)[0]?.id;

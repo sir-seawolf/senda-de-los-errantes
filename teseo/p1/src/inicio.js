@@ -2,7 +2,9 @@ import { cargarModulo, rutaDeManifiesto } from "./engine/moduleLoader.js";
 import { cargarEscena, buscarInteraccion, ejecutarInteraccion } from "./engine/sceneEngine.js";
 import { aislarSimulacion, iniciarPartida, state, obtenerJugador, cambiarEscena,
   hayPartidaGuardada, cargar, guardar } from "./gameState.js";
-import { reloj, avanzar, programar } from "./engine/narrativeClock.js";
+import { reloj, avanzar } from "./engine/narrativeClock.js";
+import { aprender } from "./engine/npcKnowledge.js";
+import { programarVigilancia } from "../modules/predator_n52/p1_reloj.js";
 import { suscribirEscena } from "./gameState.js";
 import { montarPersecucion } from "./engine/renderers/raycast.js";
 import { montarCombateTactico } from "./tactical/tacticalPhaserRenderer.js";
@@ -64,8 +66,7 @@ export async function iniciar(vista) {
     if(MOTORES[escena.type]) return montar(previo);
     if(id===piso){
       state.flags.vigilados_por_chafry=true;
-      programar(state,"identificar",16*60,"chafry_identifica",{npcLearn:[{npc:"chafry",id:"grupo.identidad",via:"camaras_pasillo"}]}); // K3: CHAFRY sabe quiénes son (módulo: 16 h)
-      programar(state,"domicilio",20*60,"llegada_domicilio");
+      programarVigilancia(state); // asalto (2 h), identificación (16 h) y domicilio (20 h)
     }
     cambiarEscena(id);
     vista.entorno(id);
@@ -160,7 +161,11 @@ export async function iniciar(vista) {
       onCustom:c=>{
         if(interaccion.timeCostPulses && (c===interaccion.onSuccess || c===interaccion.onFailure))
           avanzar(state,0,interaccion.timeCostPulses);
-        if(c.setFlags?.includes("vigilancia_chafry_consumida")) state.flags.chafry_identifica=true;
+        if(c.setFlags?.includes("vigilancia_chafry_consumida")){
+          // El módulo: si contactan sin montárselo muy bien, CHAFRY los reconoce.
+          state.flags.chafry_identifica=true;
+          aprender(state,"chafry",{id:"grupo.identidad",via:"contacto_directo"});
+        }
         guardar();
         if(destinos.has(c)) entrar(destinos.get(c),relato);
       }

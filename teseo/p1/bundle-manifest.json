@@ -520,6 +520,11 @@
       "sha256": "ea7419dff9dbd7cfebd79bcd22e6756e57ad3c506fa90be8e0bdead86544c2c0"
     },
     {
+      "path": "modules/predator_n52/p1_reloj.js",
+      "bytes": 1270,
+      "sha256": "fa0070548e7cd6fd9580efbb85aab0a504ed7ff136e22db5cd185f673c8aa14d"
+    },
+    {
       "path": "modules/predator_n52/scenes/aparcamiento_panoramico_piloto.json",
       "bytes": 14039,
       "sha256": "2ecbd9bc6b20ef3dff604b7d0d4910286c6f694b06312877ed55ec64d90fe113"
@@ -671,8 +676,8 @@
     },
     {
       "path": "src/inicio.js",
-      "bytes": 14496,
-      "sha256": "4289f356451e0b1e29a22728cebf00891b43d6597a4d039f071da9b1f082b7a1"
+      "bytes": 14649,
+      "sha256": "eb5db8be19febed727ae7456844f13f62a04c756400370685baa837348c00afb"
     },
     {
       "path": "src/renderer/raycaster.js",
