@@ -259,6 +259,7 @@
       "oncePerActor": true,
       "roll": {
         "skill": "Sigilo",
+        "fallbackSkill": "Atlética",
         "difficulty": 0,
         "difficultyLabel": "Normal",
         "label": "Ocultarse y observar",
@@ -355,7 +356,6 @@
       "oncePerActor": true,
       "roll": {
         "skill": "Tecnológica",
-        "fallbackSkill": "Percepción",
         "difficulty": 0,
         "difficultyLabel": "Normal",
         "label": "Identificar el sedán",

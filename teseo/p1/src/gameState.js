@@ -284,7 +284,15 @@ export function transferirEquipo(origenId, destinoId, item, indiceOrigen = -1) {
 // (CAP03 / QUICKSTART línea 230), no una incapacitación — un compañero herido
 // sigue pudiendo actuar, solo que peor. Los estados narrativos de verdad
 // ausente son los que bloquean la delegación.
-const ESTADOS_NO_DELEGABLES = new Set(["inconsciente", "ausente", "separado", "ocupado"]);
+const ESTADOS_NO_DELEGABLES = new Set(["inconsciente", "ausente", "separado", "ocupado", "muerto"]);
+
+// Quiénes forman el grupo en la escena, aunque no puedan actuar (un inconsciente
+// viaja y paga su pasaje); solo quedan fuera los muertos.
+export function miembrosDelGrupo(idsListaEscena = []) {
+  return [...new Set(idsListaEscena.map(id => (id === "player" ? state.playerCharacterId : id)))]
+    .map(id => state.partyMembers[id])
+    .filter(m => m && m.estadoDisponibilidad !== "muerto");
+}
 
 // Miembros presentes en la escena actual (según su lista `availableParty`,
 // deduplicada — "player" se resuelve al elegido) y mecánicamente disponibles

@@ -3,11 +3,13 @@ import { cargarEscena, buscarInteraccion, ejecutarInteraccion } from "./engine/s
 import { aislarSimulacion, iniciarPartida, state, obtenerJugador, cambiarEscena,
   hayPartidaGuardada, cargar, guardar } from "./gameState.js";
 import { reloj, avanzar } from "./engine/narrativeClock.js";
-import { aprender } from "./engine/npcKnowledge.js";
+import { aprender, sabe } from "./engine/npcKnowledge.js";
 import { programarVigilancia } from "../modules/predator_n52/p1_reloj.js";
 import { suscribirEscena } from "./gameState.js";
 import { montarPersecucion } from "./engine/renderers/raycast.js";
 import { montarCombateTactico } from "./tactical/tacticalPhaserRenderer.js";
+import { montarDialogo } from "./engine/renderers/dialogue.js";
+import { montarCombate } from "./engine/renderers/combat.js";
 import { resolverTratamientoFinal } from "./engine/renderers/ending.js";
 
 export async function iniciar(vista) {
@@ -17,9 +19,20 @@ export async function iniciar(vista) {
   await cargarModulo("predator_n52","p1/modules/");
   document.title = "PREDATOR · Simulación experimental";
   const parking="aparcamiento_panoramico_piloto", piso="arthur_apartamento";
-  const rutas=["callejon","decision","esconderse","persecucion","combate_inicial","finales",parking,"rastrear_tarjeta","mapa_investigacion",piso,"decision_arthur","contacto_chafry"];
-  // Persecución y combate se montan con sus renderers del QS, sin resolvedor propio.
-  const MOTORES={raycast:montarPersecucion,"tactical-phaser":montarCombateTactico};
+  // Acceso desde el Teseo: solo se lee su punto de retorno; los estados no se mezclan.
+  if(new URLSearchParams(location.search).get("origen")==="teseo") try{sessionStorage.setItem("p1.origen","teseo");}catch{}
+  const desdeTeseo=(()=>{try{return sessionStorage.getItem("p1.origen")==="teseo";}catch{return false;}})();
+  function volverTeseo(){
+    let r=null;
+    try{r=JSON.parse(localStorage.getItem("teseo.retorno.1"));}catch{}
+    location.href = r?.modalidad==="aventura" && r.origen==="nave" ? "experimental.html?zona=retorno" : "experimental.html";
+  }
+  const rutas=["callejon","decision","esconderse","persecucion","combate_inicial","finales",parking,"rastrear_tarjeta","mapa_investigacion",piso,"decision_arthur","contacto_chafry","dialogo_cinthia",
+    "pitagoras","drake_street","drake_street_trato","drake_street_combate",
+    "almacenes","almacenes_dentro","almacenes_embarque","almacenes_captura","almacenes_combate"];
+  const ALMACENES=["almacenes","almacenes_dentro","almacenes_embarque","almacenes_captura"];
+  // Persecución, combate y conversaciones se montan con sus renderers del QS, sin resolvedor propio.
+  const MOTORES={raycast:montarPersecucion,"tactical-phaser":montarCombateTactico,dialogue:montarDialogo,combat:montarCombate};
   // D09 · acciones contextuales del callejón. Los verbos siguen en el motor; aquí solo se elige
   // qué combinaciones tienen sentido y cómo se nombran: observar, manipular, moverse o habilidad.
   const CONTEXTO={
@@ -66,7 +79,7 @@ export async function iniciar(vista) {
     if(MOTORES[escena.type]) return montar(previo);
     if(id===piso){
       state.flags.vigilados_por_chafry=true;
-      programarVigilancia(state); // asalto (2 h), identificación (16 h) y domicilio (20 h)
+      programarVigilancia(state); // identificación (16 h) y domicilio (20 h), Quickstart
     }
     cambiarEscena(id);
     vista.entorno(id);
@@ -152,7 +165,7 @@ export async function iniciar(vista) {
         c.text=c.text.split(". ")[0]+".";
       if(id==="contacto_chafry"){
         delete c.discoverClues;
-        c.text=state.flags.chafry_identifica?"La operadora os llama por vuestro nombre. La línea se corta.":"La operadora escucha y corta la comunicación.";
+        c.text=sabe(state,"chafry","grupo.identidad")?"La operadora os llama por vuestro nombre. La línea se corta.":"La operadora escucha y corta la comunicación.";
       }
     }
     let relato="";
@@ -198,11 +211,23 @@ export async function iniciar(vista) {
       ir("Bajar al portal","portal");
     }
     if(id==="contacto_chafry") accion("Sondear a la operadora",{choice:"investigar"});
+    if(id==="drake_street") for(const a of escena.actions) accion(a.label,{action:a.id});
+    if(id==="drake_street_trato" || ALMACENES.includes(id)) for(const c of escena.choices) accion(c.label,{choice:c.id});
     if(id==="decision_arthur"){
       if(chip() || state.flags.documentos_revisados) accion("Contactar con CHAFRY",{choice:"chafry"});
+      // Quickstart, Escena 2: el teléfono de Cinthia sale de las notas del bloc (Escena 3A).
+      if(Object.values(state.partyMembers).some(m=>m.conocimientos?.some(k=>k.startsWith("arthur.bloc."))))
+        accion("Visitar a Cinthia Mollis",{choice:"cinthia"});
+      // Escena 3B: Pitágoras descifra el chip; el encargo pagado sigue abierto aunque el chip se venda.
+      if(chip() || state.flags.pitagoras_encargo) accion("Buscar a Pitágoras",{choice:"pitagoras"});
+      // Escena 3D: la cita de Drake Street sale del bloc y solo tiene sentido con el chip.
+      if(chip() && Object.values(state.partyMembers).some(m=>m.conocimientos?.some(k=>k.startsWith("arthur.bloc."))))
+        accion("Acudir a Drake Street",{choice:"drake"});
+      // Escena 4: se llega por el pasaje de MORT o por lo averiguado (Pitágoras, Drake, combate).
+      accion("Ir a los almacenes",{choice:"almacenes"});
       if(llave() && !state.flags.direccion_arthur_localizada) ir("Consultar el lector","rastrear_tarjeta");
       if(llave() && state.flags.direccion_arthur_localizada) ir("Volver al edificio","portal");
-    } else if(id!=="decision" && id!=="esconderse" && id!==parking && !MOTORES[escena.type]) ir("Explorar otras líneas","decision_arthur");
+    } else if(!["decision","esconderse",parking,"drake_street_trato",...ALMACENES].includes(id) && !MOTORES[escena.type]) ir("Explorar otras líneas","decision_arthur");
     if(["portal","tercero","decision_arthur"].includes(id)) agregar("Esperar una hora",()=>{
       avanzar(state,60);guardar();mensaje("Ha transcurrido una hora.");
     });
@@ -228,7 +253,7 @@ export async function iniciar(vista) {
       if(!interaccion) continue;
       const ctx=id==="callejon" && CONTEXTO[z.id];
       if(ctx && !ctx[verb]) continue;
-      const rotulo=ctx ? ctx[verb][0]+(interaccion.roll?" · "+interaccion.roll.skill:"") : verb+" · "+z.label;
+      const rotulo=ctx ? ctx[verb][0]+(interaccion.roll?" · "+[interaccion.roll.skill,interaccion.roll.orSkill].filter(Boolean).join(" o "):"") : verb+" · "+z.label;
       const b=boton(zona,rotulo,()=>{
         if(!activo || transicion || ocupado() || vista.leyendo() ||
            (id==="callejon" && vista.cerca()!==z.id) || buscarInteraccion(escena,trigger)!==interaccion) return;
@@ -243,7 +268,7 @@ export async function iniciar(vista) {
     activo=false;
     vista.bloquear(true);
     vista.narr("Fin de la prueba",textoPlano(previo)+" La siguiente escena queda fuera de esta simulación. Se conserva el destino.",[],
-      [{t:"Volver al selector",pri:true,fn:()=>location.reload()}]);
+      [{t:"Volver al selector",pri:true,fn:()=>location.reload()},...(desdeTeseo?[{t:"Volver al Teseo",fn:volverTeseo}]:[])]);
   }
   function jugar(pj){
     if(pj){
@@ -288,6 +313,7 @@ export async function iniciar(vista) {
     if(!hayPartidaGuardada() || confirm("¿Sustituir la simulación de esta escena?")) jugar(pj);
   });
   boton(menu,casa?"Probar callejón 3D":"Probar apartamento",()=>location.search=casa?"?zona=callejon":"?zona=casa");
+  if(desdeTeseo) boton(menu,"Volver al Teseo",volverTeseo);
   panel.style.display="block";
   el("load").remove();
   return ()=>acciones(vista.cerca());

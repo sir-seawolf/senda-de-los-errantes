@@ -1,5 +1,501 @@
+const ColmenaA4=(()=>{
+// Conocimiento, memoria y actitud de los PNJ (K1–K3). Funciones puras sobre
+// el estado de la partida (`mundo`), como narrativeClock: no conocen DOM,
+// renderer ni módulo concreto, de modo que sirven igual a QS, P1, Teseo o VR.
+//
+// Separación de capas (docs/SCENE_SCHEMA.md, «PNJ: conocimiento, memoria y actitud»):
+// - El mundo (flags, escenas) es lo que sabe el director.
+// - mundo.pnj[id] es lo que sabe y recuerda cada PNJ. Solo cambia por
+//   percepción, comunicación o acontecimiento programado; nunca se deduce del
+//   estado oculto.
+// - Los datos fijos (nombre, personalidad, relaciones, objetivos y saber
+//   inicial) viven en el perfil del módulo y no se copian al guardado.
+
+// Grado de certeza con que el PNJ sostiene un dato. Una mentira no es un
+// grado de certeza: es una línea de diálogo que contradice lo que el PNJ
+// sabe (`miente` en el nodo). `falso` marca, solo para el director, que el
+// dato no es cierto en el mundo aunque el PNJ lo crea.
+const CERTEZAS = ["hecho", "rumor", "creencia", "sospecha"];
+
+function pnj(mundo, id) {
+  if (typeof id !== "string" || !id) throw new TypeError("Identificador de PNJ inválido");
+  mundo.pnj ??= {};
+  return mundo.pnj[id] ??= { actitud: null, conocimientos: [], recuerdos: [] };
+}
+
+// Crea el estado del PNJ a partir de su perfil la primera vez que aparece.
+// Si ya existe (partida guardada, otra escena), no lo toca.
+function sembrar(mundo, perfil) {
+  if (!perfil?.id) throw new TypeError("Perfil de PNJ sin id");
+  if (mundo.pnj?.[perfil.id]) return mundo.pnj[perfil.id];
+  const p = pnj(mundo, perfil.id);
+  p.actitud = perfil.actitudInicial ?? null;
+  for (const c of perfil.conocimientos ?? []) {
+    aprender(mundo, perfil.id, { ...c, via: c.via ?? "previo", escena: null, minuto: null });
+  }
+  return p;
+}
+
+function minutoActual(mundo) {
+  return mundo.reloj?.minutos ?? null;
+}
+
+// Registra un dato. La primera adquisición conserva procedencia y momento;
+// una nueva vía solo puede elevar la certeza a "hecho" (p. ej. un rumor
+// confirmado), nunca rebajarla ni borrar la procedencia original.
+function aprender(mundo, npcId, { id, certeza = "hecho", via, fuente = null, escena, minuto, falso = false }) {
+  if (typeof id !== "string" || !id) throw new TypeError("Conocimiento sin id");
+  if (!CERTEZAS.includes(certeza)) throw new RangeError(`Certeza inválida: ${certeza}`);
+  if (typeof via !== "string" || !via) throw new TypeError("Conocimiento sin vía de adquisición");
+  const p = pnj(mundo, npcId);
+  const previo = p.conocimientos.find(c => c.id === id);
+  if (previo) {
+    if (certeza === "hecho" && previo.certeza !== "hecho") {
+      previo.certeza = "hecho";
+      previo.confirmado = { via, fuente, escena: escena ?? mundo.escena ?? null, minuto: minuto ?? minutoActual(mundo) };
+    }
+    return previo;
+  }
+  const entrada = { id, certeza, via, fuente, escena: escena === undefined ? (mundo.escena ?? null) : escena,
+    minuto: minuto === undefined ? minutoActual(mundo) : minuto };
+  if (falso) entrada.falso = true;
+  p.conocimientos.push(entrada);
+  return entrada;
+}
+
+function conocimiento(mundo, npcId, id) {
+  return mundo.pnj?.[npcId]?.conocimientos.find(c => c.id === id) ?? null;
+}
+
+function sabe(mundo, npcId, id, certezas = null) {
+  const c = conocimiento(mundo, npcId, id);
+  return !!c && (!certezas || certezas.includes(c.certeza));
+}
+
+// Recuerdos de interacción: qué ocurrió con quién, no cada frase.
+function recordar(mundo, npcId, { id, con = null, escena, minuto }) {
+  if (typeof id !== "string" || !id) throw new TypeError("Recuerdo sin id");
+  const p = pnj(mundo, npcId);
+  if (p.recuerdos.some(r => r.id === id)) return;
+  p.recuerdos.push({ id, con, escena: escena === undefined ? (mundo.escena ?? null) : escena,
+    minuto: minuto === undefined ? minutoActual(mundo) : minuto });
+}
+
+function recuerda(mundo, npcId, id) {
+  return !!mundo.pnj?.[npcId]?.recuerdos.some(r => r.id === id);
+}
+
+function cambiarActitud(mundo, npcId, actitud) {
+  if (typeof actitud !== "string" || !actitud) throw new TypeError("Actitud inválida");
+  pnj(mundo, npcId).actitud = actitud;
+}
+
+function actitud(mundo, npcId) {
+  return mundo.pnj?.[npcId]?.actitud ?? null;
+}
+
+// Requisitos declarativos de escenas y diálogos. Un PNJ ausente no sabe ni
+// recuerda nada.
+function cumpleRequisitosPnj(mundo, r) {
+  if (!(r.npcKnows ?? []).every(({ npc, id, certeza }) => sabe(mundo, npc, id, certeza ? [].concat(certeza) : null))) return false;
+  if ((r.npcIgnores ?? []).some(({ npc, id }) => sabe(mundo, npc, id))) return false;
+  if (!(r.npcRemembers ?? []).every(({ npc, id }) => recuerda(mundo, npc, id))) return false;
+  if ((r.npcNotRemembers ?? []).some(({ npc, id }) => recuerda(mundo, npc, id))) return false;
+  for (const [npc, valores] of Object.entries(r.npcAttitude ?? {})) {
+    if (![].concat(valores).includes(actitud(mundo, npc))) return false;
+  }
+  return true;
+}
+
+// Consecuencias declarativas. `fuente` es quien comunica o provoca el dato.
+// `momento` ({escena, minuto}) lo fija el reloj para lo ocurrido fuera de
+// cámara; por defecto se toman la escena y el minuto actuales.
+function aplicarConsecuenciasPnj(mundo, cons, fuente = null, momento = {}) {
+  for (const c of cons.npcLearn ?? []) {
+    aprender(mundo, c.npc, { id: c.id, certeza: c.certeza ?? "hecho", via: c.via ?? "comunicado",
+      fuente: c.fuente ?? fuente, falso: !!c.falso, ...momento });
+  }
+  for (const r of cons.npcRemember ?? []) recordar(mundo, r.npc, { id: r.id, con: r.con ?? fuente, ...momento });
+  for (const [npc, valor] of Object.entries(cons.npcAttitude ?? {})) cambiarActitud(mundo, npc, valor);
+}
+
+// Los plazos se expresan en minutos de ficción. Los pulsos no son minutos.
+// Un evento puede llevar un efecto sobre los PNJ (npcLearn, npcRemember,
+// npcAttitude): así un actor aprende fuera de cámara una sola vez.
+function reloj(mundo) {
+  return mundo.reloj ??= { minutos: 0, pulsos: 0, eventos: [] };
+}
+
+function programar(mundo, id, demora, flag, efecto = null) {
+  const r = reloj(mundo);
+  if (!Number.isSafeInteger(demora) || demora < 0 || !Number.isSafeInteger(r.minutos + demora))
+    throw new RangeError("Plazo inválido");
+  if (r.eventos.some(e => e.id === id)) return;
+  r.eventos.push({ id, vence: r.minutos + demora, flag, ejecutado: false, ...(efecto ? { efecto } : {}) });
+}
+
+function avanzar(mundo, minutos, pulsos = 0) {
+  const r = reloj(mundo);
+  if (![minutos,pulsos,r.minutos+minutos,r.pulsos+pulsos].every(n=>Number.isSafeInteger(n) && n>=0))
+    throw new RangeError("Tiempo inválido");
+  r.minutos += minutos;
+  r.pulsos += pulsos;
+  for (const e of r.eventos.slice().sort((a,b)=>a.vence-b.vence)) {
+    if (e.ejecutado || e.vence > r.minutos) continue;
+    if (e.flag) mundo.flags[e.flag] = true;
+    if (e.efecto) aplicarConsecuenciasPnj(mundo, e.efecto, e.id, { escena: null, minuto: e.vence });
+    e.ejecutado = true;
+  }
+}
+
+// Colmena: un nodo (Hestia) que percibe los sistemas, encarga tareas a agentes
+// móviles (los PD) y recibe su resultado. Lógica pura sobre `mundo`, sin three.js
+// ni DOM: avanza aunque la estancia no esté cargada o el jugador no esté presente.
+// La vista solo copia posiciones y traduce los eventos (luces, puertas, paneles).
+//
+// Reutiliza el conocimiento y la memoria de los PNJ (npcKnowledge) y el reloj
+// narrativo (narrativeClock). En la visita, un minuto de reloj es un minuto real.
+// Los datos de cada escenario (grafo, sistemas, agentes, eventos) van aparte, de
+// modo que el mismo módulo sirve al Teseo y a EP-7.
+
+// Camino más corto por el grafo de puntos transitables (pocos nodos: Dijkstra simple).
+function ruta(grafo, desde, hasta) {
+  const dist = new Map([[desde, 0]]), previo = new Map(), pendientes = new Set(Object.keys(grafo.nodos));
+  const d = (a, b) => Math.hypot(grafo.nodos[a].x - grafo.nodos[b].x, grafo.nodos[a].z - grafo.nodos[b].z);
+  while (pendientes.size) {
+    let u = null;
+    for (const n of pendientes) if (dist.has(n) && (u === null || dist.get(n) < dist.get(u))) u = n;
+    if (u === null) return null;
+    if (u === hasta) break;
+    pendientes.delete(u);
+    for (const [a, b] of grafo.aristas) {
+      const v = a === u ? b : b === u ? a : null;
+      if (v === null || !pendientes.has(v)) continue;
+      const nd = dist.get(u) + d(u, v);
+      if (!dist.has(v) || nd < dist.get(v)) { dist.set(v, nd); previo.set(v, u); }
+    }
+  }
+  if (!dist.has(hasta)) return null;
+  const camino = [hasta];
+  while (camino[0] !== desde) camino.unshift(previo.get(camino[0]));
+  return camino;
+}
+
+function crearColmena(datos, mundo, emitir = () => {}) {
+  const { nodo, grafo } = datos;
+  mundo.flags ??= {};
+  const c = mundo.colmena ??= { segundos: 0, agentes: {}, sistemas: {}, atendidos: [] };
+  for (const perfil of datos.perfiles) sembrar(mundo, perfil);
+  for (const a of datos.agentes) {
+    const n = grafo.nodos[a.base];
+    c.agentes[a.id] ??= { nodo: a.base, x: n.x, z: n.z, estado: "reposo", tarea: null, camino: [], trabajo: 0, puerta: null };
+  }
+  for (const id of Object.keys(datos.sistemas)) c.sistemas[id] ??= { estado: "ok" };
+  for (const e of datos.eventos ?? []) programar(mundo, e.id, e.minutos, e.flag);
+  const definicion = id => datos.agentes.find(a => a.id === id);
+
+  // Hestia percibe la avería por sus sensores y la encarga en silencio.
+  function averia(sistema) {
+    const s = c.sistemas[sistema];
+    if (!s || s.estado !== "ok") return false;
+    s.estado = "averiado";
+    s.incidencia = (s.incidencia ?? 0) + 1;
+    aprender(mundo, nodo, { id: `${sistema}.averia`, via: "sensores", fuente: sistema, escena: null });
+    emitir({ tipo: "sistema", id: sistema, accion: "averia" });
+    asignar(sistema);
+    return true;
+  }
+
+  function asignar(sistema) {
+    const def = datos.sistemas[sistema];
+    const libre = Object.entries(c.agentes).find(([id, a]) =>
+      a.estado === "reposo" && definicion(id).oficios.includes(def.oficio));
+    if (!libre) return false;
+    const [id, a] = libre;
+    a.tarea = sistema;
+    a.estado = "yendo";
+    a.camino = ruta(grafo, a.nodo, def.nodo).slice(1);
+    c.sistemas[sistema].estado = "asignado";
+    aprender(mundo, id, { id: `tarea.${sistema}`, via: "colmena", fuente: nodo, escena: null });
+    emitir({ tipo: "colmena", id, accion: "tarea", sistema });
+    return true;
+  }
+
+  function mover(id, a, dt, bloqueado) {
+    const destino = a.camino[0], n = grafo.nodos[destino];
+    // El nodo abre la puerta justo a tiempo y la cierra cuando el agente ha pasado.
+    if (n.puerta && a.puerta !== n.puerta && Math.hypot(n.x - a.x, n.z - a.z) < 1.5) {
+      a.puerta = n.puerta;
+      emitir({ tipo: "puerta", id: n.puerta, accion: "abrir", por: id });
+    }
+    const largo = Math.hypot(n.x - a.x, n.z - a.z), paso = Math.min(largo, dt * definicion(id).velocidad);
+    const x = a.x + (n.x - a.x) * paso / (largo || 1), z = a.z + (n.z - a.z) * paso / (largo || 1);
+    if (bloqueado?.(x, z)) return;
+    a.x = x; a.z = z;
+    if (paso < largo) return;
+    a.nodo = destino;
+    a.camino.shift();
+    if (a.puerta && !n.puerta) {
+      emitir({ tipo: "puerta", id: a.puerta, accion: "cerrar", por: id });
+      a.puerta = null;
+    }
+    if (a.camino.length) return;
+    if (a.estado === "yendo") {
+      a.estado = "trabajando";
+      a.trabajo = datos.sistemas[a.tarea].duracion;
+      emitir({ tipo: "habitante", id, accion: "trabajo", sistema: a.tarea });
+    } else {
+      a.estado = "reposo";
+      emitir({ tipo: "habitante", id, accion: "reposo" });
+    }
+  }
+
+  // El PD comunica el resultado a la colmena; Hestia lo sabe y lo muestra con el sistema.
+  function terminar(id, a) {
+    const sistema = a.tarea;
+    c.sistemas[sistema].estado = "ok";
+    recordar(mundo, id, { id: `tarea.${sistema}`, con: nodo, escena: null });
+    aprender(mundo, nodo, { id: `${sistema}.reparado`, via: "colmena", fuente: id, escena: null });
+    emitir({ tipo: "sistema", id: sistema, accion: "resuelto", por: id });
+    a.tarea = null;
+    a.ultima = sistema;
+    a.estado = "volviendo";
+    a.camino = ruta(grafo, a.nodo, definicion(id).base).slice(1);
+    if (!a.camino.length) a.estado = "reposo";
+  }
+
+  function tick(dt, { bloqueado } = {}) {
+    c.segundos += dt;
+    const minutos = Math.floor(c.segundos / 60) - reloj(mundo).minutos;
+    if (minutos > 0) avanzar(mundo, minutos);
+    for (const e of datos.eventos ?? []) {
+      if (mundo.flags[e.flag] && !c.atendidos.includes(e.id)) {
+        c.atendidos.push(e.id);
+        averia(e.sistema);
+      }
+    }
+    // Una avería sin agente libre espera a que alguno quede en reposo.
+    for (const [sistema, s] of Object.entries(c.sistemas)) if (s.estado === "averiado") asignar(sistema);
+    for (const [id, a] of Object.entries(c.agentes)) {
+      if (a.camino.length) mover(id, a, dt, bloqueado);
+      else if (a.estado === "trabajando" && (a.trabajo -= dt) <= 0) terminar(id, a);
+    }
+  }
+
+  return { tick, averia, get estado() { return c; } };
+}
+
+// Luis (Robogato) en la visita: memoria del visitante, reconocimiento e
+// iniciativa ante los sistemas del Teseo. Lógica pura sobre el mismo `mundo`
+// que la colmena; la vista mueve el cuerpo y pinta los ojos.
+// Canon (DOSSIER_PERSONAJES, caps. 23, 33, 38): observador y leal, analiza
+// sistemas; sus ojos dicen más de su estado que sus palabras.
+
+const OJOS = { evalua: 0x39ff8a, reconoce: 0xffe27a };
+
+function crearLuis(mundo, perfil, colmena) {
+  sembrar(mundo, perfil);
+  const id = perfil.id;
+
+  // Al acercarse el visitante: la primera vez lo evalúa, después lo reconoce.
+  function saludo() {
+    const reconoce = recuerda(mundo, id, "encuentro.visitante");
+    if (!reconoce) aprender(mundo, id, { id: "visitante", via: "observacion", escena: null });
+    recordar(mundo, id, { id: "encuentro.visitante", con: "visitante", escena: null });
+    return { reconoce, ojos: reconoce ? OJOS.reconoce : OJOS.evalua, segundos: reconoce ? 1.2 : 2.5 };
+  }
+
+  // Cada avería es una incidencia numerada: conocer la anterior no basta.
+  const incidencia = sistema => `${sistema}.averia.${colmena.estado.sistemas[sistema]?.incidencia ?? 0}`;
+
+  // Ante una avería que aún no conoce, toma la iniciativa de ir a la consola.
+  function aviso(sistema) {
+    if (sabe(mundo, id, incidencia(sistema))) return null;
+    return { ir: "consulta", ojos: OJOS.evalua };
+  }
+
+  // En la consola lee el estado real de los sistemas que vigila la colmena.
+  function consulta() {
+    const vistos = [];
+    for (const [sistema, s] of Object.entries(colmena.estado.sistemas)) {
+      const averia = incidencia(sistema), reparado = averia.replace(".averia.", ".reparado.");
+      if (s.estado !== "ok" && !sabe(mundo, id, averia)) {
+        aprender(mundo, id, { id: averia, via: "consola", fuente: "hestia", escena: null });
+        vistos.push(averia);
+      }
+      if (s.estado === "ok" && sabe(mundo, id, averia) && !sabe(mundo, id, reparado)) {
+        const por = Object.entries(colmena.estado.agentes).find(([, a]) => a.ultima === sistema)?.[0] ?? null;
+        aprender(mundo, id, { id: reparado, via: "consola", fuente: por, escena: null });
+        vistos.push(reparado);
+      }
+    }
+    const pendiente = Object.values(colmena.estado.sistemas).some(s => s.estado !== "ok");
+    return { vistos, ojos: pendiente ? OJOS.evalua : null };
+  }
+
+  return { id, saludo, aviso, consulta };
+}
+
+return {crearColmena,crearLuis,ruta,sabe,recuerda}
+})()
+const COLMENA_DATOS={"nota": "Piloto de colmena en la cubierta 0 del Teseo: Hestia percibe una avería en un panel de distribución del pasillo y Achates sale de la bahía de carga de droides a repararlo. Coordenadas de la nave publicada (salas dro y pasL, puerta [0,'z',4.25,16.5]).", "nodo": "hestia", "perfiles": [{"id": "hestia", "nombre": "Hestia", "fuente": "BlogCapitulos/System/nota_canon_Teseo_Hestia_Becky.md y DOSSIER_PERSONAJES.md", "personalidad": "Nodo de la colmena de PD. No habla con nadie: se manifiesta en luces, patrones y sistemas que responden justo a tiempo. Actúa, no declara que actúa. Dirige a los PD en reparaciones continuas, de fondo.", "relaciones": {"becky": "voz de a bordo del Teseo mientras se completa la transición", "pd": "colmena que administra"}, "objetivos": ["Mantener el Teseo en marcha y mejorándolo poco a poco a través de los PD"], "manifestacion": "Sistemas que controla: paneles, luces y puertas. Nunca una réplica hablada.", "actitudInicial": null, "conocimientos": []}, {"id": "achates", "nombre": "Achates (PD-2)", "fuente": "BlogCapitulos/cap_23_La_colmena_emergente.md y DOSSIER_PERSONAJES.md («Los PD»)", "personalidad": "El que acompaña. El que ejecuta sin preguntar. En un panel de distribución desconecta, prueba, sustituye lo quemado de la caja de recambios y vuelve a conectar: un ciclo limpio, sin pausa. Sin confirmación verbal, sin luces.", "relaciones": {"argos": "PD-1, la otra unidad comprada en DP9", "hestia": "nodo de la colmena"}, "objetivos": [], "actitudInicial": null, "conocimientos": [], "notasDirector": "Robot humanoide de servicio, gris metálico apagado. Cuerpo provisional: assets/3d/pd_pequeno.glb."}], "grafo": {"nodos": {"nicho": {"x": 16.5, "z": 6.4, "sala": "dro"}, "bahia_puerta": {"x": 16.5, "z": 4.25, "puerta": "dro", "sala": "dro"}, "pasillo_este": {"x": 16.5, "z": 3.65, "sala": "pasL"}, "pasillo_panel": {"x": 11.0, "z": 3.5, "sala": "pasL", "mira": {"x": 11.0, "z": 3.05}}}, "aristas": [["nicho", "bahia_puerta"], ["bahia_puerta", "pasillo_este"], ["pasillo_este", "pasillo_panel"]]}, "puertas": {"dro": {"x": 16.5, "z": 4.25, "lvl": 0}}, "sistemas": {"panel_pasillo": {"nombre": "Panel de distribución del pasillo", "nodo": "pasillo_panel", "oficio": "electrico", "duracion": 12, "panel": {"x": 11.0, "y": 1.35, "z": 3.07}, "duracionNota": "Ritmo de presentación del ciclo de Achates, no una regla."}}, "agentes": [{"id": "achates", "base": "nicho", "oficios": ["electrico"], "velocidad": 0.5, "modelo": "a3/pd_pequeno.glb"}], "eventos": [{"id": "teseo.panel_pasillo.fallo", "minutos": 1, "flag": "panel_pasillo_fallo", "sistema": "panel_pasillo"}], "habitantes": {"luis": {"id": "luis", "nombre": "Luis (Robogato)", "fuente": "BlogCapitulos/System/DOSSIER_PERSONAJES.md («Robogato (Luis / DummyBot)») y caps. 23, 33 y 38", "personalidad": "Tranquilo, leal, observador, irónicamente poético sin pretenderlo. Explorador, reconocimiento, análisis y sistemas. El color de sus ojos dice más de su estado que sus palabras.", "relaciones": {"miguel": "amigo del protagonista", "hestia": "nodo de la colmena que mantiene el Teseo"}, "objetivos": ["Vigilar el estado del Teseo", "Acompañar a quien se lo pida"], "actitudInicial": null, "conocimientos": [], "notasDirector": "Ojos: verde al evaluar con preocupación (cap. 23), amarillo tenue un instante al reconocer (cap. 33). Cuerpo de la visita: a3/luis.glb con su rutina del comedor."}}}
+// Vista de la colmena en la visita del Teseo. La lógica vive en colmena.mjs
+// (empaquetada por piloto.py como ColmenaA4) y avanza aunque el PD no se vea:
+// esta capa solo copia posiciones y traduce eventos a los sistemas de la nave.
+// Hestia no habla ni tiene cuerpo: se manifiesta en el panel, la luz y la puerta.
+function colmenaVisita({datos,eye,habitat=null}){
+ const CLAVE='teseo.colmena.1'
+ let mundo={}
+ try{mundo=JSON.parse(localStorage.getItem(CLAVE)||'{}')}catch(e){mundo={}}
+ const vistas=[]
+ const emitir=ev=>{
+  const a=ev.tipo==='habitante'||ev.tipo==='colmena'?colmena.estado.agentes[ev.id]:null
+  const detail={...ev,...(a?{posicion:[a.x,0,a.z]}:{})}
+  vistas.forEach(v=>v(ev))
+  window.dispatchEvent(new CustomEvent('senda:evento',{detail}))
+ }
+ const colmena=ColmenaA4.crearColmena(datos,mundo,emitir)
+
+ // Panel de distribución: un piloto y una luz corta. Ámbar intermitente = avería.
+ const sistema=datos.sistemas.panel_pasillo,pp=sistema.panel
+ const piloto=new T.Mesh(new T.BoxGeometry(.08,.05,.02),new T.MeshStandardMaterial({color:0x222222,emissive:0x0a1a12,emissiveIntensity:1}))
+ // Caja del panel (provisional hasta la revisión visual): el piloto va en su frente.
+ const caja=new T.Mesh(new T.BoxGeometry(.34,.46,.06),new T.MeshStandardMaterial({color:0x3a4048,metalness:.6,roughness:.5}))
+ caja.position.set(pp.x,pp.y-.12,pp.z+.03);caja.name='panel_pasillo'
+ piloto.scale.set(1.6,1.6,1)
+ piloto.position.set(pp.x,pp.y,pp.z+.07);piloto.name='panel_pasillo_piloto'
+ scene.add(caja)
+ const luz=new T.PointLight(0xffa040,0,1.6,2);luz.position.set(pp.x,pp.y,pp.z+.15)
+ scene.add(piloto,luz)
+ // Anclar el panel a la pared real: rayo desde el punto de trabajo hacia donde mira el PD.
+ let anclado=!T.Raycaster,intentos=0
+ function anclar(){
+  const n=datos.grafo.nodos[sistema.nodo],m=n.mira
+  const origen=new T.Vector3(n.x,pp.y,n.z),dir=new T.Vector3(m.x-n.x,0,m.z-n.z).normalize()
+  const propios=new Set([caja,piloto])
+  const mallas=[];scene.traverse(o=>{if(o.isMesh&&!o.isSkinnedMesh&&o.visible&&!propios.has(o))mallas.push(o)})
+  const hit=new T.Raycaster(origen,dir,0,1.5).intersectObjects(mallas,false)[0]
+  if(!hit)return ++intentos>120
+  const p=hit.point.clone().addScaledVector(dir,-.03)
+  caja.position.set(p.x,pp.y-.12,p.z);piloto.position.copy(p).addScaledVector(dir,-.04)
+  caja.rotation.y=piloto.rotation.y=Math.atan2(dir.x,dir.z)
+  luz.position.copy(p).addScaledVector(dir,-.15)
+  return true
+ }
+ let pulso=0
+ vistas.push(ev=>{if(ev.tipo==='sistema'&&ev.accion==='resuelto')pulso=1.6})
+ function pintarPanel(t){
+  const e=colmena.estado.sistemas.panel_pasillo.estado,m=piloto.material
+  if(e!=='ok'){
+   const on=Math.floor(t*2.2)%2===0
+   m.emissive.setHex(on?0xff8a1c:0x2a1200);luz.color.setHex(0xffa040);luz.intensity=on?.55:0
+  }else{
+   m.emissive.setHex(0x0a1a12)
+   luz.color.setHex(0x7fd8ff);luz.intensity=pulso>0?Math.sin(pulso/1.6*Math.PI)*.7:0
+  }
+ }
+
+ // Puerta de la bahía de droides: Hestia la abre justo a tiempo y la cierra tras el PD.
+ const puertas={}
+ for(const [id,p] of Object.entries(datos.puertas)){
+  const d=doorObjs.find(d=>d.lvl===p.lvl&&Math.abs(d.x-p.x)<.1&&Math.abs(d.z-p.z)<.1)
+  if(d)puertas[id]={d,abierta:false,valor:0}
+ }
+ vistas.push(ev=>{if(ev.tipo==='puerta'&&puertas[ev.id])puertas[ev.id].abierta=ev.accion==='abrir'})
+ // Tras el bucle de puertas de la nave, en cada render: no depende de su orden.
+ const previo=scene.onBeforeRender
+ scene.onBeforeRender=function(...args){
+  previo?.apply(this,args)
+  for(const p of Object.values(puertas)){
+   if(!p.abierta&&p.valor<=0)continue
+   p.d.open=p.valor
+   p.d.leaf.position.x=p.valor*1.02;p.d.leaf.visible=p.valor<.97
+  }
+ }
+
+ // Cuerpo del PD: modelo provisional pd_pequeno.glb con sus clips.
+ const cuerpos={}
+ for(const def of datos.agentes){
+  new T.GLTFLoader().loadAsync(def.modelo).then(({scene:s,animations})=>{
+   const mix=new T.AnimationMixer(s),acciones=new Map(animations.map(c=>[c.name,mix.clipAction(c)]))
+   s.traverse(o=>{if(o.isMesh)o.castShadow=true})
+   scene.add(s);cuerpos[def.id]={s,mix,acciones,actual:null}
+  }).catch(e=>console.warn('colmena: sin modelo',def.id,e))
+ }
+ const clip={reposo:'idle',yendo:'walk',volviendo:'walk',trabajando:'Fixing_Kneeling'}
+ function pintarAgente(id,a,dt){
+  const c=cuerpos[id];if(!c)return
+  const parado=a.camino.length&&c.s.position.distanceTo(new T.Vector3(a.x,0,a.z))<1e-4
+  const nombre=parado?'idle':clip[a.estado]||'idle'
+  const accion=c.acciones.get(nombre)||c.acciones.get('idle')
+  if(accion&&c.actual!==accion){c.actual?.fadeOut(.2);accion.reset().fadeIn(.2).play();c.actual=accion}
+  const hacia=a.camino.length?datos.grafo.nodos[a.camino[0]]:a.estado==='trabajando'?datos.grafo.nodos[a.nodo].mira:null
+  if(hacia){
+   const giro=Math.atan2(hacia.x-a.x,hacia.z-a.z)-c.s.rotation.y
+   c.s.rotation.y+=T.MathUtils.clamp(Math.atan2(Math.sin(giro),Math.cos(giro)),-dt*4,dt*4)
+  }
+  c.s.position.set(a.x,0,a.z)
+  c.mix.update(dt)
+ }
+
+ // Luis: recuerda al visitante, reconoce la avería y toma la iniciativa de consultarla.
+ // Reutiliza su rutina del comedor (habitantes.js) y sus ojos (material «ojos»).
+ const luis=datos.habitantes?.luis?ColmenaA4.crearLuis(mundo,datos.habitantes.luis,colmena):null
+ let ojos=null,base=null,brillo=0,pendiente=false,aviso=null
+ function mirar(color,segundos=Infinity){
+  if(!ojos?.length){
+   ojos=[];habitat?.robot?.traverse(o=>{if(o.isMesh&&o.material?.name==='ojos'&&!ojos.includes(o.material))ojos.push(o.material)})
+   base??=ojos[0]?.emissive.getHex()
+  }
+  if(color===null){brillo=0;ojos.forEach(m=>m.emissive.setHex(base));return}
+  ojos.forEach(m=>m.emissive.setHex(color));brillo=segundos
+ }
+ if(luis){
+  vistas.push(ev=>{
+   if(ev.tipo!=='sistema'||ev.accion!=='averia')return
+   aviso=luis.aviso(ev.id)
+  })
+  addEventListener('senda:evento',e=>{
+   const d=e.detail;if(d.tipo!=='habitante'||d.id!=='luis')return
+   if(d.accion==='saludo'){const r=luis.saludo();if(!pendiente)mirar(r.ojos,r.segundos)}
+   if(d.accion==='consulta'){
+    const r=luis.consulta()
+    pendiente=!!r.ojos;aviso=null
+    r.ojos?mirar(r.ojos):mirar(null)
+    if(r.vistos.length)window.dispatchEvent(new CustomEvent('senda:evento',{detail:{tipo:'conocimiento',id:'luis',accion:'consulta',vistos:r.vistos}}))
+   }
+  })
+ }
+ // El jugador en el paso detiene al PD, que espera sin cambiar de tarea.
+ const bloqueado=(x,z)=>{const p=eye();return Math.abs(p.y-1.6)<2.6&&Math.hypot(p.x-x,p.z-z)<.45}
+ let antes=performance.now(),guardado=0
+ function update(){
+  const ahora=performance.now(),dt=Math.min(.1,(ahora-antes)/1000);antes=ahora
+  colmena.tick(dt,{bloqueado})
+  if(!anclado)anclado=anclar()
+  pulso=Math.max(0,pulso-dt)
+  // Luis cargado tarde: si hay avería que no conoce, el encargo espera a su rutina.
+  // El encargo espera a que el comedor haya cargado a Luis.
+  if(aviso&&habitat?.routine?.encargo(aviso.ir)){pendiente=true;mirar(aviso.ojos);aviso=null}
+  if(brillo>0&&brillo!==Infinity&&(brillo-=dt)<=0)mirar(null)
+  const ojo=eye()
+  for(const p of Object.values(puertas)){
+   const cerca=Math.hypot(ojo.x-p.d.x,ojo.z-p.d.z)<1.7
+   p.valor+=((p.abierta||(cerca&&p.valor>0)?1:0)-p.valor)*Math.min(1,dt*4)
+   if(p.valor<.01&&!p.abierta&&p.valor>0){p.valor=0;p.d.open=0;p.d.leaf.position.x=0;p.d.leaf.visible=true}
+  }
+  pintarPanel(ahora/1000)
+  for(const [id,a] of Object.entries(colmena.estado.agentes))pintarAgente(id,a,dt)
+  if((guardado+=dt)>5){guardado=0;try{localStorage.setItem(CLAVE,JSON.stringify(mundo))}catch(e){}}
+ }
+ return {update,colmena,mundo,
+  luis,get ojos(){return ojos},get aviso(){return aviso},
+  sabe:(npc,id)=>ColmenaA4.sabe(mundo,npc,id),recuerda:(npc,id)=>ColmenaA4.recuerda(mundo,npc,id),
+  get cuerpos(){return cuerpos},get piloto(){return piloto},get puertas(){return puertas}}
+}
+
 // Nivel 1. Adaptación local del interior habitable de EP-7.
-function estacionEP(vehiculo,embarcar,mem){
+function estacionEP(vehiculo,embarcar){
  const world=new T.Scene(),grp=new T.Group(),obst=[[]],TS=2,XL=56,HH=22,y0=0
  const {steel,black,gold,texPlate,steelfang}=vehiculo
  const materials=new Map()
@@ -72,8 +568,13 @@ function crate(x,z,y,w,d,h,col,lvl){ const m=cm(col); box(x,z,x+w,z+d,y,y+h,m,lv
  label('HANGAR   /   01',42,26.06,2.55)
  label('ALMACÉN   /   01',48,28.43,2.55,true)
  label('ALMACÉN   ←   6 m',42,28.43,1.6,true)
+ // Mismas puertas que el Teseo (contexto.js): modos, guardado y eventos comunes.
+ const umbral=d=>Math.abs(head().z-d.z)<.39&&Math.abs(head().x-d.x)<.9
+ const puertas=doors.map((d,i)=>puertaInteractiva(i?'ep7.almacen':'ep7.hangar',()=>umbral(d)))
+ const abierta=i=>puertas[i].modo==='abierta'
+ const carga=estadoInteractivo('ep7.carga',{examinado:false})
  for(const [i,d] of doors.entries()){
-  d.open=mem[i]?1:0
+  d.open=abierta(i)?1:0
   d.mesh=box(d.x-.66,d.z-.04,d.x+.66,d.z+.04,0,2.21,M.frame)
   d.mesh.position.x+=1.38*d.open
   box(d.x+.78,d.z-.17,d.x+1.04,d.z+.17,1,1.48,black)
@@ -110,22 +611,23 @@ function crate(x,z,y,w,d,h,col,lvl){ const m=cm(col); box(x,z,x+w,z+d,y,y+h,m,lv
   if(i>=0){
    const d=doors[i]
    if(Math.abs(head().z-d.z)<.39)return ['Despeja el umbral',()=>{}]
-   return [(mem[i]?'Cerrar':'Abrir')+' · '+(i?'almacén':'hangar'),()=>{
+   return ['Activar · '+(abierta(i)?'cerrar':'abrir')+' · '+(i?'almacén':'hangar'),()=>{
     if(i)prepare()
-    mem[i]=!mem[i]
-    audioA5.tone(1,[d.x,1,d.z],210,mem[i]?500:90,.38)
+    const antes=abierta(i),res=puertas[i].orden(antes?'cerrada':'abierta')
+    if(abierta(i)===antes){message=res;until=performance.now()+3000;return}
+    audioA5.tone(1,[d.x,1,d.z],210,abierta(i)?500:90,.38)
    }]
   }
   if(head().z>28.9&&obst[0].some(([a,b,c,d])=>distance(T.MathUtils.clamp(head().x,a,c),T.MathUtils.clamp(head().z,b,d))<1.6))
-   return ['Examinar carga',()=>{message='Repuestos, cajas del Vertedero y piezas para la Mecha';until=performance.now()+5000;audioA5.tone(1,head().toArray(),600,900,.15)}]
+   return ['Examinar · carga',()=>{message=fichasA12['ep7.carga'].detalle;until=performance.now()+5000;carga.cambiar('examinar',{examinado:true});audioA5.tone(1,head().toArray(),600,900,.15)}]
   return [place()+' · Plano',()=>{entrada.display(true);mapOpen=true;wrist.visible=true;drawMenu()}]
  }
  function update(dt){
   const p=head()
-  if(p.z>23||mem[1])prepare()
+  if(p.z>23||abierta(1))prepare()
   doors.forEach((d,i)=>{
-   if(Math.abs(p.z-d.z)<.4)mem[i]=true
-   d.open=T.MathUtils.clamp(d.open+(mem[i]?1:-1)*dt*1.65,0,1)
+   if(Math.abs(p.z-d.z)<.4&&!abierta(i))puertas[i].orden('abierta',true)
+   d.open=T.MathUtils.clamp(d.open+(abierta(i)?1:-1)*dt*1.65,0,1)
    d.mesh.position.x=d.x+1.38*d.open
   })
   // Las paredes de separación permanecen visibles desde ambos lados.
@@ -151,7 +653,7 @@ function crate(x,z,y,w,d,h,col,lvl){ const m=cm(col); box(x,z,x+w,z+d,y,y+h,m,lv
   for(const m of labels)m.map.dispose()
   owned.forEach(x=>x.dispose())
  }
- return {world,valid,context,update,map,place,dispose,doors,bay,hang,notice:()=>performance.now()<until?message:''}
+ return {world,valid,context,update,map,place,dispose,doors,puertas,prepare,bay,hang,notice:()=>performance.now()<until?message:''}
 }
 
 function crearSimulador(){
@@ -395,6 +897,13 @@ function escalaOrbital(){
   }
   return true
  }
+ // Reanudar un viaje guardado: atracado en el muelle sin repetir el descenso.
+ function aterrizar(){
+  if(landed)return true
+  if(!prepare())return false
+  route=[];p.copy(pad);vel.setScalar(0);ship.quaternion.set(0,1,0,0);landed=true
+  return true
+ }
  function walk(on){
   if(!landed||(!on&&!near()))return false
   walking=on;keys.clear();center=true
@@ -430,7 +939,7 @@ function escalaOrbital(){
   const d=gate.clone().sub(p).applyQuaternion(ship.quaternion.clone().invert())
   return (error?error+' · ':'')+'Baliza '+Math.round(d.length())+' m · '+(d.x<0?'←':'→')+Math.round(Math.abs(d.x))+' '+(d.y<0?'↓':'↑')+Math.round(Math.abs(d.y))+(d.z>0?' detrás':'')
  }
- return {steelfang,prepare,assist,step,walk,stroll,reset,hint,stats,near,get landed(){return landed},get walking(){return walking},get guiding(){return !!route.length}}
+ return {steelfang,prepare,assist,aterrizar,step,walk,stroll,reset,hint,stats,near,get landed(){return landed},get walking(){return walking},get guiding(){return !!route.length}}
 }
 const basicLane=M.green,destino=escalaOrbital()
 
@@ -583,19 +1092,32 @@ function transporte({acceso,crear,alSalir}){
  function resume(){
   vehiculo.endRound();vehiculo.keys.clear();audioA5.viaje(true);paint()
  }
- function preload(){
-  if(!pending){
-   pending=estacionEP(vehiculo,boardAgain,memory)
-   // Anticipar la luz del rig para compilar exactamente el perfil del paseo.
-   const preview=fill.clone()
-   pending.world.add(preview)
-   try{r.compile(pending.world,cam)}finally{pending.world.remove(preview)}
+ // Precarga en tres etapas, una por fotograma durante el descenso guiado:
+ // construir, compilar y calentar (subir texturas con un render diminuto).
+ let etapa=0,calor=null
+ function precargar(){
+  const stats=vehiculo.destino.stats,t=performance.now()
+  // Anticipar la luz del rig para compilar exactamente el perfil del paseo.
+  const conLuz=fn=>{const preview=fill.clone();pending.world.add(preview);try{fn()}finally{pending.world.remove(preview)}}
+  if(!pending){pending=estacionEP(vehiculo,boardAgain);etapa=1;stats.estacionMs=+(performance.now()-t).toFixed(1);return false}
+  if(etapa===1){conLuz(()=>r.compile(pending.world,cam));etapa=2;stats.compilarMs=+(performance.now()-t).toFixed(1);return false}
+  if(etapa===2){
+   if(!r.xr.isPresenting){
+    calor??=new T.WebGLRenderTarget(8,8)
+    const previo=r.getRenderTarget()
+    conLuz(()=>{r.setRenderTarget(calor);r.render(pending.world,cam)})
+    r.setRenderTarget(previo)
+   }
+   etapa=3;stats.calentarMs=+(performance.now()-t).toFixed(1)
   }
+  return true
+ }
+ function preload(){
+  while(!precargar());
   return pending
  }
- const memory=[false,false]
  function restore(){
-  pending?.dispose();pending=null
+  pending?.dispose();pending=null;etapa=0
   if(!station)return
   entrada.display(false);setMenu(false);start=null;keys.clear()
   for(const node of [rig,wrist,entrada.brace])if(node)scene.add(node)
@@ -609,7 +1131,8 @@ function transporte({acceso,crear,alSalir}){
   if(vehiculo.destino.walk(false)){restore();perfil='atracado';paint()}
  }
  function disembark(){
-  try{station=preload();pending=null}catch(e){pending?.dispose();pending=null;console.warn(e);$('navEP').textContent='Error en el muelle · reintentar o salir';return}
+  const t0=performance.now()
+  try{station=preload();pending=null;etapa=0}catch(e){pending?.dispose();pending=null;console.warn(e);$('navEP').textContent='Error en el muelle · reintentar o salir';return}
   saved={p:rig.position.clone(),q:rig.quaternion.clone(),c:cam.quaternion.clone(),eye:cam.position.clone(),disabled:[]}
   for(const el of $('xrbar').querySelectorAll('button,select')){
    if(!el.disabled&&!el.closest('fieldset')&&!['comfort','height','stats','options','mapa'].includes(el.id)){saved.disabled.push(el);el.disabled=true}
@@ -621,6 +1144,38 @@ function transporte({acceso,crear,alSalir}){
   if(!session)cam.rotation.set(-.08,0,0,'YXZ')
   rig.updateMatrixWorld(true);move(47.1,6);rig.updateMatrixWorld(true)
   $('a3bar').style.visibility='';audioA5.viaje(false);paint()
+  vehiculo.destino.stats.desembarcoMs=+(performance.now()-t0).toFixed(1)
+ }
+ // Viaje guardado: atracado en EP-7 o a pie en la estación. Fin SIM o bajar lo borran.
+ const CLAVE='teseo.viaje.1'
+ let reanudando=false
+ function guardar(){
+  if(reanudando)return
+  try{
+   if(perfil==='ep7'&&station){const p=head();localStorage.setItem(CLAVE,JSON.stringify({v:1,perfil,lugar:station.place(),pos:[+p.x.toFixed(2),+p.z.toFixed(2),+rig.rotation.y.toFixed(3)]}))}
+   else if(perfil==='atracado')localStorage.setItem(CLAVE,JSON.stringify({v:1,perfil}))
+   else localStorage.removeItem(CLAVE)
+  }catch{}
+ }
+ function reanudar(){
+  let v=null
+  try{v=JSON.parse(localStorage.getItem(CLAVE))}catch{}
+  if(!['atracado','ep7'].includes(v?.perfil)||!enter())return false
+  reanudando=true
+  try{
+   vehiculo.launch();perfil='pilotaje'
+   if(!vehiculo.destino.aterrizar()){reanudando=false;park();return false}
+   perfil='atracado';paint()
+   if(v.perfil==='ep7'){
+    disembark()
+    if(station&&Array.isArray(v.pos)&&v.pos[1]>23)station.prepare()
+    if(station&&Array.isArray(v.pos)&&station.valid(v.pos[0],v.pos[1])){
+     move(v.pos[0],v.pos[1]);rig.rotation.y=v.pos[2];rig.updateMatrixWorld(true)
+    }
+   }
+  }finally{reanudando=false}
+  guardar()
+  return true
  }
  function rows(){
   return [['EP-7 · '+station.place(),()=>{}],['Mapa',()=>mapOpen=true],[station.notice()||station.context()[0],launch],
@@ -639,7 +1194,7 @@ function transporte({acceso,crear,alSalir}){
  }
  function leave(force=false){
   if(perfil==='exploracion'||(!force&&perfil!=='estacionado'))return false
-  restore();vehiculo.park();vehiculo.keys.clear();perfil='exploracion';tools.hidden=true
+  restore();vehiculo.park();vehiculo.keys.clear();perfil='exploracion';tools.hidden=true;guardar()
   $('a3bar').style.visibility='';keys.clear();alSalir()
   return true
  }
@@ -653,6 +1208,7 @@ function transporte({acceso,crear,alSalir}){
   vehiculo.launch();perfil='pilotaje';paint()
  }
  function paint(){
+  guardar()
   const parked=perfil==='estacionado'
   tools.replaceChildren(parked?'SIMULADOR · Estacionado · gatillo derecho / izquierdo · ':'SIM · WASD · Q/E giro · R/F altura · Espacio freno · ')
   function add(text,fn){
@@ -731,7 +1287,7 @@ function transporte({acceso,crear,alSalir}){
    else launch()
   })
  }
- let old=[],guardY=false
+ let old=[],guardY=false,guardado=0
  function tick(t,frame){
   if(perfil==='exploracion'){prev=t;return false}
   const dt=Math.max(0,Math.min(.05,(t-prev)/1000));prev=t
@@ -744,6 +1300,7 @@ function transporte({acceso,crear,alSalir}){
    drive(t)
    if(!station)return true
    station.update(dt);audioA5.update(t)
+   if(t-guardado>2000){guardado=t;guardar()}
    const btn=$('epAction'),msg=station.notice()||station.context()[0]
    if(btn)btn.hidden=msg.endsWith('Plano')
    if(btn&&btn.textContent!==msg)btn.textContent=msg
@@ -760,8 +1317,8 @@ function transporte({acceso,crear,alSalir}){
   }
   if(perfil==='exploracion')return false
   vehiculo.render(t,frame,dt,perfil==='estacionado'||perfil==='atracado',session,pad)
-  if(vehiculo.destino.guiding&&!pending&&vehiculo.ship.position.z< -100){
-   try{preload()}catch(e){pending?.dispose();pending=null;console.warn(e);park();return true}
+  if(vehiculo.destino.guiding&&etapa<3&&vehiculo.ship.position.z< -100){
+   try{precargar()}catch(e){pending?.dispose();pending=null;etapa=0;console.warn(e);park();return true}
   }
   if(perfil==='pilotaje'&&vehiculo.destino.landed){perfil='atracado';paint()}
   const info=tools.querySelector('#navEP')
@@ -769,7 +1326,7 @@ function transporte({acceso,crear,alSalir}){
   if(info&&info.textContent!==text)info.textContent=text
   return true
  }
- return {train,resume,rows,get station(){return station},enter,leave,launch,park,tick,get perfil(){return perfil},get vehiculo(){return vehiculo}}
+ return {train,resume,reanudar,rows,get station(){return station},enter,leave,launch,park,tick,get perfil(){return perfil},get vehiculo(){return vehiculo}}
 }
 
 function rutaHangar(){
@@ -817,7 +1374,7 @@ function rutaHangar(){
 // Un agente recorre un grafo de puntos transitables. La ficha aporta clips, límites y reacciones.
 function habitante({model,mixer,clips,points,valid,speed=.66,react,animation}){
  const actions=new Map(clips.map(c=>[c.name,mixer.clipAction(c)]))
- let state='',current,remaining=0,next=1,follow=false,step=0,noticed=false,face=null
+ let state='',current,remaining=0,next=1,follow=false,step=0,noticed=false,face=null,urgent=null
  const p=model.position
  function play(key,seconds=Infinity,once=false){
   if(state===key)return
@@ -851,15 +1408,15 @@ function habitante({model,mixer,clips,points,valid,speed=.66,react,animation}){
    return
   }
   if(state==='sit'){
-   if(near||follow||remaining<=0)play('exit',0,true)
+   if(near||follow||urgent||remaining<=0)play('exit',0,true)
    return
   }
   if(near){play('look',1);turn(eye.x,eye.z,dt);return}
-  if(state!=='walk'&&state!=='turn'&&remaining>0&&!follow){
+  if(state!=='walk'&&state!=='turn'&&remaining>0&&!follow&&!urgent){
    if(face)turn(face.x,face.z,dt)
    return
   }
-  let target=points[next]
+  let target=urgent||points[next]
   if(follow){
    if(d<1.45){play('look',1);turn(eye.x,eye.z,dt);return}
    // Elegir el punto visible más cercano al jugador si la mesa corta el trayecto.
@@ -868,6 +1425,7 @@ function habitante({model,mixer,clips,points,valid,speed=.66,react,animation}){
    if(!target){play('look');return}
   }
   if(!clear(target.x,target.z)){
+   urgent=null
    next=points.findIndex(q=>clear(q.x,q.z))
    if(next<0)next=0
    play('idle',.5);return
@@ -875,6 +1433,8 @@ function habitante({model,mixer,clips,points,valid,speed=.66,react,animation}){
   const len=Math.hypot(target.x-p.x,target.z-p.z)
   if(len<.05){
    if(follow){play('look');turn(eye.x,eye.z,dt);return}
+   // Iniciativa: tras un encargo vuelve a su ruta donde la dejó.
+   if(target===urgent){urgent=null;face=target.face||null;if(target.action)react(target.action,p);play('idle',target.wait||1.7);return}
    if(target.rest){
     p.x=target.x;p.z=target.z
     if(!turn(target.face.x,target.face.z,dt)){play('turn');return}
@@ -894,7 +1454,7 @@ function habitante({model,mixer,clips,points,valid,speed=.66,react,animation}){
   if(step>.31){react('paso',p);step=0}
  }
  play('idle',2)
- return {tick,get state(){return state},get follow(){return follow},toggle(){
+ return {tick,encargo(accion){const q=points.find(q=>q.action===accion);if(q){urgent=q;remaining=0}return !!q},get urgent(){return urgent},get state(){return state},get follow(){return follow},toggle(){
   follow=!follow;remaining=0
   if(!follow){next=points.findIndex(q=>clear(q.x,q.z));if(next<0)next=0}
  }}
@@ -1467,10 +2027,23 @@ function repararVajilla(items){
 // Definiciones independientes de las instancias de Three y del guardado.
 const fichasA12={
  taza_teseo:{nombre:'Taza del Teseo',detalle:'Esmalte con el emblema de la nave.',contenidos:[
-  {tipo:'capítulo',titulo:'7 · Ruinas y sombras',url:'https://elpeciodeseawolf.blogspot.com/2025/10/ruinas-y-sombras.html'}]},
+  {id:'recuerdo.cap07',tipo:'capítulo',titulo:'7 · Ruinas y sombras',url:'https://elpeciodeseawolf.blogspot.com/2025/10/ruinas-y-sombras.html',
+   clase:'canonico',fuente:'Blog · cap. 7 «Ruinas y sombras»'}]},
  vaso:{nombre:'Vaso',detalle:'Vaso de la mesa del comedor.'},
  termo:{nombre:'Termo',detalle:'Tapón con cierre. Utilizar alterna entre abierto y cerrado.'},
- consola:{nombre:'Consola del comedor',detalle:'Cubierta inferior · paso del comedor al pasillo.'}
+ consola:{nombre:'Consola del comedor',detalle:'Cubierta inferior · paso del comedor al pasillo.',contenidos:[
+  {id:'aventura.predator1',modalidad:'aventura',tipo:'aventura',titulo:'PREDATOR I',url:'p1.html?origen=teseo'}]},
+ 'ep7.carga':{nombre:'Carga del almacén',detalle:'Repuestos, cajas del Vertedero y piezas para la Mecha.'}
+}
+// Sistema de recuerdos (docs/SISTEMA_RECUERDOS.md): antes de entrar se dice qué es.
+// Misma salida y retorno para recuerdos y aventuras; cada modalidad conserva su estado.
+// Navegación a otra página del sitio; sustituible en pruebas.
+let salirA=url=>location.assign(new URL(url,location.href))
+function claseRecuerdo(c){
+ if(c.modalidad==='aventura')return 'Aventura experimental · sin efectos oficiales · su progreso se guarda en la propia aventura'
+ if(c.clase==='canonico'&&c.fuente)return 'Acontecimiento canónico · '+c.fuente
+ if(c.clase==='alternativo')return 'Experiencia alternativa · tus decisiones no reescriben la historia'
+ return 'Clasificación pendiente'
 }
 const modosA2=['cerrada','abierta','bloqueada','averiada','acceso restringido']
 function estadoInteractivo(id,defaults){
@@ -1506,7 +2079,7 @@ function conectarContexto(api,door,consoleModel){
  document.querySelector('#xrbar').prepend(panel)
  const term=estadoInteractivo('comedor.termo',{abierto:false})
  const port=puertaInteractiva('comedor.paso',()=>cerca(.53,.82))
- let focus=null,info='',last=0,progress=0,requested=0
+ let focus=null,info='',last=0,progress=0,requested=0,pendiente=null
  function cerca(dx=1.95,dz=1.8){
   const p=head()
   return deck===0&&Math.abs(p.x-door.x)<dx&&Math.abs(p.z-door.z)<dz
@@ -1520,7 +2093,7 @@ function conectarContexto(api,door,consoleModel){
   if(!session)entrada.display(true)
   if(session){contextoXR=true;setMenu(true)}
  }
- function cerrar(){focus=null;info='';contextoXR=false;render();if(menuOpen)setMenu(false)}
+ function cerrar(){focus=null;info='';pendiente=null;contextoXR=false;render();if(menuOpen)setMenu(false)}
  function choices(){
   if(!focus)return []
   const f=fichasA12[focus]
@@ -1537,14 +2110,27 @@ function conectarContexto(api,door,consoleModel){
     term.cambiar('utilizar',{abierto:!term.data.abierto});say(term.data.abierto?'Termo abierto':'Termo cerrado')
    }])
    if(!session)list.push([api.active?'Depositar':'Agarrar',()=>{api.toggle(focus);render()}])
-   for(const c of f.contenidos||[])list.push([c.tipo+' '+c.titulo,()=>{
-    if(c.url&&new URL(c.url,location.href).protocol==='https:'){
-     if(session){say('Sal de VR para leer en el navegador');return}
-     window.open(c.url,'_blank','noopener,noreferrer')
-    }else say(c.texto||c.titulo)
-   }])
   }
+  if(pendiente)return [['Entrar · '+pendiente.titulo,()=>entrar(pendiente)],['Cancelar',()=>{pendiente=null;say('')}],['Cerrar panel',cerrar]]
+  for(const c of f.contenidos||[])list.push([c.tipo+' '+c.titulo,()=>{pendiente=c;say(claseRecuerdo(c))}])
   return [...list,['Cerrar panel',cerrar]]
+ }
+ // Entrar en un recuerdo: guardar el punto de retorno y abrir el destino.
+ function entrar(c){
+  pendiente=null
+  const say=text=>{info=text;render()}
+  const modalidad=c.modalidad||'recuerdo',aventura=modalidad==='aventura'
+  const evento=accion=>window.dispatchEvent(new CustomEvent('senda:evento',{detail:{tipo:modalidad,id:c.id,accion,clase:aventura?'experimental':c.clase||'pendiente',objeto:focus}}))
+  // Recuerdos: web https en otra pestaña. Aventuras: página del propio sitio, misma pestaña.
+  const web=c.url&&(aventura||new URL(c.url,location.href).protocol==='https:')
+  if(!web&&!c.texto){evento('ausente');say('Destino no disponible · '+c.titulo);return}
+  if(web&&session){say(aventura?'Sal de VR para empezar la aventura':'Sal de VR para leer en el navegador');return}
+  const p=head()
+  try{localStorage.setItem('teseo.retorno.1',JSON.stringify({v:1,modalidad,origen:'nave',objeto:focus,[modalidad]:c.id,zona:rooms[index][0],pos:[+p.x.toFixed(2),+p.z.toFixed(2)],rot:+rig.rotation.y.toFixed(3)}))}catch{}
+  evento('entrar')
+  if(aventura)salirA(c.url)
+  else if(web)window.open(c.url,'_blank','noopener,noreferrer')
+  else say(c.texto)
  }
  function title(){return focus==='consola'?'Puerta · '+port.modo:fichasA12[focus]?.nombre||''}
  function render(){
@@ -1598,6 +2184,14 @@ function conectarContexto(api,door,consoleModel){
   rig.updateMatrixWorld(true);cam.lookAt(6,1,3.15);mostrar('consola')
  }
  button.after(shortcut)
+ // Volver de un recuerdo al mismo lugar, con la ficha del objeto delante.
+ if(new URLSearchParams(location.search).get('zona')==='retorno'&&!session){
+  try{
+   const v=JSON.parse(localStorage.getItem('teseo.retorno.1'))
+   const i=rooms.findIndex(a=>a[0]===v?.zona)
+   if(i>=0){visit(i);move(v.pos[0],v.pos[1]);rig.rotation.set(0,v.rot,0);rig.updateMatrixWorld(true);if(fichasA12[v.objeto])mostrar(v.objeto)}
+  }catch{}
+ }
  if(new URLSearchParams(location.search).get('zona')==='comedor'&&!session){
   visit(rooms.findIndex(a=>a[0]==='com'));rig.rotation.set(0,0,0);move(5.04,5.97)
   rig.updateMatrixWorld(true);cam.lookAt(2.4,1,2.55)
@@ -1606,7 +2200,7 @@ function conectarContexto(api,door,consoleModel){
  api.refresh=render
  door.contextual=true
  render();update(performance.now())
- return {target,update,wristRows,mostrar,port,door,orden,api}
+ return {target,update,wristRows,mostrar,port,door,orden,api,fichas:fichasA12,foco:()=>focus,salir(f){salirA=f}}
 }
 
 // A1. Coordenadas en metros. Las instancias registradas conservan el pivote inferior.
@@ -2385,11 +2979,14 @@ else window.addEventListener('load',conectarMesa,{once:true})
 const habitat=estancias(),entrada=entradaUniversal(),audioA5=ambienteNave(),zonas=zonasVisita(),ruta=rutaHangar()
 if(new URLSearchParams(location.search).has('test'))window.testA3={habitat,entrada,r,scene,cam,rig,visit,rooms,move,zonas,audioA5,ruta,clearPath,links,climb,head,showLinks}
 const entryPoint=new URLSearchParams(location.search).get('zona')
-if(entryPoint==='hangar'||entryPoint==='entrenamiento'){
+if(entryPoint==='hangar'||entryPoint==='entrenamiento'||entryPoint==='continuar'){
  visit(rooms.findIndex(a=>a[0]==='han'));move(22.1,2.4);rig.rotation.y=Math.PI;rig.updateMatrixWorld(true)
 }
 if(entryPoint==='entrenamiento'&&ruta.boarding.enter())ruta.boarding.train()
 if(entryPoint==='ajustes')entrada.display(true)
+if(entryPoint==='continuar')ruta.boarding.reanudar()
+const colmenaA4=colmenaVisita({datos:COLMENA_DATOS,eye:()=>head(),habitat})
+if(new URLSearchParams(location.search).has('test'))window.testColmena=colmenaA4
 const clock=new T.Clock()
 r.setAnimationLoop((time,frame)=>{
  if(ruta.boarding.tick(time,frame))return
@@ -2400,6 +2997,7 @@ r.setAnimationLoop((time,frame)=>{
  drive(time)
  ruta.update(time)
  habitat.update(time)
+ colmenaA4.update()
  zonas.update()
  audioA5.update(time)
  comedorA1?.update()

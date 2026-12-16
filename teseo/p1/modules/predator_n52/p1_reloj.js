@@ -1,18 +1,15 @@
-// Acontecimientos autónomos de CHAFRY tras la entrada del grupo en el piso de
-// Arthur (PDF «Modulo 0.5 PREDATOR N», escena 2). Plazos contados desde esa
-// entrada, en minutos de ficción del reloj narrativo. Solo fija banderas y lo
-// que sabe CHAFRY; lo que ocurre en pantalla al vencer lo decide cada escena.
+// Reloj de Chafry tras la entrada del grupo en el piso de Arthur (Quickstart
+// vigente, Escena 2, «RELOJ DE CHAFRY»). Plazos desde esa entrada, en minutos
+// de ficción. Solo fija banderas y lo que sabe Chafry; lo que ocurre en
+// pantalla al vencer lo decide cada escena.
 import { programar } from "../../src/engine/narrativeClock.js";
 
 export const VIGILANCIA_CHAFRY = [
-  // «Un par de horas más adelante» llegan mercenarios para asaltar el piso y
-  // ven los vídeos del pasillo: saben que alguien estuvo allí, no quién.
-  { id: "asalto_piso", demora: 2 * 60, flag: "asalto_piso_arthur",
-    efecto: { npcLearn: [{ npc: "chafry", id: "grupo.grabado", via: "camaras_pasillo" }] } },
-  // «Al cabo de 16 horas» reconocen al grupo con su base de datos.
+  // Entrada: quedan grabados en el pasillo. +16 h: Chafry cruza las cintas y
+  // obtiene sus identidades.
   { id: "identificar", demora: 16 * 60, flag: "chafry_identifica",
-    efecto: { npcLearn: [{ npc: "chafry", id: "grupo.identidad", via: "base_de_datos" }] } },
-  // «A las 20 horas» de la entrada, cinco mercenarios llegan a casa del grupo.
+    efecto: { npcLearn: [{ npc: "chafry", id: "grupo.identidad", via: "cintas_pasillo" }] } },
+  // +20 h: llega un grupo de exterminio a su domicilio.
   { id: "domicilio", demora: 20 * 60, flag: "llegada_domicilio", efecto: null }
 ];
 

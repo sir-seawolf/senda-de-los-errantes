@@ -139,7 +139,18 @@
       "blockedByFlags": [
         "documentos_revisados"
       ],
-      "onAlways": {
+      "executors": "party",
+      "delegationTitle": "¿Quién revisa los papeles?",
+      "oncePerActor": true,
+      "noExecutorText": "Todos habéis revisado ya los papeles sin sacar nada en claro.",
+      "roll": {
+        "skill": "Investigación",
+        "difficulty": 0,
+        "difficultyLabel": "Normal",
+        "label": "Revisar los documentos",
+        "allowsHelp": true
+      },
+      "onSuccess": {
         "setFlags": [
           "documentos_revisados"
         ],
@@ -150,6 +161,9 @@
           "Arthur Dicking Thompson: diplomado en Física y Física Cuántica. Contrato con CHAFRY CORP."
         ],
         "text": "Diplomas enmarcados: Física, Física Cuántica. Junto a ellos, un contrato — Arthur Dicking Thompson trabajaba para CHAFRY CORP."
+      },
+      "onFailure": {
+        "text": "Papeles, facturas, recibos. Entre tanto desorden no distingues nada que importe."
       }
     },
     {
@@ -206,7 +220,7 @@
           "arthur.bloc.completo"
         ],
         "discoverClues": [
-          "Nota revelada: \"Drake Street Nº34, puerta trasera. El próximo sábado a las 23:00. Llevar la mercancía. Código: Indigo es Azul. 5.000 PC.\"",
+          "Nota revelada: \"Drake Street Nº34, puerta trasera. Sábado 23:00. Llevar la mercancía. Código: Índigo es Azul. 5.000 PC\".",
           "Otra nota, sin relación aparente: \"PREDATOR N-5.2: 4 días\".",
           "Un número y un nombre: \"555 6666 321 — Cinthia Mollis\".",
           "Una dirección: \"Cardamomo Street 84, bajo. 13:00.\""
@@ -218,9 +232,24 @@
           "arthur.bloc.parcial"
         ],
         "discoverClues": [
-          "Nota revelada a medias: \"Drake Street Nº34. Próximo ---- a las 23:00. -------- Indigo es Azul\"."
+          "Nota revelada a medias: \"Drake Street Nº34. ---- a las 23:00. ---- Índigo es Azul\".",
+          "Otra nota, sin relación aparente: \"PREDATOR N-5.2: 4 días\".",
+          "Un número y un nombre: \"555 6666 321 — Cinthia Mollis\".",
+          "Una dirección: \"Cardamomo Street 84, bajo. 13:00.\""
         ],
-        "text": "El lápiz revela algo, pero la presión no fue uniforme: entre las marcas legibles hay huecos. Ese personaje no puede repetir el procedimiento, aunque otro miembro del grupo todavía puede intentarlo. \"Drake Street Nº34. Próximo ---- a las 23:00. -------- Indigo es Azul\"."
+        "text": "El lápiz revela algo, pero la presión no fue uniforme: entre las marcas legibles hay huecos. Ese personaje no puede repetir el procedimiento, aunque otro miembro del grupo todavía puede intentarlo. \"Drake Street Nº34. ---- a las 23:00. ---- Índigo es Azul\". En el margen quedan, intactas, unas anotaciones sueltas."
+      },
+      "onFailureSevere": {
+        "learn": [
+          "arthur.bloc.parcial"
+        ],
+        "discoverClues": [
+          "Nota casi ilegible: \"Drake----- 23:00 ----- Índigo es Azul\".",
+          "Otra nota, sin relación aparente: \"PREDATOR N-5.2: 4 días\".",
+          "Un número y un nombre: \"555 6666 321 — Cinthia Mollis\".",
+          "Una dirección: \"Cardamomo Street 84, bajo. 13:00.\""
+        ],
+        "text": "El grafito se come casi todo; apenas se distingue algo entre las rayas: \"Drake----- 23:00 ----- Índigo es Azul\". Ese personaje no puede repetir el procedimiento, aunque otro miembro del grupo todavía puede intentarlo. En el margen quedan, intactas, unas anotaciones sueltas."
       },
       "onExhausted": {
         "setFlags": [
@@ -257,9 +286,11 @@
       "noExecutorText": "Todos los miembros disponibles del grupo ya han revisado los cajones.",
       "roll": {
         "skill": "Alerta",
-        "fallbackSkill": "Percepción",
-        "difficulty": -20,
-        "difficultyLabel": "Extremadamente difícil",
+        "anyOf": [
+          "Buscar información"
+        ],
+        "difficulty": -10,
+        "difficultyLabel": "Difícil",
         "label": "Revisar los cajones a fondo",
         "allowsHelp": true
       },

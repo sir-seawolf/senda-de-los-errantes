@@ -30,13 +30,23 @@
       "oncePerActor": true,
       "noExecutorText": "Todos los que podían interpretar el lector ya lo han intentado. Repetir los mismos pasos no dará un resultado distinto.",
       "roll": {
-        "skill": "Tecnológica",
+        "skill": "Electrónica",
+        "combined": [
+          "Electrónica",
+          "Seguridad"
+        ],
+        "synergy": 5,
+        "specialtyContext": {
+          "Seguridad": [
+            "Ciber-Seguridad"
+          ]
+        },
         "difficulty": -10,
         "difficultyLabel": "Difícil",
         "label": "Rastrear la tarjeta-llave",
         "allowsHelp": true
       },
-      "rollNota": "QS L.22 pide 'Electrónica + Tecnológica'; ningún pregenerado tiene 'Electrónica' como habilidad propia en su ficha (solo Tecnológica), así que se usa Tecnológica sola — desviación documentada en docs/QS_RULE_MAP.md.",
+      "rollNota": "Quickstart vigente, Escena 1: Electrónica + Seguridad (Difícil −10), media + sinergia +5. Criterio del autor: en esta tarjeta-llave electrónica es pertinente la especialización Ciber-Seguridad de Bishop; no es una equivalencia general con Seguridad.",
       "onSuccess": {
         "audioEvent": "success",
         "setFlags": [

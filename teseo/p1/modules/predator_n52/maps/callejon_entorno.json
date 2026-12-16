@@ -307,6 +307,7 @@
       "rollNota": "Sin allowsHelp a propósito: Sigilo es un intento individual — más gente moviéndose junto al contenedor aumenta el riesgo de ser visto u oído, no lo reduce. Ver docs/QS_RULE_MAP.md.",
       "roll": {
         "skill": "Sigilo",
+        "fallbackSkill": "Atlética",
         "difficulty": 0,
         "difficultyLabel": "Normal",
         "label": "Esconderse un instante"
@@ -330,7 +331,6 @@
       "delegationTitle": "¿Quién busca el atajo?",
       "roll": {
         "skill": "Alerta",
-        "fallbackSkill": "Percepción",
         "difficulty": 0,
         "difficultyLabel": "Normal",
         "label": "Encontrar la ruta más rápida",

@@ -21,7 +21,7 @@
   "armas": {
     "subfusil": {
       "nombre": "Subfusil",
-      "danio": 3,
+      "danio": 5,
       "tipo": "distancia",
       "cadenciaMax": "fuegoSostenido",
       "penetracion": 0,

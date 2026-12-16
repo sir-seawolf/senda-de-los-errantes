@@ -1,0 +1,436 @@
+{
+  "id": "dialogo_cinthia",
+  "type": "dialogue",
+  "musicState": "exploration",
+  "title": "Cinthia Mollis",
+  "background": null,
+  "sheetContext": "callejon",
+  "availableParty": [
+    "player",
+    "bishop",
+    "salim"
+  ],
+  "startNode": "inicio",
+  "nodes": {
+    "inicio": {
+      "speaker": "Cinthia Mollis",
+      "text": "Cinthia Mollis abre la puerta del bajo de Cardamomo Street secándose las manos con un paño de cocina. \"¿Preguntáis por Arthur? Comimos juntos hace un par de días.\" Os mira con curiosidad. \"¿Y vosotros de qué lo conocéis?\"",
+      "variants": [
+        {
+          "npcRemembers": [
+            {
+              "npc": "cinthia",
+              "id": "conversacion"
+            }
+          ],
+          "npcAttitude": {
+            "cinthia": "afligida"
+          },
+          "text": "Cinthia sigue apoyada en el marco de la puerta. Respira hondo y vuelve a miraros."
+        },
+        {
+          "npcRemembers": [
+            {
+              "npc": "cinthia",
+              "id": "conversacion"
+            }
+          ],
+          "npcAttitude": {
+            "cinthia": "recelosa"
+          },
+          "text": "Cinthia se ha cruzado de brazos. Sigue escuchando, pero ya no con la misma confianza."
+        },
+        {
+          "npcRemembers": [
+            {
+              "npc": "cinthia",
+              "id": "conversacion"
+            }
+          ],
+          "text": "Cinthia espera a que sigáis, apoyada en el marco de la puerta."
+        }
+      ],
+      "consequence": {
+        "npcRemember": [
+          {
+            "npc": "cinthia",
+            "id": "conversacion"
+          }
+        ]
+      },
+      "choices": [
+        {
+          "label": "Ganaros su confianza como amigos de Arthur · Persuasión",
+          "next": "persuadir",
+          "npcIgnores": [
+            {
+              "npc": "cinthia",
+              "id": "arthur.muerto"
+            }
+          ],
+          "npcNotRemembers": [
+            {
+              "npc": "cinthia",
+              "id": "intento_persuadir"
+            }
+          ]
+        },
+        {
+          "label": "Ganaros su confianza como amigos de Arthur · Persuasión",
+          "next": "persuadir_luto",
+          "npcKnows": [
+            {
+              "npc": "cinthia",
+              "id": "arthur.muerto"
+            }
+          ],
+          "npcNotRemembers": [
+            {
+              "npc": "cinthia",
+              "id": "intento_persuadir"
+            }
+          ]
+        },
+        {
+          "label": "Preguntarle a qué se dedicaba Arthur",
+          "next": "trabajo",
+          "npcNotRemembers": [
+            {
+              "npc": "cinthia",
+              "id": "hablo_del_trabajo"
+            }
+          ]
+        },
+        {
+          "label": "Preguntarle por esa comida",
+          "next": "comida",
+          "npcNotRemembers": [
+            {
+              "npc": "cinthia",
+              "id": "hablo_de_la_comida"
+            }
+          ]
+        },
+        {
+          "label": "Decirle que a Arthur lo han matado",
+          "next": "noticia",
+          "requiresKnowledge": [
+            {
+              "actor": "party",
+              "id": "arthur.diagnostico"
+            }
+          ],
+          "npcIgnores": [
+            {
+              "npc": "cinthia",
+              "id": "arthur.muerto"
+            }
+          ]
+        },
+        {
+          "label": "Fijarse en cómo está · Empatía",
+          "next": "empatia",
+          "npcIgnores": [
+            {
+              "npc": "cinthia",
+              "id": "arthur.muerto"
+            }
+          ],
+          "blockedByFlags": [
+            "cinthia_leida"
+          ]
+        },
+        {
+          "label": "Fijarse en cómo lo encaja · Empatía",
+          "next": "empatia_luto",
+          "npcKnows": [
+            {
+              "npc": "cinthia",
+              "id": "arthur.muerto"
+            }
+          ],
+          "blockedByFlags": [
+            "cinthia_leida_luto"
+          ]
+        },
+        {
+          "label": "Despedirse",
+          "consequence": {
+            "registerDecision": "Cinthia: el grupo se despidió.",
+            "transition": "decision_arthur",
+            "setFlags": [
+              "cinthia_resuelta"
+            ]
+          }
+        }
+      ]
+    },
+    "trabajo": {
+      "speaker": "Cinthia Mollis",
+      "text": "\"Trabajaba para Chafry. Cobraba bien, eso sí; no le iba nada mal.\"",
+      "consequence": {
+        "npcRemember": [
+          {
+            "npc": "cinthia",
+            "id": "hablo_del_trabajo"
+          }
+        ],
+        "discoverClues": [
+          "Según Cinthia Mollis, Arthur trabajaba para Chafry y cobraba bien."
+        ]
+      },
+      "choices": [
+        {
+          "label": "Seguir hablando",
+          "next": "inicio"
+        }
+      ]
+    },
+    "comida": {
+      "speaker": "Cinthia Mollis",
+      "text": "\"Fue una comida larga. Teníamos mucho que contarnos... lo normal.\"",
+      "consequence": {
+        "npcRemember": [
+          {
+            "npc": "cinthia",
+            "id": "hablo_de_la_comida"
+          }
+        ]
+      },
+      "choices": [
+        {
+          "label": "Seguir hablando",
+          "next": "inicio"
+        }
+      ]
+    },
+    "noticia": {
+      "speaker": "Cinthia Mollis",
+      "text": "Cinthia se queda inmóvil, sin entenderlo. Tiene que apoyarse en el marco de la puerta, pálida, con la mirada perdida. \"¿Cómo...? ¿Qué le ha pasado?\"",
+      "consequence": {
+        "npcLearn": [
+          {
+            "npc": "cinthia",
+            "id": "arthur.muerto",
+            "certeza": "hecho",
+            "via": "comunicado"
+          }
+        ],
+        "npcAttitude": {
+          "cinthia": "afligida"
+        },
+        "npcRemember": [
+          {
+            "npc": "cinthia",
+            "id": "le_dijeron_la_muerte"
+          }
+        ],
+        "registerDecision": "Cinthia: el grupo le contó que Arthur ha muerto."
+      },
+      "choices": [
+        {
+          "label": "Darle un momento",
+          "next": "inicio"
+        }
+      ]
+    },
+    "persuadir": {
+      "speaker": "player",
+      "text": "Intentáis que Cinthia os vea como amigos de Arthur, gente en la que puede confiar.",
+      "executors": "party",
+      "delegationTitle": "¿Quién habla con ella?",
+      "roll": {
+        "skill": "Persuasión",
+        "difficulty": -10,
+        "difficultyLabel": "Difícil",
+        "label": "Convencerla de que sois amigos de Arthur"
+      },
+      "onSuccessNext": "revelacion",
+      "onFailureNext": "evasiva",
+      "onSuccessConsequence": {
+        "npcRemember": [
+          {
+            "npc": "cinthia",
+            "id": "intento_persuadir"
+          }
+        ]
+      },
+      "onFailureConsequence": {
+        "npcRemember": [
+          {
+            "npc": "cinthia",
+            "id": "intento_persuadir"
+          }
+        ],
+        "npcAttitude": {
+          "cinthia": "recelosa"
+        }
+      }
+    },
+    "persuadir_luto": {
+      "speaker": "player",
+      "text": "Intentáis que Cinthia os vea como amigos de Arthur, gente en la que puede confiar.",
+      "executors": "party",
+      "delegationTitle": "¿Quién habla con ella?",
+      "roll": {
+        "skill": "Persuasión",
+        "difficulty": -10,
+        "difficultyLabel": "Difícil",
+        "label": "Convencerla de que sois amigos de Arthur"
+      },
+      "onSuccessNext": "revelacion",
+      "onFailureNext": "evasiva",
+      "onSuccessConsequence": {
+        "npcRemember": [
+          {
+            "npc": "cinthia",
+            "id": "intento_persuadir"
+          }
+        ]
+      },
+      "onFailureConsequence": {
+        "npcRemember": [
+          {
+            "npc": "cinthia",
+            "id": "intento_persuadir"
+          }
+        ]
+      }
+    },
+    "evasiva": {
+      "speaker": "Cinthia Mollis",
+      "text": "\"No... no sé, la verdad. Estaba como siempre.\" Cinthia aparta la mirada. No parece dispuesta a contar más a desconocidos.",
+      "choices": [
+        {
+          "label": "Seguir hablando",
+          "next": "inicio"
+        },
+        {
+          "label": "Dejarlo estar",
+          "consequence": {
+            "registerDecision": "Cinthia: no soltó más información.",
+            "transition": "decision_arthur",
+            "setFlags": [
+              "cinthia_resuelta"
+            ]
+          }
+        }
+      ]
+    },
+    "revelacion": {
+      "speaker": "Cinthia Mollis",
+      "text": "\"Estaba muy nervioso en la comida. Le llamaron por teléfono y se marchó a toda prisa, casi sin despedirse.\"",
+      "consequence": {
+        "setFlags": [
+          "cinthia_revelacion"
+        ],
+        "npcRemember": [
+          {
+            "npc": "cinthia",
+            "id": "conto_la_llamada"
+          }
+        ],
+        "discoverClues": [
+          "Según Cinthia Mollis: Arthur estaba muy nervioso en su último almuerzo y se marchó a toda prisa tras una llamada."
+        ]
+      },
+      "choices": [
+        {
+          "label": "Seguir hablando",
+          "next": "inicio"
+        },
+        {
+          "label": "Darle las gracias y marcharse",
+          "consequence": {
+            "registerDecision": "Cinthia: contó que una llamada preocupó a Arthur e interrumpió la comida.",
+            "transition": "decision_arthur",
+            "setFlags": [
+              "cinthia_resuelta"
+            ]
+          }
+        }
+      ]
+    },
+    "empatia": {
+      "speaker": "player",
+      "text": "Os fijáis en Cinthia mientras habla: el gesto, la voz, lo que hace con las manos.",
+      "executors": "party",
+      "delegationTitle": "¿Quién la observa?",
+      "roll": {
+        "skill": "Empatía",
+        "difficulty": 0,
+        "difficultyLabel": "Normal",
+        "label": "Leer su estado de ánimo"
+      },
+      "onSuccessNext": "cinthia_leida_ok",
+      "onFailureNext": "empatia_nada",
+      "onSuccessConsequence": {
+        "setFlags": [
+          "cinthia_leida"
+        ]
+      },
+      "onFailureConsequence": {
+        "setFlags": [
+          "cinthia_leida"
+        ]
+      }
+    },
+    "cinthia_leida_ok": {
+      "speaker": "player",
+      "text": "Habla de Arthur con naturalidad, sin dobleces. Nada en ella indica que sepa que le ha pasado algo.",
+      "choices": [
+        {
+          "label": "Seguir hablando",
+          "next": "inicio"
+        }
+      ]
+    },
+    "empatia_luto": {
+      "speaker": "player",
+      "text": "Os fijáis en Cinthia mientras habla: el gesto, la voz, lo que hace con las manos.",
+      "executors": "party",
+      "delegationTitle": "¿Quién la observa?",
+      "roll": {
+        "skill": "Empatía",
+        "difficulty": 0,
+        "difficultyLabel": "Normal",
+        "label": "Leer su estado de ánimo"
+      },
+      "onSuccessNext": "cinthia_leida_luto_ok",
+      "onFailureNext": "empatia_nada",
+      "onSuccessConsequence": {
+        "setFlags": [
+          "cinthia_leida_luto"
+        ]
+      },
+      "onFailureConsequence": {
+        "setFlags": [
+          "cinthia_leida_luto"
+        ]
+      }
+    },
+    "cinthia_leida_luto_ok": {
+      "speaker": "player",
+      "text": "Su dolor es auténtico. No hay nada fingido en cómo encaja la noticia.",
+      "choices": [
+        {
+          "label": "Seguir hablando",
+          "next": "inicio"
+        }
+      ]
+    },
+    "empatia_nada": {
+      "speaker": "player",
+      "text": "No sacáis nada en claro.",
+      "choices": [
+        {
+          "label": "Seguir hablando",
+          "next": "inicio"
+        }
+      ]
+    }
+  },
+  "npcs": [
+    "cinthia"
+  ]
+}

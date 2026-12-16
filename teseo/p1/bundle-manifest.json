@@ -481,8 +481,18 @@
     },
     {
       "path": "modules/predator_n52/characters/characters.json",
-      "bytes": 13910,
-      "sha256": "950c210e22551e329ed7ff04e093a048186675a30fc024e4ee437d183dd40199"
+      "bytes": 13987,
+      "sha256": "80e821e21a51a29179dad30fc4a8283bfbfa11ccae6304731d40ab6648099960"
+    },
+    {
+      "path": "modules/predator_n52/encounters/encuentro_almacenes.json",
+      "bytes": 2260,
+      "sha256": "b98f68a5ce4c04f4653049599454d5f48c49f06495d6efe7415930d4901e3571"
+    },
+    {
+      "path": "modules/predator_n52/encounters/encuentro_drake_street.json",
+      "bytes": 2640,
+      "sha256": "a39af236f7e01998a64dcd8e920a928a551f147932a4a377f6d1b4fab4a628cd"
     },
     {
       "path": "modules/predator_n52/encounters/encuentro_perseguidores_01.json",
@@ -511,33 +521,73 @@
     },
     {
       "path": "modules/predator_n52/maps/callejon_entorno.json",
-      "bytes": 8508,
-      "sha256": "066893180e708e9b65a2a4ca834608fc034467c959cb0dbf699858ec3fc86d85"
+      "bytes": 8506,
+      "sha256": "e0c4ec73d19741b11447d1fba486f2f75ef569c0e6c51ddfe317325276feb689"
     },
     {
       "path": "modules/predator_n52/module.json",
-      "bytes": 5274,
-      "sha256": "ea7419dff9dbd7cfebd79bcd22e6756e57ad3c506fa90be8e0bdead86544c2c0"
+      "bytes": 5411,
+      "sha256": "0faf772b48d863b7827d70964521bd19f94182c92ba139988c32f6ee2989a9ed"
     },
     {
       "path": "modules/predator_n52/p1_reloj.js",
-      "bytes": 1270,
-      "sha256": "fa0070548e7cd6fd9580efbb85aab0a504ed7ff136e22db5cd185f673c8aa14d"
+      "bytes": 925,
+      "sha256": "0a10c230b59c421cc14d0a74b391abdaf4dd12e569714c0c824969ed9eecea78"
+    },
+    {
+      "path": "modules/predator_n52/pnj/chafry.json",
+      "bytes": 1134,
+      "sha256": "af123de33d881a882281166fd08d8c5976f38345b9dd493238a6b5df9a39194d"
+    },
+    {
+      "path": "modules/predator_n52/pnj/cinthia.json",
+      "bytes": 958,
+      "sha256": "00d46836fc23fe864e0b302c3d60342bea36399d133c409234aea9fef2090de2"
+    },
+    {
+      "path": "modules/predator_n52/pnj/pitagoras.json",
+      "bytes": 615,
+      "sha256": "117835e585a3ef15b272d7bb79a72766ef6451b1fe9a15b50d99678cdaeea55e"
+    },
+    {
+      "path": "modules/predator_n52/scenes/almacenes.json",
+      "bytes": 12522,
+      "sha256": "a62c852de874b7a7e646f6529047f440e78008393ef0b37c17eeb64ddcbfc928"
+    },
+    {
+      "path": "modules/predator_n52/scenes/almacenes_captura.json",
+      "bytes": 1137,
+      "sha256": "8184bcdaf297f761b150f7b3cb8759044d983e9331f97b0253a7ba0813eb5364"
+    },
+    {
+      "path": "modules/predator_n52/scenes/almacenes_combate.json",
+      "bytes": 393,
+      "sha256": "2f3aa12a0e984c542264caa07b5bc4c8d9bbf822d315b9ffee9c0d92b79231b4"
+    },
+    {
+      "path": "modules/predator_n52/scenes/almacenes_dentro.json",
+      "bytes": 2193,
+      "sha256": "ac77767a427b7e98cc0bcc670e7f1ef7a67b8b484e76c6739354c9a9d2e655e6"
+    },
+    {
+      "path": "modules/predator_n52/scenes/almacenes_embarque.json",
+      "bytes": 2614,
+      "sha256": "e46e3f3229d5b4719817714c914511d48a8efab4c346dc217ea6002acf92e700"
     },
     {
       "path": "modules/predator_n52/scenes/aparcamiento_panoramico_piloto.json",
-      "bytes": 14039,
-      "sha256": "2ecbd9bc6b20ef3dff604b7d0d4910286c6f694b06312877ed55ec64d90fe113"
+      "bytes": 14037,
+      "sha256": "5eec8500112d4048d25e5722fb13f1b0811e5c630f8536c526273681233422ea"
     },
     {
       "path": "modules/predator_n52/scenes/arthur_apartamento.json",
-      "bytes": 9503,
-      "sha256": "0c49d990802be25000f9b1b8da27c57af0f919f97a6d69412c3b3e3dbc66c3a1"
+      "bytes": 10996,
+      "sha256": "86602e4d1fe046882567aa7c440b599d6dbe38b8d639466f00f65ccb5c69f5e7"
     },
     {
       "path": "modules/predator_n52/scenes/callejon.json",
-      "bytes": 7840,
-      "sha256": "b5127e696342192d9a77139a583b04e5031b10d50c52a7f5f638c7bf53c4b765"
+      "bytes": 7760,
+      "sha256": "9995930f6340a8bdab286de9bc47d97eed931889dff355596f9296619a7eed2c"
     },
     {
       "path": "modules/predator_n52/scenes/combate_inicial.json",
@@ -546,8 +596,8 @@
     },
     {
       "path": "modules/predator_n52/scenes/contacto_chafry.json",
-      "bytes": 3769,
-      "sha256": "0bff3020e6a6034de0a6a3130e2e7eb7af20a781e4ed2d93664f5ce935b7ff4a"
+      "bytes": 3889,
+      "sha256": "01bdf22b5a215323c1e78cabbe62006f904f799ba793139a90980bb7953cc5d4"
     },
     {
       "path": "modules/predator_n52/scenes/decision.json",
@@ -560,14 +610,34 @@
       "sha256": "2fc73bee6c8daa36af2d44aa8e8b225f49b424db956158293df71cf9b5da494a"
     },
     {
+      "path": "modules/predator_n52/scenes/dialogo_cinthia.json",
+      "bytes": 11621,
+      "sha256": "5309e5c50ea176aeb3ef1419337e5a2945b6e95d7859e90cb7b2f51b7dc1b7b0"
+    },
+    {
+      "path": "modules/predator_n52/scenes/drake_street.json",
+      "bytes": 3694,
+      "sha256": "1cf99a3220f518571dd4e394e1ef94cd4b7b35e46dea444a701cc1187b8bca84"
+    },
+    {
+      "path": "modules/predator_n52/scenes/drake_street_combate.json",
+      "bytes": 789,
+      "sha256": "cec29d400ddac45293ca19f6c576b98c98a7b98e6b5520ceff750646bd9c6207"
+    },
+    {
+      "path": "modules/predator_n52/scenes/drake_street_trato.json",
+      "bytes": 2313,
+      "sha256": "ee82c9fd857aea77bf508142392c0d59bd8e78e790d7954cd0c463ec8bb31d47"
+    },
+    {
       "path": "modules/predator_n52/scenes/esconderse.json",
-      "bytes": 1648,
-      "sha256": "1ae5543144e52db3fc24a3ed7cd87677fd05212c8e775b941f550899c2185108"
+      "bytes": 1686,
+      "sha256": "7d3742e5e7bd2542283e07886523b0bed5102a6fd7aeb5d31f3191a10a1b6f5d"
     },
     {
       "path": "modules/predator_n52/scenes/finales.json",
-      "bytes": 2766,
-      "sha256": "e901cc2ab13a2a5beb4a1bf8439b9a49c83940554c6a54cef7cfaf52e83f11e7"
+      "bytes": 3278,
+      "sha256": "f0e7e287186a8d1c284f798e136bd84b35dd2657dc69e98b8e666079c25ae9f6"
     },
     {
       "path": "modules/predator_n52/scenes/mapa_investigacion.json",
@@ -580,14 +650,19 @@
       "sha256": "0621e8e747921f50bcb357a3781e9d7b6309369a52c122b2e3c2719b14a9a054"
     },
     {
+      "path": "modules/predator_n52/scenes/pitagoras.json",
+      "bytes": 7063,
+      "sha256": "a3a3bc8e722ee0cf26f6113fb4fbd98446a2083ba47fb0c9ab42620ad93b9754"
+    },
+    {
       "path": "modules/predator_n52/scenes/rastrear_tarjeta.json",
-      "bytes": 7057,
-      "sha256": "474d986312b693616b99aea52ed86026f2c1eb4decdd8d801f04571914b49b51"
+      "bytes": 7298,
+      "sha256": "79024884b9f0dc9beb505034d369950f5d37a851ed30f5f2beda3d26ca81cbb8"
     },
     {
       "path": "modules/predator_n52/weapons/weapons.json",
       "bytes": 3522,
-      "sha256": "2970debb4447ad681f9cf6ce2bb8c9c23a9eea5b5de19a196381862191ae2a88"
+      "sha256": "5d9b4bf96c50127f18493f2652476edde539bcbe5ef24f4987d53ca5e56ce50a"
     },
     {
       "path": "SkeletonUtils.js",
@@ -646,8 +721,13 @@
     },
     {
       "path": "src/engine/renderers/combat.js",
-      "bytes": 70284,
-      "sha256": "42139d14d4f0137020139515b5af16bd3c4960ebc2629e23ef2f51614f6c154d"
+      "bytes": 72667,
+      "sha256": "993af70d858ef65df53c4542bbb558ab271dcd45425735194faa85d85cf2572f"
+    },
+    {
+      "path": "src/engine/renderers/dialogue.js",
+      "bytes": 5486,
+      "sha256": "8982d60bf757927c588b33615cecd4410b021128f4bffafdc71ac57eb1042573"
     },
     {
       "path": "src/engine/renderers/ending.js",
@@ -661,8 +741,8 @@
     },
     {
       "path": "src/engine/sceneEngine.js",
-      "bytes": 14014,
-      "sha256": "cc547dc7c4a580bf07bcdf9b23870b7f19229718c43876b8a1029ff954039be5"
+      "bytes": 16719,
+      "sha256": "4e566809b391a7750bf79120115becf4e15ba351eb88bda934dce12271115a66"
     },
     {
       "path": "src/engine/sceneRuntime.js",
@@ -671,13 +751,13 @@
     },
     {
       "path": "src/gameState.js",
-      "bytes": 25488,
-      "sha256": "4a495b955e7451cd054d2ce163e5bfa3f74a58aa4dad11787742d2ac927cabca"
+      "bytes": 25896,
+      "sha256": "9c3719fa41d77194732d3c3c041bd8bf0b6ee7cdceb8742bcfed0b1a0cb29591"
     },
     {
       "path": "src/inicio.js",
-      "bytes": 14649,
-      "sha256": "eb5db8be19febed727ae7456844f13f62a04c756400370685baa837348c00afb"
+      "bytes": 17008,
+      "sha256": "881dd0c0a02fdf78c6a889f679342a60a7ca9d3d96927339dfaf6dfc5cfaaedb"
     },
     {
       "path": "src/renderer/raycaster.js",
@@ -706,8 +786,13 @@
     },
     {
       "path": "src/rules/progression.js",
-      "bytes": 2853,
-      "sha256": "853532006ac054562a935886c1b1524f7c0ee5a6d93d943e084b4a556e7b1470"
+      "bytes": 3101,
+      "sha256": "46919aa2b101539dd939f02b3d07deeafe76d9c000bf7cca7a657f7412cf9658"
+    },
+    {
+      "path": "src/rules/skills.js",
+      "bytes": 3722,
+      "sha256": "97d84af7c8c37b9017e24fec72c4ca6d6c87b051679904ba71132f3b97d549cf"
     },
     {
       "path": "src/rules/woundPenalty.js",
@@ -876,8 +961,8 @@
     },
     {
       "path": "src/ui/rollDisplay.js",
-      "bytes": 9783,
-      "sha256": "ab0b244c93b973ea5552a2ca8ee79bc566203aece8eebbab065caa58a5f4e7c0"
+      "bytes": 9853,
+      "sha256": "7837e3f2797e8b5a9146c08eacf653133376c18559924ed2fb35fbcd7e87783b"
     },
     {
       "path": "src/ui/style.css",

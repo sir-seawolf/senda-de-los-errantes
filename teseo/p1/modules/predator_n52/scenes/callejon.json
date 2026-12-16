@@ -83,7 +83,6 @@
       "delegationTitle": "¿Quién investiga al hombre caído?",
       "roll": {
         "skill": "Diagnóstico",
-        "fallbackSkill": "Percepción",
         "difficulty": -10,
         "difficultyLabel": "Difícil",
         "label": "Examinar el cuerpo",
@@ -155,7 +154,7 @@
         "discoverObjects": [
           "Chip (logo CHAFRY CORP)",
           "Cartera con documentación — Arthur Dicking",
-          "Tarjeta con 940 PC",
+          "Tarjeta con 860 PC",
           "Tarjeta-llave electrónica"
         ],
         "inventoryAdd": [
@@ -163,7 +162,7 @@
           "Documentación de Arthur Dicking",
           "Tarjeta-llave electrónica"
         ],
-        "text": "Le abres la mano con cuidado. Un chip pequeño, con el logo de <strong>CHAFRY CORP</strong> grabado. Junto al cuerpo: una cartera a nombre de <strong>Arthur Dicking</strong>, una tarjeta con 940 PC y una tarjeta-llave electrónica."
+        "text": "Le abres la mano con cuidado. Un chip pequeño, con el logo de <strong>CHAFRY CORP</strong> grabado. Junto al cuerpo: una cartera a nombre de <strong>Arthur Dicking</strong>, una tarjeta con 860 PC y una tarjeta-llave electrónica."
       }
     },
     {
@@ -245,8 +244,7 @@
         "perseguidores_detectados"
       ],
       "roll": {
-        "skill": "Percepción",
-        "fallbackSkill": "Alerta",
+        "skill": "Alerta",
         "difficulty": 0,
         "difficultyLabel": "Normal",
         "label": "Algo se acerca"

@@ -1,0 +1,84 @@
+{
+  "id": "almacenes_embarque",
+  "type": "decision",
+  "musicState": "tension",
+  "title": "Los trajes estancos",
+  "background": null,
+  "sheetContext": "callejon",
+  "availableParty": [
+    "player",
+    "bishop",
+    "salim"
+  ],
+  "introText": "Os tienden trajes estancos: rígidos, pesados, con un blindaje mínimo. Mientras os los ajustáis, alrededor no deja de moverse gente del turno de noche.",
+  "introTextNota": "Quickstart vigente, Escena 4: traje estanco con Blindaje 1 y −20 a Proezas/Acrobacias y Combate por su rigidez; el saboteador se detecta con Alerta −10; el sellador (2 usos) cuesta 200 PC.",
+  "choices": [
+    {
+      "id": "sellador",
+      "label": "COMPRAR UN BOTE DE SELLADOR (200 PC, 2 usos)",
+      "hideWhenUnavailable": true
+    },
+    {
+      "id": "embarcar",
+      "label": "PONEROS LOS TRAJES Y EMBARCAR · Alerta"
+    }
+  ],
+  "interactions": [
+    {
+      "id": "comprar_sellador",
+      "trigger": {
+        "choice": "sellador"
+      },
+      "blockedByFlags": [
+        "sellador_comprado"
+      ],
+      "onAlways": {
+        "adjustResources": {
+          "pc": -200
+        },
+        "setFlags": [
+          "sellador_comprado"
+        ],
+        "inventoryAdd": [
+          "Bote de sellador (2 usos)"
+        ],
+        "text": "Un bote de sellador, dos usos. Por si acaso."
+      }
+    },
+    {
+      "id": "embarcar_contenedor",
+      "trigger": {
+        "choice": "embarcar"
+      },
+      "executors": "party",
+      "delegationTitle": "¿Quién vigila mientras os preparáis?",
+      "roll": {
+        "skill": "Alerta",
+        "difficulty": -10,
+        "difficultyLabel": "Difícil",
+        "label": "Detectar al ratero que pincha trajes"
+      },
+      "onSuccess": {
+        "registerDecision": "Almacenes: detectáis al saboteador antes de que actúe.",
+        "text": "Un tipo demasiado interesado en los trajes se aleja en cuanto nota que lo habéis visto. Vuestros trajes llegan intactos al contenedor.",
+        "inventoryAddEach": [
+          "Traje estanco"
+        ],
+        "setFinalTipo": "fin_parte_1",
+        "transition": "finales"
+      },
+      "onFailure": {
+        "registerDecision": "Almacenes: un ratero pincha uno de los trajes sin que os deis cuenta.",
+        "setFlags": [
+          "traje_pinchado"
+        ],
+        "text": "Nadie nota nada raro — hasta que ya es tarde para comprobarlo. Los trajes parecen intactos, pero uno de ellos no lo está del todo.",
+        "inventoryAddEach": [
+          "Traje estanco"
+        ],
+        "setFinalTipo": "fin_parte_1",
+        "transition": "finales"
+      }
+    }
+  ]
+}

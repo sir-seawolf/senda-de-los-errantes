@@ -3,7 +3,7 @@
 // por nombre — todo lo que hace depende de lo que el JSON describe. Los
 // renderers (src/engine/renderers/*) solo se ocupan de layout por `type`.
 import {
-  state, obtenerMiembro, obtenerJugador, esJugador, miembrosDisponibles,
+  state, obtenerMiembro, obtenerJugador, esJugador, miembrosDisponibles, miembrosDelGrupo,
   establecerFlag, tieneFlag, descubrirObjeto, descubrirPista, actualizar,
   cambiarEscena, registrarDecision
 } from "../gameState.js";
@@ -14,6 +14,8 @@ import { elegirAyudantes } from "../ui/helpSelector.js";
 import { agregarResultadosColaborativos } from "../rules/helping.js";
 import { rutaDeManifiesto, moduloIdActivo } from "./moduleLoader.js";
 import { sembrar, cumpleRequisitosPnj, aplicarConsecuenciasPnj } from "./npcKnowledge.js";
+import { valorDeHabilidad } from "../rules/skills.js";
+import { programar, avanzar } from "./narrativeClock.js";
 
 // Caché de escenas por módulo — dos módulos distintos pueden usar el mismo id
 // de escena sin colisionar entre sí.
@@ -107,22 +109,40 @@ export function actorYaIntento(escenaId, interaccionId, actorId) {
   return tieneFlag(claveIntentoActor(escenaId, interaccionId, actorId));
 }
 
-// habilidad concreta -> si no existe, cae a fallbackSkill -> si tampoco existe,
-// 0 (QS línea 98: "Habilidad a 0: si no se tiene, se puede intentar con un
-// penalizador de −20" — el penalizador de dificultad ya lo declara la propia
-// interacción cuando aplica; aquí solo resolvemos el valor base).
-function valorHabilidad(actorRuntime, skillId, fallbackSkillId) {
-  if (actorRuntime.habilidades[skillId] !== undefined) return { skillId, valor: actorRuntime.habilidades[skillId] };
-  if (fallbackSkillId && actorRuntime.habilidades[fallbackSkillId] !== undefined) {
-    return { skillId: fallbackSkillId, valor: actorRuntime.habilidades[fallbackSkillId] };
+// Valor con que tira un actor (rules/skills.js): especialidad, entrada
+// compuesta de la tarjeta, alternativa de la escena o general de su rama.
+// `anyOf`: la escena admite varias habilidades («Alerta o Buscar
+// información»); se usa la mejor del actor. `combined`: tirada combinada del
+// Quickstart, media de las dos (redondeo arriba) + `synergy` declarada por la
+// escena; no genera progresión porque no hay una sola habilidad usada.
+// `specialtyContext`: la escena declara qué especialización de una tarjeta es
+// pertinente para una habilidad en ESA acción ({"Seguridad": ["Ciber-Seguridad"]}
+// en la tarjeta-llave electrónica). No es una equivalencia global: solo se usa
+// si el actor tiene esa especialización propia y le da más que la habilidad.
+function valorEnContexto(h, nombre, roll, alternativa = null) {
+  const base = valorDeHabilidad(h, nombre, alternativa);
+  for (const esp of roll.specialtyContext?.[nombre] ?? []) {
+    const v = valorDeHabilidad(h, esp);
+    if (v.desde === undefined && v.valor > base.valor) return v;
   }
-  return { skillId, valor: 0 };
+  return base;
+}
+
+function valorHabilidad(actorRuntime, roll) {
+  const h = actorRuntime.habilidades;
+  if (roll.combined) {
+    const partes = roll.combined.map(n => valorEnContexto(h, n, roll));
+    const valor = Math.ceil(partes.reduce((t, p) => t + p.valor, 0) / partes.length) + (roll.synergy || 0);
+    return { skillId: null, etiqueta: roll.combined.join(" + "), valor, combinada: true };
+  }
+  const candidatas = [roll.skill, ...(roll.anyOf || [])].map(n => valorEnContexto(h, n, roll, roll.fallbackSkill));
+  return candidatas.reduce((mejor, c) => c.valor > mejor.valor ? c : mejor);
 }
 
 // `onCustom` deja que un renderer concreto (p.ej. la persecución 2.5D) interprete
 // campos de consecuencia que no son genéricos de todas las escenas (como
 // `pursuerPauseTicks`), sin que el motor central tenga que conocerlos.
-export function aplicarConsecuencias(consecuencia, actorId, { onTexto, onCustom } = {}) {
+export function aplicarConsecuencias(consecuencia, actorId, { onTexto, onCustom, escena } = {}) {
   if (!consecuencia) return;
   const actor = obtenerMiembro(actorId);
 
@@ -140,16 +160,29 @@ export function aplicarConsecuencias(consecuencia, actorId, { onTexto, onCustom 
   (consecuencia.discoverClues || []).forEach(descubrirPista);
   (consecuencia.discoverObjects || []).forEach(descubrirObjeto);
   if (consecuencia.inventoryAdd && actor) actor.inventario.push(...consecuencia.inventoryAdd);
+  // `inventoryAddEach`: un objeto para cada miembro del grupo (los trajes estancos).
+  if (consecuencia.inventoryAddEach)
+    for (const m of miembrosDelGrupo(escena?.availableParty ?? ["player"])) m.inventario.push(...consecuencia.inventoryAddEach);
   if (consecuencia.inventoryRemove && actor) {
     const retirados = new Set(consecuencia.inventoryRemove);
     actor.inventario = actor.inventario.filter(item => !retirados.has(item));
   }
-  if (consecuencia.adjustResources) {
+  // `adjustResourcesPerMember`: precio por persona (pasaje), por cada miembro
+  // del grupo de la escena que siga vivo.
+  const porPersona = consecuencia.adjustResourcesPerMember
+    ? miembrosDelGrupo(escena?.availableParty ?? ["player"]).length : 0;
+  for (const [ajuste, factor] of [[consecuencia.adjustResources, 1], [consecuencia.adjustResourcesPerMember, porPersona]]) {
+    if (!ajuste) continue;
     state.resources ||= {};
-    for (const [id, delta] of Object.entries(consecuencia.adjustResources)) {
-      state.resources[id] = (Number(state.resources[id]) || 0) + Number(delta || 0);
+    for (const [id, delta] of Object.entries(ajuste)) {
+      state.resources[id] = (Number(state.resources[id]) || 0) + Number(delta || 0) * factor;
     }
   }
+  // Reloj narrativo desde los datos: `schedule` programa un plazo de la fuente
+  // ({id, minutes, flag, effect}); `advanceMinutes` deja pasar un tiempo que la
+  // fuente fija (esperar las 24 h de Pitágoras). Sin duraciones inventadas.
+  for (const e of [].concat(consecuencia.schedule ?? [])) programar(state, e.id, e.minutes, e.flag, e.effect ?? null);
+  if (consecuencia.advanceMinutes) avanzar(state, consecuencia.advanceMinutes);
   aplicarConsecuenciasPnj(state, consecuencia, actorId);
   if (consecuencia.registerDecision) registrarDecision(consecuencia.registerDecision);
   if (consecuencia.setFinalTipo) state.finalTipo = consecuencia.setFinalTipo;
@@ -172,7 +205,11 @@ export function aplicarConsecuencias(consecuencia, actorId, { onTexto, onCustom 
 
 export function aplicarResultadoInteraccion(interaccion, actorId, resultado, callbacks) {
   if (!cumpleRequisitos(interaccion)) return;
-  aplicarConsecuencias(resultado.exito ? interaccion.onSuccess : interaccion.onFailure, actorId, callbacks);
+  // `onFailureSevere`: fallo por 2 o más éxitos negativos, cuando la fuente
+  // distingue dos grados de fallo (Quickstart, marcas del bloc de Arthur).
+  const exitos = resultado.exitos ?? resultado.exitosTotal ?? 0;
+  const grave = !resultado.exito && interaccion.onFailureSevere && exitos <= -2;
+  aplicarConsecuencias(resultado.exito ? interaccion.onSuccess : grave ? interaccion.onFailureSevere : interaccion.onFailure, actorId, callbacks);
 }
 
 // Ejecuta una interacción ya encontrada: resuelve quién la hace (delegando si
@@ -187,6 +224,11 @@ export function ejecutarInteraccion({ escenaId, escena, interaccion, onTexto, on
     }
     return;
   }
+  // `executors: "none"`: le ocurre al grupo, aunque nadie pueda actuar (captura).
+  if (interaccion.executors === "none" && !interaccion.roll) {
+    aplicarConsecuencias(interaccion.onAlways, "player", { onTexto, onCustom, escena });
+    return;
+  }
   const idsElegibles = resolverListaEjecutores(interaccion.executors, escena);
   const disponiblesBase = miembrosDisponibles(idsElegibles);
   const disponibles = interaccion.oncePerActor
@@ -195,7 +237,7 @@ export function ejecutarInteraccion({ escenaId, escena, interaccion, onTexto, on
 
   if (disponibles.length === 0) {
     if (interaccion.oncePerActor && disponiblesBase.length > 0 && interaccion.onExhausted) {
-      aplicarConsecuencias(interaccion.onExhausted, "player", { onTexto, onCustom });
+      aplicarConsecuencias(interaccion.onExhausted, "player", { onTexto, onCustom, escena });
       return;
     }
     onTexto(interaccion.noExecutorText || (interaccion.oncePerActor
@@ -210,12 +252,12 @@ export function ejecutarInteraccion({ escenaId, escena, interaccion, onTexto, on
   }
 
   const opciones = disponibles.map(m => {
-    const info = interaccion.roll ? valorHabilidad(m, interaccion.roll.skill, interaccion.roll.fallbackSkill) : null;
+    const info = interaccion.roll ? valorHabilidad(m, interaccion.roll) : null;
     return {
       id: m.baseId,
       nombre: m.base.nombre,
       esJugador: esJugador(m.baseId),
-      habilidadNombre: info ? info.skillId : "",
+      habilidadNombre: info ? (info.etiqueta || info.skillId) : "",
       habilidadValor: info ? info.valor : ""
     };
   });
@@ -231,7 +273,7 @@ export function ejecutarInteraccion({ escenaId, escena, interaccion, onTexto, on
     const actor = obtenerMiembro(actorId);
 
     if (!interaccion.roll) {
-      aplicarConsecuencias(interaccion.onAlways, actorId, { onTexto, onCustom });
+      aplicarConsecuencias(interaccion.onAlways, actorId, { onTexto, onCustom, escena });
       return;
     }
     // CAP03. Solo la dificultad de la tarea, sin sumar heridas o puntos épicos.
@@ -241,7 +283,7 @@ export function ejecutarInteraccion({ escenaId, escena, interaccion, onTexto, on
       return;
     }
     if (dificultad > 20) {
-      aplicarConsecuencias(interaccion.onSuccess, actorId, { onTexto, onCustom });
+      aplicarConsecuencias(interaccion.onSuccess, actorId, { onTexto, onCustom, escena });
       return;
     }
 
@@ -252,8 +294,8 @@ export function ejecutarInteraccion({ escenaId, escena, interaccion, onTexto, on
       const otros = disponibles.filter(m => m.baseId !== actorId);
       if (otros.length > 0) {
         const opcionesAyuda = otros.map(m => {
-          const info = valorHabilidad(m, interaccion.roll.skill, interaccion.roll.fallbackSkill);
-          return { id: m.baseId, nombre: m.base.nombre, habilidadNombre: info.skillId, habilidadValor: info.valor };
+          const info = valorHabilidad(m, interaccion.roll);
+          return { id: m.baseId, nombre: m.base.nombre, habilidadNombre: info.etiqueta || info.skillId, habilidadValor: info.valor };
         });
         elegirAyudantes({
           titulo: `¿Alguien ayuda a ${actor.base.nombre}?`,
@@ -289,7 +331,7 @@ export function ejecutarInteraccion({ escenaId, escena, interaccion, onTexto, on
       if (i >= participantes.length) return finalizar();
       const pid = participantes[i];
       const pActor = obtenerMiembro(pid);
-      const { skillId, valor } = valorHabilidad(pActor, interaccion.roll.skill, interaccion.roll.fallbackSkill);
+      const { skillId, valor } = valorHabilidad(pActor, interaccion.roll);
       if (pendiente) {
         pendiente.dado ??= rollD100();
         actualizar();
@@ -314,7 +356,7 @@ export function ejecutarInteraccion({ escenaId, escena, interaccion, onTexto, on
       if (!cumpleRequisitos(interaccion)) return;
       if (pendiente) delete state.tiradaPendiente;
       if (resultados.length === 1) {
-        aplicarResultadoInteraccion(interaccion, actorId, resultados[0], { onTexto, onCustom });
+        aplicarResultadoInteraccion(interaccion, actorId, resultados[0], { onTexto, onCustom, escena });
         return;
       }
       const agregado = agregarResultadosColaborativos(resultados);
@@ -322,9 +364,9 @@ export function ejecutarInteraccion({ escenaId, escena, interaccion, onTexto, on
       if (onTexto) {
         onTexto(`Tirada colaborativa de ${nombres.join(", ")}: ${agregado.exitosTotal} éxito${agregado.exitosTotal === 1 ? "" : "s"} en total.`);
       }
-      aplicarResultadoInteraccion(interaccion, actorId, agregado, { onTexto, onCustom });
+      aplicarResultadoInteraccion(interaccion, actorId, agregado, { onTexto, onCustom, escena });
     }
   }
 }
 
-export { obtenerJugador, obtenerMiembro, esJugador };
+export { obtenerJugador, obtenerMiembro, esJugador, valorHabilidad };

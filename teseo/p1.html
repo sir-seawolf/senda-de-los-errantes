@@ -307,7 +307,7 @@ addEventListener('load',()=>{ if(!window.SENDA_PROPS) return; const put=(a,n,x,y
      volver:p=>{if(p && [p.px,p.pz,p.yaw,p.pitch].every(Number.isFinite) && libre(p.px,p.pz)) ({px,pz,yaw,pitch}=p);},
      relato:t=>SENDA_P1.relato(t),
      leyendo:()=>narrE.style.display==='block',bloquear:v=>LOCK=v})).then(fn=>acciones=fn)
-     .catch(e=>{$('load').textContent='No se pudo abrir la prueba. Recarga para reintentar.';console.error(e)});
+     .catch(e=>{$('load').textContent='No se pudo abrir la prueba. Recarga para reintentar.';console.error(e);window.__P1_ERROR=String(e&&e.stack||e)});
     $('lad').onclick=()=>document.querySelector('#acc button')?.click();
     let last=performance.now(), t0=0, stepT=0, mapT=0, ui=0;
 function loop(){ const now=performance.now(), dt=Math.max(0,Math.min(0.05,(now-last)/1000)); last=now; /* reloj propio: algún guion envuelve requestAnimationFrame con otra marca de tiempo */ t0+=dt; TF+=dt; p1Tick(dt);

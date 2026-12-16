@@ -34,6 +34,12 @@
       "texto": "El Maestro de Portales canaliza el cruce final. La luz se dobla sobre sí misma, y cuando el mundo vuelve a ser sólido, estáis en un planeta despertado donde las máquinas lo controlan todo. El chip, la huida, Drake Street, el satélite — todo queda atrás, en una tesela que ya no es la vuestra. Vuestra historia con PREDATOR N-5.2 termina aquí. La que sigue, en Mundo Máquina, es la de \"De Ratones y Hombres\" — todavía en desarrollo.",
       "definitivo": false,
       "definitivoNota": "Cierre REAL de módulo (QUICKSTART_Kit_de_Inicio_v2.md línea 608, enlace explícito), no muerte ni final de personaje -- por eso definitivo:false: la partida y el personaje se conservan, coherente con 'no termina la campaña ni destruye el personaje'. Sin `continuacion` porque \"De Ratones y Hombres\" está marcado '(en desarrollo)' en la propia fuente -- no existe todavía destino real al que enlazar."
+    },
+    "fin_parte_1": {
+      "titulo": "PREDATOR · FIN DE LA PRIMERA PARTE",
+      "texto": "Sellados dentro del contenedor, el calor aprieta y el aire se vicia enseguida. Un paquete grande, de aspecto militar, ocupa casi todo el espacio.",
+      "definitivo": false,
+      "definitivoNota": "Cierre de la Parte I (decisión del autor): texto de cierre de la Escena 4 del Quickstart. Sin continuación: vuelve al menú conservando la partida (equipo, trajes, heridas, dinero y banderas) para PREDATOR II."
     }
   }
 }

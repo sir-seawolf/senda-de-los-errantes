@@ -1,0 +1,32 @@
+{
+  "id": "cinthia",
+  "nombre": "Cinthia Mollis",
+  "fuente": "QUICKSTART_Kit_de_Inicio_v2.md · Escena 2 (bloc de Arthur) y 3A Cinthia Mollis",
+  "personalidad": "Amiga de Arthur.",
+  "relaciones": {
+    "arthur": "amiga"
+  },
+  "objetivos": [],
+  "actitudInicial": "cordial",
+  "conocimientos": [
+    {
+      "id": "arthur.trabaja_chafry",
+      "certeza": "hecho",
+      "via": "trato_personal",
+      "nota": "Solo sabe que trabajaba para Chafry y cobraba bien."
+    },
+    {
+      "id": "arthur.comida_santinis",
+      "certeza": "hecho",
+      "via": "observacion",
+      "nota": "Comieron juntos hace un par de días."
+    },
+    {
+      "id": "arthur.llamada_en_la_comida",
+      "certeza": "hecho",
+      "via": "observacion",
+      "nota": "Lo cuenta con Persuasión (Difícil −10)."
+    }
+  ],
+  "notasDirector": "No sabe nada del chip, del PREDATOR ni de la muerte de Arthur hasta que se lo digan. Si le dicen que ha muerto, entra en shock."
+}

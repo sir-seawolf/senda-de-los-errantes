@@ -1,0 +1,67 @@
+{
+  "id": "encuentro_almacenes",
+  "descripcion": "Alarma de los almacenes de MORT (Quickstart vigente, Escena 4: «muy vigilado: 12 operarios, 12 guardias y un vehículo de patrulla», sin estadísticas). Criterio del autor: ejecutores MORT (bloque «Drake Street / asalto»), tantos como PJ presentes más uno; el resto aún no ha llegado.",
+  "ajusteEjecutores": {
+    "fuente": "Criterio del autor",
+    "tabla": [
+      {
+        "personajes": 1,
+        "enemyId": "ejecutorMort",
+        "cantidad": 2
+      },
+      {
+        "personajes": 2,
+        "enemyId": "ejecutorMort",
+        "cantidad": 3
+      },
+      {
+        "personajes": 3,
+        "enemyId": "ejecutorMort",
+        "cantidad": 4
+      },
+      {
+        "personajes": 4,
+        "enemyId": "ejecutorMort",
+        "cantidad": 5
+      },
+      {
+        "personajes": 5,
+        "enemyId": "ejecutorMort",
+        "cantidad": 6
+      }
+    ]
+  },
+  "onVictory": {
+    "setFlags": [
+      "almacenes_dentro"
+    ],
+    "registerDecision": "Almacenes: los primeros guardias caen; os ocultáis dentro antes de que llegue el resto.",
+    "text": "Antes de que llegue el resto, os perdéis entre los contenedores.",
+    "transition": "almacenes_dentro"
+  },
+  "onFlee": {
+    "setFlags": [
+      "almacenes_dentro"
+    ],
+    "registerDecision": "Almacenes: despistáis a la guardia y os escondéis dentro del complejo.",
+    "text": "Rompéis el contacto y os escondéis entre los contenedores.",
+    "transition": "almacenes_dentro"
+  },
+  "onSurrender": {
+    "registerDecision": "Almacenes: el grupo se rinde.",
+    "transition": "almacenes_captura"
+  },
+  "onDeathWithEpicPoint": {
+    "registerDecision": "Almacenes: «Parecía que había muerto» — Punto Épico gastado; inconsciente y estabilizado."
+  },
+  "onDeath": {
+    "setFinalTipo": "muerte",
+    "registerDecision": "Almacenes: derrota.",
+    "transition": "finales"
+  },
+  "onDefeat": {
+    "registerDecision": "Almacenes: no queda nadie en pie; la guardia os reduce.",
+    "transition": "almacenes_captura"
+  },
+  "onDefeatNota": "Reglamento: con Punto Épico, inconsciente y estabilizado; sin él, muere. Si no queda nadie en pie, captura de los supervivientes (Ruta B). La muerte del PJ es el final de la partida."
+}

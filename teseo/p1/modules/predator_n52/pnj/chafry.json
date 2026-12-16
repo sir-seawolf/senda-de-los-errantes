@@ -1,0 +1,22 @@
+{
+  "id": "chafry",
+  "nombre": "Chafry Corp (operadora de contacto)",
+  "fuente": "QUICKSTART_Kit_de_Inicio_v2.md · Escena 2 (RELOJ DE CHAFRY) y Escena 3C · Trato con Chafry",
+  "personalidad": "La corporación más grande del mosaico: disciplina de colmena y estructura eclesiástica. Su operadora responde rápido, sin calidez y sin negociar de verdad.",
+  "relaciones": {
+    "arthur": "empleado bajo contrato secreto"
+  },
+  "objetivos": [
+    "Recuperar o destruir la copia robada del prototipo PREDATOR N-5.2 sin pagar por ella"
+  ],
+  "actitudInicial": "hostil",
+  "conocimientos": [
+    {
+      "id": "predator.otra_copia",
+      "certeza": "hecho",
+      "via": "interna",
+      "nota": "Tiene otra copia; solo quiere destruir esta."
+    }
+  ],
+  "notasDirector": "Grabados al entrar en el piso; a las +16 h cruza las cintas y obtiene sus identidades (grupo.identidad); a las +20 h llega un grupo de exterminio a su domicilio. Si tratan con ella, intentará matarlos y recuperar el chip sin pagar; un asesino llevaría pruebas falsas contra TecnoStealer; a ciegas ofrece 10.000-20.000 PC solo para tender una emboscada."
+}

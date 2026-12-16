@@ -307,7 +307,11 @@ export async function montarCombate(container, escenaId) {
   if (!combateRestaurado) generarOrden();
 
   function enemigosVivos() { return enemigos.filter(e => e.pv > 0); }
-  function partyVivo() { return party.filter(m => m.vidaActual.sano + m.vidaActual.herido + m.vidaActual.tullido > 0); }
+  // En pie: con vida y sin haber caído (inconsciente o muerto, aunque un desbordamiento deje PV).
+  function partyVivo() {
+    return party.filter(m => m.vidaActual.sano + m.vidaActual.herido + m.vidaActual.tullido > 0
+      && !["inconsciente", "muerto"].includes(m.estadoDisponibilidad));
+  }
 
   // Selector de modo (punto 33: dentro del combate, no en Configuración
   // global) + velocidad + DETENER AUTO. DETENER AUTO no interrumpe nada a
@@ -609,7 +613,9 @@ export async function montarCombate(container, escenaId) {
       { id: "cubrirse", etiqueta: "Cubrirse", visible: true, rol: "secundaria" },
       { id: "mover", etiqueta: `Mover (${Math.min(TRAMO_MOVIMIENTO_METROS, movRestante)}m)`, visible: movRestante > 0, rol: "secundaria" },
       { id: "finalizar", etiqueta: "Finalizar actuación", visible: true, rol: "secundaria" },
-      { id: "huir", etiqueta: "Huir", visible: true, rol: "salida" }
+      { id: "huir", etiqueta: "Huir", visible: true, rol: "salida" },
+      // Solo si el encuentro dice qué pasa al rendirse (p. ej. captura de los supervivientes).
+      { id: "rendirse", etiqueta: "Rendirse", visible: !!escena.onSurrender, rol: "salida" }
     ];
 
     acciones.filter(a => a.visible).forEach(a => {
@@ -826,6 +832,13 @@ export async function montarCombate(container, escenaId) {
     if (id === "esquiva_total") return declararEsquivaTotal(miembro);
     if (id === "movimiento_evasivo") return declararMovimientoEvasivo(miembro);
     if (id === "huir") return intentarHuir(miembro);
+    if (id === "rendirse") {
+      combateState.resolviendo = true;
+      limpiarRuntimeEscena(escenaId, "combat");
+      return aplicarConsecuencias(escena.onSurrender, miembro.baseId, {
+        onTexto: () => log(`${miembro.base.nombre} tira el arma y levanta las manos.`)
+      });
+    }
 
     if (id === "apuntar" || id === "tiro_certero") {
       return elegirObjetivo(objetivo => elegirLocalizacion(localizacionElegida => dispararA(miembro, "disparar", armaInfo, objetivo, {
@@ -1253,6 +1266,41 @@ export async function montarCombate(container, escenaId) {
     const muerte = aplicarDanio(objetivo.baseId, resultado.localizacion, resultado.danioFinal);
 
     if (muerte) {
+      // Con `onDefeat` el combate sigue el reglamento: «Parecía que había
+      // muerto» deja al personaje inconsciente y estabilizado y los demás
+      // siguen; un compañero sin Punto Épico muere y los demás siguen; si
+      // no queda nadie en pie se aplica onDefeat. La muerte del PJ es el final.
+      const sigue = !!escena.onDefeat;
+      const continuarTrasCaida = () => {
+        if (partyVivo().length > 0) return siguienteTurno();
+        accionesEl.innerHTML = "";
+        limpiarRuntimeEscena(escenaId, "combat");
+        aplicarConsecuencias(escena.onDefeat, objetivo.baseId, { onTexto: () => {} });
+      };
+      const sobrevive = () => {
+        gastarPuntoEpico(objetivo.baseId);
+        establecerDisponibilidad(objetivo.baseId, "inconsciente");
+        aplicarConsecuencias(escena.onDeathWithEpicPoint, objetivo.baseId, { onTexto: () => {} });
+        if (sigue) continuarTrasCaida();
+      };
+      const muere = () => {
+        if (sigue && !esJugador(objetivo.baseId)) {
+          establecerDisponibilidad(objetivo.baseId, "muerto");
+          log(`${objetivo.base.nombre} ha muerto.`);
+          return continuarTrasCaida();
+        }
+        aplicarConsecuencias(escena.onDeath, objetivo.baseId, { onTexto: () => {} });
+      };
+      if (sigue) {
+        if (objetivo.puntosEpicosActuales <= 0) return muere();
+        const auto = combateState.modo === "automatico"
+          || (combateState.modo === "pj_manual_auto" && !esJugador(objetivo.baseId));
+        if (auto) {
+          log(`${objetivo.base.nombre} (automático) gasta un Punto Épico para sobrevivir al golpe.`);
+          return sobrevive();
+        }
+        return mostrarConfirmPE(objetivo, sobrevive, muere);
+      }
       if (objetivo.puntosEpicosActuales > 0) {
         // Bajo control automático (compañero en modo auto, o CUALQUIERA en
         // AUTOMÁTICO) nadie va a pulsar este diálogo — dejarlo esperando

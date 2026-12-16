@@ -1,0 +1,41 @@
+{
+  "id": "almacenes_captura",
+  "type": "decision",
+  "musicState": "tension",
+  "title": "Mercancía",
+  "background": null,
+  "sheetContext": "callejon",
+  "availableParty": [
+    "player",
+    "bishop",
+    "salim"
+  ],
+  "introText": "Os reducen entre varios. Nadie remata a los caídos: alguien quiere la mercancía viva. Os embuten en trajes estancos y os sellan en un contenedor como un bulto más del envío.",
+  "introTextNota": "Ruta B del Quickstart (captura). Criterio del autor: los supervivientes acaban sellados en el contenedor con traje.",
+  "choices": [
+    {
+      "id": "esperar",
+      "label": "ESPERAR EN LA OSCURIDAD"
+    }
+  ],
+  "interactions": [
+    {
+      "id": "esperar_contenedor",
+      "trigger": {
+        "choice": "esperar"
+      },
+      "onAlways": {
+        "setFlags": [
+          "capturados_mort"
+        ],
+        "registerDecision": "Almacenes (Ruta B): capturados por MORT y embarcados como prisioneros.",
+        "inventoryAddEach": [
+          "Traje estanco"
+        ],
+        "setFinalTipo": "fin_parte_1",
+        "transition": "finales"
+      },
+      "executors": "none"
+    }
+  ]
+}

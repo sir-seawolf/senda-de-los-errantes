@@ -159,7 +159,7 @@ export function mostrarTirada({ actorId = "player", actorNombre, etiquetaHabilid
   // sobre un resultado que todavía podía cambiar.
   continuarBtn.addEventListener("click", () => {
     overlay.remove();
-    const progreso = (actor && skillId) ? aplicarProgreso(actor, skillId, resultadoActual) : null;
+    const progreso = (actor && skillId) ? aplicarProgreso(actor, skillId, resultadoActual, actor.habilidades[skillId] === undefined ? habilidadBase : undefined) : null;
     const resultadoFinal = { ...resultadoActual, actorId, actorNombre: nombreActor, skillId, progreso, penalizacionHerida };
 
     if (pendiente) {
