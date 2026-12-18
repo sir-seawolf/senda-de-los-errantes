@@ -26,6 +26,19 @@ if(params.has('zona')||params.has('test')||params.has('prueba')||location.hash){
 
  })().catch(()=>{document.body.innerHTML='<a style="display:block!important;color:white;padding:2em" href="?zona=hangar">Error de carga · Reintentar</a>'})
 }else document.addEventListener('DOMContentLoaded',()=>{
+ try{
+  const v=JSON.parse(localStorage.getItem('teseo.viaje.1'))
+  if(v?.perfil){
+   const a=document.createElement('a');a.href='?zona=continuar'
+   const s=document.createElement('span');s.textContent='Simulación · '+(v.perfil==='ep7'?'EP-7 · '+(v.lugar||'estación'):'Steelfang atracado en EP-7')+' →'
+   a.append('Continuar viaje ',s)
+   document.querySelector('#continuar').replaceWith(a)
+  }
+ }catch{}
+ // La aventura entrada desde la portada vuelve a la portada (sin posición en la nave).
+ document.querySelector('#aventura').addEventListener('click',()=>{
+  try{localStorage.setItem('teseo.retorno.1',JSON.stringify({v:1,modalidad:'aventura',origen:'portada',aventura:'aventura.predator1'}))}catch{}
+ })
  const links=[...document.links]
  links[0].focus()
  let held=false
@@ -43,10 +56,11 @@ if(params.has('zona')||params.has('test')||params.has('prueba')||location.hash){
 })
 </script>
 <body><main><small>LA SENDA DE LOS ERRANTES</small><h1>TESEO</h1><p>Exploración a bordo · Canal experimental</p>
-<button disabled>Continuar <span>Guardado de viaje pendiente</span></button>
-<a href="?zona=comedor">Explorar <span>Comedor →</span></a>
-<button disabled>Aventuras <span>En preparación</span></button>
+<a href="?zona=comedor">Explorar <span>Exploración libre · Comedor →</span></a>
+<a id="aventura" href="p1.html?origen=teseo">Aventura experimental <span>PREDATOR I · sin efectos oficiales →</span></a>
+<button disabled>Partidas oficiales <span>Tras la fiscalización de personajes</span></button>
+<button id="continuar" disabled>Continuar viaje <span>Simulación · sin viaje guardado</span></button>
 <a href="?zona=hangar">Simulaciones <span>Steelfang · EP-7 →</span></a>
-<a href="?zona=entrenamiento">Entrenamiento <span>Drones y Arcanitas →</span></a>
+<a href="?zona=entrenamiento">Entrenamiento <span>Simulación voluntaria · Drones y Arcanitas →</span></a>
 <a href="?zona=ajustes">Configuración <span>Brazal →</span></a>
 <footer><a href="xr.html">Versión estable ↗</a></footer></main></body></html>

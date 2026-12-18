@@ -1,0 +1,94 @@
+{
+  "nota": "Piloto de colmena en la cubierta 0 del Teseo: Hestia percibe una avería en un panel de distribución del pasillo y Achates sale de la bahía de carga de droides a repararlo. Coordenadas de la nave publicada (salas dro y pasL, puerta [0,'z',4.25,16.5]).",
+  "nodo": "hestia",
+  "perfiles": [
+    "hestia",
+    "achates"
+  ],
+  "grafo": {
+    "nodos": {
+      "nicho": {
+        "x": 16.5,
+        "z": 6.4,
+        "sala": "dro"
+      },
+      "bahia_puerta": {
+        "x": 16.5,
+        "z": 4.25,
+        "puerta": "dro",
+        "sala": "dro"
+      },
+      "pasillo_este": {
+        "x": 16.5,
+        "z": 3.65,
+        "sala": "pasL"
+      },
+      "pasillo_panel": {
+        "x": 11.0,
+        "z": 3.5,
+        "sala": "pasL",
+        "mira": {
+          "x": 11.0,
+          "z": 3.05
+        }
+      }
+    },
+    "aristas": [
+      [
+        "nicho",
+        "bahia_puerta"
+      ],
+      [
+        "bahia_puerta",
+        "pasillo_este"
+      ],
+      [
+        "pasillo_este",
+        "pasillo_panel"
+      ]
+    ]
+  },
+  "puertas": {
+    "dro": {
+      "x": 16.5,
+      "z": 4.25,
+      "lvl": 0
+    }
+  },
+  "sistemas": {
+    "panel_pasillo": {
+      "nombre": "Panel de distribución del pasillo",
+      "nodo": "pasillo_panel",
+      "oficio": "electrico",
+      "duracion": 12,
+      "panel": {
+        "x": 11.0,
+        "y": 1.35,
+        "z": 3.07
+      },
+      "duracionNota": "Ritmo de presentación del ciclo de Achates, no una regla."
+    }
+  },
+  "agentes": [
+    {
+      "id": "achates",
+      "base": "nicho",
+      "oficios": [
+        "electrico"
+      ],
+      "velocidad": 0.5,
+      "modelo": "a3/pd_pequeno.glb"
+    }
+  ],
+  "eventos": [
+    {
+      "id": "teseo.panel_pasillo.fallo",
+      "minutos": 1,
+      "flag": "panel_pasillo_fallo",
+      "sistema": "panel_pasillo"
+    }
+  ],
+  "habitantes": [
+    "luis"
+  ]
+}

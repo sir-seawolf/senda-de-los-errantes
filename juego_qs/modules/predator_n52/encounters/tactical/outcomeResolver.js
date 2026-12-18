@@ -9,27 +9,16 @@
 // transición/flags/registro de decisión.
 import { aplicarConsecuencias } from "../../../../src/engine/sceneEngine.js";
 import { rutaDeManifiesto } from "../../../../src/engine/moduleLoader.js";
+import { obtenerJugador } from "../../../../src/gameState.js";
 
-// DEFEAT_EPIC_POINT_UX_NOT_PORTED (documentado, no silencioso): el
-// combate legacy (src/engine/renderers/combat.js, mostrarConfirmPE())
-// pregunta "¿gastar un Punto Épico?" en el momento EXACTO en que UN
-// party member concreto muere, mostrando el diálogo sobre ESE
-// personaje (objetivo.baseId) -- setFinalTipo "casi_muerto" si se
-// gasta, "muerte" si no. El modelo táctico (TacticalSession) evalúa
-// "defeat" como allPartyDown de forma agregada (posiblemente varios
-// party members caen en la misma resolución de daño), sin un
-// "objetivo" único y sin volver a que el jugador decida por-personaje
-// en mitad del combate Phaser. Adaptar fielmente esa UX exigiría una
-// decisión de diseño nueva (¿a quién se le pregunta si caen varios a
-// la vez? ¿se pregunta dentro de TacticalScene o después?) que esta
-// fase NO debe inventar (encargo: "no completar contenido narrativo
-// pendiente", "no inventar"). Se aplica el camino real ya existente en
-// encuentro_perseguidores_01.json (`onDeath`, "muerte", sin gastar
-// Punto Épico) como resolución por defecto -- el MISMO destino
-// (`finales`) y el MISMO setFinalTipo que legacy usa cuando el jugador
-// no gasta el punto, así que ningún contenido inexistente se inventa.
-// Pendiente de una decisión de autor si se quiere portar la variante
-// "casi_muerto" al modelo táctico.
+// Moira en el táctico (reglamento vigente, decisión del autor 16/12/2026):
+// TacticalSession gasta el Punto Épico de quien cae (inconsciente y
+// estabilizado) y el combate sigue mientras quede alguien en pie; sin él, un
+// compañero muere y la muerte del PJ termina el combate. tacticalPhaserRenderer
+// devuelve vida, estado y Moira a la partida ANTES de llamar aquí, así que el
+// estado del PJ decide el desenlace existente: inconsciente -> «Parecía que
+// había muerto» (onDeathWithEpicPoint, casi_muerto); muerto -> onDeath.
+// Sin capturas inventadas: el callejón no tiene otra salida escrita.
 export async function resolverOutcomeModulo(result, { actorId, onTexto } = {}) {
   if (result.outcome !== "defeat") return; // este resolver solo sabe de derrota
 
@@ -38,5 +27,6 @@ export async function resolverOutcomeModulo(result, { actorId, onTexto } = {}) {
   // en curso (nunca se importa "en frío" sin que el módulo esté cargado).
   const res = await fetch(`${rutaDeManifiesto("encounters")}encuentro_perseguidores_01.json`);
   const encuentro = await res.json();
-  aplicarConsecuencias(encuentro.onDeath, actorId, { onTexto });
+  const salvado = obtenerJugador()?.estadoDisponibilidad === "inconsciente";
+  aplicarConsecuencias(salvado ? encuentro.onDeathWithEpicPoint : encuentro.onDeath, actorId, { onTexto });
 }

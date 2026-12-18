@@ -1,3 +1,5 @@
+import R from "../../rules/reglasComun.js";
+
 const SIN_ARMA_DISTANCIA = Object.freeze({
   nombre: "Sin arma a distancia",
   danioBase: 0,
@@ -82,6 +84,55 @@ function actorDesdeJugador(jugador, plaza) {
     base: { ...base, niveles: { ...base.niveles } },
     estadoDisponibilidad: jugador.estadoDisponibilidad ?? "disponible"
   };
+}
+
+// Estados de la partida que no pueden combatir; el resto entra «disponible».
+const FUERA_DE_COMBATE = new Set(["inconsciente", "muerto", "ausente", "separado"]);
+
+/**
+ * La definición táctica del módulo trae vida de referencia; la partida manda.
+ * Cada miembro del grupo que exista en gameState entra con su vida, su estado
+ * y sus Puntos Épicos reales, y al terminar se devuelven (ver result.js). Sin
+ * esto un grupo herido entraba sano y salía sin heridas.
+ */
+// Carga (CAP02): si va cargado, −20 a Esquivar, al cuerpo a cuerpo y a la Iniciativa. La cuenta es del reglamento
+// común (cargaDe de gameState → rules/reglas.js); aquí solo se aplica al entrar, sobre los valores de la definición.
+function valoresCarga(base, carga) {
+  const pen = id => (carga ? R.penalizadorCarga(id, carga.tramo) : 0);
+  return {
+    habilidadEsquivar: typeof base.habilidadEsquivar === "number" ? base.habilidadEsquivar + pen("Esquivar") : base.habilidadEsquivar,
+    habilidadCC: typeof base.habilidadCC === "number" ? base.habilidadCC + pen(base.habilidadCCId ?? "Sin Armas") : base.habilidadCC,
+    penalizadorIniciativa: pen("Iniciativa"),
+    carga: carga ? { tramo: carga.tramo, total: carga.total, maxima: carga.maxima } : null
+  };
+}
+function conCarga(actor, carga) {
+  // sinCarga: los valores de la definición, para recalcular cuando la carga cambie a mitad de combate.
+  const sinCarga = { habilidadEsquivar: actor.habilidadEsquivar, habilidadCC: actor.habilidadCC, habilidadCCId: actor.habilidadCCId };
+  return { ...actor, sinCarga, ...valoresCarga(sinCarga, carga) };
+}
+
+// La carga cambia durante el combate (recoger, equipar, soltar): se recalcula sobre los valores sin carga y vale para
+// las acciones siguientes. Lo ya resuelto no se toca; la Iniciativa nueva entra en el orden de la ronda siguiente.
+export function actualizarCargaActor(actor, carga) {
+  if (!actor) return actor;
+  if (!actor.sinCarga) actor.sinCarga = { habilidadEsquivar: actor.habilidadEsquivar, habilidadCC: actor.habilidadCC, habilidadCCId: actor.habilidadCCId };
+  return Object.assign(actor, valoresCarga(actor.sinCarga, carga));
+}
+
+export function aplicarEstadoDelGrupo(definition, obtenerMiembro, cargaDe = null) {
+  const party = definition.actors.party.map(actor => {
+    const m = obtenerMiembro(actor.id);
+    if (!m) return actor;
+    return {
+      ...conCarga(actor, cargaDe ? cargaDe(actor.id) : null),
+      vidaActual: { ...m.vidaActual },
+      base: { ...actor.base, niveles: { ...(m.base?.niveles ?? actor.base?.niveles) } },
+      puntosEpicos: m.puntosEpicosActuales ?? 0,
+      estadoDisponibilidad: FUERA_DE_COMBATE.has(m.estadoDisponibilidad) ? m.estadoDisponibilidad : "disponible"
+    };
+  });
+  return { ...definition, actors: { ...definition.actors, party } };
 }
 
 /**

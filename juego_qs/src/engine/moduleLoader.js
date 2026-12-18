@@ -112,18 +112,18 @@ const cacheManifiestos = new Map();
 // ningún otro id concreto — cualquier carpeta bajo modules/ con un
 // module.json válido sirve, incluido modules/_test_fixture usado solo por
 // los tests de aislamiento (ver docs/MODULE_ARCHITECTURE.md).
-export async function cargarModulo(moduleId) {
+export async function cargarModulo(moduleId, raiz = "modules/") {
   if (!moduleId || typeof moduleId !== "string") {
     throw new Error("cargarModulo() necesita un moduleId (string)");
   }
-  const base = `modules/${moduleId}/`;
-  let manifest = cacheManifiestos.get(moduleId);
+  const base = `${raiz}${moduleId}/`;
+  let manifest = cacheManifiestos.get(base);
   if (!manifest) {
     const res = await fetch(`${base}module.json`);
     if (!res.ok) throw new Error(`Módulo no encontrado: "${moduleId}" (${base}module.json → ${res.status})`);
     manifest = await res.json();
     validarManifiesto(manifest, moduleId);
-    cacheManifiestos.set(moduleId, manifest);
+    cacheManifiestos.set(base, manifest);
   }
   moduloActual = { id: moduleId, manifest, base };
   // El título de la pestaña es del módulo cargado, nunca de "la zona de

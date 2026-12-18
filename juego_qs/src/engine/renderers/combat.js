@@ -9,8 +9,11 @@ import {
   state, obtenerMiembro, esJugador, miembrosDisponibles, aplicarDanio,
   nivelHeridaDe, gastarPuntoEpico, registrarDecision, cambiarEscena, establecerDisponibilidad,
   consumirMunicion, recargarArma, establecerCobertura, tieneFlag,
-  obtenerRuntimeEscena, guardarRuntimeEscena, limpiarRuntimeEscena
+  obtenerRuntimeEscena, guardarRuntimeEscena, limpiarRuntimeEscena, quedaEnRegistro, penalizadorCargaDe
 } from "../../gameState.js";
+
+// Campos de una consecuencia que cierran el combate o cambian de escena.
+const CLAVES_DESENLACE = new Set(["transition", "transitionDelay", "transitionSpawnId", "setFinalTipo"]);
 import { ordenDeActuacion, modificadorCadencia, cargarCadencia, modificadorMovimientoEvasivo } from "../../combat/combat.js";
 import {
   resolveIntent, validateIntent, createActivation, movementRemaining, actuacionAgotada,
@@ -21,6 +24,8 @@ import {
 } from "../../combat/rulesEngine.js";
 import { valorCobertura, etiquetaCoberturaVisible, NIVELES_COBERTURA } from "../../rules/cover.js";
 import { mostrarTirada } from "../../ui/rollDisplay.js";
+import { mostrarRegistro } from "../../ui/registroCaidos.js";
+import { EQUIPO } from "../../rules/reglasComun.js";
 import { cargarEscena, aplicarConsecuencias } from "../sceneEngine.js";
 import { rutaDeManifiesto, rutaAsset } from "../moduleLoader.js";
 import { config } from "../../config.js";
@@ -299,7 +304,7 @@ export async function montarCombate(container, escenaId) {
     // cobertura, que tampoco persiste indefinidamente sin volver a declararse).
     combateState.contextoCC = { atacantesCC: {}, facingTargetId: {} };
     const combatientes = [
-      ...party.map(m => ({ id: m.baseId, iniciativa: m.habilidades["Iniciativa"] ?? 30 })),
+      ...party.map(m => ({ id: m.baseId, iniciativa: (m.habilidades["Iniciativa"] ?? 30) + penalizadorCargaDe(m.baseId, "Iniciativa") })),
       ...enemigos.map(e => ({ id: e.id, iniciativa: e.iniciativa }))
     ];
     combateState.orden = ordenDeActuacion(combatientes);
@@ -307,7 +312,11 @@ export async function montarCombate(container, escenaId) {
   if (!combateRestaurado) generarOrden();
 
   function enemigosVivos() { return enemigos.filter(e => e.pv > 0); }
-  function partyVivo() { return party.filter(m => m.vidaActual.sano + m.vidaActual.herido + m.vidaActual.tullido > 0); }
+  // En pie: con vida y sin haber caído (inconsciente o muerto, aunque un desbordamiento deje PV).
+  function partyVivo() {
+    return party.filter(m => m.vidaActual.sano + m.vidaActual.herido + m.vidaActual.tullido > 0
+      && !["inconsciente", "muerto"].includes(m.estadoDisponibilidad));
+  }
 
   // Selector de modo (punto 33: dentro del combate, no en Configuración
   // global) + velocidad + DETENER AUTO. DETENER AUTO no interrumpe nada a
@@ -370,10 +379,25 @@ export async function montarCombate(container, escenaId) {
     combateState.resolviendo = false;
     renderTactico();
     if (enemigosVivos().length === 0) {
-      accionesEl.innerHTML = "";
       turnoEl.textContent = "Victoria";
       limpiarRuntimeEscena(escenaId, "combat");
-      aplicarConsecuencias(escena.onVictory, party[0].baseId, { onTexto: () => {} });
+      const seguir = () => { accionesEl.innerHTML = ""; aplicarConsecuencias(escena.onVictory, party[0].baseId, { onTexto: () => {} }); };
+      // Registrar a los caídos, ya con calma (panel común, ui/registroCaidos.js). En automático se sigue sin parar.
+      const conBotin = enemigos.filter(e => EQUIPO.botinDe(e).length);
+      if (combateState.modo === "automatico" || !conBotin.length) { seguir(); return; }
+      const pintarRegistro = () => {
+        accionesEl.innerHTML = `<div class="combate-registro">${conBotin.map(e => {
+          const id = `${escenaId}:${e.id}`;
+          const vacio = state.registros?.[id] && !quedaEnRegistro(id);
+          return `<button type="button" class="accion-btn" data-registrar="${e.id}" ${vacio ? "disabled" : ""}>${vacio ? "Registrado" : "Registrar"} · ${e.nombre}</button>`;
+        }).join("")}<button type="button" class="accion-btn" data-seguir>Seguir</button></div>`;
+        accionesEl.querySelectorAll("[data-registrar]").forEach(b => b.addEventListener("click", () => {
+          const e = conBotin.find(x => x.id === b.dataset.registrar);
+          mostrarRegistro({ caidoId: `${escenaId}:${e.id}`, ficha: e, nombre: e.nombre, modo: "calma", escenaId, onFin: pintarRegistro });
+        }));
+        accionesEl.querySelector("[data-seguir]").addEventListener("click", seguir);
+      };
+      pintarRegistro();
       return;
     }
     if (partyVivo().length === 0) return; // gestionado en el momento de la muerte
@@ -609,7 +633,9 @@ export async function montarCombate(container, escenaId) {
       { id: "cubrirse", etiqueta: "Cubrirse", visible: true, rol: "secundaria" },
       { id: "mover", etiqueta: `Mover (${Math.min(TRAMO_MOVIMIENTO_METROS, movRestante)}m)`, visible: movRestante > 0, rol: "secundaria" },
       { id: "finalizar", etiqueta: "Finalizar actuación", visible: true, rol: "secundaria" },
-      { id: "huir", etiqueta: "Huir", visible: true, rol: "salida" }
+      { id: "huir", etiqueta: "Huir", visible: true, rol: "salida" },
+      // Solo si el encuentro dice qué pasa al rendirse (p. ej. captura de los supervivientes).
+      { id: "rendirse", etiqueta: "Rendirse", visible: !!escena.onSurrender, rol: "salida" }
     ];
 
     acciones.filter(a => a.visible).forEach(a => {
@@ -826,6 +852,13 @@ export async function montarCombate(container, escenaId) {
     if (id === "esquiva_total") return declararEsquivaTotal(miembro);
     if (id === "movimiento_evasivo") return declararMovimientoEvasivo(miembro);
     if (id === "huir") return intentarHuir(miembro);
+    if (id === "rendirse") {
+      combateState.resolviendo = true;
+      limpiarRuntimeEscena(escenaId, "combat");
+      return aplicarConsecuencias(escena.onSurrender, miembro.baseId, {
+        onTexto: () => log(`${miembro.base.nombre} tira el arma y levanta las manos.`)
+      });
+    }
 
     if (id === "apuntar" || id === "tiro_certero") {
       return elegirObjetivo(objetivo => elegirLocalizacion(localizacionElegida => dispararA(miembro, "disparar", armaInfo, objetivo, {
@@ -1253,35 +1286,48 @@ export async function montarCombate(container, escenaId) {
     const muerte = aplicarDanio(objetivo.baseId, resultado.localizacion, resultado.danioFinal);
 
     if (muerte) {
-      if (objetivo.puntosEpicosActuales > 0) {
-        // Bajo control automático (compañero en modo auto, o CUALQUIERA en
-        // AUTOMÁTICO) nadie va a pulsar este diálogo — dejarlo esperando
-        // congelaría el combate para siempre (punto 15/36 del encargo: el
-        // motor nunca debe quedarse colgado en un modo automático). La
-        // decisión por defecto de un piloto automático es sobrevivir:
-        // gastar el Punto Épico, igual que casi cualquier jugador real
-        // elegiría en su lugar. En modo manual (o PJ manual con este
-        // miembro bajo control humano) se sigue preguntando de verdad.
-        const bajoControlAutomatico = combateState.modo === "automatico"
-          || (combateState.modo === "pj_manual_auto" && !esJugador(objetivo.baseId));
-        if (bajoControlAutomatico) {
-          log(`${objetivo.base.nombre} (automático) gasta un Punto Épico para sobrevivir al golpe.`);
-          gastarPuntoEpico(objetivo.baseId);
-          establecerDisponibilidad(objetivo.baseId, "inconsciente");
-          aplicarConsecuencias(escena.onDeathWithEpicPoint, objetivo.baseId, { onTexto: () => {} });
-          return;
+      // Reglamento vigente, igual en todos los encuentros: con Punto Épico
+      // («Parecía que había muerto») queda inconsciente y estabilizado y el
+      // combate sigue mientras quede alguien en pie; un compañero sin él muere
+      // y los demás siguen; la muerte del PJ es el final (onDeath). Si no queda
+      // nadie en pie: onDefeat si el encuentro lo declara (captura en
+      // Almacenes) y, si no, el desenlace que ya tenía onDeathWithEpicPoint.
+      const terminal = c => c && Object.fromEntries(Object.entries(c).filter(([k]) => CLAVES_DESENLACE.has(k)));
+      const sinDesenlace = c => c && Object.fromEntries(Object.entries(c).filter(([k]) => !CLAVES_DESENLACE.has(k)));
+      const continuarTrasCaida = () => {
+        if (partyVivo().length > 0) return siguienteTurno();
+        accionesEl.innerHTML = "";
+        limpiarRuntimeEscena(escenaId, "combat");
+        const final = escena.onDefeat ?? (terminal(escena.onDeathWithEpicPoint)?.transition ? terminal(escena.onDeathWithEpicPoint) : escena.onDeath);
+        aplicarConsecuencias(final, objetivo.baseId, { onTexto: () => {} });
+      };
+      const sobrevive = () => {
+        gastarPuntoEpico(objetivo.baseId, "sobrevivir a la muerte");
+        establecerDisponibilidad(objetivo.baseId, "inconsciente");
+        log(`${objetivo.base.nombre} cae inconsciente, pero sigue con vida.`);
+        aplicarConsecuencias(sinDesenlace(escena.onDeathWithEpicPoint), objetivo.baseId, { onTexto: () => {} });
+        continuarTrasCaida();
+      };
+      const muere = () => {
+        if (!esJugador(objetivo.baseId)) {
+          establecerDisponibilidad(objetivo.baseId, "muerto");
+          log(`${objetivo.base.nombre} ha muerto.`);
+          return continuarTrasCaida();
         }
-        mostrarConfirmPE(objetivo, () => {
-          gastarPuntoEpico(objetivo.baseId);
-          establecerDisponibilidad(objetivo.baseId, "inconsciente");
-          aplicarConsecuencias(escena.onDeathWithEpicPoint, objetivo.baseId, { onTexto: () => {} });
-        }, () => {
-          aplicarConsecuencias(escena.onDeath, objetivo.baseId, { onTexto: () => {} });
-        });
-        return;
+        accionesEl.innerHTML = "";
+        limpiarRuntimeEscena(escenaId, "combat");
+        aplicarConsecuencias(escena.onDeath, objetivo.baseId, { onTexto: () => {} });
+      };
+      if (objetivo.puntosEpicosActuales <= 0) return muere();
+      // Bajo control automático nadie pulsaría el diálogo: se gasta el Punto
+      // Épico, como haría casi cualquier jugador (el motor nunca se cuelga).
+      const auto = combateState.modo === "automatico"
+        || (combateState.modo === "pj_manual_auto" && !esJugador(objetivo.baseId));
+      if (auto) {
+        log(`${objetivo.base.nombre} (automático) gasta un Punto Épico para sobrevivir al golpe.`);
+        return sobrevive();
       }
-      aplicarConsecuencias(escena.onDeath, objetivo.baseId, { onTexto: () => {} });
-      return;
+      return mostrarConfirmPE(objetivo, sobrevive, muere);
     }
 
     siguienteTurno();

@@ -18,6 +18,8 @@
 // "Defensivas" (esquiva/protección). `terminar` queda fuera de las
 // tres familias a propósito (§5: "acción contextual" como acceso
 // rápido, no forma parte del selector de familias).
+import R, { EQUIPO } from "../../rules/reglasComun.js";
+export const ALCANCE_REGISTRO = R.REGISTRO.alcance + 0.6;
 import {
   movementRemaining, cambiarArma as accionCambiarArmaLegal, validateIntent, modificadorCadencia
 } from "../bridge/qsRulesBridge.js";
@@ -181,6 +183,19 @@ export function construirCatalogoAcciones({ session, adapter, actorId = session.
 
   const esquivar = tieneEsquiva ? validateIntent(qsActor, { type: "EVASIVE_MOVEMENT" }, activation) : { valid: false, reasons: ["NO_DODGE_CAPABILITY"] };
   acciones.push({ id: "esquivar", label: "Movimiento evasivo", familia: FAMILIA.DEFENSIVAS, legal: esquivar.valid, reasons: esquivar.reasons });
+
+  // Registrar a un caído (CAP02): acción completa, en contacto (el mismo 1,6 m de contacto que el CC de la IA: un metro
+  // de alcance más el hueco entre fichas). Solo el grupo registra; el botín sale del reglamento común (botinDe).
+  if (esParty) {
+    const caidos = (session.enemies ?? []).filter(e => e.estadoDisponibilidad !== "disponible" && EQUIPO.botinDe(session.configDe(e.id)).length);
+    const cerca = caidos.map(e => ({ id: e.id, nombre: session.configDe(e.id).nombre, distance: Number(adapter.getDistance(actorId, e.id).toFixed(1)) }))
+      .filter(c => c.distance <= ALCANCE_REGISTRO);
+    if (caidos.length) {
+      const completa = activation.mainActionAvailable && activation.minorActionAvailable !== false && activation.movementSpent === 0;
+      const reasons = !cerca.length ? ["SEARCH_TOO_FAR"] : !completa ? ["SEARCH_NEEDS_FULL_ACTION"] : [];
+      acciones.push({ id: "registrar", label: "Registrar", familia: FAMILIA.TACTICAS, legal: !reasons.length, reasons, objetivos: cerca });
+    }
+  }
 
   const familias = { [FAMILIA.OFENSIVAS]: [], [FAMILIA.TACTICAS]: [], [FAMILIA.DEFENSIVAS]: [] };
   for (const a of acciones) familias[a.familia].push(a);

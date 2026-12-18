@@ -431,8 +431,7 @@
       <h2>Carga</h2>
       <div class="metrics">
         <div><span>Libre ≤(F+C)/4</span><span class="auto-cell" id="cargaLibre">0</span></div>
-        <div><span>-20% (F+C)/2</span><span class="auto-cell" id="carga20">0</span></div>
-        <div><span>-40% (F+C)×2</span><span class="auto-cell" id="carga40">0</span></div>
+        <div><span>−20 hasta (F+C)/2 · máx.</span><span class="auto-cell" id="carga20">0</span></div>
       </div>
     </div>
 
@@ -1003,9 +1002,8 @@ function calc(){
   document.getElementById('dinero').textContent=filled('I')?(num('I')*100)+' PC':'';
   const fcOk=filled('F','C');
   const fc=num('F')+num('C');
-  document.getElementById('cargaLibre').textContent=fcOk?round(fc/4):'';
-  document.getElementById('carga20').textContent=fcOk?round(fc/2):'';
-  document.getElementById('carga40').textContent=fcOk?fc*2:'';
+  document.getElementById('cargaLibre').textContent=fcOk?Math.ceil(fc/4):'';
+  document.getElementById('carga20').textContent=fcOk?Math.ceil(fc/2):'';
 
   const reconSum = {0:0,1:0,2:0,3:0}; // por índice de CATS
   const reconAny = {0:false,1:false,2:false,3:false};

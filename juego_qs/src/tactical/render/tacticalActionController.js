@@ -24,6 +24,8 @@ import {
 import { toQsActor, toQsAttackIntent, armaActivaDe, municionArmaActivaDe } from "../bridge/qsDataAdapter.js";
 import { puntoAlcanzable } from "../spatial/terrainZones.js";
 import { evaluarProgreso } from "../../rules/progression.js";
+import { ALCANCE_REGISTRO } from "./tacticalActionCatalog.js";
+import { actualizarCargaActor } from "../bridge/playerCharacterAdapter.js";
 
 /**
  * @param {object} opts
@@ -72,7 +74,7 @@ function distanciaClampeadaPorOcupacion(origenX, origenY, dx, dy, distanciaMax, 
   return limite;
 }
 
-export function crearControladorAcciones({ session, adapter, rng = Math.random, callbacks = {}, cadenciaData = {}, terrainZones = [], terrainConfig = {} }) {
+export function crearControladorAcciones({ session, adapter, rng = Math.random, callbacks = {}, cadenciaData = {}, terrainZones = [], terrainConfig = {}, cargaDe = null }) {
   const s = session;
   const log = callbacks.log ?? (() => {});
   const onAtaqueResuelto = callbacks.onAtaqueResuelto ?? (() => {});
@@ -501,7 +503,47 @@ export function crearControladorAcciones({ session, adapter, rng = Math.random, 
     return { ok: true };
   }
 
-  return { moverA, atacar, ataqueMultipleCC, fuegoRepartido, recargar, desencasquillar, cambiarArma: cambiarArmaActiva, evadir, defender, terminarActuacion };
+  // Registrar a un caído: gasta la acción completa. Qué se encuentra lo resuelve el panel común (ui/registroCaidos.js).
+  function registrar(caidoId) {
+    const actorId = s.currentActorId;
+    let activation = s.activations.get(actorId);
+    const caido = s.configDe(caidoId);
+    const motivos = [];
+    if (!s.esParty(actorId)) motivos.push("NOT_PARTY");
+    if (!caido || caido.estadoDisponibilidad === "disponible") motivos.push("TARGET_NOT_DOWN");
+    else if (adapter.getDistance(actorId, caidoId) > ALCANCE_REGISTRO) motivos.push("SEARCH_TOO_FAR");
+    if (!activation.mainActionAvailable || activation.minorActionAvailable === false || activation.movementSpent > 0) motivos.push("SEARCH_NEEDS_FULL_ACTION");
+    if (motivos.length) { log(`SEARCH rechazado: ${motivos.join(", ")}.`); return { ok: false, reasons: motivos }; }
+    ({ activation } = applyResourceCost(activation, { type: "SEARCH" }));
+    s.activations.set(actorId, activation);
+    log(`${actorId}: registra a ${caidoId} (acción completa).`);
+    onEstadoCambiado();
+    return { ok: true, caido };
+  }
+
+  // La carga del miembro cambió (inventario, registro): nuevos valores para lo que haga a partir de ahora.
+  function actualizarCarga(miembroId) {
+    const actor = s.configDe(miembroId);
+    if (!actor || !s.esParty(miembroId) || !cargaDe) return null;
+    actualizarCargaActor(actor, cargaDe(miembroId));
+    log(`${miembroId}: carga ${actor.carga?.tramo ?? "libre"} (${actor.carga?.total ?? 0} vol).`);
+    onEstadoCambiado();
+    return actor.carga;
+  }
+
+  // Sacar algo de la mochila en combate: una acción (la principal de la actuación).
+  function sacarDeMochila() {
+    const actorId = s.currentActorId;
+    let activation = s.activations.get(actorId);
+    if (!activation?.mainActionAvailable) return { ok: false, reasons: ["MAIN_ACTION_SPENT"] };
+    ({ activation } = applyResourceCost(activation, { type: "DRAW_ITEM" }));
+    s.activations.set(actorId, activation);
+    log(`${actorId}: saca algo de la mochila (acción).`);
+    onEstadoCambiado();
+    return { ok: true };
+  }
+
+  return { moverA, atacar, ataqueMultipleCC, fuegoRepartido, recargar, desencasquillar, cambiarArma: cambiarArmaActiva, evadir, defender, terminarActuacion, registrar, sacarDeMochila, actualizarCarga };
 }
 
 export { createActivation };

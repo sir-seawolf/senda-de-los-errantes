@@ -43,10 +43,13 @@ export function evaluarProgreso(resultadoTirada) {
 // Aplica el progreso (si lo hay) sobre el estado runtime de un miembro del grupo.
 // `miembroRuntime.habilidades` es la copia mutable (nunca characters.json base).
 // Devuelve el detalle del cambio para mostrar feedback, o null si no hubo progreso.
-export function aplicarProgreso(miembroRuntime, skillId, resultadoTirada) {
+// `valorUsado`: si el actor tiró sin la especialidad (con la general de su
+// rama), la especialidad nace con ese valor y recibe la mejora.
+export function aplicarProgreso(miembroRuntime, skillId, resultadoTirada, valorUsado) {
   const progreso = evaluarProgreso(resultadoTirada);
-  if (!progreso) return null;
-  const anterior = miembroRuntime.habilidades[skillId];
+  if (!progreso || !skillId) return null;
+  let anterior = miembroRuntime.habilidades[skillId];
+  if (anterior === undefined && Number.isFinite(valorUsado)) anterior = valorUsado;
   if (anterior === undefined) return null; // habilidad no catalogada: no hay base sobre la que progresar
 
   const nuevo = anterior + progreso.incremento;

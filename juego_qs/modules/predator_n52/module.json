@@ -21,7 +21,8 @@
     "characters": "characters/characters.json",
     "enemies": "enemies/enemies.json",
     "weapons": "weapons/weapons.json",
-    "assets": "assets/"
+    "assets": "assets/",
+    "npcs": "pnj/"
   },
   "engineRequirements": {
     "sceneTypes": [
@@ -99,6 +100,10 @@
   "content": {
     "scenes": [
       "almacenes",
+      "almacenes_captura",
+      "almacenes_combate",
+      "almacenes_dentro",
+      "almacenes_embarque",
       "aparcamiento_panoramico_piloto",
       "arthur_apartamento",
       "callejon",
@@ -127,6 +132,7 @@
       "callejon_entorno"
     ],
     "encounters": [
+      "encuentro_almacenes",
       "encuentro_drake_street",
       "encuentro_perseguidores_01",
       "encuentro_plantacion"

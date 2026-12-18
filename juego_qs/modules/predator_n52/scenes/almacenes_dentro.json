@@ -1,0 +1,79 @@
+{
+  "id": "almacenes_dentro",
+  "type": "decision",
+  "musicState": "tension",
+  "title": "Dentro de los almacenes",
+  "background": null,
+  "sheetContext": "callejon",
+  "availableParty": [
+    "player",
+    "bishop",
+    "salim"
+  ],
+  "introText": "Entre contenedores apilados, a cubierto de la grúa y de las rondas. Los envíos de esta noche esperan abiertos en la playa de carga; el turno de noche va y viene con los monos fucsia.",
+  "choices": [
+    {
+      "id": "comprar",
+      "label": "COMPRAR PASAJE A LOS OPERARIOS (1.000 PC por persona)",
+      "hideWhenUnavailable": true
+    },
+    {
+      "id": "colarse",
+      "label": "COLAROS EN UN CONTENEDOR CON TRAJES DEL ALMACÉN"
+    },
+    {
+      "id": "salir",
+      "label": "SALIR DEL COMPLEJO"
+    }
+  ],
+  "interactions": [
+    {
+      "id": "comprar_pasaje",
+      "trigger": {
+        "choice": "comprar"
+      },
+      "blockedByFlags": [
+        "almacenes_alarma"
+      ],
+      "onAlways": {
+        "setFlags": [
+          "pasaje_comprado"
+        ],
+        "registerDecision": "Almacenes: pasaje comprado dentro a los operarios, 1.000 PC por persona.",
+        "text": "El operario no pregunta de dónde salís. «Mil por cabeza, máximo tres por contenedor.»",
+        "transition": "almacenes_embarque",
+        "adjustResourcesPerMember": {
+          "pc": -1000
+        }
+      }
+    },
+    {
+      "id": "colarse_contenedor",
+      "trigger": {
+        "choice": "colarse"
+      },
+      "onAlways": {
+        "setFlags": [
+          "trajes_almacen",
+          "almacenes_sin_apoyo"
+        ],
+        "registerDecision": "Almacenes (Ruta C): os coláis en un contenedor con trajes del almacén, sin permiso y sin apoyo.",
+        "text": "Unos trajes estancos cuelgan en un cajón de mantenimiento. Os los ponéis y os metéis en el primer contenedor abierto antes de que lo sellen.",
+        "inventoryAddEach": [
+          "Traje estanco"
+        ],
+        "setFinalTipo": "fin_parte_1",
+        "transition": "finales"
+      }
+    },
+    {
+      "id": "salir_complejo",
+      "trigger": {
+        "choice": "salir"
+      },
+      "onAlways": {
+        "transition": "decision_arthur"
+      }
+    }
+  ]
+}

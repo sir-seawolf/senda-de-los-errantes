@@ -1,5 +1,5 @@
 // Nivel 1. Adaptación local del interior habitable de EP-7.
-function estacionEP(vehiculo,embarcar,mem){
+function estacionEP(vehiculo,embarcar){
  const world=new T.Scene(),grp=new T.Group(),obst=[[]],TS=2,XL=56,HH=22,y0=0
  const {steel,black,gold,texPlate,steelfang}=vehiculo
  const materials=new Map()
@@ -59,8 +59,13 @@ function estacionEP(vehiculo,embarcar,mem){
  label('HANGAR   /   01',42,26.06,2.55)
  label('ALMACÉN   /   01',48,28.43,2.55,true)
  label('ALMACÉN   ←   6 m',42,28.43,1.6,true)
+ // Mismas puertas que el Teseo (contexto.js): modos, guardado y eventos comunes.
+ const umbral=d=>Math.abs(head().z-d.z)<.39&&Math.abs(head().x-d.x)<.9
+ const puertas=doors.map((d,i)=>puertaInteractiva(i?'ep7.almacen':'ep7.hangar',()=>umbral(d)))
+ const abierta=i=>puertas[i].modo==='abierta'
+ const carga=estadoInteractivo('ep7.carga',{examinado:false})
  for(const [i,d] of doors.entries()){
-  d.open=mem[i]?1:0
+  d.open=abierta(i)?1:0
   d.mesh=box(d.x-.66,d.z-.04,d.x+.66,d.z+.04,0,2.21,M.frame)
   d.mesh.position.x+=1.38*d.open
   box(d.x+.78,d.z-.17,d.x+1.04,d.z+.17,1,1.48,black)
@@ -95,22 +100,23 @@ function estacionEP(vehiculo,embarcar,mem){
   if(i>=0){
    const d=doors[i]
    if(Math.abs(head().z-d.z)<.39)return ['Despeja el umbral',()=>{}]
-   return [(mem[i]?'Cerrar':'Abrir')+' · '+(i?'almacén':'hangar'),()=>{
+   return ['Activar · '+(abierta(i)?'cerrar':'abrir')+' · '+(i?'almacén':'hangar'),()=>{
     if(i)prepare()
-    mem[i]=!mem[i]
-    audioA5.tone(1,[d.x,1,d.z],210,mem[i]?500:90,.38)
+    const antes=abierta(i),res=puertas[i].orden(antes?'cerrada':'abierta')
+    if(abierta(i)===antes){message=res;until=performance.now()+3000;return}
+    audioA5.tone(1,[d.x,1,d.z],210,abierta(i)?500:90,.38)
    }]
   }
   if(head().z>28.9&&obst[0].some(([a,b,c,d])=>distance(T.MathUtils.clamp(head().x,a,c),T.MathUtils.clamp(head().z,b,d))<1.6))
-   return ['Examinar carga',()=>{message='Repuestos, cajas del Vertedero y piezas para la Mecha';until=performance.now()+5000;audioA5.tone(1,head().toArray(),600,900,.15)}]
+   return ['Examinar · carga',()=>{message=fichasA12['ep7.carga'].detalle;until=performance.now()+5000;carga.cambiar('examinar',{examinado:true});audioA5.tone(1,head().toArray(),600,900,.15)}]
   return [place()+' · Plano',()=>{entrada.display(true);mapOpen=true;wrist.visible=true;drawMenu()}]
  }
  function update(dt){
   const p=head()
-  if(p.z>23||mem[1])prepare()
+  if(p.z>23||abierta(1))prepare()
   doors.forEach((d,i)=>{
-   if(Math.abs(p.z-d.z)<.4)mem[i]=true
-   d.open=T.MathUtils.clamp(d.open+(mem[i]?1:-1)*dt*1.65,0,1)
+   if(Math.abs(p.z-d.z)<.4&&!abierta(i))puertas[i].orden('abierta',true)
+   d.open=T.MathUtils.clamp(d.open+(abierta(i)?1:-1)*dt*1.65,0,1)
    d.mesh.position.x=d.x+1.38*d.open
   })
   // Las paredes de separación permanecen visibles desde ambos lados.
@@ -136,5 +142,5 @@ function estacionEP(vehiculo,embarcar,mem){
   for(const m of labels)m.map.dispose()
   owned.forEach(x=>x.dispose())
  }
- return {world,valid,context,update,map,place,dispose,doors,bay,hang,notice:()=>performance.now()<until?message:''}
+ return {world,valid,context,update,map,place,dispose,doors,puertas,prepare,bay,hang,notice:()=>performance.now()<until?message:''}
 }

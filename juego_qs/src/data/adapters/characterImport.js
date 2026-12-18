@@ -25,6 +25,8 @@
  *   arma, armaCC, armadura, equipo: [...]
  * }
  */
+import R from "../../rules/reglasComun.js";
+
 export function normalizeCharacter(externalJson) {
   const errores = validarCampos(externalJson);
   if (errores.length) {
@@ -237,7 +239,7 @@ export function desdeExportFichaAutocalculada(exportCrudo) {
     saludMental: 100,
     alma: { actual: Math.min(almaMaxima, Math.floor(humanidad / 10)), maxima: almaMaxima },
     deriva: 0,
-    cargaLibre: Math.ceil((F + C) / 4),
+    cargaLibre: R.capacidadCarga(F, C).libre,
     creditos,
     puntosEpicos: PUNTOS_EPICOS_V4[form.tipoPersonaje] ?? 1,
     habilidades,

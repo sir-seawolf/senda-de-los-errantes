@@ -23,6 +23,7 @@
       },
       "roll": {
         "skill": "Sigilo",
+        "fallbackSkill": "Atlética",
         "difficulty": -10,
         "difficultyLabel": "Difícil",
         "label": "Pasar desapercibido"

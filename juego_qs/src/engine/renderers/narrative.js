@@ -106,6 +106,8 @@ export async function montarNarrativa(container, escenaId) {
       escenaId, escena, interaccion, onTexto,
       onCustom: consecuencia => {
         updateLayerPresentation();
+        // Una decisión puede abrir o cerrar opciones sin cambiar de escena.
+        if (escena.type === "decision" && !consecuencia?.transition) pintarDecisiones();
         reproducirEvento(consecuencia?.audioEvent);
       }
     });
@@ -180,6 +182,26 @@ export async function montarNarrativa(container, escenaId) {
   }
   let menuContextualAbierto = null;
 
+  function pintarDecisiones() {
+    controlesEl.className = "decision-bar";
+    controlesEl.innerHTML = "";
+    (escena.choices || []).forEach(c => {
+      const btn = document.createElement("button");
+      btn.className = "btn-decision";
+      btn.textContent = c.label;
+      const interaccion = buscarInteraccion(escena, { choice: c.id });
+      if (!interaccion) {
+        if (c.hideWhenUnavailable) return;
+        btn.setAttribute("disabled", "");
+        btn.classList.add("agotado");
+        if (c.unavailableLabel) btn.textContent = c.unavailableLabel;
+      } else {
+        btn.addEventListener("click", () => disparar({ choice: c.id }));
+      }
+      controlesEl.appendChild(btn);
+    });
+  }
+
   if (escena.type === "point_click") {
     controlesEl.className = "acciones-bar";
     (escena.verbs || []).forEach(v => {
@@ -213,22 +235,7 @@ export async function montarNarrativa(container, escenaId) {
       hotspotsEl.appendChild(hs);
     });
   } else if (escena.type === "decision") {
-    controlesEl.className = "decision-bar";
-    (escena.choices || []).forEach(c => {
-      const btn = document.createElement("button");
-      btn.className = "btn-decision";
-      btn.textContent = c.label;
-      const interaccion = buscarInteraccion(escena, { choice: c.id });
-      if (!interaccion) {
-        if (c.hideWhenUnavailable) return;
-        btn.setAttribute("disabled", "");
-        btn.classList.add("agotado");
-        if (c.unavailableLabel) btn.textContent = c.unavailableLabel;
-      } else {
-        btn.addEventListener("click", () => disparar({ choice: c.id }));
-      }
-      controlesEl.appendChild(btn);
-    });
+    pintarDecisiones();
   } else if (escena.type === "single_roll") {
     controlesEl.className = "acciones-bar";
     (escena.actions || []).forEach(a => {

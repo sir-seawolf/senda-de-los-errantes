@@ -1,0 +1,15 @@
+{
+  "id": "almacenes_combate",
+  "type": "combat",
+  "musicState": "combat",
+  "title": "Combate — Alarma en los almacenes",
+  "background": null,
+  "sheetContext": "callejon",
+  "availableParty": [
+    "player",
+    "bishop",
+    "salim"
+  ],
+  "introText": "La sirena no deja de sonar. Los primeros guardias llegan corriendo entre los contenedores.",
+  "encounter": "encuentro_almacenes"
+}

@@ -1,0 +1,49 @@
+{
+  "_nota": "Apariencia del equipo, separada de las reglas (rules/catalogoEquipo.js). Un cuerpo base (assets/3d/cuerpo_hombre.glb o cuerpo_mujer.glb) con su skin, y encima las piezas de su armadura modular (armadura_hombre.glb / armadura_mujer.glb, tools/build_armadura_modular.mjs) teñidas con la paleta de la corporación. Por ref de catálogo: qué piezas se ven y, si es ropa, qué skin pone. Un objeto sin entrada no se dibuja.",
+  "ranuras": ["cuerpo", "cabeza", "torso", "brazos", "piernas", "mano_derecha", "mano_izquierda", "cadera", "espalda", "colgado"],
+  "piezas": {
+    "casco": "Casco con visor", "peto": "Peto", "espaldar": "Espaldar", "hombreras": "Hombreras", "brazales": "Brazales",
+    "guantes": "Guantes", "rodilleras": "Rodilleras", "botas": "Botas", "chaleco": "Chaleco", "cinturon": "Cinturón con bolsas",
+    "funda": "Funda", "mochila_pequena": "Mochila pequeña", "mochila_mediana": "Mochila mediana", "mochila_grande": "Mochila de acampada"
+  },
+  "skins": {
+    "_nota": "Paletas por corporación (CAP10, «Estética»). Tiñen los materiales de las piezas, no el cuerpo. Serpent y Workhouse no tienen colores propios; Primus va por Orden y, sin Orden elegida, lleva el gris de los federales.",
+    "ninguna":     { "nombre": "Sin corporación", "blindaje": "#4b524c", "mecanica": "#1b1d1f", "correaje": "#3a3127", "visor": "#2ad0ff" },
+    "chafry":      { "nombre": "Chafry",      "blindaje": "#1f4d2e", "mecanica": "#e8ebe6", "correaje": "#2a3b2e", "visor": "#9cffc4" },
+    "tecnostealer":{ "nombre": "TecnoStealer","blindaje": "#141518", "mecanica": "#b8bcc4", "correaje": "#1d1f24", "visor": "#d8e4ff" },
+    "serpent":     { "nombre": "Serpent",     "blindaje": "#3d3a36", "mecanica": "#26231f", "correaje": "#4a4138", "visor": "#ffb36b" },
+    "primus":      { "nombre": "Primus",      "blindaje": "#5a6068", "mecanica": "#23262b", "correaje": "#33363b", "visor": "#ff4a2a" },
+    "mort":        { "nombre": "Mort",        "blindaje": "#2b2c30", "mecanica": "#d6237a", "correaje": "#1f2023", "visor": "#ff3fa4" },
+    "workhouse":   { "nombre": "Workhouse",   "blindaje": "#6b6450", "mecanica": "#2f2d27", "correaje": "#5a4a33", "visor": "#ffd27a" }
+  },
+  "pieles": {
+    "skins/civil.jpg": "Civil", "skins/soldado.jpg": "Uniforme", "skins/tripulante_teseo.jpg": "Tripulante", "skins/mecanico_contenedores.jpg": "Mono de trabajo",
+    "skins/ejecutor_mort.jpg": "Ejecutor de Mort", "skins/kova.jpg": "Kova", "skins/bishop.jpg": "Bishop", "skins/salim.jpg": "Salim", "skins/reyes.jpg": "Reyes", "skins/drago.jpg": "Drago"
+  },
+  "personajes": {
+    "_nota": "Cuerpo y skin de partida de los pregenerados (la ficha no lo dice: se toma del género gramatical de su texto). Se cambia aquí o en la pantalla de equipo, sin tocar sus reglas.",
+    "kova":   { "cuerpo": "cuerpo_mujer",  "skin": "skins/kova.jpg" },
+    "bishop": { "cuerpo": "cuerpo_hombre", "skin": "skins/bishop.jpg" },
+    "salim":  { "cuerpo": "cuerpo_hombre", "skin": "skins/salim.jpg" },
+    "reyes":  { "cuerpo": "cuerpo_hombre", "skin": "skins/reyes.jpg" },
+    "drago":  { "cuerpo": "cuerpo_hombre", "skin": "skins/drago.jpg" }
+  },
+  "objetos": {
+    "armor:ligera":            { "piezas": ["chaleco", "rodilleras", "botas"] },
+    "armor:media":             { "piezas": ["casco", "peto", "espaldar", "hombreras", "brazales", "guantes", "rodilleras", "botas"] },
+    "armor:chalecoExpedicion": { "piezas": ["chaleco", "cinturon", "botas"] },
+    "armor:monoTrabajo":       { "piezas": ["botas"], "skin": "skins/mecanico_contenedores.jpg" },
+    "armor:trajeEspecialista": { "piezas": ["guantes", "botas"], "skin": "skins/tripulante_teseo.jpg" },
+    "armor:monoEspecialista":  { "piezas": ["guantes", "botas"], "skin": "skins/tripulante_teseo.jpg" },
+    "armor:ropaCivilCalidad":  { "piezas": [], "skin": "skins/civil.jpg" },
+    "armor:blindaje":          { "_nota": "armor:blindajeN (CAP03, por zonas): hasta Blindaje 2 se ve como la ligera; más, como la media.", "hasta2": "armor:ligera", "mas": "armor:media" },
+    "gear:mochila":         { "piezas": ["mochila_pequena"] },
+    "gear:mochilaMedica":   { "piezas": ["mochila_pequena"] },
+    "gear:mochilaMediana":  { "piezas": ["mochila_mediana"] },
+    "gear:mochilaAcampada": { "piezas": ["mochila_grande"] },
+    "ranged:pistola":          { "piezas": ["funda"] },
+    "ranged:pistolaPequena":   { "piezas": ["funda"] },
+    "ranged:pistolaAturdidora":{ "piezas": ["funda"] },
+    "ranged:pistolaDardos":    { "piezas": ["funda"] }
+  }
+}

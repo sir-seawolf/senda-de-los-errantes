@@ -75,7 +75,7 @@
       "executors": "party",
       "delegationTitle": "¿Quién se esconde?",
       "rollNota": "Sin allowsHelp a propósito: Sigilo es un intento individual — más gente moviéndose junto al contenedor aumenta el riesgo de ser visto u oído, no lo reduce. Ver docs/QS_RULE_MAP.md.",
-      "roll": { "skill": "Sigilo", "difficulty": 0, "difficultyLabel": "Normal", "label": "Esconderse un instante" },
+      "roll": { "skill": "Sigilo", "fallbackSkill": "Atlética", "difficulty": 0, "difficultyLabel": "Normal", "label": "Esconderse un instante" },
       "onSuccess": { "text": "Te pegas al metal frío. El perseguidor duda de rumbo y pierde el paso.", "pursuerPauseTicks": 90 },
       "onFailure": { "text": "No hay tiempo de esconderse bien — sigue tu rastro.", "pursuerBoostTicks": 20 }
     },
@@ -86,7 +86,7 @@
       "label": "BUSCAR EL ATAJO",
       "executors": "party",
       "delegationTitle": "¿Quién busca el atajo?",
-      "roll": { "skill": "Alerta", "fallbackSkill": "Percepción", "difficulty": 0, "difficultyLabel": "Normal", "label": "Encontrar la ruta más rápida", "allowsHelp": true },
+      "roll": { "skill": "Alerta", "difficulty": 0, "difficultyLabel": "Normal", "label": "Encontrar la ruta más rápida", "allowsHelp": true },
       "onSuccess": { "text": "Reconoces el cruce: un atajo entre contenedores te ahorra distancia.", "pursuerPauseTicks": 45 },
       "onFailure": { "text": "Dudas de ruta un segundo de más.", "pursuerBoostTicks": 15 }
     },

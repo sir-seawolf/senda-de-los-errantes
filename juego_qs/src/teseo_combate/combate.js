@@ -1,8 +1,9 @@
 /* combate.js — SENDA_COMBATE: combate por actuaciones en 3D para las páginas de teseo/.
-   Tres capas:
+   Cuatro capas:
      1. nucleo  — reglas puras (CAP03 / A0 / QS), sin DOM ni THREE. Se prueba en Node.
      2. espacio — línea de tiro y cobertura por rayos contra cajas [x0,z0,x1,z1,y0,y1].
      3. iniciar — el controlador: iniciativa, rondas, turno del jugador (menú), IA, eventos de canon y la interfaz.
+     4. escena  — poses, pasos, reacciones y cámara de seguimiento comunes a las páginas 3D (asedio, ruinas).
    Depende de SENDA_REGLAS (reglas/reglas.js) para toda tirada. THREE solo hace falta para la interfaz 3D
    (proyectar etiquetas y pintar el círculo de movimiento); sin THREE el combate funciona igual (pruebas).
    Reglas que sigue (fuente):
@@ -23,11 +24,16 @@
   else raiz.SENDA_COMBATE = fabrica(raiz);
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (G) {
   'use strict';
-  var VERSION = '1.5.0';
+  var VERSION = '1.7.0';
   var AGACHADO = { alto: 0.6, apoyo: 10 }, MEDIKIT_ALCANCE = 2, REUBICAR = 5; // agacharse y reubicarse entre asaltos: propuestas de Miguel (no están en el manual)
   var R = G.SENDA_REGLAS || null;
   function usarReglas(r) { R = r; }
   function reglas() { if (!R) throw new Error('SENDA_COMBATE: falta SENDA_REGLAS (carga reglas/reglas.js antes)'); return R; }
+  // Carga y registro de caídos necesitan reglas/catalogoEquipo.js junto a reglas.js: en el navegador se carga solo, al lado.
+  if (!G.SENDA_EQUIPO && typeof document !== 'undefined') {
+    var tagR = [].slice.call(document.querySelectorAll('script[src]')).find(function (x) { return /reglas\.js(\?|$)/.test(x.getAttribute('src')); });
+    if (tagR && !document.querySelector('script[src*="catalogoEquipo.js"]')) { var sE = document.createElement('script'); sE.src = tagR.getAttribute('src').replace(/reglas\.js/, 'catalogoEquipo.js'); document.head.appendChild(sE); }
+  }
 
   // =====================================================================================================
   // 1. NÚCLEO
@@ -260,9 +266,26 @@
     };
     c.armas = (f.armas || []).map(function (a) { var b = clonar(a); if (b.tipo === 'distancia') { b.balas = b.balas != null ? b.balas : (b.cargador || 0); b.reservas = b.reservas != null ? b.reservas : 0; } return b; });
     if (def.arma != null) c.armaActiva = Math.max(0, c.armas.findIndex(function (a) { return a.id === def.arma; }));
+    c.cargaTramo = tramoCarga(f);
     return c;
   }
-  function habilidadArma(c, arma) { return arma.pct != null ? arma.pct : ((c.ficha.habilidades || {})[arma.habilidad] || 0); }
+  function habilidadArma(c, arma) { return (arma.pct != null ? arma.pct : ((c.ficha.habilidades || {})[arma.habilidad] || 0)) + (arma.tipo === 'cc' ? penCarga(c, 'Sin Armas') : 0); }
+
+  // ---- Carga y registro de caídos: reglamento común (SENDA_REGLAS + SENDA_EQUIPO de reglas/catalogoEquipo.js) ----
+  // Sin catalogoEquipo.js cargado, o sin equipoIds en la ficha, no hay carga que aplicar ni botín que sacar.
+  function EQ() { return G.SENDA_EQUIPO || null; }
+  // extra: lo recogido en el combate ({ ref, nombre, vol }). Se recalcula al recoger: vale para las acciones siguientes, no para las ya resueltas.
+  function tramoCarga(f, extra) { var e = EQ(); return e && f.equipoIds ? e.cargaDeIds(f.equipoIds.concat((extra || []).filter(function (p) { return p.ref; })), f.FUE || (f.atributos || {}).FUE || 0, f.CON || (f.atributos || {}).CON || 0).tramo : 'libre'; }
+  function penCarga(c, habilidad) { return c.cargaTramo && c.cargaTramo !== 'libre' ? reglas().penalizadorCarga(habilidad, c.cargaTramo) : 0; }
+  var ALCANCE_REGISTRO = 1.6; // 1 m de alcance (CAP02) + el hueco entre cuerpos: el mismo contacto que el CC
+  // Lo que se puede sacar de un caído, con la munición que de verdad le queda en el arma y en los cargadores.
+  function fichaBotin(b) {
+    var f = b.ficha, armas = b.armas.filter(function (x) { return !/^(culata|pu[nñ]os?|sin armas|golpe)/i.test(x.nombre || ''); }), a = armas[0], bl = f.blindaje, zonas = [];
+    if (bl && typeof bl === 'object') Object.keys(bl).forEach(function (z) { if (bl[z] > 0) zonas.push(z); });
+    return { nombre: b.nombre, arma: a && { nombre: a.nombre, magazineSize: a.cargador }, municion: a && a.tipo === 'distancia' ? { cargador: a.balas || 0, reserva: (a.reservas || 0) * (a.cargador || 0) } : null,
+      armaSecundaria: armas[1] && { nombre: armas[1].nombre }, blindaje: typeof bl === 'number' ? bl : bl ? Math.max.apply(null, Object.keys(bl).map(function (z) { return bl[z]; })) : 0, blindajeZonas: zonas,
+      creditos: f.creditos, botin: f.botin, oculto: f.oculto, equipoIds: null };
+  }
 
   /* Ganchos de la versión 1.1.0 (opcionales):
      escena.enfocar(c)  → al empezar cualquier actuación (también la del jugador): la escena puede llevar la cámara al que actúa.
@@ -296,6 +319,22 @@
     function altoDe(c) { return (c.ficha.alto || 1.75) * (c.agachado ? AGACHADO.alto : 1); }
     function ojo(c) { var p = pos(c); p.y += altoDe(c) * 0.86; return p; }
     function cob(a, b) { return cobertura(cajas, ojo(a), pos(b), altoDe(b)); }
+    // Piezas que quedan en un caído (el botín sale de su ficha la primera vez que alguien lo mira).
+    function restoRegistro(b) { if (!b.registro) b.registro = EQ() ? EQ().botinDe(fichaBotin(b)).map(function (p, i) { p.idx = i; p.fallos = []; return p; }) : []; return b.registro; }
+    // Una tirada de Alerta como mucho; cada pieza se compara con su modificador (planRegistro / resolverRegistro, como en el QS).
+    function registrar(c, b, modo) {
+      var plan = Rg.planRegistro(restoRegistro(b), modo), tir = null;
+      if (Rg.necesitaTirada(plan)) tir = Rg.tirar({ habilidad: c.ficha.alerta || 0, herida: herida(c), rng: rng });
+      var r = Rg.resolverRegistro(plan, tir ? tir.tirada : null, tir ? tir.efectiva : 0);
+      var cogidas = b.registro.filter(function (p) { return r.coger.indexOf(p.idx) >= 0; });
+      b.registro = b.registro.filter(function (p) { return r.coger.indexOf(p.idx) < 0; });
+      (c.botin = c.botin || []).push.apply(c.botin, cogidas.map(function (p) { return { de: b.id, ref: p.ref, nombre: p.nombre, vol: p.vol, creditos: p.creditos || 0, municion: p.municion || null }; }));
+      if (cogidas.length) c.cargaTramo = tramoCarga(c.ficha, c.botin);
+      var pasadas = r.pasadas.filter(function (i) { var p = plan.find(function (q) { return q.idx === i; }); return p && p.visibilidad !== 'oculto'; }).length;
+      log(c.corto + ' registra a ' + b.nombre + (tir ? ' (Alerta ' + tir.tiradaTexto + ')' : '') + ': ' + (cogidas.length ? cogidas.map(function (p) { return p.nombre; }).join(', ') : 'nada') + (pasadas ? ' · se le pasan ' + pasadas + ' cosas con las prisas' : ''), 'mov');
+      emitir('registro', { de: c.id, a: b.id, cogidas: cogidas.length, pasadas: pasadas });
+      return { cogidas: cogidas, pasadas: pasadas };
+    }
     function vivos(bando) { return todos.filter(function (c) { return c.activo && !c.muerto && (bando == null || c.bando === bando); }); }
     function rivales(c) { return vivos().filter(function (o) { return o.bando !== c.bando && !o.noBlanco; }); }
     function herida(c) { var n = nivelPV(c.pv); return n === 'muerto' ? 'tullido' : n; }
@@ -305,7 +344,7 @@
     function decir(t) { if (E.decir) E.decir(t); log(t, 'narra'); }
 
     // ---- iniciativa (una sola vez al entrar; los refuerzos tiran al llegar) ----
-    function tirarIni(c) { c.iniR = Rg.iniciativa(c.ficha.iniciativa || 0, rng); return c.iniR; }
+    function tirarIni(c) { c.iniR = Rg.iniciativa((c.ficha.iniciativa || 0) + penCarga(c, 'Iniciativa'), rng); return c.iniR; }
     function construirCola() {
       var l = []; vivos().forEach(function (c) { if (!c.iniR) tirarIni(c); c.iniR.actuaciones.forEach(function (v, k) { l.push({ c: c, valor: v, k: k, ini: c.ficha.iniciativa || 0, jugador: c.jugador }); }); });
       return ordenar(l);
@@ -314,8 +353,11 @@
     // ---- API para eventos y escena ----
     var api = {
       get ronda() { return ronda; }, get combatientes() { return todos; }, get objetivo() { return objetivo; }, get actual() { return actual && actual.c; },
-      rng: rng, esperar: esperar, tween: tween, decir: decir, log: log, pos: pos, cobertura: cob, nivel: function (c) { return nivelPV(c.pv); },
+      get cajas() { return cajas; }, rng: rng, esperar: esperar, tween: tween, decir: decir, log: log, pos: pos, cobertura: cob, nivel: function (c) { return nivelPV(c.pv); },
       buscar: function (id) { return todos.find(function (c) { return c.id === id; }); },
+      // Registro de caídos: 'combate' (acción completa) o 'calma' (la escena, después). Devuelve { cogidas, pasadas }.
+      registrar: function (c, b, modo) { return registrar(typeof c === 'string' ? api.buscar(c) : c, typeof b === 'string' ? api.buscar(b) : b, modo || 'calma'); },
+      restoRegistro: function (b) { return restoRegistro(typeof b === 'string' ? api.buscar(b) : b); },
       anadir: function (def) { var c = combatiente(def); todos.push(c); tirarIni(c); if (interfaz) interfaz.etiqueta(c); emitir('refuerzo', { id: c.id }); log(c.nombre + ' entra en combate (iniciativa ' + c.iniR.total + ').', 'ini'); return c; },
       retirar: function (c, motivo) { if (typeof c === 'string') c = api.buscar(c); if (!c) return; c.activo = false; if (interfaz) interfaz.quitarEtiqueta(c); emitir('retirada', { id: c.id, motivo: motivo }); },
       progreso: function (n) { if (!objetivo) return 0; objetivo.progreso = Math.max(0, objetivo.progreso + n); if (interfaz) interfaz.objetivo(objetivo); emitir('progreso', { progreso: objetivo.progreso, meta: objetivo.meta }); return objetivo.progreso; },
@@ -391,9 +433,10 @@
       var R = E.mover ? E.mover(c, a, { x: b.x, y: y - (c.ficha.desfaseY || 0), z: b.z }, { modo: modo }) : null;
       if (R && R.paso) { await new Promise(function (res) { tweens.push({ paso: R.paso, t: 0, res: res }); }); if (E.anim) E.anim(c, 'quieto', { modo: modo }); if (E.mirar) E.mirar(c); return d; }
       if (E.anim) E.anim(c, correr ? 'correr' : 'andar');
-      if (c.obj.rotation) c.obj.rotation.y = Math.atan2(-(b.x - a.x), -(b.z - a.z)) + (c.ficha.giro || 0);
+      // gira hacia el destino durante el primer tramo del paso, sin darse la vuelta de golpe
+      var r0 = c.obj.rotation ? c.obj.rotation.y : 0, dr = c.obj.rotation ? Math.atan2(-(b.x - a.x), -(b.z - a.z)) + (c.ficha.giro || 0) - r0 : 0; dr = Math.atan2(Math.sin(dr), Math.cos(dr));
       var x0 = c.obj.position.x, z0 = c.obj.position.z, y0 = c.obj.position.y, y1 = y - (c.ficha.desfaseY || 0);
-      await tween(Math.min(1.8, d / (correr ? 7 : 4.5)), function (u) { c.obj.position.x = x0 + (b.x - x0) * u; c.obj.position.z = z0 + (b.z - z0) * u; c.obj.position.y = y0 + (y1 - y0) * u; });
+      await tween(Math.min(1.8, d / (correr ? 7 : 4.5)), function (u) { if (c.obj.rotation) { var g = Math.min(1, u / 0.25); c.obj.rotation.y = r0 + dr * g * g * (3 - 2 * g); } c.obj.position.x = x0 + (b.x - x0) * u; c.obj.position.z = z0 + (b.z - z0) * u; c.obj.position.y = y0 + (y1 - y0) * u; });
       if (E.anim) E.anim(c, 'quieto', { modo: modo }); if (E.mirar) E.mirar(c); return d;
     }
     function caminoLibre(a, b) { if (!E.libre) return true; var n = Math.ceil(d2(a, b) / 0.4); for (var k = 1; k <= n; k++) { var x = a.x + (b.x - a.x) * k / n, z = a.z + (b.z - a.z) * k / n; if (!E.libre(x, z)) return false; } return true; }
@@ -426,7 +469,7 @@
           for (var f = quiero; f > 0.4; f -= 0.5) { var q = { x: pa.x + (pb.x - pa.x) / dd * f, z: pa.z + (pb.z - pa.z) / dd * f }; if (caminoLibre(pa, q)) { dest = q; break; } }
           if (!dest) break; st.mov -= await moverA(c, dest, false, 'andar'); continue;
         }
-        if (d.tipo === 'evasivo') { var ev = evasivo(c.ficha.esquivar || 0, herida(c), rng); c.evasivo = ev.penalizador; st.principal = false; log(c.corto + ' se mueve de forma imprevisible (Esquivar ' + ev.tirada.tiradaTexto + '): ' + (ev.penalizador ? ev.penalizador + ' a quien le dispare' : 'sin efecto'), 'mov'); if (d.destino) await moverA(c, d.destino, false, 'huir'); break; }
+        if (d.tipo === 'evasivo') { var ev = evasivo((c.ficha.esquivar || 0) + penCarga(c, 'Esquivar'), herida(c), rng); c.evasivo = ev.penalizador; st.principal = false; log(c.corto + ' se mueve de forma imprevisible (Esquivar ' + ev.tirada.tiradaTexto + '): ' + (ev.penalizador ? ev.penalizador + ' a quien le dispare' : 'sin efecto'), 'mov'); if (d.destino) await moverA(c, d.destino, false, 'huir'); break; }
         if (d.tipo === 'cambiar') { c.armaActiva = d.arma; st.menor = false; if (E.arma) E.arma(c, c.armas[c.armaActiva]); log(c.corto + ' cambia a ' + c.armas[d.arma].nombre + '.', 'mov'); continue; }
         if (d.tipo === 'desencasquillar') { var ar = c.armas[c.armaActiva]; if (ar.encasquillada === 'grave') st.principal = false; else st.menor = false; ar.encasquillada = null; log(c.corto + ' desencasquilla su ' + ar.nombre + '.', 'mov'); continue; }
         if (d.tipo === 'recargar') { var aw = c.armas[c.armaActiva]; aw.reservas--; aw.balas = aw.cargador; st.principal = false; if (E.anim) E.anim(c, 'recargar'); log(c.corto + ' recarga.', 'mov'); await esperar(0.8); continue; }
@@ -473,8 +516,8 @@
       var t = turnoJ; if (!t || t.c.local || !t.c.obj) return 0; var c = t.c, de = pos(c), d = d2(de, p), queda = t.presupuesto - t.movido; if (d < 0.05 || queda <= 0.05) return 0;
       var k = Math.min(1, queda / d), dest = { x: de.x + (p.x - de.x) * k, z: de.z + (p.z - de.z) * k };
       if (E.libre && !E.libre(dest.x, dest.z)) return 0;
-      if (E.anim) E.anim(c, 'andar'); var o = c.obj.position, x0 = o.x, z0 = o.z;
-      await tween(Math.max(0.3, d * k / 4), function (u) { o.x = x0 + (dest.x - x0) * u; o.z = z0 + (dest.z - z0) * u; });
+      if (E.anim) E.anim(c, 'andar'); var o = c.obj.position, x0 = o.x, z0 = o.z, rot = c.obj.rotation, r0 = rot ? rot.y : 0, dr = rot ? Math.atan2(-(dest.x - x0), -(dest.z - z0)) + (c.ficha.giro || 0) - r0 : 0; dr = Math.atan2(Math.sin(dr), Math.cos(dr));
+      await tween(Math.max(0.3, d * k / 4), function (u) { if (rot) { var g = Math.min(1, u / 0.25); rot.y = r0 + dr * g * g * (3 - 2 * g); } o.x = x0 + (dest.x - x0) * u; o.z = z0 + (dest.z - z0) * u; });
       if (E.anim) E.anim(c, 'quieto'); t.movido += d * k; t.ult = pos(c); emitir('mover', { id: c.id, x: dest.x, z: dest.z }); return d * k;
     }
     async function autopiloto(c) {
@@ -506,6 +549,10 @@
         vivos(c.bando).filter(function (b) { return b !== c && b.pv.danio > 0; }).forEach(function (b) { var dd = d2(pos(b), pos(c)), cerca = dd <= MEDIKIT_ALCANCE;
           o.push({ id: 'medikit:' + b.id, texto: 'Medikit en ' + b.nombre + ' (' + textoPV(b.pv).split(' ')[0] + ')', nota: !cerca ? 'Acércate: está a ' + dd.toFixed(1) + ' m (hace falta tocarle, ' + MEDIKIT_ALCANCE + ' m).' : porque || 'Asalto completo · recupera ' + medikitCura(b) + ' PV.', ok: completo && cerca }); });
       }
+      if (EQ() && Rg.planRegistro) todos.filter(function (b) { return b.bando !== c.bando && (b.muerto || !b.activo) && restoRegistro(b).length; }).forEach(function (b) {
+        var dd = d2(pos(b), pos(c)), completo = t.principal && t.menor && t.movido < 0.05 && !t.correr;
+        o.push({ id: 'registrar:' + b.id, texto: 'Registrar a ' + b.nombre, nota: dd > ALCANCE_REGISTRO ? 'Acércate: está a ' + dd.toFixed(1) + ' m.' : completo ? 'Acción completa, con prisa: lo que está a la vista pide Alerta −20; lo escondido no se encuentra.' : 'Ocupa la actuación entera.', ok: completo && dd <= ALCANCE_REGISTRO });
+      });
       (op.accionesEscena ? op.accionesEscena(api, c) : []).forEach(function (x) { o.push({ id: 'escena:' + x.id, texto: x.texto, ok: t.principal && x.disponible !== false, nota: x.nota, escena: x }); });
       o.push({ id: 'terminar', texto: 'Terminar la actuación', ok: true });
       return o;
@@ -532,7 +579,7 @@
         if (interfaz && c.local) interfaz.cerrarMenu();
         await atacar(c, typeof extra.blanco === 'string' ? api.buscar(extra.blanco) : extra.blanco, { modo: extra.modo, apuntado: id === 'apuntar' ? (extra.loc || 'pecho') : null });
       } else if (id === 'correr') { if (c.agachado) agachar(c, false); t.principal = false; t.correr = true; t.presupuesto = (c.ficha.movimiento || 15) * 2; log('Corres: hasta ' + t.presupuesto + ' m este asalto, sin atacar.', 'mov'); }
-      else if (id === 'evasivo') { var ev = evasivo(c.ficha.esquivar || 0, herida(c), rng); c.evasivo = ev.penalizador; t.principal = false; log('Movimiento evasivo (Esquivar ' + ev.tirada.tiradaTexto + ' contra ' + ev.tirada.desglose.habilidad + '): ' + (ev.penalizador ? ev.penalizador + ' a quien te dispare hasta tu siguiente actuación' : 'no sale bien'), 'mov'); }
+      else if (id === 'evasivo') { var ev = evasivo((c.ficha.esquivar || 0) + penCarga(c, 'Esquivar'), herida(c), rng); c.evasivo = ev.penalizador; t.principal = false; log('Movimiento evasivo (Esquivar ' + ev.tirada.tiradaTexto + ' contra ' + ev.tirada.desglose.habilidad + '): ' + (ev.penalizador ? ev.penalizador + ' a quien te dispare hasta tu siguiente actuación' : 'no sale bien'), 'mov'); }
       else if (id === 'esquiva') { c.esquivaTotal = true; t.principal = false; t.presupuesto = t.movido; log('Esquiva total contra el cuerpo a cuerpo hasta tu siguiente actuación.', 'mov'); }
       else if (id === 'desencasquillar') { if (arma.encasquillada === 'grave') t.principal = false; else t.menor = false; arma.encasquillada = null; log('Desencasquillas el arma.', 'mov'); }
       else if (id === 'recargar') { arma.reservas--; arma.balas = arma.cargador; t.principal = false; if (E.anim) E.anim(c, 'recargar'); log('Recargas: ' + arma.balas + ' balas.', 'mov'); }
@@ -546,6 +593,7 @@
         var bm = id === 'medikit' ? c : api.buscar(id.slice(8)); if (!bm) return; var n = medikitCura(bm); curar(bm.pv, n); c.ficha.objetos.medikit--; t.principal = false; t.menor = false; t.presupuesto = t.movido;
         if (E.curar) E.curar(c, bm, n); if (interfaz) interfaz.flotar(pos(bm), '+' + n, 'cura');
         log('Medikit' + (bm === c ? '' : ' en ' + bm.nombre) + ': ' + (bm === c ? 'recuperas ' : 'recupera ') + n + ' PV → ' + textoPV(bm.pv), 'mov'); }
+      else if (id.indexOf('registrar:') === 0) { var bc = api.buscar(id.slice(10)); if (!bc) return; t.principal = false; t.menor = false; t.presupuesto = t.movido; registrar(c, bc, 'combate'); }
       else if (id.indexOf('escena:') === 0) {
         var x = (op.accionesEscena ? op.accionesEscena(api, c) : []).find(function (s) { return 'escena:' + s.id === id; }); if (!x) return; t.principal = false; if (interfaz && c.local) interfaz.cerrarMenu(); await x.fn(api, c);
       }
@@ -599,7 +647,10 @@
       var mun = todos.filter(function (c) { return c.bando === (j ? j.bando : 'pj'); }).reduce(function (s, c) { return s + (c.jugador ? c.municionGastada : 0); }, 0);
       // Las heridas se curan al acabar el combate (decisión de Miguel): no se guarda PV en la partida.
       todos.forEach(function (c) { if (!c.muerto) c.pv.danio = 0; });
-      var res = { motivo: motivo, rondas: ronda, segundos: ronda * 6, municion: mun, heridasAlFinal: heridas, hitos: hitos.slice(), objetivo: objetivo };
+      // botin: lo que cada uno se ha llevado (para el inventario común de quien recibe el resultado); cuerpos: lo que sigue en el suelo.
+      var botin = {}, cuerpos = {};
+      todos.forEach(function (c) { if (c.botin && c.botin.length) botin[c.id] = c.botin.slice(); if ((c.muerto || !c.activo) && c.registro && c.registro.length) cuerpos[c.id] = c.registro.slice(); });
+      var res = { motivo: motivo, rondas: ronda, segundos: ronda * 6, municion: mun, heridasAlFinal: heridas, hitos: hitos.slice(), objetivo: objetivo, botin: botin, cuerpos: cuerpos };
       var A = G.SENDA_AVENTURA;
       if (A && op.guardarEnAventura !== false) {
         try { if (mun > 0 && A.gastar) A.gastar('municion', mun); if (A.tiempo) A.tiempo(Math.max(1, Math.round(ronda * 6 / 60))); hitos.forEach(function (h) { if (A.hito) A.hito(h.id, h.txt); }); } catch (e) { }
@@ -639,7 +690,8 @@
   // =====================================================================================================
   // INTERFAZ (DOM + etiquetas proyectadas + círculo de movimiento)
   // =====================================================================================================
-  var CSS = '.cb-card{background:rgba(14,18,16,.92);border:1px solid rgba(255,182,72,.35);border-radius:10px;box-shadow:0 4px 18px rgba(0,0,0,.45);color:#eef2f0;font:14px/1.4 Inter,system-ui,sans-serif}' +
+  var CSS = 'body.cb-activo #mjBtn,body.cb-activo #mjPan{display:none!important}' +
+    '.cb-card{background:rgba(14,18,16,.92);border:1px solid rgba(255,182,72,.35);border-radius:10px;box-shadow:0 4px 18px rgba(0,0,0,.45);color:#eef2f0;font:14px/1.4 Inter,system-ui,sans-serif}' +
     '#cbCola{position:fixed;top:56px;left:50%;transform:translateX(-50%);z-index:31;padding:6px 10px;display:flex;gap:6px;flex-wrap:wrap;max-width:min(760px,94vw);justify-content:center;font-size:13px}' +
     '#cbCola span{padding:2px 7px;border-radius:6px;background:#1c242c;white-space:nowrap}#cbCola span.ya{opacity:.45}#cbCola span.ahora{background:#ffb648;color:#1a1205;font-weight:700}#cbCola span.enemigo{border:1px solid #ff3040}#cbCola span.pj{border:1px solid #5fe0ff}' +
     '#cbPanel{position:fixed;right:12px;bottom:12px;z-index:33;width:min(400px,calc(100vw - 24px));max-height:70vh;overflow:auto;padding:10px 12px}' +
@@ -682,6 +734,7 @@
     var d = document, THREE = o.THREE, V = THREE ? new THREE.Vector3() : null, tags = new Map(), flos = [];
     if (!d.getElementById('cbCSS')) { var st = d.createElement('style'); st.id = 'cbCSS'; st.textContent = CSS; d.head.appendChild(st); }
     function el(id, tag) { var e = d.getElementById(id); if (!e) { e = d.createElement(tag || 'div'); e.id = id; e.className = 'cb-card'; d.body.appendChild(e); } return e; }
+    d.body.classList.add('cb-activo'); // mientras dura el combate, «Jugar juntos» se oculta: su botón quedaba debajo del panel y no se podía cerrar
     var colaE = el('cbCola'), panel = el('cbPanel'), logE = el('cbLog'), objE = el('cbObj'), movE = el('cbMovHud'); movE.style.display = 'none'; movE.setAttribute('aria-live', 'off');
     panel.style.display = 'none'; panel.setAttribute('role', 'region'); panel.setAttribute('aria-label', 'Tu actuación'); logE.setAttribute('aria-live', 'polite'); objE.style.display = 'none';
     // móvil: movil.js pone la clase «movil» en el body (ancho ≤ 820 px o pantalla táctil)
@@ -826,16 +879,96 @@
       pintar();
     }
     function cerrarMenu() { panel.style.display = 'none'; panel.className = 'cb-card'; teclas = []; selec = null; }
-    function cerrar() { cerrarMenu(); colaE.remove(); setTimeout(function () { lineaE.remove(); }, 6000); logE.style.opacity = '0.6'; setTimeout(function () { logE.remove(); }, 8000); objE.remove(); movE.remove(); tags.forEach(function (t) { t.remove(); }); tags.clear(); marcasE.forEach(function (e) { e.remove(); }); marcasE.clear(); if (anillo && anillo.parent) anillo.parent.remove(anillo); }
+    function cerrar() { cerrarMenu(); d.body.classList.remove('cb-activo'); colaE.remove(); setTimeout(function () { lineaE.remove(); }, 6000); logE.style.opacity = '0.6'; setTimeout(function () { logE.remove(); }, 8000); objE.remove(); movE.remove(); tags.forEach(function (t) { t.remove(); }); tags.clear(); marcasE.forEach(function (e) { e.remove(); }); marcasE.clear(); if (anillo && anillo.parent) anillo.parent.remove(anillo); }
     addEventListener('keydown', function (e) { if (panel.style.display === 'none') return; var n = +e.key; if (n >= 1 && n <= 9 && teclas[n - 1]) { e.preventDefault(); teclas[n - 1](); } else if (e.key === 'Enter' && o.turno() && d.activeElement === d.body) { o.elegir('terminar'); } });
     var I = { tick: tick, flotar: flotar, log: log, cola: cola, objetivo: objetivo, cartelIniciativa: cartelIniciativa, menu: menu, cerrarMenu: cerrarMenu, cerrar: cerrar, etiqueta: etiqueta, quitarEtiqueta: quitarEtiqueta };
     return I;
+  }
+
+  // ---- 4. escena 3D común (1.7.0): poses, desplazamiento a pasos, reacciones y cámara que sigue las actuaciones ----
+  // Lo comparten asedio.js y ruinas_combate.js, con modelos del rig UAL (Quaternius) que carga SENDA_MODELO. Cada página
+  // solo dice qué grupo es el modelo de cada combatiente y cómo gira; las poses y la cámara son las mismas en todas.
+  var CLIP = { correr: 'Jog_Fwd_Loop', agachadoAndar: 'Crouch_Fwd_Loop', agachado: 'Crouch_Idle_Loop', guardia: 'Sword_Idle', listo: 'Pistol_Idle_Loop',
+    apuntar: 'Pistol_Aim_Neutral', arriba: 'Pistol_Aim_Up', abajo: 'Pistol_Aim_Down', disparo: 'Pistol_Shoot', recargar: 'Pistol_Reload',
+    espada: 'Sword_Attack', golpe: 'Melee_Hook', rodar: 'Roll', impacto: 'Hit_Chest', fuerte: 'Hit_Knockback' };
+  /** o: { modelo(c) → grupo con el modelo cargado o null; simple(c) → solo trae idle/walk; pos(c); girar(g, yaw, vel); sinGiro(g); velocidad }. */
+  function animador(o) {
+    var vel = o.velocidad || 1;
+    function ANI(g, n) { var M = G.SENDA_MODELO; return M && g && g.userData.modelo && M.anim(g, n); }
+    function arma(c) { return c.armas[c.armaActiva] || {}; }
+    function simple(c) { return !!(o.simple && o.simple(c)); }
+    // pose de reposo: agachado o a cubierto → Crouch_Idle; cuerpo a cuerpo → guardia; si no, arma lista
+    function poseQuieto(c) { return simple(c) ? 'idle' : (c.agachado || c._cub || c._suelo || c.saltar) ? CLIP.agachado : (arma(c).tipo === 'cc' ? CLIP.guardia : CLIP.listo); }
+    function volver(c, sg) { var g = o.modelo(c); if (!g) return; clearTimeout(g.userData.vuelta); g.userData.vuelta = setTimeout(function () { if (!c.muerto) ANI(g, poseQuieto(c)); }, sg * 1000 / vel); }
+    function apunta(c, b) { if (!b) return CLIP.apuntar; var pa = o.pos(c), pb = o.pos(b); o.girar(o.modelo(c), Math.atan2(-(pb.x - pa.x), -(pb.z - pa.z))); // de cara al blanco
+      var ang = Math.atan2(pb.y + (b.ficha.alto || 1.75) * 0.6 - (pa.y + 1.4), Math.hypot(pb.x - pa.x, pb.z - pa.z)); return ang > 0.21 ? CLIP.arriba : ang < -0.21 ? CLIP.abajo : CLIP.apuntar; }
+    function animar(c, n, op) { var g = o.modelo(c); if (!g) return; clearTimeout(g.userData.vuelta);
+      if (simple(c)) { ANI(g, n === 'andar' || n === 'correr' ? 'walk' : 'idle'); return; }
+      if (n === 'quieto') { if (op && op.modo) c._cub = op.modo === 'cobertura'; return ANI(g, poseQuieto(c)); }
+      if (n === 'andar' || n === 'correr') return ANI(g, c.agachado ? CLIP.agachadoAndar : CLIP.correr);
+      if (n === 'apuntar') return ANI(g, arma(c).tipo === 'cc' ? CLIP.guardia : apunta(c, op && op.blanco)); // se levanta de la cobertura para disparar
+      if (n === 'guardia') return ANI(g, CLIP.guardia);
+      if (n === 'disparo') { ANI(g, CLIP.disparo); return volver(c, 0.8); }
+      if (n === 'golpe') { ANI(g, /espada|vibro|katana/.test(arma(c).id || '') ? CLIP.espada : CLIP.golpe); return volver(c, 1.2); }
+      if (n === 'recargar') { ANI(g, CLIP.recargar); return volver(c, 1.8); } }
+    // moverse con los pasos al ritmo del avance (SENDA_MODELO.ruta): trotando, agachado con Crouch_Fwd; huir de 3 a 6 m rodando (Roll avanza 5,1 m por ciclo)
+    function mover(c, a, b, op) { var g = o.modelo(c), M = G.SENDA_MODELO; if (!g || !M || !M.ruta) return null; var L = Math.hypot(b.x - a.x, b.z - a.z), y0 = g.position.y, md = op.modo;
+      function yAt(x, z) { return y0 + (b.y - y0) * Math.min(1, Math.hypot(x - a.x, z - a.z) / (L || 1)); }
+      if (md === 'huir' && !simple(c) && L >= 3 && L <= 6) { var t = 0, D = 1.467; o.girar(g, Math.atan2(-(b.x - a.x), -(b.z - a.z)), 14); ANI(g, CLIP.rodar);
+        return { paso: function (dt) { t = Math.min(D, t + dt); var f = t / D, x = a.x + (b.x - a.x) * f, z = a.z + (b.z - a.z) * f; g.position.set(x, yAt(x, z), z); return t >= D; } }; }
+      if (o.sinGiro) o.sinGiro(g);
+      var R = M.ruta(g, [[a.x, a.z], [b.x, b.z]], { anim: simple(c) ? 'walk' : md === 'agachado' ? CLIP.agachadoAndar : CLIP.correr, altura: g.userData.alt,
+        alFinal: simple(c) ? 'idle' : (c.agachado || md === 'cobertura') ? CLIP.agachado : poseQuieto(c), y: yAt });
+      return R && R.paso ? { paso: R.paso } : null; }
+    // el golpe se nota en el cuerpo: a tierra o fuerte, Knockback; si no, Hit_Chest; y vuelve a su pose
+    function reaccion(c, r, golpe) { var g = o.modelo(c); if (!g || simple(c) || (golpe && golpe.muerto)) return; clearTimeout(g.userData.vuelta);
+      if (golpe && golpe.suelo) { c._suelo = true; ANI(g, CLIP.fuerte); return volver(c, 1.3); }
+      var fuerte = (golpe && golpe.inutiliza) || (r && r.netos >= 2); ANI(g, fuerte ? CLIP.fuerte : CLIP.impacto); volver(c, fuerte ? 1.4 : 0.8); }
+    return { CLIP: CLIP, poseQuieto: poseQuieto, volver: volver, animar: animar, mover: mover, reaccion: reaccion };
+  }
+  /** Cámara que sigue al que actúa (detrás y a un lado, mirando a su blanco) y vuelve a tus ojos en tu actuación.
+   *  o: { THREE, cam, api() → api del combate, vista() → { yaw, pitch } de la cámara libre, mirarPorDefecto, vel: { pos, mira, entra },
+   *       tapaVista(ojo, P) → true si algo que no es cobertura (lonas…) se mete entre el actor y la cámara; solo para colocarla }.
+   *  La página fija cada fotograma la cámara en los ojos del jugador y luego llama a tick(dt): la mezcla es suave y no depende de los fps. */
+  function camaraSigue(o) {
+    var V3 = o.THREE.Vector3, v = o.vel || {}, KP = v.pos || 1.3, KM = v.mira || 1.6, KE = v.entra || 1.2;
+    var on = true; try { on = G.localStorage.getItem('senda_cam_sigue') !== '0'; } catch (e) { }
+    var S = { on: on, c: null, k: 0, mira: null, fin: false, P: new V3(), L: new V3(), listo: false };
+    S.enfocar = function (c) { S.c = c && !c.jugador ? c : null; S.mira = null; S.hueco = -1; };
+    // Dónde ponerse: detrás y a un lado del que actúa; si una pared o una lona se mete entre la cámara y él, más cerca, al otro lado
+    // o por encima. Elige cada cuarto de segundo y no cambia de hueco mientras el actual siga libre (sin saltos de un lado a otro).
+    var HUECOS = [[5.5, 1.6, 2.8], [5.5, -1.6, 2.8], [4, 1.2, 2.4], [4, -1.2, 2.4], [3.6, 0.6, 5], [2.6, 0.8, 1.9], [2.6, -0.8, 1.9], [1.6, 0.4, 1.7]];
+    S.hueco = -1; var revisa = 0;
+    function libre(cajas, ojo, P) { for (var i = 0; i < cajas.length; i++) { var q = cajas[i]; if (q.transparente) continue; if (dentro(P, q, 0.25) || (!dentro(ojo, q) && cortaCaja(ojo, P, q))) return false; } return !(o.tapaVista && o.tapaVista(ojo, P)); }
+    function sitio(A, d, sd, h) { var D = A.clone().addScaledVector(d, -h[0]).addScaledVector(sd, h[1]); D.y += h[2]; return D; }
+    function puesto(cajas, c, A, d, sd, dt) {
+      var ojo = { x: A.x, y: A.y + 1.5, z: A.z };
+      if (S.hueco >= 0 && (revisa -= dt) > 0) return sitio(A, d, sd, HUECOS[S.hueco]);
+      revisa = 0.25;
+      if (S.hueco >= 0 && libre(cajas, ojo, sitio(A, d, sd, HUECOS[S.hueco]))) return sitio(A, d, sd, HUECOS[S.hueco]);
+      for (var i = 0; i < HUECOS.length; i++) { var P = sitio(A, d, sd, HUECOS[i]); if (libre(cajas, ojo, P)) { S.hueco = i; return P; } }
+      S.hueco = HUECOS.length - 1; return sitio(A, d, sd, HUECOS[S.hueco]); }
+    S.alternar = function () { S.on = !S.on; try { G.localStorage.setItem('senda_cam_sigue', S.on ? '1' : '0'); } catch (e) { } return S.on; };
+    S.tick = function (dt) {
+      var api = o.api(), c = S.c, quiere = api && S.on && c && c.obj && c.obj.visible !== false && !S.fin ? 1 : 0;
+      if (quiere) { var A = c.obj.position, M = S.mira;
+        if (!M) { var r = api.combatientes.filter(function (x) { return x.bando !== c.bando && x.activo && !x.muerto; }).map(function (x) { return api.pos(x); })
+            .sort(function (p, q) { return Math.hypot(p.x - A.x, p.z - A.z) - Math.hypot(q.x - A.x, q.z - A.z); })[0];
+          M = r ? new V3(r.x, r.y, r.z) : (o.mirarPorDefecto || new V3(0, 0, 0)); }
+        var d = new V3(M.x - A.x, 0, M.z - A.z); if (d.lengthSq() < 0.01) d.set(0, 0, -1); d.normalize(); var sd = new V3(-d.z, 0, d.x);
+        var D = puesto(api.cajas || [], c, A, d, sd, dt); var Lk = A.clone().lerp(M, 0.3); Lk.y = A.y + 1 + (M.y - A.y) * 0.3;
+        if (!S.listo || S.k < 0.02) { S.P.copy(D); S.L.copy(Lk); S.listo = true; } else { S.P.lerp(D, 1 - Math.exp(-dt * KP)); S.L.lerp(Lk, 1 - Math.exp(-dt * KM)); } }
+      S.k += (quiere - S.k) * (1 - Math.exp(-dt * KE)); if (!quiere && S.k < 0.01) { S.k = 0; return 0; }
+      var w = o.vista(), P0 = o.cam.position.clone(), L0 = P0.clone().add(new V3(-Math.sin(w.yaw) * Math.cos(w.pitch), Math.sin(w.pitch), -Math.cos(w.yaw) * Math.cos(w.pitch)).multiplyScalar(10)), e = S.k * S.k * (3 - 2 * S.k);
+      o.cam.position.lerpVectors(P0, S.P, e); o.cam.lookAt(L0.lerp(S.L, e)); return e; };
+    return S;
   }
 
   return {
     VERSION: VERSION, usarReglas: usarReglas,
     nucleo: { huidaDiagonal: huidaDiagonal, LOCALIZACIONES: LOCALIZACIONES, ZONA: ZONA, NOMBRE_LOC: NOMBRE_LOC, CADENCIA: CADENCIA, COBERTURA: COBERTURA, localizacion: localizacion, crearPV: crearPV, nivelPV: nivelPV, restoPV: restoPV, textoPV: textoPV, aplicarDanio: aplicarDanio, curar: curar, exitosDe: exitosDe, efectoPifia: efectoPifia, resolverAtaque: resolverAtaque, exitosNecesarios: exitosNecesarios, ordenar: ordenar, evasivo: evasivo, decidir: decidir, perfilCompleto: perfilCompleto, combatiente: combatiente },
     espacio: { caja: caja, cortaCaja: cortaCaja, tapa: tapa, cobertura: cobertura, marcarCajas: marcarCajas, generarPuestos: generarPuestos },
+    escena: { CLIP: CLIP, animador: animador, camara: camaraSigue },
     iniciar: iniciar
   };
 });

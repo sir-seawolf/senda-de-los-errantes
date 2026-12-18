@@ -1,0 +1,17 @@
+{
+  "id": "luis",
+  "nombre": "Luis (Robogato)",
+  "fuente": "BlogCapitulos/System/DOSSIER_PERSONAJES.md («Robogato (Luis / DummyBot)») y caps. 23, 33 y 38",
+  "personalidad": "Tranquilo, leal, observador, irónicamente poético sin pretenderlo. Explorador, reconocimiento, análisis y sistemas. El color de sus ojos dice más de su estado que sus palabras.",
+  "relaciones": {
+    "miguel": "amigo del protagonista",
+    "hestia": "nodo de la colmena que mantiene el Teseo"
+  },
+  "objetivos": [
+    "Vigilar el estado del Teseo",
+    "Acompañar a quien se lo pida"
+  ],
+  "actitudInicial": null,
+  "conocimientos": [],
+  "notasDirector": "Ojos: verde al evaluar con preocupación (cap. 23), amarillo tenue un instante al reconocer (cap. 33). Cuerpo de la visita: a3/luis.glb con su rutina del comedor."
+}

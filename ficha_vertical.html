@@ -99,7 +99,7 @@
         <div class="hd" style="text-align:left;">PV/nivel</div>
         <div class="v" id="vL">0</div><div class="v" id="vM">0</div><div class="v" id="vG">0</div>
       </div>
-      <div class="note">PV/nivel = (A+C+F)/6, igual en los 3 niveles. Total = <span id="vT">0</span>. Desbordamiento: impacto único ≥ PV base (cabeza/extremidad) o ≥ PV base×2 (torso) → muerte (cabeza/torso) o desmembramiento (extremidad). Carga libre ≤(F+C)/4 = <span id="cL">0</span>.</div>
+      <div class="note">PV/nivel = (A+C+F)/6, igual en los 3 niveles. Total = <span id="vT">0</span>. Desbordamiento: impacto único ≥ PV base (cabeza/extremidad) o ≥ PV base×2 (torso) → muerte (cabeza/torso) o desmembramiento (extremidad). Carga libre ≤(F+C)/4 = <span id="cL">0</span>, máx. (F+C)/2 = <span id="cM">0</span>.</div>
       <h2>Combate</h2>
       <table class="skilltbl"><colgroup><col><col class="c-num"><col class="c-num"><col class="c-num"><col class="c-num"></colgroup>
         <tr><th class="skill-h">Habilidad</th><th>Bas</th><th>Apr</th><th>Mod</th><th>Tot</th></tr>
@@ -189,7 +189,7 @@ function calc(){
   vL.textContent=pv;vM.textContent=pv;vG.textContent=pv;
   vT.textContent=vidaOk?(pv*3):'';
   document.getElementById('dinero').textContent=filled('I')?(num('I')*100)+' PC':'';
-  cL.textContent=filled('F','C')?round((num('F')+num('C'))/4):'';
+  cL.textContent=filled('F','C')?round((num('F')+num('C'))/4):''; document.getElementById('cM').textContent=filled('F','C')?round((num('F')+num('C'))/2):'';
   CATS.forEach((cat,ci)=>{
     const ok=filled(...cat.deps);
     const base=ok?cat.base():'';

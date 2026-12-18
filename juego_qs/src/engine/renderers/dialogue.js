@@ -8,7 +8,7 @@
 // Deliberadamente mínimo (punto 20 del encargo: "no crear un motor de
 // diálogo gigante"): sin árboles infinitos. El nodo actual sí se guarda para
 // que recargar la página no reinicie una conversación ni reaplique su efecto.
-import { cargarEscena, ejecutarInteraccion, aplicarConsecuencias, cumpleRequisitos } from "../sceneEngine.js";
+import { cargarEscena, ejecutarInteraccion, aplicarConsecuencias, cumpleRequisitos, prepararPnjEscena } from "../sceneEngine.js";
 import { obtenerJugador, obtenerProgresoEscena, obtenerRuntimeEscena, guardarRuntimeEscena, limpiarRuntimeEscena } from "../../gameState.js";
 import { rutaAsset } from "../moduleLoader.js";
 
@@ -17,8 +17,16 @@ function nombreDeHablante(speaker) {
   return speaker;
 }
 
+// Texto del nodo según lo que sabe, recuerda o siente el PNJ en ese momento
+// (`variants`, primera que cumple). Se decide antes de aplicar la
+// consecuencia del nodo, para que lo aprendido al entrar no se anticipe.
+export function textoDeNodo(nodo) {
+  return (nodo.variants || []).find(cumpleRequisitos)?.text ?? nodo.text;
+}
+
 export async function montarDialogo(container, escenaId) {
   const escena = await cargarEscena(escenaId);
+  await prepararPnjEscena(escena);
   const wrap = document.createElement("div");
   wrap.className = "narrativa dialogo-wrap";
   const fondoStyle = escena.background ? `background-image:url('${rutaAsset(escena.background)}')` : "";
@@ -38,11 +46,14 @@ export async function montarDialogo(container, escenaId) {
   }
 
   function renderNodo(nodoId, nodo, { reanudando = false } = {}) {
+    // Al reanudar se conserva el texto que ya se mostró, guardado con el nodo.
+    const guardadoNodo = reanudando ? obtenerRuntimeEscena(escenaId, "dialogue") : null;
+    const texto = guardadoNodo?.nodeId === nodoId && guardadoNodo.text ? guardadoNodo.text : textoDeNodo(nodo);
     if (nodo.consequence && !reanudando) aplicarConsecuencias(nodo.consequence, "player", { onTexto: () => {} });
-    guardarRuntimeEscena(escenaId, "dialogue", { nodeId: nodoId });
+    guardarRuntimeEscena(escenaId, "dialogue", { nodeId: nodoId, text: texto });
     caja.innerHTML = `
       <div class="dialogo-hablante">${nombreDeHablante(nodo.speaker)}</div>
-      <div class="dialogo-texto">${nodo.text}</div>
+      <div class="dialogo-texto">${texto}</div>
       <div class="dialogo-opciones" id="dialogo-opciones"></div>
     `;
     const opcionesEl = caja.querySelector("#dialogo-opciones");
@@ -79,10 +90,14 @@ export async function montarDialogo(container, escenaId) {
       btn.className = "dialogo-opcion";
       btn.textContent = c.label;
       btn.addEventListener("click", () => {
-        if (c.next) return irANodo(c.next);
+        // Una opción puede aplicar su consecuencia y seguir a otro nodo (pagar y escuchar).
+        if (c.next) {
+          if (c.consequence) aplicarConsecuencias(c.consequence, "player", { onTexto: () => {}, escena });
+          return irANodo(c.next);
+        }
         if (c.consequence) {
           if (c.consequence.transition) limpiarRuntimeEscena(escenaId, "dialogue");
-          aplicarConsecuencias(c.consequence, "player", { onTexto: () => {} });
+          aplicarConsecuencias(c.consequence, "player", { onTexto: () => {}, escena });
         }
       });
       opcionesEl.appendChild(btn);

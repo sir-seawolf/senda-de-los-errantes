@@ -63,6 +63,13 @@ function escalaOrbital(){
   }
   return true
  }
+ // Reanudar un viaje guardado: atracado en el muelle sin repetir el descenso.
+ function aterrizar(){
+  if(landed)return true
+  if(!prepare())return false
+  route=[];p.copy(pad);vel.setScalar(0);ship.quaternion.set(0,1,0,0);landed=true
+  return true
+ }
  function walk(on){
   if(!landed||(!on&&!near()))return false
   walking=on;keys.clear();center=true
@@ -98,6 +105,6 @@ function escalaOrbital(){
   const d=gate.clone().sub(p).applyQuaternion(ship.quaternion.clone().invert())
   return (error?error+' · ':'')+'Baliza '+Math.round(d.length())+' m · '+(d.x<0?'←':'→')+Math.round(Math.abs(d.x))+' '+(d.y<0?'↓':'↑')+Math.round(Math.abs(d.y))+(d.z>0?' detrás':'')
  }
- return {steelfang,prepare,assist,step,walk,stroll,reset,hint,stats,near,get landed(){return landed},get walking(){return walking},get guiding(){return !!route.length}}
+ return {steelfang,prepare,assist,aterrizar,step,walk,stroll,reset,hint,stats,near,get landed(){return landed},get walking(){return walking},get guiding(){return !!route.length}}
 }
 const basicLane=M.green,destino=escalaOrbital()

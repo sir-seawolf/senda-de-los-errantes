@@ -9,6 +9,9 @@
     "bishop",
     "salim"
   ],
+  "npcs": [
+    "chafry"
+  ],
   "introText": "Una operadora de CHAFRY responde con demasiada rapidez. La forma de plantear el contacto decidirá qué clase de respuesta prepara la corporación.",
   "choices": [
     {
@@ -26,9 +29,6 @@
       "trigger": {
         "choice": "ofrecer"
       },
-      "requiresFlags": [
-        "vigilados_por_chafry"
-      ],
       "onAlways": {
         "setFlags": [
           "chafry_resuelto",
@@ -45,16 +45,19 @@
         "registerDecision": "CHAFRY ya había identificado al grupo por las cámaras y convirtió la oferta en una emboscada preparada.",
         "text": "La operadora pronuncia vuestros nombres sin que nadie se los haya dado. Las cámaras del edificio de Arthur ya hicieron su trabajo. La oferta sigue en pie, pero la reunión está preparada de antemano y no para negociar.",
         "transition": "captura_transporte"
-      }
+      },
+      "npcKnows": [
+        {
+          "npc": "chafry",
+          "id": "grupo.identidad"
+        }
+      ]
     },
     {
       "id": "sondear_vigilados",
       "trigger": {
         "choice": "investigar"
       },
-      "requiresFlags": [
-        "vigilados_por_chafry"
-      ],
       "onAlways": {
         "setFlags": [
           "chafry_resuelto",
@@ -71,7 +74,13 @@
         "registerDecision": "La vigilancia de CHAFRY identificó al grupo antes del sondeo y facilitó el envío del asesino.",
         "text": "Ocultáis la posición de la llamada, pero no vuestra identidad: la operadora ya tiene las imágenes del edificio de Arthur. CHAFRY corta la comunicación y pone en marcha una respuesta física con un culpable prefabricado.",
         "transition": "decision_arthur"
-      }
+      },
+      "npcKnows": [
+        {
+          "npc": "chafry",
+          "id": "grupo.identidad"
+        }
+      ]
     },
     {
       "id": "ofrecer_chip",
@@ -109,5 +118,6 @@
         "transition": "decision_arthur"
       }
     }
-  ]
+  ],
+  "gmNotes": "Quickstart vigente, Escena 3C y RELOJ DE CHAFRY: grabados al entrar en el piso; a las +16 h Chafry cruza las cintas y obtiene sus identidades. La operadora solo usa los nombres si Chafry ya los sabe (npcKnows chafry grupo.identidad), lo aprenda por el reloj o por un contacto anterior."
 }

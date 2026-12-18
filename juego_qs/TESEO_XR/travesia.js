@@ -15,19 +15,32 @@ function transporte({acceso,crear,alSalir}){
  function resume(){
   vehiculo.endRound();vehiculo.keys.clear();audioA5.viaje(true);paint()
  }
- function preload(){
-  if(!pending){
-   pending=estacionEP(vehiculo,boardAgain,memory)
-   // Anticipar la luz del rig para compilar exactamente el perfil del paseo.
-   const preview=fill.clone()
-   pending.world.add(preview)
-   try{r.compile(pending.world,cam)}finally{pending.world.remove(preview)}
+ // Precarga en tres etapas, una por fotograma durante el descenso guiado:
+ // construir, compilar y calentar (subir texturas con un render diminuto).
+ let etapa=0,calor=null
+ function precargar(){
+  const stats=vehiculo.destino.stats,t=performance.now()
+  // Anticipar la luz del rig para compilar exactamente el perfil del paseo.
+  const conLuz=fn=>{const preview=fill.clone();pending.world.add(preview);try{fn()}finally{pending.world.remove(preview)}}
+  if(!pending){pending=estacionEP(vehiculo,boardAgain);etapa=1;stats.estacionMs=+(performance.now()-t).toFixed(1);return false}
+  if(etapa===1){conLuz(()=>r.compile(pending.world,cam));etapa=2;stats.compilarMs=+(performance.now()-t).toFixed(1);return false}
+  if(etapa===2){
+   if(!r.xr.isPresenting){
+    calor??=new T.WebGLRenderTarget(8,8)
+    const previo=r.getRenderTarget()
+    conLuz(()=>{r.setRenderTarget(calor);r.render(pending.world,cam)})
+    r.setRenderTarget(previo)
+   }
+   etapa=3;stats.calentarMs=+(performance.now()-t).toFixed(1)
   }
+  return true
+ }
+ function preload(){
+  while(!precargar());
   return pending
  }
- const memory=[false,false]
  function restore(){
-  pending?.dispose();pending=null
+  pending?.dispose();pending=null;etapa=0
   if(!station)return
   entrada.display(false);setMenu(false);start=null;keys.clear()
   for(const node of [rig,wrist,entrada.brace])if(node)scene.add(node)
@@ -41,7 +54,8 @@ function transporte({acceso,crear,alSalir}){
   if(vehiculo.destino.walk(false)){restore();perfil='atracado';paint()}
  }
  function disembark(){
-  try{station=preload();pending=null}catch(e){pending?.dispose();pending=null;console.warn(e);$('navEP').textContent='Error en el muelle · reintentar o salir';return}
+  const t0=performance.now()
+  try{station=preload();pending=null;etapa=0}catch(e){pending?.dispose();pending=null;console.warn(e);$('navEP').textContent='Error en el muelle · reintentar o salir';return}
   saved={p:rig.position.clone(),q:rig.quaternion.clone(),c:cam.quaternion.clone(),eye:cam.position.clone(),disabled:[]}
   for(const el of $('xrbar').querySelectorAll('button,select')){
    if(!el.disabled&&!el.closest('fieldset')&&!['comfort','height','stats','options','mapa'].includes(el.id)){saved.disabled.push(el);el.disabled=true}
@@ -53,6 +67,38 @@ function transporte({acceso,crear,alSalir}){
   if(!session)cam.rotation.set(-.08,0,0,'YXZ')
   rig.updateMatrixWorld(true);move(47.1,6);rig.updateMatrixWorld(true)
   $('a3bar').style.visibility='';audioA5.viaje(false);paint()
+  vehiculo.destino.stats.desembarcoMs=+(performance.now()-t0).toFixed(1)
+ }
+ // Viaje guardado: atracado en EP-7 o a pie en la estación. Fin SIM o bajar lo borran.
+ const CLAVE='teseo.viaje.1'
+ let reanudando=false
+ function guardar(){
+  if(reanudando)return
+  try{
+   if(perfil==='ep7'&&station){const p=head();localStorage.setItem(CLAVE,JSON.stringify({v:1,perfil,lugar:station.place(),pos:[+p.x.toFixed(2),+p.z.toFixed(2),+rig.rotation.y.toFixed(3)]}))}
+   else if(perfil==='atracado')localStorage.setItem(CLAVE,JSON.stringify({v:1,perfil}))
+   else localStorage.removeItem(CLAVE)
+  }catch{}
+ }
+ function reanudar(){
+  let v=null
+  try{v=JSON.parse(localStorage.getItem(CLAVE))}catch{}
+  if(!['atracado','ep7'].includes(v?.perfil)||!enter())return false
+  reanudando=true
+  try{
+   vehiculo.launch();perfil='pilotaje'
+   if(!vehiculo.destino.aterrizar()){reanudando=false;park();return false}
+   perfil='atracado';paint()
+   if(v.perfil==='ep7'){
+    disembark()
+    if(station&&Array.isArray(v.pos)&&v.pos[1]>23)station.prepare()
+    if(station&&Array.isArray(v.pos)&&station.valid(v.pos[0],v.pos[1])){
+     move(v.pos[0],v.pos[1]);rig.rotation.y=v.pos[2];rig.updateMatrixWorld(true)
+    }
+   }
+  }finally{reanudando=false}
+  guardar()
+  return true
  }
  function rows(){
   return [['EP-7 · '+station.place(),()=>{}],['Mapa',()=>mapOpen=true],[station.notice()||station.context()[0],launch],
@@ -71,7 +117,7 @@ function transporte({acceso,crear,alSalir}){
  }
  function leave(force=false){
   if(perfil==='exploracion'||(!force&&perfil!=='estacionado'))return false
-  restore();vehiculo.park();vehiculo.keys.clear();perfil='exploracion';tools.hidden=true
+  restore();vehiculo.park();vehiculo.keys.clear();perfil='exploracion';tools.hidden=true;guardar()
   $('a3bar').style.visibility='';keys.clear();alSalir()
   return true
  }
@@ -85,6 +131,7 @@ function transporte({acceso,crear,alSalir}){
   vehiculo.launch();perfil='pilotaje';paint()
  }
  function paint(){
+  guardar()
   const parked=perfil==='estacionado'
   tools.replaceChildren(parked?'SIMULADOR · Estacionado · gatillo derecho / izquierdo · ':'SIM · WASD · Q/E giro · R/F altura · Espacio freno · ')
   function add(text,fn){
@@ -163,7 +210,7 @@ function transporte({acceso,crear,alSalir}){
    else launch()
   })
  }
- let old=[],guardY=false
+ let old=[],guardY=false,guardado=0
  function tick(t,frame){
   if(perfil==='exploracion'){prev=t;return false}
   const dt=Math.max(0,Math.min(.05,(t-prev)/1000));prev=t
@@ -176,6 +223,7 @@ function transporte({acceso,crear,alSalir}){
    drive(t)
    if(!station)return true
    station.update(dt);audioA5.update(t)
+   if(t-guardado>2000){guardado=t;guardar()}
    const btn=$('epAction'),msg=station.notice()||station.context()[0]
    if(btn)btn.hidden=msg.endsWith('Plano')
    if(btn&&btn.textContent!==msg)btn.textContent=msg
@@ -192,8 +240,8 @@ function transporte({acceso,crear,alSalir}){
   }
   if(perfil==='exploracion')return false
   vehiculo.render(t,frame,dt,perfil==='estacionado'||perfil==='atracado',session,pad)
-  if(vehiculo.destino.guiding&&!pending&&vehiculo.ship.position.z< -100){
-   try{preload()}catch(e){pending?.dispose();pending=null;console.warn(e);park();return true}
+  if(vehiculo.destino.guiding&&etapa<3&&vehiculo.ship.position.z< -100){
+   try{precargar()}catch(e){pending?.dispose();pending=null;etapa=0;console.warn(e);park();return true}
   }
   if(perfil==='pilotaje'&&vehiculo.destino.landed){perfil='atracado';paint()}
   const info=tools.querySelector('#navEP')
@@ -201,7 +249,7 @@ function transporte({acceso,crear,alSalir}){
   if(info&&info.textContent!==text)info.textContent=text
   return true
  }
- return {train,resume,rows,get station(){return station},enter,leave,launch,park,tick,get perfil(){return perfil},get vehiculo(){return vehiculo}}
+ return {train,resume,reanudar,rows,get station(){return station},enter,leave,launch,park,tick,get perfil(){return perfil},get vehiculo(){return vehiculo}}
 }
 
 function rutaHangar(){

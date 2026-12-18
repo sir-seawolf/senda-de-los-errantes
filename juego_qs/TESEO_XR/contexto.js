@@ -1,10 +1,23 @@
 // Definiciones independientes de las instancias de Three y del guardado.
 const fichasA12={
  taza_teseo:{nombre:'Taza del Teseo',detalle:'Esmalte con el emblema de la nave.',contenidos:[
-  {tipo:'capítulo',titulo:'7 · Ruinas y sombras',url:'https://elpeciodeseawolf.blogspot.com/2025/10/ruinas-y-sombras.html'}]},
+  {id:'recuerdo.cap07',tipo:'capítulo',titulo:'7 · Ruinas y sombras',url:'https://elpeciodeseawolf.blogspot.com/2025/10/ruinas-y-sombras.html',
+   clase:'canonico',fuente:'Blog · cap. 7 «Ruinas y sombras»'}]},
  vaso:{nombre:'Vaso',detalle:'Vaso de la mesa del comedor.'},
  termo:{nombre:'Termo',detalle:'Tapón con cierre. Utilizar alterna entre abierto y cerrado.'},
- consola:{nombre:'Consola del comedor',detalle:'Cubierta inferior · paso del comedor al pasillo.'}
+ consola:{nombre:'Consola del comedor',detalle:'Cubierta inferior · paso del comedor al pasillo.',contenidos:[
+  {id:'aventura.predator1',modalidad:'aventura',tipo:'aventura',titulo:'PREDATOR I',url:'p1.html?origen=teseo'}]},
+ 'ep7.carga':{nombre:'Carga del almacén',detalle:'Repuestos, cajas del Vertedero y piezas para la Mecha.'}
+}
+// Sistema de recuerdos (docs/SISTEMA_RECUERDOS.md): antes de entrar se dice qué es.
+// Misma salida y retorno para recuerdos y aventuras; cada modalidad conserva su estado.
+// Navegación a otra página del sitio; sustituible en pruebas.
+let salirA=url=>location.assign(new URL(url,location.href))
+function claseRecuerdo(c){
+ if(c.modalidad==='aventura')return 'Aventura experimental · sin efectos oficiales · su progreso se guarda en la propia aventura'
+ if(c.clase==='canonico'&&c.fuente)return 'Acontecimiento canónico · '+c.fuente
+ if(c.clase==='alternativo')return 'Experiencia alternativa · tus decisiones no reescriben la historia'
+ return 'Clasificación pendiente'
 }
 const modosA2=['cerrada','abierta','bloqueada','averiada','acceso restringido']
 function estadoInteractivo(id,defaults){
@@ -40,7 +53,7 @@ function conectarContexto(api,door,consoleModel){
  document.querySelector('#xrbar').prepend(panel)
  const term=estadoInteractivo('comedor.termo',{abierto:false})
  const port=puertaInteractiva('comedor.paso',()=>cerca(.53,.82))
- let focus=null,info='',last=0,progress=0,requested=0
+ let focus=null,info='',last=0,progress=0,requested=0,pendiente=null
  function cerca(dx=1.95,dz=1.8){
   const p=head()
   return deck===0&&Math.abs(p.x-door.x)<dx&&Math.abs(p.z-door.z)<dz
@@ -54,7 +67,7 @@ function conectarContexto(api,door,consoleModel){
   if(!session)entrada.display(true)
   if(session){contextoXR=true;setMenu(true)}
  }
- function cerrar(){focus=null;info='';contextoXR=false;render();if(menuOpen)setMenu(false)}
+ function cerrar(){focus=null;info='';pendiente=null;contextoXR=false;render();if(menuOpen)setMenu(false)}
  function choices(){
   if(!focus)return []
   const f=fichasA12[focus]
@@ -71,14 +84,27 @@ function conectarContexto(api,door,consoleModel){
     term.cambiar('utilizar',{abierto:!term.data.abierto});say(term.data.abierto?'Termo abierto':'Termo cerrado')
    }])
    if(!session)list.push([api.active?'Depositar':'Agarrar',()=>{api.toggle(focus);render()}])
-   for(const c of f.contenidos||[])list.push([c.tipo+' '+c.titulo,()=>{
-    if(c.url&&new URL(c.url,location.href).protocol==='https:'){
-     if(session){say('Sal de VR para leer en el navegador');return}
-     window.open(c.url,'_blank','noopener,noreferrer')
-    }else say(c.texto||c.titulo)
-   }])
   }
+  if(pendiente)return [['Entrar · '+pendiente.titulo,()=>entrar(pendiente)],['Cancelar',()=>{pendiente=null;say('')}],['Cerrar panel',cerrar]]
+  for(const c of f.contenidos||[])list.push([c.tipo+' '+c.titulo,()=>{pendiente=c;say(claseRecuerdo(c))}])
   return [...list,['Cerrar panel',cerrar]]
+ }
+ // Entrar en un recuerdo: guardar el punto de retorno y abrir el destino.
+ function entrar(c){
+  pendiente=null
+  const say=text=>{info=text;render()}
+  const modalidad=c.modalidad||'recuerdo',aventura=modalidad==='aventura'
+  const evento=accion=>window.dispatchEvent(new CustomEvent('senda:evento',{detail:{tipo:modalidad,id:c.id,accion,clase:aventura?'experimental':c.clase||'pendiente',objeto:focus}}))
+  // Recuerdos: web https en otra pestaña. Aventuras: página del propio sitio, misma pestaña.
+  const web=c.url&&(aventura||new URL(c.url,location.href).protocol==='https:')
+  if(!web&&!c.texto){evento('ausente');say('Destino no disponible · '+c.titulo);return}
+  if(web&&session){say(aventura?'Sal de VR para empezar la aventura':'Sal de VR para leer en el navegador');return}
+  const p=head()
+  try{localStorage.setItem('teseo.retorno.1',JSON.stringify({v:1,modalidad,origen:'nave',objeto:focus,[modalidad]:c.id,zona:rooms[index][0],pos:[+p.x.toFixed(2),+p.z.toFixed(2)],rot:+rig.rotation.y.toFixed(3)}))}catch{}
+  evento('entrar')
+  if(aventura)salirA(c.url)
+  else if(web)window.open(c.url,'_blank','noopener,noreferrer')
+  else say(c.texto)
  }
  function title(){return focus==='consola'?'Puerta · '+port.modo:fichasA12[focus]?.nombre||''}
  function render(){
@@ -132,6 +158,14 @@ function conectarContexto(api,door,consoleModel){
   rig.updateMatrixWorld(true);cam.lookAt(6,1,3.15);mostrar('consola')
  }
  button.after(shortcut)
+ // Volver de un recuerdo al mismo lugar, con la ficha del objeto delante.
+ if(new URLSearchParams(location.search).get('zona')==='retorno'&&!session){
+  try{
+   const v=JSON.parse(localStorage.getItem('teseo.retorno.1'))
+   const i=rooms.findIndex(a=>a[0]===v?.zona)
+   if(i>=0){visit(i);move(v.pos[0],v.pos[1]);rig.rotation.set(0,v.rot,0);rig.updateMatrixWorld(true);if(fichasA12[v.objeto])mostrar(v.objeto)}
+  }catch{}
+ }
  if(new URLSearchParams(location.search).get('zona')==='comedor'&&!session){
   visit(rooms.findIndex(a=>a[0]==='com'));rig.rotation.set(0,0,0);move(5.04,5.97)
   rig.updateMatrixWorld(true);cam.lookAt(2.4,1,2.55)
@@ -140,5 +174,5 @@ function conectarContexto(api,door,consoleModel){
  api.refresh=render
  door.contextual=true
  render();update(performance.now())
- return {target,update,wristRows,mostrar,port,door,orden,api}
+ return {target,update,wristRows,mostrar,port,door,orden,api,fichas:fichasA12,foco:()=>focus,salir(f){salirA=f}}
 }

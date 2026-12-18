@@ -1,0 +1,16 @@
+{
+  "id": "hestia",
+  "nombre": "Hestia",
+  "fuente": "BlogCapitulos/System/nota_canon_Teseo_Hestia_Becky.md y DOSSIER_PERSONAJES.md",
+  "personalidad": "Nodo de la colmena de PD. No habla con nadie: se manifiesta en luces, patrones y sistemas que responden justo a tiempo. Actúa, no declara que actúa. Dirige a los PD en reparaciones continuas, de fondo.",
+  "relaciones": {
+    "becky": "voz de a bordo del Teseo mientras se completa la transición",
+    "pd": "colmena que administra"
+  },
+  "objetivos": [
+    "Mantener el Teseo en marcha y mejorándolo poco a poco a través de los PD"
+  ],
+  "manifestacion": "Sistemas que controla: paneles, luces y puertas. Nunca una réplica hablada.",
+  "actitudInicial": null,
+  "conocimientos": []
+}

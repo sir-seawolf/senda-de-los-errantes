@@ -1,0 +1,14 @@
+{
+  "id": "achates",
+  "nombre": "Achates (PD-2)",
+  "fuente": "BlogCapitulos/cap_23_La_colmena_emergente.md y DOSSIER_PERSONAJES.md («Los PD»)",
+  "personalidad": "El que acompaña. El que ejecuta sin preguntar. En un panel de distribución desconecta, prueba, sustituye lo quemado de la caja de recambios y vuelve a conectar: un ciclo limpio, sin pausa. Sin confirmación verbal, sin luces.",
+  "relaciones": {
+    "argos": "PD-1, la otra unidad comprada en DP9",
+    "hestia": "nodo de la colmena"
+  },
+  "objetivos": [],
+  "actitudInicial": null,
+  "conocimientos": [],
+  "notasDirector": "Robot humanoide de servicio, gris metálico apagado. Cuerpo provisional: assets/3d/pd_pequeno.glb."
+}

@@ -950,7 +950,7 @@ function renderStatsDerivados(){
   const almaAccesible = Math.floor(humanidad/10);
   box.innerHTML = `
     <div><b>PV base:</b> ${vida} PV (Sano/Herido/Tullido — redondeo hacia arriba)</div>
-    <div><b>Carga sin penalización:</b> ${carga} vol</div>
+    <div><b>Carga sin penalización:</b> ${carga} vol · <b>máxima</b> (−20): ${Math.ceil((F+C)/2)} vol</div>
     <div><b>Humanidad:</b> ${humanidad}</div>
     <div><b>Alma total:</b> ${alma}${iniciado ? ' (Iniciado)' : ''} — accesible máx.: ${Math.min(alma, almaAccesible)}</div>
     <div><b>Salud Mental:</b> 100 (referencia de trauma 100)</div>

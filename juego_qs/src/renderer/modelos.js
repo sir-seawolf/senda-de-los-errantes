@@ -125,3 +125,42 @@ export function crearBibliotecaModelos({ THREE, GLTFLoader, SkeletonUtils = null
 
   return { instanciar, paquete, paqueteDe, manifiesto: leerManifiesto };
 }
+
+// ---- Skins y armadura modular (assets/3d/skins/, armadura_<cuerpo>.glb: tools/build_armadura_modular.mjs) ----
+
+/** Pone la imagen `textura` (THREE.Texture) en los materiales «cuerpo_skin» de esta figura sin tocar a las demás. */
+export function ponerSkin(escena, textura) {
+  escena?.traverse?.(o => {
+    if (!o.isMesh || !o.material || o.material.name !== 'cuerpo_skin') return;
+    if (!o.userData.skinPropia) { o.material = o.material.clone(); o.userData.skinPropia = true; }
+    o.material.map = textura; o.material.needsUpdate = true;
+  });
+}
+
+/**
+ * Engancha al esqueleto de un cuerpo ya instanciado las piezas de su armadura modular (mismo esqueleto, huesos por
+ * nombre). La geometría se comparte; cada figura lleva sus propios materiales para poder teñirlos.
+ * Devuelve { grupos: Map(nombre → Group), ver(nombres), tintar(paleta) }.
+ */
+export function vestirPiezas(THREE, escenaCuerpo, escenaArmadura) {
+  let cuerpo = null; escenaCuerpo.traverse(o => { if (!cuerpo && o.isSkinnedMesh && o.name === 'cuerpo') cuerpo = o; });
+  if (!cuerpo) throw new Error('el cuerpo no tiene malla «cuerpo»');
+  const porNombre = new Map(cuerpo.skeleton.bones.map(b => [b.name, b]));
+  const raiz = cuerpo.parent, grupos = new Map(), materiales = new Map();
+  escenaArmadura.traverse(o => {
+    if (!o.isSkinnedMesh) return;
+    const nombreGrupo = o.parent?.name; if (!nombreGrupo) return;
+    if (!grupos.has(nombreGrupo)) { const g = new THREE.Group(); g.name = nombreGrupo; g.visible = false; raiz.add(g); grupos.set(nombreGrupo, g); }
+    const huesos = o.skeleton.bones.map(b => { const h = porNombre.get(b.name); if (!h) throw new Error(`hueso ${b.name} no está en el cuerpo`); return h; });
+    if (!materiales.has(o.material.name)) materiales.set(o.material.name, o.material.clone());
+    const m = new THREE.SkinnedMesh(o.geometry, materiales.get(o.material.name)); m.name = o.name; m.frustumCulled = false;
+    grupos.get(nombreGrupo).add(m);
+    m.bind(new THREE.Skeleton(huesos, o.skeleton.boneInverses), cuerpo.bindMatrix);
+  });
+  return {
+    grupos,
+    ver(nombres) { const s = new Set(nombres); grupos.forEach((g, n) => { g.visible = s.has(n); }); },
+    /** paleta: { blindaje: '#rrggbb', mecanica, correaje, visor } por nombre de material; lo que falte no cambia. */
+    tintar(paleta = {}) { materiales.forEach((mat, n) => { if (paleta[n]) mat.color.set(paleta[n]); if (n === 'visor' && paleta.visor) mat.emissive.set(paleta.visor); }); },
+  };
+}

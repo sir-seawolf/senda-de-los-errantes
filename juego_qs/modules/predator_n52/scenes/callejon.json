@@ -20,7 +20,10 @@
       "id": "mirar_cuerpo_repetido",
       "trigger": { "verb": "MIRAR", "zone": "cuerpo" },
       "requiresFlags": ["cuerpo_examinado"],
-      "onAlways": { "text": "Ya lo has examinado. Un disparo limpio, colocado. Le han ejecutado." }
+      "onAlways": {
+        "text": "El hombre sigue inmóvil. Ves heridas en la cabeza y en el pecho.",
+        "ifKnown": { "id": "arthur.diagnostico", "text": "Ya lo has examinado. Un disparo limpio, colocado. Le han ejecutado." }
+      }
     },
     {
       "id": "mirar_cuerpo",
@@ -30,7 +33,6 @@
       "delegationTitle": "¿Quién investiga al hombre caído?",
       "roll": {
         "skill": "Diagnóstico",
-        "fallbackSkill": "Percepción",
         "difficulty": -10,
         "difficultyLabel": "Difícil",
         "label": "Examinar el cuerpo",
@@ -38,11 +40,12 @@
       },
       "onSuccess": {
         "setFlags": ["cuerpo_examinado"],
+        "learn": ["arthur.diagnostico"],
         "discoverClues": ["La muerte fue un disparo limpio y profesional: una ejecución, no un atraco."],
         "text": "No es un robo que salió mal. El disparo es limpio, colocado. A este hombre lo han ejecutado. En el puño aprieta un chip pequeño, de un tipo que no reconoces — no encaja en ninguna ranura común."
       },
       "onFailure": {
-        "setFlags": ["cuerpo_examinado"],
+        "setFlags": ["cuerpo_examinado", "diagnostico_arthur_fallido"],
         "text": "La sangre y la confusión no dejan ver mucho más: hay una herida en la cabeza y otra en el pecho, nada más claro. Aun así, se ve que aprieta algo pequeño en el puño."
       }
     },
@@ -65,9 +68,9 @@
       "blockedByFlags": ["chip_cogido"],
       "onAlways": {
         "setFlags": ["chip_cogido"],
-        "discoverObjects": ["Chip (logo CHAFRY CORP)", "Cartera con documentación — Arthur Dicking", "Tarjeta con 940 PC", "Tarjeta-llave electrónica"],
+        "discoverObjects": ["Chip (logo CHAFRY CORP)", "Cartera con documentación — Arthur Dicking", "Tarjeta con 860 PC", "Tarjeta-llave electrónica"],
         "inventoryAdd": ["Chip CHAFRY CORP", "Documentación de Arthur Dicking", "Tarjeta-llave electrónica"],
-        "text": "Le abres la mano con cuidado. Un chip pequeño, con el logo de <strong>CHAFRY CORP</strong> grabado. Junto al cuerpo: una cartera a nombre de <strong>Arthur Dicking</strong>, una tarjeta con 940 PC y una tarjeta-llave electrónica."
+        "text": "Le abres la mano con cuidado. Un chip pequeño, con el logo de <strong>CHAFRY CORP</strong> grabado. Junto al cuerpo: una cartera a nombre de <strong>Arthur Dicking</strong>, una tarjeta con 860 PC y una tarjeta-llave electrónica."
       }
     },
     {
@@ -110,8 +113,7 @@
       "trigger": { "verb": "MOVERSE", "zone": "salida" },
       "blockedByFlags": ["perseguidores_detectados"],
       "roll": {
-        "skill": "Percepción",
-        "fallbackSkill": "Alerta",
+        "skill": "Alerta",
         "difficulty": 0,
         "difficultyLabel": "Normal",
         "label": "Algo se acerca"
