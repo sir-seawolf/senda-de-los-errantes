@@ -1,0 +1,133 @@
+{
+  "nota": "Figuras GLB opcionales. Una página solo pide un archivo si aparece aquí; si no está o falla, usa su figura sencilla. Ver modelos/LEEME.md.",
+  "modelos": [
+    {
+      "archivo": "kais.glb",
+      "altura": 1.38,
+      "nota": "Kais (cap. 9 en adelante); animaciones idle, walk, sit, sit_enter, sit_exit, despertar"
+    },
+    {
+      "archivo": "soldado_prueba.glb",
+      "altura": 1.85,
+      "nota": "soldado de prueba; materiales uniforme, blindaje, ojos, mecanica, correaje, arma_metal"
+    },
+    {
+      "archivo": "anim_teseo.glb",
+      "nota": "solo animaciones de la biblioteca (escalar posiciones por rigScale)"
+    },
+    {
+      "archivo": "civil_hombre_1.glb",
+      "altura": 1.78,
+      "nota": "civil base; materiales piel, ropa, ropa2, calzado, pelo, iris"
+    },
+    {
+      "archivo": "civil_hombre_2.glb",
+      "altura": 1.72,
+      "nota": "civil base; materiales piel, ropa, ropa2, calzado, pelo, iris"
+    },
+    {
+      "archivo": "civil_mujer_1.glb",
+      "altura": 1.68,
+      "nota": "civil base; materiales piel, ropa, ropa2, calzado, pelo, iris"
+    },
+    {
+      "archivo": "civil_mujer_2.glb",
+      "altura": 1.62,
+      "nota": "civil base; materiales piel, ropa, ropa2, calzado, pelo, iris"
+    },
+    {
+      "archivo": "hacedor_oasis.glb",
+      "altura": 1.874,
+      "nota": "el Hacedor de Oasis; 1,87 m, complexión fuerte (~96 kg); animaciones idle, walk, sit, Idle_Talking_Loop; cojera izquierda: Walk_Limp_Loop de anim_teseo.glb; nodos cabeza (piel + capa barba), abrigo (capa, correa_L, correa_R, cuello_abrigo, puno_L, puno_R), brazal_runico, baston, katana_oculta (oculta); pelo y barba de tres días con textura (materiales pelo y barba: no teñir)",
+      "velocidad_m_s": {
+        "Walk_Loop": 1.12,
+        "Walk_Limp_Loop": 1.03,
+        "Jog_Fwd_Loop": 6.11,
+        "Walk_Carry_Loop": 0.7,
+        "Crouch_Fwd_Loop": 0.77
+      }
+    },
+    {
+      "archivo": "robogato.glb",
+      "altura": 1.2,
+      "nota": "Luis en su cuerpo de robogato; animaciones idle, walk, sit, sit_enter, sit_exit; nodos ojos (emisivo), orejas, garras, reactor"
+    },
+    {
+      "archivo": "miguel_jr.glb",
+      "altura": 1.79,
+      "nota": "Miguel Jr.; animaciones idle, walk, sit, Driving_Loop, Pistol_Idle_Loop, Pistol_Aim_Neutral, Pistol_Shoot; nodos correaje, mochila, computadora de muñeca, pistola enfundada; ojos emisivos discretos"
+    },
+    {
+      "archivo": "isthar.glb",
+      "altura": 1.67,
+      "nota": "Isthar; animaciones idle, walk, sit, Sitting_Talking_Loop, Driving_Loop, Pistol_Idle_Loop, Pistol_Aim_Neutral, Pistol_Shoot; nodos ojos, gafas, equipo, arma"
+    },
+    {
+      "archivo": "nadine.glb",
+      "altura": 1.724,
+      "nota": "Nadine; animaciones idle, walk, sit, Sitting_Talking_Loop, Idle_Talking_Loop; nodos cola, orejas, ojos (ámbar), equipo, arma"
+    },
+    {
+      "archivo": "totovia.glb",
+      "altura": 1.74,
+      "nota": "Totovía, anfitrión de la finca (Oasis); animaciones idle, walk, sit, Idle_Talking_Loop; nodo tunica (falda abierta por delante, bordado_bajo, bordado_L, bordado_R, faja, faja_caida, cuello_bordado); materiales recoloreables piel, tunica, bordado, calzas, botas, pelo_blanco, ojos, faja",
+      "velocidad_m_s": {
+        "Walk_Loop": 1.04,
+        "Jog_Fwd_Loop": 5.71,
+        "Walk_Carry_Loop": 0.66,
+        "Crouch_Fwd_Loop": 0.71
+      }
+    },
+    {
+      "archivo": "crix.glb",
+      "altura": 1.78,
+      "nota": "Crix, el camarero del bar de Oasis: calvo, camisa verde, ojo biónico cian; animaciones idle, walk, sit, Idle_Talking_Loop, Sitting_Talking_Loop, Interact; nodos ojos, ojo_bionico"
+    },
+    {
+      "archivo": "pd_pequeno.glb",
+      "altura": 0.9,
+      "nota": "PD pequeño (droide de mantenimiento); animaciones idle, walk, Interact, reparación, recogida y agachado"
+    },
+    {
+      "archivo": "droide_plateado.glb",
+      "altura": 0.9,
+      "nota": "droide plateado, variante metálica del PD pequeño (mismo rig y animaciones)"
+    },
+    {
+      "archivo": "cuerpo_hombre.glb",
+      "altura": 1.78,
+      "skins": [
+        "skins/civil.jpg",
+        "skins/soldado.jpg",
+        "skins/tripulante_teseo.jpg",
+        "skins/mecanico_contenedores.jpg",
+        "skins/kova.jpg",
+        "skins/bishop.jpg",
+        "skins/salim.jpg",
+        "skins/reyes.jpg",
+        "skins/drago.jpg",
+        "skins/ejecutor_mort.jpg"
+      ],
+      "plantilla": "skins/plantilla_uv.png",
+      "nota": "cuerpo base con skin: un material «cuerpo_skin» y una textura; opción skin:'modelos/skins/x.jpg' en SENDA_MODELO.poner; animaciones idle, walk, sit y las de anim_teseo.glb"
+    },
+    {
+      "archivo": "cuerpo_mujer.glb",
+      "altura": 1.68,
+      "skins": [
+        "skins/civil.jpg",
+        "skins/soldado.jpg",
+        "skins/tripulante_teseo.jpg",
+        "skins/mecanico_contenedores.jpg",
+        "skins/kova.jpg",
+        "skins/bishop.jpg",
+        "skins/salim.jpg",
+        "skins/reyes.jpg",
+        "skins/drago.jpg",
+        "skins/ejecutor_mort.jpg"
+      ],
+      "plantilla": "skins/plantilla_uv.png",
+      "nota": "cuerpo base con skin: un material «cuerpo_skin» y una textura; opción skin:'modelos/skins/x.jpg' en SENDA_MODELO.poner; animaciones idle, walk, sit y las de anim_teseo.glb"
+    }
+  ]
+}

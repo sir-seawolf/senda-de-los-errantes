@@ -1,0 +1,13 @@
+{
+  "id": "soldado",
+  "base": "cautious",
+  "prefiere": [
+    "hacedor"
+  ],
+  "distancia": [
+    6,
+    20
+  ],
+  "fuente": "DISEÑO §3",
+  "nota": "cautious del QS. Van a por la nave: prefieren al Hacedor si le ven"
+}

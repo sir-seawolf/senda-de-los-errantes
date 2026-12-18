@@ -1,0 +1,97 @@
+{
+  "id": "kova",
+  "nombre": "Kova",
+  "corto": "Kova",
+  "rol": "Ex-militar (Combatiente)",
+  "fuente": "Pregenerado del Quick Starter Predator N-5.2",
+  "leyenda": {
+    "QS": "Quick Starter Predator N-5.2, vía JUEGO_QS/modules/predator_n52 (characters.json / enemies.json)",
+    "Inventado": "propuesto para el combate 3D: no está en el módulo; revisar"
+  },
+  "pvBase": 20,
+  "iniciativa": 38,
+  "esquivar": 43,
+  "alerta": 38,
+  "movimiento": 15,
+  "alto": 1.68,
+  "habilidades": {
+    "arma_cc_corta": 57,
+    "distancia_media": 48,
+    "arma_cc_media": 42,
+    "arma_cc_larga": 42,
+    "distancia_corta": 43,
+    "distancia_larga": 43,
+    "esquivar": 43,
+    "sin_armas": 39,
+    "atletica": 45,
+    "tecnologica": 45,
+    "alerta": 38,
+    "iniciativa": 38,
+    "academicas": 30,
+    "social": 30,
+    "percepcion": 38,
+    "sigilo": 38,
+    "diagnostico": 30,
+    "investigacion": 30
+  },
+  "blindaje": {
+    "cabeza": 2,
+    "torso": 2,
+    "brazos": 0,
+    "piernas": 0
+  },
+  "armas": [
+    {
+      "id": "subfusil",
+      "nombre": "Subfusil",
+      "tipo": "distancia",
+      "habilidad": "distancia_media",
+      "danio": 3,
+      "pen": 0,
+      "alcance": 40,
+      "modos": [
+        "tiro",
+        "rafaga",
+        "cargador"
+      ],
+      "cargador": 30,
+      "reservas": 2,
+      "mira": false
+    },
+    {
+      "id": "machete",
+      "nombre": "Machete",
+      "tipo": "cc",
+      "habilidad": "arma_cc_corta",
+      "danio": 4,
+      "pen": 0,
+      "alcance": 1.6
+    }
+  ],
+  "objetos": {
+    "medikit": 0
+  },
+  "puntosEpicos": 3,
+  "atributos": {
+    "AGI": 40,
+    "CON": 35,
+    "FUE": 40,
+    "HAB": 45,
+    "CAR": 25,
+    "INT": 30,
+    "PER": 35,
+    "VOL": 30
+  },
+  "creditos": 3000,
+  "aspecto": {
+    "cuerpo": "cuerpo_mujer",
+    "skin": "kova.jpg"
+  },
+  "origen": {
+    "*": "QS",
+    "alcance": "Inventado",
+    "movimiento": "Inventado",
+    "alto": "Inventado",
+    "armas.reservas": "QS (munición de reserva ÷ cargador)"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "id": "isthar",
+  "base": "cautious",
+  "agresividad": 0.4,
+  "distancia": [
+    8,
+    40
+  ],
+  "protege": [
+    "luis"
+  ],
+  "fuente": "DISEÑO §3",
+  "nota": "Prudente: larga distancia desde cobertura sólida; protege a Luis"
+}

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Viajes y episodios · La Senda de los Errantes</title>
+<style>
+/* El lanzador: carta de navegación entre mundos. Cada tarjeta abre una página que funciona sola. */
+:root{color-scheme:dark;--ink:#eef2f4;--mut:#9fb0bb;--amb:#ffb648;--bp:#0d3b66;--vio:#b48cff}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 30% 0%,#14304f 0%,#071425 55%,#03070d 100%);font:15px/1.45 Inter,system-ui,sans-serif;color:var(--ink)}
+#sky{position:fixed;inset:0;z-index:0;pointer-events:none}
+main{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:28px 18px 60px}
+h1{font:700 40px/1.05 "Barlow Condensed",Inter,sans-serif;letter-spacing:.02em;margin:0 0 4px}
+.sub{color:var(--mut);margin:0 0 26px;max-width:60ch}
+.mundo{margin:0 0 30px}
+.mundo h2{font:700 26px/1 "Barlow Condensed",Inter,sans-serif;margin:0;display:flex;gap:10px;align-items:baseline}
+.mundo h2 small{font:600 13px Inter,sans-serif;color:var(--amb)}
+.mundo>p{color:var(--mut);margin:4px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.d{position:relative;background:rgba(14,22,32,.85);border:1px solid rgba(111,211,255,.25);border-radius:12px;padding:14px 14px 56px;min-height:150px}
+.d h3{margin:0 0 4px;font:700 19px/1.15 "Barlow Condensed",Inter,sans-serif}
+.d p{margin:0;color:#c7d3db;font-size:14px}
+.tag{display:inline-block;font:700 11px Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;padding:2px 7px;border-radius:9px;margin:0 0 8px}
+.zona .tag{background:#16466e;color:#bfe6ff}.episodio .tag{background:#5a2a18;color:#ffd0b0}.juego .tag{background:#3a2458;color:#e6d6ff}
+.caps{color:var(--amb);font-size:12px;margin-top:6px!important}
+.d button{position:absolute;left:14px;right:14px;bottom:12px;min-height:40px;border-radius:9px;border:0;font:700 15px Inter,sans-serif;cursor:pointer;background:var(--amb);color:#1a1205}
+.d.episodio button{background:#ff7a50;color:#1a0804}.d.juego button{background:var(--vio);color:#160a26}
+.d.pronto{opacity:.55}.d.pronto button{background:#2a3036;color:#9fb0bb;cursor:not-allowed}
+.d button:focus-visible{outline:3px solid #6fd3ff;outline-offset:2px}
+footer{color:var(--mut);font-size:13px;margin-top:30px}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<main>
+<h1>Viajes y episodios</h1>
+<p class="sub">Zonas para recorrer y episodios jugables de <i>El Pecio de Seawolf</i>. Cada destino es independiente: se abre y funciona por su cuenta.</p>
+<div id="lista">Cargando la carta de navegación…</div>
+<footer>La Senda de los Errantes · A. Seawolf · los destinos «pronto» están en construcción</footer>
+</main>
+<script src="viaje.js"></script>
+<script>
+// estrellas de fondo
+{ const c=document.getElementById('sky'), g=c.getContext('2d'); const draw=()=>{ c.width=innerWidth; c.height=innerHeight; g.clearRect(0,0,c.width,c.height); for(let i=0;i<260;i++){ g.fillStyle=`rgba(220,235,255,${Math.random()*0.7+0.1})`; g.fillRect(Math.random()*c.width,Math.random()*c.height,Math.random()<0.1?2:1,Math.random()<0.1?2:1); } }; draw(); addEventListener('resize',draw); }
+const esc=s=>String(s||'').replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+fetch('viajes.json').then(r=>r.json()).then(D=>{ const L=document.getElementById('lista'); L.innerHTML='';
+  D.mundos.forEach(m=>{ const s=document.createElement('section'); s.className='mundo';
+    s.innerHTML=`<h2>${esc(m.nombre)} <small>${esc(m.epoca)}</small></h2><p>${esc(m.texto)}</p><div class="grid"></div>`;
+    const G=s.querySelector('.grid');
+    m.destinos.forEach(d=>{ const a=document.createElement('article'); a.className='d '+d.tipo+(d.estado!=='disponible'?' pronto':'');
+      a.innerHTML=`<span class="tag">${d.tipo==='episodio'?'episodio':d.tipo==='juego'?'juego de rol':'zona'}</span><h3>${esc(d.nombre)}</h3><p>${esc(d.texto)}</p>${d.caps?`<p class="caps">Capítulos: ${esc(d.caps)}</p>`:''}<button type="button">${d.estado==='disponible'?(d.tipo==='episodio'?'Jugar el episodio':d.tipo==='juego'?'Abrir el juego':'Viajar'):'Pronto'}</button>`;
+      const b=a.querySelector('button'); if(d.estado==='disponible') b.addEventListener('click',()=>viajar(d.url)); else b.disabled=true; G.appendChild(a); });
+    L.appendChild(s); }); })
+ .catch(()=>{ document.getElementById('lista').textContent='No se pudo cargar la lista de destinos.'; });
+</script>
+</body>
+</html>

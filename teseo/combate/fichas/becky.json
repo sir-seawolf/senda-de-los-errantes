@@ -1,0 +1,27 @@
+{
+  "id": "becky",
+  "nombre": "Becky",
+  "corto": "Becky",
+  "fuente": "Inventado entero: Becky es el dron (la moto convertida). mecha_becky.json es el mecha posterior y no se usa aquí",
+  "leyenda": {
+    "Drive": "leído de la ficha en el Drive de Miguel (FICHAS_Grupo_del_Hacedor), con la etiqueta de fiabilidad que ya traía",
+    "Inventado": "número propuesto para el combate: no está en ninguna ficha ni en el canon; revisar"
+  },
+  "pvBase": 12,
+  "iniciativa": 50,
+  "esquivar": 50,
+  "alerta": 60,
+  "movimiento": 20,
+  "alto": 0.5,
+  "habilidades": {},
+  "blindaje": {
+    "cabeza": 2,
+    "torso": 2,
+    "brazos": 2,
+    "piernas": 2
+  },
+  "armas": [],
+  "origen": {
+    "*": "Inventado"
+  }
+}

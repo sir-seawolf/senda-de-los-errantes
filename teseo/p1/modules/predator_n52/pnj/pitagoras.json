@@ -1,0 +1,13 @@
+{
+  "id": "pitagoras",
+  "nombre": "Pitágoras (descifrador clandestino)",
+  "fuente": "QUICKSTART_Kit_de_Inicio_v2.md · Escena 3B",
+  "personalidad": "Opera en remoto tras una puerta blindada. Seco, profesional, tarifa fija y ni una pregunta de más.",
+  "relaciones": {},
+  "objetivos": [
+    "Cobrar su tarifa sin implicarse"
+  ],
+  "actitudInicial": "indiferente",
+  "conocimientos": [],
+  "notasDirector": "Detrás de la puerta hay un subcontratado; si más adelante liberan al verdadero Pitágoras, gran contacto. No se revela en esta escena. Aprende el contenido del chip (chip.contenido) al descifrarlo."
+}

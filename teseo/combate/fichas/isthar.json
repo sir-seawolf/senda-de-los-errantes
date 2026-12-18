@@ -1,0 +1,80 @@
+{
+  "id": "isthar",
+  "nombre": "Isthar",
+  "corto": "Isthar",
+  "fuente": "Drive · isthar.json",
+  "leyenda": {
+    "Drive": "leído de la ficha en el Drive de Miguel (FICHAS_Grupo_del_Hacedor), con la etiqueta de fiabilidad que ya traía",
+    "Inventado": "número propuesto para el combate: no está en ninguna ficha ni en el canon; revisar"
+  },
+  "pvBase": 18,
+  "iniciativa": 38,
+  "esquivar": 35,
+  "alerta": 49,
+  "movimiento": 15,
+  "alto": 1.7,
+  "habilidades": {
+    "distancia_media": 24
+  },
+  "blindaje": {
+    "cabeza": 2,
+    "torso": 2,
+    "brazos": 2,
+    "piernas": 2
+  },
+  "armas": [
+    {
+      "id": "fusil",
+      "nombre": "Fusil",
+      "tipo": "distancia",
+      "pct": 58,
+      "danio": 5,
+      "pen": 2,
+      "alcance": 120,
+      "modos": [
+        "tiro",
+        "rafaga"
+      ],
+      "cargador": 30,
+      "reservas": 3,
+      "mira": true
+    },
+    {
+      "id": "pistola",
+      "nombre": "Pistola",
+      "tipo": "distancia",
+      "pct": 37,
+      "danio": 3,
+      "pen": 1,
+      "alcance": 50,
+      "modos": [
+        "tiro"
+      ],
+      "cargador": 12,
+      "reservas": 2,
+      "mira": false
+    },
+    {
+      "id": "vibroespada",
+      "nombre": "Vibroespada",
+      "tipo": "cc",
+      "pct": 40,
+      "danio": 7,
+      "pen": 1,
+      "alcance": 1.8
+    }
+  ],
+  "origen": {
+    "pvBase": "Drive: vida_acf6 18",
+    "iniciativa": "Drive: 38 [Probable]",
+    "esquivar": "Drive: 35 [Probable]",
+    "alerta": "Drive: 49 [Probable]",
+    "blindaje": "Drive: «(2)» en todas las zonas",
+    "armas.fusil": "Drive: 58 %, daño 5, Pen 2, «Cadencia, puntero láser» (el puntero cuenta como mira)",
+    "armas.pistola": "Drive: 37 %, daño 3, Pen 1",
+    "armas.vibroespada": "Drive: 40 %, daño 7, Pen 1",
+    "armas.*.alcance": "Inventado",
+    "armas.*.cargador": "Inventado",
+    "armas.*.reservas": "Inventado"
+  }
+}

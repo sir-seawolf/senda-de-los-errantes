@@ -1,0 +1,228 @@
+{
+  "id": "pitagoras",
+  "type": "dialogue",
+  "musicState": "exploration",
+  "title": "Pitágoras",
+  "sheetContext": "callejon",
+  "availableParty": [
+    "player",
+    "bishop",
+    "salim"
+  ],
+  "npcs": [
+    "pitagoras"
+  ],
+  "startNode": "inicio",
+  "nodes": {
+    "inicio": {
+      "speaker": "Narrador",
+      "text": "Pitágoras no tiene anuncio, ni dirección, ni cara. Tiene fama. Para dar con un descifrador clandestino hay que preguntar a la gente adecuada en los sitios adecuados, y que no os tomen por lo que no sois.",
+      "variants": [
+        {
+          "requiresFlags": [
+            "pitagoras_localizado"
+          ],
+          "text": "Sabéis dónde está la puerta. Lo difícil ya está hecho; lo caro, todavía no."
+        }
+      ],
+      "choices": [
+        {
+          "label": "Preguntar por él en los bajos fondos · Bajos Fondos",
+          "next": "buscar",
+          "blockedByFlags": [
+            "pitagoras_localizado"
+          ]
+        },
+        {
+          "label": "Ir a la puerta blindada",
+          "next": "puerta",
+          "requiresFlags": [
+            "pitagoras_localizado"
+          ]
+        },
+        {
+          "label": "Dejarlo por ahora y volver a la investigación",
+          "consequence": {
+            "transition": "decision_arthur"
+          }
+        }
+      ]
+    },
+    "buscar": {
+      "speaker": "player",
+      "text": "Un bar donde nadie mira a nadie, una casa de empeños que no empeña nada, un amigo de un amigo que conoce a alguien.",
+      "executors": "party",
+      "delegationTitle": "¿Quién pregunta por Pitágoras?",
+      "roll": {
+        "skill": "Bajos Fondos",
+        "difficulty": -10,
+        "difficultyLabel": "Difícil",
+        "label": "Localizar a Pitágoras",
+        "allowsHelp": true
+      },
+      "onSuccessNext": "puerta",
+      "onFailureNext": "sin_rastro",
+      "onSuccessConsequence": {
+        "setFlags": [
+          "pitagoras_localizado"
+        ],
+        "registerDecision": "Pitágoras localizado en los bajos fondos."
+      }
+    },
+    "sin_rastro": {
+      "speaker": "Narrador",
+      "text": "Mucho «no lo conozco» y alguna mirada de más. Hoy nadie os va a llevar hasta esa puerta.",
+      "choices": [
+        {
+          "label": "Dejarlo por ahora y volver a la investigación",
+          "consequence": {
+            "transition": "decision_arthur"
+          }
+        }
+      ]
+    },
+    "puerta": {
+      "speaker": "Pitágoras",
+      "text": "Una puerta blindada sin pomo ni timbre. Encima, una cámara que os sigue con desgana. Un altavoz carraspea: «Tarifa fija. Mil por adelantado, mil al terminar. Veinticuatro horas. No regateo, no pregunto, no repito.»",
+      "variants": [
+        {
+          "requiresFlags": [
+            "pitagoras_listo"
+          ],
+          "text": "La cámara os enfoca. «Terminado. Los otros mil y es vuestro.»"
+        },
+        {
+          "requiresFlags": [
+            "pitagoras_encargo"
+          ],
+          "text": "«Veinticuatro horas, dije. No veinte. No veintitrés.» El altavoz se apaga con un chasquido."
+        }
+      ],
+      "choices": [
+        {
+          "label": "Pagar 1.000 PC y pasarle el chip por la ranura",
+          "requiresFlags": [
+            "chip_cogido"
+          ],
+          "blockedByFlags": [
+            "pitagoras_encargo",
+            "chip_vendido_mort"
+          ],
+          "next": "encargo",
+          "consequence": {
+            "adjustResources": {
+              "pc": -1000
+            },
+            "setFlags": [
+              "pitagoras_encargo"
+            ],
+            "schedule": {
+              "id": "pitagoras_trabajo",
+              "minutes": 1440,
+              "flag": "pitagoras_listo"
+            },
+            "npcRemember": [
+              {
+                "npc": "pitagoras",
+                "id": "encargo_chip"
+              }
+            ],
+            "registerDecision": "Pitágoras acepta el encargo: 1.000 PC por adelantado, 24 horas."
+          }
+        },
+        {
+          "label": "Esperar a que termine (24 horas)",
+          "requiresFlags": [
+            "pitagoras_encargo"
+          ],
+          "blockedByFlags": [
+            "pitagoras_listo"
+          ],
+          "next": "puerta",
+          "consequence": {
+            "advanceMinutes": 1440
+          }
+        },
+        {
+          "label": "Pagar los otros 1.000 PC",
+          "requiresFlags": [
+            "pitagoras_listo"
+          ],
+          "blockedByFlags": [
+            "pitagoras_resuelto"
+          ],
+          "next": "resultado",
+          "consequence": {
+            "adjustResources": {
+              "pc": -1000
+            },
+            "setFlags": [
+              "pitagoras_resuelto",
+              "ruta_almacenes"
+            ],
+            "learn": [
+              "chip.contenido"
+            ],
+            "npcLearn": [
+              {
+                "npc": "pitagoras",
+                "id": "chip.contenido",
+                "certeza": "hecho",
+                "via": "descifrado"
+              }
+            ],
+            "discoverClues": [
+              "Según Pitágoras, el chip guarda los secretos de diseño del prototipo PREDATOR N-5.2 de Chafry.",
+              "El robo lo hizo Arthur hace 3 días, con una brecha financiada en secreto por MORT CORP.",
+              "MORT u otras redes del mercado negro pagarían unos 15.000 PC por los planos."
+            ],
+            "registerDecision": "Pitágoras descifró el chip: PREDATOR N-5.2, robo financiado por MORT, unos 15.000 PC."
+          }
+        },
+        {
+          "label": "Dejarlo por ahora y volver a la investigación",
+          "consequence": {
+            "transition": "decision_arthur"
+          }
+        }
+      ]
+    },
+    "encargo": {
+      "speaker": "Pitágoras",
+      "text": "La ranura se traga el chip y lo escupe un momento después. «Copiado. Volved mañana. Si no volvéis, me quedo los mil y no me ofendo.»",
+      "choices": [
+        {
+          "label": "Esperar a que termine (24 horas)",
+          "requiresFlags": [
+            "pitagoras_encargo"
+          ],
+          "blockedByFlags": [
+            "pitagoras_listo"
+          ],
+          "next": "puerta",
+          "consequence": {
+            "advanceMinutes": 1440
+          }
+        },
+        {
+          "label": "Dejarlo por ahora y volver a la investigación",
+          "consequence": {
+            "transition": "decision_arthur"
+          }
+        }
+      ]
+    },
+    "resultado": {
+      "speaker": "Pitágoras",
+      "text": "«Secretos de diseño. Un prototipo de Chafry, PREDATOR N-5.2. Lo sacó vuestro amigo hace tres días por una brecha que alguien le pagó, y ese alguien es MORT. Si queréis venderlo, ellos o cualquier red del mercado negro darían unos quince mil. Yo no he visto nada.»",
+      "choices": [
+        {
+          "label": "Dejarlo por ahora y volver a la investigación",
+          "consequence": {
+            "transition": "decision_arthur"
+          }
+        }
+      ]
+    }
+  }
+}

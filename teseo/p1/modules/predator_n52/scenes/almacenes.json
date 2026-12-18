@@ -1,0 +1,402 @@
+{
+  "id": "almacenes",
+  "type": "decision",
+  "musicState": "tension",
+  "title": "Escena 4 — Los Almacenes",
+  "background": null,
+  "sheetContext": "callejon",
+  "availableParty": [
+    "player",
+    "bishop",
+    "salim"
+  ],
+  "introText": "Los muelles de carga son un hervidero. Sobre todo destaca una grúa industrial amarilla, altísima, de seis plantas, moviendo contenedores en una danza automática e hipnótica. Vías de tren rodean el complejo como un circuito de juguete y se meten en un túnel hacia el este, todo cercado por vallas de alta tensión. En el centro, dos edificios administrativos con el rótulo de una empresa de logística de nombre corriente. Todo — las grúas, los monos de trabajo, las señales — está pintado en el mismo fucsia y negro, una combinación que, si uno se fija, resulta vagamente familiar.",
+  "introTextNota": "Quickstart vigente, Escena 4 (D16). Tres rutas convergen aquí (A acuerdo con MORT, B captura, C investigación). Criterio del autor: primer fallo de entrada cuesta 1 h de reloj; el segundo, sea cual sea la vía, dispara la alarma y el combate; perder o rendirse lleva a la captura (Ruta B); la garita solo cobra los 500 PC si sale bien.",
+  "choices": [
+    {
+      "id": "grua",
+      "label": "ESTUDIAR LA GRÚA · Alerta"
+    },
+    {
+      "id": "colores",
+      "label": "FIJARSE EN EL FUCSIA Y EL NEGRO · Alerta"
+    },
+    {
+      "id": "contacto",
+      "label": "PRESENTAROS AL TURNO DE NOCHE (1.000 PC por persona)",
+      "hideWhenUnavailable": true
+    },
+    {
+      "id": "burlar_grua",
+      "label": "BURLAR O PIRATEAR LA GRÚA · Seguridad o Programación",
+      "hideWhenUnavailable": true
+    },
+    {
+      "id": "valla",
+      "label": "SABOTEAR LOS CONTROLES DE LA VALLA · Seguridad"
+    },
+    {
+      "id": "garita",
+      "label": "ENTRAR POR LA GARITA · Persuasión (500 PC)"
+    },
+    {
+      "id": "reentrar",
+      "label": "VOLVER A COLAROS DENTRO",
+      "hideWhenUnavailable": true
+    },
+    {
+      "id": "volver",
+      "label": "VOLVER A LA INVESTIGACIÓN"
+    }
+  ],
+  "interactions": [
+    {
+      "id": "estudiar_grua",
+      "trigger": {
+        "choice": "grua"
+      },
+      "blockedByFlags": [
+        "grua_autonoma"
+      ],
+      "executors": "party",
+      "oncePerActor": true,
+      "delegationTitle": "¿Quién estudia la grúa?",
+      "roll": {
+        "skill": "Alerta",
+        "difficulty": -10,
+        "difficultyLabel": "Difícil",
+        "label": "Ver cómo trabaja la grúa"
+      },
+      "onSuccess": {
+        "setFlags": [
+          "grua_autonoma"
+        ],
+        "discoverClues": [
+          "La grúa de los almacenes es autónoma: un robot que abarca toda la instalación con sus sensores."
+        ],
+        "text": "La cabina está vacía. La grúa no la maneja nadie: es un robot que ocupa toda la instalación con sus sensores, y lo ve todo."
+      },
+      "onFailure": {
+        "text": "Una grúa enorme moviendo contenedores. Poco más sacáis de mirarla."
+      }
+    },
+    {
+      "id": "fijarse_colores",
+      "trigger": {
+        "choice": "colores"
+      },
+      "blockedByFlags": [
+        "tapadera_mort"
+      ],
+      "executors": "party",
+      "oncePerActor": true,
+      "delegationTitle": "¿Quién se fija?",
+      "roll": {
+        "skill": "Alerta",
+        "difficulty": 0,
+        "difficultyLabel": "Normal",
+        "label": "Atar cabos"
+      },
+      "onSuccess": {
+        "setFlags": [
+          "tapadera_mort"
+        ],
+        "discoverClues": [
+          "Los almacenes son una tapadera de MORT: sus colores corporativos, fucsia y negro, y un logotipo que recuerda al suyo."
+        ],
+        "text": "Fucsia y negro. Y el logotipo de la empresa, mirado de cierta forma, es el de MORT. Esto es suyo."
+      },
+      "onFailure": {
+        "text": "Una empresa de transportes como cualquier otra, con un gusto discutible para los colores."
+      }
+    },
+    {
+      "id": "pasaje_contacto",
+      "trigger": {
+        "choice": "contacto"
+      },
+      "requiresFlags": [
+        "pasaje_almacenes"
+      ],
+      "blockedByFlags": [
+        "almacenes_dentro",
+        "almacenes_alarma"
+      ],
+      "onAlways": {
+        "setFlags": [
+          "pasaje_contacto",
+          "deuda_mort"
+        ],
+        "registerDecision": "Almacenes (Ruta A): pasaje por contactos de MORT, 1.000 PC por persona. MORT conoce vuestra identidad y espera una deuda.",
+        "text": "Alguien del turno de noche os esperaba. «¿El envío? Sí, ya me han avisado. Mil por cabeza, máximo tres por contenedor.»",
+        "transition": "almacenes_embarque",
+        "adjustResourcesPerMember": {
+          "pc": -1000
+        }
+      }
+    },
+    {
+      "id": "burlar_grua_primer_intento",
+      "trigger": {
+        "choice": "burlar_grua"
+      },
+      "executors": "party",
+      "delegationTitle": "¿Quién lo intenta?",
+      "roll": {
+        "skill": "Seguridad",
+        "anyOf": [
+          "Programación"
+        ],
+        "difficulty": -20,
+        "difficultyLabel": "Muy difícil",
+        "label": "Burlar los sensores de la grúa",
+        "allowsHelp": true
+      },
+      "onSuccess": {
+        "setFlags": [
+          "almacenes_dentro"
+        ],
+        "registerDecision": "Almacenes: entráis en el complejo — burlando la grúa.",
+        "text": "Los sensores de la grúa barren la playa de carga y siguen de largo. Estáis dentro.",
+        "transition": "almacenes_dentro"
+      },
+      "blockedByFlags": [
+        "almacenes_dentro",
+        "almacenes_alarma",
+        "almacenes_fallo"
+      ],
+      "onFailure": {
+        "setFlags": [
+          "almacenes_fallo"
+        ],
+        "advanceMinutes": 60,
+        "registerDecision": "Almacenes: un intento de entrada fallido cuesta una hora.",
+        "text": "No sale. Os retiráis a tiempo de que nadie os vea, pero se os va una hora esperando a la siguiente oportunidad."
+      },
+      "requiresFlags": [
+        "grua_autonoma"
+      ]
+    },
+    {
+      "id": "burlar_grua_segundo_intento",
+      "trigger": {
+        "choice": "burlar_grua"
+      },
+      "executors": "party",
+      "delegationTitle": "¿Quién lo intenta?",
+      "roll": {
+        "skill": "Seguridad",
+        "anyOf": [
+          "Programación"
+        ],
+        "difficulty": -20,
+        "difficultyLabel": "Muy difícil",
+        "label": "Burlar los sensores de la grúa",
+        "allowsHelp": true
+      },
+      "onSuccess": {
+        "setFlags": [
+          "almacenes_dentro"
+        ],
+        "registerDecision": "Almacenes: entráis en el complejo — burlando la grúa.",
+        "text": "Los sensores de la grúa barren la playa de carga y siguen de largo. Estáis dentro.",
+        "transition": "almacenes_dentro"
+      },
+      "blockedByFlags": [
+        "almacenes_dentro",
+        "almacenes_alarma"
+      ],
+      "requiresFlags": [
+        "almacenes_fallo",
+        "grua_autonoma"
+      ],
+      "onFailure": {
+        "setFlags": [
+          "almacenes_alarma"
+        ],
+        "registerDecision": "Almacenes: segundo fallo; salta la alarma.",
+        "text": "Esta vez sí os ven. Una sirena barre los muelles y los focos giran hacia vosotros.",
+        "transition": "almacenes_combate"
+      }
+    },
+    {
+      "id": "valla_primer_intento",
+      "trigger": {
+        "choice": "valla"
+      },
+      "executors": "party",
+      "delegationTitle": "¿Quién lo intenta?",
+      "roll": {
+        "skill": "Seguridad",
+        "difficulty": -10,
+        "difficultyLabel": "Difícil",
+        "label": "Sabotear los controles de la valla",
+        "allowsHelp": true
+      },
+      "onSuccess": {
+        "setFlags": [
+          "almacenes_dentro"
+        ],
+        "registerDecision": "Almacenes: entráis en el complejo — saboteando la valla.",
+        "text": "El zumbido de la valla se apaga en un tramo. Pasáis antes de que vuelva.",
+        "transition": "almacenes_dentro"
+      },
+      "blockedByFlags": [
+        "almacenes_dentro",
+        "almacenes_alarma",
+        "almacenes_fallo"
+      ],
+      "onFailure": {
+        "setFlags": [
+          "almacenes_fallo"
+        ],
+        "advanceMinutes": 60,
+        "registerDecision": "Almacenes: un intento de entrada fallido cuesta una hora.",
+        "text": "No sale. Os retiráis a tiempo de que nadie os vea, pero se os va una hora esperando a la siguiente oportunidad."
+      }
+    },
+    {
+      "id": "valla_segundo_intento",
+      "trigger": {
+        "choice": "valla"
+      },
+      "executors": "party",
+      "delegationTitle": "¿Quién lo intenta?",
+      "roll": {
+        "skill": "Seguridad",
+        "difficulty": -10,
+        "difficultyLabel": "Difícil",
+        "label": "Sabotear los controles de la valla",
+        "allowsHelp": true
+      },
+      "onSuccess": {
+        "setFlags": [
+          "almacenes_dentro"
+        ],
+        "registerDecision": "Almacenes: entráis en el complejo — saboteando la valla.",
+        "text": "El zumbido de la valla se apaga en un tramo. Pasáis antes de que vuelva.",
+        "transition": "almacenes_dentro"
+      },
+      "blockedByFlags": [
+        "almacenes_dentro",
+        "almacenes_alarma"
+      ],
+      "requiresFlags": [
+        "almacenes_fallo"
+      ],
+      "onFailure": {
+        "setFlags": [
+          "almacenes_alarma"
+        ],
+        "registerDecision": "Almacenes: segundo fallo; salta la alarma.",
+        "text": "Esta vez sí os ven. Una sirena barre los muelles y los focos giran hacia vosotros.",
+        "transition": "almacenes_combate"
+      }
+    },
+    {
+      "id": "garita_primer_intento",
+      "trigger": {
+        "choice": "garita"
+      },
+      "executors": "party",
+      "delegationTitle": "¿Quién lo intenta?",
+      "roll": {
+        "skill": "Persuasión",
+        "difficulty": -10,
+        "difficultyLabel": "Difícil",
+        "label": "Convencer al guardia de la garita",
+        "allowsHelp": false
+      },
+      "onSuccess": {
+        "setFlags": [
+          "almacenes_dentro"
+        ],
+        "registerDecision": "Almacenes: entráis en el complejo — por la garita.",
+        "text": "El guardia cuenta los billetes sin mirar y levanta la barrera.",
+        "transition": "almacenes_dentro",
+        "adjustResources": {
+          "pc": -500
+        }
+      },
+      "blockedByFlags": [
+        "almacenes_dentro",
+        "almacenes_alarma",
+        "almacenes_fallo"
+      ],
+      "onFailure": {
+        "setFlags": [
+          "almacenes_fallo"
+        ],
+        "advanceMinutes": 60,
+        "registerDecision": "Almacenes: un intento de entrada fallido cuesta una hora.",
+        "text": "No sale. Os retiráis a tiempo de que nadie os vea, pero se os va una hora esperando a la siguiente oportunidad."
+      }
+    },
+    {
+      "id": "garita_segundo_intento",
+      "trigger": {
+        "choice": "garita"
+      },
+      "executors": "party",
+      "delegationTitle": "¿Quién lo intenta?",
+      "roll": {
+        "skill": "Persuasión",
+        "difficulty": -10,
+        "difficultyLabel": "Difícil",
+        "label": "Convencer al guardia de la garita",
+        "allowsHelp": false
+      },
+      "onSuccess": {
+        "setFlags": [
+          "almacenes_dentro"
+        ],
+        "registerDecision": "Almacenes: entráis en el complejo — por la garita.",
+        "text": "El guardia cuenta los billetes sin mirar y levanta la barrera.",
+        "transition": "almacenes_dentro",
+        "adjustResources": {
+          "pc": -500
+        }
+      },
+      "blockedByFlags": [
+        "almacenes_dentro",
+        "almacenes_alarma"
+      ],
+      "requiresFlags": [
+        "almacenes_fallo"
+      ],
+      "onFailure": {
+        "setFlags": [
+          "almacenes_alarma"
+        ],
+        "registerDecision": "Almacenes: segundo fallo; salta la alarma.",
+        "text": "Esta vez sí os ven. Una sirena barre los muelles y los focos giran hacia vosotros.",
+        "transition": "almacenes_combate"
+      }
+    },
+    {
+      "id": "reentrar_complejo",
+      "trigger": {
+        "choice": "reentrar"
+      },
+      "requiresFlags": [
+        "almacenes_dentro"
+      ],
+      "onAlways": {
+        "text": "Ya conocéis el camino.",
+        "transition": "almacenes_dentro"
+      }
+    },
+    {
+      "id": "volver_investigacion",
+      "trigger": {
+        "choice": "volver"
+      },
+      "blockedByFlags": [
+        "almacenes_alarma"
+      ],
+      "onAlways": {
+        "transition": "decision_arthur"
+      }
+    }
+  ]
+}

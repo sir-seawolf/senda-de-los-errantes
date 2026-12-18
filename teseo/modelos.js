@@ -1,0 +1,70 @@
+/* modelos.js — figuras GLB opcionales para los recorridos (interno, no es contrato).
+   Uso desde una página, cuando ya ha cargado todo:
+     SENDA_MODELO.poner('modelos/kais.glb', [grupo1, grupo2], {altura:1.38, paneles:true, anim:'idle'})
+   Cada grupo es la figura sencilla que la página ya dibuja. Si el GLB carga, se esconde la figura sencilla y se pone el modelo
+   dentro del mismo grupo (misma posición y giro). Si no carga en 4 s, o falla, no pasa nada: se queda la figura sencilla.
+   Convenciones del GLB: glTF 2.0, Y arriba, 1 unidad = 1 m, origen en los pies, mirando a +Z (estándar glTF; aquí se gira 180° porque las figuras de teseo/ miran a −Z); nodo o material «ojos»; nodo «paneles»;
+   animaciones «idle», «walk», «sit» y, opcional, «despertar».
+   Skins: SENDA_MODELO.poner('modelos/cuerpo_hombre.glb', [G], {altura:1.78, skin:'modelos/skins/soldado.jpg'}) o, después,
+   SENDA_MODELO.skin(G, 'modelos/skins/civil.jpg'). Ver modelos/skins/LEEME.md. */
+(function(){
+  if(!window.THREE) return;
+  const CDN='https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/';
+  const cache={}, vivos=[]; let reloj=null;
+  const script=src=>new Promise((ok,ko)=>{ const s=document.createElement('script'); s.src=src; s.onload=ok; s.onerror=ko; document.head.appendChild(s); });
+  let libs=null; const cargarLibs=()=>libs||(libs=(THREE.GLTFLoader?Promise.resolve():script(CDN+'loaders/GLTFLoader.js')).then(()=>THREE.SkeletonUtils?0:script(CDN+'utils/SkeletonUtils.js').catch(()=>0)));
+  // solo se pide un GLB si figura en modelos/indice.json (así no aparecen 404 en la consola cuando aún no existe)
+  let indice=null; const enIndice=url=>(indice||(indice=fetch('modelos/indice.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{modelos:[]}).catch(()=>({modelos:[]}))))
+    .then(j=>(j.modelos||[]).some(m=>url.endsWith('/'+(m.archivo||m))));
+  function cargar(url,ms){ if(cache[url]) return cache[url];
+    return cache[url]=enIndice(url).then(si=>!si?null:Promise.race([ cargarLibs().then(()=>new Promise((ok,ko)=>new THREE.GLTFLoader().load(url,ok,undefined,ko))), new Promise(ok=>setTimeout(()=>ok(null),ms||4000)) ])
+      ).then(g=>g||null).catch(e=>{ console.info('Modelo opcional no disponible, sigo con la figura sencilla:',url); return null; }); }
+  function bucle(){ if(reloj) return; reloj=new THREE.Clock(); const f=()=>{ const dt=Math.min(0.05,reloj.getDelta()); vivos.forEach(v=>v.mixer.update(dt)); requestAnimationFrame(f); }; requestAnimationFrame(f); }
+  // con esqueleto hace falta SkeletonUtils para que cada copia tenga sus propios huesos; si no está, solo se usa el original una vez
+  // y las demás copias se quedan con la figura sencilla (mejor eso que dos figuras compartiendo huesos)
+  function clonar(sc){ let skinned=false; sc.traverse(o=>{ if(o.isSkinnedMesh) skinned=true; }); if(!skinned) return sc.clone(true);
+    if(THREE.SkeletonUtils) return THREE.SkeletonUtils.clone(sc); if(sc.userData.usado) return null; sc.userData.usado=true; return sc; }
+  function poner(url,grupos,o){ o=o||{}; return cargar(url,o.ms).then(g=>{ if(!g) return false;
+    grupos.forEach(G=>{ if(!G||G.userData.modelo) return; const m=clonar(g.scene); if(!m) return;
+      // escala: se respeta la del archivo; solo se corrige si se aleja más de un 15 % de la altura pedida
+      if(o.altura){ const b=new THREE.Box3().setFromObject(m), h=b.max.y-b.min.y; if(h>0&&Math.abs(h/o.altura-1)>0.15) m.scale.multiplyScalar(o.altura/h); }
+      let ojos=[], paneles=null; m.traverse(c=>{ const n=(c.name||'').toLowerCase(); if(n==='paneles') paneles=c; else if(!paneles&&n.indexOf('paneles')===0) paneles=c; /* el grupo, no la última pieza suelta (p. ej. paneles_espalda) */
+        if(c.isMesh){ const arr=Array.isArray(c.material), ms=arr?c.material:[c.material]; const nm=ms.map(mt=>{ if(n.indexOf('ojos')===0||((mt&&mt.name)||'').toLowerCase().indexOf('ojos')===0){ const k=mt.clone(); ojos.push(k); return k; } return mt; }); c.material=arr?nm:nm[0]; } });
+      G.children.forEach(c=>{ if(!(o.conservar&&o.conservar.includes(c))) c.visible=false; }); /* conservar: piezas propias que siguen (linterna, luces) */ const piv=new THREE.Group(); piv.rotation.y=o.frente==='-z'?0:Math.PI; if(o.dy) piv.position.y=o.dy; if(o.dz) piv.position.z=o.dz; piv.add(m); G.add(piv);
+      const mixer=new THREE.AnimationMixer(m), acc={}; (g.animations||[]).forEach(cl=>acc[cl.name]=mixer.clipAction(cl));
+      const d={m,mixer,acc,ojos,paneles,actual:null}; G.userData.modelo=d; vivos.push(d); bucle();
+      if(paneles&&o.paneles===false) paneles.visible=false; if(o.skin) skin(G,o.skin); anim(G,o.anim||'idle'); if(o.ojos!=null) verOjos(G,o.ojos); });
+    return true; }); }
+  const UNAVEZ=/^(LayToIdle|Death|Hit_|Pistol_Shoot|Pistol_Reload|sit_enter|sit_exit|Sitting_Enter|Sitting_Exit|despertar|Interact)/; // se reproducen una vez y se quedan en la última pose
+  // biblioteca compartida de animaciones (anim_teseo.glb, mismo esqueleto): si el modelo no trae una, se toma de ahí; la posición de la pelvis se escala por rigScale
+  let LIB=null, LIBP=null; function biblioteca(url){ if(LIBP) return LIBP; LIBP=cargar(url).then(g=>{ LIB={}; (g&&g.animations||[]).forEach(c=>LIB[c.name]=c); return LIB; }); return LIBP; }
+  function deLib(d,n){ if(!LIB||!LIB[n]) return null; let rs=1; d.m.traverse(k=>{ if(k.userData&&k.userData.senda&&k.userData.senda.rigScale) rs=k.userData.senda.rigScale; });
+    const c=LIB[n].clone(); if(rs!==1) c.tracks.forEach(t=>{ if(/\.position$/.test(t.name)) for(let i=0;i<t.values.length;i++) t.values[i]*=rs; }); return d.acc[n]=d.mixer.clipAction(c); }
+  function anim(G,n,o){ if(n==='Walk_Loop'&&G&&G.userData.cojea) n='Walk_Limp_Loop'; /* el Hacedor cojea de la pierna izquierda */ const d=G&&G.userData.modelo; if(!d||d.actual===n) return; const a=d.acc[n]||deLib(d,n)||d.acc.idle; if(!a) return; if(UNAVEZ.test(n)){ a.setLoop(THREE.LoopOnce,1); a.clampWhenFinished=true; } a.paused=false;
+    if(o&&o.congelar!=null){ d.actual=null; Object.values(d.acc).forEach(x=>x!==a&&x.stop()); a.reset().play(); a.time=o.congelar<0?Math.max(0,a.getClip().duration+o.congelar):o.congelar; a.paused=true; d.actual=n; return; } /* congelado en un fotograma (p. ej. Kais tumbada en la camilla) */ const prev=d.actual&&d.acc[d.actual]; a.reset().fadeIn(0.25).play(); if(prev&&prev!==a) prev.fadeOut(0.25); d.actual=n; }
+  function verOjos(G,on){ const d=G&&G.userData.modelo; if(!d) return; d.ojos.forEach(mt=>{ if(mt.emissive){ mt.emissive.set(on?0x7fe3ff:0x000000); mt.emissiveIntensity=on?1.6:0; } }); }
+  // skins (cuerpos base cuerpo_hombre/cuerpo_mujer): una imagen JPG/WebP con la plantilla de modelos/skins/plantilla_uv.png
+  // sustituye la textura del material «cuerpo_skin». Un material por skin, compartido por todas las figuras que la llevan.
+  const TEX={}, MATSKIN={}; const texSkin=url=>TEX[url]||(TEX[url]=Object.assign(new THREE.TextureLoader().load(url),{flipY:false,encoding:THREE.sRGBEncoding}));
+  function skin(G,url){ const d=G&&G.userData.modelo; if(!d||!url) return; d.m.traverse(c=>{ if(!c.isMesh||!c.material||c.material.name!=='cuerpo_skin'&&!c.material.userData.skin) return;
+    const base=c.userData.matSkinBase||(c.userData.matSkinBase=c.material), k=base.uuid+'|'+url;
+    if(!MATSKIN[k]){ const m=base.clone(); m.map=texSkin(url); m.userData.skin=url; m.needsUpdate=true; MATSKIN[k]=m; } c.material=MATSKIN[k]; }); d.skin=url; }
+  function paneles(G,on){ const d=G&&G.userData.modelo; if(d&&d.paneles) d.paneles.visible=!!on; }
+  function tinte(G,mapa,o){ const d=G&&G.userData.modelo; if(!d) return; d.m.traverse(c=>{ if(!c.isMesh) return; if(o&&o.propio&&!c.userData.matPropio){ c.material=Array.isArray(c.material)?c.material.map(m=>m.clone()):c.material.clone(); c.userData.matPropio=1; } /* propio: cada clon con su color */ (Array.isArray(c.material)?c.material:[c.material]).forEach(mt=>{ const t=mapa[mt.name]; if(t==null) return; if(typeof t==='object'){ if(t.color!=null) mt.color.setHex(t.color).convertSRGBToLinear(); if(t.emissive!=null&&mt.emissive) mt.emissive.setHex(t.emissive).convertSRGBToLinear(); } else mt.color.setHex(t).convertSRGBToLinear(); /* glTF guarda el color en lineal */ }); }); } // recolorear por material (p. ej. el soldado por bando)
+  // andar por una ruta con los pasos acompasados al avance (sin patinar) y mirando hacia donde va.
+  // La biblioteca anda «en el sitio»; el pie de apoyo retrocede a ~1,05 m/s en Walk_Loop (esqueleto de referencia).
+  // ruta(G,[[x,z],…],{duracion?, vel?, anim?, alFinal?, altura?, y?(x,z)}) → {paso(dt) → true al llegar, total, vel}
+  const PASO={Walk_Loop:1.05,Walk_Limp_Loop:0.97,Walk_Carry_Loop:0.66,Crouch_Fwd_Loop:0.72,Jog_Fwd_Loop:5.75}; /* modelos/velocidades.json (medido por la línea de personajes); se escala por la altura del modelo */
+  function ruta(G,pts,o){ o=o||{}; const seg=[]; let tot=0; for(let i=1;i<pts.length;i++){ const l=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]); seg.push(l); tot+=l; }
+    const clip=((o.anim||'Walk_Loop')==='Walk_Loop'&&G.userData.cojea)?'Walk_Limp_Loop':(o.anim||'Walk_Loop'), nat=(PASO[clip]||1.05)*(o.altura||G.userData.alt||1.823)/1.823; let vel=o.vel||(o.duracion?tot/o.duracion:nat); vel=Math.max(nat*0.7,Math.min(nat*1.4,vel));
+    let s=0, fin=false, empez=false;
+    const R={total:tot, vel, get andando(){ return empez&&!fin; }, paso(dt){ if(fin||!seg.length) return true; const d=G.userData.modelo;
+      if(!empez){ empez=true; if(d&&d.actual!==clip){ d.actual=null; } anim(G,clip); } s=Math.min(tot,s+vel*dt);
+      let r=s, i=0; while(i<seg.length-1&&r>seg[i]){ r-=seg[i]; i++; } const a=pts[i], b=pts[i+1], f=seg[i]?Math.min(1,r/seg[i]):1, x=a[0]+(b[0]-a[0])*f, z=a[1]+(b[1]-a[1])*f;
+      G.position.x=x; G.position.z=z; if(o.y) G.position.y=o.y(x,z);
+      let da=Math.atan2(-(b[0]-a[0]),-(b[1]-a[1]))-G.rotation.y; da=Math.atan2(Math.sin(da),Math.cos(da)); G.rotation.y+=(s<=vel*dt*1.01)?da:da*Math.min(1,dt*7); /* gira con suavidad en las esquinas */
+      const ac=d&&d.acc[clip]; if(ac) ac.timeScale=vel/nat; /* las piernas al ritmo del avance */
+      if(s>=tot){ fin=true; if(ac) ac.timeScale=1; anim(G,o.alFinal||'Idle_Loop'); } return fin; } };
+    return R; }
+  window.SENDA_MODELO={poner,anim,ojos:verOjos,paneles,cargar,tinte,skin,biblioteca,ruta,PASO};
+})();

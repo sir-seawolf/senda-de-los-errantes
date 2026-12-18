@@ -1,0 +1,999 @@
+{
+  "schema": 1,
+  "module": "predator_n52",
+  "layout": "QS",
+  "entry": "src/inicio.js",
+  "files": [
+    {
+      "path": "assets/shared/fonts/barlow-condensed/BarlowCondensed-Medium.ttf",
+      "bytes": 103360,
+      "sha256": "262bd143292ce479ee0cd09a42b47ab173fca8e9c6eb5ed0b5c8a845bc371d17"
+    },
+    {
+      "path": "assets/shared/fonts/barlow-condensed/BarlowCondensed-SemiBold.ttf",
+      "bytes": 109428,
+      "sha256": "7b619d14bc2327509a9ef32b0890f709626f7ecc9ff61191c2a4314c5499d2d9"
+    },
+    {
+      "path": "assets/shared/fonts/barlow-condensed/OFL.txt",
+      "bytes": 4376,
+      "sha256": "10b0e6bb43166a50fbe7cde2895bd7f703738a5da843acb5c97c95dc9ea26817"
+    },
+    {
+      "path": "assets/shared/tactical/textures/concrete_floor_1k.jpg",
+      "bytes": 927975,
+      "sha256": "5e06d0fb226f671470f59bf7798954b6965c9ed56dd45084dfd012e15737e444"
+    },
+    {
+      "path": "assets/shared/tactical/textures/LICENSE_concrete_floor_1k.txt",
+      "bytes": 888,
+      "sha256": "4694f0d981599381c606a0f752df4855a4a6e662e35bca91dac26ec1a920f57e"
+    },
+    {
+      "path": "GLTFLoader.js",
+      "bytes": 96550,
+      "sha256": "5c15967ba830918a9caea6338712c994c354bccd4edc4569bde411c3ec06a3e6"
+    },
+    {
+      "path": "LICENSE",
+      "bytes": 1081,
+      "sha256": "7dddf7c5b8fd10ee654db8857d75d104b5557889aa5a91fc4ca545ea7c07062f"
+    },
+    {
+      "path": "modules/predator_n52/assets/backgrounds/arthur_apartamento.jpg",
+      "bytes": 309143,
+      "sha256": "a9c329f23c1ff802ba24b7dd68562a59023661c18f6c3e10c90a4257c017c560"
+    },
+    {
+      "path": "modules/predator_n52/assets/backgrounds/arthur_apartamento_bg.png",
+      "bytes": 2270397,
+      "sha256": "32ed7116b464ab6bcf64b850ab8cc6560cfccdd94bbd601ea93b3e58d1c27a98"
+    },
+    {
+      "path": "modules/predator_n52/assets/backgrounds/callejon.jpg",
+      "bytes": 107410,
+      "sha256": "600c04ccc8edb511dcc8d804796680a1298c95a46a070a71c704e4723cbb9ffc"
+    },
+    {
+      "path": "modules/predator_n52/assets/backgrounds/interior_vehiculo_habitaculo_transparente.png",
+      "bytes": 2094536,
+      "sha256": "ba2f5f48480f56bc310f79cde50c2ea6456f551643ecf1c2337b59c615f9382f"
+    },
+    {
+      "path": "modules/predator_n52/assets/backgrounds/interior_vehiculo_noche.png",
+      "bytes": 1833361,
+      "sha256": "b077779a48fa1a353740b755dc38bcecff6247e1733eef28b6081bc72768842a"
+    },
+    {
+      "path": "modules/predator_n52/assets/backgrounds/mapa_investigacion.svg",
+      "bytes": 2277,
+      "sha256": "5c19610111cb4004510a8c3e4593018b015ee084c389bcea8d3c27433307e0a0"
+    },
+    {
+      "path": "modules/predator_n52/assets/characters/bishop.png",
+      "bytes": 140265,
+      "sha256": "cf80dc72192fd281b8042c9809a643854d8da54fde5b54f8f417d84f7de3cfa8"
+    },
+    {
+      "path": "modules/predator_n52/assets/characters/drago.png",
+      "bytes": 287436,
+      "sha256": "6f0336d9e7e2a6b8da988f8a61d62002b064a30c999fcf1e9ad01165737f8cc0"
+    },
+    {
+      "path": "modules/predator_n52/assets/characters/kova.png",
+      "bytes": 367436,
+      "sha256": "edd62c9db23bfbe93cfde71414bf2e4d005cf541dba682a04cfa5763ecd96d8b"
+    },
+    {
+      "path": "modules/predator_n52/assets/characters/reyes.png",
+      "bytes": 375352,
+      "sha256": "8b2afb2094a5b89b82c790bb201f313ec34854e2ba7a1a38b7b47d4fcf130821"
+    },
+    {
+      "path": "modules/predator_n52/assets/characters/salim.png",
+      "bytes": 331189,
+      "sha256": "5f18c320da40c913682c5c056e2e0be4e78552f5b71cbb2914d35c07e6b139b9"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/effects/fx_impact.png",
+      "bytes": 9969,
+      "sha256": "e4adb9075740adaf39f91994cd5664328db76365a70e146a1af1f88cee5b7514"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/effects/fx_muzzle_flash.png",
+      "bytes": 10950,
+      "sha256": "62f8bc0e6ae68c50d14866cb9bb9d91b4604d0192d7dd0125ac4cfcad009bb26"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/effects/fx_rain.png",
+      "bytes": 12785,
+      "sha256": "d3b0ded66891bf654202f1359a0e757b198296ba2455adf41b0c1ab980c2b0ad"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/effects/fx_smoke.png",
+      "bytes": 6745,
+      "sha256": "1ab3df51e3b3020156e1c463a161b65a6359d88c3004ac5b10b029ac762d7cbc"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/objects/barrel.png",
+      "bytes": 17892,
+      "sha256": "f1edbd43b3f41bc8d22202470afd6cdfc3d58a15fb76b48a808d1409757a32ff"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/objects/container.png",
+      "bytes": 21374,
+      "sha256": "0aaf2dda79e2022122d406d8ed18e366cd6099891de610a786c4716114272ecb"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/objects/fence_gate.png",
+      "bytes": 13353,
+      "sha256": "d974cb16902eb32bda407b5323f9a666df69f1f73162d277ea9f26926fbc52d8"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/raycast/environments/skyline_ciudad_02.png",
+      "bytes": 303076,
+      "sha256": "771c03ebc55300c16e9ee65d9a64abce1726044b77c8c54445c73e3e76cc8c35"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/sprites/bishop_tactical.png",
+      "bytes": 1031777,
+      "sha256": "603157770520caeeaee8fbff92ee610d60248958861044044a686fc02f31124b"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/sprites/executor_front.png",
+      "bytes": 16145,
+      "sha256": "c41cefb9d9f02d649b54958f5088d06b3eee0296eee07f13c4497bf48908cfa4"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/sprites/executor_human_down_v2.png",
+      "bytes": 2265908,
+      "sha256": "ef968a94a42166e16ad6fced611fa6fe817f6957d0336e6f88200f309ee28075"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/sprites/executor_human_hurt_v2.png",
+      "bytes": 1925834,
+      "sha256": "b09d139c49fe57c3182f6a6e349d07d275561685ee01fa9b9f965e1d9b1c1075"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/sprites/executor_human_idle_v1.png",
+      "bytes": 1888461,
+      "sha256": "bc21f51ee8d82f338f48d8b76cdc1a08d5618d4e1f959dbf3a2b0fc5b8a301a9"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/sprites/executor_hurt.png",
+      "bytes": 11131,
+      "sha256": "fa7f0b326dd53896d77e429f365dd0b1707f8d71d5df65136ba6f280e3fed958"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/sprites/executor_side.png",
+      "bytes": 15401,
+      "sha256": "3f06c7ef4b80609739d6d64f811f650b3a4fe7e0c054e8179af8fc22759eda58"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/sprites/fallen_man.png",
+      "bytes": 16109,
+      "sha256": "20ee4f08b8ccf42152cd7d5c3d03a1be94302c9be7647d8f911f8fef052a62dd"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/sprites/kova_tactical.png",
+      "bytes": 948343,
+      "sha256": "7a34a7f6b98c64efb0469c0a3f304e3b82183f0232433298dbb81ae6392f8666"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/sprites/salim_tactical.png",
+      "bytes": 1024618,
+      "sha256": "76552b9e581cefe7d8b3175b1f7f5aa341f0bb1c56e69303bfe5b198eb0296fc"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/tactical/door_closed_v1.png",
+      "bytes": 1769975,
+      "sha256": "3ff772dadb37357118556c3ffdb3abc5e2c9d211c2fafcc46f38bba5a5fd346a"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/tactical/door_open_v2.png",
+      "bytes": 1859456,
+      "sha256": "d5b984d9dc2e43d166ef058445d2178d3f53051343700c0d839936e4c273fd20"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/tactical/floor_concrete_cc0_v1.jpg",
+      "bytes": 927975,
+      "sha256": "5e06d0fb226f671470f59bf7798954b6965c9ed56dd45084dfd012e15737e444"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/tactical/prop_barrier_v1.png",
+      "bytes": 2374653,
+      "sha256": "68bb697e4155a55c6d05cc2b2aa1f1cb339a489eac5977a05c2d5d5f707fa195"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/tactical/prop_crates_v1.png",
+      "bytes": 2433105,
+      "sha256": "022007447a5b74d1895c36f5c0e75d0fec05c89e396d0ada1afb22c60ed9fe22"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/tactical/terrain_debris_weeds_v1.png",
+      "bytes": 1434650,
+      "sha256": "9dfdba433c8429e82ee3a035fb9f653aae9646334bcbb3f8a80ceeb391be8e35"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/tactical/terrain_platform_v1.png",
+      "bytes": 1299668,
+      "sha256": "7f62f75f683abf0c17013bd3dda9ed9da504737ca3d934ddff83d428a897ef4c"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/tactical/terrain_puddle_v1.png",
+      "bytes": 1244024,
+      "sha256": "02b7a5ebcdeb0db573c1010fce5c453f62c75900adda9f6ed435eaaf74e33916"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/tactical/wall_corner_v1.png",
+      "bytes": 2321880,
+      "sha256": "e7062bafe79e4f74738df02b9a1a961c3045eca4daed05653da3010a895e87b5"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/tactical/wall_straight_v1.png",
+      "bytes": 1986748,
+      "sha256": "764b35c36f060f92d1f34f0929ab87ab841c8488f248499c7c4f08b8973c86f2"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/tactical_battlefield_warehouse_v1.png",
+      "bytes": 2907250,
+      "sha256": "fdf121c0f899ed4bcd7aa7462d18e37acd9a8d9d4c5b4c5381bdbdf989059fd9"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/textures/asphalt.png",
+      "bytes": 10549,
+      "sha256": "6aaf78d50e4a6c7962a760b49831a2d01359c93dccb9d608a60a1a0261f2b429"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/textures/asphalt_cracked.png",
+      "bytes": 10714,
+      "sha256": "35121a7e10b2a8c0cb6e8ad154aee3d586bd9b6b966db86806cbce205b943143"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/textures/asphalt_wet.png",
+      "bytes": 12184,
+      "sha256": "79a334fa98c9eab44e9e7ff8062e7fb630b24a7843a93f82ef24861d87145ba6"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/textures/brick_aged.png",
+      "bytes": 17461,
+      "sha256": "1ac52fd704602654133a845c4644a188dfb44c8cab0925eba4126718fc9d8a41"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/textures/brick_dark.png",
+      "bytes": 16459,
+      "sha256": "e4a74ae8dd47424c8d3fcb362209f68a8ee75357ab9da113ddc4c8c2cfd2255d"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/textures/brick_red.png",
+      "bytes": 17543,
+      "sha256": "9622c8c05686fdeb40a359092a5c771dcfa7ab1e7ca52e54754be09f44ba52cb"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/textures/concrete_block.png",
+      "bytes": 17453,
+      "sha256": "311b06bb7aa8f6d0ec569324c0b64377d49636b4a827c28d89cf3d6abe73b2ea"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/textures/concrete_dirty.png",
+      "bytes": 16382,
+      "sha256": "4b2c86492cc00901f60b787417d5e995fbdeddfc944fe4d47b565acd986529a8"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/textures/concrete_dirty_floor.png",
+      "bytes": 11736,
+      "sha256": "1619ae3a8eea060220d20b020befb284f241e9f4592bd1a6090ba6312289752a"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/textures/concrete_smooth.png",
+      "bytes": 17133,
+      "sha256": "da11c3984e2fd10529821cad0df1585e2e0e0f74ac8772b2726be30acbbb4021"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/textures/dirt_gravel.png",
+      "bytes": 12509,
+      "sha256": "9a9923ed697f2b6ce6386db6bbe35062ed753491da9e02994d43c73a6d6082b1"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/textures/door_metal.png",
+      "bytes": 11436,
+      "sha256": "875fcd283d193b3cb91979d6ab526fd09997ca3ce4b66b0f2faaf217ec7b4572"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/textures/door_metal_aged.png",
+      "bytes": 11757,
+      "sha256": "d9b2a7662dfe83d88a3ad2e4cea79b35960a10348c38a7a9f230ca3b53a6f856"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/textures/door_roll_gate.png",
+      "bytes": 10794,
+      "sha256": "8d6048cb2751f9e9a9c263000cfedd9038b80850097287bd493d9c3cb003dc8e"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/textures/door_wood.png",
+      "bytes": 11645,
+      "sha256": "9956fc253dd2ef6db748d31efa3acc42d87df673d27e63a50362281f4822b7dc"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/textures/metal_grate.png",
+      "bytes": 10123,
+      "sha256": "55fbfa7806b282553427f6ee45c21e8f890f8da6d0d1e4e2d3a5e803b360795f"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/textures/metal_riveted.png",
+      "bytes": 10573,
+      "sha256": "56997c84c7b4d03c5e3d6c80b1546c0b22b86fdb2971f39a613628c0aab1c931"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/textures/metal_scratched.png",
+      "bytes": 12053,
+      "sha256": "3fe06bf587d5266054ca58a833b4bd635616e7bd67eefc1927e9629170463ce9"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/textures/metal_smooth.png",
+      "bytes": 9546,
+      "sha256": "cc39f385223f75e294938103dbce6424383f846b292d2af26210988912088cbb"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/textures/pipe_horizontal.png",
+      "bytes": 9948,
+      "sha256": "adfa46034af07d1b8f01da36e5558e76cdce7dfe60ef18a98352a8da70e55fee"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/textures/pipe_vertical.png",
+      "bytes": 10135,
+      "sha256": "cf7389128da1345c0d1070aa58b3605e99ba46a72961d53d02bde4a91232c2ed"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/textures/puddle.png",
+      "bytes": 11491,
+      "sha256": "e90a90d81931b0a89de382f8dc973af6ba1a32306aa800e6faed4ceb181d287c"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/textures/shutter_aged.png",
+      "bytes": 10984,
+      "sha256": "939cce98208a85e074ba276f08b7a14a1e9157a92328dc161b42b6ff9e3e7c6a"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/textures/shutter_closed.png",
+      "bytes": 9641,
+      "sha256": "fc6d70252c308711ce32c7762680f1c52fc5611c9ebf12efd49871e9e6459a73"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/textures/sidewalk_slab.png",
+      "bytes": 11230,
+      "sha256": "4c6c23c9194c8fff09cae41cd3bfb2a5c30fdbe5064188f5413784ac45c49753"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/textures/sidewalk_tile.png",
+      "bytes": 12066,
+      "sha256": "22be76b6db40bd9b661050bee070a9fedbda5d62c8d466f6449e98633e77b303"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/textures/wall_graffiti.png",
+      "bytes": 17786,
+      "sha256": "962e0daf85a408d1515cfffb06e88a149975459bc9202a8b739219912e0ce53b"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/textures/wall_peeling.png",
+      "bytes": 18475,
+      "sha256": "e2115173754f1e7f9425875bc610baca4bd760c577626ad0919e56447f8962ff"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/textures/window_barred.png",
+      "bytes": 10357,
+      "sha256": "b8d94184c287d70ed9ba2fee29fcbdba4a94426155f3cc59e50894f91254a4dc"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/textures/window_broken.png",
+      "bytes": 10968,
+      "sha256": "c9c046a37239b486e53d78c663b51188c651a91ab5f27c6c333125e72f09d463"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/textures/window_dark.png",
+      "bytes": 10074,
+      "sha256": "6063d273d3106a55ead203d21a368f3d00dd133974eee5233dadae386d79caca"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/textures/window_lit.png",
+      "bytes": 12338,
+      "sha256": "82686ab5896c57892b504aa699ebee40818ce0072bfeb9cf71e12b6c65991533"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/ui/ui_alert.png",
+      "bytes": 5988,
+      "sha256": "8b62eb130ad6019d1216610a70d94451b0557feb28cf41d1bfe6d0adcffbcd63"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/ui/ui_ammo.png",
+      "bytes": 9293,
+      "sha256": "429f3d043208553034caf9605ac76846845e0cf4f2428fa812e9fb3d8d22a5d9"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/ui/ui_armor.png",
+      "bytes": 8472,
+      "sha256": "55bd7e947ac4fa3276a07774278b2b49a4c0843fd2b74f847b41cff39fcac62c"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/ui/ui_critical.png",
+      "bytes": 8900,
+      "sha256": "8ec448acc55e5928fad5c3749755e86e787173def8f69954cfc0be35952f65ed"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/ui/ui_epic_points.png",
+      "bytes": 8662,
+      "sha256": "b39b5152b5657fd875dc4c9de712d672c02e293c74ca066f518a1f8eb8c2526a"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/ui/ui_fumble.png",
+      "bytes": 6569,
+      "sha256": "2dcce6746b92c69406e465a4d1aef29777b1c7a565a14ea5b48b791f3c0b1d09"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/ui/ui_health.png",
+      "bytes": 8045,
+      "sha256": "16cc78d8cb3b28ad05b7c5066047005f3ba8a529c6a7138669e5a36c321535f8"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/ui/ui_success.png",
+      "bytes": 8443,
+      "sha256": "794dbc06ef6b6a85a3fda0e48b73af44b5c0667adcbaba545dd10dd47d7d78da"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/vehicles/vehicle_sedan_black.png",
+      "bytes": 21376,
+      "sha256": "13b7dd0d8a9ba82bdb102e4d19a16659294aa122632a12143c51d598775c4ef7"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/vehicles/vehicle_van.png",
+      "bytes": 21166,
+      "sha256": "c46936e1abbf778f982bef9b33a8b7420c340ec1b3e87cb65b3b7ddac27fe696"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/weapons/weapon_pistol_side.png",
+      "bytes": 4783,
+      "sha256": "62234fe5bf8c41d9a5a5999564dc35734a17c9920ba6e99f5e221723f077da25"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/weapons/weapon_rifle_side.png",
+      "bytes": 5507,
+      "sha256": "85cd094896e24f11e7d379c2afd4493d39e419bfa1da59e45581601ea1dd4d46"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/weapons/weapon_shotgun_side.png",
+      "bytes": 5057,
+      "sha256": "d0bcb0af7ef561f80f3fff0e834b6bef64b6c488dbaef43456e6710c87177b9c"
+    },
+    {
+      "path": "modules/predator_n52/assets/generated/weapons/weapon_smg_side.png",
+      "bytes": 5801,
+      "sha256": "f7273590f0acf2bc2bb1191ab521aa5eeebd3fc842fb2fc50fd4c58c6ce8a2c4"
+    },
+    {
+      "path": "modules/predator_n52/assets/sprites.json",
+      "bytes": 6498,
+      "sha256": "a84b62d713f1a38d19fabcc6c77fe4ff385234e97983008f3611033d494197f4"
+    },
+    {
+      "path": "modules/predator_n52/assets/textures.json",
+      "bytes": 6696,
+      "sha256": "d321d7372f1d1d44b00fe173a045e0c6a0c2a3cb33cc85e5951815537ab84e94"
+    },
+    {
+      "path": "modules/predator_n52/characters/characters.json",
+      "bytes": 13987,
+      "sha256": "80e821e21a51a29179dad30fc4a8283bfbfa11ccae6304731d40ab6648099960"
+    },
+    {
+      "path": "modules/predator_n52/encounters/encuentro_almacenes.json",
+      "bytes": 2260,
+      "sha256": "b98f68a5ce4c04f4653049599454d5f48c49f06495d6efe7415930d4901e3571"
+    },
+    {
+      "path": "modules/predator_n52/encounters/encuentro_drake_street.json",
+      "bytes": 2640,
+      "sha256": "a39af236f7e01998a64dcd8e920a928a551f147932a4a377f6d1b4fab4a628cd"
+    },
+    {
+      "path": "modules/predator_n52/encounters/encuentro_perseguidores_01.json",
+      "bytes": 3313,
+      "sha256": "5d0fa57af5f8fced3ba172e5e5748ec5b536605384c0934e6008eeaac87a988e"
+    },
+    {
+      "path": "modules/predator_n52/encounters/tactical/index.js",
+      "bytes": 765,
+      "sha256": "d897669cc80e4a05edeb09f49794398fb6db6585cd25f582ad567fa36285fe97"
+    },
+    {
+      "path": "modules/predator_n52/encounters/tactical/outcomeResolver.js",
+      "bytes": 2584,
+      "sha256": "3aa735ba6d9aa8f65b3a87f6b188d1750083d40f26d81baea9b856447d3a3f86"
+    },
+    {
+      "path": "modules/predator_n52/encounters/tactical/predatorTacticalEncounter.js",
+      "bytes": 19632,
+      "sha256": "7d9665c37c72de802eceec1e4d1312c06f1a3e66e2d9237d2d2b3c03624de3db"
+    },
+    {
+      "path": "modules/predator_n52/enemies/enemies.json",
+      "bytes": 5754,
+      "sha256": "8737ada9bff97b1b69d028b0257b49adb382dfdd29609a8849976bd69fb9ca13"
+    },
+    {
+      "path": "modules/predator_n52/maps/callejon_entorno.json",
+      "bytes": 8506,
+      "sha256": "e0c4ec73d19741b11447d1fba486f2f75ef569c0e6c51ddfe317325276feb689"
+    },
+    {
+      "path": "modules/predator_n52/module.json",
+      "bytes": 5411,
+      "sha256": "0faf772b48d863b7827d70964521bd19f94182c92ba139988c32f6ee2989a9ed"
+    },
+    {
+      "path": "modules/predator_n52/p1_reloj.js",
+      "bytes": 925,
+      "sha256": "0a10c230b59c421cc14d0a74b391abdaf4dd12e569714c0c824969ed9eecea78"
+    },
+    {
+      "path": "modules/predator_n52/pnj/chafry.json",
+      "bytes": 1134,
+      "sha256": "af123de33d881a882281166fd08d8c5976f38345b9dd493238a6b5df9a39194d"
+    },
+    {
+      "path": "modules/predator_n52/pnj/cinthia.json",
+      "bytes": 958,
+      "sha256": "00d46836fc23fe864e0b302c3d60342bea36399d133c409234aea9fef2090de2"
+    },
+    {
+      "path": "modules/predator_n52/pnj/pitagoras.json",
+      "bytes": 615,
+      "sha256": "117835e585a3ef15b272d7bb79a72766ef6451b1fe9a15b50d99678cdaeea55e"
+    },
+    {
+      "path": "modules/predator_n52/scenes/almacenes.json",
+      "bytes": 12522,
+      "sha256": "a62c852de874b7a7e646f6529047f440e78008393ef0b37c17eeb64ddcbfc928"
+    },
+    {
+      "path": "modules/predator_n52/scenes/almacenes_captura.json",
+      "bytes": 1137,
+      "sha256": "8184bcdaf297f761b150f7b3cb8759044d983e9331f97b0253a7ba0813eb5364"
+    },
+    {
+      "path": "modules/predator_n52/scenes/almacenes_combate.json",
+      "bytes": 393,
+      "sha256": "2f3aa12a0e984c542264caa07b5bc4c8d9bbf822d315b9ffee9c0d92b79231b4"
+    },
+    {
+      "path": "modules/predator_n52/scenes/almacenes_dentro.json",
+      "bytes": 2193,
+      "sha256": "ac77767a427b7e98cc0bcc670e7f1ef7a67b8b484e76c6739354c9a9d2e655e6"
+    },
+    {
+      "path": "modules/predator_n52/scenes/almacenes_embarque.json",
+      "bytes": 2614,
+      "sha256": "e46e3f3229d5b4719817714c914511d48a8efab4c346dc217ea6002acf92e700"
+    },
+    {
+      "path": "modules/predator_n52/scenes/aparcamiento_panoramico_piloto.json",
+      "bytes": 14037,
+      "sha256": "5eec8500112d4048d25e5722fb13f1b0811e5c630f8536c526273681233422ea"
+    },
+    {
+      "path": "modules/predator_n52/scenes/arthur_apartamento.json",
+      "bytes": 10996,
+      "sha256": "86602e4d1fe046882567aa7c440b599d6dbe38b8d639466f00f65ccb5c69f5e7"
+    },
+    {
+      "path": "modules/predator_n52/scenes/callejon.json",
+      "bytes": 7760,
+      "sha256": "9995930f6340a8bdab286de9bc47d97eed931889dff355596f9296619a7eed2c"
+    },
+    {
+      "path": "modules/predator_n52/scenes/combate_inicial.json",
+      "bytes": 1443,
+      "sha256": "5f2424a415826b0b7bf12f855a87b3319223724f7d3548d00e191369a728f8be"
+    },
+    {
+      "path": "modules/predator_n52/scenes/contacto_chafry.json",
+      "bytes": 3889,
+      "sha256": "01bdf22b5a215323c1e78cabbe62006f904f799ba793139a90980bb7953cc5d4"
+    },
+    {
+      "path": "modules/predator_n52/scenes/decision.json",
+      "bytes": 1302,
+      "sha256": "6d73d9436d6460070de53292872dd4c2437067777f34d2865bb99a8223cbee46"
+    },
+    {
+      "path": "modules/predator_n52/scenes/decision_arthur.json",
+      "bytes": 2602,
+      "sha256": "2fc73bee6c8daa36af2d44aa8e8b225f49b424db956158293df71cf9b5da494a"
+    },
+    {
+      "path": "modules/predator_n52/scenes/dialogo_cinthia.json",
+      "bytes": 11621,
+      "sha256": "5309e5c50ea176aeb3ef1419337e5a2945b6e95d7859e90cb7b2f51b7dc1b7b0"
+    },
+    {
+      "path": "modules/predator_n52/scenes/drake_street.json",
+      "bytes": 3694,
+      "sha256": "1cf99a3220f518571dd4e394e1ef94cd4b7b35e46dea444a701cc1187b8bca84"
+    },
+    {
+      "path": "modules/predator_n52/scenes/drake_street_combate.json",
+      "bytes": 789,
+      "sha256": "cec29d400ddac45293ca19f6c576b98c98a7b98e6b5520ceff750646bd9c6207"
+    },
+    {
+      "path": "modules/predator_n52/scenes/drake_street_trato.json",
+      "bytes": 2313,
+      "sha256": "ee82c9fd857aea77bf508142392c0d59bd8e78e790d7954cd0c463ec8bb31d47"
+    },
+    {
+      "path": "modules/predator_n52/scenes/esconderse.json",
+      "bytes": 1686,
+      "sha256": "7d3742e5e7bd2542283e07886523b0bed5102a6fd7aeb5d31f3191a10a1b6f5d"
+    },
+    {
+      "path": "modules/predator_n52/scenes/finales.json",
+      "bytes": 3278,
+      "sha256": "f0e7e287186a8d1c284f798e136bd84b35dd2657dc69e98b8e666079c25ae9f6"
+    },
+    {
+      "path": "modules/predator_n52/scenes/mapa_investigacion.json",
+      "bytes": 1144,
+      "sha256": "bb50a9f927073701077c5c5b3005a7a0af22a88fb3755adbfbc6ee90cecbc4d6"
+    },
+    {
+      "path": "modules/predator_n52/scenes/persecucion.json",
+      "bytes": 337,
+      "sha256": "0621e8e747921f50bcb357a3781e9d7b6309369a52c122b2e3c2719b14a9a054"
+    },
+    {
+      "path": "modules/predator_n52/scenes/pitagoras.json",
+      "bytes": 7063,
+      "sha256": "a3a3bc8e722ee0cf26f6113fb4fbd98446a2083ba47fb0c9ab42620ad93b9754"
+    },
+    {
+      "path": "modules/predator_n52/scenes/rastrear_tarjeta.json",
+      "bytes": 7298,
+      "sha256": "79024884b9f0dc9beb505034d369950f5d37a851ed30f5f2beda3d26ca81cbb8"
+    },
+    {
+      "path": "modules/predator_n52/weapons/weapons.json",
+      "bytes": 3522,
+      "sha256": "5d9b4bf96c50127f18493f2652476edde539bcbe5ef24f4987d53ca5e56ce50a"
+    },
+    {
+      "path": "SkeletonUtils.js",
+      "bytes": 11872,
+      "sha256": "cc2e2e1a3183ab55169d185565f86f43f80c6dfafe73610d991e741ea990ac1a"
+    },
+    {
+      "path": "src/combat/combat.js",
+      "bytes": 5718,
+      "sha256": "9bb67b8e1b7c98a42f5cb62b5577d4139705f9f13f39308555a9aa5302df1908"
+    },
+    {
+      "path": "src/combat/combatRuntime.js",
+      "bytes": 1716,
+      "sha256": "e5590a05dc2d48bb1fda981f150975c7f81a07a1a9bdf1021eea36d8007480f9"
+    },
+    {
+      "path": "src/combat/rulesEngine.js",
+      "bytes": 52076,
+      "sha256": "97063710058e1d229c8ab7ab110fa9cff7c2c899d962dd3bfb2e6735d5277c77"
+    },
+    {
+      "path": "src/config.js",
+      "bytes": 5135,
+      "sha256": "31624cfcdeec20e06deb9f04859b65a9381179f47c592cefbebe2971f5fda21c"
+    },
+    {
+      "path": "src/data/adapters/characterImport.js",
+      "bytes": 12540,
+      "sha256": "be540a65850b8789ff61703482b1203fdfa55ab0635e7016b09fc5215682797c"
+    },
+    {
+      "path": "src/data/characterVault.js",
+      "bytes": 3491,
+      "sha256": "bbb989da228824aa38c5e508faa82549132168d5160db1528c00b392414d37d8"
+    },
+    {
+      "path": "src/engine/audioManager.js",
+      "bytes": 14278,
+      "sha256": "35ac02192723bcec447c3b080a85ba33b371b39317cf6c70b3a94064205be409"
+    },
+    {
+      "path": "src/engine/moduleLoader.js",
+      "bytes": 7629,
+      "sha256": "e2a2ebb6ea91c4755fdf1790a2a359e6cbc74184938a696f4a1d11fe9e4523ea"
+    },
+    {
+      "path": "src/engine/narrativeClock.js",
+      "bytes": 1345,
+      "sha256": "b0898ce235c3dff3c2b99d3204f09704576eea4f03b6722a77c535f4045691f7"
+    },
+    {
+      "path": "src/engine/npcKnowledge.js",
+      "bytes": 5722,
+      "sha256": "1ea2dc5c0cfe1b210114ca6852f8967018ba0bb4f1c5e4ec92f99440df8f2f61"
+    },
+    {
+      "path": "src/engine/renderers/combat.js",
+      "bytes": 72667,
+      "sha256": "993af70d858ef65df53c4542bbb558ab271dcd45425735194faa85d85cf2572f"
+    },
+    {
+      "path": "src/engine/renderers/dialogue.js",
+      "bytes": 5486,
+      "sha256": "8982d60bf757927c588b33615cecd4410b021128f4bffafdc71ac57eb1042573"
+    },
+    {
+      "path": "src/engine/renderers/ending.js",
+      "bytes": 5114,
+      "sha256": "7ec21866fca054c82fe8a2abd5e4a4e96965647667f6d6f1cfbb55bafc53a810"
+    },
+    {
+      "path": "src/engine/renderers/raycast.js",
+      "bytes": 25650,
+      "sha256": "8b58b04c1aee384a11344f4faac22b5d81362ce2d240038d83c1d062b31fa326"
+    },
+    {
+      "path": "src/engine/sceneEngine.js",
+      "bytes": 16719,
+      "sha256": "4e566809b391a7750bf79120115becf4e15ba351eb88bda934dce12271115a66"
+    },
+    {
+      "path": "src/engine/sceneRuntime.js",
+      "bytes": 1500,
+      "sha256": "e462052ec13215d5e78bdfd9e2ee7bad321dfadc09184934054fff75ae09fce9"
+    },
+    {
+      "path": "src/gameState.js",
+      "bytes": 25896,
+      "sha256": "9c3719fa41d77194732d3c3c041bd8bf0b6ee7cdceb8742bcfed0b1a0cb29591"
+    },
+    {
+      "path": "src/inicio.js",
+      "bytes": 17008,
+      "sha256": "881dd0c0a02fdf78c6a889f679342a60a7ca9d3d96927339dfaf6dfc5cfaaedb"
+    },
+    {
+      "path": "src/renderer/raycaster.js",
+      "bytes": 16007,
+      "sha256": "6958d154d6c98aa1577c87a6be3508368f279681922b9113964cf6e161608f43"
+    },
+    {
+      "path": "src/renderer/thirdPersonCamera.js",
+      "bytes": 1262,
+      "sha256": "4c3dc36fb8bc5a8b8569004bf61cdb8a3fc78c8762b39bdd1083cf11bff08eff"
+    },
+    {
+      "path": "src/rules/cover.js",
+      "bytes": 1284,
+      "sha256": "18fc71b21b070a10896cd8bc25a31ece64c7f800713e52f5846c2a4cab4af1ee"
+    },
+    {
+      "path": "src/rules/dice.js",
+      "bytes": 4071,
+      "sha256": "831ae4f3f22d05f513de81b307eb4d5765dc6b9b539044ad4b91a16522e66b04"
+    },
+    {
+      "path": "src/rules/helping.js",
+      "bytes": 809,
+      "sha256": "6ac1b8d8b91c13b4e95a4cd5edfdbc49735cfd0d79ef0d88fc47a199546dee89"
+    },
+    {
+      "path": "src/rules/progression.js",
+      "bytes": 3101,
+      "sha256": "46919aa2b101539dd939f02b3d07deeafe76d9c000bf7cca7a657f7412cf9658"
+    },
+    {
+      "path": "src/rules/skills.js",
+      "bytes": 3722,
+      "sha256": "97d84af7c8c37b9017e24fec72c4ca6d6c87b051679904ba71132f3b97d549cf"
+    },
+    {
+      "path": "src/rules/woundPenalty.js",
+      "bytes": 511,
+      "sha256": "0f8b2597e8070349b204c77b01f0ac042abc6b1909342bfb2237cd92c81981c1"
+    },
+    {
+      "path": "src/tactical/ai/aiProfiles.js",
+      "bytes": 1505,
+      "sha256": "8cb8bbc74ac0dd79dae8c09d9cb18f8f81a79cc10ae2e3bc5152c72e2134deb1"
+    },
+    {
+      "path": "src/tactical/ai/tacticalAI.js",
+      "bytes": 6077,
+      "sha256": "43f3b9d3784772f43178e0127aceacea245daf03b4e78a08c69037674058be5a"
+    },
+    {
+      "path": "src/tactical/bridge/coverTranslation.js",
+      "bytes": 973,
+      "sha256": "4c85d98637aedc3b78e188836a6ee28989d4888bb1a967dd261d3497f608fea7"
+    },
+    {
+      "path": "src/tactical/bridge/equipmentLoadoutAdapter.js",
+      "bytes": 4135,
+      "sha256": "7fb99961655f0b1b1105c7d60d55a5459fdb5133eaab3b1d9769dd38b1f24921"
+    },
+    {
+      "path": "src/tactical/bridge/playerCharacterAdapter.js",
+      "bytes": 4268,
+      "sha256": "7f9a3955c2d8f2c3160afc2164419022e41c41e0a727cbe086434ec2f4f0aa29"
+    },
+    {
+      "path": "src/tactical/bridge/qsDataAdapter.js",
+      "bytes": 2449,
+      "sha256": "11485aa422b04864c065da80fdb46c45933dc7a224f85caafa5d07aae47f6a36"
+    },
+    {
+      "path": "src/tactical/bridge/qsRulesBridge.js",
+      "bytes": 5604,
+      "sha256": "ae0ac49d2699b77e05f1c7c7de2c14a5566c8a3dcd445407d23739c61e6f00be"
+    },
+    {
+      "path": "src/tactical/contracts/TacticalEncounterDefinition.js",
+      "bytes": 14030,
+      "sha256": "72228c325610384f18fd385f72e74b5a0112bf01a76eecc4179375fd5d48f92b"
+    },
+    {
+      "path": "src/tactical/core/objectives.js",
+      "bytes": 1729,
+      "sha256": "d1891bb40ed1d5bc171a9df51951c0a7388c20105665592a99df4838efec6065"
+    },
+    {
+      "path": "src/tactical/core/result.js",
+      "bytes": 3067,
+      "sha256": "53e1fdd53b0e59867364583cfddd403b98f21c6d84aa97abc72354c043076930"
+    },
+    {
+      "path": "src/tactical/core/TacticalEncounterLoader.js",
+      "bytes": 1667,
+      "sha256": "acf08bcaaead266e4292c9d6875a76e0294696e6e59cd455efc4944fa63aad9f"
+    },
+    {
+      "path": "src/tactical/core/TacticalSession.js",
+      "bytes": 8245,
+      "sha256": "ede75b708aecee28ad515cd2f6064b4326fb9d6ce127f5279f4b98afbad89590"
+    },
+    {
+      "path": "src/tactical/render/responsive.js",
+      "bytes": 731,
+      "sha256": "e1b0cc922a86536029c6daa750570f7d99241e454335e90b25058c3e9abb81ec"
+    },
+    {
+      "path": "src/tactical/render/scale.js",
+      "bytes": 592,
+      "sha256": "2fb65ed3efde446296c43b6869cefca12c6709810796643cbcd6e4f28a137360"
+    },
+    {
+      "path": "src/tactical/render/scaleIsometric.js",
+      "bytes": 3801,
+      "sha256": "86267c7f521759ef32c7519d1a041be781ad1f6ce82618f65879153d7054839a"
+    },
+    {
+      "path": "src/tactical/render/tacticalActionCatalog.js",
+      "bytes": 12023,
+      "sha256": "7a70395ef1c0191357776b6bd2a08e499075eb246c771cac82857c058d970d4a"
+    },
+    {
+      "path": "src/tactical/render/tacticalActionController.js",
+      "bytes": 28017,
+      "sha256": "11da17d4be8d6aa5e1b9dd045fc3af1a030f0f2188a7f4fda3872f3bb848f418"
+    },
+    {
+      "path": "src/tactical/render/tacticalAimPreview.js",
+      "bytes": 1203,
+      "sha256": "610f7c1cae7c3d6925d9b47bf44b9b484705fac02d97a6c54ac2f7c644e4795f"
+    },
+    {
+      "path": "src/tactical/render/tacticalResponsiveUI.js",
+      "bytes": 40429,
+      "sha256": "4cd38462a79b76b98d1e942e87f3c961485e053b2c084982dfae1645bda9d3d8"
+    },
+    {
+      "path": "src/tactical/render/TacticalScene.js",
+      "bytes": 43529,
+      "sha256": "4f9abe618f0acf8bb5406eb526261ccb253b90ebe346cd95e0e3cedc2b679044"
+    },
+    {
+      "path": "src/tactical/render/TacticalSceneOblicua.js",
+      "bytes": 34337,
+      "sha256": "32c115bdafd4271fd8764d35e89365336d58a47ae6dac557e871780774490a15"
+    },
+    {
+      "path": "src/tactical/render/tacticalSpatialPresentation.js",
+      "bytes": 2047,
+      "sha256": "0874ac68f4f81744562228f85426a244871df412575e8ec10022aefe72721f03"
+    },
+    {
+      "path": "src/tactical/render/tacticalUIState.js",
+      "bytes": 3655,
+      "sha256": "ee5551d34ef7af6ed419f8ece11371922babbbdccc25d127704f7bf97ac70495"
+    },
+    {
+      "path": "src/tactical/render/visualPlacement.js",
+      "bytes": 1900,
+      "sha256": "49bc193b19cab73d0febfe14289324cd70a58421da70a8645bfbe599a320a714"
+    },
+    {
+      "path": "src/tactical/spatial/SpatialCoverAdapter.js",
+      "bytes": 10203,
+      "sha256": "0c65b5679e8c4a664b9f717863a192c4eb2104662342507d64a82b0c4fa6c667"
+    },
+    {
+      "path": "src/tactical/spatial/terrainZones.js",
+      "bytes": 3214,
+      "sha256": "8ba14112e486a793c77ec55d897f4276a810a076e49b962016474d953258adbb"
+    },
+    {
+      "path": "src/tactical/tacticalDefinitionResolver.js",
+      "bytes": 3017,
+      "sha256": "d19bd4f6ff9cf822b6ad09e3de87ce9dda9d81740a8a616bb8243b4aabf0c850"
+    },
+    {
+      "path": "src/tactical/tacticalOutcomeResolver.js",
+      "bytes": 3520,
+      "sha256": "f7929d7ae7d74e34f2f5dab5f9641c268009e2b73d79807e37048c817ebf2d3c"
+    },
+    {
+      "path": "src/tactical/tacticalPhaserRenderer.js",
+      "bytes": 24698,
+      "sha256": "9fac2664b9f02c599630ea5fe9dd3ddd9aa2653189de8e7b086672057f4a8376"
+    },
+    {
+      "path": "src/ui/delegation.js",
+      "bytes": 1997,
+      "sha256": "aadeba555fd6a698137d2c528ec56c9622de49c00c73ceaa1337e6fff1f68e89"
+    },
+    {
+      "path": "src/ui/helpSelector.js",
+      "bytes": 2201,
+      "sha256": "f44d3ade3fb507ba0c30323eadc012cade812c058c2a2ffc0c0caf2546e8d645"
+    },
+    {
+      "path": "src/ui/inventoryManager.js",
+      "bytes": 10040,
+      "sha256": "39a5a4643fba607437e6dc026a768f9dd82b223f7dd1141660fec72540d7c451"
+    },
+    {
+      "path": "src/ui/rollDisplay.js",
+      "bytes": 9853,
+      "sha256": "7837e3f2797e8b5a9146c08eacf653133376c18559924ed2fb35fbcd7e87783b"
+    },
+    {
+      "path": "src/ui/style.css",
+      "bytes": 71496,
+      "sha256": "2ed3bc049a32a0d9c09c68f285b340c2f8e01fcf2ba92a9f759e4bb7f8218553"
+    },
+    {
+      "path": "src/ui/theme.css",
+      "bytes": 6795,
+      "sha256": "8e3829622ea9cb2c620f720f57c1b6ca1f3388930e6af51de41877563e147d11"
+    },
+    {
+      "path": "src/vendor/phaser/LICENSE.txt",
+      "bytes": 1120,
+      "sha256": "d59c20a9deb5dc240614b428dce5246ae561d15efeeebea0e069d73f0a78fbff"
+    },
+    {
+      "path": "src/vendor/phaser/phaser.esm.min.js",
+      "bytes": 1377611,
+      "sha256": "f4c5fd140d118c10fa9090641a03c17303bab9bfdc28e0626296777db1bb1bde"
+    },
+    {
+      "path": "three.min.js",
+      "bytes": 603445,
+      "sha256": "9274bbcec8d96168626c732b5d31c775aa8cfb7eaa0599bec0c175908a2c1ce2"
+    }
+  ],
+  "unresolved_image_references": [
+    "assets/characters/placeholder.png",
+    "assets/sprites/ejecutor_chafry_placeholder.png",
+    "assets/sprites/ejecutor_mort_placeholder.png",
+    "assets/sprites/vigilante_plantacion_placeholder.png"
+  ]
+}

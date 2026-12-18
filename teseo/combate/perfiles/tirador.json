@@ -1,0 +1,14 @@
+{
+  "id": "tirador",
+  "base": "cautious",
+  "prefiere": [
+    "hacedor"
+  ],
+  "distancia": [
+    8,
+    150
+  ],
+  "noAvanza": true,
+  "fuente": "Inventado (asedio, azoteas vecinas)",
+  "nota": "cautious del QS que no deja su azotea: busca cobertura y dispara a la nuestra; prefiere al Hacedor"
+}

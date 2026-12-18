@@ -1,0 +1,476 @@
+{
+  "nota": "Decorados que teseo/ monta para los capítulos en modo película. Las citas son literales del blog (comprobadas al generar).",
+  "decorados": {
+    "teseo": {
+      "nombre": "El Teseo, hoy",
+      "capitulos": [
+        1
+      ],
+      "mundo": "teseo",
+      "url": "./#hangar",
+      "nota": "Ya existe en teseo/ (el Teseo). Solo se nombra lo que usan los planos del cap. 1.",
+      "salas": [
+        {
+          "nombre": "Exterior",
+          "citas": [
+            {
+              "capitulo": 1,
+              "cita": "una nave espacial hecha de chatarra"
+            }
+          ]
+        },
+        {
+          "nombre": "Mando",
+          "citas": [
+            {
+              "capitulo": 1,
+              "cita": "tiene sus chirridos y crujidos"
+            }
+          ]
+        }
+      ],
+      "objetos": [
+        "cristal de la cabina",
+        "consola de mando",
+        "asiento de piloto"
+      ]
+    },
+    "casa_campo": {
+      "nombre": "Casa de campo cerca de Cuenca",
+      "capitulos": [
+        2,
+        3,
+        4
+      ],
+      "mundo": "tierra",
+      "url": "tierra.html",
+      "nota": "Tierra, antes de la Senda. Decorado sencillo hasta que haya recorrido.",
+      "salas": [
+        {
+          "nombre": "Dormitorio",
+          "citas": [
+            {
+              "capitulo": 2,
+              "cita": "los doseles de mi cama eran tan enormes"
+            },
+            {
+              "capitulo": 2,
+              "cita": "La luz se filtraba, suave y atenuada, a través de las cortinas de gasa y los bordados"
+            },
+            {
+              "capitulo": 2,
+              "cita": "Por la pequeña terraza abierta me llegaba el olor de las baldosas de terracota calentadas por el sol"
+            }
+          ]
+        },
+        {
+          "nombre": "Distribuidor",
+          "citas": [
+            {
+              "capitulo": 2,
+              "cita": "En el distribuidor, que contrastaba con la habitación por su aire medieval de piedra y sombra"
+            }
+          ]
+        },
+        {
+          "nombre": "Cocina",
+          "citas": [
+            {
+              "capitulo": 2,
+              "cita": "apagué el fuego y lo preparé todo"
+            },
+            {
+              "capitulo": 2,
+              "cita": "me quedé observando a las gallinas desde el ventanal"
+            }
+          ]
+        },
+        {
+          "nombre": "Comedor",
+          "citas": [
+            {
+              "capitulo": 2,
+              "cita": "El comedor, al igual que mi cuarto, transmitía una calma bucólica"
+            }
+          ]
+        },
+        {
+          "nombre": "Despacho de Luis",
+          "citas": [
+            {
+              "capitulo": 3,
+              "cita": "la única ventana estaba abierta"
+            },
+            {
+              "capitulo": 3,
+              "cita": "se veía la arcada sin puerta que conducía al dormitorio"
+            },
+            {
+              "capitulo": 3,
+              "cita": "el portátil cerrado de Luis parpadeaba con una luz azul"
+            },
+            {
+              "capitulo": 3,
+              "cita": "Un elegante zippo con un grabado de Alfa y Omega estaba en el estante"
+            },
+            {
+              "capitulo": 3,
+              "cita": "el polvo en algunos libros de la estantería había sido limpiado"
+            }
+          ]
+        },
+        {
+          "nombre": "Dormitorio de Luis",
+          "citas": [
+            {
+              "capitulo": 3,
+              "cita": "pequeño y espartano en comparación con el mío"
+            },
+            {
+              "capitulo": 3,
+              "cita": "La cama de Luis estaba deshecha, y su mochila, abierta sobre una silla"
+            }
+          ]
+        },
+        {
+          "nombre": "Buhardilla",
+          "citas": [
+            {
+              "capitulo": 3,
+              "cita": "la buhardilla, situada en lo más alto del edificio"
+            }
+          ]
+        },
+        {
+          "nombre": "Patio",
+          "citas": [
+            {
+              "capitulo": 2,
+              "cita": "se oían las gallinas en el patio"
+            },
+            {
+              "capitulo": 3,
+              "cita": "disfrutar de las sombras de las plantas sobre la mesa"
+            }
+          ]
+        },
+        {
+          "nombre": "Entrada y exterior",
+          "citas": [
+            {
+              "capitulo": 3,
+              "cita": "El candado del portón de la entrada estaba cerrado y el coche no se había movido"
+            },
+            {
+              "capitulo": 3,
+              "cita": "Recordé las cámaras de seguridad externas"
+            },
+            {
+              "capitulo": 3,
+              "cita": "desde la entrada del jardín"
+            }
+          ]
+        }
+      ],
+      "objetos": [
+        "cama con dosel",
+        "cortinas de gasa",
+        "cafetera al fuego",
+        "cigarrillo de liar",
+        "móvil",
+        "zippo con grabado de Alfa y Omega",
+        "portátil de Luis (luz azul de suspensión)",
+        "libro antiguo de cuero con código",
+        "estantería de tratados antiguos",
+        "mochila abierta sobre una silla",
+        "mesa del patio",
+        "gallinas",
+        "coche aparcado",
+        "portón con candado",
+        "cámaras de seguridad"
+      ]
+    },
+    "selva": {
+      "nombre": "Selva con falsas ruinas griegas",
+      "capitulos": [
+        4,
+        5
+      ],
+      "mundo": "oasis",
+      "url": "tierra.html#selva",
+      "nota": "Primer lugar tras la desconexión, en Oasis. Canon (Miguel, 7-12-2026): son las mismas falsas ruinas del capítulo 7 (ruinas.html), y la casa colonial al final de la calzada es la finca de Totovía (finca.html).",
+      "salas": [
+        {
+          "nombre": "Ruinas",
+          "citas": [
+            {
+              "capitulo": 4,
+              "cita": "La naturaleza parecía tener vida propia devorando las ruinas que tenía a mi alrededor"
+            },
+            {
+              "capitulo": 4,
+              "cita": "unas falsas ruinas griegas imitando lo que parecía ser un templo donde se veneraban las redes sociales, quizás un centro comercial"
+            }
+          ]
+        },
+        {
+          "nombre": "Tronco hueco",
+          "citas": [
+            {
+              "capitulo": 4,
+              "cita": "encontré refugio en el interior de un tronco hueco y muerto"
+            }
+          ]
+        },
+        {
+          "nombre": "Claro",
+          "citas": [
+            {
+              "capitulo": 4,
+              "cita": "Aproveché la oportunidad para descansar al sol, secar mis ropas y dormir un rato"
+            }
+          ]
+        },
+        {
+          "nombre": "Calzada",
+          "citas": [
+            {
+              "capitulo": 4,
+              "cita": "un camino empedrado estilo calzada romana de piedra artificial"
+            },
+            {
+              "capitulo": 4,
+              "cita": "una pequeña casa de estilo colonial inglés que parecía abandonada"
+            }
+          ]
+        },
+        {
+          "nombre": "Cápsula",
+          "propuesta": true,
+          "citas": [
+            {
+              "capitulo": 5,
+              "cita": "detectamos que se trataba de una cápsula de salvamento"
+            },
+            {
+              "capitulo": 5,
+              "cita": "La saqué de la cápsula sobre todo intentando alejarla de los vapores"
+            }
+          ]
+        },
+        {
+          "nombre": "Jungla",
+          "propuesta": true,
+          "citas": [
+            {
+              "capitulo": 5,
+              "cita": "el canto de los pájaros y el crujir de las hojas"
+            },
+            {
+              "capitulo": 5,
+              "cita": "oía el gruñido de las fieras y el rasgar de sus garras en alguna superficie"
+            },
+            {
+              "capitulo": 6,
+              "cita": "el otro de un naranja vibrante que parecía arder bajo los rayos de sol que se filtraban entre el dosel"
+            }
+          ]
+        },
+        {
+          "nombre": "Refugio",
+          "propuesta": true,
+          "citas": [
+            {
+              "capitulo": 6,
+              "cita": "Construí un refugio improvisado, mantuve a Isthar abrigada y seca como pude"
+            },
+            {
+              "capitulo": 6,
+              "cita": "La humedad era constante, opresiva, y el sonido de la selva nunca cesaba"
+            }
+          ]
+        },
+        {
+          "nombre": "Nave estrellada",
+          "propuesta": true,
+          "citas": [
+            {
+              "capitulo": 6,
+              "cita": "la nave perseguida se estrelló en algún lugar del bosque, levantando una columna de humo negro"
+            },
+            {
+              "capitulo": 6,
+              "cita": "Entre los restos humeantes de la nave, una figura se movía"
+            },
+            {
+              "capitulo": 6,
+              "cita": "Iba completamente armado, con un traje de piloto y un casco cerrado que ocultaba por completo su rostro"
+            }
+          ]
+        }
+      ],
+      "objetos": [
+        "portátil de Luis",
+        "columnas y frontones de imitación",
+        "vegetación densa",
+        "tronco hueco",
+        "calzada empedrada",
+        "cápsula de salvamento con vapores (cap. 5)",
+        "casa colonial al final de la calzada",
+        "ventana con cortina de la casa colonial",
+        "refugio improvisado de ramas (cap. 6)",
+        "parihuelas improvisadas (cap. 6)",
+        "restos humeantes de la nave estrellada (cap. 6)",
+        "columna de humo negro (cap. 6)",
+        "casco cerrado del piloto (cap. 6)",
+        "arma de energía (cap. 6)"
+      ],
+      "clima": "tormenta tropical de noche (lluvia intensa, rayos, viento); amanecer despejado"
+    },
+    "finca": {
+      "nombre": "La finca de Totovía",
+      "capitulos": [
+        5,
+        6
+      ],
+      "mundo": "oasis",
+      "url": "finca.html",
+      "nota": "Ya existe en teseo/ (finca.html). Citas de los caps. 5 y 6 para contrastar el decorado. El cap. 5 usa Jardín delantero, Jardín de la casita y Taller; el cap. 6, Jardín de la casita y cuatro salas de la mansión (propuesta): Dormitorio de Isthar, Vestíbulo, Cuarto de pensar y Salón del té.",
+      "salas": [
+        {
+          "nombre": "Mansión",
+          "citas": [
+            {
+              "capitulo": 5,
+              "cita": "una mansión victoriana que parecía surgir de la nada"
+            }
+          ]
+        },
+        {
+          "nombre": "Jardín delantero",
+          "citas": [
+            {
+              "capitulo": 5,
+              "cita": "vi algo que me hizo detenerme en seco"
+            }
+          ]
+        },
+        {
+          "nombre": "Jardín de la casita",
+          "citas": [
+            {
+              "capitulo": 5,
+              "cita": "de un jardín que llevaba años sin ser cuidado"
+            }
+          ]
+        },
+        {
+          "nombre": "Casita",
+          "citas": [
+            {
+              "capitulo": 5,
+              "cita": "una pequeña casa de servicio que se encontraba cerca de la principal"
+            },
+            {
+              "capitulo": 5,
+              "cita": "parecía medio devorada por la vegetación, de un jardín que llevaba años sin ser cuidado"
+            },
+            {
+              "capitulo": 5,
+              "cita": "Solo tenía una planta, una cocina-comedor, un par de habitaciones y un pequeño baño"
+            }
+          ]
+        },
+        {
+          "nombre": "Taller",
+          "citas": [
+            {
+              "capitulo": 5,
+              "cita": "El lugar era un verdadero trastero, lleno de chatarra y pequeños electrodomésticos, cables y piezas de robots"
+            },
+            {
+              "capitulo": 5,
+              "cita": "convertía, los montajes en una especie de LEGO"
+            }
+          ]
+        },
+        {
+          "nombre": "Biblioteca",
+          "citas": [
+            {
+              "capitulo": 5,
+              "cita": "la gran biblioteca de mi anfitrión, Totovía, quien coleccionaba estos y los atesoraba como joyas"
+            }
+          ]
+        },
+        {
+          "nombre": "Dormitorio de Isthar",
+          "propuesta": true,
+          "citas": [
+            {
+              "capitulo": 6,
+              "cita": "Cuando Isthar finalmente despertó, sus ojos me miraron con la frialdad de quien observa a un desconocido"
+            }
+          ]
+        },
+        {
+          "nombre": "Vestíbulo",
+          "propuesta": true,
+          "citas": [
+            {
+              "capitulo": 6,
+              "cita": "Cuando llegamos a la mansión, con la ayuda de Totovía, le quité el casco"
+            }
+          ]
+        },
+        {
+          "nombre": "Cuarto de pensar",
+          "propuesta": true,
+          "citas": [
+            {
+              "capitulo": 6,
+              "cita": "El cuarto de pensar"
+            },
+            {
+              "capitulo": 6,
+              "cita": "Tendrá todo lo que necesite: comida, agua, una cama cómoda"
+            },
+            {
+              "capitulo": 6,
+              "cita": "No era una prisión, me aseguró Totovía"
+            }
+          ]
+        },
+        {
+          "nombre": "Salón del té",
+          "propuesta": true,
+          "citas": [
+            {
+              "capitulo": 6,
+              "cita": "Totovía había preparado té, como siempre hacía en momentos difíciles"
+            },
+            {
+              "capitulo": 6,
+              "cita": "me quedé mirando por la ventana hacia mi pequeña casa junto al jardín que tanto había trabajado en restaurar"
+            }
+          ]
+        }
+      ],
+      "objetos": [
+        "túnica vieja de buena factura",
+        "chatarra, pequeños electrodomésticos, cables y piezas de robots",
+        "manuales de los Antiguos",
+        "cuerpo DummyBot de Luis",
+        "estela del meteoro en el cielo",
+        "tres naves en formación y disparos láser en el cielo (cap. 6)",
+        "columna de humo negro sobre el bosque (cap. 6)",
+        "casco del piloto (cap. 6)",
+        "cuerdas con que atan al piloto (cap. 6)",
+        "cama cómoda del cuarto de pensar (cap. 6)",
+        "juego de té (cap. 6)",
+        "ventana del salón hacia la casita (cap. 6)",
+        "botiquín (cap. 6)"
+      ]
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "id": "miguel",
+  "nombre": "Miguel",
+  "corto": "Miguel",
+  "fuente": "Drive · miguel_guapo.json (Miguel Jr.; el JSON del Drive está mal formado, se leyó como texto)",
+  "leyenda": {
+    "Drive": "leído de la ficha en el Drive de Miguel (FICHAS_Grupo_del_Hacedor), con la etiqueta de fiabilidad que ya traía",
+    "Inventado": "número propuesto para el combate: no está en ninguna ficha ni en el canon; revisar"
+  },
+  "pvBase": 24,
+  "iniciativa": 55,
+  "esquivar": 35,
+  "alerta": 33,
+  "movimiento": 15,
+  "alto": 1.8,
+  "habilidades": {
+    "distancia_pequena": 84,
+    "distancia_media": 78,
+    "distancia_grande": 55,
+    "arma_cc_media": 40,
+    "sin_armas": 55
+  },
+  "blindaje": {
+    "cabeza": 4,
+    "torso": 4,
+    "brazos": 4,
+    "piernas": 4
+  },
+  "armas": [
+    {
+      "id": "pistola",
+      "nombre": "Pistola",
+      "tipo": "distancia",
+      "habilidad": "distancia_pequena",
+      "danio": 3,
+      "pen": 1,
+      "alcance": 50,
+      "modos": [
+        "tiro"
+      ],
+      "cargador": 12,
+      "reservas": 2,
+      "mira": false
+    },
+    {
+      "id": "tridente",
+      "nombre": "Tridente",
+      "tipo": "cc",
+      "pct": 34,
+      "danio": 7,
+      "pen": 2,
+      "alcance": 2.2
+    }
+  ],
+  "origen": {
+    "pvBase": "Drive: vida_acf6 24",
+    "iniciativa": "Drive: 55/20 [Probable]",
+    "esquivar": "Drive: 35/35 [Probable]",
+    "alerta": "Drive: 33/32 [Suposición]",
+    "habilidades.distancia_*": "Drive: pequeña 84 [Probable], mediana 78 [Suposición], grande 55 [Probable]",
+    "habilidades.arma_cc_media": "Drive: 40/3 [Probable]",
+    "blindaje": "Drive: «(4/2)» en todas las zonas → se toma 4; el 2 podría ser otro tipo de daño (Suposición)",
+    "armas.pistola": "Inventado: el capítulo dice «la pistola de Miguel» y la ficha no la lista; daño y Pen de una pistola corriente (como la de Isthar)",
+    "armas.tridente": "Drive: 34 %, daño 7, Pen 2, daño eléctrico"
+  }
+}

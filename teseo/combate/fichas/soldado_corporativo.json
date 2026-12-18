@@ -1,0 +1,63 @@
+{
+  "id": "soldado",
+  "nombre": "Soldado corporativo",
+  "corto": "Soldado",
+  "fuente": "Base: ejecutor MORT del módulo Predator (QS); lo demás, inventado",
+  "leyenda": {
+    "Drive": "leído de la ficha en el Drive de Miguel (FICHAS_Grupo_del_Hacedor), con la etiqueta de fiabilidad que ya traía",
+    "Inventado": "número propuesto para el combate: no está en ninguna ficha ni en el canon; revisar"
+  },
+  "pvBase": 14,
+  "iniciativa": 35,
+  "esquivar": 30,
+  "alerta": 40,
+  "movimiento": 15,
+  "alto": 1.85,
+  "habilidades": {
+    "distancia_media": 35,
+    "arma_cc_media": 35
+  },
+  "blindaje": {
+    "cabeza": 3,
+    "torso": 3,
+    "brazos": 3,
+    "piernas": 3
+  },
+  "armas": [
+    {
+      "id": "subfusil",
+      "nombre": "Subfusil",
+      "tipo": "distancia",
+      "habilidad": "distancia_media",
+      "danio": 5,
+      "pen": 1,
+      "alcance": 60,
+      "modos": [
+        "tiro",
+        "rafaga"
+      ],
+      "cargador": 30,
+      "reservas": 2,
+      "mira": false
+    },
+    {
+      "id": "culata",
+      "nombre": "Culata",
+      "tipo": "cc",
+      "habilidad": "arma_cc_media",
+      "danio": 2,
+      "pen": 0,
+      "alcance": 1.6
+    }
+  ],
+  "origen": {
+    "habilidades": "Predator MORT: distancia 35, arma CC 35, alerta 40, iniciativa 35",
+    "blindaje": "Predator MORT: 3 en el canon (2 en la versión digital)",
+    "armas.subfusil.danio": "Predator MORT: subfusil daño 5 (Distancia Media)",
+    "pvBase": "Inventado",
+    "esquivar": "Inventado",
+    "armas.subfusil.pen": "Inventado",
+    "armas.subfusil.cargador": "Inventado",
+    "armas.culata": "Inventado"
+  }
+}

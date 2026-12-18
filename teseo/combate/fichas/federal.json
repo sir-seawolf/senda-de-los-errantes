@@ -1,0 +1,56 @@
+{
+  "id": "federal",
+  "nombre": "Federal",
+  "corto": "Federal",
+  "fuente": "Inventado entero (unidades militares federales de las ruinas, caps. 4 y 7)",
+  "leyenda": {
+    "Drive": "leído de la ficha en el Drive de Miguel (FICHAS_Grupo_del_Hacedor), con la etiqueta de fiabilidad que ya traía",
+    "Inventado": "número propuesto para el combate: no está en ninguna ficha ni en el canon; revisar"
+  },
+  "pvBase": 14,
+  "iniciativa": 35,
+  "esquivar": 30,
+  "alerta": 45,
+  "movimiento": 15,
+  "alto": 1.8,
+  "habilidades": {
+    "distancia_media": 40,
+    "arma_cc_media": 35
+  },
+  "blindaje": {
+    "cabeza": 2,
+    "torso": 2,
+    "brazos": 2,
+    "piernas": 2
+  },
+  "armas": [
+    {
+      "id": "rifle",
+      "nombre": "Rifle federal",
+      "tipo": "distancia",
+      "habilidad": "distancia_media",
+      "danio": 5,
+      "pen": 1,
+      "alcance": 90,
+      "modos": [
+        "tiro",
+        "rafaga"
+      ],
+      "cargador": 30,
+      "reservas": 2,
+      "mira": true
+    },
+    {
+      "id": "cuchillo",
+      "nombre": "Cuchillo",
+      "tipo": "cc",
+      "habilidad": "arma_cc_media",
+      "danio": 3,
+      "pen": 0,
+      "alcance": 1.4
+    }
+  ],
+  "origen": {
+    "*": "Inventado"
+  }
+}

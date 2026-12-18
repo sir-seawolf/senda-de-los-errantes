@@ -1,0 +1,4 @@
+EP-7 habitable (props/ep7.glb)
+Quaternius, "Sci-Fi Essentials Kit" y "Stylized Nature MegaKit" (Standard). Licencia CC0 1.0. https://quaternius.com
+Piezas propias (teclado, monitor, holograma, armadura, armero, ropa, módulo de baño, macetas, esterilla): JUEGO_QS/tools/lib/ep7_piezas.mjs.
+Ensamblaje: JUEGO_QS/tools/build_ep7_habitable.mjs.

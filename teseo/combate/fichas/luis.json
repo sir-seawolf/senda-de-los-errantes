@@ -1,0 +1,43 @@
+{
+  "id": "luis",
+  "nombre": "Luis",
+  "corto": "Luis",
+  "fuente": "Inventado entero (Luis en su cuerpo de robogato)",
+  "leyenda": {
+    "Drive": "leído de la ficha en el Drive de Miguel (FICHAS_Grupo_del_Hacedor), con la etiqueta de fiabilidad que ya traía",
+    "Inventado": "número propuesto para el combate: no está en ninguna ficha ni en el canon; revisar"
+  },
+  "pvBase": 14,
+  "iniciativa": 45,
+  "esquivar": 40,
+  "alerta": 55,
+  "movimiento": 15,
+  "alto": 1,
+  "habilidades": {},
+  "blindaje": {
+    "cabeza": 3,
+    "torso": 3,
+    "brazos": 3,
+    "piernas": 3
+  },
+  "armas": [
+    {
+      "id": "emisor",
+      "nombre": "Emisor sónico",
+      "tipo": "distancia",
+      "pct": 50,
+      "danio": 3,
+      "pen": 2,
+      "alcance": 40,
+      "modos": [
+        "tiro"
+      ],
+      "cargador": 20,
+      "reservas": 1,
+      "mira": false
+    }
+  ],
+  "origen": {
+    "*": "Inventado. El arma sónica de área es la del final del asedio (evento de canon, no esta)"
+  }
+}

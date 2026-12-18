@@ -1,0 +1,13 @@
+{
+  "id": "becky",
+  "base": "defensive",
+  "noAtaca": true,
+  "ilumina": true,
+  "fuente": "DISEÑO §3",
+  "nota": "Dron: no dispara. Ilumina al blanco más cercano al Hacedor (+10 a tus disparos contra él hasta su siguiente actuación). El rescate de Miguel es un evento de canon",
+  "frases": {
+    "inicio": [
+      "Pitido de confirmación."
+    ]
+  }
+}

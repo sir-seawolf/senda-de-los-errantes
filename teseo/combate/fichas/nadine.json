@@ -1,0 +1,52 @@
+{
+  "id": "nadine",
+  "nombre": "Nadine",
+  "corto": "Nadine",
+  "fuente": "Inventado entero (Nadine, mujer gato)",
+  "leyenda": {
+    "Drive": "leído de la ficha en el Drive de Miguel (FICHAS_Grupo_del_Hacedor), con la etiqueta de fiabilidad que ya traía",
+    "Inventado": "número propuesto para el combate: no está en ninguna ficha ni en el canon; revisar"
+  },
+  "pvBase": 18,
+  "iniciativa": 60,
+  "esquivar": 55,
+  "alerta": 60,
+  "movimiento": 18,
+  "alto": 1.7,
+  "habilidades": {},
+  "blindaje": {
+    "cabeza": 1,
+    "torso": 1,
+    "brazos": 1,
+    "piernas": 1
+  },
+  "armas": [
+    {
+      "id": "garras",
+      "nombre": "Garras",
+      "tipo": "cc",
+      "pct": 65,
+      "danio": 4,
+      "pen": 1,
+      "alcance": 1.8
+    },
+    {
+      "id": "pistola",
+      "nombre": "Pistola",
+      "tipo": "distancia",
+      "pct": 45,
+      "danio": 3,
+      "pen": 1,
+      "alcance": 40,
+      "modos": [
+        "tiro"
+      ],
+      "cargador": 12,
+      "reservas": 2,
+      "mira": false
+    }
+  ],
+  "origen": {
+    "*": "Inventado. Movimiento 18 m: «Grande» en la tabla de CAP03 no aplica; se propone por agilidad felina"
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "id": "salim",
+  "nombre": "Salim",
+  "corto": "Salim",
+  "rol": "Médico (Científico)",
+  "fuente": "Pregenerado del Quick Starter Predator N-5.2",
+  "leyenda": {
+    "QS": "Quick Starter Predator N-5.2, vía JUEGO_QS/modules/predator_n52 (characters.json / enemies.json)",
+    "Inventado": "propuesto para el combate 3D: no está en el módulo; revisar"
+  },
+  "pvBase": 16,
+  "iniciativa": 38,
+  "esquivar": 33,
+  "alerta": 50,
+  "movimiento": 15,
+  "alto": 1.78,
+  "habilidades": {
+    "diagnostico": 45,
+    "biotecnologia": 40,
+    "primeros_auxilios": 45,
+    "instrumental_medico": 45,
+    "social": 45,
+    "empatia": 45,
+    "distancia_corta": 38,
+    "alerta": 50,
+    "iniciativa": 38,
+    "esquivar": 33,
+    "distancia_media": 33,
+    "distancia_larga": 33,
+    "arma_cc_corta": 32,
+    "arma_cc_media": 32,
+    "arma_cc_larga": 32,
+    "sin_armas": 32,
+    "atletica": 30,
+    "percepcion": 50,
+    "sigilo": 30,
+    "investigacion": 40
+  },
+  "blindaje": {
+    "cabeza": 0,
+    "torso": 0,
+    "brazos": 0,
+    "piernas": 0
+  },
+  "armas": [
+    {
+      "id": "pistolaPequena",
+      "nombre": "Pistola pequeña",
+      "tipo": "distancia",
+      "habilidad": "distancia_corta",
+      "danio": 3,
+      "pen": 0,
+      "alcance": 30,
+      "modos": [
+        "tiro"
+      ],
+      "cargador": 12,
+      "reservas": 2,
+      "mira": false
+    }
+  ],
+  "objetos": {
+    "medikit": 1
+  },
+  "puntosEpicos": 3,
+  "atributos": {
+    "AGI": 30,
+    "CON": 35,
+    "FUE": 30,
+    "HAB": 35,
+    "CAR": 35,
+    "INT": 45,
+    "PER": 45,
+    "VOL": 25
+  },
+  "creditos": 4500,
+  "aspecto": {
+    "cuerpo": "cuerpo_hombre",
+    "skin": "salim.jpg"
+  },
+  "origen": {
+    "*": "QS",
+    "alcance": "Inventado",
+    "movimiento": "Inventado",
+    "alto": "Inventado",
+    "armas.reservas": "QS (munición de reserva ÷ cargador)"
+  }
+}
