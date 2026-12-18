@@ -21,7 +21,8 @@ export const MODULE_ID_MIGRACION_GUARDADO_ANTIGUO = "predator_n52";
 let moduloActual = null; // { id, manifest, base } | null
 
 function esRutaAbsoluta(ruta) {
-  return /^([a-z]+:)?\/\//i.test(ruta) || ruta.startsWith("/");
+  // data:/blob: incluidas: imágenes generadas en el navegador (figuraCache: avatar y retrato del personaje)
+  return /^([a-z]+:)?\/\//i.test(ruta) || ruta.startsWith("/") || /^(data|blob):/i.test(ruta);
 }
 
 // Resuelve una ruta declarada en datos de un módulo (relativa a la carpeta

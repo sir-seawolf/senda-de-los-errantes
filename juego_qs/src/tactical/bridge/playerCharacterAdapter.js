@@ -1,4 +1,5 @@
 import R from "../../rules/reglasComun.js";
+import { figuraDe } from "../../ui/personaje/figuraCache.js";
 
 const SIN_ARMA_DISTANCIA = Object.freeze({
   nombre: "Sin arma a distancia",
@@ -152,7 +153,8 @@ export function integrarJugadorEnDefinicion(definition, jugador) {
     if (indicePlaza >= 0) partyAdaptada[indicePlaza] = actorDesdeJugador(jugador, party[indicePlaza]);
   }
 
-  const retrato = jugador?.base?.retrato;
+  // Retrato: el sacado de su figura 3D si existe (figuraCache), si no el de su ficha.
+  const retrato = figuraDe(jugadorId)?.retrato ?? jugador?.base?.retrato;
   return {
     ...definition,
     actors: { ...definition.actors, party: partyAdaptada },

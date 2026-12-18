@@ -3,6 +3,7 @@ import R, { EQUIPO } from "../rules/reglasComun.js";
 import { montarFigura, equipoVisible } from "./personaje/visorPersonaje.js";
 import "./personaje/visor3d.js"; // registra el visor 3D si hay WebGL; si no, se queda el retrato
 import { rutaAsset } from "../engine/moduleLoader.js";
+import { guardarApariencia } from "../data/aparienciaStore.js";
 
 let overlayActivo = null;
 
@@ -158,7 +159,7 @@ export function mostrarGestorInventario(miembroInicialId = state.playerCharacter
 
     // Figura: retrato hoy; visor 3D cuando se registre (ui/personaje/visorPersonaje.js), con lo que lleva a la vista.
     figura?.destruir();
-    figura = montarFigura(overlay.querySelector(".inventario-figura"), { miembro, apariencia: miembro?.apariencia ?? miembro?.base?.apariencia ?? null, equipo: equipoVisible(carga?.objetos ?? []), corporacion: miembro?.base?.corporacion ?? null, onApariencia: cambios => establecerApariencia(miembroId, cambios) });
+    figura = montarFigura(overlay.querySelector(".inventario-figura"), { miembro, apariencia: miembro?.apariencia ?? miembro?.base?.apariencia ?? null, equipo: equipoVisible(carga?.objetos ?? []), corporacion: miembro?.base?.corporacion ?? null, idFigura: miembro?.base?.id ?? null, onApariencia: cambios => { const a = establecerApariencia(miembroId, cambios); if (miembro?.base) guardarApariencia(miembro.base, a); } });
     const imagenRetrato = overlay.querySelector(".inventario-figura img");
     if (imagenRetrato) {
       const retirarImagenRota = () => imagenRetrato.remove();

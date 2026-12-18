@@ -7,6 +7,7 @@ import { resolverCamaraTrasera } from "../../renderer/thirdPersonCamera.js";
 import { cargarEscena, aplicarConsecuencias, ejecutarInteraccion } from "../sceneEngine.js";
 import { rutaDeManifiesto, rutaAsset } from "../moduleLoader.js";
 import { config } from "../../config.js";
+import { figuraDe } from "../../ui/personaje/figuraCache.js";
 
 const cacheMapas = new Map();
 
@@ -207,7 +208,15 @@ export async function montarPersecucion(container, escenaId) {
   cargarSprite("executor_front").then(img => { spritePerseguidor.image = img; });
   const spriteJugador = { image: null };
   if (esTerceraPersona && presentacion.playerAvatar) {
-    cargarImagenDirecta(presentacion.playerAvatar).then(img => { spriteJugador.image = img; });
+    // El módulo decide si hay tercera persona y la altura del avatar; la imagen, si existe, es la del personaje
+    // que se juega (su figura 3D de espaldas, figuraCache). Si no, la del módulo.
+    const propia = figuraDe(state.playerCharacterId)?.espalda;
+    if (propia) {
+      const img = new Image();
+      img.onload = () => { spriteJugador.image = img; };
+      img.onerror = () => cargarImagenDirecta(presentacion.playerAvatar).then(alt => { spriteJugador.image = alt; });
+      img.src = propia;
+    } else cargarImagenDirecta(presentacion.playerAvatar).then(img => { spriteJugador.image = img; });
   }
   const spritesPuntos = new Map();
   (mapa.interactionPoints || []).forEach(p => {

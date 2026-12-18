@@ -22,10 +22,13 @@
  *   humanidad, saludMental, alma: { actual, maxima }, deriva,
  *   cargaLibre, creditos, puntosEpicos,
  *   habilidades: { [nombreHabilidad]: valorTotal, ... },
- *   arma, armaCC, armadura, equipo: [...]
+ *   arma, armaCC, armadura, equipo: [...],
+ *   raza?, tamano? ("Grande" | "Pequeño"), apariencia?: { ver src/data/apariencia.js }
  * }
+ * raza y tamano son datos de la ficha (reglas); apariencia es solo aspecto y nunca cambia nada reglamentario.
  */
 import R from "../../rules/reglasComun.js";
+import { normalizarApariencia, reglasDeAspecto } from "../apariencia.js";
 
 export function normalizeCharacter(externalJson) {
   const errores = validarCampos(externalJson);
@@ -62,8 +65,21 @@ export function normalizeCharacter(externalJson) {
     equipo: [...(externalJson.equipo ?? [])],
     rasgoOpcional: externalJson.rasgoOpcional ?? null,
     fortaleza: externalJson.fortaleza ?? "",
+    ...aspectoImportado(externalJson),
     origen: "importado"
   };
+}
+
+// Raza y tamaño (de la ficha) y apariencia (del jugador). Ausentes en fichas antiguas: entonces no se añaden y el
+// personaje se ve y juega como siempre.
+function aspectoImportado(externalJson) {
+  const reglas = reglasDeAspecto(externalJson);
+  const salida = {};
+  if (reglas.raza) salida.raza = reglas.raza.slice(0, 40);
+  if (reglas.tamano) salida.tamano = reglas.tamano;
+  const apariencia = normalizarApariencia(externalJson.apariencia, reglas);
+  if (Object.keys(apariencia).length) salida.apariencia = apariencia;
+  return salida;
 }
 
 function validarCampos(externalJson) {
@@ -244,6 +260,9 @@ export function desdeExportFichaAutocalculada(exportCrudo) {
     puntosEpicos: PUNTOS_EPICOS_V4[form.tipoPersonaje] ?? 1,
     habilidades,
     armadura: armaduraFuente ? { nombre: String(armaduraFuente.n || "Armadura"), blindaje: Number(armaduraFuente.bld) || 0, zonas: [] } : null,
-    equipo
+    equipo,
+    // Datos de reglas que acotan el aspecto (src/data/apariencia.js): la raza y el mérito/defecto especial de tamaño.
+    ...(typeof form.raza === "string" && form.raza.trim() ? { raza: form.raza.trim() } : {}),
+    ...(form.specialMerDef === "Grande" || form.specialMerDef === "Pequeño" ? { tamano: form.specialMerDef } : {})
   };
 }

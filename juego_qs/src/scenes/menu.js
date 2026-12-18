@@ -2,6 +2,9 @@ import { state, iniciarPartida, cambiarEscena, cargar, hayPartidaGuardada, borra
 import { manifiestoActivo, rutaDeManifiesto, rutaAsset } from "../engine/moduleLoader.js";
 import { normalizeCharacter, desdeExportFichaAutocalculada } from "../data/adapters/characterImport.js";
 import { listarPersonajesImportados, guardarPersonajeImportado, eliminarPersonajeImportado, renombrarPersonajeImportado, serializarPersonajeImportado } from "../data/characterVault.js";
+import { conApariencia } from "../data/aparienciaStore.js";
+import { reglasDeAspecto } from "../data/apariencia.js";
+import { figuraDe } from "../ui/personaje/figuraCache.js";
 
 const personajesCachePorModulo = new Map();
 
@@ -82,7 +85,7 @@ export function montarMenu(container) {
       // tener un actor con el que probar la escena.
       if (!state.playerCharacterId) {
         const personajes = await cargarPersonajes();
-        iniciarPartida(personajes, personajes[0].id);
+        iniciarPartida(conApariencia(personajes), personajes[0].id);
       }
       cambiarEscena(btn.dataset.devScene);
     });
@@ -114,11 +117,12 @@ async function montarSeleccion(container) {
       ${personajes.map(p => `
         <article class="card-pj-wrap">
         <button class="card-pj" type="button" data-id="${escaparHtml(p.id)}" aria-label="Jugar con ${escaparHtml(p.nombre)}">
-          <span class="cp-retrato" aria-hidden="true"><span class="cp-retrato-iniciales">${escaparHtml(inicialesDe(p.nombre))}</span>${p.retrato ? `<img src="${escaparHtml(rutaAsset(p.retrato))}" alt="">` : ""}</span>
+          <span class="cp-retrato" aria-hidden="true"><span class="cp-retrato-iniciales">${escaparHtml(inicialesDe(p.nombre))}</span>${(() => { const r = figuraDe(p.id)?.retrato ?? (p.retrato ? rutaAsset(p.retrato) : ""); return r ? `<img src="${escaparHtml(r)}" alt="">` : ""; })()}</span>
           <span class="cp-identidad"><span class="cp-nombre">${escaparHtml(p.nombre)}</span>${p.origen === "importado" ? `<span class="cp-origen">Guardado</span>` : ""}</span>
           <span class="cp-rol">${escaparHtml(p.rol)}</span>
           ${p.fortaleza ? `<span class="cp-fortaleza">${escaparHtml(p.fortaleza)}</span>` : ""}
         </button>
+        ${reglasDeAspecto(p).humano ? `<div class="acciones-pj acciones-aspecto"><button type="button" data-aspecto-id="${escaparHtml(p.id)}" aria-label="Aspecto de ${escaparHtml(p.nombre)}">Aspecto</button></div>` : ""}
         ${p.origen === "importado" ? `<div class="acciones-pj">
           <button type="button" data-export-id="${escaparHtml(p.id)}">Exportar</button>
           <button type="button" data-rename-id="${escaparHtml(p.id)}">Renombrar</button>
@@ -143,7 +147,7 @@ async function montarSeleccion(container) {
 
   wrap.querySelectorAll(".card-pj").forEach(card => {
     card.addEventListener("click", () => {
-      iniciarPartida(personajes, card.dataset.id);
+      iniciarPartida(conApariencia(personajes), card.dataset.id);
       cambiarEscena(manifiestoActivo().startScene);
     });
   });
@@ -156,6 +160,16 @@ async function montarSeleccion(container) {
         return;
       }
       montarSeleccion(container);
+    });
+  });
+  // Creación física (editor de aspecto, solo apariencia): se carga al abrirlo, no con el menú.
+  wrap.querySelectorAll("[data-aspecto-id]").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      const personaje = personajes.find(p => p.id === btn.dataset.aspectoId);
+      if (!personaje) return;
+      const { abrirEditorAspecto } = await import("../ui/personaje/editorAspecto.js");
+      const guardada = await abrirEditorAspecto(personaje);
+      if (guardada) montarSeleccion(container);
     });
   });
   wrap.querySelectorAll("[data-export-id]").forEach(btn => {
@@ -207,7 +221,7 @@ async function montarSeleccion(container) {
   function jugarConImportado(importado) {
     if (!guardarPersonajeImportado(importado)) throw new Error("El navegador no permitió guardar la ficha. Revisa el almacenamiento local e inténtalo de nuevo.");
     personajes = [...personajes.filter(personaje => personaje.id !== importado.id), importado];
-    iniciarPartida(personajes, importado.id);
+    iniciarPartida(conApariencia(personajes), importado.id);
     cambiarEscena(manifiestoActivo().startScene);
   }
 

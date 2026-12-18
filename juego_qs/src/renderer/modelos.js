@@ -161,6 +161,7 @@ export function vestirPiezas(THREE, escenaCuerpo, escenaArmadura) {
     grupos,
     ver(nombres) { const s = new Set(nombres); grupos.forEach((g, n) => { g.visible = s.has(n); }); },
     /** paleta: { blindaje: '#rrggbb', mecanica, correaje, visor } por nombre de material; lo que falte no cambia. */
-    tintar(paleta = {}) { materiales.forEach((mat, n) => { if (paleta[n]) mat.color.set(paleta[n]); if (n === 'visor' && paleta.visor) mat.emissive.set(paleta.visor); }); },
+    // Los #rrggbb son sRGB y three r128 trabaja en lineal (outputEncoding sRGB): sin convertir, los oscuros salían grises.
+    tintar(paleta = {}) { materiales.forEach((mat, n) => { if (paleta[n]) mat.color.set(paleta[n]).convertSRGBToLinear(); if (n === 'visor' && paleta.visor) mat.emissive.set(paleta.visor).convertSRGBToLinear(); }); },
   };
 }

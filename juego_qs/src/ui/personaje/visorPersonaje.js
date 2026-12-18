@@ -4,6 +4,7 @@
 //
 // Separación: las reglas (volumen, ubicación, blindaje) viven en rules/; qué se VE (modelo, hueso, skin corporativa)
 // vive en apariencia_equipo.json, por ref de catálogo. Un objeto sin apariencia simplemente no se dibuja.
+import { parametrosFigura } from "../../data/apariencia.js";
 
 // Ranura visible según dónde lo lleva (ubicación de rules/reglas.js), no según qué es.
 const RANURA_POR_UBICACION = { puesta: "cuerpo", mano: "mano_derecha", funda: "cadera", espalda: "espalda", colgado: "colgado", mochila: null };
@@ -32,8 +33,9 @@ export function montarFigura(contenedor, datos) {
 }
 
 // ---- Qué se ve: cuerpo, skin, piezas y paleta (apariencia_equipo.json). Puro: sin THREE ni DOM, se prueba en Node. ----
-// datos: { miembro, apariencia, equipo (equipoVisible), corporacion }. apariencia (del miembro, no de las reglas):
-// { cuerpo?, skin?, paleta?, ocultas?: [piezas que el jugador se ha quitado a la vista] }.
+// datos: { miembro, apariencia, equipo (equipoVisible), corporacion, prueba? }. apariencia (del miembro, no de las
+// reglas; ver src/data/apariencia.js): { cuerpo?, skin?, paleta?, ocultas?, altura?, peso?, complexion?, piel?, pelo?,
+// ojos?, peinado?, barba? }. prueba = { piezas: [...] }: piezas que el editor de aspecto enseña sin que se lleven.
 export function vestuario(datos = {}, ap = {}) {
   const id = datos.miembro?.id ?? datos.miembro?.base?.id ?? null, propia = datos.apariencia ?? {}, deFicha = (ap.personajes ?? {})[id] ?? {};
   const objetos = ap.objetos ?? {}, piezas = new Set(); let skinRopa = null;
@@ -47,13 +49,19 @@ export function vestuario(datos = {}, ap = {}) {
     (o.piezas ?? []).forEach(p => piezas.add(p));
     if (o.skin && e.ranura === "cuerpo") skinRopa = o.skin;
   }
-  const ocultas = new Set(propia.ocultas ?? []), skins = ap.skins ?? {};
+  if (Array.isArray(datos.prueba?.piezas)) { piezas.clear(); datos.prueba.piezas.forEach(p => piezas.add(p)); }
+  const ocultas = new Set(datos.prueba ? [] : propia.ocultas ?? []), skins = ap.skins ?? {};
   const corp = propia.paleta ?? (skins[datos.corporacion] ? datos.corporacion : "ninguna");
+  const cuerpo = propia.cuerpo ?? deFicha.cuerpo ?? "cuerpo_hombre";
   return {
-    cuerpo: propia.cuerpo ?? deFicha.cuerpo ?? "cuerpo_hombre",
+    cuerpo,
     skin: propia.skin ?? skinRopa ?? deFicha.skin ?? "skins/civil.jpg",
     llevadas: [...piezas],                                   // lo que su equipo le pone
     piezas: [...piezas].filter(p => !ocultas.has(p)),        // lo que se ve
     paleta: corp, colores: skins[corp] ?? skins.ninguna ?? {},
+    // cuerpo físico: proporciones de la figura, colores sobre la skin y peinado (sin dato, lo de siempre)
+    figura: parametrosFigura(propia, cuerpo),
+    tonos: Object.fromEntries(["piel", "pelo", "ojos"].filter(k => propia[k]).map(k => [k, propia[k]])),
+    peinado: propia.peinado ?? "de_serie", barba: propia.barba === true,
   };
 }
