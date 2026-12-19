@@ -1,6 +1,9 @@
 import { moduloIdActivo, manifiestoActivo, MODULE_ID_MIGRACION_GUARDADO_ANTIGUO } from "./engine/moduleLoader.js";
-import { sincronizarRuntimeImportado } from "./data/characterVault.js";
+import { sincronizarRuntimeImportado, cerrarAventuraImportado, registrarFallecimientoImportado } from "./data/characterVault.js";
+import { normalizarContinuidad, diferenciaInventario, puedeIniciarAventura } from "./data/continuidad.js";
+import { ingresarEnFondo } from "./data/fondoComun.js";
 import { crearRuntimeEscena, leerRuntimeEscena, esRuntimeEscena } from "./engine/sceneRuntime.js";
+import R, { EQUIPO } from "./rules/reglasComun.js";
 
 // Estado central del motor. Un único objeto mutable + suscriptores simples.
 //
@@ -25,6 +28,13 @@ import { crearRuntimeEscena, leerRuntimeEscena, esRuntimeEscena } from "./engine
 // para la clave antigua (anterior a los módulos) y cómo se migra.
 const STORAGE_KEY_ANTIGUA = "la_senda_errantes_juego_qs_save_v1";
 let espacioSimulacion = "";
+// Modalidades (D19): solo una aventura oficial tiene efectos sobre las fichas (evolución, heridas, pertenencias,
+// dinero y muerte). Exploración, simulaciones y aventuras experimentales no escriben nada en la biblioteca. Las
+// partidas oficiales siguen cerradas hasta la validación del autor: sin habilitarlas, una «oficial» se juega
+// como experimental. Solo el autor (o las pruebas) las abre con configurarPartidasOficiales(true).
+let oficialesHabilitadas = false;
+export function configurarPartidasOficiales(habilitar) { oficialesHabilitadas = !!habilitar; }
+export function efectosOficiales() { return !espacioSimulacion && oficialesHabilitadas && state.modalidad === "oficial"; }
 export function aislarSimulacion(id) {
   if (state.moduloId || espacioSimulacion || !/^[a-z0-9_-]+$/.test(id)) throw new Error("Sesión incompatible");
   espacioSimulacion = "sim_" + id + "_";
@@ -60,6 +70,8 @@ export const state = {
   decisiones: [],
   resources: {},            // contadores narrativos declarativos (PC, tiempo, favores...)
   historialTiradas: [],     // log de tiradas — ver registrarTirada()
+  mejoras: [],              // mejoras de habilidad acreditadas — ver registrarMejora(); las fiscaliza characterAudit
+  acontecimientos: [],      // equipo, munición, dinero y Moira acreditados — ver registrarAcontecimiento(); ídem
   mapaDescubierto: {},      // fog-of-war del minimapa: { "x,y": true }
   progresoEscenas: {},      // estado reanudable propio de renderers: { escenaId: datos JSON-safe }
   estadoPersecucion: null,
@@ -79,15 +91,18 @@ function municionInicialDesdeArma(arma) {
 }
 
 function crearRuntimeDesdeBase(base) {
-  const inventario = [...base.equipo];
-  const inventarioRefs = inventario.map((_, indice) => base.equipoIds?.[indice] ?? null);
+  // Un personaje importado que sobrevivió a otra aventura empieza como la terminó (src/data/continuidad.js).
+  const previa = base.origen === "importado" ? normalizarContinuidad(base.continuidad, base) : null;
+  const inventario = previa ? [...previa.inventario] : [...base.equipo];
+  const inventarioRefs = previa ? previa.inventarioRefs.map((r, i) => r ?? base.equipoIds?.[base.equipo.indexOf(inventario[i])] ?? null)
+    : inventario.map((_, indice) => base.equipoIds?.[indice] ?? null);
   const inventarioInstancias = inventario.map((_, indice) => `${base.id}:${indice}:${inventarioRefs[indice] ?? "item"}`);
   return {
     baseId: base.id,
     base,                                       // referencia de solo lectura a characters.json
     habilidades: { ...base.habilidades },        // copia mutable: aquí escribe la progresión
-    vidaActual: { ...base.niveles },
-    puntosEpicosActuales: base.puntosEpicos,
+    vidaActual: previa ? { ...previa.vidaActual } : { ...base.niveles },
+    puntosEpicosActuales: previa ? previa.puntosEpicos : base.puntosEpicos,
     inventario,
     // Identificador de definición alineado por instancia con `inventario`.
     // El texto sigue siendo presentación; las reglas solo podrán enlazar un
@@ -95,14 +110,15 @@ function crearRuntimeDesdeBase(base) {
     inventarioRefs,
     inventarioInstancias,
     recursosEquipo: {},
-    equipoEstados: inventario.map(item => estadoInicialDeEquipo(base, item)),
+    equipoEstados: inventario.map((item, i) => previa?.equipoEstados[i] ?? estadoInicialDeEquipo(base, item)),
     estadoDisponibilidad: "disponible",          // disponible | separado | herido | inconsciente | ocupado | ausente
-    municion: municionInicialDesdeArma(base.arma),
+    municion: previa?.municion ? { ...previa.municion } : municionInicialDesdeArma(base.arma),
     cobertura: 0                                 // nivel de cobertura activo (src/rules/cover.js) — por combatiente, no un booleano global de la escena (ver docs/COMBAT_UX.md)
   };
 }
 
-const ESTADOS_EQUIPO = new Set(["equipado", "guardado", "en_uso"]);
+// equipado: puesto (armadura) o en su funda · en_uso: en la mano · guardado: dentro de la mochila · colgado: de la mochila (+50 % de volumen, a mano).
+const ESTADOS_EQUIPO = new Set(["equipado", "guardado", "en_uso", "colgado"]);
 
 function estadoInicialDeEquipo(base, item) {
   const nombre = String(item).toLocaleLowerCase("es");
@@ -156,7 +172,9 @@ function migrarRecursosCombateSiFalta() {
 // 5 objetos de datos) y marca cuál pilota el jugador. Qué otros miembros están
 // presentes en cada escena lo decide el JSON de la escena (`availableParty`), no
 // este arranque — "no asumir que los cinco están siempre juntos".
-export function iniciarPartida(pregenerados, playerBaseId) {
+export function iniciarPartida(pregenerados, playerBaseId, { modalidad = "aventura" } = {}) {
+  const jugador = pregenerados.find(p => p.id === playerBaseId);
+  if (jugador && !puedeIniciarAventura(jugador)) throw new Error(`${jugador.nombre} ha fallecido: no puede iniciar aventuras.`);
   const manifest = manifiestoActivo();
   state.moduloId = moduloIdActivo();
   state.moduloVersion = manifest?.version ?? null;
@@ -165,6 +183,7 @@ export function iniciarPartida(pregenerados, playerBaseId) {
     state.partyMembers[base.id] = crearRuntimeDesdeBase(base);
   });
   state.playerCharacterId = playerBaseId;
+  state.modalidad = espacioSimulacion ? "simulacion" : modalidad === "oficial" && oficialesHabilitadas ? "oficial" : "aventura";
   state.flags = {};
   delete state.reloj;
   delete state.pnj;
@@ -172,13 +191,56 @@ export function iniciarPartida(pregenerados, playerBaseId) {
   state.pistasDescubiertas = [];
   state.decisiones = [];
   state.resources = {};
+  state.registros = {};
   state.historialTiradas = [];
+  state.mejoras = [];
+  state.acontecimientos = [];
+  Object.values(state.partyMembers).forEach(acreditarAventuraAnterior);
+  // Una partida nueva sustituye a propósito a la guardada.
+  state.revision = state.moduloId ? revisionEnDisco(state.moduloId) : 0;
   delete state.tiradaPendiente;
   state.mapaDescubierto = {};
   state.progresoEscenas = {};
   state.entrySpawnId = null;
   state.finalTipo = null;
   notificarEscena();
+}
+
+// Lo que se trae de la aventura anterior queda acreditado frente a la ficha, como cualquier otro cambio: así
+// fiscalizarPartida lo explica (y no es un atajo para cambiar equipo, dinero ni munición sin pasar por el registro).
+function acreditarAventuraAnterior(m) {
+  const previa = m.base?.origen === "importado" ? normalizarContinuidad(m.base.continuidad, m.base) : null;
+  if (!previa) return;
+  const motivo = "aventura anterior";
+  const { adquiere, pierde } = diferenciaInventario(m.base.equipo, m.inventario);
+  pierde.forEach(item => registrarAcontecimiento("equipo", { actorId: m.baseId, accion: "pierde", item, motivo }));
+  adquiere.forEach(item => registrarAcontecimiento("equipo", { actorId: m.baseId, accion: "adquiere", item, origen: motivo }));
+  const inicial = municionInicialDesdeArma(m.base.arma), ahora = m.municion;
+  const gastada = inicial && ahora ? (inicial.cargador + inicial.reserva) - (ahora.cargador + ahora.reserva) : 0;
+  if (gastada > 0) registrarAcontecimiento("municion", { actorId: m.baseId, consumo: gastada, origen: motivo });
+  const peGastados = (m.base.puntosEpicos ?? 0) - m.puntosEpicosActuales;
+  if (peGastados > 0) registrarAcontecimiento("moira", { actorId: m.baseId, gasto: peGastados, motivo });
+  if (previa.saldoPC) {
+    state.resources.pc = (Number(state.resources.pc) || 0) + previa.saldoPC;
+    registrarAcontecimiento("economia", { recurso: "pc", delta: previa.saldoPC, motivo, participantes: [m.baseId] });
+  }
+  const nivel = nivelHeridaDe(m);
+  if (nivel !== "sano") m.estadoDisponibilidad = "herido";
+}
+
+/** Cierre de una aventura que el personaje ha sobrevivido: cada importado vivo guarda lo que se lleva a la siguiente.
+ *  El dinero del grupo (resources.pc) solo se asigna si juega solo: el reparto entre varios lo decide la mesa. */
+export function cerrarAventura() {
+  if (!efectosOficiales()) return 0;
+  const miembros = Object.values(state.partyMembers);
+  const pc = Number(state.resources?.pc) || 0;
+  if (miembros.length === 1) return cerrarAventuraImportado(miembros[0], { moduloId: state.moduloId, saldoPC: pc }) ? 1 : 0;
+  // En grupo, lo ganado o perdido en esta aventura va al fondo común (src/data/fondoComun.js); cada personaje conserva
+  // el saldo que traía. resources.pc ya incluye esos saldos (acreditados al empezar): solo entra la diferencia.
+  const traido = miembros.reduce((t, m) => t + (normalizarContinuidad(m.base?.continuidad, m.base)?.saldoPC ?? 0), 0);
+  const cerrados = miembros.filter(m => cerrarAventuraImportado(m, { moduloId: state.moduloId })).length;
+  ingresarEnFondo(pc - traido, { modulo: state.moduloId, participantes: miembros.map(m => m.baseId) });
+  return cerrados;
 }
 
 export function obtenerJugador() {
@@ -188,6 +250,14 @@ export function obtenerJugador() {
 export function obtenerMiembro(id) {
   if (id === "player") return obtenerJugador();
   return state.partyMembers[id] || null;
+}
+
+// Apariencia del personaje (cuerpo, piel, paleta, piezas que se ha quitado a la vista): solo cómo se ve, nunca sus reglas.
+export function establecerApariencia(miembroId, cambios = {}) {
+  const miembro = obtenerMiembro(miembroId);
+  if (!miembro) return null;
+  miembro.apariencia = { ...(miembro.apariencia ?? miembro.base?.apariencia ?? {}), ...cambios };
+  return miembro.apariencia;
 }
 
 export function estadoEquipoDe(miembroId, item, indice = -1) {
@@ -227,6 +297,9 @@ export function actualizarRecursosEquipo(miembroId, instanciaId, recursos) {
   const referencia = miembro.inventarioRefs[miembro.inventarioInstancias.indexOf(instanciaId)];
   const mismaDefinicionBase = referencia?.split(":")[1] === miembro.base?.arma?.equipoId?.split(":")[1];
   if (mismaDefinicionBase && recursos.municion) {
+    const total = m => (m?.cargador ?? 0) + (m?.reserva ?? 0);
+    const consumo = total(miembro.municion) - total(recursos.municion);
+    if (consumo) registrarAcontecimiento("municion", { actorId: miembro.baseId, consumo, origen: "tactico" });
     miembro.municion = { ...recursos.municion };
   }
   notificarFicha();
@@ -234,26 +307,221 @@ export function actualizarRecursosEquipo(miembroId, instanciaId, recursos) {
   return true;
 }
 
-export function establecerEstadoEquipo(miembroId, item, estado, indice = -1) {
+// --- Carga (CAP02). Todo el cálculo vive en el reglamento común (rules/reglas.js + rules/catalogoEquipo.js);
+// aquí solo se traduce el inventario del miembro a la lista de objetos que esas reglas evalúan.
+function entradasCarga(miembro, estados = miembro.equipoEstados) {
+  // vol propio de la instancia (un lote de munición recogido) en recursosEquipo; si no, el del catálogo.
+  return miembro.inventario.map((item, i) => {
+    const id = miembro.inventarioInstancias?.[i] ?? `${miembro.baseId}:${i}`;
+    return { id, ref: miembro.inventarioRefs?.[i] ?? null, nombre: item, estado: estados[i], vol: miembro.recursosEquipo?.[id]?.vol };
+  });
+}
+function objetosCargaDe(miembro, estados, extra = null) {
+  const entradas = entradasCarga(miembro, estados);
+  return EQUIPO.aObjetosCarga(extra ? [...entradas, extra] : entradas);
+}
+function evaluarCargaMiembro(miembro, estados, extra) {
+  const a = miembro.base?.atributos || {};
+  return R.evaluarCarga(objetosCargaDe(miembro, estados, extra), a.FUE || 0, a.CON || 0);
+}
+
+// Carga actual de un miembro: { total, libre, maxima, tramo, penalizador, mochilas, problemas, valida, objetos }.
+export function cargaDe(miembroId) {
   const miembro = obtenerMiembro(miembroId);
-  if (!miembro || !miembro.inventario.includes(item) || !ESTADOS_EQUIPO.has(estado)) return false;
+  if (!miembro) return null;
   asegurarEquipoEstado(miembro);
-  const posicion = indice >= 0 && miembro.inventario[indice] === item ? indice : miembro.inventario.indexOf(item);
+  return { ...evaluarCargaMiembro(miembro), objetos: objetosCargaDe(miembro) };
+}
+
+// Penalizador de carga para una habilidad (−20 en el tramo cargado a las habilidades físicas de CAP02).
+export function penalizadorCargaDe(miembroId, skillId, dificultaFisicamente = false) {
+  const carga = cargaDe(miembroId);
+  return carga ? R.penalizadorCarga(skillId, carga.tramo, dificultaFisicamente) : 0;
+}
+
+function estadosTrasCambio(miembro, posicion, estado) {
+  const estados = [...miembro.equipoEstados];
   const referencia = miembro.inventarioRefs[posicion];
   if (["equipado", "en_uso"].includes(estado) && referencia) {
     const categoria = referencia.split(":", 1)[0];
     if (["ranged", "melee", "armor"].includes(categoria)) {
       miembro.inventarioRefs.forEach((otraReferencia, otraPosicion) => {
-        if (otraPosicion !== posicion && otraReferencia?.startsWith(`${categoria}:`) && ["equipado", "en_uso"].includes(miembro.equipoEstados[otraPosicion])) {
-          miembro.equipoEstados[otraPosicion] = "guardado";
+        if (otraPosicion !== posicion && otraReferencia?.startsWith(`${categoria}:`) && ["equipado", "en_uso"].includes(estados[otraPosicion])) {
+          estados[otraPosicion] = "guardado";
         }
       });
     }
   }
-  miembro.equipoEstados[posicion] = estado;
+  estados[posicion] = estado;
+  return estados;
+}
+
+// ¿Puede ponerse ese objeto en ese estado sin que la mochila rebose ni se pase de la carga máxima? { ok, motivos, carga }
+export function comprobarEstadoEquipo(miembroId, item, estado, indice = -1) {
+  const miembro = obtenerMiembro(miembroId);
+  if (!miembro || !miembro.inventario.includes(item) || !ESTADOS_EQUIPO.has(estado)) return { ok: false, motivos: ["Ese objeto no está en el inventario."], carga: null };
+  asegurarEquipoEstado(miembro);
+  const posicion = indice >= 0 && miembro.inventario[indice] === item ? indice : miembro.inventario.indexOf(item);
+  return R.cambioPermitido(evaluarCargaMiembro(miembro), evaluarCargaMiembro(miembro, estadosTrasCambio(miembro, posicion, estado)));
+}
+
+export function establecerEstadoEquipo(miembroId, item, estado, indice = -1) {
+  const miembro = obtenerMiembro(miembroId);
+  if (!miembro || !miembro.inventario.includes(item) || !ESTADOS_EQUIPO.has(estado)) return false;
+  asegurarEquipoEstado(miembro);
+  const posicion = indice >= 0 && miembro.inventario[indice] === item ? indice : miembro.inventario.indexOf(item);
+  const estados = estadosTrasCambio(miembro, posicion, estado);
+  if (!R.cambioPermitido(evaluarCargaMiembro(miembro), evaluarCargaMiembro(miembro, estados)).ok) return false;
+  miembro.equipoEstados = estados;
   notificarFicha();
   guardar();
   return true;
+}
+
+// Dónde le cabe a un miembro un objeto nuevo: dentro de la mochila, si no colgado, si no en la mano. null si no puede cargarlo.
+function estadoQueCabe(miembro, item, referencia, instanciaId, vol) {
+  const antes = evaluarCargaMiembro(miembro);
+  for (const estado of ["guardado", "colgado", "en_uso"]) {
+    const despues = evaluarCargaMiembro(miembro, undefined, { id: instanciaId, ref: referencia, nombre: item, estado, vol });
+    if (R.cambioPermitido(antes, despues).ok) return { estado, carga: despues };
+  }
+  return null;
+}
+
+// ¿Dónde lo llevaría si lo coge? { ok, estado, motivos, carga } — para el registro de caídos y el reparto de botín.
+export function comprobarRecogida(miembroId, item, referencia = null, vol = undefined) {
+  const miembro = obtenerMiembro(miembroId);
+  if (!miembro) return { ok: false, estado: null, motivos: ["Nadie para cargarlo."], carga: null };
+  asegurarEquipoEstado(miembro);
+  const r = estadoQueCabe(miembro, item, referencia, "recogida:prueba", vol);
+  if (r) return { ok: true, estado: r.estado, motivos: [], carga: r.carga };
+  const a = miembro.base?.atributos || {};
+  return { ok: false, estado: null, motivos: [`No le cabe: pasaría de su carga máxima (${R.capacidadCarga(a.FUE || 0, a.CON || 0).maxima} vol.).`], carga: null };
+}
+
+// Registro de caídos: coger una pieza del botín (EQUIPO.botinDe). Entra donde quepa (mochila, colgado, mano);
+// si no cabe, no se coge y se queda en el suelo. Los créditos van al fondo común. Todo queda acreditado.
+export function recogerBotin(miembroId, pieza, origen = null) {
+  const miembro = obtenerMiembro(miembroId);
+  if (!miembro || !pieza) return { ok: false, estado: null, motivos: ["Nadie para cogerlo."] };
+  if (pieza.creditos > 0) {
+    state.resources ||= {};
+    state.resources.pc = (Number(state.resources.pc) || 0) + pieza.creditos;
+    registrarAcontecimiento("economia", { recurso: "pc", delta: pieza.creditos, motivo: `registro de ${origen ?? "un caído"}`, participantes: [miembro.baseId] });
+    notificarFicha(); guardar();
+    return { ok: true, estado: "fondos", motivos: [] };
+  }
+  asegurarEquipoEstado(miembro);
+  const instanciaId = `botin:${miembro.baseId}:${Date.now().toString(36)}:${miembro.inventario.length}:${pieza.ref ?? "item"}`;
+  const volPropio = pieza.ref && pieza.vol != null && pieza.vol !== EQUIPO.objeto(pieza.ref).vol ? pieza.vol : undefined;
+  const cabe = estadoQueCabe(miembro, pieza.nombre, pieza.ref ?? null, instanciaId, volPropio);
+  if (!cabe) return { ...comprobarRecogida(miembroId, pieza.nombre, pieza.ref ?? null, volPropio), ok: false };
+  miembro.inventario.push(pieza.nombre);
+  miembro.equipoEstados.push(cabe.estado);
+  miembro.inventarioRefs.push(pieza.ref ?? null);
+  miembro.inventarioInstancias.push(instanciaId);
+  if (pieza.municion || volPropio !== undefined) miembro.recursosEquipo[instanciaId] = { ...(pieza.municion ? { municion: { reserva: pieza.municion.balas, cargador: 0 }, para: pieza.municion.arma, cargas: pieza.municion.cargas } : {}), ...(volPropio !== undefined ? { vol: volPropio } : {}) };
+  registrarAcontecimiento("equipo", { actorId: miembro.baseId, accion: "adquiere", item: pieza.nombre, origen: origen ? `registro de ${origen}` : "registro" });
+  notificarFicha(); guardar();
+  return { ok: true, estado: cabe.estado, motivos: [], carga: cabe.carga };
+}
+
+// --- Registro de caídos (regla en rules/reglas.js: planRegistro). Lo que queda en el cuerpo se guarda por caído:
+// lo que no se coge, o no cabe, sigue en el suelo y se puede volver a por ello.
+export function abrirRegistro(caidoId, ficha, nombre = ficha?.nombre ?? caidoId) {
+  state.registros ||= {};
+  if (!state.registros[caidoId]) {
+    state.registros[caidoId] = { nombre, piezas: EQUIPO.botinDe(ficha).map((p, i) => ({ ...p, idx: i, fallos: [] })) };
+    guardar();
+  }
+  return state.registros[caidoId];
+}
+
+// Qué puede hacer este miembro con cada pieza, con calma o en combate. Lo oculto que ya buscó y no encontró, no lo vuelve a buscar.
+export function planDeRegistro(caidoId, miembroId, modo = "calma") {
+  const reg = state.registros?.[caidoId];
+  if (!reg) return [];
+  return R.planRegistro(reg.piezas, modo).map(p => p.acceso === "tirada" && modo === "calma" && p.fallos?.includes(miembroId)
+    ? { ...p, acceso: "no", motivo: "Ya lo buscaste y no diste con ello; otro quizá sí." } : p);
+}
+
+// Coger una pieza. exito: el resultado de la tirada si el plan la pedía (la hace la interfaz con rollDisplay).
+// { ok, estado, motivos, encontrado } — encontrado: si era oculta y ya se sabe que está, aunque no quepa.
+export function cogerDelRegistro(caidoId, idx, miembroId, modo = "calma", exito = null) {
+  const reg = state.registros?.[caidoId];
+  const pieza = reg?.piezas.find(p => p.idx === idx);
+  if (!pieza) return { ok: false, motivos: ["Ya no está."] };
+  const plan = planDeRegistro(caidoId, miembroId, modo).find(p => p.idx === idx);
+  if (plan.acceso === "no") return { ok: false, motivos: [plan.motivo] };
+  if (plan.acceso === "tirada" && !exito) {
+    // Con prisa se pasa por alto, pero se puede volver con calma; con calma, ese miembro ya no lo encuentra.
+    if (modo === "calma") pieza.fallos.push(miembroId);
+    guardar();
+    return { ok: false, motivos: [modo === "combate" ? "Con las prisas se te pasa." : "No encuentras nada más."] };
+  }
+  if (pieza.visibilidad === "oculto") { pieza.visibilidad = "a_la_vista"; pieza.encontrado = true; }
+  const r = recogerBotin(miembroId, pieza, reg.nombre);
+  if (r.ok) reg.piezas = reg.piezas.filter(p => p !== pieza);
+  guardar();
+  return { ...r, nombre: pieza.nombre, encontrado: !!pieza.encontrado };
+}
+
+// El registro entero de una vez (lo que hace la interfaz): una tirada de Alerta como mucho. Devuelve qué se cogió,
+// qué no cabe (se queda en el suelo), cuánto se pasó por alto y qué se encontró de lo escondido.
+export function ejecutarRegistro(caidoId, miembroId, modo = "calma", tirada = null, alerta = 0) {
+  const reg = state.registros?.[caidoId];
+  const salida = { cogidas: [], noCaben: [], pasadas: 0, ocultasEncontradas: [], noDisponibles: [] };
+  if (!reg) return salida;
+  const plan = planDeRegistro(caidoId, miembroId, modo);
+  const res = R.resolverRegistro(plan, tirada, alerta);
+  for (const idx of res.pasadas) {
+    const p = reg.piezas.find(x => x.idx === idx);
+    if (p && modo === "calma") p.fallos.push(miembroId);
+    if (p && p.visibilidad !== "oculto") salida.pasadas++;
+  }
+  for (const idx of res.noDisponibles) { const p = plan.find(x => x.idx === idx); if (p && p.visibilidad !== "oculto") salida.noDisponibles.push({ nombre: p.nombre, motivo: p.motivo }); }
+  for (const idx of res.coger) {
+    const r = cogerDelRegistro(caidoId, idx, miembroId, modo, true);
+    const nombre = r.ok ? null : reg.piezas.find(x => x.idx === idx)?.nombre;
+    if (r.ok) salida.cogidas.push({ nombre: r.nombre, estado: r.estado });
+    else salida.noCaben.push({ nombre, motivo: r.motivos?.[0] });
+    if (r.encontrado) salida.ocultasEncontradas.push(r.nombre ?? nombre);
+  }
+  guardar();
+  return salida;
+}
+
+// Soltar al suelo de la escena: queda como un montón que se puede volver a registrar (evidente, sin tirada).
+export function dejarEnSuelo(miembroId, item, indice = -1) {
+  const pieza = soltarEquipo(miembroId, item, indice);
+  if (!pieza) return null;
+  const id = `suelo:${state.escena ?? "aqui"}`;
+  state.registros ||= {};
+  const reg = state.registros[id] ||= { nombre: "el suelo", piezas: [] };
+  const idx = reg.piezas.reduce((m, p) => Math.max(m, p.idx + 1), 0);
+  reg.piezas.push({ ...pieza, idx, fallos: [], visibilidad: "evidente", lento: false });
+  guardar();
+  return { id, pieza };
+}
+
+// Piezas que quedan en un cuerpo o en el suelo (para pintar el botón «Registrar» solo si queda algo).
+export function quedaEnRegistro(caidoId) { return (state.registros?.[caidoId]?.piezas.length ?? 0) > 0; }
+
+// Soltar un objeto al suelo (para hacer sitio). Devuelve la pieza soltada, que se puede volver a recoger.
+export function soltarEquipo(miembroId, item, indice = -1) {
+  const miembro = obtenerMiembro(miembroId);
+  if (!miembro) return null;
+  asegurarEquipoEstado(miembro);
+  const i = indice >= 0 && miembro.inventario[indice] === item ? indice : miembro.inventario.indexOf(item);
+  if (i < 0) return null;
+  const ref = miembro.inventarioRefs[i] ?? null, inst = miembro.inventarioInstancias[i];
+  for (const lista of [miembro.inventario, miembro.inventarioRefs, miembro.equipoEstados, miembro.inventarioInstancias]) lista.splice(i, 1);
+  const recursos = inst ? miembro.recursosEquipo[inst] : null;
+  if (inst) delete miembro.recursosEquipo[inst];
+  registrarAcontecimiento("equipo", { actorId: miembro.baseId, accion: "pierde", item, motivo: "suelta" });
+  notificarFicha(); guardar();
+  const d = EQUIPO.objeto(ref);
+  return { ref, nombre: item, tipo: d.tipo, vol: recursos?.vol ?? d.vol, recursos, ...(recursos?.municion ? { municion: { arma: recursos.para, balas: recursos.municion.reserva + (recursos.municion.cargador || 0), cargas: recursos.cargas } } : {}) };
 }
 
 export function transferirEquipo(origenId, destinoId, item, indiceOrigen = -1) {
@@ -263,6 +531,8 @@ export function transferirEquipo(origenId, destinoId, item, indiceOrigen = -1) {
   if (!origen || !destino || origen === destino || indice < 0) return false;
   asegurarEquipoEstado(origen);
   asegurarEquipoEstado(destino);
+  const cabe = estadoQueCabe(destino, item, origen.inventarioRefs[indice] ?? null, origen.inventarioInstancias[indice], origen.recursosEquipo?.[origen.inventarioInstancias[indice]]?.vol);
+  if (!cabe) return false;
   origen.inventario.splice(indice, 1);
   origen.equipoEstados.splice(indice, 1);
   const referencia = origen.inventarioRefs.splice(indice, 1)[0] ?? null;
@@ -270,10 +540,11 @@ export function transferirEquipo(origenId, destinoId, item, indiceOrigen = -1) {
   const recursos = instanciaId ? origen.recursosEquipo[instanciaId] : null;
   if (instanciaId) delete origen.recursosEquipo[instanciaId];
   destino.inventario.push(item);
-  destino.equipoEstados.push("guardado");
+  destino.equipoEstados.push(cabe.estado);
   destino.inventarioRefs.push(referencia);
   destino.inventarioInstancias.push(instanciaId ?? `transfer:${destino.baseId}:${destino.inventario.length - 1}:${referencia ?? "item"}`);
   if (recursos) destino.recursosEquipo[destino.inventarioInstancias.at(-1)] = recursos;
+  registrarAcontecimiento("equipo", { actorId: origen.baseId, accion: "transfiere", item, destinoId: destino.baseId });
   notificarFicha();
   guardar();
   return true;
@@ -308,6 +579,8 @@ export function establecerDisponibilidad(miembroId, estado) {
   const m = obtenerMiembro(miembroId);
   if (!m) return;
   m.estadoDisponibilidad = estado;
+  // Muerte definitiva en aventura oficial: se registra en la ficha en el momento (no depende de llegar al final).
+  if (estado === "muerto" && efectosOficiales()) registrarFallecimientoImportado(m, { moduloId: state.moduloId, escena: state.escena });
   notificarFicha();
   guardar();
 }
@@ -398,6 +671,7 @@ export function consumirMunicion(miembroId, cantidad) {
   const m = obtenerMiembro(miembroId);
   if (!m?.municion || m.municion.cargador < cantidad) return false;
   m.municion.cargador -= cantidad;
+  registrarAcontecimiento("municion", { actorId: m.baseId, consumo: cantidad, origen: "combate" });
   notificarFicha();
   guardar();
   return true;
@@ -427,13 +701,36 @@ export function establecerCobertura(miembroId, nivel) {
   guardar();
 }
 
-export function gastarPuntoEpico(miembroId = "player") {
+export function gastarPuntoEpico(miembroId = "player", motivo = null) {
   const m = obtenerMiembro(miembroId);
   if (!m || m.puntosEpicosActuales <= 0) return false;
   m.puntosEpicosActuales -= 1;
+  registrarAcontecimiento("moira", { actorId: m.baseId, gasto: 1, motivo });
   notificarFicha();
   guardar();
   return true;
+}
+
+// Acredita una mejora de habilidad (crítico o pifia, progression.js) con el id
+// real del personaje. Es el respaldo que exige fiscalizarEvolucion: sin
+// registro, una subida en el guardado se considera sin origen.
+export function registrarMejora(miembroId, progreso, contexto = {}) {
+  if (!progreso?.skillId || !Number.isFinite(progreso.incremento)) return;
+  state.mejoras ||= [];
+  state.mejoras.push({ orden: state.mejoras.length + 1, actorId: miembroId, skillId: progreso.skillId,
+    anterior: progreso.anterior, incremento: progreso.incremento, motivo: progreso.motivo,
+    escena: contexto.escena ?? state.escena ?? null, origen: contexto.origen ?? "tirada",
+    ...(contexto.programa ? { programa: contexto.programa } : {}) });
+}
+
+// Acredita un acontecimiento con efecto sobre lo que la partida oficial
+// conserva: equipo que entra, sale o cambia de manos, munición consumida,
+// ingresos y gastos, y Moira gastada. Mismo patrón que registrarMejora; se
+// llama solo desde los puntos que ya mutan ese estado, y characterAudit
+// reconcilia el guardado contra el catálogo más este registro.
+export function registrarAcontecimiento(tipo, datos = {}) {
+  state.acontecimientos ||= [];
+  state.acontecimientos.push({ orden: state.acontecimientos.length + 1, tipo, ...datos, escena: datos.escena ?? state.escena ?? null });
 }
 
 // Registra una tirada en el historial. `entrada` ya trae los campos calculados
@@ -515,15 +812,39 @@ function notificarFicha() {
   for (const fn of listenersFicha) fn(state);
 }
 
+// Revisión del guardado en una clave pequeña aparte: si otra pestaña ha
+// guardado la misma partida después que esta, esta no la pisa (la última en
+// escribir borraría progreso y registro ajenos). Un fallo de almacenamiento
+// tampoco bloquea el juego, pero queda visible en estadoGuardado().
+let resultadoGuardado = { ok: true, motivo: null };
+const claveRevision = moduleId => `${claveGuardado(moduleId)}:rev`;
+function revisionEnDisco(moduleId) {
+  try { return Number(localStorage.getItem(claveRevision(moduleId))) || 0; } catch (e) { return 0; }
+}
+function anotarGuardado(ok, motivo = null) {
+  if (!ok && resultadoGuardado.motivo !== motivo) console.warn(`Partida sin guardar: ${motivo}`);
+  resultadoGuardado = { ok, motivo };
+  return ok;
+}
+export function estadoGuardado() {
+  return { ...resultadoGuardado, revision: state.revision ?? 0 };
+}
+
 export function guardar() {
   // Sin módulo activo (pantalla de selección de módulos) no hay nada propio
   // de una partida que guardar todavía.
-  if (!state.moduloId) return;
+  if (!state.moduloId) return false;
   try {
-    if (!espacioSimulacion) Object.values(state.partyMembers).forEach(miembro => sincronizarRuntimeImportado(miembro));
+    if (efectosOficiales()) Object.values(state.partyMembers).forEach(miembro => sincronizarRuntimeImportado(miembro));
+    const enDisco = revisionEnDisco(state.moduloId);
+    if (enDisco > (state.revision ?? 0)) return anotarGuardado(false, "otra pestaña ha guardado esta partida después; recarga para continuar");
+    state.revision = enDisco + 1;
     localStorage.setItem(claveGuardado(state.moduloId), JSON.stringify(state));
+    localStorage.setItem(claveRevision(state.moduloId), String(state.revision));
+    return anotarGuardado(true);
   } catch (e) {
-    // localStorage puede no estar disponible (file://) — no bloquear el prototipo por esto.
+    // localStorage puede no estar disponible (file://) o estar lleno — no bloquear el juego por esto.
+    return anotarGuardado(false, "el navegador no permite guardar");
   }
 }
 
@@ -553,6 +874,10 @@ export function cargar() {
     delete state.tiradaPendiente;
     Object.assign(state, datos);
     state.progresoEscenas ||= {};
+    state.mejoras ||= [];
+    state.acontecimientos ||= [];
+    // Lo recién leído es lo último que hay: esta pestaña pasa a ser la vigente.
+    state.revision = Math.max(state.revision ?? 0, revisionEnDisco(moduleId));
     migrarRecursosCombateSiFalta();
     notificarEscena();
     return true;

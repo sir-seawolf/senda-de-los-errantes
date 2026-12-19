@@ -29,12 +29,14 @@ import { resolverOutcomeTactico } from "./tacticalOutcomeResolver.js";
 import {
   actualizarRecursosEquipo, cambiarEscena, cargar as cargarUltimoPuntoGuardado,
   guardarRuntimeEscena, hayPartidaGuardada, limpiarRuntimeEscena,
-  obtenerJugador, obtenerRuntimeEscena, obtenerMiembro
+  obtenerJugador, obtenerRuntimeEscena, obtenerMiembro, registrarMejora,
+  gastarPuntoEpico, establecerDisponibilidad, guardar,
+  cargaDe
 } from "../gameState.js";
 import { aplicarProgreso } from "../rules/progression.js";
 import { cargarCadencia } from "../combat/combat.js";
 import { cargarCatalogoEquipoActivo, hidratarPartyDesdeEquipo } from "./bridge/equipmentLoadoutAdapter.js";
-import { integrarJugadorEnDefinicion } from "./bridge/playerCharacterAdapter.js";
+import { integrarJugadorEnDefinicion, aplicarEstadoDelGrupo } from "./bridge/playerCharacterAdapter.js";
 
 const TACTICAL_DEBUG = false; // punto 20 -- discreto, nunca ruidoso en producción normal
 function log(evento, ...datos) {
@@ -202,6 +204,7 @@ export function crearTacticalRuntime() {
       let resultado = await esperarResultado(() => game.scene.start(sceneKey, {
         definition: ctx.definition,
         cadenciaData,
+        cargaDe,
         sessionSnapshot: ctx.sessionSnapshot,
         onSessionSnapshot: ctx.onSessionSnapshot
       }));
@@ -272,7 +275,7 @@ async function resolverPayloadTactico(escenaId, opts) {
   // figura en el reparto del encuentro, ocupa la plaza declarada por el módulo
   // (`playerActorSlotId`). El adaptador clona siempre: el registro devuelve la
   // misma referencia entre partidas y no debe contaminar la siguiente sesión.
-  const definicionConPJ = integrarJugadorEnDefinicion(definition, obtenerJugador());
+  const definicionConPJ = aplicarEstadoDelGrupo(integrarJugadorEnDefinicion(definition, obtenerJugador()), obtenerMiembro, cargaDe);
 
   let definicionConEquipo = definicionConPJ;
   try {
@@ -464,9 +467,20 @@ export async function montarCombateTactico(container, escenaId, opts = {}) {
     for (const recurso of final.actorResources ?? []) {
       if (recurso.primaryInstanceId && recurso.municionPrimaria) actualizarRecursosEquipo(recurso.actorId, recurso.primaryInstanceId, { municion: recurso.municionPrimaria });
     }
+    // Heridas, caídas y Moira vuelven a la partida (y la Moira queda acreditada).
+    for (const p of final.partyState ?? []) {
+      const miembro = obtenerMiembro(p.actorId);
+      if (!miembro) continue;
+      miembro.vidaActual = { ...p.vidaActual };
+      for (let i = 0; i < p.peGastados; i++) gastarPuntoEpico(miembro.baseId, "sobrevivir a la muerte");
+      if (["inconsciente", "muerto"].includes(p.estadoDisponibilidad)) establecerDisponibilidad(miembro.baseId, p.estadoDisponibilidad);
+    }
+    if (final.partyState?.length) guardar();
     for (const progreso of final.progresion ?? []) {
       const miembro = obtenerMiembro(progreso.actorId);
-      if (miembro) aplicarProgreso(miembro, progreso.skillId, progreso);
+      // Acreditar la mejora: sin registro, la fiscalización del guardado la rechazaría.
+      const aplicado = miembro ? aplicarProgreso(miembro, progreso.skillId, progreso) : null;
+      if (aplicado) registrarMejora(miembro.baseId, aplicado, { origen: "tactico" });
     }
 
     // Fase 5, punto 36/37: TacticalResult -> module resolver ->

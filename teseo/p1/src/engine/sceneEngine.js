@@ -4,11 +4,13 @@
 // renderers (src/engine/renderers/*) solo se ocupan de layout por `type`.
 import {
   state, obtenerMiembro, obtenerJugador, esJugador, miembrosDisponibles, miembrosDelGrupo,
-  establecerFlag, tieneFlag, descubrirObjeto, descubrirPista, actualizar,
-  cambiarEscena, registrarDecision
+  establecerFlag, tieneFlag, descubrirObjeto, descubrirPista, actualizar, registrarAcontecimiento,
+  cambiarEscena, registrarDecision, registrarMejora
 } from "../gameState.js";
 import { mostrarTirada } from "../ui/rollDisplay.js";
-import { rollD100 } from "../rules/dice.js";
+import { rollD100, interpretarTirada } from "../rules/dice.js";
+import { aplicarProgreso } from "../rules/progression.js";
+import { recuperarNatural, aprendizajeColectivo } from "../rules/recovery.js";
 import { elegirEjecutor } from "../ui/delegation.js";
 import { elegirAyudantes } from "../ui/helpSelector.js";
 import { agregarResultadosColaborativos } from "../rules/helping.js";
@@ -159,23 +161,43 @@ export function aplicarConsecuencias(consecuencia, actorId, { onTexto, onCustom,
   (consecuencia.clearFlags || []).forEach(f => establecerFlag(f, false));
   (consecuencia.discoverClues || []).forEach(descubrirPista);
   (consecuencia.discoverObjects || []).forEach(descubrirObjeto);
-  if (consecuencia.inventoryAdd && actor) actor.inventario.push(...consecuencia.inventoryAdd);
+  // Todo objeto que entra o sale queda acreditado (registrarAcontecimiento):
+  // la fiscalización del guardado reconcilia el inventario con el catálogo.
+  const adquirir = (m, items) => {
+    m.inventario.push(...items);
+    for (const item of items) registrarAcontecimiento("equipo", { actorId: m.baseId, accion: "adquiere", item });
+  };
+  if (consecuencia.inventoryAdd && actor) adquirir(actor, consecuencia.inventoryAdd);
   // `inventoryAddEach`: un objeto para cada miembro del grupo (los trajes estancos).
   if (consecuencia.inventoryAddEach)
-    for (const m of miembrosDelGrupo(escena?.availableParty ?? ["player"])) m.inventario.push(...consecuencia.inventoryAddEach);
+    for (const m of miembrosDelGrupo(escena?.availableParty ?? ["player"])) adquirir(m, consecuencia.inventoryAddEach);
   if (consecuencia.inventoryRemove && actor) {
+    // Se retira cada instancia junto con sus datos paralelos (referencia,
+    // estado, instancia), para que el resto del equipo no herede los ajenos.
     const retirados = new Set(consecuencia.inventoryRemove);
-    actor.inventario = actor.inventario.filter(item => !retirados.has(item));
+    for (let i = actor.inventario.length - 1; i >= 0; i--) {
+      const item = actor.inventario[i];
+      if (!retirados.has(item)) continue;
+      for (const lista of [actor.inventario, actor.inventarioRefs, actor.equipoEstados, actor.inventarioInstancias])
+        if (Array.isArray(lista) && lista.length > i) lista.splice(i, 1);
+      registrarAcontecimiento("equipo", { actorId: actor.baseId, accion: "pierde", item });
+    }
   }
   // `adjustResourcesPerMember`: precio por persona (pasaje), por cada miembro
   // del grupo de la escena que siga vivo.
   const porPersona = consecuencia.adjustResourcesPerMember
     ? miembrosDelGrupo(escena?.availableParty ?? ["player"]).length : 0;
+  // Quién paga o cobra: los presentes en la escena (la indicada o la vigente).
+  // La fiscalización solo cuenta como fondos los créditos de quienes participan.
+  const vigente = escena ?? cacheEscenas.get(`${moduloIdActivo()}:${state.escena}`);
+  const presentes = () => miembrosDelGrupo(vigente?.availableParty ?? ["player"]).map(m => m.baseId);
   for (const [ajuste, factor] of [[consecuencia.adjustResources, 1], [consecuencia.adjustResourcesPerMember, porPersona]]) {
     if (!ajuste) continue;
     state.resources ||= {};
     for (const [id, delta] of Object.entries(ajuste)) {
-      state.resources[id] = (Number(state.resources[id]) || 0) + Number(delta || 0) * factor;
+      const cambio = Number(delta || 0) * factor;
+      state.resources[id] = (Number(state.resources[id]) || 0) + cambio;
+      if (cambio) registrarAcontecimiento("economia", { recurso: id, delta: cambio, motivo: consecuencia.registerDecision ?? null, participantes: presentes() });
     }
   }
   // Reloj narrativo desde los datos: `schedule` programa un plazo de la fuente
@@ -183,6 +205,7 @@ export function aplicarConsecuencias(consecuencia, actorId, { onTexto, onCustom,
   // fuente fija (esperar las 24 h de Pitágoras). Sin duraciones inventadas.
   for (const e of [].concat(consecuencia.schedule ?? [])) programar(state, e.id, e.minutes, e.flag, e.effect ?? null);
   if (consecuencia.advanceMinutes) avanzar(state, consecuencia.advanceMinutes);
+  if (consecuencia.interlude) pasarTiempoMuerto(consecuencia.interlude, vigente);
   aplicarConsecuenciasPnj(state, consecuencia, actorId);
   if (consecuencia.registerDecision) registrarDecision(consecuencia.registerDecision);
   if (consecuencia.setFinalTipo) state.finalTipo = consecuencia.setFinalTipo;
@@ -201,6 +224,41 @@ export function aplicarConsecuencias(consecuencia, actorId, { onTexto, onCustom,
       spawnId: consecuencia.transitionSpawnId ?? null
     }), delay);
   }
+}
+
+// Interludio: tiempo muerto entre aventuras (CAP04d §2), por semanas.
+// Recuperación natural (CAP03, rules/recovery.js) para cada miembro vivo del
+// grupo de la escena; quien estaba inconsciente y estabilizado despierta al
+// recuperar PV. Coste de vida por persona y semana si el módulo lo declara
+// (raciones + alojamiento, CAP05 §6: el módulo fija el alojamiento). Entrenamiento
+// colectivo opcional por personaje ({habilidad, programa}). Los Puntos Épicos
+// no se recuperan: el reglamento no lo prevé. Todo queda acreditado.
+export function pasarTiempoMuerto({ semanas = 1, atencionMedica = false, costeVidaSemana = null, entrenamiento = {} } = {}, escena = null) {
+  const grupo = miembrosDelGrupo(escena?.availableParty ?? ["player"]);
+  for (const m of grupo) {
+    m.vidaActual = recuperarNatural(m.vidaActual, m.base?.niveles, semanas * 168, atencionMedica);
+    const pv = m.vidaActual.sano + m.vidaActual.herido + m.vidaActual.tullido;
+    if (m.estadoDisponibilidad === "inconsciente" && pv > 0) m.estadoDisponibilidad = "disponible";
+    const plan = entrenamiento[m.baseId] ?? (esJugador(m.baseId) ? entrenamiento.player : null);
+    const valor = plan ? m.habilidades?.[plan.habilidad] : undefined;
+    const repetido = plan && (state.mejoras ?? []).some(x => x.actorId === m.baseId && x.programa === plan.programa);
+    if (!Number.isFinite(valor) || repetido) continue;
+    const tirada = interpretarTirada({ tirada: rollD100(), habilidadEfectiva: valor });
+    if (aprendizajeColectivo(tirada)) {
+      m.habilidades[plan.habilidad] = valor + 1;
+      registrarMejora(m.baseId, { skillId: plan.habilidad, anterior: valor, incremento: 1, motivo: "entrenamiento colectivo" }, { origen: "interludio", programa: plan.programa });
+    }
+    const normal = aplicarProgreso(m, plan.habilidad, tirada);
+    if (normal) registrarMejora(m.baseId, normal, { origen: "interludio", programa: plan.programa });
+  }
+  if (costeVidaSemana) {
+    const delta = -costeVidaSemana * semanas * grupo.length;
+    state.resources ||= {};
+    state.resources.pc = (Number(state.resources.pc) || 0) + delta;
+    registrarAcontecimiento("economia", { recurso: "pc", delta, motivo: `coste de vida · ${semanas} semana(s)`, participantes: grupo.map(m => m.baseId) });
+  }
+  avanzar(state, semanas * 7 * 24 * 60);
+  registrarDecision(`Interludio: ${semanas} semana(s) de tiempo muerto${atencionMedica ? " con atención médica" : ""}.`);
 }
 
 export function aplicarResultadoInteraccion(interaccion, actorId, resultado, callbacks) {

@@ -20,7 +20,8 @@ function clonarActorRuntime(actorDef) {
     ...structuredClone(actorDef),
     armaActiva: "primaria",
     recargaProgreso: null,
-    estadoDisponibilidad: "disponible",
+    // Quien llega caído desde la partida (aplicarEstadoDelGrupo) no combate.
+    estadoDisponibilidad: ["inconsciente", "muerto", "ausente", "separado"].includes(actorDef.estadoDisponibilidad) ? actorDef.estadoDisponibilidad : "disponible",
     efectoEvasivo: null,
     exitosDefensaPendiente: 0,
     esquivaTotalActiva: false,
@@ -94,7 +95,20 @@ export function crearTacticalSession(definicion) {
       }
       const vidaRestante = actor.vidaActual.sano + actor.vidaActual.herido + actor.vidaActual.tullido;
       const down = restante > 0 || vidaRestante <= 0;
-      if (down) actor.estadoDisponibilidad = this.esParty(actorId) ? "inconsciente" : "muerto";
+      if (down && !this.esParty(actorId)) actor.estadoDisponibilidad = "muerto";
+      else if (down) {
+        // Reglamento («Parecía que había muerto»): con Punto Épico queda
+        // inconsciente y estabilizado y el combate sigue mientras quede alguien
+        // en pie; sin él, un compañero muere y la muerte del PJ termina el combate.
+        if ((actor.puntosEpicos ?? 0) > 0) {
+          actor.puntosEpicos -= 1;
+          actor.peGastados = (actor.peGastados ?? 0) + 1;
+          actor.estadoDisponibilidad = "inconsciente";
+        } else {
+          actor.estadoDisponibilidad = "muerto";
+          if (actor.esPJ) this.resultado = "derrota";
+        }
+      }
       return down;
     },
 

@@ -61,6 +61,8 @@ export function construirTacticalResult(session, transitionsDef = {}) {
     survivingActors,
     defeatedActors,
     actorResources,
+    // Lo que vuelve a la partida: vida, estado y Moira gastada de cada miembro.
+    partyState: session.party.map(a => ({ actorId: a.id, vidaActual: { ...a.vidaActual }, estadoDisponibilidad: a.estadoDisponibilidad, peGastados: a.peGastados ?? 0, esPJ: !!a.esPJ })),
     progresion: structuredClone(session.progresion ?? [])
   };
 }

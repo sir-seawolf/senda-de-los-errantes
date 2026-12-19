@@ -1,7 +1,7 @@
 import { rollD100, interpretarTirada, localizacionPorUnidad } from "../rules/dice.js";
 import { evaluarProgreso, aplicarProgreso } from "../rules/progression.js";
 import { penalizadorPorNivel } from "../rules/woundPenalty.js";
-import { obtenerMiembro, gastarPuntoEpico, registrarTirada, nivelHeridaDe } from "../gameState.js";
+import { obtenerMiembro, gastarPuntoEpico, registrarTirada, registrarMejora, nivelHeridaDe, penalizadorCargaDe } from "../gameState.js";
 
 // Muestra una tirada de forma visible y comprensible: quién tira, con qué
 // habilidad, dificultad, animación d100, resultado — y si procede, progreso.
@@ -40,7 +40,9 @@ export function mostrarTirada({ actorId = "player", actorNombre, etiquetaHabilid
   const nombreActor = actorNombre || actor?.base?.nombre || "Personaje";
   const nivel = actor ? nivelHeridaDe(actor) : "sano";
   const penalizacionHerida = penalizadorPorNivel(nivel);
-  const dificultadTotal = dificultad + penalizacionHerida;
+  // Carga (CAP02): −20 a las habilidades físicas si va cargado. La regla está en el reglamento común.
+  const penalizacionCarga = skillId ? penalizadorCargaDe(actorId, skillId) : 0;
+  const dificultadTotal = dificultad + penalizacionHerida + penalizacionCarga;
 
   const overlay = document.createElement("div");
   overlay.className = "roll-overlay";
@@ -59,6 +61,7 @@ export function mostrarTirada({ actorId = "player", actorNombre, etiquetaHabilid
         <div class="roll-line"><span>Habilidad base</span><strong>${habilidadBase}</strong></div>
         <div class="roll-line"><span>Dificultad (${dificultadTexto})</span><strong>${dificultad >= 0 ? "+" : ""}${dificultad}</strong></div>
         ${penalizacionHerida ? `<div class="roll-line res-herida"><span>Herida (${nivel})</span><strong>${penalizacionHerida}</strong></div>` : ""}
+        ${penalizacionCarga ? `<div class="roll-line res-herida"><span>Carga</span><strong>${penalizacionCarga}</strong></div>` : ""}
       </details>
       <button id="rl-continuar" class="btn-continuar" hidden>Continuar</button>
     </div>
@@ -100,7 +103,7 @@ export function mostrarTirada({ actorId = "player", actorNombre, etiquetaHabilid
     peBtn.addEventListener("click", () => {
       if (peGastado) return;
       if (pendiente) pendiente.epico = true;
-      if (!gastarPuntoEpico(actorId)) {
+      if (!gastarPuntoEpico(actorId, "+50 a la tirada")) {
         if (pendiente) pendiente.epico = false;
         return;
       }
@@ -160,7 +163,8 @@ export function mostrarTirada({ actorId = "player", actorNombre, etiquetaHabilid
   continuarBtn.addEventListener("click", () => {
     overlay.remove();
     const progreso = (actor && skillId) ? aplicarProgreso(actor, skillId, resultadoActual, actor.habilidades[skillId] === undefined ? habilidadBase : undefined) : null;
-    const resultadoFinal = { ...resultadoActual, actorId, actorNombre: nombreActor, skillId, progreso, penalizacionHerida };
+    if (progreso) registrarMejora(actor.baseId, progreso, { escena: escenaId, origen: "tirada" });
+    const resultadoFinal = { ...resultadoActual, actorId, actorNombre: nombreActor, skillId, progreso, penalizacionHerida, penalizacionCarga };
 
     if (pendiente) {
       pendiente.resultados.push(resultadoFinal);

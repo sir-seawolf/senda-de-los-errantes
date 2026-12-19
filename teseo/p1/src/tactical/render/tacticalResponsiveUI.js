@@ -250,6 +250,7 @@ const MOTIVO_LEGIBLE = {
   NO_SIGHT_SYSTEM: "arma sin sistema de puntería", AIM_REQUIRES_NO_PRIOR_MOVEMENT: "no puedes apuntar después de moverte",
   PRECISE_SHOT_BELOW_MINIMUM_SKILL: "requiere Distancia Media 75",
   SPREAD_FIRE_NEEDS_MULTIPLE_TARGETS: "requiere dos objetivos",
+  SEARCH_TOO_FAR: "acércate al caído (1 m)", SEARCH_NEEDS_FULL_ACTION: "requiere la actuación entera",
   SKILL_BELOW_MINIMUM: "requiere Distancia Media 50", PART_BELOW_MINIMUM: "cada reparto debe ser al menos 25"
 };
 function motivoLegible(reasons) {
@@ -375,7 +376,21 @@ export function montarInterfazResponsive(rootEl, scene) {
     else if (id === "cambiarArma") c.cambiarArma();
     else if (id === "defender") c.defender();
     else if (id === "esquivar") c.evadir();
+    else if (id === "registrar") registrarCaido();
     cerrarTray();
+  }
+
+  // Panel común de registro, en modo combate. La acción completa solo se gasta si se llega a registrar.
+  function registrarCaido() {
+    const accion = (ultimoSnapshot.catalogo.familias.tacticas ?? Object.values(ultimoSnapshot.catalogo.familias).flat()).find(a => a.id === "registrar");
+    const objetivo = [...(accion?.objetivos ?? [])].sort((a, b) => a.distance - b.distance)[0];
+    if (!objetivo) return;
+    const actorId = scene.session.currentActorId;
+    const ficha = scene.session.configDe(objetivo.id);
+    import("../../ui/registroCaidos.js").then(({ mostrarRegistro }) => mostrarRegistro({
+      caidoId: `${scene.definition.id ?? "tactico"}:${objetivo.id}`, ficha, nombre: ficha.nombre, modo: "combate", miembroId: actorId,
+      onFin: salida => { if (salida) { scene.controlador.registrar(objetivo.id); scene.controlador.actualizarCarga(actorId); } }
+    }));
   }
 
   function prepararAccionConObjetivo(accion) {
@@ -532,7 +547,8 @@ export function montarInterfazResponsive(rootEl, scene) {
   equipmentBtn.addEventListener("click", async () => {
     if (equipmentBtn.disabled) return;
     const { mostrarGestorInventario } = await import("../../ui/inventoryManager.js");
-    mostrarGestorInventario(equipmentBtn.dataset.actorId);
+    // En combate, sacar algo de la mochila gasta la acción principal del que actúa (CAP02).
+    mostrarGestorInventario(equipmentBtn.dataset.actorId, { enCombate: true, onAccion: ({ miembroId }) => { if (miembroId === scene.session.currentActorId) scene.controlador.sacarDeMochila(); }, onCambio: miembroId => scene.controlador.actualizarCarga(miembroId) });
   });
 
   for (const fam in botonesFamilia) {

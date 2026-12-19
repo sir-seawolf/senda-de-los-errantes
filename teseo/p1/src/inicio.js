@@ -11,6 +11,10 @@ import { montarCombateTactico } from "./tactical/tacticalPhaserRenderer.js";
 import { montarDialogo } from "./engine/renderers/dialogue.js";
 import { montarCombate } from "./engine/renderers/combat.js";
 import { resolverTratamientoFinal } from "./engine/renderers/ending.js";
+// Biblioteca común con el QS (mismo origen): el personaje creado o importado allí también juega aquí.
+import { listarPersonajesImportados } from "./data/characterVault.js";
+import { conApariencia } from "./data/aparienciaStore.js";
+import { puedeIniciarAventura } from "./data/continuidad.js";
 
 export async function iniciar(vista) {
   const casa = new URLSearchParams(location.search).get("zona")==="casa";
@@ -47,6 +51,9 @@ export async function iniciar(vista) {
   const llave=()=>obtenerJugador().inventario.includes("Tarjeta-llave electrónica");
   const chip=()=>obtenerJugador().inventario.includes("Chip CHAFRY CORP");
   const {pregenerados} = await (await fetch(rutaDeManifiesto("characters"))).json();
+  // Simulación: lee la biblioteca (ficha, aspecto y continuidad) pero aislarSimulacion impide escribir en ella.
+  const biblioteca = listarPersonajesImportados().filter(p => puedeIniciarAventura(p) && !pregenerados.some(b => b.id === p.id));
+  const personajes = conApariencia([...pregenerados, ...biblioteca]);
   const el = id => document.getElementById(id);
   const ocupado = () => !!document.querySelector(".roll-overlay");
   const titulo = texto => { el("room").querySelector("span").textContent=texto; };
@@ -272,7 +279,7 @@ export async function iniciar(vista) {
   }
   function jugar(pj){
     if(pj){
-      iniciarPartida(pregenerados,pj.id);
+      iniciarPartida(personajes,pj.id);
       cambiarEscena(id);
     } else if(!cargar() || !obtenerJugador()) {
       el("lobP").textContent="No se ha podido recuperar la simulación.";
@@ -309,7 +316,7 @@ export async function iniciar(vista) {
   el("lobP").textContent=(casa?"Prueba aislada del apartamento. ":"Ruta experimental: Sigilo, persecución y combate del QS. ")+"Elegir personaje inicia una simulación sin efectos oficiales.";
   menu.replaceChildren();
   if(hayPartidaGuardada()) boton(menu,"Continuar",()=>jugar());
-  for(const pj of pregenerados) boton(menu,pj.nombre,()=>{
+  for(const pj of personajes) boton(menu,pj.origen==="importado"?pj.nombre+" · tu biblioteca":pj.nombre,()=>{
     if(!hayPartidaGuardada() || confirm("¿Sustituir la simulación de esta escena?")) jugar(pj);
   });
   boton(menu,casa?"Probar callejón 3D":"Probar apartamento",()=>location.search=casa?"?zona=callejon":"?zona=casa");

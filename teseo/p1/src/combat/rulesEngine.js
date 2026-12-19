@@ -85,6 +85,18 @@ export function applyResourceCost(activation, intent) {
   const next = { ...activation };
   const events = [];
   switch (intent.type) {
+    case "DRAW_ITEM":
+      // Sacar algo de la mochila en combate (CAP02): una acción.
+      next.mainActionAvailable = false;
+      events.push({ type: "MAIN_ACTION_SPENT", actorId: activation.actorId });
+      break;
+    case "SEARCH":
+      // Registrar a un caído en combate: acción completa (CAP02) — acción principal, menor y el movimiento que quede.
+      next.mainActionAvailable = false;
+      next.minorActionAvailable = false;
+      next.movementSpent = activation.movementTotal;
+      events.push({ type: "SEARCH_DONE", actorId: activation.actorId });
+      break;
     case "ATTACK":
     case "BURST":
       next.mainActionAvailable = false;

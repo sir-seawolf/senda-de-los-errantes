@@ -1,4 +1,5 @@
 import { normalizeCharacter } from "./adapters/characterImport.js";
+import { continuidadDeMiembro } from "./continuidad.js";
 
 const STORAGE_KEY = "la_senda_personajes_importados_v1";
 const SCHEMA_VERSION = 1;
@@ -35,6 +36,8 @@ export function guardarPersonajeImportado(personaje, storage = globalThis.localS
     const personajes = listarPersonajesImportados(storage);
     const copia = normalizeCharacter(personaje);
     const indice = personajes.findIndex(p => p.id === copia.id);
+    // La muerte definitiva no se deshace reimportando una ficha anterior con el mismo id.
+    if (indice >= 0 && personajes[indice].fallecido && !copia.fallecido) copia.fallecido = personajes[indice].fallecido;
     if (indice >= 0) personajes[indice] = copia;
     else personajes.push(copia);
     escribirPersonajes(personajes, storage);
@@ -84,10 +87,39 @@ export function serializarPersonajeImportado(id, storage = globalThis.localStora
   }, null, 2);
 }
 
+// Parte del registro guardado (no de la copia que viaja en la partida): así no se pisan el aspecto ni la
+// continuidad que se hayan guardado después de empezar.
+function registroActual(base, storage) {
+  return listarPersonajesImportados(storage).find(p => p.id === base.id) ?? base;
+}
+
 export function sincronizarRuntimeImportado(miembroRuntime, storage = globalThis.localStorage) {
   if (miembroRuntime?.base?.origen !== "importado") return false;
   return guardarPersonajeImportado({
-    ...miembroRuntime.base,
+    ...registroActual(miembroRuntime.base, storage),
     habilidades: { ...miembroRuntime.habilidades }
+  }, storage);
+}
+
+/** Muerte definitiva en una aventura oficial: queda en la ficha y el personaje sigue en la biblioteca como fallecido. */
+export function registrarFallecimientoImportado(miembroRuntime, { moduloId = null, escena = null } = {}, storage = globalThis.localStorage) {
+  if (miembroRuntime?.base?.origen !== "importado") return false;
+  const actual = registroActual(miembroRuntime.base, storage);
+  if (actual.fallecido) return true;
+  return guardarPersonajeImportado({
+    ...actual,
+    habilidades: { ...miembroRuntime.habilidades },
+    fallecido: { fecha: new Date().toISOString(), modulo: moduloId, escena }
+  }, storage);
+}
+
+/** Cierre de aventura: si sobrevivió, guarda lo que se lleva a la siguiente (heridas, PE, pertenencias, munición, dinero). */
+export function cerrarAventuraImportado(miembroRuntime, { moduloId = null, saldoPC = null } = {}, storage = globalThis.localStorage) {
+  if (miembroRuntime?.base?.origen !== "importado" || miembroRuntime.estadoDisponibilidad === "muerto") return false;
+  const actual = registroActual(miembroRuntime.base, storage);
+  return guardarPersonajeImportado({
+    ...actual,
+    habilidades: { ...miembroRuntime.habilidades },
+    continuidad: continuidadDeMiembro(miembroRuntime, { moduloId, saldoPC, anterior: actual.continuidad })
   }, storage);
 }

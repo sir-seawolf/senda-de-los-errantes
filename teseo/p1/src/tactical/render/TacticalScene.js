@@ -48,6 +48,7 @@ export class TacticalScene extends Phaser.Scene {
   init(data) {
     this._definitionEntrante = data?.definition;
     this._cadenciaDataEntrante = data?.cadenciaData ?? {};
+    this._cargaDe = data?.cargaDe ?? null; // carga en vivo (gameState); sin ella, la del momento de entrar
     this._sessionSnapshotEntrante = data?.sessionSnapshot ?? null;
     this._onSessionSnapshot = typeof data?.onSessionSnapshot === "function" ? data.onSessionSnapshot : null;
   }
@@ -122,6 +123,7 @@ export class TacticalScene extends Phaser.Scene {
     this.controlador = crearControladorAcciones({
       session: this.session, adapter: this.adapter, rng: (...args) => this.rng(...args),
       cadenciaData: this._cadenciaDataEntrante,
+      cargaDe: this._cargaDe,
       terrainZones: definition.battlefield.terrainZones,
       terrainConfig: definition.battlefield.terrainConfig,
       callbacks: {
@@ -447,7 +449,7 @@ export class TacticalScene extends Phaser.Scene {
     const s = this.session;
     s.round += 1;
     const combatientes = [
-      ...s.vivos(s.party).map(m => ({ id: m.id, iniciativa: m.habilidadDisparo })),
+      ...s.vivos(s.party).map(m => ({ id: m.id, iniciativa: m.habilidadDisparo + (m.penalizadorIniciativa ?? 0) })),
       ...s.vivos(s.enemies).map(e => ({ id: e.id, iniciativa: e.habilidadDisparo }))
     ];
     s.orden = ordenDeActuacion(combatientes);
