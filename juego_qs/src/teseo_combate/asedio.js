@@ -459,7 +459,7 @@
   // seguimiento de cámara: amortiguación exponencial (independiente de los fps) y lenta, para que el cambio de actor no dé latigazos
   const CAM_POS=1.3, CAM_MIRA=1.6, CAM_ENTRA=1.2; // la mitad que en la 1.5.1: Miguel la notaba aún rápida (17/12)
   // cámara que sigue las actuaciones: la común de combate.js; sin ella (sin #asedio), un estado quieto para que la mano se vea
-  const CAMF=TURNOS&&SENDA_COMBATE.escena?SENDA_COMBATE.escena.camara({ THREE, cam, api:()=>CB&&CB.api, vista:()=>T.p, mirarPorDefecto:new V3(0,YR,0), vel:{pos:CAM_POS,mira:CAM_MIRA,entra:CAM_ENTRA} })
+  const CAMF=TURNOS&&SENDA_COMBATE.escena?SENDA_COMBATE.escena.camara({ THREE, cam, api:()=>CB&&CB.api, vista:()=>T.p, mirarPorDefecto:new V3(0,YR,0), vel:{pos:CAM_POS,mira:CAM_MIRA,entra:CAM_ENTRA}, scene })
     :{on:false,c:null,k:0,mira:null,fin:false,tick:()=>0,enfocar(){},alternar(){ return false; }};
   // giros amortiguados: nadie se da la vuelta de golpe (apuntar, rodar, encararse); el desplazamiento ya gira solo con SENDA_MODELO.ruta
   const GIRO=new Map(); function girar(G,yaw,vel){ if(G) GIRO.set(G,{y:yaw,v:vel||9}); }
@@ -469,5 +469,5 @@
   function botonCam(){ const b=mk('🎥','Cámara: seguir las actuaciones (C)',16,200,()=>alterna()); b.setAttribute('aria-pressed',String(CAMF.on)); const pinta=()=>{ b.style.opacity=CAMF.on?1:0.45; b.setAttribute('aria-pressed',String(CAMF.on)); b.title=CAMF.on?'La cámara sigue las actuaciones (C para quitarlo)':'Cámara fija en tus ojos (C para seguir las actuaciones)'; }; pinta();
     function alterna(){ CAMF.alternar(); pinta(); }
     addEventListener('keydown',ev=>{ if(ev.code==='KeyC'&&!ev.repeat) alterna(); }); }
-  const MAINH=T.HOOKS[T.HOOKS.length-1]; window.__ASsol=()=>SOL; window.__AS={ff(sec){ const H=MAINH; for(let i=0;i<sec*20;i++) H(0.05); },get s(){ return {t,hp,prog,cut,done,gone,lost,sol:SOL.map(s=>s.st)}; }, prog(v){ prog=v; }, cut:()=>cutStair(), go:()=>takeoff(), aterriza:()=>aterrizaNadine(), get SH(){ return SH; }, AL, hp(v){ hp=v; }};
+  const MAINH=T.HOOKS[T.HOOKS.length-1]; window.__ASsol=()=>SOL; window.__AS={ff(sec){ const H=MAINH; for(let i=0;i<sec*20;i++) H(0.05); },get s(){ return {t,hp,prog,cut,done,gone,lost,sol:SOL.map(s=>s.st)}; }, prog(v){ prog=v; }, cut:()=>cutStair(), go:()=>takeoff(), aterriza:()=>aterrizaNadine(), get SH(){ return SH; }, AL, hp(v){ hp=v; }, get cam(){ return CAMF; }};
 })();

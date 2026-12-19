@@ -29,6 +29,7 @@
  */
 import R from "../../rules/reglasComun.js";
 import { normalizarApariencia, reglasDeAspecto } from "../apariencia.js";
+import { normalizarContinuidad } from "../continuidad.js";
 
 export function normalizeCharacter(externalJson) {
   const errores = validarCampos(externalJson);
@@ -37,7 +38,7 @@ export function normalizeCharacter(externalJson) {
   }
 
   const retratoDeclarado = externalJson.retrato?.trim() ?? "";
-  return {
+  const personaje = {
     schemaVersion: 1,
     sistema: externalJson.sistema ?? "senda_qs",
     id: externalJson.id.trim(),
@@ -68,6 +69,10 @@ export function normalizeCharacter(externalJson) {
     ...aspectoImportado(externalJson),
     origen: "importado"
   };
+  // Lo que trae de su última aventura (src/data/continuidad.js); ausente en fichas nuevas o antiguas.
+  const continuidad = normalizarContinuidad(externalJson.continuidad, personaje);
+  if (continuidad) personaje.continuidad = continuidad;
+  return personaje;
 }
 
 // Raza y tamaño (de la ficha) y apariencia (del jugador). Ausentes en fichas antiguas: entonces no se añaden y el

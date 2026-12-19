@@ -24,7 +24,9 @@
   else raiz.SENDA_COMBATE = fabrica(raiz);
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (G) {
   'use strict';
-  var VERSION = '1.7.0';
+  var VERSION = '1.8.0';
+  // Dónde está este archivo: de ahí se carga camera-controls (vendor/), también si la página está en otra carpeta.
+  var AQUI = (typeof document !== 'undefined' && document.currentScript && document.currentScript.src) || '';
   var AGACHADO = { alto: 0.6, apoyo: 10 }, MEDIKIT_ALCANCE = 2, REUBICAR = 5; // agacharse y reubicarse entre asaltos: propuestas de Miguel (no están en el manual)
   var R = G.SENDA_REGLAS || null;
   function usarReglas(r) { R = r; }
@@ -928,10 +930,27 @@
   }
   /** Cámara que sigue al que actúa (detrás y a un lado, mirando a su blanco) y vuelve a tus ojos en tu actuación.
    *  o: { THREE, cam, api() → api del combate, vista() → { yaw, pitch } de la cámara libre, mirarPorDefecto, vel: { pos, mira, entra },
-   *       tapaVista(ojo, P) → true si algo que no es cobertura (lonas…) se mete entre el actor y la cámara; solo para colocarla }.
-   *  La página fija cada fotograma la cámara en los ojos del jugador y luego llama a tick(dt): la mezcla es suave y no depende de los fps. */
+   *       tapaVista(ojo, P) → true si algo que no es cobertura (lonas…) se mete entre el actor y la cámara; solo para colocarla,
+   *       scene → para la luz del que actúa, fovSigue → apertura del plano de seguimiento (grados; por defecto 50 o menos) }.
+   *  La página fija cada fotograma la cámara en los ojos del jugador y luego llama a tick(dt): la mezcla es suave y no depende de los fps.
+   *  1.8.0: el plano de seguimiento lo mueve camera-controls (yomotsu, MIT; vendor/camera-controls.module.js) sobre una cámara
+   *  auxiliar: muelle críticamente amortiguado, sin tirones al empezar ni al cambiar de actor. Si no carga, la interpolación de antes.
+   *  Del skill threejs-cinematic-scenes (MIT): objetivo algo más largo en el seguimiento que en primera persona y una luz principal
+   *  cálida que acompaña al que actúa, con relleno frío; las dos entran y salen con la misma mezcla que la cámara. */
   function camaraSigue(o) {
     var V3 = o.THREE.Vector3, v = o.vel || {}, KP = v.pos || 1.3, KM = v.mira || 1.6, KE = v.entra || 1.2;
+    var FOV0 = o.cam.fov, FOVS = Math.min(FOV0 || 50, o.fovSigue || 50);
+    var CC = null, aux = null; // camera-controls sobre una cámara auxiliar, sin ratón ni teclado: solo amortigua
+    if (typeof document !== 'undefined' && o.THREE.Spherical) {
+      var cargar = G.CameraControls ? Promise.resolve(G.CameraControls) : import(new URL('vendor/camera-controls.module.js', AQUI || G.location.href).href).then(function (m) { return m.default; });
+      cargar.then(function (Clase) { Clase.install({ THREE: o.THREE }); aux = o.cam.clone(); var c = new Clase(aux); c.smoothTime = v.suave || 1.3; /* medido (19/12): con 1,3 s, salto máximo al cambiar de actor 0,36 m/fotograma frente a 0,62 con la interpolación anterior, misma aceleración */ c.restThreshold = 0.002; CC = c; })
+        .catch(function (e) { console.warn('combate: cámara sin camera-controls', e); });
+    }
+    var LUZ = null; // luz principal del que actúa (sin sombras: barata en móvil y Quest) y relleno frío
+    if (o.scene && o.THREE.PointLight && o.luz !== false) {
+      LUZ = { k: new o.THREE.PointLight(new o.THREE.Color(1, 0.93, 0.8), 0, 7, 2), f: new o.THREE.PointLight(0x8fb4ff, 0, 6, 2) };
+      o.scene.add(LUZ.k); o.scene.add(LUZ.f);
+    }
     var on = true; try { on = G.localStorage.getItem('senda_cam_sigue') !== '0'; } catch (e) { }
     var S = { on: on, c: null, k: 0, mira: null, fin: false, P: new V3(), L: new V3(), listo: false };
     S.enfocar = function (c) { S.c = c && !c.jugador ? c : null; S.mira = null; S.hueco = -1; };
@@ -957,10 +976,20 @@
           M = r ? new V3(r.x, r.y, r.z) : (o.mirarPorDefecto || new V3(0, 0, 0)); }
         var d = new V3(M.x - A.x, 0, M.z - A.z); if (d.lengthSq() < 0.01) d.set(0, 0, -1); d.normalize(); var sd = new V3(-d.z, 0, d.x);
         var D = puesto(api.cajas || [], c, A, d, sd, dt); var Lk = A.clone().lerp(M, 0.3); Lk.y = A.y + 1 + (M.y - A.y) * 0.3;
-        if (!S.listo || S.k < 0.02) { S.P.copy(D); S.L.copy(Lk); S.listo = true; } else { S.P.lerp(D, 1 - Math.exp(-dt * KP)); S.L.lerp(Lk, 1 - Math.exp(-dt * KM)); } }
-      S.k += (quiere - S.k) * (1 - Math.exp(-dt * KE)); if (!quiere && S.k < 0.01) { S.k = 0; return 0; }
+        var salto = !S.listo || S.k < 0.02;
+        if (CC) { CC.setLookAt(D.x, D.y, D.z, Lk.x, Lk.y, Lk.z, !salto); CC.normalizeRotations(); CC.update(dt); /* sin normalizar, al cruzar ±180° daba la vuelta larga (saltos de 1,7 m) */ S.P.copy(aux.position); CC.getTarget(S.L); S.listo = true; }
+        else if (salto) { S.P.copy(D); S.L.copy(Lk); S.listo = true; } else { S.P.lerp(D, 1 - Math.exp(-dt * KP)); S.L.lerp(Lk, 1 - Math.exp(-dt * KM)); }
+        if (LUZ) { // por delante y a un lado del actor, a la altura del pecho; el relleno, al otro lado
+          LUZ.k.position.copy(A).addScaledVector(d, 1.6).addScaledVector(sd, 1.2); LUZ.k.position.y = A.y + 2.1;
+          LUZ.f.position.copy(A).addScaledVector(d, -1.2).addScaledVector(sd, -1.6); LUZ.f.position.y = A.y + 1.4; } }
+      S.k += (quiere - S.k) * (1 - Math.exp(-dt * KE));
+      if (LUZ) { LUZ.k.intensity = 1.4 * S.k; LUZ.f.intensity = 0.5 * S.k; }
+      if (!quiere && S.k < 0.01) { S.k = 0; if (o.cam.fov !== FOV0) { o.cam.fov = FOV0; o.cam.updateProjectionMatrix(); } return 0; }
       var w = o.vista(), P0 = o.cam.position.clone(), L0 = P0.clone().add(new V3(-Math.sin(w.yaw) * Math.cos(w.pitch), Math.sin(w.pitch), -Math.cos(w.yaw) * Math.cos(w.pitch)).multiplyScalar(10)), e = S.k * S.k * (3 - 2 * S.k);
-      o.cam.position.lerpVectors(P0, S.P, e); o.cam.lookAt(L0.lerp(S.L, e)); return e; };
+      o.cam.position.lerpVectors(P0, S.P, e); o.cam.lookAt(L0.lerp(S.L, e));
+      if (FOV0) { o.cam.fov = FOV0 + (FOVS - FOV0) * e; o.cam.updateProjectionMatrix(); }
+      return e; };
+    S.camaraControls = function () { return !!CC; };
     return S;
   }
 

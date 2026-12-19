@@ -41,7 +41,7 @@
     // poses, pasos, reacciones y cámara: las mismas que en el asedio (SENDA_COMBATE.escena). V quita o pone el seguimiento (C es agacharse aquí).
     const AN=SC.escena.animador({ velocidad:VEL, modelo:c=>c.obj&&porObj.has(c.obj)&&c.obj.userData.modelo?c.obj:null, pos:c=>CB.api.pos(c),
       girar:(g,y)=>{ if(g) GIRO.set(g,y); }, sinGiro:g=>GIRO.delete(g) });
-    const CAM=SC.escena.camara({ THREE, cam:T.cam, api:()=>CB&&CB.api, vista:()=>T.p, vel:{pos:1.3,mira:1.6,entra:1.2}, tapaVista:tapaVista() });
+    const CAM=SC.escena.camara({ THREE, cam:T.cam, api:()=>CB&&CB.api, vista:()=>T.p, vel:{pos:1.3,mira:1.6,entra:1.2}, tapaVista:tapaVista(), scene:T.scene });
     const teclaCam=ev=>{ if(ev.code==='KeyV'&&!ev.repeat) T.say(CAM.alternar()?'La cámara sigue las actuaciones de los federales (V para quitarlo).':'Cámara fija en tus ojos (V para seguir las actuaciones).'); };
     addEventListener('keydown',teclaCam);
     const E={ THREE, scene:T.scene, camara:T.cam, cajas, libre:(x,z)=>T.libre(x,z)&&x>zona[0]&&x<zona[2]&&z>zona[1]&&z<zona[3], sueloEn:()=>0,

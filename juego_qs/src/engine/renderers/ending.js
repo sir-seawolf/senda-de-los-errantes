@@ -1,4 +1,5 @@
-import { state, cambiarEscena, cerrarPartidaDefinitiva, obtenerJugador, nivelHeridaDe } from "../../gameState.js";
+import { state, cambiarEscena, cerrarPartidaDefinitiva, obtenerJugador, nivelHeridaDe, cerrarAventura } from "../../gameState.js";
+import { cierraAventura } from "../../data/continuidad.js";
 import { cargarEscena } from "../sceneEngine.js";
 
 // Renderer genérico de finales: la escena JSON define un mapa `endings` de
@@ -53,6 +54,8 @@ export async function montarFinal(container, escenaId) {
   const { final, esDefinitivo, eyebrow, textoBoton, destino } = resolverTratamientoFinal(escena, state.finalTipo);
 
   const jugador = obtenerJugador();
+  // Aventura cerrada con el personaje vivo: lo que lleva pasa a su ficha de la biblioteca para la siguiente.
+  if (cierraAventura(final)) cerrarAventura();
   const NIVEL_ETIQUETA = { sano: "Sano", herido: "Herido", tullido: "Tullido" };
 
   const wrap = document.createElement("div");

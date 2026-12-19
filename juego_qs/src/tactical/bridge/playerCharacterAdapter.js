@@ -153,14 +153,18 @@ export function integrarJugadorEnDefinicion(definition, jugador) {
     if (indicePlaza >= 0) partyAdaptada[indicePlaza] = actorDesdeJugador(jugador, party[indicePlaza]);
   }
 
-  // Retrato: el sacado de su figura 3D si existe (figuraCache), si no el de su ficha.
-  const retrato = figuraDe(jugadorId)?.retrato ?? jugador?.base?.retrato;
+  // Retrato y ficha del mapa: los sacados de su figura 3D si existen (figuraCache, con su aspecto y su equipo
+  // puesto), si no los de su ficha y del módulo. La ficha del mapa solo tiene pose de reposo: herido o caído lo
+  // dicen la vida y el estado, no otra imagen de otra persona.
+  const figura = figuraDe(jugadorId);
+  const retrato = figura?.retrato ?? jugador?.base?.retrato;
+  const actorId = jugador?.base?.id;
+  let assets = definition.assets;
+  if (retrato) assets = { ...assets, portraits: { ...(assets?.portraits ?? {}), [jugadorId]: retrato } };
+  if (figura?.frente && actorId) assets = { ...assets, actors: { ...(assets?.actors ?? {}), [actorId]: { idle: figura.frente } } };
   return {
     ...definition,
     actors: { ...definition.actors, party: partyAdaptada },
-    assets: retrato ? {
-      ...definition.assets,
-      portraits: { ...(definition.assets?.portraits ?? {}), [jugadorId]: retrato }
-    } : definition.assets
+    assets
   };
 }

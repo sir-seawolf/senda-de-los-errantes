@@ -31,6 +31,14 @@ async function cargarPersonajes() {
   return data.pregenerados;
 }
 
+// Lo que trae de su última aventura (src/data/continuidad.js): heridas, Puntos Épicos y aventuras jugadas.
+function textoContinuidad(p) {
+  const c = p.continuidad, n = p.niveles ?? {};
+  const v = c.vidaActual; // mismos tramos que nivelHeridaDe (CAP03): Sano, Herido, Tullido
+  const herido = v.sano === 0 && v.herido === 0 && v.tullido < n.tullido ? "Tullido" : v.sano === 0 ? "Herido" : "Sano";
+  return `${c.aventuras} aventura${c.aventuras === 1 ? "" : "s"} · ${herido} · PE ${c.puntosEpicos}/${p.puntosEpicos}`;
+}
+
 export function montarMenu(container) {
   const manifest = manifiestoActivo();
   const wrap = document.createElement("div");
@@ -121,6 +129,7 @@ async function montarSeleccion(container) {
           <span class="cp-identidad"><span class="cp-nombre">${escaparHtml(p.nombre)}</span>${p.origen === "importado" ? `<span class="cp-origen">Guardado</span>` : ""}</span>
           <span class="cp-rol">${escaparHtml(p.rol)}</span>
           ${p.fortaleza ? `<span class="cp-fortaleza">${escaparHtml(p.fortaleza)}</span>` : ""}
+          ${p.continuidad ? `<span class="cp-continuidad">${escaparHtml(textoContinuidad(p))}</span>` : ""}
         </button>
         ${reglasDeAspecto(p).humano ? `<div class="acciones-pj acciones-aspecto"><button type="button" data-aspecto-id="${escaparHtml(p.id)}" aria-label="Aspecto de ${escaparHtml(p.nombre)}">Aspecto</button></div>` : ""}
         ${p.origen === "importado" ? `<div class="acciones-pj">

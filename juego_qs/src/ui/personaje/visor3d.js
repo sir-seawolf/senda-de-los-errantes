@@ -160,11 +160,13 @@ function crearEstudio({ THREE, CameraControls, ap, biblioteca }) {
       f.peinados?.tintar({ pelo: v.tonos?.pelo ?? PELO_POR_DEFECTO });
       return v;
     },
-    /** Imágenes de la figura vestida: de espaldas (cuerpo entero) y retrato (busto), como URL data:. */
+    /** Imágenes de la figura vestida, como URL data:: de espaldas (exploración), de frente a tres cuartos y algo
+     *  desde arriba (ficha del mapa táctico, que se ve en oblicuo) y retrato (busto). */
     fotografiar() {
       const e = escalaActual, cab = (actual?.cabeza ?? 1.6) * e;
       return {
         espalda: foto([0, 1.0 * e, -4.4 * e], [0, 0.93 * e, 0], 26, 160, 288),
+        frente: foto([1.7 * e, 1.7 * e, 3.7 * e], [0, 0.9 * e, 0], 26, 160, 288),
         retrato: foto([0.35 * e, cab + 0.02, 1.1 * e], [0, cab - 0.05 * e, 0], 24, 160, 160),
       };
     },

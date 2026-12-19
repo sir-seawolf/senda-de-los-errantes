@@ -1,5 +1,6 @@
 import { moduloIdActivo, manifiestoActivo, MODULE_ID_MIGRACION_GUARDADO_ANTIGUO } from "./engine/moduleLoader.js";
-import { sincronizarRuntimeImportado } from "./data/characterVault.js";
+import { sincronizarRuntimeImportado, cerrarAventuraImportado } from "./data/characterVault.js";
+import { normalizarContinuidad, diferenciaInventario } from "./data/continuidad.js";
 import { crearRuntimeEscena, leerRuntimeEscena, esRuntimeEscena } from "./engine/sceneRuntime.js";
 import R, { EQUIPO } from "./rules/reglasComun.js";
 
@@ -82,15 +83,18 @@ function municionInicialDesdeArma(arma) {
 }
 
 function crearRuntimeDesdeBase(base) {
-  const inventario = [...base.equipo];
-  const inventarioRefs = inventario.map((_, indice) => base.equipoIds?.[indice] ?? null);
+  // Un personaje importado que sobrevivió a otra aventura empieza como la terminó (src/data/continuidad.js).
+  const previa = base.origen === "importado" ? normalizarContinuidad(base.continuidad, base) : null;
+  const inventario = previa ? [...previa.inventario] : [...base.equipo];
+  const inventarioRefs = previa ? previa.inventarioRefs.map((r, i) => r ?? base.equipoIds?.[base.equipo.indexOf(inventario[i])] ?? null)
+    : inventario.map((_, indice) => base.equipoIds?.[indice] ?? null);
   const inventarioInstancias = inventario.map((_, indice) => `${base.id}:${indice}:${inventarioRefs[indice] ?? "item"}`);
   return {
     baseId: base.id,
     base,                                       // referencia de solo lectura a characters.json
     habilidades: { ...base.habilidades },        // copia mutable: aquí escribe la progresión
-    vidaActual: { ...base.niveles },
-    puntosEpicosActuales: base.puntosEpicos,
+    vidaActual: previa ? { ...previa.vidaActual } : { ...base.niveles },
+    puntosEpicosActuales: previa ? previa.puntosEpicos : base.puntosEpicos,
     inventario,
     // Identificador de definición alineado por instancia con `inventario`.
     // El texto sigue siendo presentación; las reglas solo podrán enlazar un
@@ -98,9 +102,9 @@ function crearRuntimeDesdeBase(base) {
     inventarioRefs,
     inventarioInstancias,
     recursosEquipo: {},
-    equipoEstados: inventario.map(item => estadoInicialDeEquipo(base, item)),
+    equipoEstados: inventario.map((item, i) => previa?.equipoEstados[i] ?? estadoInicialDeEquipo(base, item)),
     estadoDisponibilidad: "disponible",          // disponible | separado | herido | inconsciente | ocupado | ausente
-    municion: municionInicialDesdeArma(base.arma),
+    municion: previa?.municion ? { ...previa.municion } : municionInicialDesdeArma(base.arma),
     cobertura: 0                                 // nivel de cobertura activo (src/rules/cover.js) — por combatiente, no un booleano global de la escena (ver docs/COMBAT_UX.md)
   };
 }
@@ -180,6 +184,7 @@ export function iniciarPartida(pregenerados, playerBaseId) {
   state.historialTiradas = [];
   state.mejoras = [];
   state.acontecimientos = [];
+  Object.values(state.partyMembers).forEach(acreditarAventuraAnterior);
   // Una partida nueva sustituye a propósito a la guardada.
   state.revision = state.moduloId ? revisionEnDisco(state.moduloId) : 0;
   delete state.tiradaPendiente;
@@ -188,6 +193,37 @@ export function iniciarPartida(pregenerados, playerBaseId) {
   state.entrySpawnId = null;
   state.finalTipo = null;
   notificarEscena();
+}
+
+// Lo que se trae de la aventura anterior queda acreditado frente a la ficha, como cualquier otro cambio: así
+// fiscalizarPartida lo explica (y no es un atajo para cambiar equipo, dinero ni munición sin pasar por el registro).
+function acreditarAventuraAnterior(m) {
+  const previa = m.base?.origen === "importado" ? normalizarContinuidad(m.base.continuidad, m.base) : null;
+  if (!previa) return;
+  const motivo = "aventura anterior";
+  const { adquiere, pierde } = diferenciaInventario(m.base.equipo, m.inventario);
+  pierde.forEach(item => registrarAcontecimiento("equipo", { actorId: m.baseId, accion: "pierde", item, motivo }));
+  adquiere.forEach(item => registrarAcontecimiento("equipo", { actorId: m.baseId, accion: "adquiere", item, origen: motivo }));
+  const inicial = municionInicialDesdeArma(m.base.arma), ahora = m.municion;
+  const gastada = inicial && ahora ? (inicial.cargador + inicial.reserva) - (ahora.cargador + ahora.reserva) : 0;
+  if (gastada > 0) registrarAcontecimiento("municion", { actorId: m.baseId, consumo: gastada, origen: motivo });
+  const peGastados = (m.base.puntosEpicos ?? 0) - m.puntosEpicosActuales;
+  if (peGastados > 0) registrarAcontecimiento("moira", { actorId: m.baseId, gasto: peGastados, motivo });
+  if (previa.saldoPC) {
+    state.resources.pc = (Number(state.resources.pc) || 0) + previa.saldoPC;
+    registrarAcontecimiento("economia", { recurso: "pc", delta: previa.saldoPC, motivo, participantes: [m.baseId] });
+  }
+  const nivel = nivelHeridaDe(m);
+  if (nivel !== "sano") m.estadoDisponibilidad = "herido";
+}
+
+/** Cierre de una aventura que el personaje ha sobrevivido: cada importado vivo guarda lo que se lleva a la siguiente.
+ *  El dinero del grupo (resources.pc) solo se asigna si juega solo: el reparto entre varios lo decide la mesa. */
+export function cerrarAventura() {
+  if (espacioSimulacion) return 0;
+  const miembros = Object.values(state.partyMembers);
+  const solo = miembros.length === 1;
+  return miembros.filter(m => cerrarAventuraImportado(m, { moduloId: state.moduloId, saldoPC: solo ? Number(state.resources?.pc) || 0 : null })).length;
 }
 
 export function obtenerJugador() {

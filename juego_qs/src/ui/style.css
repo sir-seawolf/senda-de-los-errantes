@@ -1100,3 +1100,5 @@ button, input, select, textarea { font: inherit; }
 }
 .acciones-pj.acciones-aspecto { grid-template-columns: 1fr; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.cp-continuidad { display: block; margin-top: .35rem; font-size: .78rem; color: var(--texto-tenue, #b9b2a4); letter-spacing: .02em; }
