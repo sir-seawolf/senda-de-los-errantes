@@ -768,6 +768,47 @@ const CAP5=(()=>{ const G=new THREE.Group(); scene.add(G); const dk=cm(0x2a2218)
   const ALIAS={Hit_Knockback:'Hit_Chest'};
   function ponerIsthar(k){ IST.visible=!!k&&okI; if(!k) return; const pos={capsula:[148.6,116.4,0.6],arrastra:[146.4,113.6,0.6],tras:[146,114,0.75],trocha:[124,92.3,2.3]}[k]; IST.position.set(pos[0],0,pos[1]); IST.rotation.y=pos[2]; an(IST,'LayToIdle',{congelar:0}); }
   const LAPF=new THREE.Group(); { const k=new THREE.MeshStandardMaterial({color:0x22252a,roughness:0.5,metalness:0.4}), sc=new THREE.MeshBasicMaterial({color:0x3a7aff}); const b=new THREE.Mesh(new THREE.BoxGeometry(0.34,0.02,0.24),k); LAPF.add(b); const t=new THREE.Mesh(new THREE.BoxGeometry(0.34,0.23,0.015),k); t.position.set(0,0.11,-0.12); t.rotation.x=-0.25; LAPF.add(t); const s2=new THREE.Mesh(new THREE.PlaneGeometry(0.31,0.19),sc); s2.position.set(0,0.112,-0.11); s2.rotation.x=-0.25; LAPF.add(s2); LAPF.userData.scr=sc; } LAPF.visible=false; scene.add(LAPF); /* el portátil de Luis, en las manos del Hacedor (cap. 4) */
+  // ===== capítulo 7 (Ruinas y sombras), la parte de la finca: pérgola, mesa de runas con polvo de Tron, botín, aerodeslizador, nave de transporte; solo en sus tramos =====
+  const C7=new THREE.Group(); C7.visible=false; scene.add(C7); const c7=(ge,m,x,y,z,rx,ry,rz)=>{ const q=new THREE.Mesh(ge,m); q.position.set(x,y,z); q.rotation.set(rx||0,ry||0,rz||0); C7.add(q); return q; };
+  const PERG=new THREE.Group(); C7.add(PERG); { const w=M.wood||cm(0x5a3a24), li=cm(0x3f6a2e), fl=cm(0xc8287a), X=96, Z=76; /* la pérgola del jardín que el Hacedor limpia (propuesta) */
+    [[-1.6,-1.2],[1.6,-1.2],[-1.6,1.2],[1.6,1.2]].forEach(([dx,dz])=>{ const q=new THREE.Mesh(new THREE.BoxGeometry(0.14,2.5,0.14),w); q.position.set(X+dx,1.25,Z+dz); PERG.add(q); });
+    for(let i=0;i<7;i++){ const q=new THREE.Mesh(new THREE.BoxGeometry(3.6,0.08,0.1),w); q.position.set(X,2.52,Z-1.2+i*0.4); PERG.add(q); }
+    SEED=707; for(let i=0;i<26;i++){ const x=X-1.7+rnd()*3.4, z=Z-1.3+rnd()*2.6, h=0.4+rnd()*1.3, q=new THREE.Mesh(new THREE.BoxGeometry(0.05,h,0.05),li); q.position.set(x,2.5-h/2,z); q.rotation.z=(rnd()-0.5)*0.2; PERG.add(q); if(rnd()<0.35){ const f=new THREE.Mesh(new THREE.IcosahedronGeometry(0.07,0),fl); f.position.set(x,2.5-h*rnd(),z); PERG.add(f); } } }
+  const MESA=new THREE.Group(); C7.add(MESA); const TRON=[]; { const w=M.wood||cm(0x5a3a24), X=77, Z=46, Y=0.35; /* la mesa de la biblioteca: libros de runas de Totovía y trazos de polvo de Tron que brillan */
+    const top=new THREE.Mesh(new THREE.BoxGeometry(1.5,0.06,0.85),w); top.position.set(X,Y+0.76,Z); MESA.add(top); [[-0.65,-0.35],[0.65,-0.35],[-0.65,0.35],[0.65,0.35]].forEach(([dx,dz])=>{ const q=new THREE.Mesh(new THREE.BoxGeometry(0.06,0.76,0.06),w); q.position.set(X+dx,Y+0.38,Z+dz); MESA.add(q); });
+    [[-0.5,-0.15,0x5a2a1a,0.12],[-0.48,-0.12,0x2a3a5a,0.08],[0.52,0.05,0x3a2a1a,0.1]].forEach(([dx,dz,c,h],i)=>{ const b=new THREE.Mesh(new THREE.BoxGeometry(0.32,h,0.24),cm(c)); b.position.set(X+dx,Y+0.79+h/2+i*0.005,Z+dz); b.rotation.y=i*0.3; MESA.add(b); });
+    const pg=new THREE.Mesh(new THREE.BoxGeometry(0.42,0.012,0.3),cm(0xe8dcc0)); pg.position.set(X+0.02,Y+0.8,Z+0.06); MESA.add(pg);
+    const tm=new THREE.MeshBasicMaterial({color:0x7fe3ff,transparent:true,opacity:0.9}); tm.toneMapped=false; [[0,0,0.22,0.6],[0.05,0.03,0.16,-0.7],[-0.04,0.07,0.12,1.4],[0.02,0.1,0.09,0.1]].forEach(([dx,dz,l,r])=>{ const q=new THREE.Mesh(new THREE.BoxGeometry(l,0.004,0.012),tm); q.position.set(X+0.02+dx,Y+0.808,Z+0.04+dz); q.rotation.y=r; MESA.add(q); TRON.push(q); });
+    const fr=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.04,0.07,10),new THREE.MeshStandardMaterial({color:0xb8d8e0,transparent:true,opacity:0.6})); fr.position.set(X+0.38,Y+0.83,Z-0.2); MESA.add(fr);
+    const sil=new THREE.Mesh(new THREE.BoxGeometry(0.46,0.45,0.46),w); sil.position.set(X,Y+0.22,Z+0.78); MESA.add(sil); }
+  const LUZM=new THREE.PointLight(0xffc878,0,6,2); LUZM.position.set(77.4,1.75,45.6); scene.add(LUZM); const LUZT=new THREE.PointLight(0x7fe3ff,0,2.2,2); LUZT.position.set(77,1.3,46.1); scene.add(LUZT);
+  const BOTIN=new THREE.Group(); C7.add(BOTIN); { const me=new THREE.MeshStandardMaterial({color:0x4a5058,metalness:0.7,roughness:0.4}), led=new THREE.MeshBasicMaterial({color:0x3aff9a}); /* el botín del búnker: módulos de comunicaciones y fuentes de energía compactas */
+    [[106.4,59.5,0.3,0.18,0.22],[106.9,59.6,0.22,0.14,0.22],[107.5,59.45,0.28,0.2,0.2],[107.9,59.7,0.18,0.12,0.18]].forEach(([x,z,a,b,c],i)=>{ const q=new THREE.Mesh(new THREE.BoxGeometry(a,b,c),me); q.position.set(x,1.0+b/2,z); q.rotation.y=i*0.4; BOTIN.add(q); const l=new THREE.Mesh(new THREE.BoxGeometry(0.03,0.03,0.01),led); l.position.set(x,1.0+b*0.7,z+c/2+0.006); BOTIN.add(l); }); }
+  const AERO=new THREE.Group(); C7.add(AERO); { const ca=new THREE.MeshStandardMaterial({color:0x8a6a4a,metalness:0.5,roughness:0.5}), ne=new THREE.MeshStandardMaterial({color:0x2a2c30,metalness:0.6,roughness:0.5}), X=110.6, Z=62.4; /* aerodeslizador a medio montar: chasis, un rotor puesto y el otro en el suelo */
+    const b=new THREE.Mesh(new THREE.BoxGeometry(0.7,0.32,2.0),ca); b.position.set(X,0.55,Z); AERO.add(b); const n=new THREE.Mesh(new THREE.ConeGeometry(0.35,0.7,8),ca); n.rotation.x=-Math.PI/2; n.position.set(X,0.55,Z-1.32); AERO.add(n);
+    const r1=new THREE.Mesh(new THREE.TorusGeometry(0.32,0.06,6,16),ne); r1.rotation.x=Math.PI/2; r1.position.set(X+0.62,0.45,Z+0.5); AERO.add(r1); const r2=r1.clone(); r2.position.set(X-1.3,0.06,Z+1.0); AERO.add(r2);
+    [[0.26,0.36],[-0.26,0.36],[0,-0.6]].forEach(([dx,dz])=>{ const s=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.4,0.12),ne); s.position.set(X+dx,0.2,Z+dz); AERO.add(s); }); const sd=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.12,0.7),cm(0x3a2a1a)); sd.position.set(X,0.77,Z+0.3); AERO.add(sd); }
+  const NAVE7=new THREE.Group(); { const ca=new THREE.MeshStandardMaterial({color:0x9aa2ac,metalness:0.7,roughness:0.35}), vi=new THREE.MeshBasicMaterial({color:0xffb648}); vi.toneMapped=false; /* el transporte que llama Totovía, en el claro de aterrizaje */
+    const b=new THREE.Mesh(new THREE.CylinderGeometry(1.6,2.2,6.5,10),ca); b.rotation.x=Math.PI/2; b.scale.y=0.55; NAVE7.add(b); const c=new THREE.Mesh(new THREE.SphereGeometry(1.25,12,8,0,Math.PI*2,0,Math.PI/2),vi); c.position.set(0,0.75,-1.7); c.scale.set(1,0.5,1.3); NAVE7.add(c);
+    [[-2.6,0],[2.6,0]].forEach(([dx])=>{ const w=new THREE.Mesh(new THREE.BoxGeometry(3,0.16,2.2),ca); w.position.set(dx,0,0.6); NAVE7.add(w); const m=new THREE.Mesh(new THREE.CylinderGeometry(0.55,0.65,0.4,12),new THREE.MeshBasicMaterial({color:0x8ad0ff})); m.position.set(dx*1.25,-0.25,0.6); NAVE7.add(m); }); } NAVE7.visible=false; scene.add(NAVE7);
+  const BOLSA=c7(new THREE.BoxGeometry(0.5,0.32,0.3),cm(0x6a4a2a),74.3,0.16,33.1,0,0.4,0);
+  const LUIS7=robogato(0,0,0,0,scene); LUIS7.visible=false; /* Luis de pie, con su cuerpo de robogato (cap. 7); el sentado del taller se esconde mientras */
+  const XX={dia:null}; function noche7(on){ if(on){ if(XX.dia===null) XX.dia={h:hemi.intensity,s:sun.intensity,bg:scene.background&&scene.background.isColor?scene.background.clone():null,f:scene.fog.color.clone(),d:scene.fog.density}; hemi.intensity=0.08; sun.intensity=0.04; if(XX.dia.bg) scene.background=new THREE.Color(0x070a12); scene.fog.color.set(0x070a12); LUZM.intensity=1.6; }
+    else if(XX.dia){ hemi.intensity=XX.dia.h; sun.intensity=XX.dia.s; if(XX.dia.bg) scene.background=SKY; scene.fog.color.copy(XX.dia.f); scene.fog.density=XX.dia.d; XX.dia=null; LUZM.intensity=0; } }
+  Object.assign(PRE,{
+    cap07_dias_lentos:{c7:1,cam:[66.2,UF+1.7,47.6],mira:[58.6,UF+1.0,39.6],mj:{de:[57.6,38.4],a:[61.4,45.2],y:UF,an:'Walk_Loop'},tot:{de:[62.2,43.2],y:UF,an:'Idle_Loop',ry:2.4}},
+    cap07_la_pergola:{c7:1,perg:1,cam:[100.6,1.55,71.6],mira:[96,1.3,76],hac:{de:[95.0,75.1],an:'Fixing_Kneeling',ry:0.6},ist:{de:[96.7,76.5],an:'Idle_Loop',ry:2.2}},
+    cap07_miguel_observa:{c7:1,cam:[105.3,1.8,65.9],mira:[108.4,1.0,60.4],mj:{de:[106.3,64.4],an:'Idle_FoldArms_Loop',ry:-0.3},hac:{de:[108.4,60.5],an:'Fixing_Kneeling',ry:0}},
+    cap07_las_noches:{c7:1,mesa:1,noche:1,cam:[79.8,1.95,49.4],mira:[77,1.0,46],hac:{de:[77,46.78],y:0.45,ry:0,an:'Sitting_Idle_Loop'}},
+    cap07_desguace:{c7:1,c6:1,aves:[[117.4,129.8]],luis:[119.4,126.4,0.8],jug:[118.4,131.8,-0.7],peli:{c7:1,c6:1,aves:[[117.4,129.8]],luis:[119.4,126.4,0.8],cam:[115.8,1.7,133.8],mira:[122,1,126.5],hac:{de:[122.4,126.9],an:'Fixing_Kneeling',ry:-0.7}}},
+    cap07_la_ciencia:{c7:1,cam:[110.9,1.75,64.7],mira:[107.5,1.1,60.8],tot:{de:[106.4,65.6],a:[107.0,61.8],an:'Walk_Loop'},hac:{de:[108.6,60.5],an:'Idle_Loop',ry:0.3}},
+    cap07_el_botin:{c7:1,botin:1,cam:[105.2,1.7,62.8],mira:[107.1,1.0,59.6],hac:{de:[107.2,60.6],an:'Idle_Loop',ry:0},tot:{de:[108.9,61.0],an:'Idle_Loop',ry:0.7}},
+    cap07_ingenieria:{c7:1,aero:1,botin:1,ist:{de:[109.7,62.4],an:'Fixing_Kneeling',ry:-Math.PI/2},jug:[106.8,64.8,-0.6],peli:{c7:1,aero:1,botin:1,ist:{de:[109.7,62.4],an:'Fixing_Kneeling',ry:-Math.PI/2},cam:[106.5,1.7,65.0],mira:[110.4,0.7,62.3],hac:{de:[111.5,62.6],an:'Fixing_Kneeling',ry:Math.PI/2}}},
+    cap07_la_primera_runa:{c7:1,mesa:1,tron:1,tot:{de:[78.4,46.3],y:0.35,an:'Idle_Talking_Loop',ry:Math.PI/2},jug:[77.4,48.4,0.15,0.35],peli:{c7:1,mesa:1,tron:1,tot:{de:[78.4,46.3],y:0.35,an:'Idle_Talking_Loop',ry:Math.PI/2},cam:[79.8,1.95,49.4],mira:[77,1.0,46],hac:{de:[77,46.85],y:0.35,an:'Interact',ry:0}}},
+    cap07_el_gorila:{c7:1,cam:[65.6,1.7,60.2],mira:[77,1.2,67.5],mj:{de:[69.5,62.6],a:[86,73.5],an:'Walk_Loop'}},
+    cap07_mes_y_medio:{c7:1,aero:1,luis:[107.2,62.2,0],luisAnda:1,cam:[111.3,1.75,64.6],mira:[107,0.9,62],ist:{de:[105.6,60.6],an:'Idle_Loop',ry:-2.4},mj:{de:[106.3,64.6],an:'Idle_FoldArms_Loop',ry:-0.3}},
+    cap07_visitar_oasis:{c7:1,nave7:1,cam:[67.8,1.7,38.2],mira:[75,3.5,25],tot:{de:[72.6,31.4],an:'Idle_Talking_Loop',ry:Math.PI-0.4},hac:{de:[73.6,33.2],an:'Idle_Loop',ry:-0.2}}
+  });
   window.SENDA_ESCENA={
     otraPagina(tr){ return /^cap04_/.test(tr.id)&&!PRE[tr.id]?(tr.id==='cap04_desconexion'?'tierra.html':'ruinas.html'):null; },
     preparar(tr,cap,o){ if(MJ.userData.casco) MJ.userData.casco.visible=/^cap06_(el_piloto|disparo|de_vuelta|el_casco)$/.test(tr.id); let p=PRE[tr.id]; if(p&&o&&o.comoPelicula&&p.peli) p=Object.assign({},p.peli); P=p; if(!p) return; p._t=0; delete p._rw; if(p.hac){ delete p.hac._q; delete p.hac._r; } if(p.tot&&!Array.isArray(p.tot)) delete p.tot._r;
@@ -823,9 +864,31 @@ const CAP5=(()=>{ const G=new THREE.Group(); scene.add(G); const dk=cm(0x2a2218)
       if(c&&c.capitulo===5&&window.SENDA_PELICULA) setTimeout(()=>SENDA_PELICULA.jugar('capitulos/cap_06.json'),1200); }, /* el 6 sigue aquí mismo */
     salir(){ window.__peliCam=false; P=null; LAPF.visible=false; met.visible=TOT.visible=HAC.visible=IST.visible=MJ.visible=C6.visible=SILLA.visible=BOTI.visible=PARI.visible=DISP.visible=false; NAVES.concat(LASER,AVES6).forEach(n=>n.visible=false); armas(false); if(lluvia0!==null&&RAIN!==lluvia0) document.getElementById('brain').click(); lluvia0=null; }
   };
+  { /* capítulo 7: la finca reparte los tramos que pasan en las ruinas y en la ciudad, y monta los suyos */
+    const E0=window.SENDA_ESCENA, PAG={finca:null,selva:null,ruinas:'ruinas.html',contenedores:'contenedores.html'}; let p7=null;
+    window.SENDA_ESCENA=Object.assign({},E0,{
+      otraPagina(tr){ if(/^cap07_/.test(tr.id)) return PAG[(tr.lugar&&tr.lugar.recorrido)||'finca']||null; return E0.otraPagina(tr); },
+      preparar(tr,cap,o){ E0.preparar(tr,cap,o); let p=PRE[tr.id]; if(p&&o&&o.comoPelicula&&p.peli) p=p.peli; p7=p&&p.c7?p:null; const q=p7||{};
+        C7.visible=!!p7; PERG.visible=!!q.perg; MESA.visible=!!(q.mesa||q.tron); BOTIN.visible=!!q.botin; AERO.visible=!!q.aero; BOLSA.visible=!!q.nave7; NAVE7.visible=false; noche7(!!q.noche); LUZT.intensity=q.mesa||q.tron?0.6:0;
+        LUIS7.visible=!!q.luis; if(typeof LUISP!=='undefined'&&LUISP) LUISP.visible=!q.luis; if(q.luis){ LUIS7.position.set(q.luis[0],0,q.luis[1]); LUIS7.rotation.y=q.luis[2]; }
+        if(q.nave7){ NAVE7.visible=true; NAVE7.position.set(75,30,24); NAVE7.rotation.y=0.3; } },
+      tick(dt,t,tr){ E0.tick(dt,t,tr); const q=p7; if(!q) return; const D=tr.duracionS||30;
+        if(q.mesa||q.tron){ const k=0.75+Math.sin(t*7.3)*0.12+Math.sin(t*17.1)*0.08; TRON.forEach((m,i)=>{ m.material.opacity=Math.max(0.35,k-(i%2)*0.1); }); LUZT.intensity=(q.tron?1.1:0.6)*k; }
+        if(q.luisAnda&&LUIS7.visible){ const a=t*0.45; LUIS7.position.set(q.luis[0]+Math.cos(a)*0.9,0,q.luis[1]+Math.sin(a)*0.6); LUIS7.rotation.y=Math.atan2(Math.sin(a)*0.9,-Math.cos(a)*0.6); LUIS7.position.y=Math.abs(Math.sin(t*6))*0.03; }
+        if(q.nave7){ const k=Math.max(0,Math.min(1,(t-D*0.3)/(D*0.45))), e=1-Math.pow(1-k,3); NAVE7.position.y=30-28.6*e; NAVE7.rotation.z=Math.sin(t*1.3)*0.03*(1-e); if(k>0&&k<1&&!q._snd){ q._snd=1; window.SFX&&SFX('thrust'); } } },
+      diana(v){ if(v.personaje==='luis'&&LUIS7.visible) return {x:LUIS7.position.x,y:0,z:LUIS7.position.z,ry:LUIS7.rotation.y,alto:1.15};
+        if(v.personaje==='orange'&&AVES6[0]&&AVES6[0].visible) return {x:AVES6[0].position.x,y:0,z:AVES6[0].position.z,alto:1.9};
+        const O={'pérgola con lianas (cap. 7)':[96,2.3,76],'libros de runas de Totovía (cap. 7)':[76.6,1.2,45.9],'polvo de Tron (cap. 7)':[77.05,1.16,46.1],'botín del búnker sobre la mesa del taller (cap. 7)':[107.1,1.1,59.6],'aerodeslizador a medio montar (cap. 7)':[110.6,0.6,62.4],'nave de transporte en el claro (cap. 7)':NAVE7.visible?NAVE7.position.toArray():[75,3,24]}[v.objeto];
+        if(O) return {x:O[0],y:O[1],z:O[2]};
+        const L={'Pérgola':[96,1.4,76,[101.2,2.2,71.2]],'Biblioteca':[77,1.4,46,[80.2,2.4,50.4]],'Claro de la mansión':[75,1.5,27,[68,2.6,38.6]]}[v.lugar]; if(L) return {x:L[0],y:L[1],z:L[2],cam:L[3]};
+        return E0.diana(v); },
+      alTerminar(c){ if(c&&c.capitulo===6&&window.SENDA_PELICULA){ if(window.SENDA_AVENTURA) SENDA_AVENTURA.aviso('Pasan los días en la finca: sigue el capítulo 7'); setTimeout(()=>SENDA_PELICULA.jugar('capitulos/cap_07.json'),2600); return; } return E0.alTerminar(c); },
+      salir(){ E0.salir(); p7=null; C7.visible=NAVE7.visible=LUIS7.visible=false; LUZT.intensity=0; noche7(false); if(typeof LUISP!=='undefined'&&LUISP) LUISP.visible=true; }
+    });
+  }
   return {G};
 })();
-window.SENDA_CAPITULOS=[{n:5,titulo:'La mansión del bosque',url:'capitulos/cap_05.json'},{n:6,titulo:'El regreso',url:'capitulos/cap_06.json'}];
+window.SENDA_CAPITULOS=[{n:5,titulo:'La mansión del bosque',url:'capitulos/cap_05.json'},{n:6,titulo:'El regreso',url:'capitulos/cap_06.json'},{n:7,titulo:'Ruinas y sombras',url:'capitulos/cap_07.json'}];
 addEventListener('load',()=>{ const m=/^#cap(\d+)$/.exec(location.hash), c=m&&SENDA_CAPITULOS.find(q=>q.n===+m[1]); if(c&&window.SENDA_PELICULA) setTimeout(()=>SENDA_PELICULA.jugar(c.url),2500); });
 window.__F={hit(x,z,y){ const L=y<2.2?obst:obst1; return {h:hAt(x,z,y),f:free(x,z,y),ob:L.filter(([a,b,c,d])=>x>a-R&&x<c+R&&z>b-R&&z<d+R)}; }, set(x,z,y,p,h){ px=x; pz=z; py=h!=null?h:groundY(x,z); if(y!=null) yaw=y; if(p!=null) pitch=p; }, get s(){ return {px,pz,py,yaw}; }};
 }

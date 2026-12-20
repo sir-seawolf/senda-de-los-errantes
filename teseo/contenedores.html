@@ -558,8 +558,9 @@ function follow(f,i,dt){ if(!TRAIL.length) return; const k=Math.max(0,TRAIL.leng
 function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt; if(giro>0){ const d=Math.min(giro,dt*5); yaw+=d; giro-=d; }
   let f=0,s=0; if(keys.KeyW||keys.ArrowUp)f+=1; if(keys.KeyS||keys.ArrowDown)f-=1; if(keys.KeyA)s-=1; if(keys.KeyD)s+=1; if(keys.ArrowLeft)yaw+=1.8*dt; if(keys.ArrowRight)yaw-=1.8*dt;
   f-=jv[1]; s+=jv[0]; const tired=EP===1&&VIT<40, sp=(keys.ShiftLeft&&!tired?4.0:tired?1.6:2.2)*dt, L=Math.hypot(f,s); if(L>1){f/=L;s/=L;}
+  if(window.__peliCam){ f=0; s=0; }
   if(f||s){ const fx=-Math.sin(yaw), fz=-Math.cos(yaw), rx=Math.cos(yaw), rz=-Math.sin(yaw); tryMove((fx*f+rx*s)*sp,(fz*f+rz*s)*sp); stepT+=sp; if(stepT>0.8){ stepT=0; window.SFX&&SFX('step'); } }
-  cam.position.set(px,(ROOFED?ROOF.y:0)+1.62+(tired?Math.sin(t0*1.3)*0.03:0),pz); cam.rotation.set(pitch,yaw,0);
+  if(!window.__peliCam) cam.position.set(px,(ROOFED?ROOF.y:0)+1.62+(tired?Math.sin(t0*1.3)*0.03:0),pz); { if(!window.__peliCam) cam.rotation.set(pitch,yaw,0); }
   // lluvia (no dentro del bar ni bajo tierra)
   const wet=!UNDER&&!inBar(); rainM.visible=wet; if(wet){ rainM.position.set(px,ROOFED?ROOF.y:0,pz); const a=rainG.attributes.position.array; for(let i=0;i<rainN;i++){ let y=a[i*6+1]-dt*18; if(y<0) y+=22; a[i*6+1]=y; a[i*6+4]=y-0.55; } rainG.attributes.position.needsUpdate=true; }
   // neones que parpadean, nevera, foco del patio
@@ -596,6 +597,53 @@ window.SENDA={estetica:()=>({
   brillo:{fuerza:0.85,radio:0.45,umbral:0.86},
   sombras:()=>[...RUNES.map(r=>[r.g,1.3]),[VAN,3.2],...AGENTS.map(a=>[a,0.45]),[MIGUEL,0.45],[NAD2,0.45],[ISTHAR,0.42],[LUIS,0.35],[KAISF,0.38],[CRIX,0.45,0.075],[NADINE,0.5,0.075],[KAIS,0.4],[LUISU,0.35],[CAP,0.7],[ILLU,0.45]] }),
   ren:()=>ren,scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>false,keep:()=>[...NEON,...LAMPS,...YLIGHTS],audio:()=>({AC,master}),audioInit:()=>audioInit()};
+{ /* ===== capítulo 7 (Ruinas y sombras), el final en Oasis, la capital: llegada, el vendedor, el arresto de Miguel, la cafetería frente a la comisaría. Puesta en escena propuesta sobre la calle de los caps. 8-9 ===== */
+  const fig=(url,alt,anim)=>{ const g=new THREE.Group(); g.visible=false; scene.add(g); g.userData.ok=false; g.userData.alt=alt; addEventListener('load',()=>{ if(window.SENDA_MODELO) SENDA_MODELO.poner(url,[g],{altura:alt,anim:anim||'idle'}).then(ok=>{ g.userData.ok=!!ok; }); }); return g; };
+  const HAC=fig('modelos/hacedor_oasis.glb',1.87), MJ=fig('modelos/miguel_jr.glb',1.79), IST=fig('modelos/isthar.glb',1.67), LUIS=fig('modelos/robogato.glb',1.15), VEN=fig('modelos/civil_hombre_2.glb',1.76), AGE=fig('modelos/soldado_prueba.glb',1.85); HAC.userData.cojea=true;
+  addEventListener('load',()=>{ setTimeout(()=>{ if(AGE.userData.ok&&SENDA_MODELO.tinte) SENDA_MODELO.tinte(AGE,{uniforme:0x1c1e22,blindaje:0x26282c,ojos:{color:0xffb648,emissive:0xffa020}}); },4000); });
+  const FIGS={hacedor:HAC,miguel_jr:MJ,isthar:IST,luis:LUIS,vendedor:VEN,agente:AGE};
+  addEventListener('load',()=>setTimeout(()=>['baston','katana_oculta'].forEach(k=>{ const o=HAC.getObjectByName(k); if(o) o.visible=false; }),4000)); /* sin bastón ni katana en la ciudad */
+  const an=(g,n,o)=>{ const d=g.userData.modelo; if(window.SENDA_MODELO&&d){ d.mixer.stopAllAction(); d.actual=null; SENDA_MODELO.anim(g,n,o); } };
+  const COMI=new THREE.Group(); COMI.visible=false; scene.add(COMI); { const t=document.createElement('canvas'); t.width=256; t.height=64; const g=t.getContext('2d'); g.fillStyle='#0a1830'; g.fillRect(0,0,256,64); g.fillStyle='#6fd3ff'; g.font='700 34px "Barlow Condensed",Inter,sans-serif'; g.textAlign='center'; g.fillText('COMISARÍA · DISTRITO 4',128,44);
+    const m=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(t)}); m.toneMapped=false; const s=new THREE.Mesh(new THREE.PlaneGeometry(3.2,0.8),m); s.position.set(24,3.4,40.95); s.rotation.y=Math.PI; COMI.add(s); const l=new THREE.PointLight(0x6fd3ff,0.9,7,2); l.position.set(24,3,40.2); COMI.add(l);
+    const fr=new THREE.MeshBasicMaterial({color:0x3a6aff}); fr.toneMapped=false; const b=new THREE.Mesh(new THREE.BoxGeometry(0.4,0.12,0.12),fr); b.position.set(24,2.7,40.9); COMI.add(b); COMI.userData.baliza=b; } /* propuesta: la comisaría de barrio, al otro lado de la calle del bar */
+  const COM=new THREE.Mesh(new THREE.BoxGeometry(0.07,0.12,0.015),new THREE.MeshBasicMaterial({color:0x7fe3ff})); COM.visible=false; scene.add(COM); /* el comunicador */
+  const ESP=new THREE.Group(); ESP.visible=false; scene.add(ESP); { const e=new THREE.MeshBasicMaterial({color:0x7fe3ff}); e.toneMapped=false; [-0.12,0.12].forEach(d=>{ const r=new THREE.Mesh(new THREE.TorusGeometry(0.05,0.012,6,12),e); r.position.x=d; ESP.add(r); }); } /* grilletes electromagnéticos */
+  const PRE={
+    cap07_la_ciudad:{cam:[13.5,2.6,36.6],mira:[2,2.2,33],f:{hacedor:{de:[-3,33.2],a:[9,33.6]},miguel_jr:{de:[-3.6,34.2],a:[8.6,34.8]},isthar:{de:[-2.4,32.2],a:[3,29.2]},luis:{de:[-1.8,31.6],a:[3.6,28.6],an:'walk'}}},
+    cap07_el_vendedor:{jug:[84.4,30.2,0.1],f:{vendedor:{de:[84,27.0],ry:Math.PI,an:'Idle_Talking_Loop'}},peli:{cam:[86.6,1.65,31.2],mira:[84,1.45,27.2],f:{vendedor:{de:[84,27.0],ry:Math.PI,an:'Idle_Talking_Loop'},hacedor:{de:[84.2,29.4],ry:0,an:'Idle_Loop'}}}},
+    cap07_el_arresto:{esposas:1,cam:[83.8,1.7,30.4],mira:[63,1.3,38.6],f:{vendedor:{de:[84,27.0],ry:Math.PI,an:'Idle_Loop'},hacedor:{de:[84.2,29.4],ry:1.2,an:'Idle_Loop'},miguel_jr:{de:[63.4,38.4],a:[50,39.6],tras:0.55,ry:-1.4,an:'Idle_Talking_Loop'},agente:{de:[62.4,38.9],a:[49,40.1],tras:0.55,ry:1.6,an:'Idle_TalkingPhone_Loop'}}},
+    cap07_la_comisaria:{comi:1,jug:[27,25.4,Math.PI],peli:{comi:1,cam:[28.6,1.5,23.6],mira:[24,2.6,40.9],f:{hacedor:{de:[27,25.8],y:0.1,ry:Math.PI,an:'Sitting_Idle_Loop'}}}},
+    cap07_el_mensaje:{comi:1,com:1,cam:[25.4,1.35,26.0],mira:[27,1.2,25.8],f:{hacedor:{de:[27,25.8],y:0.1,ry:Math.PI,an:'Idle_TalkingPhone_Loop'}}}
+  };
+  let P=null;
+  window.SENDA_ESCENA={
+    otraPagina(tr){ const r=tr.lugar&&tr.lugar.recorrido; return /^cap07_/.test(tr.id)&&r&&r!=='contenedores'?(r==='ruinas'?'ruinas.html':'finca.html'):null; },
+    preparar(tr,cap,o){ let p=PRE[tr.id]; if(p&&o&&o.comoPelicula&&p.peli) p=p.peli; P=p; if(p) note.style.display='none'; Object.values(FIGS).forEach(g=>g.visible=false); COMI.visible=COM.visible=ESP.visible=false; if(!p) return;
+      COMI.visible=!!p.comi; ROOFED=false; UNDER=false;
+      Object.entries(p.f||{}).forEach(([k,m])=>{ const g=FIGS[k]; g.visible=g.userData.ok; delete m._r; g.position.set(m.de[0],m.y!=null?m.y:ACERA(m.de[0],m.de[1]),m.de[1]); if(m.ry!=null) g.rotation.y=m.ry; if(!m.a||m.tras) an(g,m.an||'Idle_Loop'); });
+      if(p.jug){ window.__peliCam=false; px=p.jug[0]; pz=p.jug[1]; yaw=p.jug[2]; pitch=-0.03; return; }
+      window.__peliCam=true; cam.position.set(...p.cam); cam.lookAt(...p.mira); },
+    tick(dt,t,tr){ const p=P; if(!p) return; const D=tr.duracionS||30;
+      if(COMI.visible) COMI.userData.baliza.material.color.setHex(Math.sin(t*6)>0?0x3a6aff:0xff3a4a);
+      Object.entries(p.f||{}).forEach(([k,m])=>{ if(!m.a||!window.SENDA_MODELO||!SENDA_MODELO.ruta) return; const g=FIGS[k]; if(m.tras&&t<D*m.tras) return; if(!m._r) m._r=SENDA_MODELO.ruta(g,[m.de,m.a],{duracion:D*(m.tras?0.4:0.65),anim:m.an==='walk'?'walk':'Walk_Loop',altura:g.userData.alt,y:(x,z)=>ACERA(x,z)}); if(m._r.paso(dt)&&!m._fin){ m._fin=1; an(g,m.an==='walk'?'idle':'Idle_Loop'); } });
+      if(p.esposas&&MJ.visible){ ESP.visible=t>D*0.5; if(ESP.visible){ const r=MJ.rotation.y; ESP.position.set(MJ.position.x+Math.sin(r)*0.18,1.0,MJ.position.z+Math.cos(r)*0.18); ESP.rotation.y=r; } }
+      if(p.com&&HAC.visible){ COM.visible=true; const r=HAC.rotation.y; COM.position.set(HAC.position.x-Math.sin(r)*0.32+Math.cos(r)*0.12,1.28,HAC.position.z-Math.cos(r)*0.32-Math.sin(r)*0.12); COM.rotation.y=r; } },
+    diana(v){ if(v.personaje){ const g=FIGS[v.personaje]; if(!g||!g.visible) return null; const n=(g.userData.modelo&&g.userData.modelo.actual)||''; return {x:g.position.x,y:g.position.y,z:g.position.z,ry:g.rotation.y,alto:/Sit/.test(n)?1.2:g.userData.alt*0.94}; }
+      const O={'carteles luminosos':[12,4.2,26.9],'componentes de propulsión para aerodeslizadores':[84,1.05,27.6],'dispositivo del agente':AGE.visible?[AGE.position.x,1.3,AGE.position.z]:null,'grilletes electromagnéticos':ESP.visible?ESP.position.toArray():null,'comunicador':COM.visible?COM.position.toArray():[27,1.28,25.5]}[v.objeto];
+      if(O) return {x:O[0],y:O[1],z:O[2],r:0.3};
+      const L={'Plataforma de llegada':[3,1.6,33,[13.5,2.6,36.6]],'Niveles comerciales':[60,2.4,34,[48,4.5,31]],'Puesto del vendedor':[84,1.4,27.6,[87.6,2.2,32]],'Cafetería':[27,1.4,22,[31.5,2.2,17]],'Comisaría de barrio':[24,2.8,40.9,[27,1.6,25.2]]}[v.lugar];
+      return L?{x:L[0],y:L[1],z:L[2],cam:L[3]}:null; },
+    ocluye(){ return false; },
+    camara(p,m){ window.__peliCam=true; cam.position.set(p[0],p[1],p[2]); cam.lookAt(m[0],m[1],m[2]); },
+    posCamara(){ return cam.position.toArray(); },
+    anim(q,n){ const g=FIGS[q]; if(!g||!g.visible||/Walk|Jog|Sprint/.test(n)) return; const m=P&&P.f&&P.f[q]; if(m&&m._r&&!m._fin) return; an(g,n); },
+    alTerminar(c){ if(c&&c.capitulo===7&&window.SENDA_AVENTURA) SENDA_AVENTURA.aviso('Miguel está en la comisaría: el capítulo 8, el rescate, sigue aquí mismo, en Oasis'); },
+    salir(){ window.__peliCam=false; P=null; Object.values(FIGS).forEach(g=>g.visible=false); COMI.visible=COM.visible=ESP.visible=false; }
+  };
+}
+window.SENDA_CAPITULOS=[{n:7,titulo:'Ruinas y sombras',url:'capitulos/cap_07.json',pagina:'finca.html'}];
+addEventListener('load',()=>{ if(/^#cap7@/.test(location.hash)){ note.style.display='none'; holdT=0; } }); /* llegando a mitad del cap. 7, la entrada del episodio 1 (Miguel ya esposado) no se muestra */
 window.__C={fase(st,under){ ST=st; UNDER=!!under; }, set(x,z,y,p){ px=x; pz=z; if(y!=null) yaw=y; if(p!=null) pitch=p; }, get s(){ return {px,pz,yaw,EP,ST,VIT,ROOFED,UNDER,chase,van:VAN.position.x}; }, act:()=>ladAct&&ladAct(), get lad(){ return lad.style.display==='block'?lad.textContent:''; }, ep:startEp, get obj(){ return bag.textContent; }};
 }
 </script>
@@ -609,5 +657,8 @@ window.__C={fase(st,under){ ST=st; UNDER=!!under; }, set(x,z,y,p){ px=x; pz=z; i
 <script src="movil.js"></script>
 <script src="multi.js"></script>
 <script src="vineta.js"></script>
+<script src="reglas/reglas.js"></script>
+<script src="aventura.js"></script>
+<script src="pelicula.js"></script>
 </body>
 </html>

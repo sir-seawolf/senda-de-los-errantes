@@ -11,6 +11,7 @@ capítulo, en el formato de `capitulo.schema.json`; el mismo formato servirá pa
 | `cap_04.json` | Sonríe, esto no es una broma | pelicula | casa.html | 6 | 0 | `cap04_desconexion`, `cap04_la_casa_colonial` |
 | `cap_05.json` | La mansión del bosque | mixto | finca.html | 8 | 6 | `cap05_refugio_en_la_finca`, `cap05_cuerpo_para_luis`, `cap05_isthar`, `cap05_luis_se_adelanta` |
 | `cap_06.json` | El regreso | mixto | finca.html | 12 | 5 | `cap06_sobrevivir_la_jungla`, `cap06_isthar_sin_memoria`, `cap06_orange`, `cap06_la_nave_estrellada`, `cap06_miguel`, `cap06_cuarto_de_pensar` |
+| `cap_07.json` | Ruinas y sombras | mixto | ruinas.html | 25 | 12 | `cap07_la_pergola`, `cap07_polvo_de_tron`, `cap07_las_ruinas`, `cap07_el_bunker`, `cap07_el_aerodeslizador`, `cap07_primera_runa`, `cap07_el_gorila`, `cap07_oasis`, `cap07_miguel_arrestado`, `cap07_mensaje_a_luis` |
 
 ## El formato, en corto
 
@@ -134,7 +135,6 @@ que la animación esté en la biblioteca. Las animaciones nuevas que piden los p
 - **Cap. 1:** El texto no nombra la nave. Se asume el Teseo, nave de chatarra y mundo «hoy» de viajes.json; la escena usa el Teseo tal como está en teseo/ (que, según nota_canon_Teseo_Hestia_Becky, ya está dejando de ser chatarra).
 - **Cap. 2:** Película sobre un decorado sencillo hasta que haya recorrido (acuerdo con teseo/, 7-12-2026): sin puntos de tirada.
 - **Cap. 3:** Película sobre un decorado sencillo hasta que haya recorrido (acuerdo con teseo/, 7-12-2026): sin puntos de tirada.
-- **Cap. 3:** El capítulo 2 dice «a más de doce kilómetros de Cuenca» y el 3, «Estamos a 15 kilómetros de la ciudad». Se dejan los dos textos tal cual.
 - **Cap. 3:** Aquí el narrador se llama «Miguel» («Calma, Miguel, no es para tanto»); el personaje es `hacedor`, con nombreEnCapitulo «Miguel».
 - **Cap. 4:** Película sobre un decorado sencillo hasta que haya recorrido (acuerdo con teseo/, 7-12-2026): sin puntos de tirada.
 - **Cap. 5:** Hecho: el capítulo 4 acaba ante «una pequeña casa de estilo colonial inglés que parecía abandonada» y el 5 empieza con «una mansión victoriana que parecía surgir de la nada». Como la casa colonial es la finca (decisión de Miguel), la puesta en escena hace llegar la calzada al Jardín delantero. Propuesta: el cap. 4 vería la casita de servicio o el lateral de la mansión.
@@ -147,3 +147,13 @@ que la animación esté en la biblioteca. Las animaciones nuevas que piden los p
 - **Cap. 6:** El Hacedor aparece ya con «mi propia armadura» y un arma de energía de potencia ajustable que el blog no ha mostrado antes. Se asume que salen del taller de la casita (cap. 5); es una propuesta.
 - **Cap. 6:** Los tramos jugables (refugio, el piloto, el disparo y la cura) los lleva el jugador como el Hacedor. Ningún fallo cambia lo que pasa: el piloto no se calma, el disparo le da en la pierna y no es mortal, y Miguel no reconoce a su padre. Calmarlo es muy difícil a propósito: el éxito solo le hace dudar.
 - **Cap. 6:** enPantalla corrige solo en pantalla «parihüelas» → «parihuelas». «Racionalicé las provisiones» (por «racioné») se deja literal.
+- **Cap. 7:** Nota de canon (Miguel, 09/12/2026): Luis lleva cuerpo de robogato aquí y DummyBot en los caps. 5-6. No es un error: se explica en la historia.
+- **Cap. 7:** Nota de canon (Miguel, 09/12/2026): la runa de explosión la aprende del libro que Totovía le deja de su biblioteca para estudiar. No es una de las 9 runas básicas; el punto de tirada usa Herrero Rúnico sin fijar nivel.
+- **Cap. 7:** El vehículo se llama «vehiculo aerodeslizador» (párrafo 25) y una línea después «la moto» (párrafo 26). Se deja literal; en el decorado es «aerodeslizador a medio montar».
+- **Cap. 7:** El blog dice «unidades militares»; ruinas.html los llama «federales». El personaje es guardia_federal y su nota recoge las dos cosas.
+- **Cap. 7:** Las ruinas se ven distintas: el cap. 4 habla de «falsas ruinas griegas» devoradas por la naturaleza; el cap. 7, de edificios recientes con pantallas rotas y cables. Se resuelve con zonas distintas del mismo recorrido (El templo de las redes frente a La tienda de interfaces).
+- **Cap. 7:** «Oasis» es a la vez la región (la finca está en Oasis) y «la capital de esta región» (párrafo 5). En pantalla se usa «Oasis, la capital» para la ciudad.
+- **Cap. 7:** Las salas de la ciudad (Plataforma de llegada, Niveles comerciales, Puesto del vendedor, Comisaría de barrio, Cafetería) no existen en contenedores.html, que es la zona de la torre de los caps. 8-9. Son propuesta.
+- **Cap. 7:** Párrafo 24: «Quizás era la profesión de esta situación nueva vida» parece una frase a medio editar. Se deja literal.
+- **Cap. 7:** enPantalla corrige solo en pantalla Necesite → Necesité, sentia → sentía, vehiculo → vehículo y trasporte → transporte. El MD sigue igual.
+- **Cap. 7:** Los tramos jugables los lleva el jugador como el Hacedor. Ningún fallo cambia lo que pasa: las patrullas no le descubren, los dos guardias caen sin alarma, saca el botín antes del amanecer, la runa sale, la compra se hace y Miguel es arrestado igual (no hay tirada para impedirlo).

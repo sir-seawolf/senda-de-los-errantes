@@ -144,7 +144,7 @@
           "dur": 16,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Unos minutos antes de despertarme, Luis estaba aquí. El café no se prepara solo.Luis no es el tipo de persona que haría una broma así.El candado del portón de la entrada estaba cerrado y el coche no se había movido.",
+          "texto": "Unos minutos antes de despertarme, Luis estaba aquí. El café no se prepara solo. Luis no es el tipo de persona que haría una broma así. El candado del portón de la entrada estaba cerrado y el coche no se había movido.",
           "plano": {
             "tipo": "detalle",
             "ve": {
@@ -158,7 +158,7 @@
           "dur": 13,
           "voz": "narrador",
           "quien": "hacedor",
-          "texto": "Estamos a 15 kilómetros de la ciudad.Recordé las cámaras de seguridad externas. Aunque no sabía cómo acceder a sus grabaciones, podría ser algo a investigar si la situación se complicaba más.",
+          "texto": "Estamos a unos quince kilómetros de Cuenca. Recordé las cámaras de seguridad externas. Aunque no sabía cómo acceder a sus grabaciones, podría ser algo a investigar si la situación se complicaba más.",
           "plano": {
             "tipo": "detalle",
             "ve": {
@@ -654,7 +654,6 @@
   },
   "avisosCanon": [
     "Película sobre un decorado sencillo hasta que haya recorrido (acuerdo con teseo/, 7-12-2026): sin puntos de tirada.",
-    "El capítulo 2 dice «a más de doce kilómetros de Cuenca» y el 3, «Estamos a 15 kilómetros de la ciudad». Se dejan los dos textos tal cual.",
     "Aquí el narrador se llama «Miguel» («Calma, Miguel, no es para tanto»); el personaje es `hacedor`, con nombreEnCapitulo «Miguel»."
   ]
 }

@@ -385,6 +385,45 @@ addEventListener('load',()=>{ if(!window.SENDA_MODELO) return; if(SENDA_MODELO.b
     anim(q,n){ if(q!=='hacedor'||!P4) return; if(/LayToIdle/.test(n)&&P4.tumbado&&!P4._lev) return; if(/Walk|Jog|Sprint|Crouch_Fwd/.test(n)&&(P4.quieto||P4.tumbado)) return; an(n); },
     salir(){ window.__peliCam=false; P4=null; FIG4.visible=LAP4.visible=RAIN4.visible=false; GUARDS.forEach(G=>{ G.g.visible=true; }); setDay(dia0===null?DAY:dia0); dia0=null; }
   }; }
+{ /* ===== capítulo 7 (Ruinas y sombras), la parte de las ruinas: los tramos de la finca y de la ciudad se ruedan en sus páginas ===== */
+  const CR={x:125.5,z:52.5}; { const dk=cm(0x2a2218), ash=cm(0x34322e); const r=new THREE.Mesh(new THREE.TorusGeometry(2.6,0.6,8,24),dk); r.rotation.x=Math.PI/2; r.scale.z=0.3; r.position.set(CR.x,0.08,CR.z); grp.add(r); const f=new THREE.Mesh(new THREE.CircleGeometry(2.7,24),ash); f.rotation.x=-Math.PI/2; f.position.set(CR.x,0.03,CR.z); grp.add(f); } /* el cráter del gorila (cap. 7) */
+  const HUMO=[]; for(let i=0;i<10;i++){ const p=new THREE.Mesh(new THREE.SphereGeometry(0.4,8,6),new THREE.MeshBasicMaterial({color:0x5a5652,transparent:true,opacity:0.3,depthWrite:false})); p.userData.f=i/10; p.visible=false; scene.add(p); HUMO.push(p); }
+  const MJ7=new THREE.Group(); MJ7.visible=false; scene.add(MJ7); let mj7ok=false; addEventListener('load',()=>{ if(window.SENDA_MODELO) SENDA_MODELO.poner('modelos/miguel_jr.glb',[MJ7],{altura:1.79}).then(ok=>{ mj7ok=!!ok; }); });
+  const an7=(g,n,o)=>{ const d=g.userData.modelo; if(window.SENDA_MODELO&&d){ d.mixer.stopAllAction(); d.actual=null; SENDA_MODELO.anim(g,n,o); } };
+  const PRE7={
+    cap07_encontrar_las_ruinas:{dia:1,cam:[130.6,1.75,51.8],mira:[112,3,45],hac:{de:[128.2,50.6],a:[119.5,46.2]}},
+    cap07_las_ruinas:{dia:1,jug:[44,33.2,0],peli:{dia:1,cam:[47.6,1.7,33.6],mira:[44,2.2,24],hac:{de:[44.2,28.2],an:'Interact',ry:0}}},
+    cap07_trampillas:{dia:1,jug:[25.5,51.4,Math.PI-0.1],peli:{dia:1,cam:[27.6,1.5,58.6],mira:[24,0.2,62],hac:{de:[24.9,61.2],an:'Crouch_Idle_Loop',ry:0.6}}},
+    cap07_patrullas:{dia:1,jug:[66.4,49.6,-2.3],peli:{dia:1,cam:[66.2,1.1,49.4],mira:[84,1.4,64],hac:{de:[67.2,50.6],an:'Crouch_Idle_Loop',ry:-2.4}}},
+    cap07_la_noche:{jug:[64.2,50.2,-2.4],peli:{cam:[62.4,1.6,48.4],mira:[86,0.6,66],hac:{de:[66.2,51.6],an:'Crouch_Idle_Loop',ry:-2.4}}},
+    cap07_los_guardias:{jug:[72.6,56.4,-2.3],peli:{cam:[80.6,1.5,60.8],mira:[85.6,0.8,65.4],hac:{de:[84.4,64.4],an:'Interact',ry:-2.3}}},
+    cap07_el_bunker:{jug:[87.6,64.6,Math.PI],peli:{cam:[84.2,1.6,63.0],mira:[86,0.2,66],hac:{de:[86.6,65.4],an:'Crouch_Idle_Loop',ry:-2.3}}},
+    cap07_el_crater:{dia:1,humo:1,mj:[124.2,51.4,0.9],jug:[128.6,48.2,0.85],peli:{dia:1,humo:1,mj:[124.2,51.4,0.9],cam:[127.8,1.5,48.8],mira:[124.4,0.7,51.6],hac:{de:[125.1,50.6],an:'Fixing_Kneeling',ry:-2.3}}}
+  };
+  const E0=window.SENDA_ESCENA, PAG={finca:'finca.html',selva:'finca.html',ruinas:null,contenedores:'contenedores.html'}; let P=null;
+  window.SENDA_ESCENA=Object.assign({},E0,{
+    otraPagina(tr){ if(/^cap07_/.test(tr.id)) return PAG[(tr.lugar&&tr.lugar.recorrido)||'ruinas']; return E0.otraPagina(tr); },
+    preparar(tr,cap,o){ let p=PRE7[tr.id]; if(!p){ P=null; return E0.preparar(tr,cap,o); } if(o&&o.comoPelicula&&p.peli) p=p.peli; P=p; delete p._r;
+      setDay(!!p.dia); MJ7.visible=!!p.mj&&mj7ok; if(p.mj){ MJ7.position.set(p.mj[0],0,p.mj[1]); MJ7.rotation.y=p.mj[2]; an7(MJ7,'Sitting_Idle_Loop'); } HUMO.forEach(h=>h.visible=!!p.humo);
+      if(p.jug){ window.__peliCam=false; FIG4.visible=false; px=p.jug[0]; pz=p.jug[1]; yaw=p.jug[2]; pitch=-0.04; return; }
+      window.__peliCam=true; FIG4.visible=fig4ok; GUARDS.forEach(G=>{ G.g.visible=true; }); FIG4.position.set(p.hac.de[0],0,p.hac.de[1]); if(p.hac.ry!=null) FIG4.rotation.y=p.hac.ry; if(!p.hac.a) an7(FIG4,p.hac.an||'Idle_Loop'); cam.position.set(...p.cam); cam.lookAt(...p.mira); },
+    tick(dt,t,tr){ const p=P; if(!p) return E0.tick(dt,t,tr); const D=tr.duracionS||30;
+      if(p.humo) HUMO.forEach(h=>{ const f=(h.userData.f+t*0.07)%1; h.position.set(CR.x+f*0.8,0.3+f*5,CR.z+f*0.4); h.scale.setScalar(0.5+f*2); h.material.opacity=0.3*(1-f); });
+      if(p.hac&&p.hac.a&&!p.jug){ if(!p._r&&window.SENDA_MODELO&&SENDA_MODELO.ruta) p._r=SENDA_MODELO.ruta(FIG4,[p.hac.de,p.hac.a],{duracion:D*0.7,altura:1.87}); if(p._r&&p._r.paso(dt)&&!p._q){ p._q=1; an7(FIG4,'Idle_Loop'); } } },
+    diana(v){ if(!P) return E0.diana(v); const F=FIG4.position;
+      if(v.personaje==='hacedor') return FIG4.visible?{x:F.x,y:0,z:F.z,ry:FIG4.rotation.y,alto:/Crouch|Fixing|Kneel/.test((FIG4.userData.modelo&&FIG4.userData.modelo.actual)||'')?1.1:1.75}:null;
+      if(v.personaje==='miguel_jr') return MJ7.visible?{x:MJ7.position.x,y:0,z:MJ7.position.z,ry:MJ7.rotation.y,alto:1.05}:null;
+      if(v.personaje==='guardia_federal'){ const G=GUARDS.reduce((a,g)=>!a||Math.hypot(g.g.position.x-F.x,g.g.position.z-F.z)<Math.hypot(a.g.position.x-F.x,a.g.position.z-F.z)?g:a,null); return G?{x:G.g.position.x,y:0,z:G.g.position.z,ry:G.g.rotation.y,alto:1.85}:null; }
+      if(v.personaje==='orange') return null;
+      const O={'cráter humeante (cap. 7)':[CR.x,0.4,CR.z],'carteles publicitarios corroídos':[42,3.2,22],'interfaces digitales en las paredes':[44,1.8,24],'trampilla oculta entre los escombros':[24,0.2,62],'escalera del búnker':[86,0.2,66],'mochila del Hacedor':FIG4.visible?[F.x,1.1,F.z]:[86,0.6,66]}[v.objeto];
+      if(O) return {x:O[0],y:O[1],z:O[2]};
+      const L={'El sendero a la finca':[125,1.2,49,[131,2.2,53.5]],'La tienda de interfaces':[44,2,24,[48,2.4,33.5]],'La plaza':[62,1.5,44,[70,3,51]],'La escombrera':[24,1,61,[31,2.6,52]],'El campamento federal':[85,1.5,66,[66,3,50]],'El búnker':[86,0.6,66,[82.5,2.4,61.5]]}[v.lugar];
+      return L?{x:L[0],y:L[1],z:L[2],cam:L[3]}:E0.diana(v); },
+    anim(q,n){ if(!P) return E0.anim(q,n); if(q==='hacedor'&&FIG4.visible&&!(P.hac&&P.hac.a)&&!/Walk|Jog|Sprint|Crouch_Fwd/.test(n)) an7(FIG4,n); else if(q==='miguel_jr'&&MJ7.visible&&!/Walk/.test(n)) an7(MJ7,n); },
+    salir(){ const p=P; P=null; MJ7.visible=false; HUMO.forEach(h=>h.visible=false); if(!p) return E0.salir(); window.__peliCam=false; FIG4.visible=false; GUARDS.forEach(G=>{ G.g.visible=true; }); }
+  });
+}
+window.SENDA_CAPITULOS=[{n:4,titulo:'Sonríe, esto no es una broma',url:'capitulos/cap_04.json',pagina:'tierra.html'},{n:7,titulo:'Ruinas y sombras',url:'capitulos/cap_07.json',pagina:'finca.html'}];
 function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt;
   let f=0,s=0; if(keys.KeyW||keys.ArrowUp)f+=1; if(keys.KeyS||keys.ArrowDown)f-=1; if(keys.KeyA)s-=1; if(keys.KeyD)s+=1; if(keys.ArrowLeft)yaw+=1.8*dt; if(keys.ArrowRight)yaw-=1.8*dt;
   f-=jv[1]; s+=jv[0]; const crouch=keys.ControlLeft||keys.KeyC, sp=(crouch?1.3:keys.ShiftLeft?4.0:2.2)*dt, L=Math.hypot(f,s); if(L>1){f/=L;s/=L;}

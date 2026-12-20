@@ -194,7 +194,9 @@
       "nombre": "Selva con falsas ruinas griegas",
       "capitulos": [
         4,
-        5
+        5,
+        6,
+        7
       ],
       "mundo": "oasis",
       "url": "tierra.html#selva",
@@ -331,7 +333,8 @@
       "nombre": "La finca de Totovía",
       "capitulos": [
         5,
-        6
+        6,
+        7
       ],
       "mundo": "oasis",
       "url": "finca.html",
@@ -454,6 +457,30 @@
               "cita": "me quedé mirando por la ventana hacia mi pequeña casa junto al jardín que tanto había trabajado en restaurar"
             }
           ]
+        },
+        {
+          "nombre": "Pérgola",
+          "propuesta": true,
+          "citas": [
+            {
+              "capitulo": 7,
+              "cita": "Encontré los restos de lo que alguna vez había sido una pérgola, medio devorada por el tiempo y la vegetación"
+            },
+            {
+              "capitulo": 7,
+              "cita": "decidí dejar algunas de las lianas que la envolvían"
+            }
+          ]
+        },
+        {
+          "nombre": "Claro de la mansión",
+          "propuesta": true,
+          "citas": [
+            {
+              "capitulo": 7,
+              "cita": "una nave descendió en el claro cerca de la mansión"
+            }
+          ]
         }
       ],
       "objetos": [
@@ -469,8 +496,184 @@
         "cama cómoda del cuarto de pensar (cap. 6)",
         "juego de té (cap. 6)",
         "ventana del salón hacia la casita (cap. 6)",
-        "botiquín (cap. 6)"
+        "botiquín (cap. 6)",
+        "pérgola con lianas (cap. 7)",
+        "polvo de Tron (cap. 7)",
+        "libros de runas de Totovía (cap. 7)",
+        "piezas de las dos naves en alforjas (cap. 7)",
+        "botín del búnker sobre la mesa del taller (cap. 7)",
+        "aerodeslizador a medio montar (cap. 7)",
+        "nave de transporte en el claro (cap. 7)"
       ]
+    },
+    "ruinas": {
+      "nombre": "Antiguo Oasis: las ruinas y los búnkeres",
+      "capitulos": [
+        4,
+        7
+      ],
+      "mundo": "oasis",
+      "url": "ruinas.html",
+      "nota": "Ya existe en teseo/ (ruinas.html). Canon (Miguel, 7-12-2026): son las falsas ruinas del cap. 4 (decorado selva, sala Ruinas). Las salas son zonas de ruinas.html; El búnker (bajo la trampilla de La escombrera) es propuesta.",
+      "salas": [
+        {
+          "nombre": "El templo de las redes",
+          "citas": [
+            {
+              "capitulo": 4,
+              "cita": "unas falsas ruinas griegas imitando lo que parecía ser un templo donde se veneraban las redes sociales, quizás un centro comercial"
+            }
+          ]
+        },
+        {
+          "nombre": "La tienda de interfaces",
+          "citas": [
+            {
+              "capitulo": 7,
+              "cita": "Los edificios mostraban una arquitectura extraña, llena de pantallas rotas y cables expuestos"
+            },
+            {
+              "capitulo": 7,
+              "cita": "restos de lo que parecían interfaces digitales incrustadas en las paredes"
+            }
+          ]
+        },
+        {
+          "nombre": "La plaza",
+          "citas": [
+            {
+              "capitulo": 7,
+              "cita": "Había carteles publicitarios corroídos"
+            }
+          ]
+        },
+        {
+          "nombre": "La escombrera",
+          "citas": [
+            {
+              "capitulo": 7,
+              "cita": "Escondidas entre los escombros, casi invisibles si no sabías dónde buscar"
+            }
+          ]
+        },
+        {
+          "nombre": "El campamento federal",
+          "citas": [
+            {
+              "capitulo": 7,
+              "cita": "Había unidades militares peinando la zona, buscando algo"
+            }
+          ]
+        },
+        {
+          "nombre": "El búnker",
+          "propuesta": true,
+          "citas": [
+            {
+              "capitulo": 7,
+              "cita": "La trampilla se abría a una escalera que descendía hacia lo que parecía ser un búnker de almacenamiento"
+            },
+            {
+              "capitulo": 7,
+              "cita": "Había componentes que no había visto antes, sistemas de comunicación avanzados, fuentes de energía compactas"
+            }
+          ]
+        },
+        {
+          "nombre": "El sendero a la finca",
+          "citas": [
+            {
+              "capitulo": 7,
+              "cita": "maldiciendo cerca de un cráter humeante"
+            }
+          ]
+        }
+      ],
+      "objetos": [
+        "pantallas rotas y cables expuestos",
+        "carteles publicitarios corroídos",
+        "interfaces digitales en las paredes",
+        "trampilla oculta entre los escombros",
+        "escalera del búnker",
+        "componentes, comunicaciones y fuentes de energía compactas",
+        "mochila del Hacedor",
+        "cráter humeante (cap. 7)"
+      ],
+      "clima": "día nublado en la exploración; noche cerrada en el asalto al búnker"
+    },
+    "contenedores": {
+      "nombre": "Oasis, la capital",
+      "capitulos": [
+        7
+      ],
+      "mundo": "oasis",
+      "url": "contenedores.html",
+      "nota": "contenedores.html es la zona de contenedores alrededor de la torre (caps. 8-9). Las salas del cap. 7 son nuevas (propuesta): pueden ir en ese recorrido o en uno propio de los niveles comerciales.",
+      "salas": [
+        {
+          "nombre": "Plataforma de llegada",
+          "propuesta": true,
+          "citas": [
+            {
+              "capitulo": 7,
+              "cita": "La ciudad emergió de la bruma y la lluvia fina como una visión de otro mundo"
+            },
+            {
+              "capitulo": 7,
+              "cita": "pasarelas que conectaban edificios a diferentes alturas"
+            }
+          ]
+        },
+        {
+          "nombre": "Niveles comerciales",
+          "propuesta": true,
+          "citas": [
+            {
+              "capitulo": 7,
+              "cita": "Miguel y yo nos adentramos en los niveles comerciales, buscando vendedores de tecnología de segunda mano"
+            }
+          ]
+        },
+        {
+          "nombre": "Puesto del vendedor",
+          "propuesta": true,
+          "citas": [
+            {
+              "capitulo": 7,
+              "cita": "Su puesto estaba en una esquina oscura, lejos del tráfico principal"
+            }
+          ]
+        },
+        {
+          "nombre": "Comisaría de barrio",
+          "propuesta": true,
+          "citas": [
+            {
+              "capitulo": 7,
+              "cita": "Era una comisaría de barrio, no muy grande"
+            }
+          ]
+        },
+        {
+          "nombre": "Cafetería",
+          "propuesta": true,
+          "citas": [
+            {
+              "capitulo": 7,
+              "cita": "Observé el edificio desde una cafetería al otro lado de la calle"
+            }
+          ]
+        }
+      ],
+      "objetos": [
+        "carteles luminosos",
+        "implantes de segunda mano",
+        "componentes de propulsión para aerodeslizadores",
+        "dispositivo del agente",
+        "grilletes electromagnéticos",
+        "comunicador"
+      ],
+      "clima": "lluvia fina y niebla en los niveles bajos; halos de neón"
     }
   }
 }
