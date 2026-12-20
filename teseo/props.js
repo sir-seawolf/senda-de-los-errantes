@@ -5,10 +5,12 @@
         SENDA_PROPS.puerta(obj,abierta) — abre o cierra una puerta automática (hojas a ±X, recorridoM del manifiesto). */
 (function(){
   if(!window.THREE) return; const T=THREE, cache={}, base=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'')+'props/';
+  /* los catálogos van con EXT_meshopt_compression (geometría sin pérdida): el decodificador está en vendor/, el mismo que usa modelos.js */
+  let meshopt=null; const cargarMeshopt=()=>meshopt||(meshopt=import(base.replace(/props\/$/,'')+'vendor/meshopt_decoder.module.js').then(m=>m.MeshoptDecoder.ready.then(()=>m.MeshoptDecoder)).catch(()=>null));
   let man=null; const manP=fetch(base+'manifest.json').then(r=>r.ok?r.json():null).then(j=>man=j).catch(()=>null);
   const GL=()=>new Promise(res=>{ if(T.GLTFLoader) return res(true); const s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js'; s.onload=()=>res(!!T.GLTFLoader); s.onerror=()=>res(false); document.head.appendChild(s); });
-  function cargar(amb){ if(cache[amb]) return cache[amb]; cache[amb]=Promise.all([GL(),manP]).then(([ok])=>{ if(!ok||!man||!man.ambientaciones||!man.ambientaciones[amb]) return null;
-      return new Promise(res=>{ const to=setTimeout(()=>res(null),120000); /* móviles y redes lentas: con varias figuras y 2 MB de catálogo puede tardar; mientras, se ven los muebles sencillos */ new T.GLTFLoader().load(base+man.ambientaciones[amb].archivo,g=>{ clearTimeout(to); const m={}; g.scene.children.forEach(c=>m[c.name]=c); res(m); },undefined,()=>{ clearTimeout(to); res(null); }); }); });
+  function cargar(amb){ if(cache[amb]) return cache[amb]; cache[amb]=Promise.all([GL(),manP,cargarMeshopt()]).then(([ok,,dec])=>{ if(!ok||!man||!man.ambientaciones||!man.ambientaciones[amb]) return null;
+      return new Promise(res=>{ const to=setTimeout(()=>res(null),120000); /* móviles y redes lentas: con varias figuras y 2 MB de catálogo puede tardar; mientras, se ven los muebles sencillos */ const LD=new T.GLTFLoader(); if(dec&&LD.setMeshoptDecoder) LD.setMeshoptDecoder(dec); LD.load(base+man.ambientaciones[amb].archivo,g=>{ clearTimeout(to); const m={}; g.scene.children.forEach(c=>m[c.name]=c); res(m); },undefined,()=>{ clearTimeout(to); res(null); }); }); });
     return cache[amb]; }
   const info=(amb,n)=>man&&man.ambientaciones[amb]&&man.ambientaciones[amb].objetos.find(o=>o.nombre===n);
   function poner(amb,n,x,y,z,ry,o){ o=o||{}; return cargar(amb).then(m=>{ if(!m||!m[n]) return null; const c=new T.Group(); c.name=n; c.add(m[n].clone(true)); /* envoltorio: el nodo del GLB conserva su propia transformación (la cuantización de mallas guarda ahí escala y desplazamiento) */ c.position.set(x,y||0,z); c.rotation.y=ry||0; if(o.escala) c.scale.setScalar(o.escala);
