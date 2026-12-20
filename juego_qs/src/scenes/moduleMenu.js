@@ -46,6 +46,7 @@ export async function montarSelectorModulos(container) {
           </div>`;
       }).join("")}
     </div>
+    <p class="volver-modulos"><a href="../juego.html">&larr; La Senda: crear personaje, jugar y explorar el Teseo</a></p>
   `;
   container.appendChild(wrap);
 

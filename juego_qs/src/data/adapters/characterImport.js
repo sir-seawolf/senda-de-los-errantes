@@ -29,7 +29,7 @@
  */
 import R from "../../rules/reglasComun.js";
 import { normalizarApariencia, reglasDeAspecto } from "../apariencia.js";
-import { normalizarContinuidad } from "../continuidad.js";
+import { normalizarContinuidad, normalizarFallecido } from "../continuidad.js";
 
 export function normalizeCharacter(externalJson) {
   const errores = validarCampos(externalJson);
@@ -72,6 +72,8 @@ export function normalizeCharacter(externalJson) {
   // Lo que trae de su última aventura (src/data/continuidad.js); ausente en fichas nuevas o antiguas.
   const continuidad = normalizarContinuidad(externalJson.continuidad, personaje);
   if (continuidad) personaje.continuidad = continuidad;
+  const fallecido = normalizarFallecido(externalJson.fallecido);
+  if (fallecido) personaje.fallecido = fallecido;
   return personaje;
 }
 

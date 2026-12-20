@@ -1,6 +1,7 @@
 import { moduloIdActivo, manifiestoActivo, MODULE_ID_MIGRACION_GUARDADO_ANTIGUO } from "./engine/moduleLoader.js";
-import { sincronizarRuntimeImportado, cerrarAventuraImportado } from "./data/characterVault.js";
-import { normalizarContinuidad, diferenciaInventario } from "./data/continuidad.js";
+import { sincronizarRuntimeImportado, cerrarAventuraImportado, registrarFallecimientoImportado } from "./data/characterVault.js";
+import { normalizarContinuidad, diferenciaInventario, puedeIniciarAventura } from "./data/continuidad.js";
+import { ingresarEnFondo } from "./data/fondoComun.js";
 import { crearRuntimeEscena, leerRuntimeEscena, esRuntimeEscena } from "./engine/sceneRuntime.js";
 import R, { EQUIPO } from "./rules/reglasComun.js";
 
@@ -27,6 +28,13 @@ import R, { EQUIPO } from "./rules/reglasComun.js";
 // para la clave antigua (anterior a los módulos) y cómo se migra.
 const STORAGE_KEY_ANTIGUA = "la_senda_errantes_juego_qs_save_v1";
 let espacioSimulacion = "";
+// Modalidades (D19): solo una aventura oficial tiene efectos sobre las fichas (evolución, heridas, pertenencias,
+// dinero y muerte). Exploración, simulaciones y aventuras experimentales no escriben nada en la biblioteca. Las
+// partidas oficiales siguen cerradas hasta la validación del autor: sin habilitarlas, una «oficial» se juega
+// como experimental. Solo el autor (o las pruebas) las abre con configurarPartidasOficiales(true).
+let oficialesHabilitadas = false;
+export function configurarPartidasOficiales(habilitar) { oficialesHabilitadas = !!habilitar; }
+export function efectosOficiales() { return !espacioSimulacion && oficialesHabilitadas && state.modalidad === "oficial"; }
 export function aislarSimulacion(id) {
   if (state.moduloId || espacioSimulacion || !/^[a-z0-9_-]+$/.test(id)) throw new Error("Sesión incompatible");
   espacioSimulacion = "sim_" + id + "_";
@@ -164,7 +172,9 @@ function migrarRecursosCombateSiFalta() {
 // 5 objetos de datos) y marca cuál pilota el jugador. Qué otros miembros están
 // presentes en cada escena lo decide el JSON de la escena (`availableParty`), no
 // este arranque — "no asumir que los cinco están siempre juntos".
-export function iniciarPartida(pregenerados, playerBaseId) {
+export function iniciarPartida(pregenerados, playerBaseId, { modalidad = "aventura" } = {}) {
+  const jugador = pregenerados.find(p => p.id === playerBaseId);
+  if (jugador && !puedeIniciarAventura(jugador)) throw new Error(`${jugador.nombre} ha fallecido: no puede iniciar aventuras.`);
   const manifest = manifiestoActivo();
   state.moduloId = moduloIdActivo();
   state.moduloVersion = manifest?.version ?? null;
@@ -173,6 +183,7 @@ export function iniciarPartida(pregenerados, playerBaseId) {
     state.partyMembers[base.id] = crearRuntimeDesdeBase(base);
   });
   state.playerCharacterId = playerBaseId;
+  state.modalidad = espacioSimulacion ? "simulacion" : modalidad === "oficial" && oficialesHabilitadas ? "oficial" : "aventura";
   state.flags = {};
   delete state.reloj;
   delete state.pnj;
@@ -220,10 +231,16 @@ function acreditarAventuraAnterior(m) {
 /** Cierre de una aventura que el personaje ha sobrevivido: cada importado vivo guarda lo que se lleva a la siguiente.
  *  El dinero del grupo (resources.pc) solo se asigna si juega solo: el reparto entre varios lo decide la mesa. */
 export function cerrarAventura() {
-  if (espacioSimulacion) return 0;
+  if (!efectosOficiales()) return 0;
   const miembros = Object.values(state.partyMembers);
-  const solo = miembros.length === 1;
-  return miembros.filter(m => cerrarAventuraImportado(m, { moduloId: state.moduloId, saldoPC: solo ? Number(state.resources?.pc) || 0 : null })).length;
+  const pc = Number(state.resources?.pc) || 0;
+  if (miembros.length === 1) return cerrarAventuraImportado(miembros[0], { moduloId: state.moduloId, saldoPC: pc }) ? 1 : 0;
+  // En grupo, lo ganado o perdido en esta aventura va al fondo común (src/data/fondoComun.js); cada personaje conserva
+  // el saldo que traía. resources.pc ya incluye esos saldos (acreditados al empezar): solo entra la diferencia.
+  const traido = miembros.reduce((t, m) => t + (normalizarContinuidad(m.base?.continuidad, m.base)?.saldoPC ?? 0), 0);
+  const cerrados = miembros.filter(m => cerrarAventuraImportado(m, { moduloId: state.moduloId })).length;
+  ingresarEnFondo(pc - traido, { modulo: state.moduloId, participantes: miembros.map(m => m.baseId) });
+  return cerrados;
 }
 
 export function obtenerJugador() {
@@ -562,6 +579,8 @@ export function establecerDisponibilidad(miembroId, estado) {
   const m = obtenerMiembro(miembroId);
   if (!m) return;
   m.estadoDisponibilidad = estado;
+  // Muerte definitiva en aventura oficial: se registra en la ficha en el momento (no depende de llegar al final).
+  if (estado === "muerto" && efectosOficiales()) registrarFallecimientoImportado(m, { moduloId: state.moduloId, escena: state.escena });
   notificarFicha();
   guardar();
 }
@@ -816,7 +835,7 @@ export function guardar() {
   // de una partida que guardar todavía.
   if (!state.moduloId) return false;
   try {
-    if (!espacioSimulacion) Object.values(state.partyMembers).forEach(miembro => sincronizarRuntimeImportado(miembro));
+    if (efectosOficiales()) Object.values(state.partyMembers).forEach(miembro => sincronizarRuntimeImportado(miembro));
     const enDisco = revisionEnDisco(state.moduloId);
     if (enDisco > (state.revision ?? 0)) return anotarGuardado(false, "otra pestaña ha guardado esta partida después; recarga para continuar");
     state.revision = enDisco + 1;

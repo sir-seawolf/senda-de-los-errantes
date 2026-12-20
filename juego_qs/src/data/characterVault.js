@@ -36,6 +36,8 @@ export function guardarPersonajeImportado(personaje, storage = globalThis.localS
     const personajes = listarPersonajesImportados(storage);
     const copia = normalizeCharacter(personaje);
     const indice = personajes.findIndex(p => p.id === copia.id);
+    // La muerte definitiva no se deshace reimportando una ficha anterior con el mismo id.
+    if (indice >= 0 && personajes[indice].fallecido && !copia.fallecido) copia.fallecido = personajes[indice].fallecido;
     if (indice >= 0) personajes[indice] = copia;
     else personajes.push(copia);
     escribirPersonajes(personajes, storage);
@@ -96,6 +98,18 @@ export function sincronizarRuntimeImportado(miembroRuntime, storage = globalThis
   return guardarPersonajeImportado({
     ...registroActual(miembroRuntime.base, storage),
     habilidades: { ...miembroRuntime.habilidades }
+  }, storage);
+}
+
+/** Muerte definitiva en una aventura oficial: queda en la ficha y el personaje sigue en la biblioteca como fallecido. */
+export function registrarFallecimientoImportado(miembroRuntime, { moduloId = null, escena = null } = {}, storage = globalThis.localStorage) {
+  if (miembroRuntime?.base?.origen !== "importado") return false;
+  const actual = registroActual(miembroRuntime.base, storage);
+  if (actual.fallecido) return true;
+  return guardarPersonajeImportado({
+    ...actual,
+    habilidades: { ...miembroRuntime.habilidades },
+    fallecido: { fecha: new Date().toISOString(), modulo: moduloId, escena }
   }, storage);
 }
 

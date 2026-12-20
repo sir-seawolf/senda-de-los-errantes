@@ -1101,4 +1101,16 @@ button, input, select, textarea { font: inherit; }
 .acciones-pj.acciones-aspecto { grid-template-columns: 1fr; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
+.cp-fallecido { display: block; margin-top: .35rem; font-size: .78rem; color: #c98b7a; letter-spacing: .06em; text-transform: uppercase; }
+.card-pj-fallecido .card-pj { filter: grayscale(1); opacity: .6; cursor: not-allowed; }
+.interludio-pj { margin-top: .4rem; font-size: .82rem; }
+.interludio-pj form { display: grid; gap: .35rem; margin-top: .4rem; }
+.interludio-pj { padding: 0 .5rem .5rem; }
+.interludio-pj label { display: grid; gap: .15rem; }
+.interludio-pj label:has(input[type=checkbox]) { display: flex; gap: .4rem; align-items: center; }
+.interludio-pj select, .interludio-pj input:not([type=checkbox]) { width: 100%; min-width: 0; box-sizing: border-box; }
+.fondo-comun { display: flex; flex-wrap: wrap; gap: .5rem .9rem; align-items: center; max-width: 720px; margin: 14px auto 0; padding: .7rem 1rem; border: 1px solid rgba(200,180,140,.35); }
+.fondo-comun label { display: flex; gap: .4rem; align-items: center; font-size: .85rem; }
+.fondo-comun input { width: 7rem; }
+.fondo-comun p { flex-basis: 100%; margin: 0; font-size: .8rem; }
 .cp-continuidad { display: block; margin-top: .35rem; font-size: .78rem; color: var(--texto-tenue, #b9b2a4); letter-spacing: .02em; }

@@ -1314,6 +1314,9 @@ export async function montarCombate(container, escenaId) {
           log(`${objetivo.base.nombre} ha muerto.`);
           return continuarTrasCaida();
         }
+        // También el personaje jugador queda muerto en la partida (antes solo se iba al final de muerte): así una
+        // aventura oficial lo registra en su ficha. Sin Punto Épico o sin gastarlo, CAP03.
+        establecerDisponibilidad(objetivo.baseId, "muerto");
         accionesEl.innerHTML = "";
         limpiarRuntimeEscena(escenaId, "combat");
         aplicarConsecuencias(escena.onDeath, objetivo.baseId, { onTexto: () => {} });

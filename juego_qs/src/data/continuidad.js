@@ -21,7 +21,9 @@ export function continuidadDeMiembro(m, { moduloId = null, saldoPC = null, anter
     municion: m.municion ? { ...m.municion } : null,
     saldoPC: saldoPC ?? anterior?.saldoPC ?? 0,
     aventuras: (anterior?.aventuras ?? 0) + 1,
-    ultimoModulo: moduloId
+    ultimoModulo: moduloId,
+    programas: [...(anterior?.programas ?? [])],
+    interludios: [...(anterior?.interludios ?? [])]
   };
 }
 
@@ -48,7 +50,10 @@ export function normalizarContinuidad(c, base) {
     municion: null,
     saldoPC: entero(c.saldoPC, -1e9, 1e9) ?? 0,
     aventuras: entero(c.aventuras, 0, 9999) ?? 0,
-    ultimoModulo: typeof c.ultimoModulo === "string" ? c.ultimoModulo.slice(0, 60) : null
+    ultimoModulo: typeof c.ultimoModulo === "string" ? c.ultimoModulo.slice(0, 60) : null,
+    // Interludios (src/data/interludio.js): programas de entrenamiento colectivo ya aprovechados y bitácora.
+    programas: Array.isArray(c.programas) ? c.programas.filter(x => typeof x === "string" && x.length <= 160).slice(0, 200) : [],
+    interludios: Array.isArray(c.interludios) ? c.interludios.filter(x => x && typeof x === "object" && ["recuperar", "entrenar"].includes(x.actividad)).slice(-50).map(x => ({ ...x })) : []
   };
   // Munición del arma principal: solo puede haberse gastado (no hay compra de balas fuera del equipo).
   const arma = base.arma;
@@ -76,4 +81,17 @@ export function diferenciaInventario(ficha = [], actual = []) {
 /** Un final cierra la aventura (y el personaje sigue vivo) si no es definitivo ni continúa en otra escena. */
 export function cierraAventura(final) {
   return !!final && final.definitivo === false && !final.continuacion;
+}
+
+/** Muerte definitiva registrada en la ficha (solo en aventuras oficiales). El personaje sigue en la biblioteca como
+ *  fallecido, pero no puede iniciar aventuras. «Parecía que había muerto» (1 PE, CAP02/CAP03) no llega aquí: deja al
+ *  personaje inconsciente y estabilizado, no muerto. */
+export function normalizarFallecido(f) {
+  if (!f || typeof f !== "object") return null;
+  const texto = (v, n) => typeof v === "string" ? v.slice(0, n) : null;
+  return { fecha: texto(f.fecha, 40) ?? "", modulo: texto(f.modulo, 60), escena: texto(f.escena, 80) };
+}
+
+export function puedeIniciarAventura(personaje) {
+  return !personaje?.fallecido;
 }

@@ -46,11 +46,13 @@ export function adaptarClip(clip, escala) {
  * @param {object} deps.THREE            three.js (necesita AnimationMixer y LoopOnce/LoopRepeat)
  * @param {Function} deps.GLTFLoader     clase GLTFLoader de la misma versión de three
  * @param {object} [deps.SkeletonUtils]  con clone(); sin él rige el contrato de figura sencilla
+ * @param {object} [deps.meshoptDecoder] MeshoptDecoder para GLB con EXT_meshopt_compression
  * @param {string} [deps.base]           URL base de assets/3d/ (termina en /)
  * @param {Function} [deps.leerJson]     url → Promise<objeto>; por defecto fetch()
  */
-export function crearBibliotecaModelos({ THREE, GLTFLoader, SkeletonUtils = null, base = 'assets/3d/', leerJson = null }) {
+export function crearBibliotecaModelos({ THREE, GLTFLoader, SkeletonUtils = null, base = 'assets/3d/', leerJson = null, meshoptDecoder = null }) {
   const loader = new GLTFLoader();
+  if (meshoptDecoder && loader.setMeshoptDecoder) loader.setMeshoptDecoder(meshoptDecoder);
   const cargarGltf = url => new Promise((resolve, reject) => loader.load(base + url, resolve, undefined, reject));
   const json = leerJson ?? (url => fetch(base + url).then(r => { if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`); return r.json(); }));
   const modelos = new Map();     // url → Promise<gltf>

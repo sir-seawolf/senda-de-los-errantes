@@ -3,6 +3,9 @@ import { manifiestoActivo, rutaDeManifiesto, rutaAsset } from "../engine/moduleL
 import { normalizeCharacter, desdeExportFichaAutocalculada } from "../data/adapters/characterImport.js";
 import { listarPersonajesImportados, guardarPersonajeImportado, eliminarPersonajeImportado, renombrarPersonajeImportado, serializarPersonajeImportado } from "../data/characterVault.js";
 import { conApariencia } from "../data/aparienciaStore.js";
+import { puedeIniciarAventura } from "../data/continuidad.js";
+import { leerFondo, moverFondo } from "../data/fondoComun.js";
+import { aplicarInterludio, puedeHacerInterludio } from "../data/interludio.js";
 import { reglasDeAspecto } from "../data/apariencia.js";
 import { figuraDe } from "../ui/personaje/figuraCache.js";
 
@@ -37,6 +40,21 @@ function textoContinuidad(p) {
   const v = c.vidaActual; // mismos tramos que nivelHeridaDe (CAP03): Sano, Herido, Tullido
   const herido = v.sano === 0 && v.herido === 0 && v.tullido < n.tullido ? "Tullido" : v.sano === 0 ? "Herido" : "Sano";
   return `${c.aventuras} aventura${c.aventuras === 1 ? "" : "s"} · ${herido} · PE ${c.puntosEpicos}/${p.puntosEpicos}`;
+}
+
+// Fondo común (src/data/fondoComun.js): solo aparece cuando un grupo ya ha cerrado alguna aventura oficial.
+// Cada reparto o aportación es un movimiento explícito; nada se reparte solo.
+function panelFondo(importados) {
+  const fondo = leerFondo();
+  const vivos = importados.filter(p => p.continuidad && !p.fallecido);
+  if (!fondo.movimientos.length || !vivos.length) return "";
+  return `<form class="fondo-comun" id="form-fondo" onsubmit="return false">
+      <div><strong>Fondo común del grupo</strong> <span>${fondo.saldo} PC</span></div>
+      <label>Personaje <select name="personaje">${vivos.map(p => `<option value="${escaparHtml(p.id)}">${escaparHtml(p.nombre)}</option>`).join("")}</select></label>
+      <label>Importe <input name="importe" type="number" min="1" step="1" required></label>
+      <button type="button" data-fondo="repartir">Repartir</button><button type="button" data-fondo="aportar">Aportar</button>
+      <p id="estado-fondo" role="status" aria-live="polite"></p>
+    </form>`;
 }
 
 export function montarMenu(container) {
@@ -123,13 +141,13 @@ async function montarSeleccion(container) {
     </div>` : ""}
     <div class="seleccion-grid">
       ${personajes.map(p => `
-        <article class="card-pj-wrap">
-        <button class="card-pj" type="button" data-id="${escaparHtml(p.id)}" aria-label="Jugar con ${escaparHtml(p.nombre)}">
+        <article class="card-pj-wrap${p.fallecido ? " card-pj-fallecido" : ""}">
+        <button class="card-pj" type="button" data-id="${escaparHtml(p.id)}" ${p.fallecido ? `disabled aria-label="${escaparHtml(p.nombre)} ha fallecido"` : `aria-label="Jugar con ${escaparHtml(p.nombre)}"`}>
           <span class="cp-retrato" aria-hidden="true"><span class="cp-retrato-iniciales">${escaparHtml(inicialesDe(p.nombre))}</span>${(() => { const r = figuraDe(p.id)?.retrato ?? (p.retrato ? rutaAsset(p.retrato) : ""); return r ? `<img src="${escaparHtml(r)}" alt="">` : ""; })()}</span>
           <span class="cp-identidad"><span class="cp-nombre">${escaparHtml(p.nombre)}</span>${p.origen === "importado" ? `<span class="cp-origen">Guardado</span>` : ""}</span>
           <span class="cp-rol">${escaparHtml(p.rol)}</span>
           ${p.fortaleza ? `<span class="cp-fortaleza">${escaparHtml(p.fortaleza)}</span>` : ""}
-          ${p.continuidad ? `<span class="cp-continuidad">${escaparHtml(textoContinuidad(p))}</span>` : ""}
+          ${p.fallecido ? `<span class="cp-fallecido">Fallecido${p.fallecido.modulo ? ` · ${escaparHtml(p.fallecido.modulo)}` : ""}</span>` : p.continuidad ? `<span class="cp-continuidad">${escaparHtml(textoContinuidad(p))}</span>` : ""}
         </button>
         ${reglasDeAspecto(p).humano ? `<div class="acciones-pj acciones-aspecto"><button type="button" data-aspecto-id="${escaparHtml(p.id)}" aria-label="Aspecto de ${escaparHtml(p.nombre)}">Aspecto</button></div>` : ""}
         ${p.origen === "importado" ? `<div class="acciones-pj">
@@ -137,12 +155,24 @@ async function montarSeleccion(container) {
           <button type="button" data-rename-id="${escaparHtml(p.id)}">Renombrar</button>
           <button class="btn-eliminar-pj" type="button" data-delete-id="${escaparHtml(p.id)}" data-delete-name="${escaparHtml(p.nombre)}" aria-label="Eliminar a ${escaparHtml(p.nombre)} de la biblioteca">Eliminar</button>
         </div>
+        ${puedeHacerInterludio(p) ? `<details class="interludio-pj"><summary>Interludio (tiempo muerto)</summary>
+          <form data-interludio-form="${escaparHtml(p.id)}">
+            <label>Actividad <select name="actividad"><option value="recuperar">Recuperar heridas</option><option value="entrenar">Entrenamiento colectivo (1 semana)</option></select></label>
+            <label>Semanas <input name="semanas" type="number" min="1" max="52" value="1"></label>
+            <label><input name="atencionMedica" type="checkbox"> Con atención médica</label>
+            <label>Habilidad <select name="habilidad">${Object.keys(p.habilidades ?? {}).sort().map(h => `<option>${escaparHtml(h)}</option>`).join("")}</select></label>
+            <label>Programa <input name="programa" maxlength="80" placeholder="Curso, instructor o contenido"></label>
+            <label>Coste de vida por semana (PC) <input name="costeVidaSemana" type="number" min="0" value="0"></label>
+            <button type="submit">Pasar el tiempo</button>
+            <p class="interludio-estado" role="status" aria-live="polite"></p>
+          </form></details>` : ""}
         <form class="renombrar-pj" data-rename-form="${escaparHtml(p.id)}" hidden>
           <label>Nombre nuevo<input name="nombre" value="${escaparHtml(p.nombre)}" maxlength="80" required></label>
           <button type="submit">Guardar</button><button type="button" data-cancel-rename>Cancelar</button>
         </form>` : ""}
         </article>`).join("")}
     </div>
+    ${panelFondo(importados)}
     <button class="btn-menu" id="btn-volver" style="width:320px;margin-top:10px">Volver</button>
   `;
   container.innerHTML = "";
@@ -156,6 +186,7 @@ async function montarSeleccion(container) {
 
   wrap.querySelectorAll(".card-pj").forEach(card => {
     card.addEventListener("click", () => {
+      if (!puedeIniciarAventura(personajes.find(p => p.id === card.dataset.id))) return;
       iniciarPartida(conApariencia(personajes), card.dataset.id);
       cambiarEscena(manifiestoActivo().startScene);
     });
@@ -215,6 +246,26 @@ async function montarSeleccion(container) {
       }
       montarSeleccion(container);
     });
+  });
+  // Interludio (src/data/interludio.js): un turno de tiempo muerto por semana y una actividad (CAP04d §2).
+  wrap.querySelectorAll("[data-interludio-form]").forEach(formulario => {
+    formulario.addEventListener("submit", event => {
+      event.preventDefault();
+      const d = new FormData(formulario);
+      const r = aplicarInterludio(formulario.dataset.interludioForm, { actividad: d.get("actividad"), semanas: +d.get("semanas"), atencionMedica: d.get("atencionMedica") === "on",
+        habilidad: d.get("habilidad"), programa: d.get("programa"), costeVidaSemana: +d.get("costeVidaSemana") });
+      if (r.ok) montarSeleccion(container);
+      else formulario.querySelector(".interludio-estado").textContent = `No se pudo: ${r.motivo}.`;
+    });
+  });
+  const formFondo = wrap.querySelector("#form-fondo");
+  formFondo?.addEventListener("click", event => {
+    const boton = event.target.closest("[data-fondo]");
+    if (!boton) return;
+    const datos = new FormData(formFondo), importe = Math.abs(Math.round(+datos.get("importe") || 0));
+    const r = moverFondo(String(datos.get("personaje")), boton.dataset.fondo === "repartir" ? importe : -importe);
+    if (r.ok) montarSeleccion(container);
+    else wrap.querySelector("#estado-fondo").textContent = `No se pudo: ${r.motivo}.`;
   });
   const inputImportar = wrap.querySelector("#input-importar-personaje");
   const estadoImportacion = wrap.querySelector("#estado-importacion");
