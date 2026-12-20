@@ -25,16 +25,16 @@
   },
   "armas": [
     {
-      "id": "subfusil",
-      "nombre": "Subfusil",
+      "id": "fusil",
+      "nombre": "Fusil",
       "tipo": "distancia",
       "habilidad": "distancia_media",
       "danio": 5,
       "pen": 1,
-      "alcance": 60,
+      "alcance": 150,
       "modos": [
-        "tiro",
-        "rafaga"
+        "rafaga",
+        "cargador"
       ],
       "cargador": 30,
       "reservas": 2,
@@ -53,11 +53,12 @@
   "origen": {
     "habilidades": "Predator MORT: distancia 35, arma CC 35, alerta 40, iniciativa 35",
     "blindaje": "Predator MORT: 3 en el canon (2 en la versión digital)",
-    "armas.subfusil.danio": "Predator MORT: subfusil daño 5 (Distancia Media)",
     "pvBase": "Inventado",
     "esquivar": "Inventado",
-    "armas.subfusil.pen": "Inventado",
-    "armas.subfusil.cargador": "Inventado",
-    "armas.culata": "Inventado"
+    "armas.culata": "Inventado",
+    "armas.fusil.danio": "Manual: arma mediana a distancia, daño 5, Cad 3/9 (CAP04d). Decisión de Miguel: los soldados llevan fusil",
+    "armas.fusil.pen": "Inventado",
+    "armas.fusil.alcance": "Inventado: 150 m, como el tirador",
+    "armas.fusil.cargador": "Inventado"
   }
 }

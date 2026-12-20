@@ -1,0 +1,3 @@
+Becky (vehiculos/becky.glb)
+Pieza propia según los conceptos de Miguel (img/concepto/becky_hoverbike_oasis.png). Geometría y texturas: JUEGO_QS/tools/build_becky.mjs.
+El fusil del montaje es el «rifle» de props/armas.glb (sus créditos en props/CREDITS.txt).

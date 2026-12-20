@@ -24,7 +24,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  var VERSION = '1.1.0';
+  var VERSION = '1.3.0';
 
   var DIFICULTADES = { muy_facil: 20, facil: 10, normal: 0, dificil: -10, muy_dificil: -20 };
   var PENALIZADOR_HERIDA = { sano: 0, herido: -10, tullido: -20 };
@@ -223,6 +223,123 @@
       iniciativa: ini, total: total, actuaciones: actuaciones };
   }
 
+  // =====================================================================================================
+  // CARGA E INVENTARIO POR VOLÚMENES (CAP02, «Carga»; decisión de Miguel del 17/12/2026)
+  //  - Sin penalización hasta (F+C)÷4 vol; −20 hasta (F+C)÷2, que es la capacidad máxima ordinaria. No hay tramo de −40
+  //    (los modificadores situacionales van de −20 a +20). Por encima, solo con implantes, servo u otros medios (extraMaxima).
+  //  - El −20 va a Iniciativa, Esquivar, Acrobacias, Proezas, Sigilo, Sin Armas y Arma CC; a otras, solo si la carga lo dificulta.
+  //  - Cuenta según dónde va: armadura puesta ×½; en la mano o en su funda ×1; colgado por fuera de la mochila ×1,5 (se usa sin
+  //    abrirla); dentro de la mochila ×1 una sola vez, más el volumen de la propia mochila. La capacidad de la mochila es lo que
+  //    cabe dentro, no lo que se puede cargar: no se suma a la carga ni se cuenta dos veces su contenido.
+  //  - Volúmenes de las tablas del manual: armas (CAP04d), armaduras por zona × 10 zonas (CAP03), equipo (CAP02).
+  // =====================================================================================================
+  var CARGA = { divisorLibre: 4, divisorMaxima: 2, penalizador: -20 };
+  var HABILIDADES_CARGA = ['Iniciativa', 'Esquivar', 'Acrobacias', 'Proezas', 'Sigilo', 'Sin Armas', 'Arma CC Corta', 'Arma CC Media', 'Arma CC Larga'];
+  var FACTOR_UBICACION = { puesta: 0.5, mano: 1, funda: 1, espalda: 1, colgado: 1.5, mochila: 1 };  // suelo, nave o en otro sitio: no cuenta
+  var ACCESO_DIRECTO = { puesta: true, mano: true, funda: true, espalda: false, colgado: true, mochila: false };
+  // En combate, sacar algo de la mochila cuesta una acción; fuera de combate no se cuentan acciones.
+  function accionParaSacar(obj, enCombate) { return enCombate && !ACCESO_DIRECTO[obj && obj.ubicacion] ? 'accion' : null; }
+  var VOLUMENES = {
+    arma: { cc_minuscula: 0.2, cc_corta: 1, cc_media: 2, cc_dos_manos: 3, dist_minuscula: 0.1, dist_pequena: 1, dist_mediana: 2, dist_grande: 3 }, // CAP04d
+    armadura: { ligera: 10, ligera_avanzada: 15, media: 20, pesada: 40, acorazada: 60, ablativa: 20 },  // CAP03: vol/zona × 10 zonas
+    armaduraZona: { ligera: 1, ligera_avanzada: 1.5, media: 2, pesada: 4, acorazada: 6, ablativa: 2 },
+    // Capacidad: CAP02 (Miguel, 17/12/2026). Volumen propio: 1 la pequeña (reglas 2013); 2 y 3 las otras son propuesta, no están en el manual.
+    mochila: { pequena: { vol: 1, capacidad: 5 }, mediana: { vol: 2, capacidad: 15 }, acampada: { vol: 3, capacidad: 30 } }
+  };
+  // Registrar a un caído: fuera de combate, libre; en combate, una acción completa a 1 m o menos (propuesta aceptada el 17/12/2026).
+  // Registrar a un caído. No es lo mismo con calma que en mitad del tiroteo: con prisa se pasan cosas por alto.
+  //  · con calma (fuera de combate): lo evidente y lo que está a la vista se coge; lo oculto pide tirada de Alerta con su dificultad.
+  //  · en combate (acción completa, a 1 m o menos): solo lo evidente sin tirada; lo que está a la vista, Alerta con −20 (prisa);
+  //    lo oculto no se encuentra con prisa, y una armadura no se quita en una acción.
+  // Visibilidad de cada pieza (la pone la ficha o catalogoEquipo.botinDe): 'evidente' (el arma que empuñaba), 'a_la_vista'
+  // (armas de repuesto, munición, dinero de los bolsillos), 'oculto' (lo que la ficha esconde, con su dificultad).
+  var REGISTRO = { accionEnCombate: 'completa', alcance: 1, habilidad: 'Alerta', prisa: -20 };
+  // modo: 'calma' | 'combate'. Devuelve cada pieza con acceso: 'directo' | 'tirada' (con modificador) | 'no' (y por qué).
+  function planRegistro(piezas, modo) {
+    var enCombate = modo === 'combate';
+    return (piezas || []).map(function (p) {
+      var v = p.visibilidad || 'a_la_vista', r = Object.assign({}, p, { visibilidad: v });
+      if (enCombate && p.lento) return Object.assign(r, { acceso: 'no', motivo: 'Quitársela a un caído lleva más de una acción: después del combate.' });
+      if (v === 'evidente') return Object.assign(r, { acceso: 'directo' });
+      if (v === 'oculto') {
+        if (enCombate) return Object.assign(r, { acceso: 'no', oculto: true, motivo: 'Con prisa no se encuentra lo que está escondido.' });
+        return Object.assign(r, { acceso: 'tirada', habilidad: REGISTRO.habilidad, modificador: p.dificultad || 0 });
+      }
+      return enCombate ? Object.assign(r, { acceso: 'tirada', habilidad: REGISTRO.habilidad, modificador: REGISTRO.prisa }) : Object.assign(r, { acceso: 'directo' });
+    });
+  }
+  // Lo que el jugador ve del plan: lo oculto no se anuncia (ni su nombre) hasta que se encuentra.
+  function vistaRegistro(plan) {
+    return plan.map(function (p) { return p.visibilidad === 'oculto' && !p.encontrado ? { acceso: p.acceso, oculto: true, nombre: 'Algo más, quizá', habilidad: p.habilidad, modificador: p.modificador, motivo: p.motivo } : p; });
+  }
+
+  // Un registro es una sola tirada de Alerta (si hace falta): `tirada` es el d100 y `alerta` la habilidad efectiva del que
+  // registra (con herida y carga ya aplicadas). Cada pieza que pedía tirada se compara con alerta + su modificador.
+  function resolverRegistro(plan, tirada, alerta) {
+    var r = { coger: [], pasadas: [], noDisponibles: [] };
+    (plan || []).forEach(function (p) {
+      if (p.acceso === 'directo') r.coger.push(p.idx);
+      else if (p.acceso === 'tirada' && tirada != null && interpretar(tirada, (alerta || 0) + (p.modificador || 0)).exito) r.coger.push(p.idx);
+      else if (p.acceso === 'tirada') r.pasadas.push(p.idx);
+      else r.noDisponibles.push(p.idx);
+    });
+    return r;
+  }
+  function necesitaTirada(plan) { return (plan || []).some(function (p) { return p.acceso === 'tirada'; }); }
+  function capacidadCarga(F, C, extraMaxima) {
+    var fc = (Number(F) || 0) + (Number(C) || 0);
+    return { libre: Math.ceil(fc / CARGA.divisorLibre), maxima: Math.ceil(fc / CARGA.divisorMaxima) + (Number(extraMaxima) || 0) };
+  }
+  function volumenQueCuenta(obj) {
+    var f = FACTOR_UBICACION[obj && obj.ubicacion]; if (f == null) return 0;
+    return (Number(obj.vol) || 0) * f;
+  }
+  function tramoCarga(total, cap) {
+    if (total <= cap.libre) return { tramo: 'libre', penalizador: 0 };
+    if (total <= cap.maxima) return { tramo: 'cargado', penalizador: CARGA.penalizador };
+    return { tramo: 'excedido', penalizador: CARGA.penalizador };
+  }
+  // objetos: [{ id, nombre, vol, ubicacion: 'puesta'|'mano'|'funda'|'espalda' (la mochila que llevas)|'colgado'|'mochila'|..., dentroDe?: id de la mochila (para 'mochila' y 'colgado'), capacidad?: si es una mochila }]
+  // Devuelve la carga total, el tramo y lo que no cuadra (mochilas llenas, objetos en una mochila que no se lleva, colgados sin mochila).
+  function evaluarCarga(objetos, F, C, op) {
+    op = op || {}; var cap = capacidadCarga(F, C, op.extraMaxima), lista = objetos || [], porId = {}, problemas = [], total = 0, mochilas = [];
+    lista.forEach(function (o) { if (o && o.id != null) porId[o.id] = o; });
+    var llevada = function (m) { return m && m.capacidad > 0 && FACTOR_UBICACION[m.ubicacion] != null && m.ubicacion !== 'mochila'; };
+    lista.forEach(function (o) {
+      if (!o) return;
+      if (o.capacidad > 0 && o.ubicacion === 'mochila') problemas.push({ tipo: 'mochila_en_mochila', id: o.id, texto: o.nombre + ': una mochila no va dentro de otra al cargar (se cuenta colgada o en la mano).' });
+      if (o.ubicacion === 'mochila' || o.ubicacion === 'colgado') { var m = porId[o.dentroDe]; if (!llevada(m)) problemas.push({ tipo: 'sin_mochila', id: o.id, texto: o.nombre + (o.ubicacion === 'colgado' ? ': para colgarlo hace falta llevar una mochila.' : ': está en una mochila que no llevas.') }); }
+      total += volumenQueCuenta(o);
+    });
+    lista.forEach(function (m) {
+      if (!llevada(m)) return; var dentro = 0, colgados = 0;
+      lista.forEach(function (o) { if (o && o.dentroDe === m.id) { if (o.ubicacion === 'mochila') dentro += Number(o.vol) || 0; else if (o.ubicacion === 'colgado') colgados += Number(o.vol) || 0; } });
+      mochilas.push({ id: m.id, nombre: m.nombre, capacidad: m.capacidad, ocupado: dentro, libre: m.capacidad - dentro, colgado: colgados });
+      if (dentro > m.capacidad + 1e-9) problemas.push({ tipo: 'mochila_llena', id: m.id, texto: m.nombre + ': lleva ' + dentro + ' vol dentro y solo caben ' + m.capacidad + '.' });
+    });
+    total = Math.round(total * 100) / 100; var t = tramoCarga(total, cap);
+    if (t.tramo === 'excedido') problemas.push({ tipo: 'excedido', texto: 'Carga ' + total + ' vol: por encima de la máxima ordinaria (' + cap.maxima + ').' });
+    return { total: total, libre: cap.libre, maxima: cap.maxima, tramo: t.tramo, penalizador: t.penalizador, mochilas: mochilas, problemas: problemas, valida: problemas.length === 0 };
+  }
+  function penalizadorCarga(habilidad, tramo, dificultaFisicamente) {
+    if (tramo !== 'cargado' && tramo !== 'excedido') return 0;
+    return (HABILIDADES_CARGA.indexOf(habilidad) >= 0 || dificultaFisicamente) ? CARGA.penalizador : 0;
+  }
+  // ¿Se puede coger o mover un objeto a esa ubicación? Prueba el inventario resultante entero (mochila, capacidad máxima).
+  function puedeLlevar(objetos, nuevo, F, C, op) {
+    var resto = (objetos || []).filter(function (o) { return !nuevo || o.id !== nuevo.id; });
+    return cambioPermitido(evaluarCarga(resto, F, C, op), evaluarCarga(resto.concat([nuevo]), F, C, op));
+  }
+  // Un cambio de inventario vale si no crea problemas que antes no había (dos evaluaciones de evaluarCarga).
+  function cambioPermitido(antes, despues) {
+    var nuevos = despues.problemas.filter(function (p) { return !antes.problemas.some(function (q) { return q.tipo === p.tipo && q.id === p.id; }); });
+    // Por encima de la máxima se puede soltar, pero no cargar más.
+    if (despues.tramo === 'excedido' && despues.total > antes.total && !nuevos.some(function (p) { return p.tipo === 'excedido'; }))
+      nuevos.push({ tipo: 'excedido', texto: 'Ya va por encima de su carga máxima (' + despues.maxima + '): no puede cargar más.' });
+    return { ok: nuevos.length === 0, motivos: nuevos.map(function (p) { return p.texto; }), carga: despues };
+  }
+  function accesoDirecto(obj) { return !!ACCESO_DIRECTO[obj && obj.ubicacion]; }
+
   return {
     VERSION: VERSION,
     DIFICULTADES: DIFICULTADES,
@@ -237,6 +354,8 @@
     interpretar: interpretar,
     costeDelFallo: costeDelFallo,
     tirar: tirar,
-    iniciativa: iniciativa
+    iniciativa: iniciativa,
+    CARGA: CARGA, HABILIDADES_CARGA: HABILIDADES_CARGA, FACTOR_UBICACION: FACTOR_UBICACION, VOLUMENES: VOLUMENES, REGISTRO: REGISTRO, planRegistro: planRegistro, vistaRegistro: vistaRegistro, resolverRegistro: resolverRegistro, necesitaTirada: necesitaTirada,
+    capacidadCarga: capacidadCarga, volumenQueCuenta: volumenQueCuenta, evaluarCarga: evaluarCarga, penalizadorCarga: penalizadorCarga, puedeLlevar: puedeLlevar, cambioPermitido: cambioPermitido, accesoDirecto: accesoDirecto, accionParaSacar: accionParaSacar
   };
 });

@@ -5,7 +5,24 @@
     "Walk_Limp_Loop": 0.97,
     "Jog_Fwd_Loop": 5.75,
     "Walk_Carry_Loop": 0.66,
-    "Crouch_Fwd_Loop": 0.72
+    "Crouch_Fwd_Loop": 0.72,
+    "Walk_Back_Loop": 1.05
+  },
+  "desplazamiento": {
+    "Roll": {
+      "metros": 5.09,
+      "segundos": 1.467,
+      "m_s": 3.47,
+      "nota": "voltereta hacia delante, medida en Roll_RM (root motion); Roll anda en el sitio"
+    },
+    "Sword_Attack": {
+      "metros": 1.5,
+      "segundos": 1.533,
+      "nota": "estocada con paso adelante, medida en Sword_Attack_RM"
+    },
+    "Walk_Back_Loop": {
+      "nota": "derivado: Walk_Loop al revés; se mueve hacia atrás (−Z del personaje) a la velocidad indicada"
+    }
   },
   "por_modelo_m_s": {
     "kais": {
@@ -13,70 +30,80 @@
       "Walk_Limp_Loop": 0.73,
       "Jog_Fwd_Loop": 4.32,
       "Walk_Carry_Loop": 0.5,
-      "Crouch_Fwd_Loop": 0.54
+      "Crouch_Fwd_Loop": 0.54,
+      "Walk_Back_Loop": 0.79
     },
     "soldado_prueba": {
       "Walk_Loop": 1.09,
       "Walk_Limp_Loop": 1,
       "Jog_Fwd_Loop": 5.95,
       "Walk_Carry_Loop": 0.68,
-      "Crouch_Fwd_Loop": 0.75
+      "Crouch_Fwd_Loop": 0.75,
+      "Walk_Back_Loop": 1.09
     },
     "civil_hombre_1": {
       "Walk_Loop": 1.05,
       "Walk_Limp_Loop": 0.97,
       "Jog_Fwd_Loop": 5.75,
       "Walk_Carry_Loop": 0.66,
-      "Crouch_Fwd_Loop": 0.72
+      "Crouch_Fwd_Loop": 0.72,
+      "Walk_Back_Loop": 1.05
     },
     "civil_hombre_2": {
       "Walk_Loop": 1.03,
       "Walk_Limp_Loop": 0.95,
       "Jog_Fwd_Loop": 5.63,
       "Walk_Carry_Loop": 0.65,
-      "Crouch_Fwd_Loop": 0.71
+      "Crouch_Fwd_Loop": 0.71,
+      "Walk_Back_Loop": 1.03
     },
     "civil_mujer_1": {
       "Walk_Loop": 1.01,
       "Walk_Limp_Loop": 0.93,
       "Jog_Fwd_Loop": 5.51,
       "Walk_Carry_Loop": 0.63,
-      "Crouch_Fwd_Loop": 0.69
+      "Crouch_Fwd_Loop": 0.69,
+      "Walk_Back_Loop": 1.01
     },
     "civil_mujer_2": {
       "Walk_Loop": 0.97,
       "Walk_Limp_Loop": 0.9,
       "Jog_Fwd_Loop": 5.31,
       "Walk_Carry_Loop": 0.61,
-      "Crouch_Fwd_Loop": 0.66
+      "Crouch_Fwd_Loop": 0.66,
+      "Walk_Back_Loop": 0.97
     },
     "totovia": {
       "Walk_Loop": 1.04,
       "Walk_Limp_Loop": 0.96,
       "Jog_Fwd_Loop": 5.71,
       "Walk_Carry_Loop": 0.66,
-      "Crouch_Fwd_Loop": 0.71
+      "Crouch_Fwd_Loop": 0.71,
+      "Walk_Back_Loop": 1.04
     },
     "hacedor_oasis": {
       "Walk_Loop": 1.12,
       "Walk_Limp_Loop": 1.03,
       "Jog_Fwd_Loop": 6.11,
       "Walk_Carry_Loop": 0.7,
-      "Crouch_Fwd_Loop": 0.77
+      "Crouch_Fwd_Loop": 0.77,
+      "Walk_Back_Loop": 1.12
     },
     "hacedor_caras": {
       "Walk_Loop": 1.12,
       "Walk_Limp_Loop": 1.03,
       "Jog_Fwd_Loop": 6.11,
       "Walk_Carry_Loop": 0.7,
-      "Crouch_Fwd_Loop": 0.77
+      "Crouch_Fwd_Loop": 0.77,
+      "Walk_Back_Loop": 1.12
     },
     "crix": {
-      "Walk_Loop": 1.05,
-      "Walk_Limp_Loop": 0.97,
-      "Jog_Fwd_Loop": 5.75,
-      "Walk_Carry_Loop": 0.66,
-      "Crouch_Fwd_Loop": 0.72
+      "Walk_Loop": 1.07,
+      "Walk_Limp_Loop": 0.99,
+      "Jog_Fwd_Loop": 5.84,
+      "Walk_Carry_Loop": 0.67,
+      "Crouch_Fwd_Loop": 0.73,
+      "Walk_Back_Loop": 1.07
     }
   }
 }
