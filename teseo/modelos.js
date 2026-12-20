@@ -23,7 +23,21 @@
   function cargar(url,ms){ if(cache[url]) return cache[url];
     return cache[url]=enIndice(url).then(si=>!si?null:Promise.race([ Promise.all([cargarLibs(),cargarMeshopt()]).then(([,dec])=>new Promise((ok,ko)=>{ const L=new THREE.GLTFLoader(); if(dec&&L.setMeshoptDecoder) L.setMeshoptDecoder(dec); L.load(url,ok,undefined,ko); })), new Promise(ok=>setTimeout(()=>ok(null),ms||4000)) ])
       ).then(g=>g||null).catch(e=>{ console.info('Modelo opcional no disponible, sigo con la figura sencilla:',url); return null; }); }
-  function bucle(){ if(reloj) return; reloj=new THREE.Clock(); const f=()=>{ const dt=Math.min(0.05,reloj.getDelta()); vivos.forEach(v=>v.mixer.update(dt)); requestAnimationFrame(f); }; requestAnimationFrame(f); }
+  function bucle(){ if(reloj) return; reloj=new THREE.Clock(); const f=()=>{ const dt=Math.min(0.05,reloj.getDelta()); vivos.forEach(v=>{ v.mixer.update(dt); if(v.mira) mirarPaso(v,dt); }); requestAnimationFrame(f); }; requestAnimationFrame(f); }
+  /* mirar(G, objetivo|null, {max, vel}): la cabeza (y algo el cuello) se vuelve hacia un Object3D, un Vector3 o una función que lo da; se suma a la animación
+     después del mezclador, con límite de giro y entrada/salida suaves. Solo presentación: no mueve la figura ni toca la lógica. null = deja de mirar. */
+  const _v=new THREE.Vector3(), _w=new THREE.Vector3(), _f=new THREE.Vector3(), _q=new THREE.Quaternion(), _qp=new THREE.Quaternion(), _qd=new THREE.Quaternion(), _id=new THREE.Quaternion();
+  function huesos(d){ if(d._hh!==undefined) return d._hh; let h=d.m.getObjectByName('Head')||null, n=d.m.getObjectByName('neck_01')||d.m.getObjectByName('Neck')||null;
+    if(!h) d.m.traverse(o=>{ if(!h&&o.isBone&&/head/i.test(o.name)&&!/end|top|_end/i.test(o.name)) h=o; }); if(h&&!n&&h.parent&&h.parent.isBone) n=h.parent;
+    d._hh=h?{h,n,qh:h.quaternion.clone(),qn:n?n.quaternion.clone():null,uh:new THREE.Quaternion(),un:new THREE.Quaternion()}:null; return d._hh; }
+  function girar(b,frac,qd,base,ult){ if(b.quaternion.equals(ult)) b.quaternion.copy(base); else base.copy(b.quaternion); /* si el mezclador no anima este hueso, se parte de su pose y no se acumula */
+    _q.copy(_id).slerp(qd,frac); b.parent.getWorldQuaternion(_qp); const qw=b.getWorldQuaternion(new THREE.Quaternion()); qw.premultiply(_q); b.quaternion.copy(_qp.invert().multiply(qw)); ult.copy(b.quaternion); }
+  function mirarPaso(d,dt){ const M=d.mira, H=huesos(d); if(!H) return; const quiere=!!M.obj&&M.activa; M.w+=((quiere?1:0)-M.w)*Math.min(1,dt*(M.vel||3)); if(M.w<0.01&&!quiere){ d.mira=null; return; }
+    const o=M.obj; let t=null; if(quiere){ t=typeof o==='function'?o():o; if(t&&t.isObject3D) t=t.getWorldPosition(_w); if(t&&t.x==null&&Array.isArray(t)) t=_w.set(t[0],t[1],t[2]); } if(quiere&&!t) return; if(t) M.ult=(M.ult||new THREE.Vector3()).copy(t); else if(!M.ult) return;
+    d.m.updateMatrixWorld(true); H.h.getWorldPosition(_v); const dir=_w.copy(M.ult).sub(_v); if(dir.lengthSq()<1e-4) return; dir.normalize(); const G=d.g||d.m; G.getWorldQuaternion(_qp); _f.set(0,0,-1).applyQuaternion(_qp); /* las figuras de teseo/ miran a −Z */
+    _qd.setFromUnitVectors(_f,dir); let ang=2*Math.acos(Math.min(1,Math.abs(_qd.w))); const max=M.max||1.05; if(ang>max) _qd.copy(_id).slerp(_qd,max/ang);
+    if(H.n) girar(H.n,0.35*M.w,_qd,H.qn,H.un); girar(H.h,(H.n?0.65:1)*M.w,_qd,H.qh,H.uh); }
+  function mirar(G,obj,o){ const d=G&&G.userData.modelo; if(!d) return false; o=o||{}; if(!d.mira) d.mira={w:0}; d.mira.obj=obj; d.mira.activa=!!obj; d.mira.max=o.max; d.mira.vel=o.vel; d.g=G; return true; }
   // con esqueleto hace falta SkeletonUtils para que cada copia tenga sus propios huesos; si no está, solo se usa el original una vez
   // y las demás copias se quedan con la figura sencilla (mejor eso que dos figuras compartiendo huesos)
   function clonar(sc){ let skinned=false; sc.traverse(o=>{ if(o.isSkinnedMesh) skinned=true; }); if(!skinned) return sc.clone(true);
@@ -70,5 +84,5 @@
       const ac=d&&d.acc[clip]; if(ac) ac.timeScale=vel/nat; /* las piernas al ritmo del avance */
       if(s>=tot){ fin=true; if(ac) ac.timeScale=1; anim(G,o.alFinal||'Idle_Loop'); } return fin; } };
     return R; }
-  window.SENDA_MODELO={poner,anim,ojos:verOjos,paneles,cargar,tinte,skin,biblioteca,ruta,PASO};
+  window.SENDA_MODELO={poner,anim,ojos:verOjos,paneles,cargar,tinte,skin,biblioteca,ruta,mirar,PASO};
 })();

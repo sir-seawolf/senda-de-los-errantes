@@ -926,9 +926,16 @@ const CAP5=(()=>{ const G=new THREE.Group(); scene.add(G); const dk=cm(0x2a2218)
         if(t>=34.5&&!m.mesa){ m.mesa=1; HAC.rotation.y=Math.atan2(-(MESAP.position.x-HAC.position.x),-(MESAP.position.z-HAC.position.z)); an(HAC,'PickUp_Table'); }
         if(t>=37.2&&!m.coge){ m.coge=1; HAC.add(MOCH); MOCH.position.set(0,1.28,0.2); MOCH.rotation.set(0,0,0); MESAP.userData.bk.visible=false; MESAP.userData.cr.forEach(c=>c.visible=false); }
         if(t>=42.5&&!m._r&&window.SENDA_MODELO&&SENDA_MODELO.ruta){ m._r=SENDA_MODELO.ruta(HAC,[[HAC.position.x,HAC.position.z],[74,68.5],[82,74]],{anim:'Walk_Loop',altura:1.87}); } if(m._r) m._r.paso(dt); },
+      atencion(ve,pl,tr){ /* miradas: todos atienden a lo que enseña el plano; quien sale en él mira a quien tiene más cerca */
+        if(!window.SENDA_MODELO||!SENDA_MODELO.mirar) return; const F={hacedor:HAC,totovia:TOT,isthar:IST,miguel_jr:MJ}, vis=Object.entries(F).filter(([,g])=>g.visible&&g.userData.modelo);
+        const cabeza=g=>()=>{ const p=g.position; return [p.x,p.y+(/Sit|Crouch|Kneel|Fixing|LayTo/.test((g.userData.modelo&&g.userData.modelo.actual)||'')?1.05:1.62),p.z]; };
+        vis.forEach(([k,g])=>{ let obj=null; if(ve&&ve.personaje&&ve.personaje!==k&&F[ve.personaje]&&F[ve.personaje].visible) obj=cabeza(F[ve.personaje]);
+          else if(ve&&ve.personaje===k){ const o=vis.filter(([k2])=>k2!==k).sort((a,b)=>a[1].position.distanceTo(g.position)-b[1].position.distanceTo(g.position))[0]; obj=o&&o[1].position.distanceTo(g.position)<6?cabeza(o[1]):null; }
+          else if(ve&&ve.objeto){ obj=()=>{ const d=this.diana?this.diana(ve):null; return d?[d.x,d.y,d.z]:null; }; }
+          SENDA_MODELO.mirar(g,obj,{max:1.05,vel:2.5}); }); },
       diana(v){ if(M5&&v.objeto==='mesa con provisiones y botiquín') return {x:MESAP.position.x,y:0.9,z:MESAP.position.z}; return E0.diana(v); },
       anim(q,n){ if(M5&&q==='hacedor'&&(M5.mesa||M5._r)) return; return E0.anim(q,n); },
-      salir(){ E0.salir(); callarSil(); if(M5) luzAtardecer(false); M5=null; ultimaPeli=false; MESAP.visible=false; FLASH.intensity=0; DOMO.visible=false; LUZMET.intensity=0; humo.forEach(h=>{ h.visible=true; h.material.color.setHex(0x8a8a86); }); humoFog(false); HALO.visible=false; met.scale.setScalar(1); if(MOCH.parent!==MESAP) MESAP.add(MOCH); }
+      salir(){ if(window.SENDA_MODELO&&SENDA_MODELO.mirar) [HAC,TOT,IST,MJ].forEach(g=>SENDA_MODELO.mirar(g,null)); E0.salir(); callarSil(); if(M5) luzAtardecer(false); M5=null; ultimaPeli=false; MESAP.visible=false; FLASH.intensity=0; DOMO.visible=false; LUZMET.intensity=0; humo.forEach(h=>{ h.visible=true; h.material.color.setHex(0x8a8a86); }); humoFog(false); HALO.visible=false; met.scale.setScalar(1); if(MOCH.parent!==MESAP) MESAP.add(MOCH); }
     });
   }
   return {G};

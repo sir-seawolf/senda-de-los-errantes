@@ -87,7 +87,7 @@ body.pelij .card,body.pelij #avP{display:none!important}
   const ALT={general:1.9,medio:1.55,primer_plano:0,detalle:0.45,travelling:1.6,subjetivo:0};
   const BAJA={general:0.55,medio:0.22,primer_plano:0.06,detalle:0,travelling:0.3}; /* cuánto por debajo de los ojos se apunta: así los ojos quedan en el tercio de arriba */
   function fijar(P,d,ve,per){ P.d0=[d.x,d.y,d.z]; P.ve=ve; P.per=per; P.sh=[0,0,0]; P.mh=[0,0,0]; PL=P; ultCorte=t; E().camara(P.de,P.mira); }
-  function encuadre(p,tr,forzar){ const e=E(); if(!p||!e.diana||!e.camara){ PL=null; return; }
+  function encuadre(p,tr,forzar){ const e=E(); if(!p||!e.diana||!e.camara){ PL=null; return; } try{ e.atencion&&e.atencion(p.ve||null,p,tr); }catch(er){} /* la escena puede hacer que los personajes atiendan a lo que enseña el plano */
     const nuevoTr=!!tr&&tr.id!==trPL; if(nuevoTr){ trPL=tr.id; lado=Math.random()<0.5?1:-1; PL=null; }
     const d=e.diana(p.ve||{}); if(p.quien&&p.animacion&&e.anim){ try{ e.anim(p.quien,p.animacion); }catch(_){} } if(!d){ PL=null; return; }
     let tipo=p.tipo||'medio'; const esPer=!!(p.ve&&p.ve.personaje), cara=esPer?(d.alto||1.6)*0.93:0;
