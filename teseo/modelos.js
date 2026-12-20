@@ -13,11 +13,15 @@
   const cache={}, vivos=[]; let reloj=null;
   const script=src=>new Promise((ok,ko)=>{ const s=document.createElement('script'); s.src=src; s.onload=ok; s.onerror=ko; document.head.appendChild(s); });
   let libs=null; const cargarLibs=()=>libs||(libs=(THREE.GLTFLoader?Promise.resolve():script(CDN+'loaders/GLTFLoader.js')).then(()=>THREE.SkeletonUtils?0:script(CDN+'utils/SkeletonUtils.js').catch(()=>0)));
+  // GLB con EXT_meshopt_compression (JUEGO_QS/tools/comprimir_meshopt.mjs): decodificador de meshoptimizer (MIT) en vendor/.
+  // Sin él, un modelo comprimido no carga y queda la figura sencilla, como con cualquier modelo opcional.
+  const AQUI=(document.currentScript&&document.currentScript.src)||location.href;
+  let meshopt=null; const cargarMeshopt=()=>meshopt||(meshopt=import(new URL('vendor/meshopt_decoder.module.js',AQUI).href).then(m=>m.MeshoptDecoder.ready.then(()=>m.MeshoptDecoder)).catch(()=>null));
   // solo se pide un GLB si figura en modelos/indice.json (así no aparecen 404 en la consola cuando aún no existe)
   let indice=null; const enIndice=url=>(indice||(indice=fetch('modelos/indice.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{modelos:[]}).catch(()=>({modelos:[]}))))
     .then(j=>(j.modelos||[]).some(m=>url.endsWith('/'+(m.archivo||m))));
   function cargar(url,ms){ if(cache[url]) return cache[url];
-    return cache[url]=enIndice(url).then(si=>!si?null:Promise.race([ cargarLibs().then(()=>new Promise((ok,ko)=>new THREE.GLTFLoader().load(url,ok,undefined,ko))), new Promise(ok=>setTimeout(()=>ok(null),ms||4000)) ])
+    return cache[url]=enIndice(url).then(si=>!si?null:Promise.race([ Promise.all([cargarLibs(),cargarMeshopt()]).then(([,dec])=>new Promise((ok,ko)=>{ const L=new THREE.GLTFLoader(); if(dec&&L.setMeshoptDecoder) L.setMeshoptDecoder(dec); L.load(url,ok,undefined,ko); })), new Promise(ok=>setTimeout(()=>ok(null),ms||4000)) ])
       ).then(g=>g||null).catch(e=>{ console.info('Modelo opcional no disponible, sigo con la figura sencilla:',url); return null; }); }
   function bucle(){ if(reloj) return; reloj=new THREE.Clock(); const f=()=>{ const dt=Math.min(0.05,reloj.getDelta()); vivos.forEach(v=>v.mixer.update(dt)); requestAnimationFrame(f); }; requestAnimationFrame(f); }
   // con esqueleto hace falta SkeletonUtils para que cada copia tenga sus propios huesos; si no está, solo se usa el original una vez
