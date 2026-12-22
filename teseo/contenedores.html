@@ -71,7 +71,7 @@ const hemi=new THREE.HemisphereLight(0x6a5aa8,0x2a2028,0.6); scene.add(hemi);
 const sky=new THREE.DirectionalLight(0xc8a0ff,0.25); sky.position.set(-20,60,30); scene.add(sky);
 // dos horas: anochecer (último sol entre las torres, bruma rosada) y noche cerrada
 const HORAS={anochecer:{cielo:['#c8a088','#7a6670','#2e2c3a'],fog:0x5a5560,dens:0.016,hemi:[0xe8ccb4,0.8],sol:[0xffb070,0.7],win:0.55,nubes:0.5,luzN:'#c89080',est:0.12},
-  noche:{cielo:['#2c2e36','#17181e','#0a0a0e'],fog:0x1d1e25,dens:0.022,hemi:[0x5c6478,0.6],sol:[0xb0b8d0,0.4],win:0.8,nubes:0.6,luzN:'#6a4a62',est:0.45,luna:true}}; /* cielo de lluvia gris (ficha de Oasis): las luces cálidas y los neones destacan sobre él; las nubes bajas, apenas teñidas por el neón */
+  noche:{cielo:['#2a1a34','#140e26','#08060f'],fog:0x1a1428,dens:0.022,hemi:[0x6a5aa8,0.6],sol:[0xc8a0ff,0.42],win:0.8,nubes:0.6,luzN:'#9a3f86',est:0.45,luna:true}}; /* noche: violeta oscuro canónico (ESTILO.md), escena por defecto; anochecer: gris de lluvia apagado (ficha de Oasis), sin el rosa que lo inundaba todo */
 const skyM=new THREE.MeshBasicMaterial({side:THREE.BackSide,fog:false}), skyDome=new THREE.Mesh(new THREE.SphereGeometry(380,24,16),skyM); scene.add(skyDome);
 let HORA='noche';
 let SEED=11; const rnd=()=>{ SEED=(SEED*16807)%2147483647; return SEED/2147483647; };
@@ -615,7 +615,7 @@ function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt; i
   HOVER.forEach(h=>{ const u=h.userData; u.x+=u.v*dt; if(u.x>130) u.x=-30; if(u.x<-30) u.x=130; h.position.set(u.x,u.y+Math.sin(t0+u.z)*0.2,u.z); h.rotation.y=u.v>0?0:Math.PI; });
   skyDome.position.set(px,0,pz);
   trail(); holdT-=dt; city(dt); ui(); if((mapT+=dt)>0.15){ mapT=0; drawMap(); } ren.render(scene,cam); requestAnimationFrame(loop); }
-HORA='anochecer'; document.getElementById('load').remove(); startEp(location.hash==='#taller'?2:1);
+/* se entra de noche (ESTILO.md: violeta oscuro de base); el botón de la hora sigue dando el anochecer */ document.getElementById('load').remove(); startEp(location.hash==='#taller'?2:1);
 // figura GLB opcional de Kais (si no está o no carga, se queda la sencilla)
 // objetos del catálogo QS (oasis.glb): cajas apiladas que tapan los huecos entre fachadas y bidones junto a los puestos y el control
 addEventListener('load',()=>{ if(!window.SENDA_PROPS) return; const put=(n,x,y,z,ry)=>SENDA_PROPS.poner('oasis',n,x,y,z,ry,{par:grp,solido:y<0.1?obst:null});
