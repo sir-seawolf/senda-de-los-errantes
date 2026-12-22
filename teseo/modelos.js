@@ -73,7 +73,22 @@
   // La biblioteca anda «en el sitio»; el pie de apoyo retrocede a ~1,05 m/s en Walk_Loop (esqueleto de referencia).
   // ruta(G,[[x,z],…],{duracion?, vel?, anim?, alFinal?, altura?, y?(x,z)}) → {paso(dt) → true al llegar, total, vel}
   const PASO={Walk_Loop:1.05,Walk_Limp_Loop:0.97,Walk_Carry_Loop:0.66,Crouch_Fwd_Loop:0.72,Jog_Fwd_Loop:5.75}; /* modelos/velocidades.json (medido por la línea de personajes); se escala por la altura del modelo */
-  function ruta(G,pts,o){ o=o||{}; const seg=[]; let tot=0; for(let i=1;i<pts.length;i++){ const l=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]); seg.push(l); tot+=l; }
+  /* rodeos (colisiones): la página da su escena con SENDA_MODELO.colisiones(scene) y cada ruta, al crearse, mira con rayos (rodillas y pecho, centro y hombros)
+     si algo fijo se cruza en un tramo (un poste, una mesa, una pared) y mete un desvío por el lado libre. Sin escena, o con {evitar:false}, la ruta va recta */
+  let COLR=null, COLL=null, COLT=0; const RC=new THREE.Raycaster();
+  function colisiones(r){ COLR=r||null; COLL=null; }
+  function fijos(){ if(COLL&&performance.now()-COLT<5000) return COLL; COLT=performance.now(); COLL=[]; /* se rehace cada 5 s: los props llegan tarde */ if(COLR) COLR.traverse(n=>{ if(n.isMesh&&!n.isSkinnedMesh&&!(n.userData&&n.userData.sinColision)) COLL.push(n); }); return COLL; }
+  function vale(n,G,ign){ if(n.material&&n.material.transparent&&n.material.opacity<0.6) return false; for(let q=n;q;q=q.parent){ if(!q.visible||q===G||(q.userData&&(q.userData.modelo||q.userData.rig||q.userData.sinColision))||(ign&&ign.includes(q))) return false; } return true; }
+  function choque(a,b,y,G,ign){ const dx=b[0]-a[0], dz=b[1]-a[1], L=Math.hypot(dx,dz); if(L<0.05) return null; const ux=dx/L, uz=dz/L, L2=fijos(); let best=null;
+    for(const h of [0.45,1.1]) for(const k of [-0.28,0,0.28]){ RC.set(new THREE.Vector3(a[0]-uz*k,y+h,a[1]+ux*k),new THREE.Vector3(ux,0,uz)); RC.far=L; let hs=[]; try{ hs=RC.intersectObjects(L2,false); }catch(e){ return null; }
+      const x=hs.find(q=>q.distance>0.05&&vale(q.object,G,ign)); if(x&&(!best||x.distance<best)) best=x.distance; }
+    return best==null?null:{d:best,ux,uz}; }
+  function planear(pts,G,o){ if(!COLR||o.evitar===false||pts.length<2) return pts; const y=G.position.y||0, ign=o.ignorar||null, out=[pts[0]];
+    const tramo=(a,b,n)=>{ const h=choque(a,b,y,G,ign); if(!h||n>3){ out.push(b); return; } const c=[a[0]+h.ux*Math.max(0,h.d-0.2),a[1]+h.uz*Math.max(0,h.d-0.2)]; let alt=null;
+      for(const s of [0.9,1.5,2.2,3.0]){ for(const sd of [1,-1]){ const w=[c[0]-h.uz*s*sd,c[1]+h.ux*s*sd]; if(choque(a,w,y,G,ign)) continue; if(!choque(w,b,y,G,ign)){ out.push(w); out.push(b); return; } if(!alt) alt=w; } }
+      if(alt){ out.push(alt); tramo(alt,b,n+1); } else out.push(b); };
+    for(let i=1;i<pts.length;i++) tramo(out[out.length-1],pts[i],0); return out; }
+  function ruta(G,pts,o){ o=o||{}; try{ pts=planear(pts,G,o); }catch(e){} const seg=[]; let tot=0; for(let i=1;i<pts.length;i++){ const l=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]); seg.push(l); tot+=l; }
     const clip=((o.anim||'Walk_Loop')==='Walk_Loop'&&G.userData.cojea)?'Walk_Limp_Loop':(o.anim||'Walk_Loop'), nat=(PASO[clip]||1.05)*(o.altura||G.userData.alt||1.823)/1.823; let vel=o.vel||(o.duracion?tot/o.duracion:nat); vel=Math.max(nat*0.7,Math.min(nat*1.4,vel));
     let s=0, fin=false, empez=false;
     const R={total:tot, vel, get andando(){ return empez&&!fin; }, paso(dt){ if(fin||!seg.length) return true; const d=G.userData.modelo;
@@ -84,5 +99,5 @@
       const ac=d&&d.acc[clip]; if(ac) ac.timeScale=vel/nat; /* las piernas al ritmo del avance */
       if(s>=tot){ fin=true; if(ac) ac.timeScale=1; anim(G,o.alFinal||'Idle_Loop'); } return fin; } };
     return R; }
-  window.SENDA_MODELO={poner,anim,ojos:verOjos,paneles,cargar,tinte,skin,biblioteca,ruta,mirar,PASO};
+  window.SENDA_MODELO={poner,anim,ojos:verOjos,paneles,cargar,tinte,skin,biblioteca,ruta,mirar,colisiones,PASO};
 })();

@@ -11,7 +11,9 @@
       { "id": "componentes_funcionales", "nombre": "Componentes funcionales (lote)", "precio": 250, "provisional": true, "desc": "Módulos de arma, piezas de motor (CAP04d Taller, §2)." },
       { "id": "cargador", "nombre": "Cargador", "precio": 40, "provisional": true, "desc": "Lleno. Calibre estándar de Oasis." } ] },
     "farmacia": { "nombre": "Farmacia", "lema": "Abierta toda la noche. La cruz verde parpadea.", "articulos": [
-      { "id": "medikit", "nombre": "Medikit droide", "precio": 300, "fuente": "CAP07 Bestiario", "desc": "Recupera 15 PV." },
+      { "id": "medikit", "nombre": "Medikit básico (MKB)", "precio": 200, "fuente": "CAP03 Mecánicas, Curación", "desc": "Nanotecnología de usar y tirar: un uso, 15 PV en un asalto. Cura Sano y Herido (Tullido, la mitad). Con tres te recuperas casi del todo." },
+      { "id": "medikit_avanzado", "nombre": "Medikit avanzado (MKG)", "precio": 500, "fuente": "CAP03 Mecánicas, Curación", "desc": "Un uso, 15 PV. Cura Herido y Tullido (Sano, la mitad)." },
+      { "id": "medikit_droide", "nombre": "Medikit droide (MD)", "precio": 300, "fuente": "CAP03 Mecánicas, Curación", "desc": "Solo droides y androides: un uso, 15 PV." },
       { "id": "dosis", "nombre": "Dosis de la Farmacopea", "precio": 60, "provisional": true, "desc": "Del Anexo Farmacopea del Mosaico." } ] },
     "24h": { "nombre": "24 H", "lema": "De todo un poco, a cualquier hora, a precio de madrugada.", "articulos": [
       { "id": "sobres_azucar", "nombre": "Sobres de azúcar (puñado)", "precio": 5, "provisional": true, "desc": "Para endulzar… o para dibujar runas." },

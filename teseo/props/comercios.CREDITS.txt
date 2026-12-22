@@ -1,0 +1,6 @@
+comercios.glb — derivada para Oasis (JUEGO_QS/tools/build_oasis_comercios.mjs)
+Mallas: Elbolilloduro, "6twelve", "Gas station" y "Bus stop" (PSX). Modelos declarados CC0 por el autor:
+  https://elbolilloduro.itch.io/6twelve · https://elbolilloduro.itch.io/gas-station · https://elbolilloduro.itch.io/bus-stop
+Cambios: solo mallas y UV; escala a metros, piezas unidas por material, fondo y vegetación quitados.
+Las imágenes originales (texturas, atlas, rótulos, cielo) NO se incluyen. Texturas: Poly Haven y ambientCG (CC0; asfalto, hormigón, metal, madera, chapa),
+Quaternius "Downtown City MegaKit" (CC0; ladrillo, mármol, pizarra) y propias de La Senda de los Errantes (rótulos, anuncio, librea, surtidor, baldas).

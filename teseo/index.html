@@ -68,6 +68,10 @@ body.cb #map{display:none}body.cb #hud{top:76px}body.cb #tog{z-index:30}
 .st-c{margin:6px 0 0;font-size:12px;color:#7d8a93}
 @media (pointer:coarse){#joy{display:block}#help{display:none}#lad{bottom:150px}#fire{bottom:208px}}
 @media(max-width:600px){#room b{font-size:18px}#tog button{font-size:13px;min-height:38px}#map canvas{width:66px}}
+#bcred{margin-top:8px;background:none;border:0;color:#ffca91;font:600 13px Inter,sans-serif;text-decoration:underline;cursor:pointer;padding:6px}
+#dcred{max-width:min(640px,92vw);max-height:82vh;border:1px solid #6fd3ff55;border-radius:14px;background:#0b141c;color:#e8f3ff;padding:18px 20px;font:14px/1.45 Inter,sans-serif}
+#dcred::backdrop{background:rgba(0,0,0,.6)}#dcred h2{margin:0 0 10px;font-size:18px}#dcred ul{list-style:none;margin:0;padding:0}
+#dcred li{padding:8px 0;border-top:1px solid #ffffff1a}#dcred small{color:#9fb0bb}#dcred a{color:#ffca91}#dcred .x{float:right;min-height:36px}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 </head>
@@ -82,6 +86,7 @@ body.cb #map{display:none}body.cb #hud{top:76px}body.cb #tog{z-index:30}
   <button id="stgo" type="button" disabled>Subir a bordo</button>
   <label class="st-m"><input type="checkbox" id="stmus" checked> Con música</label>
   <p class="st-c">Música: La Senda de los Errantes · Imágenes: blog El Pecio de Seawolf · Modelos: Kenney (MIT) · Medidas supuestas</p>
+  <button id="bcred" type="button">Créditos y atribuciones</button>
  </div>
 </div>
 <canvas id="c" aria-label="Vista en primera persona del interior del Teseo"></canvas>
@@ -1249,5 +1254,19 @@ window.SENDA={particulas:()=>({polvo:{color:0xffe0b0},vapor:[[31.2,0.05,1.6],[33
 <script src="movil.js"></script>
 <script src="multi.js"></script>
 <script src="vineta.js"></script>
+<dialog id="dcred" aria-labelledby="dcredt"><button class="x" type="button" id="dcredx" aria-label="Cerrar">✕</button><h2 id="dcredt">Créditos y atribuciones</h2>
+<p><small>Música: La Senda de los Errantes · Imágenes: blog El Pecio de Seawolf. Recursos de terceros usados en el Teseo:</small></p><ul id="dcredl"><li>Cargando…</li></ul></dialog>
+<script>/* créditos: se generan con JUEGO_QS/tools/generar_creditos.mjs desde atribuciones.json; aquí solo se pintan */
+(()=>{ const d=document.getElementById("dcred"), l=document.getElementById("dcredl"); let hecho=false;
+ const el=(t,txt,at)=>{ const e=document.createElement(t); if(txt!=null) e.textContent=txt; if(at) Object.assign(e,at); return e; };
+ document.getElementById("bcred").addEventListener("click",()=>{ d.showModal(); if(hecho) return; hecho=true;
+  fetch("creditos.json").then(r=>r.json()).then(j=>{ l.textContent="";
+   for(const r of j.recursos){ const li=el("li"); li.append(el("b",r.autor),document.createTextNode(" — "+r.recurso+" · "));
+    li.append(r.licenciaUrl?el("a",r.licencia,{href:r.licenciaUrl,target:"_blank",rel:"noopener"}):document.createTextNode(r.licencia));
+    if(r.enlace){ li.append(document.createTextNode(" · ")); li.append(el("a","fuente",{href:r.enlace,target:"_blank",rel:"noopener"})); }
+    li.append(el("br"),el("small",(r.usadoEn||"")+(r.modificaciones?" · Cambios: "+r.modificaciones:"")+(r.atribucion==="obligatoria"?" · Atribución obligatoria":""))); l.append(li); } })
+  .catch(()=>{ l.textContent=""; l.append(el("li","No se pudo cargar la lista de créditos.")); hecho=false; }); });
+ document.getElementById("dcredx").addEventListener("click",()=>d.close());
+})();</script>
 </body>
 </html>

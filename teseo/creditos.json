@@ -1,0 +1,185 @@
+{
+  "generado": "JUEGO_QS/tools/generar_creditos.mjs desde docs/webxr/atribuciones.json",
+  "recursos": [
+    {
+      "autor": "ambientCG (Lennart Demes)",
+      "recurso": "Grass004, Ground037, DaySkyHDRI008A",
+      "enlace": "https://ambientcg.com",
+      "licencia": "CC0 1.0",
+      "licenciaUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribucion": "voluntaria",
+      "usadoEn": "Tierra: césped, campo y cielo de día",
+      "modificaciones": "Reducidas; cielo recortado y fundido en bruma"
+    },
+    {
+      "autor": "Elbolilloduro",
+      "recurso": "6twelve",
+      "enlace": "https://elbolilloduro.itch.io/6twelve",
+      "licencia": "CC0 1.0 (modelos)",
+      "licenciaUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribucion": "voluntaria",
+      "usadoEn": "Comercios de Oasis (props/comercios.glb)",
+      "modificaciones": "Solo mallas y UV: escala a metros, piezas unidas por material, fondo quitado; texturas originales sustituidas por CC0 y propias"
+    },
+    {
+      "autor": "Elbolilloduro",
+      "recurso": "Bus stop",
+      "enlace": "https://elbolilloduro.itch.io/bus-stop",
+      "licencia": "CC0 1.0 (modelos)",
+      "licenciaUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribucion": "voluntaria",
+      "usadoEn": "Comercios de Oasis (props/comercios.glb)",
+      "modificaciones": "Solo mallas y UV: escala a metros, piezas unidas por material, fondo quitado; texturas originales sustituidas por CC0 y propias"
+    },
+    {
+      "autor": "Elbolilloduro",
+      "recurso": "Gas station",
+      "enlace": "https://elbolilloduro.itch.io/gas-station",
+      "licencia": "CC0 1.0 (modelos)",
+      "licenciaUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribucion": "voluntaria",
+      "usadoEn": "Comercios de Oasis (props/comercios.glb)",
+      "modificaciones": "Solo mallas y UV: escala a metros, piezas unidas por material, fondo quitado; texturas originales sustituidas por CC0 y propias"
+    },
+    {
+      "autor": "Julio Sillet",
+      "recurso": "Materials Tech (Plastic_RubberGrid_01)",
+      "enlace": null,
+      "licencia": "CC BY 4.0",
+      "licenciaUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "atribucion": "obligatoria",
+      "usadoEn": "Laboratorio A3 del Teseo",
+      "modificaciones": "Normal y rugosidad reducidas"
+    },
+    {
+      "autor": "Keith (Fertile Soil Productions)",
+      "recurso": "Modular Temple Collection",
+      "enlace": "https://opengameart.org/",
+      "licencia": "CC0 1.0",
+      "licenciaUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribucion": "voluntaria",
+      "usadoEn": "Templo (templo.glb)",
+      "modificaciones": "Convertido de OBJ a glTF; solo colores base"
+    },
+    {
+      "autor": "Kenney",
+      "recurso": "Blaster Kit (blaster, blaster-repeater)",
+      "enlace": "https://kenney.nl/assets/blaster-kit",
+      "licencia": "MIT",
+      "licenciaUrl": "https://opensource.org/license/mit",
+      "atribucion": "obligatoria",
+      "usadoEn": "El Teseo: armas del recorrido de la nave y del modo VR",
+      "modificaciones": "Sin cambios de geometría; servidos como glTF con su licencia (teseo/models/LICENSE-kenney.md)"
+    },
+    {
+      "autor": "Poly Haven y sus autores",
+      "recurso": "asphalt_02, concrete_wall_008, container_side, corrugated_iron_02, metal_grate_rusty, metal_plate, brown_planks_09, forest_leaves_02",
+      "enlace": "https://polyhaven.com",
+      "licencia": "CC0 1.0",
+      "licenciaUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribucion": "voluntaria",
+      "usadoEn": "Calles de Oasis, ruinas, finca, torre, EP-7 y comercios",
+      "modificaciones": "Reducidas para la web"
+    },
+    {
+      "autor": "Quaternius",
+      "recurso": "Animated Robot",
+      "enlace": "https://quaternius.com",
+      "licencia": "CC0 1.0",
+      "licenciaUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribucion": "voluntaria",
+      "usadoEn": "Dirección visual del PD pequeño y del droide plateado",
+      "modificaciones": "Modelo propio inspirado en él"
+    },
+    {
+      "autor": "Quaternius",
+      "recurso": "Downtown City MegaKit",
+      "enlace": null,
+      "licencia": "CC0 1.0",
+      "licenciaUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribucion": "voluntaria",
+      "usadoEn": "Callejón de Predator N-5.2; texturas de ladrillo, mármol y pizarra de los comercios de Oasis",
+      "modificaciones": "Piezas reunidas por escena; texturas reducidas a 512 px"
+    },
+    {
+      "autor": "Quaternius",
+      "recurso": "Fantasy Props MegaKit",
+      "enlace": null,
+      "licencia": "CC0 1.0",
+      "licenciaUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribucion": "voluntaria",
+      "usadoEn": "Objetos de la finca",
+      "modificaciones": "Piezas reunidas por ambientación"
+    },
+    {
+      "autor": "Quaternius",
+      "recurso": "Modular Sci-Fi MegaKit",
+      "enlace": null,
+      "licencia": "CC0 1.0",
+      "licenciaUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribucion": "voluntaria",
+      "usadoEn": "Interiores de la nave (nave.glb) y clínica",
+      "modificaciones": "Piezas reescaladas y reunidas por ambientación"
+    },
+    {
+      "autor": "Quaternius",
+      "recurso": "Realistic Car Pack",
+      "enlace": "https://quaternius.com",
+      "licencia": "CC0 1.0",
+      "licenciaUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribucion": "voluntaria",
+      "usadoEn": "Coches y aerodeslizadores de Oasis (vehiculos.glb)",
+      "modificaciones": "Convertidos a glTF y reunidos"
+    },
+    {
+      "autor": "Quaternius",
+      "recurso": "Sci-Fi Essentials Kit",
+      "enlace": null,
+      "licencia": "CC0 1.0",
+      "licenciaUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribucion": "voluntaria",
+      "usadoEn": "Objetos de la nave, EP-7 y armas",
+      "modificaciones": "Piezas reunidas por ambientación"
+    },
+    {
+      "autor": "Quaternius",
+      "recurso": "Stylized Nature MegaKit",
+      "enlace": null,
+      "licencia": "CC0 1.0",
+      "licenciaUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribucion": "voluntaria",
+      "usadoEn": "Vegetación de la finca, la selva y EP-7",
+      "modificaciones": "Piezas reunidas por ambientación"
+    },
+    {
+      "autor": "Quaternius",
+      "recurso": "Universal Animation Library",
+      "enlace": "https://quaternius.com/packs/universalanimationlibrary.html",
+      "licencia": "CC0 1.0",
+      "licenciaUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribucion": "voluntaria",
+      "usadoEn": "Esqueleto y animaciones de todos los personajes",
+      "modificaciones": "Clips reunidos en anim_teseo.glb y en cada personaje"
+    },
+    {
+      "autor": "Quaternius",
+      "recurso": "Universal Animation Library 2",
+      "enlace": "https://quaternius.com/packs/universalanimationlibrary2.html",
+      "licencia": "CC0 1.0",
+      "licenciaUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribucion": "voluntaria",
+      "usadoEn": "Esqueleto y animaciones de todos los personajes",
+      "modificaciones": "Clips reunidos en anim_teseo.glb y en cada personaje"
+    },
+    {
+      "autor": "Quaternius",
+      "recurso": "Universal Base Characters",
+      "enlace": null,
+      "licencia": "CC0 1.0",
+      "licenciaUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribucion": "voluntaria",
+      "usadoEn": "Cuerpos y peinados del Hacedor, Totovía, Nadine, civiles, cuerpos base y soldado",
+      "modificaciones": "Ropa, materiales, rasgos y montaje propios"
+    }
+  ]
+}
