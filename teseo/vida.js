@@ -63,7 +63,9 @@
       // cuerpo GLB (civiles de la línea QS): si carga, sustituye a la figura; los estados pasan a sus animaciones
       const ponerC=()=>window.SENDA_MODELO&&SENDA_MODELO.poner(b.cuerpo,[g],{altura:b.alto||1.72,anim:'idle'}).then(ok=>{ if(b.listo) b.listo(!!ok,g); if(!ok) return; g.userData.alto=b.alto||1.72; if(b.tinte) SENDA_MODELO.tinte(g,b.tinte,{propio:true});
         const bub=g.userData.rig.bub; g.add(bub); bub.position.set(0,(b.alto||1.72)+0.25,0); bub.scale.set(0.42,0.21,1); g.userData.glb=true; });
-      if(b.cuerpo){ if(window.SENDA_MODELO) ponerC(); else addEventListener('load',ponerC); } // modelos.js se carga al final de la página
+      if(b.cuerpo){ const esp=[]; g.children.forEach(c=>{ if(c.visible){ c.visible=false; esp.push(c); } }); /* mientras llega el GLB no se ve la figura de bloques: si falla, vuelve */
+        const ponerB=()=>{ const r=ponerC(); if(r&&r.then) r.then(()=>{ if(!g.userData.glb) esp.forEach(c=>c.visible=true); }); else esp.forEach(c=>c.visible=true); };
+        if(window.SENDA_MODELO) ponerB(); else addEventListener('load',ponerB); } // modelos.js se carga al final de la página
       const ini=b.en?P.find(q=>q.id===b.en):null; if(ini){ sentar(p,ini,true); } else { g.position.set(b.x||0,Y0+(cfg.sueloEn?cfg.sueloEn(b.x||0,b.z||0):0),b.z||0); g.rotation.y=b.ry||0; }
       gente.push(p); return g; }
     function sentar(p,q,ya){ if(p.poi) p.poi.occ=null; p.poi=q; q.occ=p; if(ya){ p.g.position.set(q.x,Y0+(cfg.sueloEn?cfg.sueloEn(q.x,q.z):0),q.z); p.g.rotation.y=q.ry; p.g.userData.seat=q.alto!=null?q.alto+0.08:0.92; p.st=q.sit?'sit':'idle'; p.t=q.dur?q.dur[0]+R()*(q.dur[1]-q.dur[0]):20; } }
@@ -87,7 +89,7 @@
         if(g.userData.glb){ const st=p.st, sent=st==='sit'||st==='sittalk'||st==='sitdrink', pv=g.userData.modelo&&g.userData.modelo.m.parent;
           SENDA_MODELO.anim(g,st==='walk'?'walk':st==='talk'?'Idle_Talking_Loop':st==='sittalk'?'Sitting_Talking_Loop':sent?'sit':'idle');
           { const d=g.userData.modelo, w=d&&d.acc.walk; if(w) w.timeScale=Math.max(0.7,Math.min(2.2,(p.miedo>0?3.2:p.vel||1.15)/(1.05*(g.userData.alto||1.72)/1.823))); } /* pasos al ritmo del avance */
-          if(pv){ const k=(g.userData.alto||1.72)/1.72, ty=sent?Math.max(0,(g.userData.seat||0.5)-0.08-0.36*k):0, tz=sent?-0.22*k:0; /* k: figuras más bajas (Robogato) */ pv.position.y+=(ty-pv.position.y)*Math.min(1,dt*6); pv.position.z+=(tz-pv.position.z)*Math.min(1,dt*6); } } // asiento: la animación «sit» deja la pelvis a 0,41 m y algo atrás
+          if(pv){ const k=(g.userData.alto||1.72)/1.72, ty=sent?Math.max(0,(g.userData.seat||0.5)-0.08-0.48*k):0, tz=sent?-0.30*k:0; /* k: figuras más bajas (Robogato) */ pv.position.y+=(ty-pv.position.y)*Math.min(1,dt*6); pv.position.z+=(tz-pv.position.z)*Math.min(1,dt*6); } } // asiento: con la animación «sit» actual el apoyo queda 0,48 m sobre la raíz del modelo y algo adelantado (medido en finca.html el 24/12: antes flotaban sobre el taburete)
         else if(!lejos) pose(g,p.miedo>0&&p.st==='walk'?'run':p.st,T+(p.seed||(p.seed=R()*9)),dt,p.ph); }
       requestAnimationFrame(tick); }
     function llegar(p){ const q=p.want; p.want=null; if(!q) { p.st='idle'; p.t=2; return; }
