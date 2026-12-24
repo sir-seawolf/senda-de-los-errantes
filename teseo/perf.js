@@ -21,7 +21,7 @@
   // así el móvil dibuja decenas de veces en vez de cientos. Lo que la página marca como vivo (puertas, Becky...) no se toca.
   function merge(root,keep){ root.updateMatrixWorld(true); const prot=new Set(); keep.forEach(o=>o&&o.traverse&&o.traverse(c=>prot.add(c)));
     const B=new Map(), cell=8, v=new THREE.Vector3();
-    root.traverse(o=>{ if(!o.isMesh||prot.has(o)||!o.visible||o.renderOrder) return; const m=o.material, g=o.geometry;
+    root.traverse(o=>{ if(!o.isMesh||o.isInstancedMesh||prot.has(o)||!o.visible||o.renderOrder) return; /* las instancias no se funden: su geometría es una sola pieza repetida */ const m=o.material, g=o.geometry;
       if(Array.isArray(m)||m.transparent||!g.index||!g.attributes.uv||!g.attributes.normal) return;
       let top=o, ok=true; while(top.parent&&top.parent!==root){ top=top.parent; if(!top.visible||prot.has(top)){ ok=false; break; } } if(!ok) return; if(top===o) top=root;
       if(!g.boundingSphere) g.computeBoundingSphere(); v.copy(g.boundingSphere.center).applyMatrix4(o.matrixWorld);
@@ -39,7 +39,7 @@
   // (el ordenador no sabe cuál pintar encima). La más pequeña es el detalle (alfombra, moldura, placa): se adelanta 4 mm.
   function dezf(root){ root.updateMatrixWorld(true); const F=new Map(), bb=new THREE.Box3(), e=new THREE.Vector3(), q=new THREE.Quaternion(), sc=new THREE.Vector3(), ps=new THREE.Vector3(); let n=0;
     const aligned=m=>{ m.matrixWorld.decompose(ps,q,sc); const R=new THREE.Matrix4().makeRotationFromQuaternion(q).elements; for(let c=0;c<3;c++){ const a=Math.abs(R[c*4]),b=Math.abs(R[c*4+1]),d=Math.abs(R[c*4+2]); if(Math.max(a,b,d)<0.999) return false; } return true; };
-    root.traverse(o=>{ if(!o.isMesh||!o.visible||!o.geometry) return; const t=o.geometry.type; if(t!=='BoxGeometry'&&t!=='BoxBufferGeometry'&&t!=='PlaneGeometry'&&t!=='PlaneBufferGeometry') return; if(!aligned(o)) return;
+    root.traverse(o=>{ if(!o.isMesh||o.isInstancedMesh||!o.visible||!o.geometry) return; const t=o.geometry.type; if(t!=='BoxGeometry'&&t!=='BoxBufferGeometry'&&t!=='PlaneGeometry'&&t!=='PlaneBufferGeometry') return; if(!aligned(o)) return;
       bb.setFromObject(o); const mn=bb.min.toArray(), mx=bb.max.toArray(); const flat=t.indexOf('Plane')===0;
       for(let a=0;a<3;a++){ const ext=mx[a]-mn[a]; const sides=flat?(ext<0.002?[0]:[]):[-1,1];
         if(flat&&ext<0.002){ const nrm=new THREE.Vector3(0,0,1).applyQuaternion(q).toArray(); sides[0]=Math.sign(nrm[a])||1; }
@@ -52,7 +52,7 @@
   function scan(){ items=[]; const grp=G.grp(); if(!grp) return;
     if(!grp.userData.zf){ grp.userData.zf=true; try{ const n=dezf(grp); grp.userData.zfN=n; console.info('Caras despegadas: '+n); }catch(e){ console.warn('dezf',e); } }
     if(G.keep&&!grp.userData.merged){ grp.userData.merged=true; try{ const r=merge(grp,G.keep()); console.info('Fusionadas '+r[0]+' piezas en '+r[1]+' mallas'); }catch(e){ console.warn('fusión',e); } }
-    grp.updateMatrixWorld(true); grp.traverse(o=>{ if(!o.isMesh) return; const g=o.geometry; if(!g.boundingSphere) g.computeBoundingSphere(); const sp=g.boundingSphere.clone().applyMatrix4(o.matrixWorld); items.push({o,c:sp.center,r:sp.radius,f:true,big:o.userData.merged||sp.radius>2.5}); }); } // lo grande (paredes, suelos, casco) siempre se dibuja
+    grp.updateMatrixWorld(true); grp.traverse(o=>{ if(!o.isMesh) return; const g=o.geometry; if(!g.boundingSphere) g.computeBoundingSphere(); const sp=g.boundingSphere.clone().applyMatrix4(o.matrixWorld); items.push({o,c:sp.center,r:sp.radius,f:true,big:o.isInstancedMesh||o.userData.merged||sp.radius>2.5}); }); } // las instancias (repartidas por toda la escena) y lo grande (paredes, suelos, casco) siempre se dibuja
   function cull(){ const R=Q==='alta'?40:22, p=cam.getWorldPosition(new THREE.Vector3());
     items.forEach(it=>{ const near=it.big||p.distanceTo(it.c)-it.r<R; if(near!==it.f){ it.f=near; it.o.layers.set(near?0:1); } }); }
   function uncullAll(){ items.forEach(it=>{ if(!it.f){ it.f=true; it.o.layers.set(0); } }); }

@@ -59,6 +59,7 @@ button:focus-visible{outline:3px solid #6fd3ff;outline-offset:2px}
 <audio id="mus" src="audio/senda_game_zone.mp3" loop preload="none"></audio>
 <script src="carga.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="vida.js"></script>
 <script>
 {
 // ===== base =====
@@ -125,8 +126,8 @@ const neonTex=(txt,col,w,h)=>ctex(w||64,h||256,(g,W2,H)=>{ g.fillStyle='#08060c'
   for(let i=0;i<46;i++){ const a=rnd()*Math.PI*2, d=70+rnd()*190, x=Math.cos(a)*d, z=Math.sin(a)*d+8; if(x>PL.x0-25&&x<PL.x1+25&&z>PL.z0-25&&z<PL.z1+25) continue;
     const w=12+rnd()*22, dd=12+rnd()*22, top=10+rnd()*(d<120?60:130); const fw=Math.round(w/8), fh=Math.round((top+110)/6);
     const rm=rep(tWinRM,fw,fh); const m=S(0xffffff,1,1,{map:rep(tWin,fw,fh),roughnessMap:rm,metalnessMap:rm,emissive:0xffffff,emissiveMap:rep(tWinE,fw,fh),emissiveIntensity:0.9}); m.envMapIntensity=0.7; m.userData.envK=1; NWIN.push(m);
-    box(x-w/2,z-dd/2,x+w/2,z+dd/2,-110,top,m); TOWERS.push([x,z,w,dd,top]);
-    if(rnd()<0.55){ const t=NT[(rnd()*NT.length)|0]; const p=add(P(2.4,9),new THREE.MeshBasicMaterial({map:neonTex(t[0],t[1]),fog:true}),x+(x<0?w/2+0.05:-w/2-0.05),top-14-rnd()*20,z,0,x<0?Math.PI/2:-Math.PI/2); p.material.toneMapped=false; NEON.push(p); }
+    const cerca=d<150; box(x-w/2,z-dd/2,x+w/2,z+dd/2,-110,top,cerca?cm(0x24242a):m); TOWERS.push([x,z,w,dd,top,cerca]); /* las cercanas se visten de contenedores más abajo */
+    if(rnd()<0.55){ const t=NT[(rnd()*NT.length)|0]; const p=add(P(2.4,9),new THREE.MeshBasicMaterial({map:neonTex(t[0],t[1]),fog:true}),x+(x<0?1:-1)*(w/2+(cerca?2.5:0.05)),top-14-rnd()*20,z,0,x<0?Math.PI/2:-Math.PI/2); p.material.toneMapped=false; NEON.push(p); }
     if(rnd()<0.4) add(new THREE.SphereGeometry(0.4,6,4),M.lampR,x,top+1,z); } }
 // cables entre la plataforma y las torres vecinas (vibran con el viento)
 const CABLES=[]; { const lm=new THREE.LineBasicMaterial({color:0x1a1416}); SEED=41; for(let i=0;i<14;i++){ const a=new THREE.Vector3(-30+rnd()*64,6+rnd()*30,PL.z0+rnd()*(PL.z1-PL.z0)), t=TOWERS[(rnd()*TOWERS.length)|0]; if(!t) continue;
@@ -223,12 +224,140 @@ const BECKY={};
   a(B(1.2,0.45,0.6),M.red,0.1,0.3,0.85); a(new THREE.SphereGeometry(0.32,12,8,0,Math.PI*2,0,Math.PI/2),M.red,-0.55,0.3,0.85).scale.set(1,0.8,0.95); a(B(0.6,0.08,0.5),cm(0x4a2a1a),0.25,0.56,0.85);
   const hv=a(new THREE.CircleGeometry(0.7,20),bm(0x6fd3ff,true),0,-0.5,0.3,-Math.PI/2,0,0); hv.material.transparent=true; hv.material.opacity=0.35; BECKY.halo=hv;
   solid(21.6,11.6,24.4,14.2,0,1.6); }
-// ===== el mercado de la plataforma: puestos, fogatas en bidones, vecinos =====
-const FIRES=[];
-{ [[-26,18,0xc86a2a],[-20,22,0x2a6a8a],[-14,18,0xc8a040],[-8,24,0x8a3a3a],[-24,27,0x3a6a4a]].forEach(([x,z,c],i)=>{ box(x-1.6,z-0.5,x+1.6,z+0.5,0,0.9,cm(0x4a3a2a)); solid(x-1.6,z-0.5,x+1.6,z+0.5,0,0.9);
-    add(B(3.6,0.05,2),cm(c),x,2.4,z-0.5,0.25,0,0); [-1.6,1.6].forEach(dx=>add(C(0.03,0.03,2.4,6),M.metal,x+dx,1.2,z-1.3)); for(let k=0;k<5;k++) add(B(0.4,0.25,0.35),cm([0x6a8a3a,0xb84a2a,0xd8c060,0x8a6a4a,0x5a6a7a][(k+i)%5]),x-1.3+k*0.65,1.03,z);
-    add(new THREE.SphereGeometry(0.06,8,6),M.warm,x,2.2,z-0.8); });
-  [[-17,12],[6,20]].forEach(([x,z])=>{ add(C(0.32,0.3,0.9,12),M.rust,x,0.45,z); const f=add(new THREE.ConeGeometry(0.28,0.6,8),bm(0xff8a30,true),x,1.15,z); const l=new THREE.PointLight(0xff8a30,1.4,10,1.8); l.position.set(x,1.6,z); grp.add(l); FIRES.push({f,l}); solid(x-0.35,z-0.35,x+0.35,z+0.35,0,1); }); }
+// ===== estructura portante y ciudad de contenedores (geometría instanciada; mismo lugar en exploración, mercado, azotea y asedio) =====
+// referencias de Miguel: torres de contenedores apilados con celosías amarillas, grúas y pasarelas. Nada queda en el aire sin apoyo:
+// la plataforma descansa en vigas y pilares arriostrados que bajan a la bruma; la pila tiene pórtico, forjados y ménsulas.
+const UB=new THREE.BoxGeometry(1,1,1), UP=new THREE.PlaneGeometry(1,1), V=(x,y,z)=>new THREE.Vector3(x,y,z);
+const IM=(()=>{ const L=new Map(), m4=new THREE.Matrix4(), q0=new THREE.Quaternion(), v=new THREE.Vector3(), s=new THREE.Vector3(), X=new THREE.Vector3(1,0,0), c=new THREE.Color();
+  const get=(k,geo,mat)=>{ if(!L.has(k)) L.set(k,{geo,mat,a:[]}); return L.get(k).a; };
+  return {
+    caja(k,mat,x0,y0,z0,x1,y1,z1,col){ get(k,UB,mat).push([(x0+x1)/2,(y0+y1)/2,(z0+z1)/2,Math.abs(x1-x0),Math.abs(y1-y0),Math.abs(z1-z0),null,col]); },
+    barra(k,mat,a,b,t,col,wd){ const d=new THREE.Vector3().subVectors(b,a), n=d.length(); get(k,UB,mat).push([(a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2,n,t,wd||t,new THREE.Quaternion().setFromUnitVectors(X,d.divideScalar(n)),col]); },
+    plano(k,mat,x,y,z,w,h,ry,col){ get(k,UP,mat).push([x,y,z,w,h,1,new THREE.Quaternion().setFromAxisAngle(V(0,1,0),ry),col]); },
+    montar(par){ let n=0; L.forEach(({geo,mat,a})=>{ if(!a.length) return; const im=new THREE.InstancedMesh(geo,mat,a.length), tint=a.some(e=>e[7]!=null);
+      a.forEach((e,i)=>{ m4.compose(v.set(e[0],e[1],e[2]),e[6]||q0,s.set(e[3],e[4],e[5])); im.setMatrixAt(i,m4); if(tint) im.setColorAt(i,c.setHex(e[7]!=null?e[7]:0xffffff)); });
+      im.instanceMatrix.needsUpdate=true; if(im.instanceColor) im.instanceColor.needsUpdate=true; im.frustumCulled=false; par.add(im); n+=a.length; }); L.clear(); return n; } }; })();
+M.girder=S(0x4a4642,0.6,0.55); M.steelY=S(0xc89a2a,0.55,0.5); M.core=S(0x24242a,0.2,0.92);
+// chapa ondulada neutra con churretes de óxido: el color de cada contenedor va por instancia
+const tCorr=ctex(256,128,(g,w,h)=>{ g.fillStyle='#c8c4bc'; g.fillRect(0,0,w,h); for(let x=0;x<w;x+=8){ g.fillStyle='rgba(0,0,0,.18)'; g.fillRect(x,0,3,h); g.fillStyle='rgba(255,255,255,.16)'; g.fillRect(x+4,0,2,h); }
+  g.fillStyle='rgba(40,30,24,.5)'; g.fillRect(0,0,w,5); g.fillRect(0,h-6,w,6); g.fillRect(0,0,5,h); g.fillRect(w-5,0,5,h); SEED=7; for(let i=0;i<26;i++){ const x=rnd()*w, l=10+rnd()*60; const gr=g.createLinearGradient(0,6,0,6+l); gr.addColorStop(0,'rgba(110,60,30,.55)'); gr.addColorStop(1,'rgba(110,60,30,0)'); g.fillStyle=gr; g.fillRect(x,6,2+rnd()*3,l); } });
+const MC=S(0xffffff,0.35,0.72,{map:tCorr,normalMap:CNOR}), MW=new THREE.MeshBasicMaterial({color:0xffffff,fog:true}); MW.toneMapped=false;
+{ // 1) bajo la plataforma: vigas principales y secundarias, canto perimetral, pilares y cruces de San Andrés hasta la bruma
+  const Y0=-1.2, GD=1.1, G=M.girder;
+  for(let z=PL.z0;z<=PL.z1+0.01;z+=8) IM.caja('gird',G,PL.x0,Y0-GD,z-0.22,PL.x1,Y0,z+0.22);
+  for(let x=PL.x0;x<=PL.x1+0.01;x+=8.5) IM.caja('gird',G,x-0.18,Y0-GD*0.7,PL.z0,x+0.18,Y0,PL.z1);
+  IM.caja('gird',G,PL.x0-0.35,Y0-GD,PL.z0-0.35,PL.x1+0.35,Y0+0.08,PL.z0); IM.caja('gird',G,PL.x0-0.35,Y0-GD,PL.z1,PL.x1+0.35,Y0+0.08,PL.z1+0.35);
+  IM.caja('gird',G,PL.x0-0.35,Y0-GD,PL.z0,PL.x0,Y0+0.08,PL.z1); IM.caja('gird',G,PL.x1,Y0-GD,PL.z0,PL.x1+0.35,Y0+0.08,PL.z1);
+  const CX=[PL.x0,PL.x0+17,PL.x0+34,PL.x0+51,PL.x1], CZ=[PL.z0,0,16,PL.z1], top=Y0-GD;
+  CX.forEach(x=>CZ.forEach(z=>{ IM.caja('col',G,x-0.55,-112,z-0.55,x+0.55,top,z+0.55); // pilar y sus cartelas contra las vigas
+    [[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>{ const px=x+a*4.5, pz=z+b*4.5; if(px<PL.x0-0.1||px>PL.x1+0.1||pz<PL.z0-0.1||pz>PL.z1+0.1) return; IM.barra('brz',G,V(x+a*0.5,top-4.5,z+b*0.5),V(px,top,pz),0.32); }); }));
+  for(let y=top-3;y>-100;y-=13){ const y1=y-13;
+    for(let i=0;i<CX.length-1;i++) CZ.forEach(z=>{ IM.barra('brz',G,V(CX[i],y,z),V(CX[i+1],y1,z),0.26); IM.barra('brz',G,V(CX[i+1],y,z),V(CX[i],y1,z),0.26); IM.caja('brz',G,CX[i],y-0.15,z-0.15,CX[i+1],y+0.15,z+0.15); });
+    for(let j=0;j<CZ.length-1;j++) CX.forEach(x=>{ IM.barra('brz',G,V(x,y,CZ[j]),V(x,y1,CZ[j+1]),0.26); IM.barra('brz',G,V(x,y,CZ[j+1]),V(x,y1,CZ[j]),0.26); IM.caja('brz',G,x-0.15,y-0.15,CZ[j],x+0.15,y+0.15,CZ[j+1]); }); } }
+{ // 2) la pila de contenedores: pórtico de pilares en cada junta, forjados entre niveles y ménsulas bajo los balcones
+  const ZB=[8.0,1.9,-4.2,-10.3], G=M.girder;
+  for(let i=0;i<=9;i++){ const x=X0+i*2.6-0.08; ZB.forEach(z=>IM.caja('pf',G,x-0.09,0,z-0.09,x+0.09,YR+0.1,z+0.09)); }
+  for(let k=1;k<=LV;k++){ const y=k*H;
+    ZB.forEach(z=>IM.caja('pf',G,X0-0.17,y-0.26,z-0.1,X0+9*2.6-0.08+0.09,y-0.02,z+0.1));
+    for(let i=0;i<=9;i++){ const x=X0+i*2.6-0.08; IM.caja('pf',G,x-0.08,y-0.24,-10.3,x+0.08,y-0.02,8.0); }
+    if(k<LV) for(let i=0;i<=9;i++){ const x=X0+i*2.6-0.08; IM.barra('pf',G,V(x,y-1.15,8.05),V(x,y-0.1,9.3),0.09); IM.caja('pf',G,x-0.05,y-0.2,8.0,x+0.05,y-0.08,9.4); } // ménsula del balcón
+    if(k<LV) IM.caja('pf',G,-12.2,y-0.22,9.22,SX1,y-0.08,9.4); }
+  // la torre de la escalera: cuatro pilares, cruces en la cara este y vigas bajo cada llegada
+  [[SX0,SZ1+0.15],[SX1,SZ1+0.15],[SX0-0.02,SZ0-1.6],[SX1+0.02,SZ0-1.6]].forEach(([x,z])=>IM.caja('pf',M.rust,x-0.08,0,z-0.08,x+0.08,YR+1,z+0.08));
+  for(let k=0;k<LV;k++){ const y=k*H; IM.barra('pf',M.rust,V(SX1+0.08,y+0.1,SZ0-1.6),V(SX1+0.08,y+H,SZ1),0.06); IM.barra('pf',M.rust,V(SX1+0.08,y+H,SZ0-1.6),V(SX1+0.08,y+0.1,SZ1),0.06);
+    IM.caja('pf',M.rust,SX0,y+H-0.2,SZ1+0.05,SX1,y+H,SZ1+0.25); IM.caja('pf',M.rust,SX0,y+H/2-0.24,SZ0-1.62,SX1,y+H/2-0.08,SZ0-1.45); } }
+// 3) la ciudad alrededor: las torres cercanas se rehacen como pilas de contenedores sobre un núcleo oscuro, con celosía amarilla,
+//    voladizos apuntalados, ventanas encendidas, grúas en lo alto y pasarelas de celosía entre vecinas
+{ const PAL=[0x8a3a2a,0x2a5a7a,0x3a6a3a,0xb8862a,0x7a7a78,0x5a2a3a,0xa85a2a,0x2a3a5a,0xc8c0b0,0x4a6a6a,0x9a4a3a,0x3a4a3a], WC=[0xffd9a0,0xffc070,0xf6e0b8,0xbfe8ff,0xff8ad0];
+  let baja=false; try{ baja=localStorage.getItem('teseoCalidad')==='baja'; }catch(e){}
+  const near=TOWERS.filter(t=>t[5]); SEED=91;
+  near.forEach(([x,z,w,dd,top])=>{ const y0=baja?-24:-46;
+    for(let y=y0;y<top-1.5;y+=2.6){
+      [[0,1],[0,-1],[1,0],[-1,0]].forEach(([nx,nz])=>{ const along=nx?dd:w, fx=x+nx*w/2, fz=z+nz*dd/2; let u=-along/2;
+        while(u<along/2-1.5){ const l=Math.min(rnd()<0.3?12.2:6.1,along/2-u); if(rnd()<0.1){ u+=l+0.2; continue; }
+          const out=rnd()<0.13?1.6+rnd()*2.6:rnd()*0.45, c=u+l/2, a0=-0.5+out, a1=1.94+out, col=PAL[(rnd()*PAL.length)|0];
+          if(nx) IM.caja('ct',MC,fx+nx*a0,y,z+c-l/2,fx+nx*a1,y+2.55,z+c+l/2,col); else IM.caja('ct',MC,x+c-l/2,y,fz+nz*a0,x+c+l/2,y+2.55,fz+nz*a1,col);
+          const ox=nx?fx+nx*(a1+0.02):x+c, oz=nx?z+c:fz+nz*(a1+0.02), ry=nx?(nx>0?Math.PI/2:-Math.PI/2):(nz>0?0:Math.PI);
+          if(rnd()<0.32) IM.plano('cw',MW,ox,y+1.4,oz,1.1,0.75,ry,WC[(rnd()*WC.length)|0]);
+          if(out>1.2){ const e0=nx?V(fx+nx*0.1,y-1.6,z+c):V(x+c,y-1.6,fz+nz*0.1), e1=nx?V(fx+nx*a1,y-0.05,z+c):V(x+c,y-0.05,fz+nz*a1); IM.barra('cts',M.steelY,e0,e1,0.14); }
+          u+=l+0.12; } }); }
+    // celosía amarilla exterior: pilares en las esquinas, zunchos cada cuatro niveles y cruces entre zunchos
+    const hx=w/2+2.8, hz=dd/2+2.8, CN=[[x-hx,z-hz],[x+hx,z-hz],[x+hx,z+hz],[x-hx,z+hz]], yb=baja?-24:-46;
+    CN.forEach(([cx,cz])=>IM.caja('ty',M.steelY,cx-0.22,yb,cz-0.22,cx+0.22,top+3,cz+0.22));
+    for(let y=yb;y<top;y+=10.4){ const y1=Math.min(y+10.4,top+3); for(let s=0;s<4;s++){ const [ax,az]=CN[s], [bx,bz]=CN[(s+1)%4];
+      IM.barra('ty',M.steelY,V(ax,y,az),V(bx,y,bz),0.2); if((s+((y/10.4)|0))%2===0){ IM.barra('ty',M.steelY,V(ax,y,az),V(bx,y1,bz),0.12); IM.barra('ty',M.steelY,V(bx,y,bz),V(ax,y1,az),0.12); } } }
+    // ménsulas de la celosía al núcleo en cada zuncho (la celosía no flota: está atada a la torre)
+    for(let y=yb;y<top;y+=10.4) CN.forEach(([cx,cz])=>IM.barra('ty',M.steelY,V(cx,y,cz),V(x+(cx-x)*0.55,y,z+(cz-z)*0.55),0.16));
+    if(rnd()<0.45){ // grúa torre: mástil de celosía, pluma y contrapluma, tirantes y contrapeso
+      const gx=x+(rnd()-0.5)*w*0.4, gz=z+(rnd()-0.5)*dd*0.4, gh=top+14+rnd()*8, an=rnd()*Math.PI*2, ca=Math.cos(an), sa=Math.sin(an), J=18+rnd()*10;
+      IM.caja('ty',M.steelY,gx-0.7,top,gz-0.7,gx+0.7,gh,gz+0.7); for(let y=top;y<gh;y+=1.4) IM.barra('ty',M.steelY,V(gx-0.7,y,gz-0.7),V(gx+0.7,y+1.4,gz+0.7),0.07);
+      IM.barra('ty',M.steelY,V(gx-ca*6,gh,gz-sa*6),V(gx+ca*J,gh,gz+sa*J),0.9); IM.barra('ty',M.steelY,V(gx,gh+5,gz),V(gx+ca*J*0.9,gh+0.45,gz+sa*J*0.9),0.08); IM.barra('ty',M.steelY,V(gx,gh+5,gz),V(gx-ca*5.5,gh+0.45,gz-sa*5.5),0.08);
+      IM.caja('ty',M.steelY,gx-0.3,gh,gz-0.3,gx+0.3,gh+5,gz+0.3); IM.caja('pf',M.girder,gx-ca*6-1.2,gh-1.6,gz-sa*6-1.2,gx-ca*6+1.2,gh-0.2,gz-sa*6+1.2);
+      const hk=rnd()*J*0.8+3; IM.caja('pf',M.girder,gx+ca*hk-0.02,gh-9,gz+sa*hk-0.02,gx+ca*hk+0.02,gh,gz+sa*hk+0.02); IM.caja('ct',MC,gx+ca*hk-1.22,gh-11.6,gz+sa*hk-3,gx+ca*hk+1.22,gh-9,gz+sa*hk+3,PAL[(rnd()*PAL.length)|0]); } });
+  // pasarelas de celosía entre torres cercanas: tablero, cordones y diagonales, con apoyos en la celosía de cada torre
+  const pares=[]; near.forEach((a,i)=>near.forEach((b,j)=>{ if(j<=i) return; const d=Math.hypot(a[0]-b[0],a[1]-b[1]); if(d<70) pares.push([d,a,b]); })); pares.sort((p,q)=>p[0]-q[0]);
+  pares.slice(0,9).forEach(([d,a,b],n)=>{ const y=Math.max(-30,Math.min(a[4],b[4])-6-((n*11)%30)); const dx=b[0]-a[0], dz=b[1]-a[1], L=Math.hypot(dx,dz), ux=dx/L, uz=dz/L, px=-uz, pz=ux;
+    const ra=Math.max(a[2],a[3])/2+2.6, rb=Math.max(b[2],b[3])/2+2.6, A=V(a[0]+ux*ra,y,a[1]+uz*ra), Bp=V(b[0]-ux*rb,y,b[1]-uz*rb), n2=Math.max(2,Math.round(A.distanceTo(Bp)/3));
+    IM.barra('br',M.girder,A,Bp,0.25); [1,-1].forEach(sd=>{ const o=V(px*sd*1.1,0,pz*sd*1.1), oT=V(px*sd*1.1,1.2,pz*sd*1.1); IM.barra('br',M.girder,A.clone().add(o),Bp.clone().add(o),0.14); IM.barra('br',M.girder,A.clone().add(oT),Bp.clone().add(oT),0.1);
+      for(let k=0;k<n2;k++){ const p0=A.clone().lerp(Bp,k/n2).add(o), p1=A.clone().lerp(Bp,(k+1)/n2).add(oT); IM.barra('br',M.girder,p0,p1,0.07); } });
+    for(let k=0;k<=n2;k++){ const p=A.clone().lerp(Bp,k/n2); IM.barra('br',M.girder,p.clone().add(V(px*1.1,0,pz*1.1)),p.clone().add(V(-px*1.1,0,-pz*1.1)),0.12); }
+    IM.barra('brd',M.grateS,A.clone().add(V(0,0.12,0)),Bp.clone().add(V(0,0.12,0)),0.08,null,2.1); });
+}
+console.info('Estructura e instancias de la torre:', IM.montar(grp));
+const conProps=f=>{ if(window.SENDA_PROPS) f(); else addEventListener('load',()=>{ if(window.SENDA_PROPS) f(); },{once:true}); };
+// ===== el mercado de la plataforma: puestos de verdad (bastidor, lona combada, mostrador del catálogo, género, rótulo pintado,
+// luz propia), guirnaldas, alfombras y bidones con fuego; puesteros y clientes con rutina (vida.js), como en los arrabales =====
+const FIRES=[], MKT=new THREE.Group(); dyn.add(MKT); // el asedio oculta dyn entero: la gente del mercado se va con él
+const PUESTOS=[[-27,14,0xb85a2a,'CHATARRA'],[-20.5,14,0x2a5a7a,'ESPECIAS'],[-12.5,13.6,0x9a7a2a,'FRITOS'],[-27,21.5,0x6a2a2a,'PIEZAS'],[-19,22,0x3a6a4a,'TELAS'],[-10,21.5,0x7a3a5a,'AGUA'],[-24,29,0x4a4a6a,'IMPLANTES'],[-14,29,0x8a4a2a,'COBRE']];
+{ const G=M.girder, lona=(w,d,c,x,y,z)=>{ const g=new THREE.PlaneGeometry(w,d,8,5), p=g.attributes.position; for(let i=0;i<p.count;i++){ const u=p.getX(i)/w, v=p.getY(i)/d; p.setZ(i,-(0.22*Math.cos(u*Math.PI*2)*0.5+0.18)*(1-4*u*u)*(1-0.6*v*v)); }
+    g.computeVertexNormals(); const m=add(g,S(c,0.05,0.9,{side:THREE.DoubleSide}),x,y,z,-Math.PI/2+0.2); return m; };
+  const rotulo=(t,c)=>ctex(256,72,(g,w,h)=>{ g.fillStyle='#4a3a28'; g.fillRect(0,0,w,h); for(let y=0;y<h;y+=18){ g.fillStyle='rgba(0,0,0,.25)'; g.fillRect(0,y,w,2); } g.strokeStyle='rgba(20,14,10,.6)'; g.lineWidth=4; g.strokeRect(2,2,w-4,h-4);
+    g.fillStyle='#ece2cc'; g.font='700 44px "Barlow Condensed",Impact,sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.save(); g.translate(w/2,h/2+2); g.rotate(-0.03); g.fillText(t,0,0); g.restore();
+    g.fillStyle='#'+c.toString(16).padStart(6,'0'); g.fillRect(10,h-12,w-20,4); });
+  const GEN=[0x6a8a3a,0xb84a2a,0xd8c060,0x8a6a4a,0x5a6a7a,0xc87a3a,0x8a8a8a,0x3a5a2a,0xd8d0c0,0x2a4a6a];
+  PUESTOS.forEach(([x,z,c,t],i)=>{ const w=3.8, d=2.2, h=2.45;
+    // bastidor de tubo y travesaños (instanciado)
+    [[-w/2,-d/2],[w/2,-d/2],[-w/2,d/2],[w/2,d/2]].forEach(([a,b])=>IM.caja('mp',G,x+a-0.03,0,z+b-0.03,x+a+0.03,b<0?h+0.25:h-0.25,z+b+0.03));
+    IM.caja('mp',G,x-w/2,h+0.2,z-d/2-0.03,x+w/2,h+0.26,z-d/2+0.03); IM.caja('mp',G,x-w/2,h-0.3,z+d/2-0.03,x+w/2,h-0.24,z+d/2+0.03);
+    lona(w+0.5,d+0.6,c,x,h+0.02,z); // lona combada, cae hacia el cliente
+    for(let k=0;k<7;k++) IM.plano('fl',S(0xffffff,0,0.95,{side:THREE.DoubleSide}),x-w/2+0.3+k*(w-0.6)/6,h-0.42,z+d/2+0.3,0.42,0.3+((k*37+i*11)%5)*0.05,0,c); // flecos
+    // mostrador: catálogo (cajas y lona de oasis.glb) y, si no carga, tablero de madera
+    box(x-w/2+0.1,z+0.3,x+w/2-0.1,z+0.9,0,0.92,cm(0x4a3a2a)); solid(x-w/2,z+0.25,x+w/2,z+0.95,0,0.95);
+    conProps(()=>{ SENDA_PROPS.poner('oasis',i%2?'caja_lona_larga':'caja_larga',x-0.9,0,z-0.7,0,{par:grp}); SENDA_PROPS.poner('oasis','caja',x+1.2,0,z-0.6,0.4,{par:grp}); SENDA_PROPS.poner('oasis',i%3?'bidon':'bidon_cerrado',x+w/2+0.45,0,z+0.5,0,{par:grp}); });
+    for(let k=0;k<9;k++){ const gx=x-w/2+0.4+k*0.38, gc=GEN[(k*3+i*5)%GEN.length], s=0.2+((k+i)%3)*0.06; IM.caja('mg',S(0xffffff,0.1,0.8),gx-s/2,0.92,z+0.45,gx+s/2,0.92+s*0.8,z+0.45+s,gc); }
+    for(let k=0;k<6;k++){ const gx=x-w/2+0.5+k*0.55, gc=GEN[(k*7+i)%GEN.length]; IM.caja('mg',S(0xffffff,0.1,0.8),gx-0.18,1.55,z-d/2+0.05,gx+0.18,1.85,z-d/2+0.35,gc); }
+    IM.caja('mp',M.wood||cm(0x6a4a2a),x-w/2+0.15,1.5,z-d/2+0.02,x+w/2-0.15,1.55,z-d/2+0.42); // balda del fondo
+    add(P(1.7,0.48),S(0xffffff,0.1,0.85,{map:rotulo(t,c)}),x,h+0.48,z-d/2-0.05,0,0,0); // rótulo pintado a mano
+    // luz del puesto: bombilla con pantalla y, uno de cada dos, luz de verdad
+    IM.caja('mp',G,x-0.01,h-0.6,z+0.1-0.01,x+0.01,h,z+0.1+0.01); add(new THREE.SphereGeometry(0.07,8,6),M.warm,x,h-0.62,z+0.1); add(new THREE.ConeGeometry(0.16,0.12,10,1,true),S(0x2a2a2a,0.6,0.5,{side:THREE.DoubleSide}),x,h-0.55,z+0.1);
+    if(i%2===0){ const l=new THREE.PointLight(0xffc27a,0.9,7,1.8); l.position.set(x,h-0.7,z+0.6); grp.add(l); } });
+  // guirnaldas de bombillas entre los bastidores y hacia la pila (catenarias), instanciadas
+  const BUL=new THREE.SphereGeometry(1,6,4), MB=new THREE.MeshBasicMaterial({color:0xffe0a0,fog:true}); MB.toneMapped=false; const bl=[];
+  const guir=(a,b,sag)=>{ const n=Math.max(6,Math.round(a.distanceTo(b)/0.8)); for(let k=0;k<=n;k++){ const u=k/n, p=a.clone().lerp(b,u); p.y-=sag*4*u*(1-u); bl.push(p); if(k<n){ const q=a.clone().lerp(b,(k+1)/n); q.y-=sag*4*((k+1)/n)*(1-(k+1)/n); IM.barra('gw',M.dark,p,q,0.012); } } };
+  [[0,1],[1,2],[3,4],[4,5],[6,7],[0,3],[1,4],[2,5],[3,6],[4,7]].forEach(([a,b])=>{ const A=PUESTOS[a], Bq=PUESTOS[b]; guir(V(A[0],2.7,A[1]-1.1),V(Bq[0],2.7,Bq[1]-1.1),0.45); });
+  [[-27,14],[-20.5,14],[-12.5,13.6]].forEach(([x,z])=>guir(V(x,2.7,z-1.1),V(x+1.5,2.9*1.5,9.4),0.6)); // hasta el balcón del primer nivel
+  { const im=new THREE.InstancedMesh(BUL,MB,bl.length), m4=new THREE.Matrix4(); bl.forEach((p,i)=>{ m4.makeScale(0.05,0.05,0.05); m4.setPosition(p.x,p.y-0.06,p.z); im.setMatrixAt(i,m4); }); im.frustumCulled=false; grp.add(im); }
+  // alfombras tendidas delante de tres puestos (tejido con cenefa, como en el patio de los arrabales)
+  const alf=(c1,c2)=>ctex(128,192,(g,w,h)=>{ g.fillStyle=c1; g.fillRect(0,0,w,h); g.strokeStyle=c2; g.lineWidth=6; g.strokeRect(6,6,w-12,h-12); g.lineWidth=2; g.strokeRect(16,16,w-32,h-32);
+    for(let y=30;y<h-30;y+=22) for(let x=26;x<w-26;x+=22){ g.fillStyle=(x+y)%44?c2:'#d8c8a0'; g.beginPath(); g.moveTo(x,y-7); g.lineTo(x+7,y); g.lineTo(x,y+7); g.lineTo(x-7,y); g.fill(); } });
+  [[-20.5,16.4,'#7a2a22','#d8a050'],[-19,24.6,'#2a3a5a','#c89a4a'],[-24,31.2,'#5a2a3a','#e0c080']].forEach(([x,z,a,b])=>add(P(2.2,3.2),S(0xffffff,0,0.95,{map:alf(a,b)}),x,0.012,z,-Math.PI/2,0,Math.PI/2));
+  // bidones con fuego (calientan a los puesteros por la noche) y asientos del catálogo alrededor
+  [[-17,12],[6,20],[-16.5,25.6]].forEach(([x,z])=>{ add(C(0.32,0.3,0.9,12),M.rust,x,0.45,z); const f=add(new THREE.ConeGeometry(0.28,0.6,8),bm(0xff8a30,true),x,1.15,z); const l=new THREE.PointLight(0xff8a30,1.4,10,1.8); l.position.set(x,1.6,z); grp.add(l); FIRES.push({f,l}); solid(x-0.35,z-0.35,x+0.35,z+0.35,0,1); });
+  conProps(()=>{ [[-16.2,26.6,2.6,'silla'],[-17.6,25.0,0.6,'taburete'],[-18.0,12.6,1.2,'taburete']].forEach(([x,z,r,n])=>SENDA_PROPS.poner('finca',n,x,0,z,r,{par:grp})); SENDA_PROPS.poner('predator','cartones',-29.5,0,25,0.3,{par:grp}); SENDA_PROPS.poner('predator','bolsas_basura',-30.4,0,18,0,{par:grp}); }); }
+// la gente del mercado: puesteros tras su mostrador y clientes que van de puesto en puesto, regatean y se van (vida.js)
+const MERCADO=window.VIDA?(()=>{ const P=[], O=PUESTOS.map(([x,z])=>[x-2.0,z-1.2,x+2.0,z+0.95]);
+  PUESTOS.forEach(([x,z],i)=>{ P.push({id:'v'+i,rol:'puestero',x,z:z-0.3,ry:0,efecto:{social:0.3},dur:[120,240]}); [-0.9,0.9].forEach((dx,k)=>P.push({id:'c'+i+k,tipo:'puesto',x:x+dx,z:z+1.55,ry:Math.PI,efecto:{social:0.7,inq:0.6},dur:[8,20],vecino:['v'+i]})); });
+  [[-17,13.1],[6.6,20.8],[-15.9,25.6]].forEach(([x,z],i)=>P.push({id:'f'+i,tipo:'escaparate',x,z,ry:Math.PI,efecto:{inq:0.6,social:0.4},dur:[10,25]}));
+  [[-31,12],[-31,30],[4,31],[11.5,10.2]].forEach(([x,z],i)=>P.push({id:'s'+i,tipo:'salir',x,z,ry:0,efecto:{inq:0.5,sed:0.3}}));
+  const N=[]; for(let x=-31;x<=5;x+=3) for(let z=10.5;z<=31.5;z+=3) if(!O.some(o=>x>o[0]-0.3&&x<o[2]+0.3&&z>o[1]-0.3&&z<o[3]+0.3)) N.push([x,z]); N.push([8,12],[11.5,10.2]);
+  return VIDA.mundo({par:MKT,obst:O,pois:P,nodos:N,maxArista:4.5,lejos:60,jugador:()=>({x:px,z:pz})}); })():null;
+if(MERCADO){ const CIV=(()=>{ let baja=false; try{ baja=localStorage.getItem('teseoCalidad')==='baja'; }catch(e){} const C=[['civil_hombre_1',1.78],['civil_hombre_2',1.72],['civil_mujer_1',1.68],['civil_mujer_2',1.62]];
+    const PIEL=[0xe8c8a8,0xc89a70,0x8a5a38,0x5a3a24,0xf0d8c0], ROPA=[0x3a4a5a,0x6a2e2a,0x2a3a2a,0x5a5a6a,0x7a5a3a,0x2a2a3a,0x6a6a4a,0x4a2a4a,0x8a6a2a,0x2a5a6a], ROPA2=[0x1e1e24,0x2a2a30,0x3a3028,0x24303a], PELO=[0x1a1410,0x3a2414,0x6a4a2a,0xa8a8a8,0x8a2a1a,0xd8c080];
+    return i=>baja?{}:{cuerpo:'modelos/'+C[i%4][0]+'.glb',alto:C[i%4][1],tinte:{piel:PIEL[(i*3)%5],ropa:ROPA[(i*7)%10],ropa2:ROPA2[i%4],pelo:PELO[(i*5)%6],calzado:0x1a1a1a}}; })();
+  const F=[[0x5a4a3a,0xc8a080,0x2a2a2a],[0x3a5a5a,0x8a6040,0x1a1a1a],[0x6a3a5a,0xe0c0a8,0x6a3a20],[0x4a4a2a,0xd8b494,0xa0a0a0],[0x7a5a3a,0xb88a60,0x3a2a1a],[0x2a3a5a,0xe8c8b0,0x5a3a20]];
+  PUESTOS.forEach((p,i)=>{ const f=F[i%F.length]; MERCADO.persona({body:f[0],skin:f[1],hair:f[2],coat:i%2?0x2a2a30:null},{rol:'puestero',fija:true,en:'v'+i,...CIV(i)}); });
+  for(let i=0;i<8;i++){ const f=F[(i+3)%F.length]; MERCADO.persona({body:f[0],skin:f[1],hair:f[2],long:i%3===1},{rol:'cliente',...CIV(8+i)}); } }
+IM.montar(grp);
 // ===== personas =====
 function person(x,y,z,ry,o,par){ const g=new THREE.Group(); g.position.set(x,y,z); g.rotation.y=ry; (par||dyn).add(g); const a=(ge,m,px,py2,pz,rx,ryy,rz)=>{ const q=new THREE.Mesh(ge,m); q.position.set(px,py2,pz); q.rotation.set(rx||0,ryy||0,rz||0); g.add(q); return q; };
   const s=o.s||1, body=cm(o.body), skin=cm(o.skin), sit=o.sit;
@@ -277,7 +406,7 @@ const PEOPLE={
   sara:person(-9.5,0,15.5,Math.PI*0.2,{body:0x3a3c40,skin:0xd8b898,hair:0x6a4a2a,long:true,eyes:0x2a2a2a}),
   marcus:person(-10.6,0,16.3,Math.PI*0.35,{body:0x2a2c30,skin:0xc8a080,hair:0x2a2a2a,eyes:0x2a2a2a}),
   samuel:person(-8.4,0,16.4,-Math.PI*0.1,{body:0x3a3a34,skin:0xd8b898,hair:0x6a4a2a,eyes:0x2a2a2a}) };
-[[-25,16,0.4],[-19,20.5,-0.5],[-13,16.5,0.9],[-7.5,22.6,0.2],[2,26,2.4],[-2,12,-2.0]].forEach(([x,z,r],i)=>person(x,0,z,r,{body:[0x5a4a3a,0x3a4a5a,0x6a3a3a,0x4a5a3a,0x5a5a5a,0x7a6a4a][i],skin:[0xc8a080,0xe0c0a0,0x8a6040,0xd8b494,0xb88a60,0xe8c8b0][i],hair:[0x2a2a2a,0x6a4a2a,0x1a1a1a,0xa0a0a0,0x3a2a1a,0x5a3a20][i],eyes:0x222222}));
+// (los vecinos del mercado viven ahora en vida.js: ver MERCADO)
 // ===== zonas, guiones y conversaciones =====
 const ZONES=[['La caseta de control',CAS.x0,CAS.z0,CAS.x1,CAS.z1,YR,'Isthar vigila el sistema de comunicaciones: cifrado, analógico, anterior al control de la corporación'],
   ['La azotea',-12.2,-10.5,16.6,9.4,YR,'Macetas, una mesa, cuerdas de luces… y las luces de Oasis hasta donde alcanza la vista'],
@@ -387,6 +516,7 @@ window.__T2={h:(x,z,c)=>heightAt(x,z,c), f:(x,z)=>free(x,z), W, OB, set(x,z,y,yw
 <script src="viaje.js"></script>
 <script src="sfx.js"></script>
 <script src="modelos.js"></script>
+<script src="props.js"></script>
 <script src="estetica.js"></script>
 <script src="perf.js"></script>
 <script src="reglas/reglas.js"></script>
