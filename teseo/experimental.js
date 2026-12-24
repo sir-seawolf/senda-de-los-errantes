@@ -2447,6 +2447,7 @@ rooms.push(['cab',0,'Cabina de Juanda · visita',0])
 const menu=document.querySelector('#rooms')
 rooms.forEach(a=>menu.add(new Option(a[2])))
 function reset(){
+ deck=0
  rig.position.set(0,0,0)
  rig.rotation.set(0,0,0)
  cam.position.set(0,1.74,0)
@@ -2734,9 +2735,13 @@ btn.onclick=async()=>{
  try{
  session=await navigator.xr.requestSession('immersive-vr',{requiredFeatures:['local-floor']})
  session.addEventListener('end',()=>{
+ // al salir de VR: donde estabas y mirando adonde mirabas (sin alabeo, cabeceo acotado), a la altura de escritorio
+ const p=head(),q=new T.Euler().setFromQuaternion(cam.getWorldQuaternion(new T.Quaternion()),'YXZ'),d0=deck
  session=null
  reset()
  cam.matrixAutoUpdate=true
+ if(Math.abs(deck-d0)<.05&&!inStair(p.x,p.z)&&free(p.x,p.z,rooms[index][3]))move(p.x,p.z)
+ cam.rotation.set(T.MathUtils.clamp(q.x,-.6,.6),q.y-rig.rotation.y,0,'YXZ')
  latched=false
  btn.textContent='Entrar en VR'
  btn.disabled=false
@@ -2755,6 +2760,7 @@ btn.onclick=async()=>{
  }finally{btn.disabled=false}
 }
 function changeDeck(){
+ if(ruta.boarding.perfil!=='exploracion')return
  showLinks()
  const nearby=links.find(link=>link.sign.visible)
  if(nearby)return climb(nearby)
