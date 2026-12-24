@@ -765,8 +765,146 @@ window.SENDA={estetica:()=>({
     salir(){ window.__peliCam=false; P=null; Object.values(FIGS).forEach(g=>g.visible=false); COMI.visible=COM.visible=ESP.visible=false; }
   };
 }
-window.SENDA_CAPITULOS=[{n:7,titulo:'Ruinas y sombras',url:'capitulos/cap_07.json',pagina:'finca.html'}];
-addEventListener('load',()=>{ if(/^#cap7@/.test(location.hash)){ note.style.display='none'; holdT=0; } }); /* llegando a mitad del cap. 7, la entrada del episodio 1 (Miguel ya esposado) no se muestra */
+{ /* ===== capítulos 8 (El rescate) y 9 (El taller del carnicero): puesta en escena sobre los decorados de los episodios (bar, calle, azotea, furgón, callejón, autocaravana, taller), más la casa de Nadine y el camión. Envuelve la escena del cap. 7 ===== */
+  const E7=window.SENDA_ESCENA, mio=tr=>!!tr&&/^cap0[89]_/.test(tr.id);
+  addEventListener('load',()=>{ if(window.SENDA_MODELO&&SENDA_MODELO.biblioteca) SENDA_MODELO.biblioteca('modelos/anim_teseo.glb'); }); /* gestos, sentarse, correr: la biblioteca compartida (también para las escenas del cap. 7) */
+  const fig=(url,alt,anim)=>{ const g=new THREE.Group(); g.visible=false; scene.add(g); g.userData.ok=false; g.userData.alt=alt; addEventListener('load',()=>{ if(window.SENDA_MODELO) SENDA_MODELO.poner(url,[g],{altura:alt,anim:anim||'idle'}).then(ok=>{ g.userData.ok=!!ok; }); }); return g; };
+  const HAC=fig('modelos/hacedor_oasis.glb',1.87), MJ=fig('modelos/miguel_jr.glb',1.79), IST=fig('modelos/isthar.glb',1.67), LU=fig('modelos/robogato.glb',1.15), NAD=fig('modelos/nadine.glb',1.724), KA=fig('modelos/kais.glb',1.38), AG1=fig('modelos/soldado_prueba.glb',1.85), AG2=fig('modelos/soldado_prueba.glb',1.85);
+  HAC.userData.cojea=true;
+  addEventListener('load',()=>setTimeout(()=>{ ['baston','katana_oculta'].forEach(k=>{ const o=HAC.getObjectByName(k); if(o) o.visible=k==='baston'; }); const a=NAD.getObjectByName('arma'); if(a) a.visible=false;
+    [AG1,AG2].forEach(g=>{ if(g.userData.ok&&SENDA_MODELO.tinte) SENDA_MODELO.tinte(g,{uniforme:0x1c1e22,blindaje:0x26282c,ojos:{color:0xffb648,emissive:0xffa020}}); }); if(KA.userData.ok&&SENDA_MODELO.ojos) SENDA_MODELO.ojos(KA,true); },4000)); /* el bastón sí: el blog lo nombra en los dos capítulos */
+  const FIGS={hacedor:HAC,miguel_jr:MJ,isthar:IST,luis:LU,nadine:NAD,kais:KA,agente:AG1,agente2:AG2};
+  const an=(g,n,o)=>{ const d=g.userData.modelo; if(window.SENDA_MODELO&&d){ d.mixer.stopAllAction(); d.actual=null; SENDA_MODELO.anim(g,n,o); } };
+  const R=(x,z,tx,tz)=>Math.atan2(-(tx-x),-(tz-z)); /* mirar de (x,z) hacia (tx,tz) */
+  // --- la casa de Nadine: un apartamento comercial convertido en vivienda, en los niveles intermedios (aparte, a 300 m) ---
+  const AX=-300, APT=new THREE.Group(); APT.visible=false; scene.add(APT);
+  { const m=(ge,mt,x,y,z,ry)=>{ const q=new THREE.Mesh(ge,mt); q.position.set(AX+x,y,z); if(ry) q.rotation.y=ry; APT.add(q); return q; };
+    const W=S(0x5a4650,0.05,0.85,{map:tx('concrete_wall_008_diff',[2,1])}), FL=S(0x6a4a36,0.05,0.7,{map:tx('brown_planks_09_diff',[3,3]),normalMap:tx('brown_planks_09_nor',[3,3],1)});
+    m(B(6.4,0.1,5.2),FL,0,-0.05,0); m(B(6.4,0.1,5.2),cm(0x2a2428),0,2.85,0);
+    m(B(0.1,2.9,5.2),W,-3.2,1.4,0); m(B(0.1,2.9,5.2),W,3.2,1.4,0); m(B(6.4,2.9,0.1),W,0,1.4,2.6);
+    m(B(2.2,2.9,0.1),W,-2.1,1.4,-2.6); m(B(2.2,2.9,0.1),W,2.1,1.4,-2.6); m(B(2,0.9,0.1),W,0,0.45,-2.6); m(B(2,0.7,0.1),W,0,2.5,-2.6); /* hueco del ventanal */
+    const ct=ctex(512,256,(g,w,h)=>{ const gr=g.createLinearGradient(0,0,0,h); gr.addColorStop(0,'#120a22'); gr.addColorStop(1,'#2a1430'); g.fillStyle=gr; g.fillRect(0,0,w,h); SEED=53;
+      for(let i=0;i<14;i++){ const x=rnd()*w, bw=30+rnd()*60, bh=80+rnd()*170; g.fillStyle='#0a0814'; g.fillRect(x,h-bh,bw,bh); for(let k=0;k<26;k++){ g.fillStyle=rnd()<0.5?'#ffb64866':'#5fe0ff55'; g.fillRect(x+3+rnd()*(bw-6),h-bh+4+rnd()*(bh-8),3,4); } }
+      g.font='700 30px "Barlow Condensed",Inter,sans-serif'; g.fillStyle='#ff5ab4'; g.fillText('NOODLES',40,120); g.fillStyle='#5fe0ff'; g.fillText('HOTEL',330,90);
+      g.strokeStyle='#ffffff22'; for(let i=0;i<60;i++){ const x=rnd()*w, y=rnd()*h; g.beginPath(); g.moveTo(x,y); g.lineTo(x-2,y+14); g.stroke(); } });
+    const cm2=new THREE.MeshBasicMaterial({map:ct}); cm2.toneMapped=false; m(new THREE.PlaneGeometry(2,1.3),cm2,0,1.55,-2.75);
+    m(B(2.06,0.05,0.14),cm(0x1a1a1e),0,0.9,-2.6); m(B(0.05,1.32,0.12),cm(0x1a1a1e),0,1.55,-2.6);
+    const rt=ctex(256,160,(g,w,h)=>{ g.fillStyle='#5a2430'; g.fillRect(0,0,w,h); g.strokeStyle='#d8a050'; g.lineWidth=6; g.strokeRect(10,10,w-20,h-20); g.lineWidth=2; g.strokeRect(24,24,w-48,h-48); g.fillStyle='#c88a3a'; for(let i=0;i<5;i++){ g.beginPath(); g.arc(w/2,h/2,12+i*12,0,7); g.stroke(); } });
+    const rug=m(new THREE.PlaneGeometry(2.6,1.7),S(0xffffff,0,0.95,{map:rt}),0,0.006,0.4); rug.rotation.x=-Math.PI/2;
+    const lamp=new THREE.PointLight(0xffb070,1.2,8,1.6); lamp.position.set(AX+0.6,2.2,0.6); APT.add(lamp); APT.userData.lamp=lamp;
+    const neon=new THREE.PointLight(0xff5ab4,0.5,5,2); neon.position.set(AX,1.6,-2.1); APT.add(neon);
+    addEventListener('load',()=>{ if(!window.SENDA_PROPS) return; const pp=(c,n,x,y,z,ry)=>SENDA_PROPS.poner(c,n,AX+x,y,z,ry,{par:APT});
+      pp('finca','sofa',0,0,1.85,Math.PI); pp('finca','sillon',2.3,0,0.4,-Math.PI/2); pp('finca','mesa_te',0,0,0.45,0); pp('finca','silla',0,0,-0.9,0);
+      pp('finca','taza_loza',-0.2,0.8,0.4,0); pp('finca','taza_loza',0.25,0.8,0.55,1); pp('finca','cafetera_italiana',0.05,0.8,0.25,0);
+      pp('ep7','estanteria',-2.85,0,-0.4,Math.PI/2); pp('finca','libros',-2.85,1.05,-0.4,Math.PI/2); pp('ep7','planta_grande',2.6,0,-2.0,0); pp('ep7','helecho',-2.6,0,2.1,0);
+      pp('finca','farol_pared',-3.1,1.9,1.2,Math.PI/2); pp('finca','almohada_lino',-0.5,0.5,1.8,0.2); pp('finca','colcha',0.5,0.52,1.8,0); pp('ep7','chaqueta_silla',0,0,-0.95,0); }); }
+  // --- el camión de carga antiguo (cap. 9): caja abierta por detrás, cajas de mercancía ---
+  const TRK=new THREE.Group(); TRK.visible=false; scene.add(TRK);
+  { const a=(ge,mt,x,y,z)=>{ const q=new THREE.Mesh(ge,mt); q.position.set(x,y,z); TRK.add(q); return q; }, H=cm(0x5a5248), H2=cm(0x3a3430);
+    a(B(6,0.12,2.5),cm(0x2a2420),0,0.95,0); a(B(6,2.3,0.08),H,0,2.15,1.25); a(B(6,2.3,0.08),H,0,2.15,-1.25); a(B(6,0.08,2.5),H2,0,3.3,0); a(B(0.08,2.3,2.5),H,3,2.15,0);
+    a(B(2,2.3,2.4),cm(0x6a3a2a),4.1,1.75,0); a(B(0.9,0.8,2.42),M.dark,4.75,2.2,0); [[-2,1.2],[2,1.2],[-2,-1.2],[2,-1.2],[4.2,1.2],[4.2,-1.2]].forEach(([x,z])=>{ const w=new THREE.Mesh(C(0.5,0.5,0.35,12),M.dark); w.rotation.x=Math.PI/2; w.position.set(x,0.5,z); TRK.add(w); });
+    const l=new THREE.PointLight(0xffd8a0,0.7,6,2); l.position.set(0.5,2.9,0); TRK.add(l);
+    addEventListener('load',()=>{ if(!window.SENDA_PROPS) return; [['caja_lona_larga',1.8,1.01,0.7,0],['caja',2.4,1.01,-0.7,0.2],['caja',2.4,1.9,-0.7,-0.1],['caja_lona',0.6,1.01,-0.75,0],['caja_larga',-0.6,1.01,0.75,0],['bidon_cerrado',-1.9,1.01,0.85,0]].forEach(([n,x,y,z,r])=>SENDA_PROPS.poner('oasis',n,x,y,z,r,{par:TRK})); }); }
+  const TRK0=[24,34.2];
+  // --- planos: cada tramo trae varias cámaras [desde, hacia] y se corta de una a otra cada pocos segundos ---
+  const S8=0.05, BARY=0.05, ROOFY=ROOF.y, UX=UG.x, UZ=UG.z;
+  const bar={cams:[[[33.2,1.7,21.4],[29.6,1.1,25]],[[28.1,1.25,24.2],[30.8,1.2,25]],[[32.2,1.25,25.4],[29.3,1.2,25]]]};
+  const PRE={
+    cap08_el_bar:{...bar,cams:[[[27,1.75,26.2],[27,1.5,16]],[[25,1.6,19],[28.5,1.5,15.8]],...bar.cams],f:{hacedor:{de:[30.75,25],y:BARY,ry:Math.PI/2,an:'Sitting_Idle_Loop'}}},
+    cap08_nadine:{...bar,f:{hacedor:{de:[30.75,25],y:BARY,ry:Math.PI/2,an:'Sitting_Idle_Loop'},nadine:{de:[29.25,25],y:BARY,ry:-Math.PI/2,an:'Sitting_Talking_Loop'}}},
+    cap08_el_prisionero:{van:[29,34.6],esposas:1,cams:[[[31,1.6,29.6],[27.6,1.3,32.2]],[[30.2,1.3,24.6],[27.6,1.4,32.4]],[[30.4,1.25,24.4],[30.75,1.2,25]]],
+      f:{hacedor:{de:[30.75,25],y:BARY,ry:Math.PI/2,an:'Sitting_Idle_Loop'},nadine:{de:[29.25,25],y:BARY,ry:-Math.PI/2,an:'Sitting_Idle_Loop'},miguel_jr:{de:[27.6,32.4],ry:Math.PI,an:'Idle_Loop'},agente:{de:[26.8,32.4],ry:Math.PI,an:'Idle_Loop'},agente2:{de:[28.4,32.4],ry:Math.PI,an:'Idle_Loop'}}},
+    cap08_crix:{cams:[[[27.5,1.6,22.2],[27,1.5,15.8]],[[30.4,1.3,23.4],[29.3,1.2,25]],[[25,1.6,19.2],[28,1.5,15.8]]],f:{hacedor:{de:[30.75,25],y:BARY,ry:Math.PI/2,an:'Sitting_Idle_Loop'},nadine:{de:[29.25,25],y:BARY,ry:-Math.PI/2,an:'Sitting_Idle_Loop'}}},
+    cap08_el_mensaje:{com:1,...bar,f:{hacedor:{de:[30.75,25],y:BARY,ry:Math.PI/2,an:'Sitting_Idle_Loop'},nadine:{de:[29.25,25],y:BARY,ry:-Math.PI/2,an:'Sitting_Talking_Loop'}}},
+    cap08_las_runas:{jug:[35,25.2,0]},
+    cap08_la_ruta:{jug:[11.6,31.4,0.6]},
+    cap08_el_espectaculo:{van:[60,34],runas:[0.16,0.36,0.5,0.7,0.73],agentes:0.86,cams:[[[53.2,6.5,23.8],[60,1.2,34]],[[66,1.7,31],[60,1.2,35.5]],[[56.2,6.2,24.6],[54.6,5.9,25.8]]],
+      f:{hacedor:{de:[54.6,25.9],y:ROOFY,ry:Math.PI,an:'Crouch_Idle_Loop'}}},
+    cap08_la_mascara:{van:[60,34],abierto:0,cams:[[[56,6.6,24.2],[78,1.2,29]],[[84,1.7,23],[80.6,1.3,28]]],
+      f:{miguel_jr:{de:[80.8,30],a:[81,12],ra:'Jog_Fwd_Loop',dur:0.5,an:'Idle_Loop'},agente:{de:[63,32.2],a:[80.6,14],tras:0.15,ra:'Jog_Fwd_Loop',dur:0.6,an:'Idle_Loop'},agente2:{de:[63,35.8],a:[81.4,14.4],tras:0.2,ra:'Jog_Fwd_Loop',dur:0.6,an:'Idle_Loop'}}},
+    cap08_el_furgon:{van:[60,34],abierto:1,jug:[55.4,34,-Math.PI/2]},
+    cap08_la_huida:{cams:[[[31,1.7,37.6],[31.5,1.3,50]],[[33,1.6,60],[31,1.3,48]]],f:{hacedor:{de:[30.6,40.5],a:[32.4,58],an:'Idle_Loop',dur:0.85},miguel_jr:{de:[31.6,41],a:[33.4,58.6],an:'Idle_Loop',dur:0.8}}},
+    cap08_la_ilusion:{jug:[38.6,59.4,-Math.PI/2+0.2],f:{miguel_jr:{de:[40.4,59.2],ry:R(40.4,59.2,38.6,59.4),an:'Idle_Loop'},isthar:{de:[41.6,60.6],ry:R(41.6,60.6,40.4,59.2),an:'Idle_Loop'},luis:{de:[41.2,61.6],ry:R(41.2,61.6,38.6,59.4),an:'idle'}}},
+    cap08_refugio:{cams:[[[25.2,1.65,18.6],[27.4,1.3,25.6]],[[28.8,1.4,23.8],[29.25,1.3,25]],[[27,1.7,20.5],[27.2,1.4,26]]],f:{hacedor:{de:[27.4,26],ry:Math.PI*0.9,an:'Idle_Loop'},miguel_jr:{de:[26.8,26.2],ry:Math.PI*0.9,an:'Idle_Loop'},isthar:{de:[25.6,26.3],ry:Math.PI,an:'Idle_Loop'},luis:{de:[26.2,26.5],ry:Math.PI,an:'idle'},nadine:{de:[29.25,25],y:BARY,ry:-Math.PI/2,an:'Sitting_Idle_Loop',a:[28.2,25.6],tras:0.45,dur:0.3}}},
+    cap08_casa_de_nadine:{apt:1,cams:[[[AX+2.2,1.7,-1.9],[AX-0.3,0.9,1.4]],[[AX-0.6,1.25,-0.3],[AX,1,1.7]],[[AX+0.8,1.3,0.6],[AX,1.1,-0.9]]],
+      f:{hacedor:{de:[AX-0.35,1.75],y:S8,ry:0,an:'Sitting_Idle_Loop'},nadine:{de:[AX,-0.9],y:S8,ry:Math.PI,an:'Sitting_Talking_Loop'},miguel_jr:{de:[AX+2.3,0.4],y:S8,ry:Math.PI/2,an:'Sitting_Idle_Loop'},isthar:{de:[AX+1.3,1.9],y:S8,ry:Math.PI*0.9,an:'Sitting_Idle_Loop'},luis:{de:[AX-2.3,-1.6],ry:Math.PI*0.75,an:'idle'}}},
+    cap08_familia:{apt:1,cams:[[[AX+0.4,1.3,-0.4],[AX-0.1,1.05,1.75]],[[AX-1.6,1.4,0.6],[AX,1,1.75]],[[AX+1.2,1.2,1.1],[AX-0.4,1.05,1.75]]],
+      f:{hacedor:{de:[AX-0.4,1.75],y:S8,ry:0,an:'Sitting_Talking_Loop'},nadine:{de:[AX+0.35,1.75],y:S8,ry:-0.3,an:'Sitting_Talking_Loop'},miguel_jr:{de:[AX+2.3,0.4],y:S8,ry:Math.PI/2,an:'Sitting_Idle_Loop'},isthar:{de:[AX+1.4,-0.9],y:S8,ry:Math.PI*0.7,an:'Sitting_Idle_Loop'}}},
+    cap08_casi:{apt:1,oscuro:1,cams:[[[AX,1.6,-2.2],[AX-0.1,0.9,1.7]],[[AX+0.6,1.15,0.6],[AX-0.2,0.95,1.75]]],f:{hacedor:{de:[AX-0.4,1.75],y:S8,ry:0,an:'Sitting_Idle_Loop'},nadine:{de:[AX+0.3,1.75],y:S8,ry:-0.4,an:'Sitting_Idle_Loop'}}},
+    cap09_despertar:{apt:1,dia:1,cams:[[[AX+2.2,1.7,-1.9],[AX-0.2,1,1.5]],[[AX-0.4,1.5,0.2],[AX+0.4,1.4,1.0]]],f:{hacedor:{de:[AX-0.35,1.75],y:S8,ry:0,an:'Sitting_Idle_Loop'},nadine:{de:[AX+0.5,0.9],ry:R(AX+0.5,0.9,AX-0.35,1.75),an:'Idle_Talking_Loop'},miguel_jr:{de:[AX+2.3,0.4],y:S8,ry:Math.PI/2,an:'Sitting_Idle_Loop'},isthar:{de:[AX,-0.9],y:S8,ry:Math.PI,an:'Sitting_Idle_Loop'}}},
+    cap09_turbio:{apt:1,dia:1,cams:[[[AX-0.6,1.25,-0.3],[AX,1,1.7]],[[AX-0.4,1.3,1.0],[AX,1.1,-0.9]],[[AX+2.2,1.7,-1.9],[AX,1,0.8]]],f:{hacedor:{de:[AX-0.35,1.75],y:S8,ry:0,an:'Sitting_Talking_Loop'},nadine:{de:[AX,-0.9],y:S8,ry:Math.PI,an:'Sitting_Talking_Loop'},miguel_jr:{de:[AX+2.3,0.4],y:S8,ry:Math.PI/2,an:'Sitting_Idle_Loop'},isthar:{de:[AX+0.9,1.85],y:S8,ry:-0.2,an:'Sitting_Idle_Loop'}}},
+    cap09_bajar:{cams:[[[31,1.8,40],[38,1.3,56]],[[45,1.7,60.5],[38,1.2,52]]],f:{nadine:{de:[31.2,44],a:[46.6,61.2],an:'Idle_Loop',dur:0.9},hacedor:{de:[30.6,42.6],a:[45.8,60.2],an:'Idle_Loop',dur:0.95},miguel_jr:{de:[31.8,41.8],a:[46.4,59.4],an:'Idle_Loop',dur:0.95},isthar:{de:[30.4,41],a:[44.8,59.6],an:'Idle_Loop',dur:1},luis:{de:[31.4,40.6],a:[45.2,58.8],an:'idle',ra:'walk',dur:1}}},
+    cap09_la_autocaravana:{jug:[52,63.4,Math.PI]},
+    cap09_bajar_o_no:{cams:[[[55.6,1.7,59.4],[51.8,1.2,63.2]],[[50.6,1.5,62],[52.6,1.4,63.6]],[[53.8,1.4,61.4],[51.4,1.3,62.6]]],f:{hacedor:{de:[52.2,63.4],ry:R(52.2,63.4,51.4,61.6),an:'Idle_Talking_Loop'},nadine:{de:[51.2,61.8],ry:R(51.2,61.8,52.2,63.4),an:'Idle_Loop'},miguel_jr:{de:[52.9,62.2],ry:R(52.9,62.2,52.2,63.4),an:'Idle_Loop'},isthar:{de:[50.4,60.6],ry:0.4,an:'Idle_Loop'},luis:{de:[49.8,61.2],ry:0.6,an:'idle'}}},
+    cap09_el_tunel:{under:1,jug:[UX+1.5,UZ+1.6,Math.PI],f:{miguel_jr:{de:[UX+1.1,UZ+0.6],ry:Math.PI,an:'Idle_Loop'},nadine:{de:[UX+2.0,UZ+0.4],ry:Math.PI,an:'Idle_Loop'}}},
+    cap09_el_taller:{under:1,cams:[[[UX+1.5,1.7,UZ+15],[UX+1.8,0.9,UZ+21]],[[UX+5.4,1.5,UZ+18],[UX+0.6,1.2,UZ+17.6]],[[UX-1.8,1.4,UZ+22.6],[UX+2.2,1,UZ+19.4]]],f:{hacedor:{de:[UX+1.2,UZ+17.2],ry:Math.PI,an:'Idle_Loop'},nadine:{de:[UX+0.4,UZ+16.6],ry:Math.PI*0.9,an:'Idle_Loop'},miguel_jr:{de:[UX+2.2,UZ+16.6],ry:Math.PI*1.1,an:'Idle_Loop'}}},
+    cap09_la_droide:{under:1,cams:[[[UX+3.2,1.6,UZ+18.2],[UX+6,0.8,UZ+21.2]],[[UX+5,1.3,UZ+19.6],[UX+6,0.7,UZ+21.2]],[[UX+6.2,1.2,UZ+19.4],[UX+3.6,1.3,UZ+19.2]]],f:{hacedor:{de:[UX+4.2,UZ+19.6],ry:R(UX+4.2,UZ+19.6,UX+6,UZ+21.2),an:'Idle_Loop'},luis:{de:[UX+5.2,UZ+20.2],ry:R(UX+5.2,UZ+20.2,UX+6,UZ+21.2),an:'idle'},nadine:{de:[UX+3.2,UZ+18.6],ry:-0.9+Math.PI,an:'Idle_Loop'},miguel_jr:{de:[UX+2.6,UZ+19.8],ry:Math.PI*0.7,an:'Idle_Loop'}}},
+    cap09_el_rompecabezas:{under:1,jug:[UX+3.4,UZ+20.4,-Math.PI/2],f:{luis:{de:[UX+5.2,UZ+20.4],ry:R(UX+5.2,UZ+20.4,UX+6,UZ+21.2),an:'idle'},miguel_jr:{de:[UX+1.6,UZ+18.6],ry:Math.PI*0.8,an:'Idle_Loop'},nadine:{de:[UX+0.6,UZ+19.6],ry:Math.PI*0.6,an:'Idle_Loop'}}},
+    cap09_papa:{under:1,kais:1,cams:[[[UX+0.6,1.6,UZ+20.6],[UX+2.2,0.8,UZ+22]],[[UX+3,1.0,UZ+21.2],[UX+2.0,0.9,UZ+22.1]],[[UX+2.6,1.1,UZ+21.4],[UX+0.9,1.5,UZ+20.4]]],f:{hacedor:{de:[UX+0.9,UZ+20.4],ry:R(UX+0.9,UZ+20.4,UX+2.25,UZ+22.05),an:'Idle_Loop'},miguel_jr:{de:[UX+0.1,UZ+19.4],ry:Math.PI*0.75,an:'Idle_Loop'},nadine:{de:[UX+3.6,UZ+19.6],ry:R(UX+3.6,UZ+19.6,UX+2.25,UZ+22.05),an:'Idle_Loop'},luis:{de:[UX+3.4,UZ+21.4],ry:Math.PI/2,an:'idle'}}},
+    cap09_la_tea:{humo:0.75,cams:[[[53.6,1.7,61.6],[51.4,1,65.6]],[[47,2.2,60],[50,2,66]]],f:{hacedor:{de:[52,63.6],ry:Math.PI,an:'Interact'},miguel_jr:{de:[53.2,62.6],ry:Math.PI*0.9,an:'Idle_Loop'},nadine:{de:[50.6,61.8],ry:Math.PI*1.1,an:'Idle_Loop'},kais:{de:[51.6,61.2],ry:Math.PI,an:'idle'}}},
+    cap09_el_humo:{humo:0,alarma:1,jug:[41,57,-Math.PI*0.7],f:{nadine:{de:[38.6,55],a:[32,45],tras:0.05,ra:'Jog_Fwd_Loop',dur:0.25,an:'Idle_Loop'},kais:{de:[40.6,56.2],a:[33,46],tras:0.1,ra:'walk',dur:0.5,an:'idle'},miguel_jr:{de:[41.6,55.8],a:[33.4,45.4],tras:0.08,ra:'Jog_Fwd_Loop',dur:0.3,an:'Idle_Loop'}}},
+    cap09_crix:{cams:[[[25,1.65,18.4],[27,1.3,24]],[[27.6,1.5,21.6],[27.4,1.5,17]],[[30.4,1.3,23.2],[26.4,1.2,23.4]]],f:{hacedor:{de:[27,23.6],ry:R(27,23.6,27,17),an:'Idle_Loop'},nadine:{de:[28.2,22.8],ry:R(28.2,22.8,27,17),an:'Idle_Loop'},miguel_jr:{de:[25.8,23.2],ry:R(25.8,23.2,32.6,25.6),an:'Idle_Loop'},isthar:{de:[25.2,24.2],ry:Math.PI*0.25,an:'Idle_Loop'},luis:{de:[28.8,24.6],ry:Math.PI,an:'idle'},kais:{de:[32.6,25.6],ry:R(32.6,25.6,27,23.6),an:'idle'}}},
+    cap09_la_capsula:{capsula:0.3,cams:[[[35,1.6,25.4],[35,1,19.6]],[[34.6,1.3,21.6],[35.2,1.6,24.4]]],f:{hacedor:{de:[35.1,21.4],ry:Math.PI*0.02,an:'Interact'},miguel_jr:{de:[34.6,22.6],ry:0.1,an:'PickUp_Table'},luis:{de:[35.4,23.4],ry:-0.2,an:'idle'},nadine:{de:[35,24.2],ry:0,an:'Idle_Loop'},isthar:{de:[34.7,25],ry:0,an:'Idle_Loop'}}},
+    cap09_el_favor:{cams:[[[27.6,1.5,21.8],[27,1.4,16.4]],[[25.2,1.4,17.4],[27,1.4,18.6]],[[29.6,1.4,17.6],[27,1.5,18.6]]],f:{hacedor:{de:[27,18.6],ry:Math.PI,an:'Idle_Talking_Loop'},nadine:{de:[28.2,18.8],ry:Math.PI*1.15,an:'Idle_Loop'},miguel_jr:{de:[25.4,20.6],ry:Math.PI*0.8,an:'Idle_Loop'},kais:{de:[32.6,25.6],ry:R(32.6,25.6,27,18.6),an:'idle'}}},
+    cap09_dos_horas:{cams:[[[25.6,1.4,23.4],[22.9,1.1,25]],[[22.2,1.25,24.2],[23.3,1.15,25]],[[24.6,1.25,25.6],[22.3,1.15,25]]],f:{hacedor:{de:[23.25,25],y:BARY,ry:Math.PI/2,an:'Sitting_Talking_Loop'},nadine:{de:[21.75,25],y:BARY,ry:-Math.PI/2,an:'Sitting_Talking_Loop'},miguel_jr:{de:[30.75,25],y:BARY,ry:Math.PI/2,an:'Sitting_Idle_Loop'},isthar:{de:[29.25,25],y:BARY,ry:-Math.PI/2,an:'Sitting_Idle_Loop'},kais:{de:[32.6,25.6],ry:Math.PI,an:'idle'}}},
+    cap09_el_camion:{camion:1,cams:[[[TRK0[0]+2.2,2.1,TRK0[1]],[TRK0[0]-6,1.3,30]],[[19,1.6,30.6],[TRK0[0]-1,1.6,TRK0[1]]]],
+      f:{nadine:{de:[TRK0[0]-4.5,29.4],ry:R(TRK0[0]-4.5,29.4,TRK0[0],TRK0[1]),an:'Idle_Loop'},hacedor:{de:[TRK0[0]-1.6,TRK0[1]+0.8],y:1.0,ry:-Math.PI/2,an:'Sitting_Idle_Loop'},miguel_jr:{de:[TRK0[0]-0.4,TRK0[1]-0.8],y:1.0,ry:Math.PI/2,an:'Sitting_Idle_Loop'},isthar:{de:[TRK0[0]+0.6,TRK0[1]+0.85],y:1.0,ry:-Math.PI/2,an:'Sitting_Idle_Loop'},kais:{de:[TRK0[0]+1.4,TRK0[1]],y:1.0,ry:-Math.PI/2,an:'idle'},luis:{de:[TRK0[0]+2.3,TRK0[1]+0.5],y:1.0,ry:-Math.PI/2,an:'idle'}}},
+    cap09_hacia_el_oeste:{camion:1,mueve:0.55,cams:[[[TRK0[0]+2.2,2.1,TRK0[1]],[TRK0[0]-6,1.4,TRK0[1]]],[[TRK0[0]-0.6,1.7,TRK0[1]+0.2],[TRK0[0]-1.6,1.2,TRK0[1]+0.8]],[[TRK0[0]+0.2,1.5,TRK0[1]-0.6],[TRK0[0]+1.4,1.3,TRK0[1]]]],
+      f:{hacedor:{de:[TRK0[0]-1.6,TRK0[1]+0.8],y:1.0,ry:-Math.PI/2,an:'Sitting_Idle_Loop',mv:1},miguel_jr:{de:[TRK0[0]-0.4,TRK0[1]-0.8],y:1.0,ry:Math.PI/2,an:'Sitting_Idle_Loop',mv:1},isthar:{de:[TRK0[0]+0.6,TRK0[1]+0.85],y:1.0,ry:-Math.PI/2,an:'Sitting_Idle_Loop',mv:1},kais:{de:[TRK0[0]+1.4,TRK0[1]],y:1.0,ry:-Math.PI/2,an:'idle',mv:1},luis:{de:[TRK0[0]+2.3,TRK0[1]+0.5],y:1.0,ry:-Math.PI/2,an:'idle',mv:1}}}
+  };
+  let P=null, camK=-1, guardado=null, tocado={};
+  const COM2=new THREE.Mesh(new THREE.BoxGeometry(0.07,0.12,0.015),new THREE.MeshBasicMaterial({color:0x7fe3ff})); COM2.visible=false; scene.add(COM2);
+  const ESP2=new THREE.Group(); ESP2.visible=false; scene.add(ESP2); { const e=new THREE.MeshBasicMaterial({color:0x7fe3ff}); e.toneMapped=false; [-0.12,0.12].forEach(d=>{ const r=new THREE.Mesh(new THREE.TorusGeometry(0.05,0.012,6,12),e); r.position.x=d; ESP2.add(r); }); }
+  function bajo(on){ if(!!on===UNDER) return; UNDER=!!on; if(on){ skyDome.visible=false; scene.fog.color.set(0x0a0a0a); scene.background.set(0x050505); } else setHora(HORA); }
+  function runasFuera(){ RUNES.forEach(r=>{ r.boom=false; r.gl.material.opacity=0; r.lid.position.set(0,1.24,0); r.lid.rotation.set(0,0,0); r.lv=null; }); }
+  function kaisReposo(){ if(!tocado.kais) return; tocado.kais=false; KAIS.position.set(UG.x+6.0,0,UG.z+21.2); KAIS.rotation.set(0,Math.PI/2+0.4,0); KAIS.eyesM&&KAIS.eyesM.color.set(0x1a2a33); if(window.SENDA_MODELO&&KAIS.userData.modelo){ SENDA_MODELO.ojos(KAIS,false); SENDA_MODELO.anim(KAIS,'idle'); } }
+  function limpiar(){ Object.values(FIGS).forEach(g=>g.visible=false); APT.visible=false; TRK.visible=false; COM2.visible=ESP2.visible=false; SMOKE.pts.visible=false; alarm.style.opacity='0';
+    if(guardado){ VAN.visible=guardado.van; VAN.position.copy(guardado.vanP); VAN.userData.doors.forEach((d,i)=>d.rotation.y=guardado.puertas[i]); VAN.userData.lock.material=guardado.cierre; HACEDOR.visible=guardado.hac; NADINE.visible=guardado.nad; CAP.visible=guardado.cap; guardado=null; }
+    if(tocado.runas){ tocado.runas=false; runasFuera(); } kaisReposo(); }
+  function preparar(tr,cap,o){ let p=PRE[tr.id]||null; P=p; camK=-1; if(E7&&E7.salir) E7.salir(); limpiar(); if(!p) return; note.style.display='none'; ROOFED=false;
+    guardado={van:VAN.visible,vanP:VAN.position.clone(),puertas:VAN.userData.doors.map(d=>d.rotation.y),cierre:VAN.userData.lock.material,hac:HACEDOR.visible,nad:NADINE.visible,cap:CAP.visible};
+    HACEDOR.visible=false; NADINE.visible=false; /* los del bar (vida.js) ceden su sitio a los del capítulo */
+    bajo(!!p.under); APT.visible=!!p.apt; if(p.apt){ APT.userData.lamp.intensity=p.oscuro?0.35:p.dia?0.8:1.2; APT.userData.lamp.color.set(p.dia?0xfff0d8:0xffb070); }
+    TRK.visible=!!p.camion; if(p.camion) TRK.position.set(TRK0[0],0,TRK0[1]);
+    if(p.van){ VAN.visible=true; VAN.position.set(p.van[0],0,p.van[1]); const ab=!!p.abierto; VAN.userData.doors[0].rotation.y=ab?-1.7:0; VAN.userData.doors[1].rotation.y=ab?1.7:0; VAN.userData.lock.material=ab?M.red:M.green; }
+    if(p.runas){ tocado.runas=true; runasFuera(); p._b=0; } p._ag=0; p._cap=0; p._humo=0;
+    if(p.kais){ tocado.kais=true; KAIS.rotation.set(0,-Math.PI/2,0); KAIS.position.set(UG.camilla.x-0.35,UG.camilla.y+0.04,UG.camilla.z); KAIS.eyesM&&KAIS.eyesM.color.set(0x7fe3ff); if(window.SENDA_MODELO&&KAIS.userData.modelo){ SENDA_MODELO.ojos(KAIS,true); SENDA_MODELO.anim(KAIS,'despertar',{congelar:0}); } }
+    if(p.humo===0){ SMOKE.pts.visible=true; } if(p.alarma) alarm.style.opacity='0.3';
+    if(p.capsula!=null){ CAP.visible=false; }
+    Object.entries(p.f||{}).forEach(([k,m])=>{ const g=FIGS[k]; g.visible=g.userData.ok; delete m._r; delete m._fin; g.position.set(m.de[0],m.y!=null?m.y:ACERA(m.de[0],m.de[1]),m.de[1]); if(m.ry!=null) g.rotation.y=m.ry; else if(m.a) g.rotation.y=R(m.de[0],m.de[1],m.a[0],m.a[1]); an(g,m.a&&!m.tras?(m.ra||(m.an==='idle'?'walk':'Walk_Loop')):(m.an||'Idle_Loop')); });
+    if(p.jug){ window.__peliCam=false; px=p.jug[0]; pz=p.jug[1]; yaw=p.jug[2]; pitch=-0.03; return; }
+    window.__peliCam=true; ponerCam(0,0); }
+  function ponerCam(k,off){ const c=P.cams[k]; cam.position.set(c[0][0]+off,c[0][1],c[0][2]); cam.lookAt(c[1][0]+off,c[1][1],c[1][2]); }
+  function tick(dt,t,tr){ const p=P; if(!p) return; const D=tr.duracionS||30, off=p.mueve?p.mueve*t:0;
+    if(p.cams&&!p.jug){ const k=Math.floor(t/7)%p.cams.length; if(k!==camK||p.mueve){ camK=k; ponerCam(k,off); } }
+    if(p.mueve){ TRK.position.x=TRK0[0]+off; }
+    if((p._re=(p._re||0)+dt)>1){ p._re=0; Object.entries(p.f||{}).forEach(([k,m])=>{ const g=FIGS[k], d=g.userData.modelo; if(!d||(m.a&&!m._fin&&!(m.tras&&t<D*m.tras))) return; const w=m.an||'Idle_Loop'; if(d.actual!==w||(/[A-Z]/.test(w)&&!d.acc[w])){ d.actual=null; SENDA_MODELO.anim(g,w); } }); } /* si la biblioteca llegó tarde, la postura se pone al llegar */
+    Object.entries(p.f||{}).forEach(([k,m])=>{ const g=FIGS[k]; if(m.mv){ g.position.x=m.de[0]+off; return; } if(!m.a||!window.SENDA_MODELO||!SENDA_MODELO.ruta) return; if(m.tras&&t<D*m.tras) return;
+      if(!m._r){ m._r=SENDA_MODELO.ruta(g,[m.de,m.a],{duracion:D*(m.dur||0.65),anim:m.ra||(m.an==='idle'?'walk':'Walk_Loop'),altura:g.userData.alt,y:(x,z)=>ACERA(x,z)}); }
+      if(m._r.paso(dt)&&!m._fin){ m._fin=1; an(g,m.an||'Idle_Loop'); } });
+    if(p.runas){ while(p._b<p.runas.length&&t>D*p.runas[p._b]){ const r=RUNES[p._b]; r.boom=true; r.lv=[(Math.random()-0.5)*3,7,(Math.random()-0.5)*3]; boom(r.x,0,r.z); p._b++; }
+      if(p.agentes&&!p._ag&&t>D*p.agentes){ p._ag=1; [AG1,AG2].forEach((g,i)=>{ g.visible=g.userData.ok; g.position.set(VAN.position.x+(i?-1:3),ACERA(0,0),VAN.position.z+(i?1.8:-1.8)); g.rotation.y=i?0:Math.PI; an(g,'Pistol_Idle_Loop'); }); } }
+    if(p.esposas&&MJ.visible){ ESP2.visible=true; const r=MJ.rotation.y; ESP2.position.set(MJ.position.x-Math.sin(r)*0.18,1.0,MJ.position.z-Math.cos(r)*0.18); ESP2.rotation.y=r; }
+    if(p.com&&HAC.visible){ COM2.visible=true; const r=HAC.rotation.y; COM2.position.set(HAC.position.x-Math.sin(r)*0.3,0.82,HAC.position.z-Math.cos(r)*0.3); COM2.rotation.y=r; }
+    if(p.humo>0&&!p._humo&&t>D*p.humo){ p._humo=1; SMOKE.pts.visible=true; boom(RV.x+1,0,RV.z,false); }
+    if(p.capsula!=null&&!p._cap&&t>D*p.capsula){ p._cap=1; CAP.visible=true; CAP.scale.set(0.1,0.1,0.1); window.SFX&&SFX('transform'); } }
+  window.SENDA_ESCENA={
+    otraPagina(tr){ return mio(tr)?null:(E7.otraPagina?E7.otraPagina(tr):null); },
+    preparar(tr,cap,o){ if(mio(tr)) return preparar(tr,cap,o); if(P){ P=null; limpiar(); bajo(false); } return E7.preparar(tr,cap,o); },
+    tick(dt,t,tr){ return mio(tr)?tick(dt,t,tr):E7.tick(dt,t,tr); },
+    diana(v){ if(!P) return E7.diana(v); if(v.personaje){ const g=FIGS[v.personaje]; if(!g||!g.visible) return null; return {x:g.position.x,y:g.position.y,z:g.position.z,ry:g.rotation.y,alto:g.userData.alt*0.9}; } return null; },
+    ocluye(){ return false; },
+    camara(p,m){ window.__peliCam=true; cam.position.set(p[0],p[1],p[2]); cam.lookAt(m[0],m[1],m[2]); },
+    posCamara(){ return cam.position.toArray(); },
+    anim(q,n){ if(!P) return E7.anim(q,n); const g=FIGS[q]; if(!g||!g.visible||/Walk|Jog|Sprint/.test(n)) return; const m=P.f&&P.f[q]; if(m&&(m.a||m.mv)&&!m._fin) return; an(g,n); },
+    alTerminar(c){ if(c&&c.capitulo===8&&window.SENDA_AVENTURA) SENDA_AVENTURA.aviso('Miguel está a salvo en casa de Nadine: el capítulo 9 sigue aquí, en los niveles bajos');
+      else if(c&&c.capitulo===9&&window.SENDA_AVENTURA) SENDA_AVENTURA.aviso('El camión os lleva al oeste: el capítulo 10 empieza en la finca de Totovía'); else if(E7.alTerminar) E7.alTerminar(c); },
+    salir(){ if(P){ P=null; limpiar(); bajo(false); } window.__peliCam=false; E7.salir&&E7.salir(); }
+  };
+  window.__C89={PRE,FIGS,APT,TRK};
+}
+window.SENDA_CAPITULOS=[{n:7,titulo:'Ruinas y sombras',url:'capitulos/cap_07.json',pagina:'finca.html'},{n:8,titulo:'El rescate',url:'capitulos/cap_08.json',pagina:'contenedores.html'},{n:9,titulo:'El taller del carnicero',url:'capitulos/cap_09.json',pagina:'contenedores.html'}];
+addEventListener('load',()=>{ if(/^#cap[789]@/.test(location.hash)){ note.style.display='none'; holdT=0; } }); /* llegando a mitad del cap. 7, la entrada del episodio 1 (Miguel ya esposado) no se muestra */
 window.__C={fase(st,under){ ST=st; UNDER=!!under; }, set(x,z,y,p){ px=x; pz=z; if(y!=null) yaw=y; if(p!=null) pitch=p; }, get s(){ return {px,pz,yaw,EP,ST,VIT,ROOFED,UNDER,chase,van:VAN.position.x}; }, act:()=>ladAct&&ladAct(), get lad(){ return lad.style.display==='block'?lad.textContent:''; }, ep:startEp, get obj(){ return bag.textContent; }};
 window.__C.plat=i=>{ PLAT=i==null?null:PASAS[i].plat; }; /* prueba: subir a la pasarela i */
 /* ===== Oasis, los arrabales: comercios de verdad (props/comercios.glb), coches voladores, aerobús y peatones en las pasarelas =====

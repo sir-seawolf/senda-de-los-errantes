@@ -12,6 +12,8 @@ capítulo, en el formato de `capitulo.schema.json`; el mismo formato servirá pa
 | `cap_05.json` | La mansión del bosque | mixto | finca.html | 8 | 6 | `cap05_refugio_en_la_finca`, `cap05_cuerpo_para_luis`, `cap05_isthar`, `cap05_luis_se_adelanta` |
 | `cap_06.json` | El regreso | mixto | finca.html | 12 | 5 | `cap06_sobrevivir_la_jungla`, `cap06_isthar_sin_memoria`, `cap06_orange`, `cap06_la_nave_estrellada`, `cap06_miguel`, `cap06_cuarto_de_pensar` |
 | `cap_07.json` | Ruinas y sombras | mixto | ruinas.html | 25 | 12 | `cap07_la_pergola`, `cap07_polvo_de_tron`, `cap07_las_ruinas`, `cap07_el_bunker`, `cap07_el_aerodeslizador`, `cap07_primera_runa`, `cap07_el_gorila`, `cap07_oasis`, `cap07_miguel_arrestado`, `cap07_mensaje_a_luis` |
+| `cap_08.json` | El rescate | mixto | contenedores.html | 16 | 5 | `cap08_nadine`, `cap08_desapariciones`, `cap08_diez_runas`, `cap08_el_espectaculo`, `cap08_miguel_libre`, `cap08_runa_de_ilusion`, `cap08_refugio` |
+| `cap_09.json` | El taller del carnicero | mixto | contenedores.html | 18 | 4 | `cap09_el_vendedor_muerto`, `cap09_el_carnicero`, `cap09_kais`, `cap09_papa`, `cap09_el_fuego`, `cap09_la_capsula`, `cap09_fuera_de_oasis` |
 
 ## El formato, en corto
 
@@ -159,3 +161,11 @@ que la animación esté en la biblioteca. Las animaciones nuevas que piden los p
 - **Cap. 7:** Párrafo 24: «Quizás era la profesión de esta situación nueva vida» parece una frase a medio editar. Se deja literal.
 - **Cap. 7:** enPantalla corrige solo en pantalla Necesite → Necesité, sentia → sentía, vehiculo → vehículo y trasporte → transporte. El MD sigue igual.
 - **Cap. 7:** Los tramos jugables los lleva el jugador como el Hacedor. Ningún fallo cambia lo que pasa: las patrullas no le descubren, los dos guardias caen sin alarma, saca el botín antes del amanecer, la runa sale, la compra se hace y Miguel es arrestado igual (no hay tirada para impedirlo).
+- **Cap. 8:** Las runas de explosión del azúcar y la de ilusión en la piel de Miguel usan Herrero Rúnico y Tatuador Rúnico, sin fijar nivel (no son de las 9 básicas). Son los dos puntos imprescindibles del capítulo: repetirlos cuesta tiempo.
+- **Cap. 8:** Párrafo 93: «una sonrisa felin» parece una errata del blog (felina). Se deja literal.
+- **Cap. 8:** La casa de Nadine no existía en contenedores.html: se monta como decorado propio (propuesta), con muebles del catálogo.
+- **Cap. 8:** Los tramos jugables los lleva el jugador como el Hacedor. Ningún fallo cambia lo que pasa: el furgón se detiene, Luis distrae a los agentes, Miguel sale libre y la runa de ilusión funciona.
+- **Cap. 8:** Fuera del capítulo sigue el episodio jugable del rescate (botón «Episodio 1» de la página), que cuenta lo mismo como misión libre.
+- **Cap. 9:** El blog llama «la droide» a Kais en este capítulo; el nombre llega en el cap. 10. El personaje es `kais`, con nombre «La droide».
+- **Cap. 9:** Los tramos jugables los lleva el jugador como el Hacedor. Ningún fallo cambia lo que pasa: el vendedor ya está muerto, la droide despierta y dice «Papá», el taller arde y salen de Oasis en el camión.
+- **Cap. 9:** Fuera del capítulo sigue el episodio jugable del taller (botón «Episodio 2» de la página), que cuenta lo mismo como misión libre.

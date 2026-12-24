@@ -1,0 +1,1998 @@
+{
+  "formato": 1,
+  "capitulo": 8,
+  "titulo": "El rescate",
+  "arco": "I — El Zippo, la Distorsión y el Despertar",
+  "url": "https://elpeciodeseawolf.blogspot.com/2025/11/el-rescate.html",
+  "fuente": "BlogCapitulos/cap_08_El_Rescate.md",
+  "resumen": "En un bar sin nombre de los niveles medios de Oasis, el Hacedor conoce a Nadine y ve pasar a Miguel esposado. Crix, el camarero, habla de desapariciones. Con sobres de azúcar y tinta rúnica prepara diez runas de explosión, monta un espectáculo en la ruta del furgón y, mientras Luis se hace pasar por Miguel con una máscara de ilusión, libera a su hijo. Agotado, encuentra refugio en casa de Nadine.",
+  "recorrido": {
+    "mundo": "oasis",
+    "destino": "contenedores",
+    "url": "contenedores.html"
+  },
+  "modo": "mixto",
+  "tiempoAventura": {
+    "cantidad": 14,
+    "unidad": "horas"
+  },
+  "personajes": [
+    {
+      "id": "hacedor",
+      "nombre": "el Hacedor (Adrián Seawolf)",
+      "rol": "narrador",
+      "jugable": true,
+      "nota": "En los tramos jugables lo lleva el jugador con su ficha del QS (propuesta). Bastón; la vértebra desviada le molesta con la humedad."
+    },
+    {
+      "id": "nadine",
+      "nombre": "Nadine",
+      "rol": "mensajera de Oasis, mujer gato",
+      "jugable": false,
+      "nota": "Rasgos felinos, ojos ámbar, orejas que se mueven al escuchar; voz ligeramente ronroneante. Modelo nadine.glb."
+    },
+    {
+      "id": "crix",
+      "nombre": "Crix",
+      "rol": "el camarero del bar sin nombre",
+      "jugable": false,
+      "nota": "Hombre mayor, cicatrices, ojo izquierdo biónico con anillo metálico. Modelo crix.glb."
+    },
+    {
+      "id": "miguel_jr",
+      "nombre": "Miguel",
+      "rol": "hijo del Hacedor, prisionero",
+      "jugable": false,
+      "nota": "Esposado con grilletes electromagnéticos hasta el rescate; luego, con la runa de ilusión en la frente y las muñecas. Modelo miguel_jr.glb."
+    },
+    {
+      "id": "luis",
+      "nombre": "Luis",
+      "rol": "el amigo, en su cuerpo de robogato",
+      "jugable": false,
+      "nota": "Robogato; con la máscara de ilusión se ve como Miguel durante una hora (figura de Miguel en el decorado)."
+    },
+    {
+      "id": "isthar",
+      "nombre": "Isthar",
+      "rol": "hija del Hacedor",
+      "jugable": false,
+      "nota": "Despierta, sin memoria. Distrae a los agentes con Luis; mira a Miguel sin reconocerle."
+    },
+    {
+      "id": "agente",
+      "nombre": "Agentes",
+      "rol": "escolta del furgón blindado",
+      "jugable": false,
+      "nota": "Dos en cabina y dos detrás, más un guardia dentro con el prisionero. soldado_prueba.glb con tinte (propuesta)."
+    }
+  ],
+  "tramos": [
+    {
+      "id": "cap08_el_bar",
+      "tipo": "pelicula",
+      "titulo": "El bar no tenía nombre",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "contenedores",
+        "sala": "El bar sin nombre",
+        "propuesta": true
+      },
+      "duracionS": 123,
+      "camara": {
+        "tipo": "travelling",
+        "desde": "la puerta",
+        "hacia": "la barra y Crix",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "crix",
+          "animacion": "Idle_Loop",
+          "donde": "tras la barra",
+          "propuesta": true
+        },
+        {
+          "quien": "hacedor",
+          "animacion": "Sitting_Idle_Loop",
+          "donde": "en la mesa del ventanal",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "lluvia fina contra los ventanales, murmullo, una cafetera",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 6,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El bar no tenía nombre. O si lo tenía, nadie lo recordaba."
+        },
+        {
+          "en": 7.5,
+          "dur": 15,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Era simplemente \"el bar\", un lugar discreto encajado entre dos torres en los niveles medios de Oasis, donde la luz de neón no alcanzaba a ser agresiva y la lluvia fina creaba un murmullo constante contra los ventanales empañados."
+        },
+        {
+          "en": 23,
+          "dur": 14,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El aire dentro olía a café quemado, a aceite de cocina reutilizado demasiadas veces y a ese aroma indefinible de humanidad cansada que se acumula en los lugares donde la gente viene a olvidar."
+        },
+        {
+          "en": 37.5,
+          "dur": 14,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Había terminado allí casi por casualidad, siguiendo el consejo del vendedor de componentes sobre dónde encontrar \"gente que sabe cosas\". El interior era estrecho y alargado, con mesas de metal abolladas y sillas desparejadas."
+        },
+        {
+          "en": 52,
+          "dur": 10,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Las paredes mostraban capas de carteles antiguos —anuncios de trabajo, avisos de personas desaparecidas, ofertas de transporte— creando un collage involuntario de vidas en tránsito."
+        },
+        {
+          "en": 62.5,
+          "dur": 8,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El camarero era un hombre mayor, con ese tipo de presencia que ocupa espacio sin necesidad de palabras."
+        },
+        {
+          "en": 71,
+          "dur": 13,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Su rostro era un mapa de cicatrices y arrugas, pero lo que más llamaba la atención era su ojo izquierdo: claramente biónico, con un anillo metálico que brillaba tenuemente en la penumbra."
+        },
+        {
+          "en": 84.5,
+          "dur": 17,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "La cicatriz que lo rodeaba era irregular, profunda, el tipo de marca que deja una herida mal curada. Su ojo derecho, en contraste, era cálido y evaluador. Me observó cuando entré con la mirada de quien ha visto demasiado como para sorprenderse de nada."
+        },
+        {
+          "en": 102,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Café —pedí, y él asintió sin decir palabra."
+        },
+        {
+          "en": 106.5,
+          "dur": 15,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Me senté en una mesa cerca de los ventanales, apoyando mi bastón contra la pared. La vértebra desviada me había estado molestando más de lo usual con toda la humedad de Oasis, y el descanso era bienvenido."
+        }
+      ]
+    },
+    {
+      "id": "cap08_nadine",
+      "tipo": "pelicula",
+      "titulo": "Nuevo en la ciudad",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "contenedores",
+        "sala": "El bar sin nombre",
+        "propuesta": true
+      },
+      "duracionS": 141,
+      "camara": {
+        "tipo": "fija",
+        "desde": "la mesa del ventanal",
+        "hacia": "Nadine",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "nadine",
+          "animacion": "Sitting_Talking_Loop",
+          "donde": "sentada a la mesa",
+          "propuesta": true
+        },
+        {
+          "quien": "hacedor",
+          "animacion": "Sitting_Idle_Loop",
+          "donde": "frente a ella",
+          "propuesta": true
+        }
+      ],
+      "textos": [
+        {
+          "en": 1,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Fue mientras esperaba cuando ella se acercó."
+        },
+        {
+          "en": 5.5,
+          "dur": 6,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Nuevo en la ciudad? —su voz tenía un timbre peculiar, ligeramente ronroneante."
+        },
+        {
+          "en": 12,
+          "dur": 14,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Levanté la vista y me encontré con una de las visiones más extraordinarias que había visto desde mi llegada a este mundo. Era una mujer de aspecto felino, no en el sentido metafórico sino literal."
+        },
+        {
+          "en": 26.5,
+          "dur": 15,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Su rostro combinaba rasgos humanos con sutiles características de gato: ojos grandes y ligeramente almendrados de un color ámbar brillante, nariz pequeña pero distintivamente animal, y lo que parecían ser suaves marcas de pelaje corto en sus mejillas."
+        },
+        {
+          "en": 42,
+          "dur": 14,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Sus orejas —definitivamente de gato— sobresalían entre un cabello oscuro y corto. Vestía ropa práctica, una chaqueta de cuero gastado sobre una camiseta oscura, y se movía con esa gracia fluida característica de los felinos."
+        },
+        {
+          "en": 56.5,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Se nota tanto —respondí, intentando no quedarme mirando embobado."
+        },
+        {
+          "en": 62,
+          "dur": 9,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Aquí todo el mundo es nuevo —sonrió, mostrando dientes ligeramente más afilados de lo normal—. O está de paso. Soy Nadine."
+        },
+        {
+          "en": 71.5,
+          "dur": 9,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—El Hacedor —dije, usando el apodo que Luis había comenzado a usar para mí. Era más seguro que mi nombre real."
+        },
+        {
+          "en": 81,
+          "dur": 8,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Se sentó sin esperar invitación, algo que en otro contexto habría sido intrusivo pero que aquí parecía natural."
+        },
+        {
+          "en": 89.5,
+          "dur": 13,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El camarero trajo mi café —un líquido oscuro y humeante que olía más a quemado que a café propiamente dicho— y le dirigió a Nadine una mirada que parecía contener una conversación entera."
+        },
+        {
+          "en": 103,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Lo de siempre —dijo ella, y él asintió."
+        },
+        {
+          "en": 107.5,
+          "dur": 17,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Comenzamos a hablar de trivialidades. Nadine era local, había nacido en Oasis en una de las torres medianas. Trabajaba como mensajera —\"correo rápido para gente que prefiere discreción\", explicó con un guiño— y conocía la ciudad como la palma de su mano."
+        },
+        {
+          "en": 125,
+          "dur": 14,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Había algo en su presencia que resultaba... reconfortante. Quizás era su manera directa de hablar, o la forma en que sus ojos brillaban cuando reía. Sentí una conexión inmediata, como si nos conociéramos de antes."
+        }
+      ]
+    },
+    {
+      "id": "cap08_el_prisionero",
+      "tipo": "pelicula",
+      "titulo": "Miguel. Mi hijo",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "contenedores",
+        "sala": "El bar sin nombre",
+        "propuesta": true
+      },
+      "duracionS": 49,
+      "camara": {
+        "tipo": "primera_persona",
+        "desde": "el ventanal empañado",
+        "hacia": "el vehículo policial",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "miguel_jr",
+          "animacion": "Idle_Loop",
+          "donde": "esposado entre dos agentes",
+          "propuesta": true
+        },
+        {
+          "quien": "agente",
+          "animacion": "Idle_Loop",
+          "donde": "flanqueándole",
+          "propuesta": true
+        },
+        {
+          "quien": "hacedor",
+          "animacion": "Sitting_Idle_Loop",
+          "donde": "mirando por el ventanal",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "lluvia, una sirena corta",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Fue entonces cuando, a través de los ventanales empañados, vi algo que me heló la sangre."
+        },
+        {
+          "en": 8.5,
+          "dur": 16,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Un vehículo policial se había detenido en la calle. Dos agentes uniformados flanqueaban a un prisionero esposado con grilletes electromagnéticos que brillaban con un pulso azul constante. Incluso a través del cristal sucio y la lluvia, reconocí la postura, el porte."
+        },
+        {
+          "en": 25,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Miguel. Mi hijo."
+        },
+        {
+          "en": 29.5,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Mierda —susurré."
+        },
+        {
+          "en": 34,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Nadine siguió mi mirada."
+        },
+        {
+          "en": 38.5,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—¿Amigo tuyo?"
+        },
+        {
+          "en": 43,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Algo así."
+        }
+      ]
+    },
+    {
+      "id": "cap08_crix",
+      "tipo": "pelicula",
+      "titulo": "Otra maldita vez",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "contenedores",
+        "sala": "El bar sin nombre",
+        "propuesta": true
+      },
+      "duracionS": 90,
+      "camara": {
+        "tipo": "fija",
+        "desde": "la mesa",
+        "hacia": "Crix en la barra",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "crix",
+          "animacion": "Idle_Talking_Loop",
+          "donde": "golpeando la barra",
+          "propuesta": true
+        },
+        {
+          "quien": "nadine",
+          "animacion": "Sitting_Idle_Loop",
+          "donde": "escuchando",
+          "propuesta": true
+        },
+        {
+          "quien": "hacedor",
+          "animacion": "Sitting_Idle_Loop",
+          "donde": "en la mesa",
+          "propuesta": true
+        }
+      ],
+      "textos": [
+        {
+          "en": 1,
+          "dur": 10,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "En ese momento, el camarero levantó la voz desde la barra. No era un grito, pero su tono llevaba años de frustración contenida:"
+        },
+        {
+          "en": 11.5,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Otra vez. Otra maldita vez esos cabrones detienen a alguien."
+        },
+        {
+          "en": 17,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Un par de clientes alzaron la vista de sus bebidas."
+        },
+        {
+          "en": 22.5,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—¿Qué pasa ahora, Crix? —preguntó uno."
+        },
+        {
+          "en": 27,
+          "dur": 12,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Lo mismo de siempre —el camarero, Crix aparentemente, golpeó la barra con más fuerza de la necesaria—. Han estado desapareciendo personas del barrio. Cinco en las últimas dos semanas."
+        },
+        {
+          "en": 39.5,
+          "dur": 10,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Y ahora estos imbéciles de la autoridad vienen a arrestar a quien sea que les parezca sospechoso. Como si eso fuera a resolver algo."
+        },
+        {
+          "en": 50,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—¿Desapariciones? —preguntó Nadine, con genuina preocupación."
+        },
+        {
+          "en": 54.5,
+          "dur": 17,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Gente normal. Trabajadores. No el tipo de personas que simplemente se van sin decir nada —Crix limpiaba un vaso con más violencia de la necesaria—. Y lo peor es que cuando encuentran los cuerpos... —se detuvo, negando con la cabeza—. Les han quitado todo."
+        },
+        {
+          "en": 72,
+          "dur": 6,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Implantes, órganos cibernéticos, cualquier cosa que valga algo en el mercado negro."
+        },
+        {
+          "en": 78.5,
+          "dur": 10,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Sentí un escalofrío. Pero también una certeza absoluta: Miguel acababa de llegar a esta ciudad conmigo. No podía tener nada que ver con esas desapariciones."
+        }
+      ]
+    },
+    {
+      "id": "cap08_el_mensaje",
+      "tipo": "pelicula",
+      "titulo": "Tienen al paquete",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "contenedores",
+        "sala": "El bar sin nombre",
+        "propuesta": true
+      },
+      "duracionS": 44,
+      "camara": {
+        "tipo": "fija",
+        "desde": "frente al Hacedor",
+        "hacia": "el comunicador bajo la mesa",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Sitting_Idle_Loop",
+          "donde": "con el comunicador",
+          "propuesta": true
+        },
+        {
+          "quien": "nadine",
+          "animacion": "Sitting_Talking_Loop",
+          "donde": "evaluándole",
+          "propuesta": true
+        }
+      ],
+      "textos": [
+        {
+          "en": 1,
+          "dur": 12,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Saqué discretamente mi comunicador bajo la mesa y envié un mensaje codificado a Luis: \"Tienen al paquete. Prepárate para recuperación. Estarán en tránsito hacia central pronto. Confirma posición.\""
+        },
+        {
+          "en": 13.5,
+          "dur": 6,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "La respuesta llegó casi inmediatamente: \"Confirmado. Isthar conmigo. En posición. Esperando señal.\""
+        },
+        {
+          "en": 20,
+          "dur": 8,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Tengo que irme —le dije a Nadine, dejando créditos suficientes sobre la mesa para el café y algo más."
+        },
+        {
+          "en": 28.5,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Ella me miró con esos ojos ámbar, evaluadora."
+        },
+        {
+          "en": 33,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Ten cuidado ahí fuera. La ciudad no perdona a los descuidados."
+        },
+        {
+          "en": 38.5,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Lo tendré —prometí, y salí a la lluvia."
+        }
+      ]
+    },
+    {
+      "id": "cap08_las_runas",
+      "tipo": "jugable",
+      "titulo": "Runas de azúcar",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "contenedores",
+        "sala": "El callejón lateral",
+        "propuesta": true
+      },
+      "duracionS": 144,
+      "camara": {
+        "tipo": "libre",
+        "desde": "el callejón",
+        "hacia": "los sobres de azúcar",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Interact",
+          "donde": "trazando runas en los sobres",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "cortinas de lluvia, neón que zumba",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 13,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "La calle olía a ozono y metal mojado, ese aroma particular de las ciudades tecnológicas bajo la lluvia. Los carteles luminosos se reflejaban en los charcos, creando constelaciones artificiales en el suelo."
+        },
+        {
+          "en": 14.5,
+          "dur": 12,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El sonido era una sinfonía urbana: el zumbido constante de generadores, el siseo de vehículos aerodeslizadores pasando por los niveles superiores, el goteo irregular del agua cayendo desde las pasarelas."
+        },
+        {
+          "en": 27,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Necesitaba actuar rápido. Y tenía exactamente una herramienta que podría funcionar."
+        },
+        {
+          "en": 32.5,
+          "dur": 16,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Volví a entrar al bar —Nadine me miró con sorpresa— y me acerqué a la barra donde había un dispensador de azúcar. Los pequeños sobres de azúcar, esos que uno ve en cualquier establecimiento. Cogí un puñado, metiéndomelos en los bolsillos."
+        },
+        {
+          "en": 49,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Crix me observó con su ojo biónico pero no dijo nada."
+        },
+        {
+          "en": 54.5,
+          "dur": 14,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "En mi bolsillo interior llevaba algo que Totovía me había dado antes de partir: un pequeño frasco de tinta rúnica. \"Úsala con cuidado\", me había advertido. \"Y recuerda que toda magia tiene un precio.\""
+        },
+        {
+          "en": 69,
+          "dur": 11,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Me alejé del bar hacia un callejón lateral, donde la lluvia creaba cortinas de agua entre los edificios. Saqué los sobres de azúcar uno por uno."
+        },
+        {
+          "en": 80.5,
+          "dur": 15,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Con dedos que intentaban no temblar, abrí cada sobre y, usando la tinta rúnica y la punta de un palillo que había cogido del bar, dibujé cuidadosamente el símbolo de la runa de explosión en cada montoncito de azúcar."
+        },
+        {
+          "en": 96,
+          "dur": 13,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El proceso era más difícil de lo que esperaba. Cada runa necesitaba ser perfecta, cada línea exacta. Y sin el polvo de Tron para alimentarlas, tuve que usar mi propia vitalidad."
+        },
+        {
+          "en": 109.5,
+          "dur": 15,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Sentí cómo la energía se drenaba de mí con cada símbolo completado, como si estuviera dando algo de mi esencia vital. El agotamiento no era físico exactamente, era algo más profundo, como si mi alma se estuviera adelgazando."
+        },
+        {
+          "en": 125,
+          "dur": 13,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Para cuando terminé la décima runa, estaba empapado en sudor a pesar de la lluvia fría. Mis manos temblaban y sentía un vacío en el pecho que nunca había experimentado antes."
+        },
+        {
+          "en": 138.5,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Pero tenía lo que necesitaba."
+        }
+      ]
+    },
+    {
+      "id": "cap08_la_ruta",
+      "tipo": "jugable",
+      "titulo": "Vale el precio",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "contenedores",
+        "sala": "La ruta del furgón",
+        "propuesta": true
+      },
+      "duracionS": 81,
+      "camara": {
+        "tipo": "libre",
+        "desde": "la calle",
+        "hacia": "los contenedores de basura",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Crouch_Fwd_Loop",
+          "donde": "escondiendo las runas",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "lluvia, tráfico lejano",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 14,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Recorrí las calles circundantes, identificando la ruta que seguramente tomaría el vehículo de transporte hacia la central de policía. Deposité las runas de azúcar en contenedores estratégicamente ubicados, en alcantarillas, detrás de cajas de embalaje abandonadas."
+        },
+        {
+          "en": 15.5,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Cada una brillaba tenuemente con la tinta rúnica, invisible para quien no supiera qué buscar."
+        },
+        {
+          "en": 23,
+          "dur": 13,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El esfuerzo de activar cada una para que estuviera lista me dejó exhausto. Tuve que apoyarme contra una pared, respirando pesadamente, mientras la lluvia me empapaba completamente. El mundo parecía girar ligeramente."
+        },
+        {
+          "en": 36.5,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "\"Vale el precio\", me dije. \"Miguel vale cualquier precio.\""
+        },
+        {
+          "en": 42,
+          "dur": 10,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Envié otro mensaje a Luis: \"Cuando veas el espectáculo, necesito que seas Miguel. La ilusión durará una hora como mucho. Tiene que ser suficiente.\""
+        },
+        {
+          "en": 52.5,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "\"Entendido. La máscara está lista. Runa de ilusión activada esta mañana.\""
+        },
+        {
+          "en": 58,
+          "dur": 17,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Me posicioné en una azotea baja con vista a la calle principal, un lugar donde los carteles publicitarios rotos proporcionaban cobertura. La lluvia había aminorado a una llovizna fina, creando una niebla que difuminaba las luces de neón en halos de colores."
+        },
+        {
+          "en": 75.5,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Esperé."
+        }
+      ]
+    },
+    {
+      "id": "cap08_el_espectaculo",
+      "tipo": "pelicula",
+      "titulo": "Activé la primera",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "contenedores",
+        "sala": "La azotea baja",
+        "propuesta": true
+      },
+      "duracionS": 107,
+      "camara": {
+        "tipo": "primera_persona",
+        "desde": "entre los carteles rotos de la azotea",
+        "hacia": "el furgón blindado",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Crouch_Idle_Loop",
+          "donde": "entre los carteles",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "estallidos como una mascletà, alarmas, eco entre torres",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 17,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El vehículo apareció veinte minutos después: un transporte blindado estándar, con dos agentes en cabina y probablemente otros dos custodiando a Miguel en la parte trasera. Se movía con esa arrogancia característica de los vehículos oficiales, como si las calles les pertenecieran."
+        },
+        {
+          "en": 18.5,
+          "dur": 14,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Respiré hondo, concentrándome en la conexión que sentía con cada una de las runas que había plantado. Totovía me había enseñado que no se trataba solo de activarlas, sino de sentirlas, de comprender su ritmo."
+        },
+        {
+          "en": 33,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Activé la primera."
+        },
+        {
+          "en": 37.5,
+          "dur": 13,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "La explosión no fue enorme —como había calculado, la potencia era comparable a una mascletà valenciana, un petardo grande— pero en el silencio relativo de la calle, sonó como un trueno."
+        },
+        {
+          "en": 51,
+          "dur": 13,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El contenedor donde había colocado la runa saltó por los aires, derramando basura y creando una lluvia de desperdicios. El olor a pólvora quemada se mezcló con el aroma a basura y lluvia."
+        },
+        {
+          "en": 64.5,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El vehículo frenó en seco."
+        },
+        {
+          "en": 69,
+          "dur": 13,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Activé la segunda, en el lado opuesto de la calle. Luego la tercera, más adelante. Los agentes estaban confundidos, sin saber si era un ataque dirigido o algún tipo de disturbio general."
+        },
+        {
+          "en": 82.5,
+          "dur": 16,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "La cuarta y quinta runas explotaron casi simultáneamente, creando una cacofonía de estallidos que hizo eco entre los edificios. Las alarmas comenzaron a sonar, los carteles publicitarios parpadearon erráticamente, y en algún lugar cercano se escuchó el grito de alguien asustado."
+        },
+        {
+          "en": 99,
+          "dur": 6,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Los agentes salieron del vehículo, armas en mano, intentando evaluar la amenaza."
+        }
+      ]
+    },
+    {
+      "id": "cap08_la_mascara",
+      "tipo": "pelicula",
+      "titulo": "Luis-como-Miguel",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "contenedores",
+        "sala": "La ruta del furgón",
+        "propuesta": true
+      },
+      "duracionS": 52,
+      "camara": {
+        "tipo": "travelling",
+        "desde": "la azotea",
+        "hacia": "Luis con la máscara, huyendo",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "agente",
+          "animacion": "Jog_Fwd_Loop",
+          "donde": "persiguiéndole",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "gritos, pasos sobre charcos",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Fue entonces cuando vi a Luis."
+        },
+        {
+          "en": 5.5,
+          "dur": 16,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Salió de un callejón lateral, y por un momento me quedé sin aliento. La ilusión de su máscara era perfecta. Veía a Miguel —mi Miguel— corriendo con torpeza aparente, como si acabara de escapar. Llevaba la misma ropa, la misma postura."
+        },
+        {
+          "en": 22,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Incluso el pánico en su rostro parecía auténtico."
+        },
+        {
+          "en": 26.5,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—¡Ahí! —gritó uno de los agentes—. ¡El prisionero ha escapado!"
+        },
+        {
+          "en": 32,
+          "dur": 12,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Luis-como-Miguel corrió hacia las profundidades del distrito comercial, hacia donde las calles se volvían más estrechas y laberínticas. Los cuatro agentes lo siguieron sin dudar, dejando el vehículo momentáneamente desatendido."
+        },
+        {
+          "en": 44.5,
+          "dur": 6,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Sabía que la ilusión solo duraría una hora. Teníamos que ser rápidos."
+        }
+      ]
+    },
+    {
+      "id": "cap08_el_furgon",
+      "tipo": "jugable",
+      "titulo": "¿Papá?",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "contenedores",
+        "sala": "La ruta del furgón",
+        "propuesta": true
+      },
+      "duracionS": 113,
+      "camara": {
+        "tipo": "libre",
+        "desde": "la puerta trasera",
+        "hacia": "el interior del furgón",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "miguel_jr",
+          "animacion": "Sitting_Idle_Loop",
+          "donde": "esposado al asiento",
+          "propuesta": true
+        },
+        {
+          "quien": "hacedor",
+          "animacion": "Interact",
+          "donde": "en la puerta trasera",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "plástico quemado, un chasquido eléctrico",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Me moví."
+        },
+        {
+          "en": 5.5,
+          "dur": 14,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Bajé de mi posición con más prisa que gracia, sintiendo cómo mis piernas casi cedían por el agotamiento. Llegué al vehículo, cuya puerta trasera estaba sellada con un cierre electromagnético que parpadeaba en verde."
+        },
+        {
+          "en": 20,
+          "dur": 17,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Saqué mi última runa de explosión —una que había guardado específicamente para esto— y la coloqué directamente sobre el mecanismo de cierre. Esta la había cargado con un poco más de mi energía, sintiendo cómo el vacío en mi pecho se hacía más profundo."
+        },
+        {
+          "en": 37.5,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "La activé."
+        },
+        {
+          "en": 42,
+          "dur": 12,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "La explosión fue pequeña pero precisa, friendo los circuitos del cierre. El olor a plástico quemado y metal fundido llenó el aire. La puerta se abrió con un siseo neumático."
+        },
+        {
+          "en": 54.5,
+          "dur": 15,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Dentro, había un guardia que había permanecido con el prisionero. La explosión lo había aturdido, se sujetaba la cabeza con una mano mientras intentaba enfocar la vista. Y allí, esposado al asiento con grilletes que brillaban azules, estaba Miguel."
+        },
+        {
+          "en": 70,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—¿Papá? —su voz era una mezcla de sorpresa y alivio."
+        },
+        {
+          "en": 75.5,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Agacha la cabeza —ordené."
+        },
+        {
+          "en": 80,
+          "dur": 12,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Usé el pequeño dispositivo que Luis me había dado esa mañana —un disruptor electromagnético que había salvado de las ruinas— directamente sobre los grilletes. Chisporrotearon y se abrieron."
+        },
+        {
+          "en": 92.5,
+          "dur": 9,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El guardia estaba recuperándose. No tenía tiempo para sutilezas. Mis años de práctica me habían enseñado dónde aplicar presión exactamente."
+        },
+        {
+          "en": 102,
+          "dur": 9,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Lo siento —dije sinceramente, antes de golpearlo con la base de mi palma en el punto exacto del cuello. Se desplomó, inconsciente."
+        }
+      ]
+    },
+    {
+      "id": "cap08_la_huida",
+      "tipo": "pelicula",
+      "titulo": "Corre",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "contenedores",
+        "sala": "Los niveles bajos",
+        "propuesta": true
+      },
+      "duracionS": 92,
+      "camara": {
+        "tipo": "travelling",
+        "desde": "detrás de ellos",
+        "hacia": "el laberinto de callejones",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Walk_Loop",
+          "donde": "cojeando deprisa",
+          "propuesta": true
+        },
+        {
+          "quien": "miguel_jr",
+          "animacion": "Walk_Loop",
+          "donde": "a su lado",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "pasos, gritos a lo lejos, goteo",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Corre —le dije a Miguel, agarrándolo del brazo."
+        },
+        {
+          "en": 5.5,
+          "dur": 17,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Corrimos hacia los niveles más bajos, donde la arquitectura se volvía más caótica y las autoridades rara vez patrullaban. Mis pulmones ardían, mi pierna izquierda protestaba con cada paso —la vértebra desviada haciendo de las suyas— pero la adrenalina me mantenía en movimiento."
+        },
+        {
+          "en": 23,
+          "dur": 14,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Mi bastón me ayudaba, aunque más de una vez pensé que tendría que revelarlo como lo que realmente era si las cosas se ponían peor. Miguel me sostenía casi tanto como yo a él."
+        },
+        {
+          "en": 37.5,
+          "dur": 10,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Detrás de nosotros, escuchamos gritos. Los agentes habían descubierto el engaño. Luis e Isthar harían lo posible por mantenerlos ocupados, pero teníamos poco tiempo."
+        },
+        {
+          "en": 48,
+          "dur": 13,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Nos adentramos en el laberinto de callejones y pasarelas que caracterizaba los niveles inferiores. El olor cambiaba aquí —menos ozono y más humedad, aceite de motor y algo orgánico en descomposición."
+        },
+        {
+          "en": 61.5,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Las luces eran más escasas, más cálidas, creando bolsas de sombra donde cualquier cosa podía esconderse."
+        },
+        {
+          "en": 69,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—¿A dónde vamos? —jadeó Miguel."
+        },
+        {
+          "en": 73.5,
+          "dur": 17,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—A un lugar donde podamos cambiar tu aspecto —respondí, recordando la zona donde el vendedor de implantes tenía su puesto. No era el mejor barrio, pero era lo suficientemente anárquico como para que las autoridades pensaran dos veces antes de entrar sin refuerzos."
+        }
+      ]
+    },
+    {
+      "id": "cap08_la_ilusion",
+      "tipo": "jugable",
+      "titulo": "Temporal",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "contenedores",
+        "sala": "Los niveles bajos",
+        "propuesta": true
+      },
+      "duracionS": 98,
+      "camara": {
+        "tipo": "libre",
+        "desde": "la intersección",
+        "hacia": "Miguel con la runa",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Interact",
+          "donde": "dibujando la runa de ilusión",
+          "propuesta": true
+        },
+        {
+          "quien": "miguel_jr",
+          "animacion": "Idle_Loop",
+          "donde": "quieto",
+          "propuesta": true
+        },
+        {
+          "quien": "luis",
+          "animacion": "idle",
+          "donde": "junto a Isthar",
+          "propuesta": true
+        },
+        {
+          "quien": "isthar",
+          "animacion": "Idle_Loop",
+          "donde": "observando a Miguel",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "goteo, generadores",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 12,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Nos encontramos con Luis e Isthar en una intersección acordada previamente. La ilusión había desaparecido ya —Luis era nuevamente el robogato DummyBot con su máscara característica— y ambos lucían agitados."
+        },
+        {
+          "en": 13.5,
+          "dur": 11,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Funcionó —dijo Luis, su voz sintetizada con un toque de triunfo—. Los mantuvimos ocupados casi toda la hora. Isthar fue brillante distrayéndolos con ruido y confusión."
+        },
+        {
+          "en": 25,
+          "dur": 8,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Isthar observaba a Miguel con curiosidad pero sin reconocimiento. Él la miró con una mezcla de dolor y esperanza."
+        },
+        {
+          "en": 33.5,
+          "dur": 13,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Tenemos que cambiar su aspecto —dije, sacando otro pequeño frasco que llevaba. Tinta rúnica, pero esta vez para la runa de ilusión—. Esto durará unas horas. Suficiente para que salgamos de aquí."
+        },
+        {
+          "en": 47,
+          "dur": 18,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Dibujé los símbolos en la piel de Miguel —en su frente, sus muñecas— sintiendo cómo el último resto de mi energía se drenaba. Las runas brillaron brevemente antes de desvanecerse, y el rostro de Miguel comenzó a difuminarse, a cambiar. No dramáticamente, pero lo suficiente."
+        },
+        {
+          "en": 65.5,
+          "dur": 6,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Su mandíbula parecía más cuadrada, sus ojos más separados, su cabello más claro."
+        },
+        {
+          "en": 72,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Extraño —murmuró, tocándose la cara."
+        },
+        {
+          "en": 76.5,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Temporal —le aseguré, y entonces el mundo comenzó a girar."
+        },
+        {
+          "en": 82,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Luis me agarró antes de que cayera."
+        },
+        {
+          "en": 86.5,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Estás agotado —diagnosticó—. Vitalidad críticamente baja."
+        },
+        {
+          "en": 91,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Estaré... bien —mentí, aunque mi voz sonaba lejana incluso para mí."
+        }
+      ]
+    },
+    {
+      "id": "cap08_refugio",
+      "tipo": "pelicula",
+      "titulo": "Conozco un sitio",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "contenedores",
+        "sala": "El bar sin nombre",
+        "propuesta": true
+      },
+      "duracionS": 115,
+      "camara": {
+        "tipo": "fija",
+        "desde": "la barra",
+        "hacia": "la puerta y Nadine",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "nadine",
+          "animacion": "Idle_Talking_Loop",
+          "donde": "levantándose de la mesa",
+          "propuesta": true
+        },
+        {
+          "quien": "hacedor",
+          "animacion": "Idle_Loop",
+          "donde": "medio sostenido por Miguel",
+          "propuesta": true
+        },
+        {
+          "quien": "miguel_jr",
+          "animacion": "Idle_Loop",
+          "donde": "sosteniéndole",
+          "propuesta": true
+        },
+        {
+          "quien": "crix",
+          "animacion": "Idle_Loop",
+          "donde": "asintiendo",
+          "propuesta": true
+        }
+      ],
+      "textos": [
+        {
+          "en": 1,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Fue Isthar quien preguntó:"
+        },
+        {
+          "en": 5.5,
+          "dur": 8,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—¿Dónde podemos refugiarnos? No podemos volver al hotel. Estarán vigilando todos los puntos de salida de la ciudad."
+        },
+        {
+          "en": 14,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Tenía razón. Necesitábamos un lugar seguro, alguien que..."
+        },
+        {
+          "en": 18.5,
+          "dur": 10,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Conozco un sitio —dije, recordando ojos ámbar y una sonrisa felin. \"Ten cuidado ahí fuera\", había dicho. Tal vez cuidar incluía proporcionar refugio."
+        },
+        {
+          "en": 29,
+          "dur": 15,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Nos arrastramos de vuelta hacia los niveles medios, moviéndonos por rutas indirectas que Luis había mapeado durante su reconocimiento anterior. Cada paso era un esfuerzo. Mi pierna apenas respondía, y tuve que apoyarme pesadamente en mi bastón."
+        },
+        {
+          "en": 44.5,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Miguel tuvo que sostenerme prácticamente los últimos dos niveles."
+        },
+        {
+          "en": 50,
+          "dur": 15,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El bar seguía allí, su luz cálida filtrándose a través de los ventanales empañados como un faro en la oscuridad. Entramos —Luis se quedó fuera, demasiado obvio con su aspecto robótico— y todas las miradas se giraron hacia nosotros."
+        },
+        {
+          "en": 65.5,
+          "dur": 17,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Nadine estaba todavía allí, en la misma mesa. Sus ojos se abrieron al vernos: yo medio sostenido por un joven que ella no reconocería como el mismo prisionero de antes, e Isthar cargando una mochila que parecía demasiado pesada para su tamaño."
+        },
+        {
+          "en": 83,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Se levantó de inmediato, acercándose con esa gracia felina."
+        },
+        {
+          "en": 88.5,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—¿Necesitas ayuda? —no era una pregunta retórica."
+        },
+        {
+          "en": 93,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Refugio —conseguí decir—. Solo por esta noche. Por favor."
+        },
+        {
+          "en": 98.5,
+          "dur": 9,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Ella me evaluó con esos ojos que parecían ver demasiado. Luego miró a Crix, el camarero, quien asintió casi imperceptiblemente."
+        },
+        {
+          "en": 108,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Sígueme —dijo simplemente—. Tengo un lugar donde podéis quedaros."
+        }
+      ]
+    },
+    {
+      "id": "cap08_casa_de_nadine",
+      "tipo": "pelicula",
+      "titulo": "No hizo preguntas",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "contenedores",
+        "sala": "Casa de Nadine",
+        "propuesta": true
+      },
+      "duracionS": 128,
+      "camara": {
+        "tipo": "fija",
+        "desde": "la entrada",
+        "hacia": "el sofá",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Sitting_Idle_Loop",
+          "donde": "desplomado en el sofá",
+          "propuesta": true
+        },
+        {
+          "quien": "nadine",
+          "animacion": "Sitting_Talking_Loop",
+          "donde": "en la silla de enfrente",
+          "propuesta": true
+        },
+        {
+          "quien": "miguel_jr",
+          "animacion": "Sitting_Idle_Loop",
+          "donde": "en el suelo",
+          "propuesta": true
+        },
+        {
+          "quien": "isthar",
+          "animacion": "Sitting_Idle_Loop",
+          "donde": "en el suelo",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "lluvia en la ventana, una tetera",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 15,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Nadine vivía en uno de los niveles intermedios, en lo que una vez había sido un apartamento comercial convertido en vivienda. Era pequeño pero acogedor, con ese tipo de desorden organizado que habla de una vida vivida intensamente."
+        },
+        {
+          "en": 16.5,
+          "dur": 10,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Olía a incienso y a ese aroma indefinible que todos los hogares tienen, una mezcla de quien vive allí y sus rutinas diarias."
+        },
+        {
+          "en": 27,
+          "dur": 10,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Nos dejó pasar, preparó té —una infusión caliente que sabía a especias y hierbas que no pude identificar— y no hizo preguntas. No todavía."
+        },
+        {
+          "en": 37.5,
+          "dur": 17,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Me desplomé en un sofá que había visto tiempos mejores, sintiendo cómo cada músculo de mi cuerpo protestaba. Miguel e Isthar se sentaron en el suelo, agotados pero alertas. Luis se había quedado en un callejón cercano, en modo de bajo consumo."
+        },
+        {
+          "en": 55,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Gracias —le dije a Nadine, y lo decía en serio."
+        },
+        {
+          "en": 60.5,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Ella se encogió de hombros, una acción que en ella parecía incluir todo su cuerpo."
+        },
+        {
+          "en": 68,
+          "dur": 12,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Crix me hizo una señal. Dijo que parecías de los buenos —se sentó en una silla frente a nosotros, cruzando las piernas—. Y yo confío en el juicio de Crix."
+        },
+        {
+          "en": 80.5,
+          "dur": 9,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Además —agregó con una sonrisa que mostraba sus dientes afilados—, tenías pinta de que ibas a meterte en problemas interesantes."
+        },
+        {
+          "en": 90,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Acertaste —admití."
+        },
+        {
+          "en": 94.5,
+          "dur": 15,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Pasamos la siguiente hora hablando, explicándole lo suficiente como para que entendiera sin revelar demasiado. Era buena escuchando, haciendo preguntas pertinentes, y ocasionalmente ofreciendo observaciones que demostraban que conocía Oasis mucho mejor de lo que nosotros jamás podríamos."
+        },
+        {
+          "en": 110,
+          "dur": 16,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Miguel se quedó dormido primero, el agotamiento y la tensión cobrándole factura. Isthar lo cubrió con una manta que Nadine le ofreció, y observé cómo lo hacía con esa ternura que no venía de la memoria sino de algo más profundo."
+        }
+      ]
+    },
+    {
+      "id": "cap08_familia",
+      "tipo": "pelicula",
+      "titulo": "Las familias siempre lo son",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "contenedores",
+        "sala": "Casa de Nadine",
+        "propuesta": true
+      },
+      "duracionS": 185,
+      "camara": {
+        "tipo": "fija",
+        "desde": "junto a la ventana",
+        "hacia": "el sofá",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "nadine",
+          "animacion": "Sitting_Talking_Loop",
+          "donde": "junto a él en el sofá",
+          "propuesta": true
+        },
+        {
+          "quien": "hacedor",
+          "animacion": "Sitting_Talking_Loop",
+          "donde": "en el sofá",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "susurros, lluvia, la ciudad que no duerme",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Nadine se sentó junto a mí en el sofá, dejando un espacio respetuoso pero presente."
+        },
+        {
+          "en": 8.5,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—¿Familia? —preguntó en voz baja, señalando a Miguel e Isthar."
+        },
+        {
+          "en": 14,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Sí —respondí simplemente—. Aunque es complicado."
+        },
+        {
+          "en": 18.5,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Las familias siempre lo son —sonrió."
+        },
+        {
+          "en": 23,
+          "dur": 15,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Hablamos más, susurrando para no despertar a los otros. Me contó sobre Oasis, sobre cómo había crecido en una ciudad que era simultáneamente maravillosa y terrible, donde la tecnología más avanzada convivía con la pobreza más desesperada."
+        },
+        {
+          "en": 38.5,
+          "dur": 11,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Me habló de su trabajo como mensajera, de los secretos que transportaba sellados en paquetes que nunca abría, de la confianza que se construía en las sombras."
+        },
+        {
+          "en": 50,
+          "dur": 13,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Le hablé, con cuidado, sobre mi búsqueda de componentes, sobre el proyecto de la moto aerodeslizadora. No mencioné de dónde veníamos realmente ni los detalles de por qué Miguel había sido arrestado."
+        },
+        {
+          "en": 63.5,
+          "dur": 17,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Había algo en su presencia que resultaba... reconfortante. La forma en que sus orejas se movían ligeramente cuando escuchaba con atención, cómo sus ojos brillaban cuando algo le divertía, la manera en que se movía con esa fluidez felina incluso cuando estaba sentada."
+        },
+        {
+          "en": 81,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Me encontré sonriendo más de lo que había sonreído en semanas."
+        },
+        {
+          "en": 86.5,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—¿Cuánto tiempo llevas aquí? En Oasis, quiero decir —preguntó eventualmente."
+        },
+        {
+          "en": 92,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Menos de un día —admití—. Ha sido... intenso."
+        },
+        {
+          "en": 96.5,
+          "dur": 12,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Y mañana —observó—, las cosas se pondrán más difíciles. Ahora que han perdido a su prisionero, van a peinar la ciudad. Y si están relacionando las desapariciones con alguien específico..."
+        },
+        {
+          "en": 109,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—No fue él —dije firmemente—. Acabamos de llegar. Es imposible que tenga algo que ver."
+        },
+        {
+          "en": 116.5,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Te creo —dijo simplemente—. Pero ellos no lo harán. No hasta que encuentren al verdadero culpable."
+        },
+        {
+          "en": 124,
+          "dur": 10,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Tenía razón. Lo cual significaba que tendríamos que movernos rápido y terminar nuestro negocio en Oasis antes de que la red se cerrara completamente."
+        },
+        {
+          "en": 134.5,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Necesitamos conseguir algunas piezas más mañana —le dije—. Y luego irnos. Cuanto antes mejor."
+        },
+        {
+          "en": 142,
+          "dur": 10,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Puedo ayudar con eso —ofreció Nadine—. Conozco a gente que hace preguntas primero y llama a las autoridades después. Si es que las llama."
+        },
+        {
+          "en": 152.5,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "La miré, evaluando. ¿Por qué nos ayudaba? Acabábamos de conocernos."
+        },
+        {
+          "en": 158,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Como si leyera mis pensamientos, sonrió."
+        },
+        {
+          "en": 162.5,
+          "dur": 8,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Crix dice que tengo debilidad por los casos perdidos —explicó—. Y honestamente, llevaba semanas aburrida. Esto es... refrescante."
+        },
+        {
+          "en": 171,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Podría ser peligroso —advertí."
+        },
+        {
+          "en": 175.5,
+          "dur": 8,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Mejor —respondió, y sus ojos brillaron con algo que podría haber sido entusiasmo o locura. Posiblemente ambos."
+        }
+      ]
+    },
+    {
+      "id": "cap08_casi",
+      "tipo": "pelicula",
+      "titulo": "Casi seguro",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "contenedores",
+        "sala": "Casa de Nadine",
+        "propuesta": true
+      },
+      "duracionS": 85,
+      "camara": {
+        "tipo": "fija",
+        "desde": "la ventana",
+        "hacia": "el sofá en penumbra",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Sitting_Idle_Loop",
+          "donde": "dormido en el sofá",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "lluvia contra las ventanas, incienso",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 11,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Me quedé dormido en ese sofá, con el sonido de la lluvia contra las ventanas y el rumor distante de la ciudad que nunca dormía completamente."
+        },
+        {
+          "en": 12.5,
+          "dur": 17,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Nadine se había acurrucado junto a mí en algún momento, su cabeza apoyada suavemente sobre mi pecho, su respiración convirtiéndose en un ronroneo casi imperceptible. El calor de su presencia era reconfortante, y su confianza me resultaba sorprendente y a la vez natural."
+        },
+        {
+          "en": 30,
+          "dur": 6,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Por primera vez desde que habíamos llegado a Oasis, me sentía casi seguro."
+        },
+        {
+          "en": 36.5,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Casi."
+        },
+        {
+          "en": 41,
+          "dur": 13,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Porque sabía que mañana tendríamos que enfrentar lo que fuera que estaba cazando personas en las sombras de esta ciudad. Y algo me decía que cuando lo encontráramos, desearíamos no haberlo hecho."
+        },
+        {
+          "en": 54.5,
+          "dur": 14,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Pero eso sería mañana. Por ahora, en este pequeño refugio que Nadine nos había ofrecido, podía descansar. Y quizás, solo quizás, había encontrado una aliada en esta ciudad de luces de neón y sombras profundas."
+        },
+        {
+          "en": 69,
+          "dur": 14,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Me quedé dormido con esa idea. En mis sueños olía a incienso, y el peso cálido de Nadine sobre mi pecho me recordaba que, a veces, en medio del caos, podíamos encontrar pequeños momentos de paz."
+        }
+      ]
+    }
+  ],
+  "puntosDeTirada": [
+    {
+      "id": "cap08_trazar",
+      "obligatorio": true,
+      "tramo": "cap08_las_runas",
+      "habilidad": "Herrero Rúnico",
+      "dificultad": "dificil",
+      "fallo": {
+        "modo": "tiempo",
+        "tiempo": {
+          "cantidad": 30,
+          "unidad": "minutos"
+        }
+      },
+      "siExito": {
+        "texto": "Diez runas perfectas en diez sobres de azúcar."
+      },
+      "siFallo": {
+        "texto": "Una línea torcida y la runa no prende: otra media hora bajo la lluvia, sacando energía de donde ya no queda."
+      },
+      "canon": "Sin polvo de Tron, las runas se alimentan de su vitalidad; termina diez, empapado y temblando."
+    },
+    {
+      "id": "cap08_esconder",
+      "tramo": "cap08_la_ruta",
+      "habilidad": "Sigilo",
+      "dificultad": "normal",
+      "fallo": {
+        "modo": "tiempo",
+        "tiempo": {
+          "cantidad": 15,
+          "unidad": "minutos"
+        }
+      },
+      "siExito": {
+        "texto": "Nadie mira dos veces a un viejo con bastón junto a los contenedores."
+      },
+      "siFallo": {
+        "texto": "Un vecino se asoma a tirar la basura: esperas a que se vaya."
+      },
+      "canon": "Coloca las runas en contenedores de la ruta del furgón y se aposta en una azotea baja."
+    },
+    {
+      "id": "cap08_disruptor",
+      "tramo": "cap08_el_furgon",
+      "habilidad": "Electrónica",
+      "dificultad": "normal",
+      "fallo": {
+        "modo": "tiempo",
+        "tiempo": {
+          "cantidad": 2,
+          "unidad": "asaltos"
+        }
+      },
+      "siExito": {
+        "texto": "El disruptor zumba y los grilletes se abren."
+      },
+      "siFallo": {
+        "texto": "El disruptor tose; al segundo intento los grilletes ceden."
+      },
+      "canon": "El disruptor electromagnético de Luis libera a Miguel de los grilletes."
+    },
+    {
+      "id": "cap08_el_guardia",
+      "tramo": "cap08_el_furgon",
+      "habilidad": "Sin Armas",
+      "dificultad": "normal",
+      "fallo": {
+        "modo": "tiempo",
+        "tiempo": {
+          "cantidad": 1,
+          "unidad": "asaltos"
+        }
+      },
+      "siExito": {
+        "texto": "«Lo siento». La base de la palma, en el punto exacto del cuello."
+      },
+      "siFallo": {
+        "texto": "El guardia aguanta el primer golpe; el segundo no."
+      },
+      "canon": "El guardia se desploma, inconsciente."
+    },
+    {
+      "id": "cap08_runa_ilusion",
+      "obligatorio": true,
+      "tramo": "cap08_la_ilusion",
+      "habilidad": "Tatuador Rúnico",
+      "dificultad": "dificil",
+      "fallo": {
+        "modo": "tiempo",
+        "tiempo": {
+          "cantidad": 10,
+          "unidad": "minutos"
+        }
+      },
+      "siExito": {
+        "texto": "Los rasgos de Miguel se desdibujan: otra cara, otra vida."
+      },
+      "siFallo": {
+        "texto": "La tinta se corre con la lluvia; hay que empezar otra vez, más despacio."
+      },
+      "canon": "Dibuja la runa de ilusión en la frente y las muñecas de Miguel y se desmaya de agotamiento."
+    }
+  ],
+  "hitos": [
+    {
+      "id": "cap08_nadine",
+      "texto": "Conoces a Nadine en el bar sin nombre.",
+      "cuando": {
+        "alTerminarTramo": "cap08_nadine"
+      }
+    },
+    {
+      "id": "cap08_desapariciones",
+      "texto": "Crix habla de las desapariciones: aparecen sin implantes.",
+      "cuando": {
+        "alTerminarTramo": "cap08_crix"
+      }
+    },
+    {
+      "id": "cap08_diez_runas",
+      "texto": "Diez runas de explosión en sobres de azúcar.",
+      "cuando": {
+        "alTerminarTramo": "cap08_las_runas"
+      }
+    },
+    {
+      "id": "cap08_el_espectaculo",
+      "texto": "El espectáculo de runas detiene el furgón.",
+      "cuando": {
+        "alTerminarTramo": "cap08_el_espectaculo"
+      }
+    },
+    {
+      "id": "cap08_miguel_libre",
+      "texto": "Liberas a Miguel del furgón blindado.",
+      "cuando": {
+        "alTerminarTramo": "cap08_el_furgon"
+      }
+    },
+    {
+      "id": "cap08_runa_de_ilusion",
+      "texto": "Miguel lleva una runa de ilusión: otra cara.",
+      "cuando": {
+        "alTerminarTramo": "cap08_la_ilusion"
+      }
+    },
+    {
+      "id": "cap08_refugio",
+      "texto": "Nadine os da refugio en su casa.",
+      "cuando": {
+        "alTerminarTramo": "cap08_casa_de_nadine"
+      }
+    }
+  ],
+  "siguiente": {
+    "capitulo": 9,
+    "recorrido": "contenedores",
+    "url": "contenedores.html",
+    "nota": "El capítulo 9 sigue en Oasis: los niveles bajos y el taller bajo la autocaravana."
+  },
+  "avisosCanon": [
+    "Las runas de explosión del azúcar y la de ilusión en la piel de Miguel usan Herrero Rúnico y Tatuador Rúnico, sin fijar nivel (no son de las 9 básicas). Son los dos puntos imprescindibles del capítulo: repetirlos cuesta tiempo.",
+    "Párrafo 93: «una sonrisa felin» parece una errata del blog (felina). Se deja literal.",
+    "La casa de Nadine no existía en contenedores.html: se monta como decorado propio (propuesta), con muebles del catálogo.",
+    "Los tramos jugables los lleva el jugador como el Hacedor. Ningún fallo cambia lo que pasa: el furgón se detiene, Luis distrae a los agentes, Miguel sale libre y la runa de ilusión funciona.",
+    "Fuera del capítulo sigue el episodio jugable del rescate (botón «Episodio 1» de la página), que cuenta lo mismo como misión libre."
+  ]
+}
