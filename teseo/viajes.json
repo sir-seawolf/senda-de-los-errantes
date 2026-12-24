@@ -86,6 +86,31 @@
           "url": "torre.html#asedio",
           "estado": "disponible",
           "texto": "Treinta y dos soldados abajo, vosotros cinco arriba. Unos cinco minutos para terminar el Teseo en la azotea: corta la escalera, aguanta con la vibroespada y despega mientras la torre se viene abajo."
+        },
+        {
+          "id": "palacio",
+          "tipo": "zona",
+          "nombre": "El palacio flotante",
+          "caps": "14",
+          "url": "palacio.html",
+          "estado": "pronto",
+          "texto": "Sobre Central City: la gala, los pasillos de servicio y la custodia del palacio que flota encima de Oasis."
+        },
+        {
+          "id": "central",
+          "tipo": "zona",
+          "nombre": "Central City",
+          "url": "",
+          "estado": "pronto",
+          "texto": "El centro de Oasis, por encima de los arrabales: avenidas, aerobuses y torres de cristal."
+        },
+        {
+          "id": "espaciopuerto",
+          "tipo": "zona",
+          "nombre": "El espaciopuerto",
+          "url": "",
+          "estado": "pronto",
+          "texto": "Donde aterrizan las naves que llegan a Oasis."
         }
       ]
     },
