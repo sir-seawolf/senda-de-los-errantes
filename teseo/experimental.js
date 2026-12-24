@@ -1072,7 +1072,13 @@ function portalesVisita(){
   }
   state.visibles=[...visible];state.ocultos=hidden.length
  }
- return {restore,update,state}
+ // Cámaras de seguridad: durante su render se ven las piezas ocultas de sus áreas y vuelven a ocultarse
+ function mostrar(ids,fn){
+  const h=new Set(hidden),on=[]
+  for(const [id,o] of pboxes)if(ids.includes(id)&&h.has(o)){o.visible=true;on.push(o)}
+  try{fn()}finally{for(const o of on)o.visible=false}
+ }
+ return {restore,update,state,mostrar}
 }
 
 // Embarque por estación. La sesión y el renderizador pertenecen al recorrido.
@@ -1527,6 +1533,9 @@ function zonasVisita(){
   }
   stats.ocultas=hidden.length
   if(enabled&&usePortal)portal.update(p)
+  // cámaras de seguridad del Teseo, después de D11 y antes del render del fotograma
+  const cams=window.ship.camaras
+  if(cams){cams.envolver=(ids,fn)=>enabled&&usePortal?portal.mostrar(ids,fn):fn();cams.update(window.ship.ren,cam,performance.now()/1000)}
  }
  return {update,stats,portal,portals(v){usePortal=v;update()},set(v){enabled=v;update()}}
 }
@@ -2424,6 +2433,15 @@ function iniciarComedor(objects){
 }
 
 const T=THREE,{ren:r,scene,cam,ROOMS,FL,free,doorObjs,lights,inStair}=window.ship
+// Meshopt (paso 2): personajes y catalogos van comprimidos; todo GLTFLoader del recorrido espera al decodificador
+{
+ const dec=import('./vendor/meshopt_decoder.module.js').then(m=>m.MeshoptDecoder.ready.then(()=>m.MeshoptDecoder)).catch(()=>null)
+ const L=T.GLTFLoader.prototype,load=L.load
+ L.load=function(...a){
+  if(this.meshoptDecoder)return load.apply(this,a)
+  dec.then(d=>{if(d&&!this.meshoptDecoder)this.setMeshoptDecoder(d);load.apply(this,a)})
+ }
+}
 const btn=document.querySelector('#xrbar button'),msg=document.querySelector('#xrbar span'),failures=[]
 const rig=new T.Group()
 scene.add(rig)
