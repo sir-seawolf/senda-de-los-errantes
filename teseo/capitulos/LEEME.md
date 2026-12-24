@@ -135,6 +135,7 @@ que la animación esté en la biblioteca. Las animaciones nuevas que piden los p
 - **Cap. 1:** El texto no nombra la nave. Se asume el Teseo, nave de chatarra y mundo «hoy» de viajes.json; la escena usa el Teseo tal como está en teseo/ (que, según nota_canon_Teseo_Hestia_Becky, ya está dejando de ser chatarra).
 - **Cap. 2:** Película sobre un decorado sencillo hasta que haya recorrido (acuerdo con teseo/, 7-12-2026): sin puntos de tirada.
 - **Cap. 3:** Película sobre un decorado sencillo hasta que haya recorrido (acuerdo con teseo/, 7-12-2026): sin puntos de tirada.
+- **Cap. 3:** El capítulo 2 dice «a más de doce kilómetros de Cuenca» y el 3, «Estamos a 15 kilómetros de la ciudad». Se dejan los dos textos tal cual.
 - **Cap. 3:** Aquí el narrador se llama «Miguel» («Calma, Miguel, no es para tanto»); el personaje es `hacedor`, con nombreEnCapitulo «Miguel».
 - **Cap. 4:** Película sobre un decorado sencillo hasta que haya recorrido (acuerdo con teseo/, 7-12-2026): sin puntos de tirada.
 - **Cap. 5:** Hecho: el capítulo 4 acaba ante «una pequeña casa de estilo colonial inglés que parecía abandonada» y el 5 empieza con «una mansión victoriana que parecía surgir de la nada». Como la casa colonial es la finca (decisión de Miguel), la puesta en escena hace llegar la calzada al Jardín delantero. Propuesta: el cap. 4 vería la casita de servicio o el lateral de la mansión.
@@ -147,6 +148,7 @@ que la animación esté en la biblioteca. Las animaciones nuevas que piden los p
 - **Cap. 6:** El Hacedor aparece ya con «mi propia armadura» y un arma de energía de potencia ajustable que el blog no ha mostrado antes. Se asume que salen del taller de la casita (cap. 5); es una propuesta.
 - **Cap. 6:** Los tramos jugables (refugio, el piloto, el disparo y la cura) los lleva el jugador como el Hacedor. Ningún fallo cambia lo que pasa: el piloto no se calma, el disparo le da en la pierna y no es mortal, y Miguel no reconoce a su padre. Calmarlo es muy difícil a propósito: el éxito solo le hace dudar.
 - **Cap. 6:** enPantalla corrige solo en pantalla «parihüelas» → «parihuelas». «Racionalicé las provisiones» (por «racioné») se deja literal.
+- **Cap. 7:** El pasaje de Oasis salía dos veces en el capítulo publicado; Miguel quitó la segunda copia del MD (24/12) y queda una sola versión, que cierra con «Porque aunque Miguel sabía quién era yo… Pero era mi hijo».
 - **Cap. 7:** Nota de canon (Miguel, 09/12/2026): Luis lleva cuerpo de robogato aquí y DummyBot en los caps. 5-6. No es un error: se explica en la historia.
 - **Cap. 7:** Nota de canon (Miguel, 09/12/2026): la runa de explosión la aprende del libro que Totovía le deja de su biblioteca para estudiar. No es una de las 9 runas básicas; el punto de tirada usa Herrero Rúnico sin fijar nivel.
 - **Cap. 7:** El vehículo se llama «vehiculo aerodeslizador» (párrafo 25) y una línea después «la moto» (párrafo 26). Se deja literal; en el decorado es «aerodeslizador a medio montar».

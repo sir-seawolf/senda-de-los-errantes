@@ -43,7 +43,7 @@
         "sala": "Buhardilla",
         "propuesta": true
       },
-      "duracionS": 80,
+      "duracionS": 81,
       "camara": {
         "tipo": "orbita",
         "desde": "lo alto de la buhardilla",
@@ -141,7 +141,7 @@
         },
         {
           "en": 48.5,
-          "dur": 16,
+          "dur": 17,
           "voz": "narrador",
           "quien": "hacedor",
           "texto": "Unos minutos antes de despertarme, Luis estaba aquí. El café no se prepara solo. Luis no es el tipo de persona que haría una broma así. El candado del portón de la entrada estaba cerrado y el coche no se había movido.",
@@ -154,7 +154,7 @@
           }
         },
         {
-          "en": 65,
+          "en": 66,
           "dur": 13,
           "voz": "narrador",
           "quien": "hacedor",
@@ -654,6 +654,7 @@
   },
   "avisosCanon": [
     "Película sobre un decorado sencillo hasta que haya recorrido (acuerdo con teseo/, 7-12-2026): sin puntos de tirada.",
+    "El capítulo 2 dice «a más de doce kilómetros de Cuenca» y el 3, «Estamos a 15 kilómetros de la ciudad». Se dejan los dos textos tal cual.",
     "Aquí el narrador se llama «Miguel» («Calma, Miguel, no es para tanto»); el personaje es `hacedor`, con nombreEnCapitulo «Miguel»."
   ]
 }

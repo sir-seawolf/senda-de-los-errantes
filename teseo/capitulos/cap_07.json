@@ -2226,6 +2226,7 @@
     },
     {
       "id": "cap07_las_trampillas",
+      "obligatorio": true,
       "tramo": "cap07_trampillas",
       "habilidad": "Vigilar/Rastrear",
       "dificultad": "dificil",
@@ -2352,6 +2353,7 @@
     },
     {
       "id": "cap07_runa",
+      "obligatorio": true,
       "tramo": "cap07_la_primera_runa",
       "habilidad": "Herrero Rúnico",
       "dificultad": "dificil",
@@ -2524,6 +2526,7 @@
     "nota": "El capítulo 8 sigue en Oasis, la ciudad (contenedores.html)."
   },
   "avisosCanon": [
+    "El pasaje de Oasis salía dos veces en el capítulo publicado; Miguel quitó la segunda copia del MD (24/12) y queda una sola versión, que cierra con «Porque aunque Miguel sabía quién era yo… Pero era mi hijo».",
     "Nota de canon (Miguel, 09/12/2026): Luis lleva cuerpo de robogato aquí y DummyBot en los caps. 5-6. No es un error: se explica en la historia.",
     "Nota de canon (Miguel, 09/12/2026): la runa de explosión la aprende del libro que Totovía le deja de su biblioteca para estudiar. No es una de las 9 runas básicas; el punto de tirada usa Herrero Rúnico sin fijar nivel.",
     "El vehículo se llama «vehiculo aerodeslizador» (párrafo 25) y una línea después «la moto» (párrafo 26). Se deja literal; en el decorado es «aerodeslizador a medio montar».",

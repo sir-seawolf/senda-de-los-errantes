@@ -787,6 +787,7 @@
     },
     {
       "id": "cap05_cuerpo_dummybot",
+      "obligatorio": true,
       "tramo": "cap05_el_taller",
       "habilidad": "Diseño Hardware",
       "dificultad": "dificil",
@@ -813,6 +814,7 @@
     },
     {
       "id": "cap05_abrir_capsula",
+      "obligatorio": true,
       "tramo": "cap05_la_capsula",
       "habilidad": "Mecánica",
       "dificultad": "normal",

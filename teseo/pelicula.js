@@ -44,16 +44,18 @@ body.pelij .card,body.pelij #avP{display:none!important}
   /* resultados guardados en la partida (aventura.js): recargar no da otra tirada gratis */
   function memo(){ const A=window.SENDA_AVENTURA; if(!A||!cap) return {}; const P=(A.estado.puntos=A.estado.puntos||{}), k='cap'+cap.capitulo; return (P[k]=P[k]||{}); }
   function puntos(){ const tr=tramo(); return (cap.puntosDeTirada||[]).filter(p=>p.tramo===tr.id); }
-  function pintarPts(){ const L=puntos(), tr=tramo(), todo=L.every(p=>p.opcional||(hechos[p.id]&&hechos[p.id].ok));
-    PTS.innerHTML='<b>'+esc(tr.titulo||'Tu turno')+'</b><small>Muévete libremente; cuando quieras, tira con tu ficha. Para seguir hace falta lograrlo; si fallas, vuelve a intentarlo: cuesta lo que se indica.</small>'+L.map(p=>{ const h=hechos[p.id];
-      const et=h&&!h.ok?'🎲 Volver a intentarlo: '+esc(p.habilidad):'🎲 '+esc(p.habilidad)+' · '+esc(DIF[p.dificultad]||p.dificultad||'normal');
-      return '<button type="button" data-p="'+esc(p.id)+'"'+(h&&h.ok?' disabled':'')+'>'+et+'</button>'+(h?'<p class="res '+(h.ok?'ok':'ko')+'">'+esc(h.res)+'</p><p class="'+(h.ok?'ok':'ko')+'">'+esc(h.txt)+'</p>'+(h.hitos&&h.hitos.length?'<p class="hit">★ '+h.hitos.map(esc).join(' · ★ ')+'</p>':''):''); }).join('')+
+  /* resuelto: tirado una vez (su fallo se paga y la historia sigue), o logrado si es obligatorio; los opcionales no hace falta tirarlos */
+  const resuelto=p=>{ const h=hechos[p.id]; return !!p.opcional||!!(h&&(h.ok||!p.obligatorio)); };
+  function pintarPts(){ const L=puntos(), tr=tramo(), todo=L.every(resuelto), ob=L.some(p=>p.obligatorio);
+    PTS.innerHTML='<b>'+esc(tr.titulo||'Tu turno')+'</b><small>Muévete libremente; cuando quieras, tira con tu ficha. Cada tirada se hace una vez: si fallas, pagas lo indicado y la historia sigue con lo que salga.'+(ob?' Lo marcado como imprescindible sí hay que lograrlo: repetir cuesta lo mismo.':'')+'</small>'+L.map(p=>{ const h=hechos[p.id], cerrado=h&&(h.ok||!p.obligatorio);
+      const et=(h&&!h.ok&&p.obligatorio?'🎲 Volver a intentarlo: '+esc(p.habilidad):'🎲 '+esc(p.habilidad)+' · '+esc(DIF[p.dificultad]||p.dificultad||'normal'))+(p.obligatorio?' · imprescindible':p.opcional?' · opcional':'');
+      return '<button type="button" data-p="'+esc(p.id)+'"'+(cerrado?' disabled':'')+'>'+et+'</button>'+(h?'<p class="res '+(h.ok?'ok':'ko')+'">'+esc(h.res)+'</p><p class="'+(h.ok?'ok':'ko')+'">'+esc(h.txt)+'</p>'+(h.hitos&&h.hitos.length?'<p class="hit">★ '+h.hitos.map(esc).join(' · ★ ')+'</p>':''):''); }).join('')+
       '<button type="button" data-a="seguir"'+(todo?'':' disabled')+'>Continuar ▶</button>'; }
   const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   // el resultado se ve entero: lo que sale contra tu porcentaje, qué consigues y los hitos; un fallo cuesta su tiempo (como mucho unas horas) y se puede repetir
   const RES={critico:'¡Crítico!',exito:'Éxito',fallo:'Fallo',pifia:'Pifia'}, UNI={asaltos:'asaltos',turnos:'turnos',minutos:'min',horas:'h',dias:'días',semanas:'semanas'};
   const costeTx=c=>{ if(!c) return ''; const q=[]; if(c.tiempo) q.push(c.tiempo.cantidad+' '+(UNI[c.tiempo.unidad]||c.tiempo.unidad)); (c.recursos||[]).forEach(x=>q.push(x.cantidad+' '+String(x.recurso).replace(/_/g,' '))); return q.join(' y '); };
-  function tirarPunto(id){ const p=puntos().find(q=>q.id===id); if(!p||(hechos[id]&&hechos[id].ok)) return; const A=window.SENDA_AVENTURA;
+  function tirarPunto(id){ const p=puntos().find(q=>q.id===id); if(!p||(hechos[id]&&(hechos[id].ok||!p.obligatorio))) return; const A=window.SENDA_AVENTURA;
     const r=A?A.tirada(p.habilidad,{dificultad:p.dificultad,situacionales:p.situacionales,fijos:p.fijos,fallo:p.fallo}):null; const ok=!!(r&&r.exito), co=r&&!ok?costeTx(r.coste||p.fallo):'';
     const res=r?(ok?'✔ ':'✘ ')+(RES[r.resultado]||(ok?'Éxito':'Fallo'))+': sale '+(r.tiradaTexto||r.tirada)+' contra '+r.efectiva+'%'+(co?' · pasan '+co:''):(ok?'✔ Éxito':'✘ Fallo');
     const hs=[]; if(ok) (cap.hitos||[]).forEach(h=>{ if(h.cuando&&h.cuando.alAcertar===id&&A){ A.hito(h.id,h.texto); hs.push(h.texto||h.id); } });
@@ -62,7 +64,7 @@ body.pelij .card,body.pelij #avP{display:none!important}
   /* hitos al terminar un tramo: los de un tramo de pelicula, solo si se ha visto entero (no al saltarlo); los de un tramo jugable, solo jugandolo y con sus puntos logrados.
      Verlo como pelicula avanza el capitulo, pero no da hitos ni meritos */
   function finTramo(saltado){ const tr=tramo(); const A=window.SENDA_AVENTURA; let vale=!saltado;
-    if(tr.tipo==='jugable') vale=!comoPeli&&puntos().every(p=>p.opcional||(hechos[p.id]&&hechos[p.id].ok));
+    if(tr.tipo==='jugable') vale=!comoPeli&&puntos().every(resuelto);
     if(vale&&A) (cap.hitos||[]).forEach(h=>{ if(h.cuando&&h.cuando.alTerminarTramo===tr.id) A.hito(h.id,h.texto); }); i++; empezarTramo(); }
   function frame(now){ raf=requestAnimationFrame(frame); const dt=Math.min(0.1,(now-last)/1000||0); last=now; t+=dt; const tr=tramo(); if(!tr) return;
     try{ E().tick&&E().tick(dt,t,tr); }catch(e){} if(PL&&!jug) moverPlano(dt);
