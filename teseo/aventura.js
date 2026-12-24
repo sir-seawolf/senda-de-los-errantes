@@ -75,7 +75,11 @@
     aviso((t.exito?'✔ ':'✘ ')+hab+' '+t.efectiva+'% · sale '+t.tiradaTexto+' · '+TX[t.resultado]+(t.coste?' · cuesta '+costeTxt(t.coste):'')); return t; }
   const MIN={asaltos:0.1,turnos:1,minutos:1,horas:60,dias:1440,semanas:10080,saltos:0};
   function costeTxt(c){ const p=[]; if(c.tiempo) p.push(c.tiempo.cantidad+' '+c.tiempo.unidad); (c.recursos||[]).forEach(r=>p.push(r.cantidad+' '+(ETQ[r.recurso]||r.recurso))); return p.join(' y ')||'nada'; }
-  function aplicarCoste(c){ if(!c) return; if(c.tiempo) S.tiempo+=Math.round(c.tiempo.cantidad*(MIN[c.tiempo.unidad]??1)); (c.recursos||[]).forEach(r=>{ S.recursos[r.recurso]=Math.max(0,(S.recursos[r.recurso]||0)-r.cantidad); }); emit(); }
+  /* un recurso se gasta si lo hay; si no alcanza, no se recorta a cero en silencio: lo que falta queda pendiente (S.pendientes) y se ve en el panel */
+  function aplicarCoste(c){ if(!c) return null; if(c.tiempo) S.tiempo+=Math.round(c.tiempo.cantidad*(MIN[c.tiempo.unidad]??1)); const falta=[];
+    (c.recursos||[]).forEach(r=>{ const hay=S.recursos[r.recurso]||0, n=r.cantidad||0; if(hay>=n) S.recursos[r.recurso]=hay-n; else { S.recursos[r.recurso]=0; falta.push({recurso:r.recurso,cantidad:n-hay}); } });
+    if(falta.length){ const P=(S.pendientes=S.pendientes||{}); falta.forEach(f=>{ P[f.recurso]=(P[f.recurso]||0)+f.cantidad; }); aviso('Te falta '+falta.map(f=>f.cantidad+' '+(ETQ[f.recurso]||f.recurso)).join(' y ')+': queda pendiente'); }
+    emit(); return falta.length?{falta}:null; }
   function gastar(r,n){ S.recursos[r]=Math.max(0,(S.recursos[r]||0)-(n||1)); emit(); return S.recursos[r]; }
   function tiempo(m){ S.tiempo+=m||0; emit(); }
   function hito(id,txt){ if(S.hitos.some(h=>h.id===id)) return false; S.hitos.push({id,txt:txt||id,t:Date.now()}); aviso('★ Hito: '+(txt||id)); emit(); return true; }
@@ -103,7 +107,7 @@
     P.innerHTML=`<h3>${f?esc(f.nombre):'Sin ficha'}</h3><small>${f?esc(f.concepto||'')+(f.provisional?' · ficha rápida provisional':''):'Carga tu ficha del QS o genera una rápida'}</small>
       <div class="row"><button data-m="libre" class="${S.modo==='libre'?'on':''}">Libre</button><button data-m="aventura" class="${S.modo==='aventura'?'on':''}">Aventura</button></div>
       ${f?`<table>${Object.entries(f.habilidades).sort((a,b)=>b[1]-a[1]).slice(0,14).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v)}%</td></tr>`).join('')}</table>`:''}
-      <table>${Object.entries(S.recursos).map(([k,v])=>`<tr><td>${esc(ETQ[k]||k)}</td><td>${esc(v)}</td></tr>`).join('')}<tr><td>Tiempo de partida</td><td>${S.tiempo<120?S.tiempo+' min':Math.floor(S.tiempo/60)+' h '+(S.tiempo%60)+' min'}</td></tr><tr><td>Hitos</td><td>${S.hitos.length}</td></tr></table>
+      <table>${Object.entries(S.recursos).map(([k,v])=>`<tr><td>${esc(ETQ[k]||k)}</td><td>${esc(v)}</td></tr>`).join('')}<tr><td>Tiempo de partida</td><td>${S.tiempo<120?S.tiempo+' min':Math.floor(S.tiempo/60)+' h '+(S.tiempo%60)+' min'}</td></tr><tr><td>Hitos</td><td>${S.hitos.length}</td></tr>${Object.entries(S.pendientes||{}).filter(([,v])=>v>0).map(([k,v])=>`<tr><td>Pendiente: ${esc(ETQ[k]||k)}</td><td>${esc(v)}</td></tr>`).join('')}</table>
       ${S.modo==='aventura'&&window.SENDA_CAPITULOS?`<div class="row">${SENDA_CAPITULOS.map(c=>`<button data-cap="${esc(c.url)}" data-pag="${esc(c.pagina||'')}" class="${S.hitos.some(h=>h.id.startsWith('cap'+String(c.n).padStart(2,'0')+'_'))?'':'on'}">▶ Cap. ${c.n} · ${esc(c.titulo)}</button>`).join('')}</div>`:''}
       <div class="row"><button data-a="cargar">Cargar ficha</button><button data-a="rapida">Ficha rápida</button></div>
       <div class="camp">${CS?`<p>🔗 Campaña · <b>${esc(CS.alias||'')}</b> ${srv.estado==='conectado'?'· guardado en el servidor':srv.estado==='conectando'?'· conectando…':''}</p>`:`<p>Partida en este navegador.</p>`}

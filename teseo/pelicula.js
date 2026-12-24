@@ -37,13 +37,15 @@ body.pelij .card,body.pelij #avP{display:none!important}
     const op=E().otraPagina&&E().otraPagina(tr); if(op&&capURL){ try{ sessionStorage.setItem('sendaPeli',JSON.stringify({url:capURL,i,comoPeli,n:cap.capitulo})); }catch(e){} callar(); location.href=op+'#cap'+cap.capitulo+'@'+i; return; }
     t=0; txt=null; PL=null; sub.style.opacity=0;
     tit.textContent='Cap. '+cap.capitulo+' · '+cap.titulo+' — '+(tr.titulo||'');
-    jug=tr.tipo==='jugable'&&!comoPeli; O.classList.toggle('jug',jug); document.body.classList.toggle('peli',!jug); document.body.classList.toggle('pelij',jug); hechos={};
+    jug=tr.tipo==='jugable'&&!comoPeli; O.classList.toggle('jug',jug); document.body.classList.toggle('peli',!jug); document.body.classList.toggle('pelij',jug); hechos=memo();
     try{ E().preparar&&E().preparar(tr,cap,{comoPelicula:tr.tipo==='jugable'&&comoPeli}); }catch(e){ console.warn('escena',e); } if(jug) pintarPts(); }
   // tramo jugable: te mueves tú; cada punto de tirada es un botón con tu ficha (aventura.js + reglas.js). El fallo cuesta tiempo o recursos, nunca cambia el canon
   const DIF={muy_facil:'muy fácil',facil:'fácil',normal:'normal',dificil:'difícil',muy_dificil:'muy difícil'};
+  /* resultados guardados en la partida (aventura.js): recargar no da otra tirada gratis */
+  function memo(){ const A=window.SENDA_AVENTURA; if(!A||!cap) return {}; const P=(A.estado.puntos=A.estado.puntos||{}), k='cap'+cap.capitulo; return (P[k]=P[k]||{}); }
   function puntos(){ const tr=tramo(); return (cap.puntosDeTirada||[]).filter(p=>p.tramo===tr.id); }
-  function pintarPts(){ const L=puntos(), tr=tramo(), todo=L.every(p=>hechos[p.id]);
-    PTS.innerHTML='<b>'+esc(tr.titulo||'Tu turno')+'</b><small>Muévete libremente; cuando quieras, tira con tu ficha. Si fallas, puedes volver a intentarlo: cuesta el tiempo que se indica.</small>'+L.map(p=>{ const h=hechos[p.id];
+  function pintarPts(){ const L=puntos(), tr=tramo(), todo=L.every(p=>p.opcional||(hechos[p.id]&&hechos[p.id].ok));
+    PTS.innerHTML='<b>'+esc(tr.titulo||'Tu turno')+'</b><small>Muévete libremente; cuando quieras, tira con tu ficha. Para seguir hace falta lograrlo; si fallas, vuelve a intentarlo: cuesta lo que se indica.</small>'+L.map(p=>{ const h=hechos[p.id];
       const et=h&&!h.ok?'🎲 Volver a intentarlo: '+esc(p.habilidad):'🎲 '+esc(p.habilidad)+' · '+esc(DIF[p.dificultad]||p.dificultad||'normal');
       return '<button type="button" data-p="'+esc(p.id)+'"'+(h&&h.ok?' disabled':'')+'>'+et+'</button>'+(h?'<p class="res '+(h.ok?'ok':'ko')+'">'+esc(h.res)+'</p><p class="'+(h.ok?'ok':'ko')+'">'+esc(h.txt)+'</p>'+(h.hitos&&h.hitos.length?'<p class="hit">★ '+h.hitos.map(esc).join(' · ★ ')+'</p>':''):''); }).join('')+
       '<button type="button" data-a="seguir"'+(todo?'':' disabled')+'>Continuar ▶</button>'; }
@@ -55,9 +57,13 @@ body.pelij .card,body.pelij #avP{display:none!important}
     const r=A?A.tirada(p.habilidad,{dificultad:p.dificultad,situacionales:p.situacionales,fijos:p.fijos,fallo:p.fallo}):null; const ok=!!(r&&r.exito), co=r&&!ok?costeTx(r.coste||p.fallo):'';
     const res=r?(ok?'✔ ':'✘ ')+(RES[r.resultado]||(ok?'Éxito':'Fallo'))+': sale '+(r.tiradaTexto||r.tirada)+' contra '+r.efectiva+'%'+(co?' · pasan '+co:''):(ok?'✔ Éxito':'✘ Fallo');
     const hs=[]; if(ok) (cap.hitos||[]).forEach(h=>{ if(h.cuando&&h.cuando.alAcertar===id&&A){ A.hito(h.id,h.texto); hs.push(h.texto||h.id); } });
-    hechos[id]={ok,res,hitos:hs,txt:((ok?p.siExito:p.siFallo)||{}).texto||(ok?'Lo consigues.':'No sale a la primera.')}; pintarPts(); }
+    hechos[id]={ok,res,hitos:hs,txt:((ok?p.siExito:p.siFallo)||{}).texto||(ok?'Lo consigues.':'No sale a la primera.'),n:((hechos[id]&&hechos[id].n)||0)+1}; if(A&&A.guardar) A.guardar(); pintarPts(); }
   PTS.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b||b.disabled) return; if(b.dataset.p) tirarPunto(b.dataset.p); else if(b.dataset.a==='seguir'){ callar(); finTramo(); } });
-  function finTramo(){ const tr=tramo(); const ps=comoPeli?(cap.puntosDeTirada||[]).filter(p=>p.tramo===tr.id).map(p=>p.id):[]; (cap.hitos||[]).forEach(h=>{ if(h.cuando&&(h.cuando.alTerminarTramo===tr.id||ps.includes(h.cuando.alAcertar))&&window.SENDA_AVENTURA) SENDA_AVENTURA.hito(h.id,h.texto); }); i++; empezarTramo(); }
+  /* hitos al terminar un tramo: los de un tramo de pelicula, solo si se ha visto entero (no al saltarlo); los de un tramo jugable, solo jugandolo y con sus puntos logrados.
+     Verlo como pelicula avanza el capitulo, pero no da hitos ni meritos */
+  function finTramo(saltado){ const tr=tramo(); const A=window.SENDA_AVENTURA; let vale=!saltado;
+    if(tr.tipo==='jugable') vale=!comoPeli&&puntos().every(p=>p.opcional||(hechos[p.id]&&hechos[p.id].ok));
+    if(vale&&A) (cap.hitos||[]).forEach(h=>{ if(h.cuando&&h.cuando.alTerminarTramo===tr.id) A.hito(h.id,h.texto); }); i++; empezarTramo(); }
   function frame(now){ raf=requestAnimationFrame(frame); const dt=Math.min(0.1,(now-last)/1000||0); last=now; t+=dt; const tr=tramo(); if(!tr) return;
     try{ E().tick&&E().tick(dt,t,tr); }catch(e){} if(PL&&!jug) moverPlano(dt);
     if(hablando&&txt&&t>=txt.en+txt.dur-0.05){ t-=dt; } /* espera a que termine la frase */
@@ -67,9 +73,9 @@ body.pelij .card,body.pelij #avP{display:none!important}
   function siguiente(){ const tr=tramo(); if(!tr) return; const L=(tr.textos||[]).filter(q=>q.en>t+0.05).sort((a,b)=>a.en-b.en); callar(); if(L.length){ t=L[0].en; } else if(!jug) finTramo(); }
   sub.addEventListener('click',()=>{ if(cap) siguiente(); });
   function cerrar(){ PL=null; callar(); cancelAnimationFrame(raf); O.style.display='none'; O.classList.remove('jug'); jug=false; document.body.classList.remove('peli','pelij'); try{ E().salir&&E().salir(); }catch(e){} }
-  function terminar(completo){ comoPeli=false; ELG.style.display='none'; if(completo&&cap&&window.SENDA_AVENTURA){ const ta=cap.tiempoAventura; if(ta&&ta.cantidad) SENDA_AVENTURA.tiempo(Math.round(ta.cantidad*({asaltos:0.1,turnos:1,minutos:1,horas:60,dias:1440,semanas:10080}[ta.unidad]??1))); /* el tiempo base va en su unidad (aventura.tiempo suma minutos) */ try{ SENDA_AVENTURA.estado.capitulo=Math.max(SENDA_AVENTURA.estado.capitulo||1,(cap.siguiente&&cap.siguiente.capitulo)||cap.capitulo); SENDA_AVENTURA.guardar(); }catch(e){} }
+  function terminar(completo){ const vista=comoPeli||cap&&cap.modo==='pelicula'; comoPeli=false; ELG.style.display='none'; if(completo&&cap&&window.SENDA_AVENTURA){ const ta=cap.tiempoAventura; try{ const V=(SENDA_AVENTURA.estado.vistos=SENDA_AVENTURA.estado.vistos||[]); if(!V.includes(cap.capitulo)) V.push(cap.capitulo); }catch(e){} if(ta&&ta.cantidad&&!vista) SENDA_AVENTURA.tiempo(Math.round(ta.cantidad*({asaltos:0.1,turnos:1,minutos:1,horas:60,dias:1440,semanas:10080}[ta.unidad]??1))); /* el tiempo base va en su unidad (aventura.tiempo suma minutos) */ try{ SENDA_AVENTURA.estado.capitulo=Math.max(SENDA_AVENTURA.estado.capitulo||1,(cap.siguiente&&cap.siguiente.capitulo)||cap.capitulo); SENDA_AVENTURA.guardar(); }catch(e){} }
     const fin=cap; cerrar(); if(completo&&fin){ try{ E().alTerminar&&E().alTerminar(fin); }catch(e){} } if(completo&&cap&&window.SENDA_AVENTURA) SENDA_AVENTURA.aviso('Fin del capítulo '+cap.capitulo+(cap.siguiente?' · sigue en el '+cap.siguiente.capitulo:'')); cap=null; }
-  O.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; if(b.dataset.a==='voz'){ VOZ=!VOZ; try{ localStorage.setItem('sendaVoz',VOZ?'1':'0'); }catch(e){} pintarVoz(); if(!VOZ) callar(); else if(txt) decir(nombrar(txt.texto)); return; } if(b.dataset.a==='sig'){ siguiente(); return; } if(b.dataset.a==='saltar'){ if(jug) return; callar(); finTramo(); } else if(b.dataset.a==='salir') terminar(false); });
+  O.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; if(b.dataset.a==='voz'){ VOZ=!VOZ; try{ localStorage.setItem('sendaVoz',VOZ?'1':'0'); }catch(e){} pintarVoz(); if(!VOZ) callar(); else if(txt) decir(nombrar(txt.texto)); return; } if(b.dataset.a==='sig'){ siguiente(); return; } if(b.dataset.a==='saltar'){ if(jug) return; callar(); finTramo(true); } else if(b.dataset.a==='salir') terminar(false); });
   addEventListener('keydown',e=>{ if(!cap||jug) return; if(e.code==='Escape') terminar(false); if(e.code==='Space'||e.code==='Enter'){ e.preventDefault(); siguiente(); } },true); /* Espacio o Intro: el párrafo siguiente; «Saltar escena», la escena entera */
   let capURL=null;
   function reproducir(c,desde){ if(c.modo==='mixto'&&!c._elegido){ elegir(c); return; } cap=c; i=desde|0; NOMBRES=(c.enPantalla||[]).concat((c.personajes||[]).filter(p=>p.nombreEnCapitulo&&p.nombreEnPantalla).map(p=>[p.nombreEnCapitulo,p.nombreEnPantalla])); /* frases enteras primero, luego nombres sueltos */ pintarVoz(); last=performance.now(); O.style.display='block'; document.body.classList.add('peli'); empezarTramo(); cancelAnimationFrame(raf); raf=requestAnimationFrame(frame); }
