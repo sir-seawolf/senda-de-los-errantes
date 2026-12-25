@@ -132,6 +132,22 @@
     {
       "archivo": "becky.glb",
       "nota": "Beky, la moto con IA (JUEGO_QS/tools/build_becky.mjs); vehículo sin esqueleto. asedio.js y escena_cap.js la giran −90° para que el morro mire a −x"
+    },
+    {
+      "archivo": "nave_crucero.glb",
+      "nota": "Viktor Hahn, Space Ships PBR (CC BY 4.0); JUEGO_QS/tools/build_naves_viktor.mjs; nave federal principal en orbita (cap. 14)"
+    },
+    {
+      "archivo": "nave_fragata.glb",
+      "nota": "Viktor Hahn, Space Ships PBR (CC BY 4.0); JUEGO_QS/tools/build_naves_viktor.mjs; morro y cabina del transporte federal (cap. 14)"
+    },
+    {
+      "archivo": "nave_corbeta.glb",
+      "nota": "Viktor Hahn, Space Ships PBR (CC BY 4.0); JUEGO_QS/tools/build_naves_viktor.mjs; escolta federal (cap. 14)"
+    },
+    {
+      "archivo": "nave_canonera.glb",
+      "nota": "Viktor Hahn, Space Ships PBR (CC BY 4.0); JUEGO_QS/tools/build_naves_viktor.mjs; escolta federal (cap. 14)"
     }
   ]
 }

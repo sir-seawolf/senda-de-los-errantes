@@ -180,6 +180,16 @@
       "atribucion": "voluntaria",
       "usadoEn": "Cuerpos y peinados del Hacedor, Totovía, Nadine, civiles, cuerpos base y soldado",
       "modificaciones": "Ropa, materiales, rasgos y montaje propios"
+    },
+    {
+      "autor": "Viktor Hahn",
+      "recurso": "Space Ships PBR (cruiser01, frigate01, corvette01, gunboat)",
+      "enlace": "https://v-ktor.itch.io/space-ships",
+      "licencia": "CC BY 4.0",
+      "licenciaUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "atribucion": "obligatoria",
+      "usadoEn": "Teseo, cap. 14 en la finca: nave federal en órbita, morro del transporte federal y naves de escolta",
+      "modificaciones": "Convertidas de OBJ a GLB; texturas reducidas a 512 px (JPEG); metalness y roughness empaquetadas en un mapa; casco recentrado y orientado; compresión meshopt; en el cielo, sin iluminación de escena (la nave en órbita)"
     }
   ]
 }

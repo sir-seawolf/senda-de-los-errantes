@@ -1047,7 +1047,7 @@ const CAP5=(()=>{ const G=new THREE.Group(); scene.add(G); const dk=cm(0x2a2218)
       // ---- el transporte federal (lleva a los detenidos a la nave principal): compacto, de una cubierta, rampa trasera hacia −x, pasillo central y asientos laterales; cabina tras un mamparo ----
       const NX0=70, NX1=86, NZ0=22.5, NZ1=29.5, DK=0.9, TOP=3.6, RZ0=24.6, RZ1=27.4, RL=3.13;
       const C={casco:MS(0x75818b,0.7,0.4),blind:MS(0xb9c1c3,0.6,0.35),mampara:MS(0x535e66,0.5,0.5),suelo:MS(0x2c3339,0.6,0.6),asiento:MS(0x253745,0.3,0.7),pared:MS(0x6a757d,0.5,0.55),luz:MB(0xdce7e5),pos:MB(0xe9a64f)};
-      const NAV=new THREE.Group(); G.add(NAV);
+      const NAV=new THREE.Group(); G.add(NAV); let ORBp=null, ORBl=[];
       // ---- la nave federal principal, en órbita: silueta alta en el cielo, como la luna (no sobrevuela la finca), con la paleta del transporte,
       //      casco gris, luces de posición ámbar y filas de luz de servicio; misma organización, otra escala. No desciende ----
       { const ORB=new THREE.Group(), sil=new THREE.MeshBasicMaterial({color:0x48525c,fog:false}), sil2=new THREE.MeshBasicMaterial({color:0x323a42,fog:false}), fil=new THREE.MeshBasicMaterial({color:0xdce7e5,fog:false}), amb=new THREE.MeshBasicMaterial({color:0xe9a64f,fog:false});
@@ -1058,7 +1058,7 @@ const CAP5=(()=>{ const G=new THREE.Group(); scene.add(G); const dk=cm(0x2a2218)
         for(let x=-40;x<44;x+=5) [[10.1,1],[-10.1,-1]].forEach(([z])=>{ o(Bx(3,1.8,0.4),fil,x,1.5,z); }); o(Bx(70,2,2),fil,4,-6.1,0); /* filas de servicio y quilla iluminada */ /* filas de servicio */
         const pos=[[-46,4.5,10.5],[-46,4.5,-10.5],[72,0,0],[-8,-1,15.2],[-8,-1,-15.2]].map(([x,y,z])=>o(Bx(6,6,6),amb,x,y,z)); /* a esta distancia, luces de ~1 m para que se vean */
         pos[0].onBeforeRender=()=>{ const v=0.35+0.65*(0.5+0.5*Math.sin(performance.now()/420)); amb.color.setRGB(0.914*v,0.651*v,0.31*v); };
-        ORB.position.set(187,290,-183); ORB.rotation.set(0.25,-0.95,0.1); ORB.scale.setScalar(0.28); /* objeto del cielo: ~50° sobre el claro y ~4° de tamaño aparente, dentro del plano lejano de 420 m */ ORB.renderOrder=-1; G.add(ORB); }
+        ORB.position.set(187,290,-183); ORB.rotation.set(0.25,-0.95,0.1); ORB.scale.setScalar(0.28); /* objeto del cielo: ~50° sobre el claro y ~4° de tamaño aparente, dentro del plano lejano de 420 m */ ORB.renderOrder=-1; G.add(ORB); ORBp=ORB; ORBl=pos; }
       pon(Bx(NX1-NX0,0.6,NZ1-NZ0),C.casco,(NX0+NX1)/2,0.6,(NZ0+NZ1)/2,0,0,0,NAV); // panza
       pon(Bx(NX1-NX0-0.2,0.04,NZ1-NZ0-1),C.suelo,(NX0+NX1)/2,DK+0.02,(NZ0+NZ1)/2,0,0,0,NAV); // la cubierta
       for(let x=NX0+1;x<NX1-1;x+=1.2) pon(Bx(0.5,0.01,0.9),C.mampara,x,DK+0.045,26,0,0,0,NAV); // rejillas del pasillo
@@ -1067,8 +1067,8 @@ const CAP5=(()=>{ const G=new THREE.Group(); scene.add(G); const dk=cm(0x2a2218)
       pon(Bx(0.4,0.3,NZ1-NZ0+0.2),C.casco,NX0,TOP+0.1,(NZ0+NZ1)/2,0,0,0,NAV); // dintel trasero
       [[NZ0,RZ0],[RZ1,NZ1]].forEach(([a,b])=>pon(Bx(0.4,TOP-DK,b-a),C.blind,NX0,(DK+TOP)/2,(a+b)/2,0,0,0,NAV)); // jambas
       pon(Bx(0.2,TOP-DK,NZ1-NZ0-1),C.mampara,83.1,(DK+TOP)/2,26,0,0,0,NAV); pon(Bx(0.06,2.2,1.1),C.casco,82.98,DK+1.1,26,0,0,0,NAV); pon(Bx(0.05,0.12,0.3),C.pos,82.95,DK+1.4,26.7,0,0,0,NAV); // mamparo con la puerta de cabina, cerrada
-      { const proa=new THREE.Mesh(new THREE.CylinderGeometry(0.6,3.4,6,4,1),C.casco); proa.rotation.set(0,Math.PI/4,-Math.PI/2); proa.scale.set(1,1,0.72); proa.position.set(NX1+3,2.0,26); NAV.add(proa);
-        const cab=new THREE.Mesh(new THREE.BoxGeometry(2.6,0.7,3.2),new THREE.MeshStandardMaterial({color:0x35556b,metalness:0.3,roughness:0.1})); cab.position.set(NX1+1.6,3.0,26); cab.rotation.z=-0.35; NAV.add(cab); }
+      { const proa=new THREE.Mesh(new THREE.CylinderGeometry(0.6,3.4,6,4,1),C.casco); proa.rotation.set(0,Math.PI/4,-Math.PI/2); proa.scale.set(1,1,0.72); proa.position.set(NX1+3,2.0,26); NAV.add(proa); NAV.userData.morro=[proa];
+        const cab=new THREE.Mesh(new THREE.BoxGeometry(2.6,0.7,3.2),new THREE.MeshStandardMaterial({color:0x35556b,metalness:0.3,roughness:0.1})); cab.position.set(NX1+1.6,3.0,26); cab.rotation.z=-0.35; NAV.add(cab); NAV.userData.morro.push(cab); }
       [[NX0+1.5,NZ0-0.5],[NX0+1.5,NZ1+0.5],[NX1-1.5,NZ0-0.5],[NX1-1.5,NZ1+0.5]].forEach(([x,z])=>{ pon(new THREE.CylinderGeometry(0.12,0.16,0.6,8),C.mampara,x,0.3,z,0,0,0,NAV); pon(Bx(0.7,0.08,0.5),C.mampara,x,0.04,z,0,0,0,NAV); }); // patas
       [[NX0+0.6,NZ0-0.02],[NX0+0.6,NZ1+0.02],[NX1+0.4,NZ0-0.02],[NX1+0.4,NZ1+0.02]].forEach(([x,z])=>pon(Bx(0.3,0.12,0.06),C.pos,x,TOP-0.3,z,0,0,0,NAV)); // luces de posición
       [[NX0+2,NZ0+0.52],[NX0+6,NZ0+0.52],[NX0+10,NZ0+0.52],[NX0+2,NZ1-0.52],[NX0+6,NZ1-0.52],[NX0+10,NZ1-0.52]].forEach(([x,z])=>pon(Bx(1.4,0.06,0.06),C.luz,x,TOP-0.2,z,0,0,0,NAV)); // luz de servicio
@@ -1086,6 +1086,18 @@ const CAP5=(()=>{ const G=new THREE.Group(); scene.add(G); const dk=cm(0x2a2218)
       const sueloN=(x,z)=>{ for(const s of XSURF) if(x>s[0]&&x<s[2]&&z>s[1]&&z<s[3]) return s[4](x,z); return groundY(x,z); };
       // naves en el perímetro (el transporte del cap. 7) con luces de posición ámbar, y focos sobre el claro
       const PERI=[[84.5,17.0,-2.2],[92,27.5,1.6],[90.5,34.0,2.4]].map(([x,z,r])=>{ const n=NAVE7.clone(true); n.visible=true; n.position.set(x,1.4,z); n.rotation.y=r; G.add(n); const l=pon(new THREE.SphereGeometry(0.16,8,6),C.pos,0,0.35,3.1,0,0,0,n); return n; });
+      /* naves de Viktor Hahn (Space Ships PBR, CC BY 4.0; creditos.json): el crucero es la nave principal en orbita, la fragata pone morro y cabina
+         al transporte (de su mamparo hacia proa, fuera de lo que se recorre: bodega, rampa y colisiones siguen igual) y corbeta y canonera hacen de escolta.
+         Si un GLB no llega, se queda la geometria sencilla de siempre */
+      { const VK=(n,f)=>{ const M=window.SENDA_MODELO; if(M&&M.cargar) M.cargar('modelos/nave_'+n+'.glb').then(g=>{ if(g) f(g.scene.clone(true)); }); };
+        const largo=(m,L)=>{ const b=new THREE.Box3().setFromObject(m); m.scale.setScalar(L/Math.max(b.max.x-b.min.x,1e-3)); return m; };
+        const lejos=m=>m.traverse(k=>{ if(k.isMesh){ const a=k.material; k.material=new THREE.MeshBasicMaterial({map:a.map,color:0xa3adb6,fog:false}); k.renderOrder=-1; } }); /* objeto del cielo: sin luz de escena ni niebla, como la silueta */
+        const viktor=()=>{
+          VK('crucero',m=>{ if(!ORBp) return; largo(m,135); m.position.set(0,-6,0); lejos(m); ORBp.children.forEach(k=>{ if(!ORBl.includes(k)) k.visible=false; }); ORBp.add(m); });
+          VK('fragata',m=>{ largo(m,11); m.position.set(NX1-2.8+5.5,0.32,26); m.traverse(k=>{ if(k.isMesh) k.castShadow=k.receiveShadow=true; }); (NAV.userData.morro||[]).forEach(k=>k.visible=false); NAV.add(m); });
+          [['corbeta',0],['canonera',2]].forEach(([n,i])=>VK(n,m=>{ const p=PERI[i], b=new THREE.Box3().setFromObject(p); largo(m,Math.max(6,Math.max(b.max.x-b.min.x,b.max.z-b.min.z)));
+            m.position.set(p.position.x,0.9,p.position.z); m.rotation.y=p.rotation.y+Math.PI/2; p.children.forEach(k=>{ if(!(k.isMesh&&k.geometry&&k.geometry.type==='SphereGeometry')) k.visible=false; }); G.add(m); })); };
+        if(document.readyState==='complete') setTimeout(viktor,0); else addEventListener('load',viktor); }
       const FOCOS=[[66,31.5],[84,21],[85,31]].map(([x,z])=>{ const L=new THREE.SpotLight(0xffe2b0,0,40,0.5,0.6,1.2); L.position.set(x,5.5,z); L.target.position.set(76,0,26); G.add(L); G.add(L.target); return L; });
       const conHaces=()=>{ const E=window.SENDA_ESTETICA; if(!E||!E.haz) return; FOCOS.forEach(L=>{ const vis=()=>G.visible&&L.intensity>0; E.haz({de:L,a:L.target,r0:0.14,r1:2.4,color:0xffe2b0,op:0.32,vis}); E.halo({en:L,tam:1.6,color:0xfff0d0,op:0.7,vis}); }); }; if(document.readyState==='complete') setTimeout(conHaces,0); else addEventListener('load',conHaces); /* los focos se ven en el aire de la noche */
       // el Teseo que vuelve y aterriza en el claro, y lo que se deja en el suelo
