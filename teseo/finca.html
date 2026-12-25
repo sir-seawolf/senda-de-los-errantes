@@ -595,10 +595,12 @@ let px=68, pz=66, py=0, yaw=0, pitch=0.02; window.SENDA_IR=(x,y,z)=>{ px=x; pz=z
 const inHouse=(x,z)=>x>X0&&x<X1&&z>Z0&&z<Z1, inSt=(x,z)=>x>ST.x0&&x<ST.x1&&z>ST.z0&&z<ST.z1;
 const stH=z=>0.35+Math.max(0,Math.min(1,(ST.z1-z)/(ST.z1-ST.z0)))*(UF-0.35);
 const groundY=(x,z)=>inHouse(x,z)?0.35:(x>92&&x<104&&z>58&&z<66)?0.15:0;
+const XSURF=[], XOBS=[]; /* superficies [x0,z0,x1,z1,h(x,z)] y obstáculos [x0,z0,x1,z1,y0,y1] que añade una escena mientras dura (la nave federal del cap. 14) */
 const inUp=(x,z)=>inHouse(x,z)&&(x<73.05?!inSt(x,z):GAL.some(([a,b,c,d])=>x>a&&x<c&&z>b&&z<d));
-function hAt(x,z,cy){ if(inSt(x,z)){ const h=stH(z); return Math.abs(h-cy)<0.6?h:null; } let b=null; [groundY(x,z)].concat(inUp(x,z)?[UF]:[]).forEach(h=>{ if(Math.abs(h-cy)<0.6&&(b==null||Math.abs(h-cy)<Math.abs(b-cy))) b=h; }); return b; }
-function free(x,z,y){ y=y||0; if(!inClear(x,z,1.02)&&!nearPath(x,z,1.6)) return false; if(x<-2||x>152||z<-2||z>112) return false; const L=y<2.2?obst:y>3.5?obst1:null; return !L||!L.some(([a,b,c,d])=>x>a-R&&x<c+R&&z>b-R&&z<d+R); }
+function hAt(x,z,cy){ if(inSt(x,z)){ const h=stH(z); return Math.abs(h-cy)<0.6?h:null; } let b=null; const xs=XSURF.filter(s=>x>s[0]&&x<s[2]&&z>s[1]&&z<s[3]).map(s=>s[4](x,z)); /* una superficie añadida manda sobre el suelo de debajo */ (xs.length?xs:[groundY(x,z)].concat(inUp(x,z)?[UF]:[])).forEach(h=>{ if(Math.abs(h-cy)<0.6&&(b==null||Math.abs(h-cy)<Math.abs(b-cy))) b=h; }); return b; }
+function free(x,z,y){ y=y||0; if(!inClear(x,z,1.02)&&!nearPath(x,z,1.6)) return false; if(x<-2||x>152||z<-2||z>112) return false; const L=y<2.2?obst:y>3.5?obst1:null; if(XOBS.some(o=>x>o[0]-R&&x<o[2]+R&&z>o[1]-R&&z<o[3]+R&&y+1.6>o[4]&&y+0.35<o[5])) return false; return !L||!L.some(([a,b,c,d])=>x>a-R&&x<c+R&&z>b-R&&z<d+R); }
 function tryMove(dx,dz){ let h=hAt(px+dx,pz,py); if(h!=null&&free(px+dx,pz,h)){ px+=dx; py=h; } h=hAt(px,pz+dz,py); if(h!=null&&free(px,pz+dz,h)){ pz+=dz; py=h; } }
+window.__T5={h:(x,z,c)=>hAt(x,z,c), f:(x,z,y)=>free(x,z,y), set(x,z,y,yw){ px=x; pz=z; py=y||0; if(yw!=null) yaw=yw; }, move(dx,dz){ tryMove(dx,dz); return [px,pz,py]; }, get s(){ return [px,pz,py,yaw]; }}; /* pruebas (como __T2 en la torre) */
 let camY=1.62;
 // ===== controles =====
 let MONTA=null; /* el ikarú en el que vas montado (Orange o Flash) */ window.SENDA_MONTURA=()=>MONTA?MONTA.userData.nombre:'';
@@ -654,7 +656,7 @@ function ui(){ const z=zoneAt(px,pz), name=z?z[0]:'El claro'; if(name!==lastZ){ 
   else if(Math.hypot(px-109,pz-64.5)<2.6){ txt='Mirar a Becky'; act=()=>{ note.style.display='block'; note.textContent='Becky todavía rueda: chasis blindado de placas, ruedas de taco, el núcleo naranja latiendo en la horquilla… y el sidecar que te pidió Miguel. Su IA ya sugiere sus propias mejoras (cap. 11).'; }; }
   else if(px>116&&nearPath(px,pz,3)){ txt='🧭 Viajar (Oasis, pronto)'; act=()=>go('viajes.html'); }
   else if(px<34&&nearPath(px,pz,3)){ txt='🧭 Ir a las ruinas del Antiguo Oasis'; act=()=>go('ruinas.html'); }
-  else if(Math.hypot(px-75,pz-26)<7){ txt='🧭 Llamar al transporte: viajes'; act=()=>go('viajes.html'); }
+  else if(Math.hypot(px-75,pz-26)<7&&!XOBS.length){ txt='🧭 Llamar al transporte: viajes'; act=()=>go('viajes.html'); }
   ladAct=act; lad.style.display=act?'block':'none'; if(act) lad.textContent=txt; }
 // ===== bucle =====
 function resize(){ const w=innerWidth, h=innerHeight; ren.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); } addEventListener('resize',resize); resize();
@@ -955,9 +957,166 @@ const CAP5=(()=>{ const G=new THREE.Group(); scene.add(G); const dk=cm(0x2a2218)
       salir(){ if(window.SENDA_MODELO&&SENDA_MODELO.mirar) [HAC,TOT,IST,MJ].forEach(g=>SENDA_MODELO.mirar(g,null)); E0.salir(); callarSil(); if(M5) luzAtardecer(false); M5=null; ultimaPeli=false; MESAP.visible=false; FLASH.intensity=0; DOMO.visible=false; LUZMET.intensity=0; humo.forEach(h=>{ h.visible=true; h.material.color.setHex(0x8a8a86); }); humoFog(false); HALO.visible=false; met.scale.setScalar(1); if(MOCH.parent!==MESAP) MESAP.add(MOCH); }
     });
   }
+  { /* ===== capítulo 10 (Raíces en Oasis I): taller, jardín y claro de la finca; lo de Oasis se rueda en contenedores.html (escena_cap.js) ===== */
+    const montar=()=>{ const R=SENDA_ESCENA_CAP.R, MOTO=SENDA_ESCENA_CAP.moto({sidecar:true}); MOTO.visible=false; scene.add(MOTO); MOTO.position.set(105.6,0,60.6); MOTO.rotation.y=0.35;
+      let ocultos=[];
+      const dobles=on=>{ if(on){ ocultos=[...((typeof CASA!=='undefined'&&CASA.gente)||[]),...((typeof TALLER!=='undefined'&&TALLER.gente)||[])].filter(p=>p.g&&p.g.visible); ocultos.forEach(p=>p.g.visible=false); if(typeof LUISP!=='undefined'&&LUISP){ LUISP.visible=false; } }
+        else { ocultos.forEach(p=>p.g.visible=true); ocultos=[]; if(typeof LUISP!=='undefined'&&LUISP) LUISP.visible=true; } };
+      const PRE={
+        cap10_el_regreso:{cams:[[[68,2.6,38.6],[75,1.5,27]],[[78.6,1.7,31.6],[74.6,1.4,28.4]]],f:{hacedor:{de:[71.6,36.4],a:[74.4,29.6],dur:0.8,an:'Idle_Loop'},totovia:{de:[75.4,27.8],ry:R(75.4,27.8,73,34),an:'Idle_Loop'}}},
+        cap10_esquemas:{taller:1,jug:[106.8,64.8,-0.6]},
+        cap10_luis_observa:{taller:1,cams:[[[105.4,1.6,64.6],[109.8,0.8,62.4]],[[111.8,1.2,63.8],[109.6,0.9,62.6]],[[108.6,1.3,61.2],[107.4,1.0,63.4]]],f:{hacedor:{de:[109.6,62.8],ry:R(109.6,62.8,110.6,62.4),an:'Fixing_Kneeling'},luis:{de:[107.4,63.6],ry:R(107.4,63.6,109.6,62.8),an:'idle'}}},
+        cap10_los_viajes:{cams:[[[70,2.2,40],[76,1.2,30]],[[80,1.8,26],[74,1.3,32]]],f:{hacedor:{de:[75,29],a:[70,40],dur:0.9,an:'Idle_Loop'}}},
+        cap10_una_ia:{taller:1,moto:1,cams:[[[104.2,1.7,64.2],[106,0.9,61]],[[107.8,1.3,62.4],[105.8,1.4,62.6]],[[105.2,1.3,61.2],[107.4,0.9,62.8]]],f:{hacedor:{de:[105.6,62.4],ry:R(105.6,62.4,105.6,60.6),an:'Idle_Talking_Loop'},luis:{de:[107.4,62.4],ry:R(107.4,62.4,105.6,62.4),an:'idle'}}},
+        cap10_kais:{cams:[[[65.4,1.3,60.6],[68,0.9,58.6]],[[69.6,1.1,57.2],[68,1.0,59.2]],[[67,0.95,57.0],[68.2,1.2,58.4]]],f:{kais:{de:[68,58.4],ry:R(68,58.4,68,59.4),an:'idle'},hacedor:{de:[68,59.3],ry:R(68,59.3,68,58.4),an:'Fixing_Kneeling'},luis:{de:[70.2,60.4],ry:R(70.2,60.4,68,58.8),an:'idle'}}},
+        cap10_beky:{taller:1,moto:1,beky:1,jug:[104.6,64.0,-0.8],f:{luis:{de:[106.8,61.4],ry:R(106.8,61.4,105.6,60.6),an:'idle'},kais:{de:[104.4,61.2],ry:R(104.4,61.2,105.6,60.6),an:'idle'}}},
+        cap10_el_sidecar:{taller:1,moto:1,beky:1,cams:[[[103.8,1.7,64.4],[106,1,61.4]],[[107.6,1.5,63.2],[105.2,1.5,62.2]],[[104.6,1.4,61.2],[106.6,1.5,63]]],f:{miguel_jr:{de:[105.2,62.4],ry:R(105.2,62.4,106.6,63),an:'Idle_Talking_Loop'},hacedor:{de:[106.6,63],ry:R(106.6,63,105.2,62.4),an:'Idle_Loop'},isthar:{de:[108.2,63.6],ry:R(108.2,63.6,105.6,60.6),an:'Idle_Loop'}}}
+      };
+      SENDA_ESCENA_CAP({ids:/^cap10_/,scene,cam,PRE,suelo:(x,z)=>groundY(x,z),
+        figs:{hacedor:['modelos/hacedor_oasis.glb',1.87,{cojea:true,ocultar:['katana_oculta']}],luis:['modelos/robogato.glb',1.15],kais:['modelos/kais.glb',1.38,{ojos:true}],miguel_jr:['modelos/miguel_jr.glb',1.79],isthar:['modelos/isthar.glb',1.67],totovia:['modelos/totovia.glb',1.8]},
+        jugar:p=>{ px=p.jug[0]; pz=p.jug[1]; py=groundY(px,pz); yaw=p.jug[2]; pitch=-0.05; },
+        otraPagina:tr=>/^cap10_/.test(tr.id)?((tr.lugar&&tr.lugar.recorrido)==='contenedores'?'contenedores.html':null):undefined,
+        extra:{preparar(p){ dobles(true); C7.visible=!!p.taller; AERO.visible=!!p.taller; MOTO.visible=!!p.moto; MOTO.userData.panel.visible=!!p.beky; },
+          tick(p,dt,t){ if(p.beky&&MOTO.visible) MOTO.userData.panel.material.color.setHex(Math.sin(t*3)>0?0x6fd3ff:0x3a8aff); },
+          limpiar(){ dobles(false); MOTO.visible=false; if(C7) C7.visible=false; }},
+        alTerminar:c=>{ if(c&&c.capitulo===10&&window.SENDA_AVENTURA){ SENDA_AVENTURA.aviso('Oasis os espera: el capítulo 11 sigue en la torre'); return true; } return false; }});
+ 
+    }; const esp=setInterval(()=>{ if(!window.SENDA_ESCENA_CAP) return; clearInterval(esp); try{ montar(); }catch(e){ console.error("escena_cap",e); } },40); /* carga.js puede ejecutar este script antes o después que escena_cap.js */
+  }
+  { /* ===== capítulo 13 (El asedio II), la parte de la finca: el bosque al borde del claro de aterrizaje, el Teseo escondido bajo ramas, la nave militar
+       que se lleva a Totovía (el transporte del cap. 7), los días escondidos y la hoguera. El despegue y el vuelo se ruedan en torre.html ===== */
+    const montar=()=>{ const R=SENDA_ESCENA_CAP.R, G=new THREE.Group(); G.visible=false; scene.add(G);
+      const MS=(c,me,ro)=>new THREE.MeshStandardMaterial({color:c,metalness:me,roughness:ro}), pon=(g,m,x,y,z,rx,ry,rz)=>{ const o=new THREE.Mesh(g,m); o.position.set(x,y,z); o.rotation.set(rx||0,ry||0,rz||0); G.add(o); return o; };
+      const gy=(x,z)=>groundY(x,z);
+      // el Teseo, medio oculto bajo ramas y hojas, al borde del bosque
+      const TES=SENDA_ESCENA_CAP.teseo(); TES.position.set(68.6,gy(68.6,14.2),14.2); TES.rotation.y=0.25; G.add(TES);
+      const RAMA=[]; { const hoja=MS(0x2f4a22,0,0.95), hoja2=MS(0x3d5a2a,0,0.95), palo=MS(0x4a3424,0,0.9);
+        for(let i=0;i<16;i++){ const a=i/16*Math.PI*2, r=1.2+Math.random()*2.4, x=68.6+Math.cos(a)*r*1.6, z=14.2+Math.sin(a)*r*0.8; const c=pon(new THREE.IcosahedronGeometry(0.7+Math.random()*0.5,0),i%2?hoja:hoja2,x,gy(68.6,14.2)+2.6+Math.random()*0.5,z); c.scale.set(1.6,0.5,1.1); RAMA.push(c); }
+        for(let i=0;i<7;i++){ const r=pon(new THREE.CylinderGeometry(0.05,0.08,4.5,5),palo,66+i*0.9,gy(68.6,14.2)+2.7,13.2+(i%3)*0.9,Math.PI/2,0.4*(i%2?1:-1),0.12); RAMA.push(r); } }
+      // el árbol contra el que se sienta Miguel y la hoguera de la última noche
+      pon(new THREE.CylinderGeometry(0.32,0.42,5,9),MS(0x4a3628,0,0.95),79.2,gy(79.2,12.4)+2.5,12.4); { const c=pon(new THREE.IcosahedronGeometry(2.4,1),MS(0x2e4a24,0,0.95),79.2,gy(79.2,12.4)+5.6,12.4); c.scale.y=0.8; }
+      const FUEGO=new THREE.Group(); FUEGO.position.set(75.6,gy(75.6,15.4),15.4); G.add(FUEGO); const LLAMA=[];
+      { const lena=MS(0x3a2a1e,0,0.9); for(let i=0;i<5;i++){ const l=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.07,0.9,6),lena); l.rotation.set(Math.PI/2-0.35,i/5*Math.PI*2,0); l.position.y=0.12; FUEGO.add(l); }
+        [0xffa040,0xff6020,0xffd070].forEach((c,i)=>{ const m=new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:0.85}); m.toneMapped=false; const f=new THREE.Mesh(new THREE.ConeGeometry(0.28-i*0.06,0.8-i*0.15,8),m); f.position.y=0.45; FUEGO.add(f); LLAMA.push(f); });
+        const L=new THREE.PointLight(0xff9a50,0,12,1.6); L.position.y=0.9; FUEGO.add(L); FUEGO.userData.luz=L; }
+      // la nave militar: el transporte del cap. 7, que baja al claro, abre la rampa y se lleva a Totovía
+      const NAVE=NAVE7.clone(true); NAVE.visible=false; scene.add(NAVE);
+      let ocultos=[];
+      const dobles=on=>{ if(on){ ocultos=[...((typeof CASA!=='undefined'&&CASA.gente)||[]),...((typeof TALLER!=='undefined'&&TALLER.gente)||[])].filter(p=>p.g&&p.g.visible); ocultos.forEach(p=>p.g.visible=false); if(typeof LUISP!=='undefined'&&LUISP) LUISP.visible=false; }
+        else { ocultos.forEach(p=>p.g.visible=true); ocultos=[]; if(typeof LUISP!=='undefined'&&LUISP) LUISP.visible=true; } };
+      const PRE={
+        cap13_despertar:{corte:9,cams:[[[76.2,0.5,15.6],[75.4,4.5,13.4]],[[73.4,1.4,18.6],[76,0.5,15.2]]],f:{hacedor:{de:[76,15.2],ry:R(76,15.2,79,12.6),an:'Sitting_Idle_Loop'}}},
+        cap13_el_casco_de_piloto:{cams:[[[75.4,1.3,16.4],[78.6,0.9,13.2]],[[80.6,1.2,15.6],[77.4,1.1,14.4]],[[77.2,1.2,11.6],[76.4,1.0,15.0]]],f:{miguel_jr:{de:[78.8,13.0],ry:R(78.8,13,76,15.2),an:'Sitting_Talking_Loop'},isthar:{de:[77.2,16.6],ry:R(77.2,16.6,76.2,15.2),an:'Idle_Talking_Loop'},hacedor:{de:[76,15.2],ry:R(76,15.2,78.8,13),an:'Sitting_Idle_Loop'}}},
+        cap13_comandante:{cams:[[[74.2,1.6,17.6],[80.4,1.5,12.4]],[[78.6,1.6,18.6],[77.4,1.5,15.4]],[[80.2,1.5,15.2],[76.4,1.3,15.6]]],f:{totovia:{de:[85,9.6],a:[78.6,15.6],dur:0.25,an:'Idle_Talking_Loop'},hacedor:{de:[76.4,15.6],ry:R(76.4,15.6,78.6,15.6),an:'Idle_Loop'},miguel_jr:{de:[78.8,13.0],ry:R(78.8,13,78.6,15.6),an:'Sitting_Idle_Loop'},isthar:{de:[76.8,17.2],ry:R(76.8,17.2,78.6,15.6),an:'Idle_Loop'}}},
+        cap13_la_nave_militar:{nave:1,corte:8,cams:[[[73.6,1.5,16.2],[75,4,25]],[[71.4,1.6,21.4],[75,1.8,24.6]],[[78.6,1.4,20.6],[74.6,1.4,23.4]]],f:{totovia:{de:[76.6,17.4],a:[75,23.8],dur:0.6,tras:0.3,an:'Idle_Loop'},sara:{de:[75.4,25.4],a:[74.2,22.8],tras:0.42,dur:0.12,an:'Idle_Loop'},samuel:{de:[74.6,25.4],a:[75.8,22.6],tras:0.42,dur:0.12,an:'Idle_Loop'},hacedor:{de:[72.8,16.6],ry:R(72.8,16.6,75,24),an:'Crouch_Idle_Loop'},isthar:{de:[71.8,16.2],ry:R(71.8,16.2,75,24),an:'Crouch_Idle_Loop'}}},
+        cap13_escondidos:{noche:1,fuego:0.4,jug:[74.6,18.4,R(74.6,18.4,69,14.4)+Math.PI],f:{nadine:{de:[76.8,14.4],ry:R(76.8,14.4,75.6,15.4),an:'Sitting_Idle_Loop'},luis:{de:[71.6,16.2],ry:R(71.6,16.2,68.6,14.2),an:'idle'},kais:{de:[73.2,15.8],ry:R(73.2,15.8,74.6,18.4),an:'idle'},miguel_jr:{de:[78.8,13.0],ry:R(78.8,13,75.6,15.4),an:'Sitting_Idle_Loop'}}},
+        cap13_el_mensaje:{cams:[[[73.4,1.5,18.4],[72.4,0.9,15.6]],[[70.2,1.3,17.8],[73.2,1.3,16.2]],[[74.6,1.3,14.2],[72.2,1.1,16.6]]],f:{luis:{de:[72.4,15.8],ry:R(72.4,15.8,73.6,17),an:'idle'},hacedor:{de:[73.6,17.0],ry:R(73.6,17,72.4,15.8),an:'Idle_Loop'},nadine:{de:[71.2,17.2],ry:R(71.2,17.2,72.4,15.8),an:'Idle_FoldArms_Loop'},isthar:{de:[74.6,16.0],ry:R(74.6,16,72.4,15.8),an:'Idle_Loop'}}},
+        cap13_no_es_venganza:{cams:[[[76.8,1.6,19.6],[74.4,1.3,16.4]],[[71.6,1.5,18.4],[74.4,1.4,16.6]],[[75.6,1.5,13.6],[74.2,1.4,17.2]]],f:{hacedor:{de:[74.4,16.6],ry:R(74.4,16.6,75.6,18.2),an:'Idle_Talking_Loop'},miguel_jr:{de:[75.8,18.2],ry:R(75.8,18.2,74.4,16.6),an:'Idle_Talking_Loop'},isthar:{de:[73,18],ry:R(73,18,74.4,16.6),an:'Idle_Loop'},nadine:{de:[76.2,16.2],ry:R(76.2,16.2,74.4,16.6),an:'Idle_FoldArms_Loop'},luis:{de:[73.2,15.8],ry:R(73.2,15.8,74.4,16.6),an:'idle'}}},
+        cap13_fantasmas:{jug:[73.8,18.6,R(73.8,18.6,69,14.4)+Math.PI],f:{miguel_jr:{de:[71.6,15.2],ry:R(71.6,15.2,69.2,14.4),an:'Fixing_Kneeling'},luis:{de:[73.4,15.6],ry:R(73.4,15.6,72,17),an:'idle'}}},
+        cap13_la_hoguera:{noche:1,fuego:1,cams:[[[73.2,1.2,17.8],[75.6,0.6,15.4]],[[78.2,1.1,17.4],[75.6,0.7,15.4]],[[75.6,1.6,12.2],[75.6,0.6,15.6]]],f:{isthar:{de:[74.2,16.6],ry:R(74.2,16.6,75.6,15.4),an:'Sitting_Talking_Loop'},miguel_jr:{de:[77,16.6],ry:R(77,16.6,75.6,15.4),an:'Sitting_Talking_Loop'},hacedor:{de:[75.6,17.2],ry:R(75.6,17.2,75.6,15.4),an:'Sitting_Idle_Loop'},nadine:{de:[77.2,14.4],ry:R(77.2,14.4,75.6,15.4),an:'Sitting_Idle_Loop'},luis:{de:[74,14.2],ry:R(74,14.2,75.6,15.4),an:'idle'},kais:{de:[75.6,13.6],ry:R(75.6,13.6,75.6,15.4),an:'idle'}}}
+      };
+      const FED={piel:0xd8b898,ropa:0x1e2a44,ropa2:0x18223a,pelo:0x6a4a2a,calzado:0x111111};
+      const S=SENDA_ESCENA_CAP({ids:/^cap13_/,scene,cam,PRE,suelo:(x,z)=>groundY(x,z),
+        figs:{hacedor:['modelos/hacedor_oasis.glb',1.87,{cojea:true,ocultar:['katana_oculta']}],luis:['modelos/robogato.glb',1.15],kais:['modelos/kais.glb',1.38,{ojos:true}],miguel_jr:['modelos/miguel_jr.glb',1.79],isthar:['modelos/isthar.glb',1.67],nadine:['modelos/nadine.glb',1.724,{ocultar:['arma']}],totovia:['modelos/totovia.glb',1.8,{tinte:{tunica:0x1e2a44,bordado:0xc8a050,calzas:0x18223a,botas:0x111111,faja:0x2a3550}}],
+          sara:['modelos/civil_mujer_2.glb',1.66,{tinte:FED}],samuel:['modelos/civil_hombre_2.glb',1.76,{tinte:FED}]},
+        jugar:p=>{ px=p.jug[0]; pz=p.jug[1]; py=groundY(px,pz); yaw=p.jug[2]; pitch=-0.05; },
+        otraPagina:tr=>/^cap13_/.test(tr.id)?((tr.lugar&&tr.lugar.recorrido)==='torre'?'torre.html':null):undefined,
+        extra:{preparar(p){ dobles(true); G.visible=true; NAVE.visible=!!p.nave; p._e={}; FUEGO.visible=p.fuego!=null; FUEGO.userData.luz.intensity=0; if(typeof noche7==='function') noche7(!!p.noche);
+            if(p.nave){ NAVE.position.set(75,30,25); NAVE.rotation.y=0.3; } },
+          tick(p,dt,t,tr,D){ const u=t/D, e=p._e;
+            if(FUEGO.visible){ const on=u>p.fuego; FUEGO.userData.luz.intensity=on?1.6+Math.sin(t*13)*0.3+Math.sin(t*7.3)*0.2:0; LLAMA.forEach((f,i)=>{ f.visible=on; f.scale.y=1+Math.sin(t*(9+i*3))*0.15; }); }
+            if(p.nave){ const y=u<0.28?30-28.6*Math.pow(u/0.28,0.6):u<0.82?1.4:1.4+Math.pow((u-0.82)/0.18,2)*40; NAVE.position.y=y; if(!e.a&&u>0.02){ e.a=1; try{ window.SFX&&SFX('thrust'); }catch(_){} }
+              if(u>0.8&&S.FIGS.totovia) S.FIGS.totovia.visible=false; if(u>0.8){ if(S.FIGS.sara) S.FIGS.sara.visible=false; if(S.FIGS.samuel) S.FIGS.samuel.visible=false; } } },
+          limpiar(){ dobles(false); G.visible=false; NAVE.visible=false; if(typeof noche7==='function') noche7(false); }},
+        alTerminar:c=>{ if(!c||c.capitulo!==13) return false; const d=document.createElement('div'); d.className='card'; d.setAttribute('role','dialog'); d.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:95;max-width:min(520px,92vw);padding:20px 22px;font:15px/1.5 Inter,sans-serif';
+          d.innerHTML='<h2 style="margin:0 0 8px;font:700 22px \'Barlow Condensed\',Inter,sans-serif;color:var(--amb)">La fiesta orbital</h2><p style="margin:0 0 14px">El capítulo 14 empieza en la gala del palacio flotante, sobre Oasis.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" style="font:700 15px Inter,sans-serif;min-height:44px;padding:8px 16px;border-radius:8px;border:0;background:var(--amb);color:#1a1205;cursor:pointer" data-a="palacio">Ir al palacio (capítulo 14)</button><button type="button" style="font:700 15px Inter,sans-serif;min-height:44px;padding:8px 16px;border-radius:8px;border:0;background:var(--amb);color:#1a1205;cursor:pointer" data-a="quedar">Quedarse en la finca</button></div>';
+          d.addEventListener('click',ev=>{ const b=ev.target.closest('button'); if(!b) return; d.remove(); if(b.dataset.a==='palacio'){ if(window.viajar) viajar('palacio.html#cap14'); else location.href='palacio.html#cap14'; } }); document.body.appendChild(d); const b0=d.querySelector('button'); if(b0) b0.focus(); return true; }});
+      };
+    const esp=setInterval(()=>{ if(!window.SENDA_ESCENA_CAP) return; clearInterval(esp); try{ montar(); }catch(e){ console.error("escena_cap",e); } },40);
+  }
+  { /* ===== capítulo 14 (La fiesta orbital), la parte de la finca: luces en el claro, la nave federal con la rampa bajada y naves en el perímetro,
+       el Teseo que aterriza, las armas en el suelo, la custodia y la rampa que se cierra con Totovía dentro (ficha NAVE_FEDERAL_OASIS_FICHA_PRODUCCION.md).
+       La nave federal se recorre: rampa y cubierta entran en las alturas de la finca (XSURF) y su casco en los obstáculos (XOBS) mientras dura el capítulo ===== */
+    const montar=()=>{ const R=SENDA_ESCENA_CAP.R, G=new THREE.Group(); G.visible=false; scene.add(G);
+      const MS=(c,me,ro)=>new THREE.MeshStandardMaterial({color:c,metalness:me,roughness:ro}), MB=c=>{ const m=new THREE.MeshBasicMaterial({color:c}); m.toneMapped=false; return m; };
+      const pon=(g,m,x,y,z,rx,ry,rz,par)=>{ const o=new THREE.Mesh(g,m); o.position.set(x,y,z); o.rotation.set(rx||0,ry||0,rz||0); (par||G).add(o); return o; }, Bx=(a,b,c)=>new THREE.BoxGeometry(a,b,c);
+      const sfx=n=>{ try{ window.SFX&&SFX(n); }catch(_){} };
+      // ---- la nave federal: transporte compacto de una cubierta, rampa trasera hacia −x, pasillo central y asientos laterales; cabina tras un mamparo ----
+      const NX0=70, NX1=86, NZ0=22.5, NZ1=29.5, DK=0.9, TOP=3.6, RZ0=24.6, RZ1=27.4, RL=3.13;
+      const C={casco:MS(0x75818b,0.7,0.4),blind:MS(0xb9c1c3,0.6,0.35),mampara:MS(0x535e66,0.5,0.5),suelo:MS(0x2c3339,0.6,0.6),asiento:MS(0x253745,0.3,0.7),pared:MS(0x6a757d,0.5,0.55),luz:MB(0xdce7e5),pos:MB(0xe9a64f)};
+      const NAV=new THREE.Group(); G.add(NAV);
+      pon(Bx(NX1-NX0,0.6,NZ1-NZ0),C.casco,(NX0+NX1)/2,0.6,(NZ0+NZ1)/2,0,0,0,NAV); // panza
+      pon(Bx(NX1-NX0-0.2,0.04,NZ1-NZ0-1),C.suelo,(NX0+NX1)/2,DK+0.02,(NZ0+NZ1)/2,0,0,0,NAV); // la cubierta
+      for(let x=NX0+1;x<NX1-1;x+=1.2) pon(Bx(0.5,0.01,0.9),C.mampara,x,DK+0.045,26,0,0,0,NAV); // rejillas del pasillo
+      [[NZ0,NZ0+0.5],[NZ1-0.5,NZ1]].forEach(([a,b])=>pon(Bx(NX1-NX0,TOP-DK,b-a),C.pared,(NX0+NX1)/2,(DK+TOP)/2,(a+b)/2,0,0,0,NAV)); // costados
+      pon(Bx(NX1-NX0+0.4,0.35,NZ1-NZ0+0.6),C.casco,(NX0+NX1)/2,TOP+0.17,(NZ0+NZ1)/2,0,0,0,NAV); // techo
+      pon(Bx(0.4,0.3,NZ1-NZ0+0.2),C.casco,NX0,TOP+0.1,(NZ0+NZ1)/2,0,0,0,NAV); // dintel trasero
+      [[NZ0,RZ0],[RZ1,NZ1]].forEach(([a,b])=>pon(Bx(0.4,TOP-DK,b-a),C.blind,NX0,(DK+TOP)/2,(a+b)/2,0,0,0,NAV)); // jambas
+      pon(Bx(0.2,TOP-DK,NZ1-NZ0-1),C.mampara,83.1,(DK+TOP)/2,26,0,0,0,NAV); pon(Bx(0.06,2.2,1.1),C.casco,82.98,DK+1.1,26,0,0,0,NAV); pon(Bx(0.05,0.12,0.3),C.pos,82.95,DK+1.4,26.7,0,0,0,NAV); // mamparo con la puerta de cabina, cerrada
+      { const proa=new THREE.Mesh(new THREE.CylinderGeometry(0.6,3.4,6,4,1),C.casco); proa.rotation.set(0,Math.PI/4,-Math.PI/2); proa.scale.set(1,1,0.72); proa.position.set(NX1+3,2.0,26); NAV.add(proa);
+        const cab=new THREE.Mesh(new THREE.BoxGeometry(2.6,0.7,3.2),new THREE.MeshStandardMaterial({color:0x35556b,metalness:0.3,roughness:0.1})); cab.position.set(NX1+1.6,3.0,26); cab.rotation.z=-0.35; NAV.add(cab); }
+      [[NX0+1.5,NZ0-0.5],[NX0+1.5,NZ1+0.5],[NX1-1.5,NZ0-0.5],[NX1-1.5,NZ1+0.5]].forEach(([x,z])=>{ pon(new THREE.CylinderGeometry(0.12,0.16,0.6,8),C.mampara,x,0.3,z,0,0,0,NAV); pon(Bx(0.7,0.08,0.5),C.mampara,x,0.04,z,0,0,0,NAV); }); // patas
+      [[NX0+0.6,NZ0-0.02],[NX0+0.6,NZ1+0.02],[NX1+0.4,NZ0-0.02],[NX1+0.4,NZ1+0.02]].forEach(([x,z])=>pon(Bx(0.3,0.12,0.06),C.pos,x,TOP-0.3,z,0,0,0,NAV)); // luces de posición
+      [[NX0+2,NZ0+0.52],[NX0+6,NZ0+0.52],[NX0+10,NZ0+0.52],[NX0+2,NZ1-0.52],[NX0+6,NZ1-0.52],[NX0+10,NZ1-0.52]].forEach(([x,z])=>pon(Bx(1.4,0.06,0.06),C.luz,x,TOP-0.2,z,0,0,0,NAV)); // luz de servicio
+      for(let x=NX0+1.4;x<82;x+=1.1) [[NZ0+0.85,1],[NZ1-0.85,-1]].forEach(([z,s])=>{ pon(Bx(0.55,0.08,0.55),C.asiento,x,DK+0.45,z,0,0,0,NAV); pon(Bx(0.55,0.65,0.08),C.asiento,x,DK+0.8,z-s*0.27,0,0,0,NAV); pon(Bx(0.05,0.45,0.5),C.mampara,x+0.3,DK+0.22,z,0,0,0,NAV); }); // asientos laterales
+      pon(Bx(0.6,0.08,0.6),C.asiento,82.3,DK+0.45,26,0,0,0,NAV); pon(Bx(0.08,0.75,0.6),C.asiento,82.62,DK+0.85,26,0,0,0,NAV); // el asiento de Totovía, de cara a la rampa
+      const LUZN=new THREE.PointLight(0xdce7e5,0,9,2); LUZN.position.set(77,TOP-0.5,26); G.add(LUZN);
+      // la rampa: bisagra en el umbral (x=NX0, y=DK); baja ~17° hasta el suelo, se cierra en vertical
+      const RAMPA=new THREE.Group(); RAMPA.position.set(NX0,DK,26); NAV.add(RAMPA); pon(Bx(RL,0.12,RZ1-RZ0),C.suelo,-RL/2,-0.06,0,0,0,0,RAMPA); [-1,1].forEach(s=>pon(Bx(RL,0.25,0.08),C.casco,-RL/2,0.06,s*(RZ1-RZ0)/2,0,0,0,RAMPA)); for(let k=0;k<6;k++) pon(Bx(0.08,0.02,RZ1-RZ0-0.2),C.mampara,-0.3-k*0.5,0.01,0,0,0,0,RAMPA);
+      const BAJA=Math.asin(DK/RL), rampa=v=>{ RAMPA.rotation.z=BAJA+(-Math.PI/2-BAJA)*v; }; // v: 0 bajada, 1 cerrada
+      // superficies y obstáculos que se suman a la finca durante el capítulo
+      const SURF=[[NX0-3,RZ0,NX0,RZ1,x=>Math.max(0,(x-(NX0-3))*DK/3)],[NX0,NZ0+0.5,NX1-3,NZ1-0.5,()=>DK]];
+      const OBS=[[NX0,NZ0-0.6,NX1+6,NZ1+0.6,0,0.85],[NX0-0.2,NZ0,NX0+0.2,RZ0,DK,TOP],[NX0-0.2,RZ1,NX0+0.2,NZ1,DK,TOP],[NX0,NZ0,NX1,NZ0+0.55,DK,TOP],[NX0,NZ1-0.55,NX1,NZ1,DK,TOP],[83,NZ0,83.2,NZ1,DK,TOP],
+        [NX0+1,NZ0+0.5,82,NZ0+1.15,DK,DK+0.6],[NX0+1,NZ1-1.15,82,NZ1-0.5,DK,DK+0.6],[81.9,25.6,82.7,26.4,DK,DK+1.2]];
+      let cerrada=false; const enChap=on=>{ XSURF.length=0; XOBS.length=0; if(on){ OBS.forEach(o=>XOBS.push(o)); if(!cerrada) SURF.forEach(s=>XSURF.push(s)); else XSURF.push(SURF[1]); } };
+      const sueloN=(x,z)=>{ for(const s of XSURF) if(x>s[0]&&x<s[2]&&z>s[1]&&z<s[3]) return s[4](x,z); return groundY(x,z); };
+      // naves en el perímetro (el transporte del cap. 7) con luces de posición ámbar, y focos sobre el claro
+      const PERI=[[84.5,17.0,-2.2],[92,27.5,1.6],[90.5,34.0,2.4]].map(([x,z,r])=>{ const n=NAVE7.clone(true); n.visible=true; n.position.set(x,1.4,z); n.rotation.y=r; G.add(n); const l=pon(new THREE.SphereGeometry(0.16,8,6),C.pos,0,0.35,3.1,0,0,0,n); return n; });
+      const FOCOS=[[66,31.5],[84,21],[85,31]].map(([x,z])=>{ const L=new THREE.SpotLight(0xffe2b0,0,40,0.5,0.6,1.2); L.position.set(x,5.5,z); L.target.position.set(76,0,26); G.add(L); G.add(L.target); return L; });
+      // el Teseo que vuelve y aterriza en el claro, y lo que se deja en el suelo
+      const TES=SENDA_ESCENA_CAP.teseo(); TES.visible=false; G.add(TES); const TP=new THREE.Vector3(66,0,20.6);
+      const SUELO=[pon(Bx(0.5,0.32,0.3),MS(0x6a4a2a,0,0.9),67.4,0.16,25.2,0,0.4,0),pon(Bx(1.1,0.1,0.14),MS(0x2a2e34,0.7,0.4),68.6,0.05,26.4,0,1.1,0),pon(Bx(0.18,0.08,0.12),MS(0x2a2e34,0.7,0.4),67.8,0.04,26.9,0,0.3,0),pon(Bx(0.14,0.08,0.1),MS(0x2a2e34,0.7,0.4),68.1,0.04,27.2,0,2.1,0)];
+      let ocultos=[]; const BAL=grp.children.filter(o=>Math.abs(o.position.x-68)<0.01&&Math.abs(o.position.z-26)<0.01); /* la baliza del claro que cae al pie de la rampa */
+      const dobles=on=>{ if(on){ ocultos=[...((typeof CASA!=='undefined'&&CASA.gente)||[]),...((typeof TALLER!=='undefined'&&TALLER.gente)||[])].filter(p=>p.g&&p.g.visible); ocultos.forEach(p=>p.g.visible=false); if(typeof LUISP!=='undefined'&&LUISP) LUISP.visible=false; }
+        else { ocultos.forEach(p=>p.g.visible=true); ocultos=[]; if(typeof LUISP!=='undefined'&&LUISP) LUISP.visible=true; } };
+      // el reparto: los del Teseo frente a su rampa; el oficial y los federales en arco; Totovía sentado dentro, de cara a la rampa
+      const GR=[[66.4,23.4],[67.4,23.8],[68.4,24.0],[65.6,24.4],[69.2,23.2]], FD=[[71.8,21.2],[72.6,23.6],[72.4,30.4],[71.2,32.0],[69.2,32.6],[73.6,27.0]];
+      const fed=(i,an)=>({de:FD[i],ry:R(FD[i][0],FD[i][1],67.6,24.6),an:an||'Pistol_Idle_Loop'});
+      const PRE={
+        cap14_luces_en_el_claro:{noche:1,corte:9,rampa:0,teseo:'baja',focos:1,cams:[[[58,9,12],[76,1.5,26]],[[61.4,2.2,40.6],[76,2,25]],[[71,6.5,31],[66,1.5,20.6]],[[92,3.4,40],[74,1.2,25]]],
+          f:{fed1:fed(0),fed2:fed(1),fed3:fed(2),fed4:fed(3),oficial:{de:[69.8,26],ry:R(69.8,26,66,21),an:'Idle_FoldArms_Loop'}}},
+        cap14_armas_en_el_suelo:{noche:1,corte:8,rampa:0,teseo:'en',focos:1,suelo:0.4,cams:[[[63.2,1.6,27.6],[68.6,1.3,24.4]],[[71.4,1.6,25.2],[66.8,1.2,23.8]],[[66,1.4,28.8],[67.4,0.4,25.8]],[[64,2.2,31.5],[68.6,1.2,24.4]]],
+          f:{hacedor:{de:GR[0],ry:R(...GR[0],69.8,26),an:'Idle_Loop'},nadine:{de:GR[1],ry:R(...GR[1],69.8,26),an:'Idle_Loop'},isthar:{de:GR[2],ry:R(...GR[2],69.8,26),an:'Idle_Loop'},luis:{de:GR[3],ry:R(...GR[3],69.8,26),an:'idle'},miguel_jr:{de:GR[4],ry:R(...GR[4],69.8,26),an:'Idle_Loop'},
+            oficial:{de:[71.4,26.2],a:[69.8,25.6],tras:0.2,dur:0.08,an:'Idle_Talking_Loop'},fed1:fed(0),fed2:fed(1),fed3:fed(2),fed4:fed(3),fed5:fed(4),fed6:fed(5)}},
+        cap14_bajo_custodia:{noche:1,corte:7,rampa:0,teseo:'en',focos:1,suelo:0,cams:[[[72.4,1.7,31.2],[68.4,1.3,24.0]],[[66.8,1.5,26.6],[68.6,1.4,23.6]],[[63.6,1.6,25.6],[67.6,1.4,24.0]],[[64.2,1.5,29.6],[68.4,1.3,23.8]]],
+          f:{hacedor:{de:GR[0],a:[67.2,24.6],tras:0.68,dur:0.06,an:'Idle_Talking_Loop'},nadine:{de:GR[1],ry:R(...GR[1],69,23.4),an:'Idle_Loop'},isthar:{de:GR[2],ry:R(...GR[2],69.8,24.8),an:'Idle_Loop'},luis:{de:GR[3],ry:R(...GR[3],69,23.4),an:'idle'},miguel_jr:{de:GR[4],ry:R(...GR[4],69.8,24.2),an:'Idle_Loop'},
+            oficial:{de:[69.8,24.2],ry:R(69.8,24.2,69.2,23.2),an:'Idle_Talking_Loop'},fed1:{de:[70.4,23],ry:R(70.4,23,69.2,23.2),an:'Pistol_Idle_Loop'},fed2:{de:[69.6,25.2],ry:R(69.6,25.2,68.4,24),an:'Pistol_Idle_Loop'},fed3:fed(2),fed4:fed(3),fed5:fed(4),fed6:fed(5)}},
+        cap14_la_rampa:{noche:1,rampa:0,teseo:'en',focos:1,suelo:0,cierra:0.58,jug:[65.4,26,R(65.4,26,70,26)],
+          f:{miguel_jr:{de:[68,25.4],a:[77.6,24.6],dur:0.25,an:'Idle_Loop'},isthar:{de:[67.4,26.6],a:[77.6,27.4],dur:0.27,an:'Idle_Loop'},fed1:{de:[68.6,26.2],a:[79.6,25.8],dur:0.3,an:'Pistol_Idle_Loop'},fed2:{de:[67,25],a:[73.4,26.4],dur:0.2,an:'Pistol_Idle_Loop'},
+            totovia:{de:[82.3,26],ry:R(82.3,26,70,26),an:'Sitting_Idle_Loop'},nadine:{de:[66.6,24.2],a:[75.2,24.8],dur:0.32,an:'Idle_Loop'},luis:{de:[66,27.4],a:[75.2,27.2],dur:0.34,an:'idle'}}}
+      };
+      const FEDT={uniforme:0x1e2a44,blindaje:0x253745,mecanica:0x141a24,correaje:0xc8a050,ojos:{color:0xffd080,emissive:0xffa020}}, SF=['modelos/soldado_prueba.glb',1.85,{tinte:FEDT}];
+      const S=SENDA_ESCENA_CAP({ids:/^cap14_/,scene,cam,PRE,suelo:sueloN,
+        figs:{hacedor:['modelos/hacedor_oasis.glb',1.87,{cojea:true,ocultar:['katana_oculta']}],nadine:['modelos/nadine.glb',1.724,{ocultar:['arma']}],isthar:['modelos/isthar.glb',1.67],luis:['modelos/robogato.glb',1.15],miguel_jr:['modelos/miguel_jr.glb',1.79],
+          totovia:['modelos/totovia.glb',1.8,{tinte:{tunica:0x1e2a44,bordado:0xc8a050,calzas:0x18223a,botas:0x111111,faja:0x2a3550}}],oficial:['modelos/civil_hombre_2.glb',1.76,{tinte:{piel:0xd8b898,ropa:0x1e2a44,ropa2:0x18223a,pelo:0x3a2a1a,calzado:0x111111}}],fed1:SF,fed2:SF,fed3:SF,fed4:SF,fed5:SF,fed6:SF},
+        jugar:p=>{ px=p.jug[0]; pz=p.jug[1]; py=0; yaw=p.jug[2]; pitch=-0.05; },
+        otraPagina:tr=>/^cap14_/.test(tr.id)?((tr.lugar&&tr.lugar.recorrido)==='palacio'?'palacio.html':null):undefined,
+        extra:{preparar(p){ dobles(true); G.visible=true; p._e={}; cerrada=false; BAL.forEach(o=>o.visible=false); rampa(p.rampa||0); enChap(true); if(typeof noche7==='function') noche7(!!p.noche); LUZN.intensity=0.6;
+            FOCOS.forEach(L=>L.intensity=p.focos?2.2:0); SUELO.forEach(o=>o.visible=p.suelo===0); TES.visible=!!p.teseo; TES.position.copy(TP); if(p.teseo==='baja') TES.position.y=40; },
+          tick(p,dt,t,tr,D){ const u=t/D, e=p._e;
+            PERI.forEach((n,i)=>{ n.position.y=1.4+Math.sin(t*1.2+i)*0.08; });
+            if(p.teseo==='baja'){ const v=Math.max(0,Math.min(1,(u-0.5)/0.32)); TES.position.y=40*(1-v*v*(3-2*v)); if(!e.t&&u>0.5){ e.t=1; sfx('thrust'); } (TES.userData.toberas||[]).forEach(o=>o.material.color.setHex(v>0&&v<1?0x6a9aff:0x3a6aff)); }
+            if(p.suelo>0&&u>p.suelo&&!e.s){ e.s=1; sfx('clang'); SUELO.forEach(o=>o.visible=true); }
+            if(p.cierra!=null&&u>p.cierra){ if(!e.c){ e.c=1; if(px<NX0+0.6||py<DK-0.1){ px=74.4; pz=26; py=DK; yaw=R(74.4,26,82.3,26); } sfx('door'); }
+              const v=Math.min(1,(u-p.cierra)/0.08); rampa(v); if(v>=1&&!cerrada){ cerrada=true; enChap(true); XOBS.push([NX0-0.3,RZ0,NX0+0.15,RZ1,DK,TOP]); } } },
+          limpiar(){ dobles(false); G.visible=false; enChap(false); BAL.forEach(o=>o.visible=true); cerrada=false; FOCOS.forEach(L=>L.intensity=0); LUZN.intensity=0; if(typeof noche7==='function') noche7(false); }},
+        alTerminar:c=>{ if(c&&c.capitulo===14&&window.SENDA_AVENTURA){ SENDA_AVENTURA.aviso('Fin de la campaña publicada: la rampa de la nave federal se ha cerrado. Lo que viene después llegará en los próximos capítulos'); return true; } return false; }});
+      };
+    const esp=setInterval(()=>{ if(!window.SENDA_ESCENA_CAP) return; clearInterval(esp); try{ montar(); }catch(e){ console.error("escena_cap",e); } },40);
+  }
   return {G};
 })();
-window.SENDA_CAPITULOS=[{n:5,titulo:'La mansión del bosque',url:'capitulos/cap_05.json'},{n:6,titulo:'El regreso',url:'capitulos/cap_06.json'},{n:7,titulo:'Ruinas y sombras',url:'capitulos/cap_07.json'}];
+window.SENDA_CAPITULOS=[{n:5,titulo:'La mansión del bosque',url:'capitulos/cap_05.json'},{n:6,titulo:'El regreso',url:'capitulos/cap_06.json'},{n:7,titulo:'Ruinas y sombras',url:'capitulos/cap_07.json'},{n:10,titulo:'Raíces en Oasis (I)',url:'capitulos/cap_10.json'},{n:13,titulo:'El asedio (II)',url:'capitulos/cap_13.json',pagina:'torre.html'},{n:14,titulo:'La fiesta orbital',url:'capitulos/cap_14.json',pagina:'palacio.html'}];
 addEventListener('load',()=>{ const m=/^#cap(\d+)$/.exec(location.hash), c=m&&SENDA_CAPITULOS.find(q=>q.n===+m[1]); if(c&&window.SENDA_PELICULA) setTimeout(()=>SENDA_PELICULA.jugar(c.url),2500); });
 window.__F={hit(x,z,y){ const L=y<2.2?obst:obst1; return {h:hAt(x,z,y),f:free(x,z,y),ob:L.filter(([a,b,c,d])=>x>a-R&&x<c+R&&z>b-R&&z<d+R)}; }, set(x,z,y,p,h){ px=x; pz=z; py=h!=null?h:groundY(x,z); if(y!=null) yaw=y; if(p!=null) pitch=p; }, get s(){ return {px,pz,py,yaw}; }};
 }
@@ -965,7 +1124,7 @@ window.__F={hit(x,z,y){ const L=y<2.2?obst:obst1; return {h:hAt(x,z,y),f:free(x,
 <script src="viaje.js"></script>
 <script src="reglas/reglas.js"></script>
 <script src="aventura.js"></script>
-<script src="pelicula.js"></script>
+<script src="pelicula.js"></script><script src="escena_cap.js"></script>
 <script src="sfx.js"></script>
 <script src="modelos.js"></script>
 <script src="props.js"></script>

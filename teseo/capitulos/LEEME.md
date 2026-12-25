@@ -14,6 +14,11 @@ capítulo, en el formato de `capitulo.schema.json`; el mismo formato servirá pa
 | `cap_07.json` | Ruinas y sombras | mixto | ruinas.html | 25 | 12 | `cap07_la_pergola`, `cap07_polvo_de_tron`, `cap07_las_ruinas`, `cap07_el_bunker`, `cap07_el_aerodeslizador`, `cap07_primera_runa`, `cap07_el_gorila`, `cap07_oasis`, `cap07_miguel_arrestado`, `cap07_mensaje_a_luis` |
 | `cap_08.json` | El rescate | mixto | contenedores.html | 16 | 5 | `cap08_nadine`, `cap08_desapariciones`, `cap08_diez_runas`, `cap08_el_espectaculo`, `cap08_miguel_libre`, `cap08_runa_de_ilusion`, `cap08_refugio` |
 | `cap_09.json` | El taller del carnicero | mixto | contenedores.html | 18 | 4 | `cap09_el_vendedor_muerto`, `cap09_el_carnicero`, `cap09_kais`, `cap09_papa`, `cap09_el_fuego`, `cap09_la_capsula`, `cap09_fuera_de_oasis` |
+| `cap_10.json` | Raíces en Oasis (I) | mixto | finca.html | 19 | 5 | `cap10_la_moto`, `cap10_kais_despierta`, `cap10_beky`, `cap10_sidecar`, `cap10_yara_libre`, `cap10_la_rebelion` |
+| `cap_11.json` | Raíces en Oasis (II) | mixto | torre.html | 12 | 3 | `cap11_las_antenas`, `cap11_la_torre`, `cap11_sara`, `cap11_teseo`, `cap11_rodeados` |
+| `cap_12.json` | El asedio (I) | mixto | torre.html | 15 | 3 | `cap12_fosforo`, `cap12_miguel`, `cap12_vibroespada`, `cap12_lista` |
+| `cap_13.json` | El asedio (II) | mixto | torre.html | 16 | 3 | `cap13_despegue`, `cap13_pilota`, `cap13_bosque`, `cap13_totovia`, `cap13_la_fiesta`, `cap13_juramento` |
+| `cap_14.json` | Recepción en las nubes | mixto | palacio.html | 18 | 4 | `cap14_la_gala`, `cap14_la_distraccion`, `cap14_los_presos`, `cap14_la_extraccion`, `cap14_detenidos`, `cap14_la_nave_federal` |
 
 ## El formato, en corto
 
@@ -169,3 +174,24 @@ que la animación esté en la biblioteca. Las animaciones nuevas que piden los p
 - **Cap. 9:** El blog llama «la droide» a Kais en este capítulo; el nombre llega en el cap. 10. El personaje es `kais`, con nombre «La droide».
 - **Cap. 9:** Los tramos jugables los lleva el jugador como el Hacedor. Ningún fallo cambia lo que pasa: el vendedor ya está muerto, la droide despierta y dice «Papá», el taller arde y salen de Oasis en el camión.
 - **Cap. 9:** Fuera del capítulo sigue el episodio jugable del taller (botón «Episodio 2» de la página), que cuenta lo mismo como misión libre.
+- **Cap. 10:** El capítulo se reparte entre la finca (taller, jardín, claro) y Oasis (bar, callejón, comisaría, casa de Nadine): el reproductor cambia de página al cambiar de sitio.
+- **Cap. 10:** El cuartel de barrio donde está Yara se rueda en la comisaría de barrio del cap. 7 (propuesta). Su interior (la celda del segundo piso) no existe todavía: el tramo jugable es la calle frente al cuartel.
+- **Cap. 10:** Beky no tiene cuerpo: es la IA de la moto (propuesta).
+- **Cap. 10:** Los tramos jugables los lleva el jugador como el Hacedor. Ningún fallo cambia lo que pasa: el vehículo se diseña, Beky despierta, el cuartel se queda a oscuras y Yara sale sin un disparo.
+- **Cap. 11:** Párrafos 46-47: el vehículo aerodeslizador recibe el nombre de Teseo, «por el barco paradójico». Es el origen del nombre de la nave del cap. 1; el decorado usa el vehículo bajo la lona del taller de la torre.
+- **Cap. 11:** Marcus, Sara y Samuel no tienen modelo propio: civiles de la línea QS con tinte (propuesta).
+- **Cap. 11:** Los tramos jugables los lleva el jugador como el Hacedor. Ningún fallo cambia lo que pasa: la torre se acondiciona, nadie delata a Miguel y el Teseo arranca.
+- **Cap. 12:** El capítulo publicado no tiene líneas en blanco entre párrafos: cada línea es un párrafo (porLineas). La última, el índice del blog, se omite.
+- **Cap. 12:** El combate del asedio ya existe como modo propio de la torre (torre.html#asedio, combate por actuaciones): al terminar la película se ofrece jugarlo. La película no lo repite.
+- **Cap. 12:** Beky usa becky.glb; los soldados, soldado_prueba.glb con tinte corporativo (propuesta). Los edificios vecinos de los cables son las torres más cercanas a este y oeste, como en el asedio.
+- **Cap. 12:** La habilidad de la vibroespada (Arma CC Media) es propuesta: una katana recta de cerámica y fibra.
+- **Cap. 12:** Los tramos jugables los lleva el jugador como el Hacedor. Ningún fallo cambia lo que pasa: la nave se termina, la escalera cae y el Teseo queda listo.
+- **Cap. 13:** Cada línea del capítulo publicado es un párrafo (porLineas), como en el 12.
+- **Cap. 13:** El riff del ataque sónico es una pieza original: la canción que cita el capítulo solo aparece en el texto.
+- **Cap. 13:** El vuelo se rueda por fuera del Teseo, entre las torres de Oasis; la cabina no existe todavía. El desmayo es un fundido a negro.
+- **Cap. 13:** El bosque junto a la mansión es el borde del bosque del claro de aterrizaje de la finca; la nave militar reutiliza el transporte del cap. 7. Sara y Samuel, con tinte de uniforme federal (propuesta).
+- **Cap. 13:** Los tramos jugables los lleva el jugador como el Hacedor. Ningún fallo cambia lo que pasa: el Teseo queda escondido y listo para la operación.
+- **Cap. 14:** El palacio se rueda en palacio.html: el sector jugable de la ficha de producción (salón de gala con ventanal, vestíbulo, servicio, galería con aseos y custodia de cuatro celdas, dos cotas a 4,2 m). Medidas y distribución, propuesta.
+- **Cap. 14:** El regreso, las detenciones y la rampa se ruedan en el claro de la finca. La nave federal es un transporte compacto de cubierta única con rampa de popa (ficha de producción, propuesta); el último tramo termina con la rampa cerrándose.
+- **Cap. 14:** Vestuario de gala, camarero y seguridad por tinte sobre los modelos existentes (propuesta). Guardias y federales, soldado_prueba.glb con tinte; prisioneros e invitados, civiles de la línea QS.
+- **Cap. 14:** Los tramos jugables los lleva el jugador como el Hacedor. Ningún fallo cambia lo que pasa: las runas revientan las tuberías, los presos salen, el Teseo se los lleva y la rampa federal se cierra.

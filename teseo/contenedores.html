@@ -652,7 +652,7 @@ function ui(){ const z=zoneAt(px,pz), name=z?z[0]:'Oasis'; if(name!==lastZ){ las
   if(!act&&!UNDER&&!ROOFED&&!PLAT&&window.SENDA_TIENDA){ const t=TIENDAS.find(t=>Math.hypot(px-t.x,pz-t.z)<t.r); if(t){ txt='🛒 '+t.txt; act=()=>SENDA_TIENDA.abrir(t.id); } } /* los locales: se puede entrar a comprar */
   if(!act&&!UNDER&&!ROOFED&&!PLAT&&px>66.6&&px<73.4&&pz>38.2&&pz<41.2){ txt='🚌 Coger el aerobús'; act=()=>parada(); } /* la parada: menú de destinos de Oasis */
   ladAct=act; lad.style.display=act?'block':'none'; if(act) lad.textContent=txt; }
-const DESTINOS=[['Los arrabales',null,'Estás aquí'],['Central City',null,'Próximamente'],['El palacio flotante',null,'Próximamente · capítulo 14'],['La finca de Totovía','finca.html','A las afueras, en la selva'],['Las ruinas','ruinas.html','El Antiguo Oasis'],['El espaciopuerto',null,'Próximamente']];
+const DESTINOS=[['Los arrabales',null,'Estás aquí'],['Central City',null,'Próximamente'],['El palacio flotante','palacio.html','La gala sobre Oasis · capítulo 14'],['La finca de Totovía','finca.html','A las afueras, en la selva'],['Las ruinas','ruinas.html','El Antiguo Oasis'],['El espaciopuerto',null,'Próximamente']];
 function parada(){ let d=document.getElementById('parada'); if(!d){ d=document.createElement('div'); d.id='parada'; d.setAttribute('role','dialog'); d.setAttribute('aria-label','Destinos del aerobús');
   d.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:80;width:min(380px,calc(100% - 32px));background:rgba(14,18,22,.95);border:1px solid #ffb648;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px;color:#eef2f4;font:15px/1.4 Inter,sans-serif';
   d.innerHTML='<b style="font:600 22px Barlow Condensed,Inter,sans-serif;color:#ffb648">🚌 Aerobús de Oasis</b><span style="color:#9fb0bb;font-size:13px">Línea 4 · arrabales — Central — afueras</span>'+DESTINOS.map(([n,u,t],i)=>'<button type="button" data-i="'+i+'" '+(u?'':'disabled ')+'style="text-align:left;min-height:48px;padding:6px 12px;border-radius:8px;border:1px solid '+(u?'#ffb648':'#3a4450')+';background:rgba(14,18,22,.85);color:'+(u?'#ffe0a8':'#6f7d88')+';font:600 15px Inter,sans-serif;cursor:'+(u?'pointer':'default')+'">'+n+'<br><small style="font-weight:400;color:#9fb0bb">'+t+'</small></button>').join('')+'<button type="button" data-i="x" style="min-height:40px;border-radius:8px;border:1px solid #3a4450;background:transparent;color:#cfd8de;cursor:pointer">Seguir aquí</button>';
@@ -727,7 +727,7 @@ window.SENDA={estetica:()=>({
   const FIGS={hacedor:HAC,miguel_jr:MJ,isthar:IST,luis:LUIS,vendedor:VEN,agente:AGE};
   addEventListener('load',()=>setTimeout(()=>['baston','katana_oculta'].forEach(k=>{ const o=HAC.getObjectByName(k); if(o) o.visible=false; }),4000)); /* sin bastón ni katana en la ciudad */
   const an=(g,n,o)=>{ const d=g.userData.modelo; if(window.SENDA_MODELO&&d){ d.mixer.stopAllAction(); d.actual=null; SENDA_MODELO.anim(g,n,o); } };
-  const COMI=new THREE.Group(); COMI.visible=false; scene.add(COMI); { const t=document.createElement('canvas'); t.width=256; t.height=64; const g=t.getContext('2d'); g.fillStyle='#0a1830'; g.fillRect(0,0,256,64); g.fillStyle='#6fd3ff'; g.font='700 34px "Barlow Condensed",Inter,sans-serif'; g.textAlign='center'; g.fillText('COMISARÍA · DISTRITO 4',128,44);
+  const COMI=new THREE.Group(); COMI.visible=false; scene.add(COMI); window.__COMI=COMI; { const t=document.createElement('canvas'); t.width=256; t.height=64; const g=t.getContext('2d'); g.fillStyle='#0a1830'; g.fillRect(0,0,256,64); g.fillStyle='#6fd3ff'; g.font='700 34px "Barlow Condensed",Inter,sans-serif'; g.textAlign='center'; g.fillText('COMISARÍA · DISTRITO 4',128,44);
     const m=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(t)}); m.toneMapped=false; const s=new THREE.Mesh(new THREE.PlaneGeometry(3.2,0.8),m); s.position.set(24,3.4,40.95); s.rotation.y=Math.PI; COMI.add(s); const l=new THREE.PointLight(0x6fd3ff,0.9,7,2); l.position.set(24,3,40.2); COMI.add(l);
     const fr=new THREE.MeshBasicMaterial({color:0x3a6aff}); fr.toneMapped=false; const b=new THREE.Mesh(new THREE.BoxGeometry(0.4,0.12,0.12),fr); b.position.set(24,2.7,40.9); COMI.add(b); COMI.userData.baliza=b; } /* propuesta: la comisaría de barrio, al otro lado de la calle del bar */
   const COM=new THREE.Mesh(new THREE.BoxGeometry(0.07,0.12,0.015),new THREE.MeshBasicMaterial({color:0x7fe3ff})); COM.visible=false; scene.add(COM); /* el comunicador */
@@ -903,8 +903,40 @@ window.SENDA={estetica:()=>({
   };
   window.__C89={PRE,FIGS,APT,TRK};
 }
-window.SENDA_CAPITULOS=[{n:7,titulo:'Ruinas y sombras',url:'capitulos/cap_07.json',pagina:'finca.html'},{n:8,titulo:'El rescate',url:'capitulos/cap_08.json',pagina:'contenedores.html'},{n:9,titulo:'El taller del carnicero',url:'capitulos/cap_09.json',pagina:'contenedores.html'}];
-addEventListener('load',()=>{ if(/^#cap[789]@/.test(location.hash)){ note.style.display='none'; holdT=0; } }); /* llegando a mitad del cap. 7, la entrada del episodio 1 (Miguel ya esposado) no se muestra */
+{ /* ===== capítulo 10 (Raíces en Oasis I), lo que pasa en Oasis: el bar, la moto de Crix, la casa de Nadine, el cuartel de barrio (la comisaría del cap. 7) y el mercado; la finca lo suyo (escena_cap.js) ===== */
+  const montar=()=>{ const R=SENDA_ESCENA_CAP.R, C=window.__C89||{}, AX=-300, BARY=0.05, S8=0.05;
+    const ROTA=SENDA_ESCENA_CAP.moto({rota:true,lona:true}); ROTA.visible=false; scene.add(ROTA); ROTA.position.set(35,0,19.2); ROTA.rotation.y=Math.PI/2;
+    const MOTO=SENDA_ESCENA_CAP.moto({sidecar:true}); MOTO.visible=false; scene.add(MOTO); MOTO.position.set(46,0.15,29.1); MOTO.rotation.y=0;
+    let doblesBar=null;
+    const PRE={
+      cap10_la_oferta:{bar:1,cams:[[[27.6,1.5,21.8],[27,1.4,16.4]],[[25.2,1.4,17.4],[27,1.4,18.6]]],f:{hacedor:{de:[27,18.6],ry:Math.PI,an:'Idle_Loop'}}},
+      cap10_la_moto:{rota:1,cams:[[[35,1.6,25.6],[35,0.8,19.4]],[[34.6,1.2,21.4],[35.2,1,19.4]],[[35.4,1.4,17.2],[35,1.4,21]]],f:{crix:{de:[34.6,20.8],ry:R(34.6,20.8,35,19.2),an:'Idle_Talking_Loop'},hacedor:{de:[35.4,20.6],ry:R(35.4,20.6,35,19.2),an:'Interact'}}},
+      cap10_hogar:{moto:1,cams:[[[40,1.7,31.6],[50,1.3,30]],[[56,1.6,33],[46,1.2,29.6]]],f:{hacedor:{de:[44,31],a:[58,31.4],dur:0.9,an:'Idle_Loop'},nadine:{de:[44,31.8],a:[58,32.2],dur:0.9,an:'Idle_Loop'}}},
+      cap10_simple:{apt:1,oscuro:1,cams:[[[AX,1.6,-2.2],[AX-0.1,0.9,1.7]],[[AX+0.6,1.15,0.6],[AX-0.2,0.95,1.75]]],f:{hacedor:{de:[AX-0.4,1.75],y:S8,ry:0,an:'Sitting_Idle_Loop'},nadine:{de:[AX+0.3,1.75],y:S8,ry:-0.4,an:'Sitting_Talking_Loop'}}},
+      cap10_el_problema:{bar:1,cams:[[[27.6,1.5,21.8],[27,1.4,16.4]],[[29.6,1.4,17.6],[27,1.5,18.6]],[[25.2,1.4,17.4],[27,1.4,18.6]]],f:{hacedor:{de:[27,18.6],ry:Math.PI,an:'Idle_Loop'},nadine:{de:[28.2,18.8],ry:Math.PI*1.15,an:'Idle_Loop'}}},
+      cap10_el_plan:{bar:1,cams:[[[30,2.3,23.4],[30,0.8,25]],[[32.4,1.4,23.2],[29.6,1.3,25.4]],[[27.6,1.4,26.2],[30.2,1.2,24.6]]],f:{hacedor:{de:[29.2,23.8],ry:R(29.2,23.8,30,25),an:'Idle_Loop'},isthar:{de:[31,24],ry:R(31,24,30,25),an:'Idle_Talking_Loop'},miguel_jr:{de:[31.2,26.2],ry:R(31.2,26.2,30,25),an:'Idle_Loop'},luis:{de:[28.8,25.8],ry:R(28.8,25.8,30,25),an:'idle'}}},
+      cap10_el_cuartel:{comi:1,jug:[22.2,34.6,Math.PI*0.95],f:{miguel_jr:{de:[25.6,39.4],ry:Math.PI,an:'Crouch_Idle_Loop'},nadine:{de:[24.6,39.6],ry:Math.PI,an:'Crouch_Idle_Loop'}}},
+      cap10_la_evacuacion:{comi:1,cams:[[[18,1.7,32.6],[24,1.3,39.6]],[[12,1.6,34.4],[20,1.2,36]]],f:{nadine:{de:[24.4,39.8],a:[12,33],ra:'Jog_Fwd_Loop',dur:0.7,an:'Idle_Loop'},yara:{de:[24.2,40.4],a:[12.6,33.8],tras:0.05,ra:'Jog_Fwd_Loop',dur:0.7,an:'Idle_Loop'},miguel_jr:{de:[25.2,40.2],a:[13.4,34.4],tras:0.1,ra:'Jog_Fwd_Loop',dur:0.7,an:'Idle_Loop'}}},
+      cap10_yara:{bar:1,cams:[[[25.6,1.4,23.4],[22.9,1.1,25]],[[22.2,1.25,24.2],[23.3,1.15,25]],[[24.6,1.25,25.6],[22.3,1.15,25]]],f:{yara:{de:[21.75,25],y:BARY,ry:-Math.PI/2,an:'Sitting_Talking_Loop'},hacedor:{de:[23.25,25],y:BARY,ry:Math.PI/2,an:'Sitting_Idle_Loop'},miguel_jr:{de:[24.4,23.6],ry:R(24.4,23.6,22.5,25),an:'Idle_Loop'},nadine:{de:[22.4,23.4],ry:R(22.4,23.4,22.5,25),an:'Idle_Loop'}}},
+      cap10_pequenos_trabajos:{cams:[[[50,1.8,34],[62,1.3,38]],[[70,1.6,33],[60,1.3,36]]],f:{hacedor:{de:[52,34.2],a:[70,34.6],dur:0.95,an:'Idle_Loop'},miguel_jr:{de:[52.4,35],a:[70.4,35.4],dur:0.95,an:'Idle_Loop'}}},
+      cap10_mas_capaz:{apt:1,oscuro:1,cams:[[[AX+0.4,1.3,-0.4],[AX-0.1,1.05,1.75]],[[AX,1.6,-2.2],[AX-0.1,0.9,1.7]]],f:{hacedor:{de:[AX-0.4,1.75],y:S8,ry:0,an:'Sitting_Idle_Loop'},nadine:{de:[AX+0.3,1.75],y:S8,ry:-0.4,an:'Sitting_Idle_Loop'}}}
+    };
+    SENDA_ESCENA_CAP({ids:/^cap10_/,scene,cam,PRE,suelo:(x,z)=>ACERA(x,z),
+      figs:{hacedor:['modelos/hacedor_oasis.glb',1.87,{cojea:true,ocultar:['katana_oculta']}],nadine:['modelos/nadine.glb',1.724,{ocultar:['arma']}],crix:['modelos/crix.glb',1.78],miguel_jr:['modelos/miguel_jr.glb',1.79],isthar:['modelos/isthar.glb',1.67],luis:['modelos/robogato.glb',1.15],
+        yara:['modelos/civil_mujer_1.glb',1.68,{tinte:{piel:0xc89a70,ropa:0x2a3a2a,ropa2:0x1e1e24,pelo:0x1a1410,calzado:0x1a1a1a}}]},
+      jugar:p=>{ px=p.jug[0]; pz=p.jug[1]; yaw=p.jug[2]; pitch=-0.03; },
+      otraPagina:tr=>/^cap10_/.test(tr.id)?((tr.lugar&&tr.lugar.recorrido)==='finca'?'finca.html':null):undefined,
+      extra:{preparar(p){ note.style.display='none'; ROOFED=false; if(!doblesBar) doblesBar=[HACEDOR.visible,NADINE.visible]; HACEDOR.visible=false; NADINE.visible=false;
+          if(C.APT){ C.APT.visible=!!p.apt; if(p.apt){ C.APT.userData.lamp.intensity=p.oscuro?0.35:1.2; C.APT.userData.lamp.color.set(0xffb070); } }
+          ROTA.visible=!!p.rota; MOTO.visible=!!p.moto; if(window.__COMI) __COMI.visible=!!p.comi; },
+        tick(p,dt,t){ if(p.comi&&window.__COMI) __COMI.userData.baliza.material.color.setHex(Math.sin(t*6)>0?0x3a6aff:0xff3a4a); },
+        limpiar(){ if(doblesBar){ HACEDOR.visible=doblesBar[0]; NADINE.visible=doblesBar[1]; doblesBar=null; } if(C.APT) C.APT.visible=false; ROTA.visible=MOTO.visible=false; if(window.__COMI) __COMI.visible=false; }},
+      alTerminar:c=>{ if(c&&c.capitulo===10&&window.SENDA_AVENTURA){ SENDA_AVENTURA.aviso('Las antenas: el capítulo 11 sigue en la torre'); return true; } return false; }});
+ 
+  }; const esp=setInterval(()=>{ if(!window.SENDA_ESCENA_CAP) return; clearInterval(esp); try{ montar(); }catch(e){ console.error("escena_cap",e); } },40); /* carga.js puede ejecutar este script antes o después que escena_cap.js */
+}
+window.SENDA_CAPITULOS=[{n:7,titulo:'Ruinas y sombras',url:'capitulos/cap_07.json',pagina:'finca.html'},{n:8,titulo:'El rescate',url:'capitulos/cap_08.json',pagina:'contenedores.html'},{n:9,titulo:'El taller del carnicero',url:'capitulos/cap_09.json',pagina:'contenedores.html'},{n:10,titulo:'Raíces en Oasis (I)',url:'capitulos/cap_10.json',pagina:'finca.html'}];
+addEventListener('load',()=>{ if(/^#cap([789]|1\d)@/.test(location.hash)){ note.style.display='none'; holdT=0; } }); /* llegando a mitad del cap. 7, la entrada del episodio 1 (Miguel ya esposado) no se muestra */
 window.__C={fase(st,under){ ST=st; UNDER=!!under; }, set(x,z,y,p){ px=x; pz=z; if(y!=null) yaw=y; if(p!=null) pitch=p; }, get s(){ return {px,pz,yaw,EP,ST,VIT,ROOFED,UNDER,chase,van:VAN.position.x}; }, act:()=>ladAct&&ladAct(), get lad(){ return lad.style.display==='block'?lad.textContent:''; }, ep:startEp, get obj(){ return bag.textContent; }};
 window.__C.plat=i=>{ PLAT=i==null?null:PASAS[i].plat; }; /* prueba: subir a la pasarela i */
 /* ===== Oasis, los arrabales: comercios de verdad (props/comercios.glb), coches voladores, aerobús y peatones en las pasarelas =====
@@ -1023,6 +1055,6 @@ window.__C.plat=i=>{ PLAT=i==null?null:PASAS[i].plat; }; /* prueba: subir a la p
 <script src="vineta.js"></script>
 <script src="reglas/reglas.js"></script>
 <script src="aventura.js"></script>
-<script src="pelicula.js"></script>
+<script src="pelicula.js"></script><script src="escena_cap.js"></script>
 </body>
 </html>

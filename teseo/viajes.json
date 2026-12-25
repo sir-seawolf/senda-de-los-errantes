@@ -21,7 +21,7 @@
     {
       "id": "oasis",
       "nombre": "Oasis",
-      "epoca": "caps. 5–13",
+      "epoca": "caps. 5–14",
       "texto": "Donde empezó todo: la jungla, la mansión de Totovía y la capital, Oasis.",
       "destinos": [
         {
@@ -37,7 +37,7 @@
           "id": "finca",
           "tipo": "zona",
           "nombre": "La finca de Totovía",
-          "caps": "5, 6, 10, 11, 13",
+          "caps": "5, 6, 10, 11, 13, 14",
           "url": "finca.html",
           "estado": "disponible",
           "texto": "La mansión victoriana en el claro, la casita de servicio, el taller donde nació Becky y la cuadra de Orange y Flash."
@@ -55,7 +55,7 @@
           "id": "contenedores",
           "tipo": "zona",
           "nombre": "Oasis: el rescate y el taller del carnicero",
-          "caps": "8, 9",
+          "caps": "8, 9, 10",
           "url": "contenedores.html",
           "estado": "disponible",
           "texto": "Lluvia y neón en la capital. Dos episodios: el rescate de Miguel con runas de azúcar y el taller del carnicero, donde aparece Kais."
@@ -73,7 +73,7 @@
           "id": "torre",
           "tipo": "zona",
           "nombre": "Oasis: la zona de contenedores (la torre)",
-          "caps": "11",
+          "caps": "11, 12, 13",
           "url": "torre.html",
           "estado": "disponible",
           "texto": "El suburbio vertical de contenedores apilados alrededor de la vieja torre de comunicaciones: vuestra casa, la caseta de Isthar y el taller donde nació el Teseo."
@@ -93,7 +93,7 @@
           "nombre": "El palacio flotante",
           "caps": "14",
           "url": "palacio.html",
-          "estado": "pronto",
+          "estado": "disponible",
           "texto": "Sobre Central City: la gala, los pasillos de servicio y la custodia del palacio que flota encima de Oasis."
         },
         {

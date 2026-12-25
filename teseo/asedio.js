@@ -319,7 +319,7 @@
       const cp=new V3(14,YR+6+tk*1.2,18+tk*0.8); cam.position.copy(cp); cam.lookAt(SH.position.x*0.6+4*0.4,SH.position.y-2,SH.position.z*0.6); cam.position.x+=(R()-0.5)*0.15*Math.max(0,4-tk); cam.position.y+=(R()-0.5)*0.15*Math.max(0,4-tk);
       if(tk>8.5) ov.style.background='#000', ov.style.opacity=Math.min(1,(tk-8.5)/1.5)+0.001;
       if(tk>10.2&&!SH.userData.card){ SH.userData.card=1; window.SFX&&SFX.engine&&SFX.engine(0); sendaEv('combate','asedio',{fase:'fin'});
-        card('Desperté con el olor a tierra húmeda','Subisteis tanto que el aire se escapó por las rendijas del Teseo y os desmayasteis. Miguel, con su casco de piloto federal, os llevó hasta el bosque junto a la finca. Estáis vivos, todos. Y Totovía os espera… de uniforme.',[['Ir a la finca',()=>location.href='finca.html#despertar'],['Repetir el asedio',()=>location.reload()]]); } }
+        card('Desperté con el olor a tierra húmeda','Subisteis tanto que el aire se escapó por las rendijas del Teseo y os desmayasteis. Miguel, con su casco de piloto federal, os llevó hasta el bosque junto a la finca. Estáis vivos, todos. Y Totovía os espera… de uniforme.',[['Seguir el capítulo 13 en el bosque',()=>{ try{ sessionStorage.setItem('sendaPeli',JSON.stringify({url:'capitulos/cap_13.json',i:7,comoPeli:false,n:13})); }catch(e){} location.href='finca.html#cap13@7'; }],['Ir a la finca',()=>location.href='finca.html#despertar'],['Repetir el asedio',()=>location.reload()]]); } }
     // marcador
     if(CB) CB.tick(dt);
     const mm=Math.floor(t/60), ss=Math.floor(t%60);

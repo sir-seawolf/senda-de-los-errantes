@@ -22,7 +22,7 @@
     .then(j=>(j.modelos||[]).some(m=>url.endsWith('/'+(m.archivo||m))));
   function cargar(url,ms){ if(cache[url]) return cache[url];
     return cache[url]=enIndice(url).then(si=>!si?null:Promise.race([ Promise.all([cargarLibs(),cargarMeshopt()]).then(([,dec])=>new Promise((ok,ko)=>{ const L=new THREE.GLTFLoader(); if(dec&&L.setMeshoptDecoder) L.setMeshoptDecoder(dec); L.load(url,ok,undefined,ko); })), new Promise(ok=>setTimeout(()=>ok(null),ms||4000)) ])
-      ).then(g=>g||null).catch(e=>{ console.info('Modelo opcional no disponible, sigo con la figura sencilla:',url); return null; }); }
+      ).then(g=>{ if(!g) delete cache[url]; return g||null; }).catch(e=>{ delete cache[url]; console.info('Modelo opcional no disponible, sigo con la figura sencilla:',url); return null; }); } /* lo que no llega no se guarda: un reintento vuelve a pedirlo */
   function bucle(){ if(reloj) return; reloj=new THREE.Clock(); const f=()=>{ const dt=Math.min(0.05,reloj.getDelta()); vivos.forEach(v=>{ let o=v.m; while(o){ if(!o.visible) return; o=o.parent; } /* oculto (en su casa, tras una puerta, otra cubierta): no se anima; su lógica sigue en la página (D11) */ v.mixer.update(dt); if(v.mira) mirarPaso(v,dt); }); requestAnimationFrame(f); }; requestAnimationFrame(f); }
   /* mirar(G, objetivo|null, {max, vel}): la cabeza (y algo el cuello) se vuelve hacia un Object3D, un Vector3 o una función que lo da; se suma a la animación
      después del mezclador, con límite de giro y entrada/salida suaves. Solo presentación: no mueve la figura ni toca la lógica. null = deja de mirar. */

@@ -1,0 +1,89 @@
+/* escena_cap.js — puesta en escena común de los capítulos-aventura (pelicula.js) para las páginas del Teseo.
+   Lo que cada página aporta: sus figuras, sus planos (PRE) y cómo se coloca al jugador. Lo que pone este módulo:
+   figuras GLB (modelos.js), cámaras que se cortan cada pocos segundos, rutas a pie, posturas que se reponen si la
+   biblioteca de animaciones llega tarde, objetos que se mueven con los personajes (un camión, una moto) y el reparto
+   con la escena que ya hubiera (otra página o capítulos anteriores). Interno, no es contrato.
+
+   SENDA_ESCENA_CAP({ ids:/^cap1[01]_/, figs:{hacedor:['modelos/hacedor_oasis.glb',1.87,{cojea:true}]…}, PRE,
+     scene, cam, suelo:(x,z)=>y, jugar:(p)=>void, extra:{preparar(p,tr), tick(p,dt,t,tr,D), limpiar()},
+     alTerminar:(cap)=>bool, otraPagina:(tr)=>url|null })
+   También: SENDA_ESCENA_CAP.R (mirar hacia un punto), .moto (la moto del Hacedor), .teseo (el Teseo de contenedores) y .beky (becky.glb).
+   PRE[id] = { cams:[[[x,y,z],[x,y,z]],…], corte:7, jug:[x,z,yaw,…], f:{ quien:{de:[x,z], a:[x,z], y, ry, an, ra, tras, dur, mv} },
+               movil:{obj, de:[x,z], v:[vx,vz]} } */
+(function(){
+  const T=window.THREE; if(!T) return;
+  const alCargar=fn=>{ if(document.readyState==='complete') setTimeout(fn,0); else addEventListener('load',fn); }; /* la página puede montar su escena después del load */
+  window.SENDA_ESCENA_CAP=function(cfg){
+    const E0=window.SENDA_ESCENA||{}, scene=cfg.scene, cam=cfg.cam, suelo=cfg.suelo||(()=>0), X=cfg.extra||{};
+    const mio=tr=>!!tr&&cfg.ids.test(tr.id);
+    alCargar(()=>{ if(window.SENDA_MODELO&&SENDA_MODELO.biblioteca) SENDA_MODELO.biblioteca('modelos/anim_teseo.glb'); });
+    const FIGS={};
+    Object.entries(cfg.figs||{}).forEach(([k,[url,alt,o]])=>{ o=o||{}; const g=new T.Group(); g.visible=false; scene.add(g); g.userData.ok=false; g.userData.alt=alt; if(o.cojea) g.userData.cojea=true; FIGS[k]=g;
+      const pon=(ms,otra)=>SENDA_MODELO.poner(url,[g],{altura:alt,anim:'idle',ms}).then(ok=>{ g.userData.ok=!!ok; if(!ok){ if(otra) setTimeout(()=>pon(90000,false),2000); return; } /* un reintento, con más margen, si la red va lenta */
+        (o.ocultar||[]).forEach(n=>{ const q=g.getObjectByName(n); if(q) q.visible=false; }); if(o.tinte&&SENDA_MODELO.tinte) SENDA_MODELO.tinte(g,o.tinte); if(o.ojos&&SENDA_MODELO.ojos) SENDA_MODELO.ojos(g,true); if(o.listo) o.listo(g); }); alCargar(()=>{ if(window.SENDA_MODELO) pon(30000,true); }); });
+    const an=(g,n,o)=>{ const d=g.userData.modelo; if(window.SENDA_MODELO&&d){ d.mixer.stopAllAction(); d.actual=null; SENDA_MODELO.anim(g,n,o); } };
+    let P=null, camK=-1;
+    function ponerCam(k,off){ const c=P.cams[k]; cam.position.set(c[0][0]+off[0],c[0][1],c[0][2]+off[1]); cam.lookAt(c[1][0]+off[0],c[1][1],c[1][2]+off[1]); }
+    function limpiar(){ Object.values(FIGS).forEach(g=>g.visible=false); try{ X.limpiar&&X.limpiar(); }catch(e){ console.warn('escena',e); } }
+    function preparar(tr,cap,o){ const p=cfg.PRE[tr.id]||null; if(E0.salir&&!P) try{ E0.salir(); }catch(e){} limpiar(); P=p; camK=-1; if(!p) return;
+      p._re=0; try{ X.preparar&&X.preparar(p,tr,cap,o); }catch(e){ console.warn('escena',e); }
+      if(p.movil){ p.movil.obj.visible=true; p.movil.obj.position.x=p.movil.de[0]; p.movil.obj.position.z=p.movil.de[1]; }
+      Object.entries(p.f||{}).forEach(([k,m])=>{ const g=FIGS[k]; if(!g) return; g.visible=g.userData.ok; delete m._r; delete m._fin; g.position.set(m.de[0],m.y!=null?m.y:suelo(m.de[0],m.de[1]),m.de[1]);
+        g.rotation.y=m.ry!=null?m.ry:m.a?R(m.de[0],m.de[1],m.a[0],m.a[1]):0; an(g,m.a&&!m.tras?(m.ra||(m.an==='idle'?'walk':'Walk_Loop')):(m.an||'Idle_Loop')); });
+      if(p.jug){ window.__peliCam=false; cfg.jugar(p); return; }
+      window.__peliCam=true; if(p.cams) ponerCam(0,[0,0]); }
+    function tick(dt,t,tr){ const p=P; if(!p) return; const D=tr.duracionS||30, mv=p.movil, off=mv?[mv.v[0]*t,mv.v[1]*t]:[0,0];
+      if(p.cams&&!p.jug){ const k=Math.floor(t/(p.corte||7))%p.cams.length; if(k!==camK||mv){ camK=k; ponerCam(k,off); } }
+      if(mv){ mv.obj.position.x=mv.de[0]+off[0]; mv.obj.position.z=mv.de[1]+off[1]; }
+      if((p._re+=dt)>1){ p._re=0; Object.entries(p.f||{}).forEach(([k,m])=>{ const g=FIGS[k], d=g&&g.userData.modelo; if(!d||(m.a&&!m._fin&&!(m.tras&&t<D*m.tras))) return; const w=m.an||'Idle_Loop'; if(d.actual!==w||(/[A-Z]/.test(w)&&!d.acc[w])){ d.actual=null; SENDA_MODELO.anim(g,w); } }); }
+      Object.entries(p.f||{}).forEach(([k,m])=>{ const g=FIGS[k]; if(!g) return; if(m.mv){ g.position.x=m.de[0]+off[0]; g.position.z=m.de[1]+off[1]; return; } if(!m.a||!window.SENDA_MODELO||!SENDA_MODELO.ruta) return; if(m.tras&&t<D*m.tras) return;
+        if(!m._r) m._r=SENDA_MODELO.ruta(g,[m.de,m.a],{duracion:D*(m.dur||0.65),anim:m.ra||(m.an==='idle'?'walk':'Walk_Loop'),altura:g.userData.alt,y:m.y!=null?(()=>m.y):suelo});
+        if(m._r.paso(dt)&&!m._fin){ m._fin=1; an(g,m.an||'Idle_Loop'); } });
+      try{ X.tick&&X.tick(p,dt,t,tr,D); }catch(e){} }
+    const S={
+      otraPagina(tr){ if(cfg.otraPagina){ const u=cfg.otraPagina(tr); if(u!==undefined) return u; } return mio(tr)?null:(E0.otraPagina?E0.otraPagina(tr):null); },
+      preparar(tr,cap,o){ if(mio(tr)) return preparar(tr,cap,o); if(P){ P=null; limpiar(); } return E0.preparar&&E0.preparar(tr,cap,o); },
+      tick(dt,t,tr){ return mio(tr)?tick(dt,t,tr):(E0.tick&&E0.tick(dt,t,tr)); },
+      diana(v){ if(!P) return E0.diana?E0.diana(v):null; if(v.personaje){ const g=FIGS[v.personaje]; if(!g||!g.visible) return null; return {x:g.position.x,y:g.position.y,z:g.position.z,ry:g.rotation.y,alto:g.userData.alt*0.9}; } return null; },
+      ocluye(){ return false; },
+      camara(p,m){ window.__peliCam=true; cam.position.set(p[0],p[1],p[2]); cam.lookAt(m[0],m[1],m[2]); },
+      posCamara(){ return cam.position.toArray(); },
+      anim(q,n){ if(!P) return E0.anim&&E0.anim(q,n); const g=FIGS[q]; if(!g||!g.visible||/Walk|Jog|Sprint/.test(n)) return; const m=P.f&&P.f[q]; if(m&&(m.a||m.mv)&&!m._fin) return; an(g,n); },
+      alTerminar(c){ if(cfg.alTerminar&&cfg.alTerminar(c)) return; return E0.alTerminar&&E0.alTerminar(c); },
+      salir(){ if(P){ P=null; limpiar(); } window.__peliCam=false; E0.salir&&E0.salir(); }
+    };
+    S.FIGS=FIGS; S.PRE=cfg.PRE; window.SENDA_ESCENA=S; return S; };
+  /* mirar desde (x,z) hacia (tx,tz): rotation.y de una figura (miran a −Z con ry=0) */
+  function R(x,z,tx,tz){ return Math.atan2(-(tx-x),-(tz-z)); }
+  window.SENDA_ESCENA_CAP.R=R;
+  /* la moto del Hacedor (caps. 10-14): la de Crix, reparada; patines de sustentación, panel de Beky (userData.panel) y sidecar (userData.sidecar) */
+  window.SENDA_ESCENA_CAP.moto=function(o){ o=o||{}; const g=new T.Group(), M=(c,m,r)=>new T.MeshStandardMaterial({color:c,metalness:m==null?0.6:m,roughness:r==null?0.4:r}), a=(ge,mt,x,y,z,rx,ry,rz,par)=>{ const q=new T.Mesh(ge,mt); q.position.set(x,y,z); q.rotation.set(rx||0,ry||0,rz||0); (par||g).add(q); return q; };
+    const casco=M(o.rota?0x5a3a2a:0x8a2a22,0.55,o.rota?0.8:0.35), oscuro=M(0x1e2024,0.5,0.5), cromo=M(0xc8ccd0,0.9,0.2), luz=new T.MeshBasicMaterial({color:0x6fd3ff}); luz.toneMapped=false;
+    const cuerpo=a(new T.CylinderGeometry(0.28,0.22,1.7,12),casco,0,0.75,0,0,0,Math.PI/2); cuerpo.scale.set(1,1,0.75);
+    a(new T.SphereGeometry(0.3,12,10),casco,0.85,0.82,0).scale.set(1.1,0.75,0.75); a(new T.BoxGeometry(0.75,0.1,0.34),oscuro,-0.25,1.02,0); /* asiento */
+    a(new T.CylinderGeometry(0.025,0.025,0.7,8),cromo,0.75,1.12,0,Math.PI/2); a(new T.CylinderGeometry(0.03,0.03,0.3,8),cromo,0.72,0.98,0,0,0,0.4);
+    [[0.55,0],[-0.55,0]].forEach(([x])=>{ const p=a(new T.CylinderGeometry(0.26,0.3,0.12,16),oscuro,x,0.32,0); a(new T.CylinderGeometry(0.2,0.2,0.02,16),luz,x,0.25,0); });
+    const panel=a(new T.BoxGeometry(0.16,0.09,0.2),luz,0.9,1.05,0,0,0,-0.5); g.userData.panel=panel;
+    if(o.rota){ panel.visible=false; a(new T.BoxGeometry(0.5,0.05,0.4),M(0x3a3430,0.2,0.9),0.2,0.62,0.25,0.4,0,0.3); }
+    const sc=new T.Group(); sc.position.set(0,0,0.78); g.add(sc); a(new T.SphereGeometry(0.42,14,10,0,Math.PI*2,0,Math.PI/2),casco,0,0.55,0,Math.PI,0,0,sc).scale.set(1.5,0.8,0.85); a(new T.BoxGeometry(0.5,0.08,0.4),oscuro,-0.1,0.6,0,0,0,0,sc); a(new T.CylinderGeometry(0.2,0.24,0.1,14),oscuro,0,0.3,0,0,0,0,sc); a(new T.BoxGeometry(0.06,0.06,0.6),cromo,0,0.5,-0.42,0,0,0,sc);
+    sc.visible=!!o.sidecar; g.userData.sidecar=sc;
+    if(o.lona){ const l=a(new T.BoxGeometry(2.1,0.9,0.9),M(0x3a4a3a,0,0.95),0.1,0.62,0); l.scale.y=1; g.userData.lona=l; }
+    return g; };
+  /* el Teseo de los caps. 12-14: dos contenedores soldados, medio contenedor de cabina, cúpula y cuatro toberas vectoriales; morro hacia −x (como asedio.js).
+     o.cont: materiales de chapa de la página (la torre pasa los suyos). userData.toberas: discos que se encienden. */
+  window.SENDA_ESCENA_CAP.teseo=function(o){ o=o||{}; const g=new T.Group(), MS=(c,me,ro)=>new T.MeshStandardMaterial({color:c,metalness:me,roughness:ro}), MB=(c,x)=>{ const m=new T.MeshBasicMaterial(Object.assign({color:c},x||{})); m.toneMapped=false; return m; },
+      a=(ge,mt,x,y,z,rx,ry,rz)=>{ const q=new T.Mesh(ge,mt); q.position.set(x,y,z); q.rotation.set(rx||0,ry||0,rz||0); g.add(q); return q; };
+    const MC=o.cont||[MS(0x6a3a22,0.4,0.7),MS(0x2a3a4a,0.5,0.55),MS(0x5a5a48,0.5,0.6),MS(0x3c4046,0.7,0.45)], sold=MB(0xff8a3a,{transparent:true,opacity:0.85}), dk=MS(0x1a1c20,0.6,0.5), TOB=[];
+    a(new T.BoxGeometry(6,2.45,2.4),MC[0%MC.length],0.5,1.62,-1.22); a(new T.BoxGeometry(6,2.45,2.4),MC[1%MC.length],0.5,1.62,1.22);
+    a(new T.BoxGeometry(2,0.8,2.4),MC[3%MC.length],-3.5,0.85,0); a(new T.BoxGeometry(1.7,0.7,2.1),MB(0x9fd8ff,{transparent:true,opacity:0.55}),-3.4,1.55,0,0,0,-0.35);
+    [[-2.4,1],[3.2,1],[-2.4,-1],[3.2,-1]].forEach(([x,s])=>a(new T.CylinderGeometry(0.08,0.12,0.9,6),dk,x,0.45,s*2.2));
+    [-2.5,0.5,3.5].forEach(x=>a(new T.BoxGeometry(0.06,0.05,4.9),sold,x,2.86,0));
+    [[0.9,1],[2.3,1],[0.9,-1],[2.3,-1]].forEach(([y,s])=>{ a(new T.CylinderGeometry(0.42,0.5,0.7,14),dk,3.75,y,s*2.05,0,0,Math.PI/2); TOB.push(a(new T.CircleGeometry(0.36,14),MB(0x3a6aff),4.11,y,s*2.05,0,Math.PI/2,0)); });
+    g.userData.toberas=TOB; return g; };
+  /* Beky (caps. 12-14): el triciclo de propulsores vectoriales, modelos/becky.glb; mientras carga (o si falla), una silueta. userData.luces: los propulsores */
+  window.SENDA_ESCENA_CAP.beky=function(){ const g=new T.Group(), L=[], MB=c=>{ const m=new T.MeshBasicMaterial({color:c}); m.toneMapped=false; return m; };
+    const sil=new T.Mesh(new T.BoxGeometry(1.8,0.6,0.8),new T.MeshStandardMaterial({color:0x5a4a3a,metalness:0.6,roughness:0.5})); sil.position.y=0.2; g.add(sil);
+    [[-0.7,0],[0.6,0.45],[0.6,-0.45]].forEach(([x,z])=>{ const q=new T.Mesh(new T.CircleGeometry(0.2,12),MB(0x6fd3ff)); q.position.set(x,-0.12,z); q.rotation.x=Math.PI/2; g.add(q); L.push(q); });
+    const carga=n=>{ if(!window.SENDA_MODELO||!SENDA_MODELO.cargar){ if(n<60) setTimeout(()=>carga(n+1),500); return; } SENDA_MODELO.cargar('modelos/becky.glb',20000).then(r=>{ if(!r) return; const m=r.scene.clone(true); m.rotation.y=-Math.PI/2; m.position.y=-0.48; g.add(m); sil.visible=false; }).catch(()=>{}); };
+    alCargar(()=>carga(0)); g.userData.luces=L; return g; };
+})();

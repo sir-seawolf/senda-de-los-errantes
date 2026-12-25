@@ -334,7 +334,9 @@
       "capitulos": [
         5,
         6,
-        7
+        7,
+        13,
+        14
       ],
       "mundo": "oasis",
       "url": "finca.html",
@@ -481,6 +483,26 @@
               "cita": "una nave descendió en el claro cerca de la mansión"
             }
           ]
+        },
+        {
+          "nombre": "El bosque junto a la mansión",
+          "propuesta": true,
+          "citas": [
+            {
+              "capitulo": 13,
+              "cita": "Estábamos en el bosque. Cerca de la mansión de Totovía"
+            }
+          ]
+        },
+        {
+          "nombre": "La nave federal",
+          "propuesta": true,
+          "citas": [
+            {
+              "capitulo": 14,
+              "cita": "Una nave federal en el centro del claro, su rampa descendida"
+            }
+          ]
         }
       ],
       "objetos": [
@@ -505,6 +527,71 @@
         "aerodeslizador a medio montar (cap. 7)",
         "nave de transporte en el claro (cap. 7)"
       ]
+    },
+    "palacio": {
+      "nombre": "El palacio flotante de Oasis",
+      "capitulos": [
+        14
+      ],
+      "mundo": "oasis",
+      "url": "palacio.html",
+      "nota": "palacio.html: sector jugable de 44 × 28 m en dos cotas (ficha de producción JUEGO_QS/docs/webxr/PALACIO_OASIS_FICHA_PRODUCCION.md). El resto del edificio no se recorre.",
+      "salas": [
+        {
+          "nombre": "El ventanal",
+          "citas": [
+            {
+              "capitulo": 14,
+              "cita": "El reflejo de esas explosiones de color danzaba en el cristal frente a nosotros"
+            }
+          ]
+        },
+        {
+          "nombre": "El salón de gala",
+          "citas": [
+            {
+              "capitulo": 14,
+              "cita": "Las copas brillaban bajo las luces tenues del salón"
+            }
+          ]
+        },
+        {
+          "nombre": "Los aseos",
+          "citas": [
+            {
+              "capitulo": 14,
+              "cita": "Me dirigí a los baños"
+            }
+          ]
+        },
+        {
+          "nombre": "Los túneles de servicio",
+          "citas": [
+            {
+              "capitulo": 14,
+              "cita": "Los túneles de servicio eran estrechos"
+            }
+          ]
+        },
+        {
+          "nombre": "La custodia",
+          "citas": [
+            {
+              "capitulo": 14,
+              "cita": "No había muros sólidos, solo campos de fuerza brillando con luz azulada en los marcos de cada celda"
+            }
+          ]
+        }
+      ],
+      "objetos": [
+        "copas de vino azulado y licor carmesí",
+        "cisternas de los aseos",
+        "cámaras con forma de ojo",
+        "ascensores con luces de alarma rojas",
+        "campos de fuerza azules",
+        "el ventanal panorámico"
+      ],
+      "clima": "noche de gala; fuegos artificiales a la altura del ventanal"
     },
     "ruinas": {
       "nombre": "Antiguo Oasis: las ruinas y los búnkeres",
@@ -600,6 +687,71 @@
         "cráter humeante (cap. 7)"
       ],
       "clima": "día nublado en la exploración; noche cerrada en el asalto al búnker"
+    },
+    "torre": {
+      "nombre": "Oasis, la torre de contenedores",
+      "capitulos": [
+        11,
+        12,
+        13
+      ],
+      "mundo": "oasis",
+      "url": "torre.html",
+      "nota": "torre.html: la plataforma de los niveles altos, la pila de contenedores con la azotea y la caseta, el taller y el mercado. El asedio (caps. 12-13) es torre.html#asedio.",
+      "salas": [
+        {
+          "nombre": "La azotea",
+          "citas": [
+            {
+              "capitulo": 11,
+              "cita": "La caseta de control estaba en lo alto de la torre principal"
+            }
+          ]
+        },
+        {
+          "nombre": "La caseta de control",
+          "citas": [
+            {
+              "capitulo": 11,
+              "cita": "accesible solo por una escalera externa"
+            }
+          ]
+        },
+        {
+          "nombre": "El mercado de la plataforma",
+          "citas": [
+            {
+              "capitulo": 11,
+              "cita": "Estábamos en uno de los mercados de nivel medio"
+            }
+          ]
+        },
+        {
+          "nombre": "El taller",
+          "citas": [
+            {
+              "capitulo": 11,
+              "cita": "mientras trabajaba en los últimos ajustes del vehículo"
+            }
+          ]
+        },
+        {
+          "nombre": "El hangar de la azotea",
+          "propuesta": true,
+          "citas": [
+            {
+              "capitulo": 12,
+              "cita": "el hangar improvisado que habíamos construido en la parte superior de la torre"
+            }
+          ]
+        }
+      ],
+      "objetos": [
+        "la vieja antena",
+        "el vehículo bajo la lona",
+        "equipos de comunicación de la caseta"
+      ],
+      "clima": "atardecer con bruma cálida; noche en el asedio"
     },
     "contenedores": {
       "nombre": "Oasis, la capital",

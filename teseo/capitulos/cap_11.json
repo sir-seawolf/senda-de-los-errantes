@@ -1,0 +1,1447 @@
+{
+  "formato": 1,
+  "capitulo": 11,
+  "titulo": "Raíces en Oasis (II)",
+  "arco": "I — El Zippo, la Distorsión y el Despertar",
+  "url": "https://elpeciodeseawolf.blogspot.com/2025/11/raices-en-oasis-parte-ii.html",
+  "fuente": "BlogCapitulos/cap_11_Raices_en_Oasis_-_Parte_II.md",
+  "resumen": "En los niveles superiores de Oasis encuentran unas antenas de comunicación anteriores al control corporativo y convierten la torre en su base. En el mercado, Marcus, Sara y Samuel, antiguos compañeros de Isthar, la reconocen: la daban por muerta. No la delatan. Meses después, el vehículo aerodeslizador cobra vida y el Hacedor lo llama Teseo. Esa noche, treinta y dos corporativos de élite rodean la torre.",
+  "recorrido": {
+    "mundo": "oasis",
+    "destino": "torre",
+    "url": "torre.html"
+  },
+  "modo": "mixto",
+  "tiempoAventura": {
+    "cantidad": 6,
+    "unidad": "semanas"
+  },
+  "personajes": [
+    {
+      "id": "hacedor",
+      "nombre": "el Hacedor (Adrián Seawolf)",
+      "rol": "narrador",
+      "jugable": true,
+      "nota": "En los tramos jugables lo lleva el jugador con su ficha del QS (propuesta)."
+    },
+    {
+      "id": "luis",
+      "nombre": "Luis",
+      "rol": "el amigo, en su cuerpo de robogato",
+      "jugable": false,
+      "nota": "Robogato. Escanea las antenas y detecta a los corporativos."
+    },
+    {
+      "id": "miguel_jr",
+      "nombre": "Miguel",
+      "rol": "hijo del Hacedor",
+      "jugable": false,
+      "nota": "Ojo táctico; calma de soldado veterano. Modelo miguel_jr.glb."
+    },
+    {
+      "id": "isthar",
+      "nombre": "Isthar",
+      "rol": "hija del Hacedor",
+      "jugable": false,
+      "nota": "Lleva el sistema de comunicaciones de la caseta; implantes de coordinación que tintinean."
+    },
+    {
+      "id": "nadine",
+      "nombre": "Nadine",
+      "rol": "mensajera de Oasis, mujer gato",
+      "jugable": false,
+      "nota": "Rasgos felinos, ojos ámbar, orejas que se mueven al escuchar; voz ligeramente ronroneante. Modelo nadine.glb."
+    },
+    {
+      "id": "marcus",
+      "nombre": "Marcus",
+      "rol": "antiguo compañero de Isthar",
+      "jugable": false,
+      "nota": "Paso de militar entre la multitud; desconfía del Hacedor. civil_hombre_1 con tinte (propuesta)."
+    },
+    {
+      "id": "sara",
+      "nombre": "Sara",
+      "rol": "antigua compañera y amiga de Isthar",
+      "jugable": false,
+      "nota": "La daba por muerta. civil_mujer_2 con tinte (propuesta)."
+    },
+    {
+      "id": "samuel",
+      "nombre": "Samuel",
+      "rol": "antiguo compañero de Isthar",
+      "jugable": false,
+      "nota": "Más relajado que Marcus; las órdenes «pueden ser interpretadas». civil_hombre_2 con tinte (propuesta)."
+    }
+  ],
+  "tramos": [
+    {
+      "id": "cap11_las_antenas",
+      "tipo": "pelicula",
+      "titulo": "Las antenas",
+      "lugar": {
+        "recorrido": "torre",
+        "sala": "La azotea",
+        "propuesta": true
+      },
+      "duracionS": 88,
+      "camara": {
+        "tipo": "orbita",
+        "desde": "la azotea",
+        "hacia": "la vieja antena",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Idle_Loop",
+          "donde": "contra el viento",
+          "propuesta": true
+        },
+        {
+          "quien": "luis",
+          "animacion": "idle",
+          "donde": "escaneando",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "viento fuerte entre torres, cables que zumban",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Fue durante mi tercer viaje cuando lo encontramos: las antenas."
+        },
+        {
+          "en": 6.5,
+          "dur": 15,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Había estado explorando los niveles superiores de Oasis, donde el aire era más limpio pero el viento soplaba con fuerza constante, silbando entre las estructuras metálicas. Buscaba componentes específicos que necesitaba para el sistema de comunicaciones del vehículo."
+        },
+        {
+          "en": 22,
+          "dur": 13,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Miguel me acompañaba, sus botas produciendo un eco metálico en las pasarelas de rejilla, y Nadine había insistido en venir, diciendo que conocía a alguien en esa zona que podría ayudarnos."
+        },
+        {
+          "en": 35.5,
+          "dur": 8,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Sus pasos eran silenciosos a pesar del metal bajo nuestros pies, ese movimiento felino que siempre me fascinaba."
+        },
+        {
+          "en": 44,
+          "dur": 15,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Las torres de transmisión se alzaban como gigantes olvidados, estructuras de una era anterior cuando las comunicaciones aún eran libres. El viento hacía vibrar los cables con un zumbido grave y constante, como el canto de instrumentos gigantescos."
+        },
+        {
+          "en": 59.5,
+          "dur": 14,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Ahora, la corporación controlaba todo el flujo de información, limitando qué podía decirse y a quién. Pero estas antenas... estas eran analógicas, antiguas, anteriores al control corporativo. Olían a óxido y electricidad vieja, a oportunidades olvidadas."
+        },
+        {
+          "en": 74,
+          "dur": 12,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Funcionan —dijo Luis, escaneando las estructuras con un serie de pitidos y clics—. Con las reparaciones correctas, podríamos establecer comunicaciones encriptadas. La corporación ni siquiera sabría que estamos transmitiendo."
+        }
+      ]
+    },
+    {
+      "id": "cap11_la_caseta",
+      "tipo": "pelicula",
+      "titulo": "Podríamos establecernos aquí",
+      "lugar": {
+        "recorrido": "torre",
+        "sala": "La caseta de control",
+        "propuesta": true
+      },
+      "duracionS": 78,
+      "camara": {
+        "tipo": "fija",
+        "desde": "la puerta de la caseta",
+        "hacia": "los equipos de comunicación",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "miguel_jr",
+          "animacion": "Idle_Talking_Loop",
+          "donde": "evaluando el espacio",
+          "propuesta": true
+        },
+        {
+          "quien": "nadine",
+          "animacion": "Idle_Talking_Loop",
+          "donde": "sonriendo",
+          "propuesta": true
+        },
+        {
+          "quien": "hacedor",
+          "animacion": "Idle_Loop",
+          "donde": "en la puerta",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "una escalera externa que cruje, viento",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 17,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "La caseta de control estaba en lo alto de la torre principal, accesible solo por una escalera externa que crujía peligrosamente con cada paso. Años de abandono la habían dejado en ruinas, pero la estructura era sólida, el metal gruñendo pero aguantando nuestro peso."
+        },
+        {
+          "en": 18.5,
+          "dur": 15,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Y alrededor, como un organismo que crece sin plan, construcciones improvisadas se habían aferrado a la torre. Era un suburbio vertical, un gueto de chatarra y esperanza, donde la gente vivía en los márgenes del control corporativo."
+        },
+        {
+          "en": 34,
+          "dur": 11,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Los olores eran intensos aquí: comida cocinándose en fogatas improvisadas, ropa tendida que olía a jabón barato, el aroma mezclado de demasiadas vidas apiñadas en espacios pequeños."
+        },
+        {
+          "en": 45.5,
+          "dur": 16,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Podríamos establecernos aquí —sugirió Miguel, evaluando el espacio con ojo táctico, sus movimientos creando pequeños ecos en el espacio vacío—. Está a gran altura, tiene acceso a múltiples rutas de escape, y la torre nos daría capacidad de comunicación con Totovía."
+        },
+        {
+          "en": 62,
+          "dur": 14,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Y con quien más necesitemos contactar —añadió Nadine, con esa sonrisa que sugería que ya estaba pensando en las posibilidades. Su cola se movía con entusiasmo, rozando contra las superficies metálicas con un suave susurro."
+        }
+      ]
+    },
+    {
+      "id": "cap11_acondicionar",
+      "tipo": "jugable",
+      "titulo": "Un trabajo de meses",
+      "lugar": {
+        "recorrido": "torre",
+        "sala": "La azotea",
+        "propuesta": true
+      },
+      "duracionS": 102,
+      "camara": {
+        "tipo": "libre",
+        "desde": "la azotea",
+        "hacia": "la torre en obras",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "miguel_jr",
+          "animacion": "Fixing_Kneeling",
+          "donde": "reforzando la barandilla",
+          "propuesta": true
+        },
+        {
+          "quien": "isthar",
+          "animacion": "Interact",
+          "donde": "con el cableado",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "martillos, sierras, soldadura",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 12,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Tenía sentido. Necesitábamos una base en Oasis. No podíamos seguir dependiendo de la hospitalidad de otros, y los viajes constantes entre la ciudad y la mansión de Totovía eran agotadores."
+        },
+        {
+          "en": 13.5,
+          "dur": 15,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El trote constante de Orange, por fiel que fuera, resonaba en mis huesos después de cada viaje. La moto todavía no era la solución al 100%, pues parecía estar continuamente en el banco de trabajo, con más mejoras."
+        },
+        {
+          "en": 29,
+          "dur": 6,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Becky sugería sus propias mejoras y se camelaba a unos y a otros."
+        },
+        {
+          "en": 35.5,
+          "dur": 10,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Comenzamos a acondicionar la torre. Fue un trabajo de meses. El sonido constante de martillos golpeando metal, sierras cortando vigas oxidadas, taladros perforando superficies."
+        },
+        {
+          "en": 46,
+          "dur": 17,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Limpiar —el roce de escobas contra suelo de metal, el chapoteo de agua con detergente industrial—, reparar —el siseo de soldaduras, el chasquido de remaches siendo colocados—, hacer habitables los espacios. El olor a pintura fresca comenzó a reemplazar al óxido y moho."
+        },
+        {
+          "en": 63.5,
+          "dur": 12,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Pero con cada día, la torre se convertía más en un hogar. El eco vacío se llenó con voces, con risas, con el sonido de la vida cotidiana."
+        },
+        {
+          "en": 76,
+          "dur": 18,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Establecimos turnos, algunos nos quedábamos en la torre mientras otros regresaban a la mansión. Kais se quedó con Totovía la mayor parte del tiempo —aún necesitaba cuidados constantes, sus sistemas produciendo ocasionales pitidos de error— pero nos visitaba ocasionalmente, cada vez más despierta, más consciente."
+        },
+        {
+          "en": 94.5,
+          "dur": 6,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Sus pasos cada vez hacían menos ruido, sus movimientos volviéndose más naturales."
+        }
+      ]
+    },
+    {
+      "id": "cap11_el_mercado",
+      "tipo": "pelicula",
+      "titulo": "Marcus, Sara y Samuel",
+      "lugar": {
+        "recorrido": "torre",
+        "sala": "El mercado de la plataforma",
+        "propuesta": true
+      },
+      "duracionS": 100,
+      "camara": {
+        "tipo": "travelling",
+        "desde": "entre los puestos",
+        "hacia": "tres figuras que se acercan",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "isthar",
+          "animacion": "Interact",
+          "donde": "en un puesto de componentes",
+          "propuesta": true
+        },
+        {
+          "quien": "hacedor",
+          "animacion": "Idle_Loop",
+          "donde": "a unos pasos",
+          "propuesta": true
+        },
+        {
+          "quien": "marcus",
+          "animacion": "Walk_Loop",
+          "donde": "acercándose",
+          "propuesta": true
+        },
+        {
+          "quien": "sara",
+          "animacion": "Walk_Loop",
+          "donde": "acercándose",
+          "propuesta": true
+        },
+        {
+          "quien": "samuel",
+          "animacion": "Walk_Loop",
+          "donde": "acercándose",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "especias, metal recién cortado, el rugido del mercado",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Fue durante uno de estos días de trabajo cuando los conocimos: Marcus, Sara y Samuel."
+        },
+        {
+          "en": 8.5,
+          "dur": 17,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Estábamos en uno de los mercados de nivel medio, donde los olores eran un asalto constante: especias exóticas, metal recién cortado, comida frita, sudor humano, el ozono de la tecnología barata. El rumor de miles de conversaciones creaba un muro de sonido casi físico."
+        },
+        {
+          "en": 26,
+          "dur": 17,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Isthar y yo buscábamos componentes específicos para el sistema de navegación del vehículo. Ella había venido a Oasis con nosotros en este viaje, fascinada por la variedad de tecnología disponible, sus ojos brillando mientras examinaba cada puesto con dedos rápidos y seguros."
+        },
+        {
+          "en": 43.5,
+          "dur": 13,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Los vi acercarse antes de que Isthar los notara. El sonido de sus pasos era diferente al del resto de la multitud —más uniforme, más disciplinado, el tac-tac-tac de botas militares."
+        },
+        {
+          "en": 57,
+          "dur": 14,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Dos hombres y una mujer, vestidos con esa ropa práctica que intentaba no llamar la atención pero que gritaba \"autoridad\". Federales, mi instinto me dijo. Los que habían sido enviados a buscar a Miguel."
+        },
+        {
+          "en": 71.5,
+          "dur": 14,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El olor a detergente militar estándar( no se q me ocurrirá con el detergente , creo q echaba en falta los q me recordaban a mi propia casa) y aceite de armas los precedía sutilmente."
+        },
+        {
+          "en": 86,
+          "dur": 12,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Pero no se movieron con hostilidad. Se acercaron lentamente, cuidadosamente, sus pasos resonando con esa precisión que solo da el entrenamiento, y fue la mujer quien habló primero."
+        }
+      ]
+    },
+    {
+      "id": "cap11_isthar",
+      "tipo": "pelicula",
+      "titulo": "¿Nos conocemos?",
+      "lugar": {
+        "recorrido": "torre",
+        "sala": "El mercado de la plataforma",
+        "propuesta": true
+      },
+      "duracionS": 93,
+      "camara": {
+        "tipo": "fija",
+        "desde": "el mostrador",
+        "hacia": "Sara e Isthar",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "sara",
+          "animacion": "Idle_Talking_Loop",
+          "donde": "frente a Isthar",
+          "propuesta": true
+        },
+        {
+          "quien": "isthar",
+          "animacion": "Idle_Loop",
+          "donde": "sin reconocerla",
+          "propuesta": true
+        },
+        {
+          "quien": "marcus",
+          "animacion": "Idle_FoldArms_Loop",
+          "donde": "detrás",
+          "propuesta": true
+        },
+        {
+          "quien": "samuel",
+          "animacion": "Idle_Loop",
+          "donde": "detrás",
+          "propuesta": true
+        }
+      ],
+      "textos": [
+        {
+          "en": 1,
+          "dur": 6,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—¿Isthar? —su voz era suave, casi incrédula, quebrándose ligeramente en la segunda sílaba."
+        },
+        {
+          "en": 7.5,
+          "dur": 17,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Mi hija levantó la vista, el tintineo de los componentes que sostenía resonando cuando los dejó sobre el mostrador. Sus ojos mostraban esa confusión que había aprendido a reconocer cuando alguien la llamaba por su nombre pero ella no recordaba quién era."
+        },
+        {
+          "en": 25,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Lo siento, yo... ¿nos conocemos? —su voz sonaba pequeña, perdida en el rugido del mercado."
+        },
+        {
+          "en": 32.5,
+          "dur": 11,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El dolor que cruzó el rostro de la mujer fue genuino y profundo, acompañado de un sonido ahogado que podría haber sido el inicio de un sollozo."
+        },
+        {
+          "en": 44,
+          "dur": 11,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Uno de los hombres —el más joven, con rasgos similares a los de ella— puso una mano en su hombro con un suave roce de tela."
+        },
+        {
+          "en": 55.5,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Sara —murmuró, su voz apenas audible sobre el ruido ambiental—. Tranquila."
+        },
+        {
+          "en": 61,
+          "dur": 8,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Sara. El nombre resonó con algo que Miguel había mencionado. Amigos de antes. De su otra vida."
+        },
+        {
+          "en": 69.5,
+          "dur": 14,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Soy Sara —se presentó, componiendo su expresión con esfuerzo, su respiración aún irregular—. Y estos son Marcus y mi hermano Samuel. Éramos... amigos. Tuyos y de Miguel. Pensábamos... pensábamos que habías muerto. Desaparecida en combate."
+        },
+        {
+          "en": 84,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—¿Muerta? —Isthar parpadeó, el sonido de su sorpresa casi inaudible—. Yo... no recuerdo nada de eso."
+        }
+      ]
+    },
+    {
+      "id": "cap11_un_amigo",
+      "tipo": "jugable",
+      "titulo": "Alguien que está ayudando a Isthar",
+      "lugar": {
+        "recorrido": "torre",
+        "sala": "El mercado de la plataforma",
+        "propuesta": true
+      },
+      "duracionS": 118,
+      "camara": {
+        "tipo": "libre",
+        "desde": "el puesto",
+        "hacia": "Marcus",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "marcus",
+          "animacion": "Idle_Talking_Loop",
+          "donde": "estudiándote",
+          "propuesta": true
+        },
+        {
+          "quien": "sara",
+          "animacion": "Idle_Talking_Loop",
+          "donde": "con Isthar",
+          "propuesta": true
+        },
+        {
+          "quien": "isthar",
+          "animacion": "Idle_Loop",
+          "donde": "mirándote",
+          "propuesta": true
+        },
+        {
+          "quien": "samuel",
+          "animacion": "Idle_Loop",
+          "donde": "atento",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "el murmullo del mercado, tu propio pulso",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 15,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El silencio que siguió fue denso, casi tangible, roto solo por el constante murmullo del mercado. Marcus me estudió con esa intensidad que los buenos investigadores tienen, sus ojos recorriéndome de arriba abajo con la precisión de un escáner."
+        },
+        {
+          "en": 16.5,
+          "dur": 9,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Miguel —dijo finalmente, su voz controlada pero tensa—. Huyó cuando te dieron por desaparecida. Dejó todo para buscarte. ¿Está aquí? ¿Está bien?"
+        },
+        {
+          "en": 26,
+          "dur": 14,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Me tensé, el crujido de mi agarre en el bastón audible incluso sobre el ruido del mercado. No iba a delatar a mi hijo. No hasta estar seguro de que estos \"amigos\" realmente lo eran."
+        },
+        {
+          "en": 40.5,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El olor acre de mi propio sudor nervioso me recordó cuánto estaba en juego."
+        },
+        {
+          "en": 48,
+          "dur": 8,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Un amigo —respondí con cuidado, mi voz más baja de lo habitual—. Alguien que está ayudando a Isthar."
+        },
+        {
+          "en": 56.5,
+          "dur": 18,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Hubo un momento de silencio tenso, roto solo por el latido acelerado de mi corazón en mis oídos. Luego Sara habló de nuevo, pero esta vez su mirada estaba fija en Isthar con una intensidad que iba más allá de la preocupación de una amiga."
+        },
+        {
+          "en": 75,
+          "dur": 13,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Había algo más ahí. Historia. Conexión. El roce casi imperceptible de sus dedos contra su propia palma delataba su nerviosismo. Quizás algo que ni siquiera Isthar, con su memoria intacta, habría admitido fácilmente."
+        },
+        {
+          "en": 88.5,
+          "dur": 12,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—¿Te importa si hablamos? —preguntó Sara, su voz casi quebrada—. Solo... necesito saber que estás bien. Que estás viva, ya me hace sentir mejor pero ahora necesito más."
+        },
+        {
+          "en": 101,
+          "dur": 10,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Isthar me miró, buscando aprobación. El tintineo de sus implantes de coordinación era apenas audible. Asentí, pero mantuve mi expresión neutral. Aún no confiaba."
+        },
+        {
+          "en": 111.5,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Ve. Pero mantén tu comunicador activo. Cualquier problema, llámame."
+        }
+      ]
+    },
+    {
+      "id": "cap11_ordenes",
+      "tipo": "pelicula",
+      "titulo": "Las órdenes pueden ser interpretadas",
+      "lugar": {
+        "recorrido": "torre",
+        "sala": "El mercado de la plataforma",
+        "propuesta": true
+      },
+      "duracionS": 126,
+      "camara": {
+        "tipo": "fija",
+        "desde": "el puesto",
+        "hacia": "Marcus y Samuel",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "samuel",
+          "animacion": "Idle_Talking_Loop",
+          "donde": "relajado",
+          "propuesta": true
+        },
+        {
+          "quien": "marcus",
+          "animacion": "Idle_Talking_Loop",
+          "donde": "directo",
+          "propuesta": true
+        },
+        {
+          "quien": "hacedor",
+          "animacion": "Idle_Loop",
+          "donde": "con el bastón",
+          "propuesta": true
+        }
+      ],
+      "textos": [
+        {
+          "en": 1,
+          "dur": 14,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Se alejaron hacia una cafetería cercana, donde el olor a café sintético y pan tostado reemplazaba los olores del mercado. Sara caminaba cerca de Isthar con una protección casi instintiva, sus pasos sincronizándose inconscientemente."
+        },
+        {
+          "en": 15.5,
+          "dur": 11,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Samuel se quedó conmigo, observándome con curiosidad mientras Marcus se mantenía entre evaluador y guardia, su mano descansando casualmente cerca de donde probablemente llevaba un arma."
+        },
+        {
+          "en": 27,
+          "dur": 17,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Así que tú eres el que los ha estado ayudando —dijo Samuel, su voz más relajada que la de su compañero, con un ligero acento que no pude ubicar—. Hemos estado siguiendo los rumores. Alguien que ha estado causando problemas menores a la corporación."
+        },
+        {
+          "en": 44.5,
+          "dur": 9,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "No respondí. Dejé que el silencio hiciera el trabajo, solo el sonido de mi respiración controlada llenando el espacio entre nosotros."
+        },
+        {
+          "en": 54,
+          "dur": 17,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Mira —intervino Marcus, su tono volviéndose más directo, el crujido de su chaqueta acompañando sus movimientos—. Oficialmente estamos aquí para encontrar a Miguel y llevarlo de vuelta para enfrentar cargos de deserción. Pero extraoficialmente... Miguel huyó buscando a Isthar cuando la dieron por desaparecida."
+        },
+        {
+          "en": 71.5,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Eso no es deserción. Eso es lealtad."
+        },
+        {
+          "en": 76,
+          "dur": 9,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—¿Y qué importa lo que pienses? —pregunté, mi mano apretándose en mi bastón con un crujido suave—. Órdenes son órdenes."
+        },
+        {
+          "en": 85.5,
+          "dur": 15,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Las órdenes pueden ser... interpretadas —Samuel sonrió ligeramente, el sonido de su risa más un suspiro que algo alegre—. Hay cosas pasando que van más allá de un soldado buscando a su hermana. Y si necesitáis ayuda, la tenéis."
+        },
+        {
+          "en": 101,
+          "dur": 8,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Pero primero necesitamos saber que podemos confiar en ti. Y tú necesitas saber que puedes confiar en nosotros."
+        },
+        {
+          "en": 109.5,
+          "dur": 15,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Fue el comienzo de algo. No confianza, todavía no. Pero quizás el principio de un entendimiento. El sonido de la ciudad continuaba su sinfonía interminable, pero entre nosotros se había establecido una nueva frecuencia, una nueva forma de comunicación."
+        }
+      ]
+    },
+    {
+      "id": "cap11_semanas",
+      "tipo": "pelicula",
+      "titulo": "Resistencia silenciosa",
+      "lugar": {
+        "recorrido": "torre",
+        "sala": "El taller",
+        "propuesta": true
+      },
+      "duracionS": 77,
+      "camara": {
+        "tipo": "travelling",
+        "desde": "la entrada del taller",
+        "hacia": "el vehículo bajo la lona",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Fixing_Kneeling",
+          "donde": "trabajando en el vehículo",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "herramientas, generadores",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Los días se convirtieron en semanas."
+        },
+        {
+          "en": 5.5,
+          "dur": 24,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Marcus, Sara y Samuel no podían ayudarnos abiertamente —tenían que mantener su tapadera como agentes federales buscando a un desertor, sus comunicaciones oficiales llenas de informes vacíos y pistas falsas— pero nos pasaban información en encuentros que parecían casuales, el crujido de papeles siendo discretamente transferidos, nos advertían sobre operativos corporativos con mensajes codificados cuyo pitido llegaba en momentos cruciales, ocasionalmente \"perdían\""
+        },
+        {
+          "en": 30,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "equipamiento que casualmente terminaba en nuestras manos, el tintineo de cajas siendo dejadas en callejones oscuros."
+        },
+        {
+          "en": 37.5,
+          "dur": 14,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Los meses en Oasis se convirtieron en una rutina de trabajo, construcción, y resistencia silenciosa. El vehículo aerodeslizador estaba casi completo, su motor produciendo un ronroneo grave y constante que hacía vibrar el suelo del taller."
+        },
+        {
+          "en": 52,
+          "dur": 14,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "La torre era ahora nuestra base operativa real, llena de los sonidos de la vida: conversaciones, risas, el golpeteo de pasos en las escaleras metálicas, el siseo constante del sistema de comunicaciones. Y nosotros..."
+        },
+        {
+          "en": 66.5,
+          "dur": 9,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "nosotros éramos una familia extraña de rebeldes, soñadores, y personas que simplemente intentaban hacer algo bueno en un mundo complicado."
+        }
+      ]
+    },
+    {
+      "id": "cap11_inusual",
+      "tipo": "pelicula",
+      "titulo": "Supongo que aprendo rápido",
+      "lugar": {
+        "recorrido": "torre",
+        "sala": "El taller",
+        "propuesta": true
+      },
+      "duracionS": 85,
+      "camara": {
+        "tipo": "fija",
+        "desde": "detrás de Luis",
+        "hacia": "el Hacedor soldando",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "luis",
+          "animacion": "idle",
+          "donde": "observando",
+          "propuesta": true
+        },
+        {
+          "quien": "hacedor",
+          "animacion": "Fixing_Kneeling",
+          "donde": "soldando un panel",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "siseo de la soldadura, chispas, procesadores",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 15,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Una noche, mientras trabajaba en los últimos ajustes del vehículo, el siseo de la soldadura llenando el aire con su aroma característico, Luis se acercó con esa forma de moverse que indicaba que tenía algo importante que decir."
+        },
+        {
+          "en": 16.5,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El suave zumbido de sus servomotores cambió de tono."
+        },
+        {
+          "en": 22,
+          "dur": 10,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—He estado observando cómo trabajas —comenzó, su voz sintetizada más suave de lo habitual—. Hay algo en tu forma de entender los sistemas. Es... inusual."
+        },
+        {
+          "en": 32.5,
+          "dur": 13,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—¿Inusual malo o inusual bueno? —pregunté, sin levantar la vista del panel que estaba soldando, las chispas saltando con cada pasada y el olor a metal fundido llenando mis fosas nasales."
+        },
+        {
+          "en": 46,
+          "dur": 13,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Simplemente inusual —respondió con cuidado, el pitido de sus sensores analizándome—. Como si ya hubieras visto esta tecnología antes. O como si pudieras ver un paso más allá de lo que otros ven."
+        },
+        {
+          "en": 59.5,
+          "dur": 9,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Me encogí de hombros, incómodo con la dirección de la conversación, el crujido de mi chaqueta resonando en el taller."
+        },
+        {
+          "en": 69,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Supongo que aprendo rápido."
+        },
+        {
+          "en": 73.5,
+          "dur": 10,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Luis no insistió, pero su silencio decía más que las palabras. Solo el zumbido constante de sus procesadores llenaba el espacio entre nosotros."
+        }
+      ]
+    },
+    {
+      "id": "cap11_teseo",
+      "tipo": "jugable",
+      "titulo": "Lo llamé Teseo",
+      "lugar": {
+        "recorrido": "torre",
+        "sala": "El taller",
+        "propuesta": true
+      },
+      "duracionS": 100,
+      "camara": {
+        "tipo": "libre",
+        "desde": "el taller",
+        "hacia": "el Teseo encendido",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "luis",
+          "animacion": "idle",
+          "donde": "junto al vehículo",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "un primer encendido, el ronroneo del motor en ralentí",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 15,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El vehículo cobró vida bajo mis manos. Ya no era solo chatarra ensamblada. El primer encendido fue precedido por una serie de pitidos de inicialización, seguidos por el rugido satisfactorio del motor cobrando vida. Era algo funcional, capaz, confiable."
+        },
+        {
+          "en": 16.5,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El olor a combustible limpio y lubricante nuevo llenaba el aire."
+        },
+        {
+          "en": 22,
+          "dur": 13,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Lo llamé Teseo. Por el barco paradójico, que era reemplazado pieza por pieza hasta que nada del original quedaba, pero seguía siendo el mismo barco. Como yo, quizás. Como todos nosotros."
+        },
+        {
+          "en": 35.5,
+          "dur": 14,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "En Oasis, habíamos encontrado más que una ciudad. Entre el constante rumor de generadores, el silbido del viento entre las torres, el murmullo interminable de voces, habíamos encontrado un propósito. Habíamos encontrado una comunidad."
+        },
+        {
+          "en": 50,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Habíamos encontrado la forma de hacer la diferencia, una pequeña victoria a la vez."
+        },
+        {
+          "en": 57.5,
+          "dur": 25,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Y mientras miraba el Teseo completado, escuchando el suave ronroneo de su motor en ralentí, con Beky la moto aparcada al lado emitiendo ocasionales pitidos de sus sistemas en modo de espera, la torre de comunicaciones elevándose sobre nosotros con sus cables vibrando al viento, y las luces de Oasis extendiéndose hasta donde alcanzaba la vista como un mar de estrellas artificiales, me di cuenta de algo."
+        },
+        {
+          "en": 83,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Ya no estaba perdido en este mundo."
+        },
+        {
+          "en": 87.5,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Estaba encontrándome a mí mismo."
+        },
+        {
+          "en": 92,
+          "dur": 6,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Y quizás, solo quizás, estaba ayudando a otros a hacer lo mismo."
+        }
+      ]
+    },
+    {
+      "id": "cap11_la_alerta",
+      "tipo": "pelicula",
+      "titulo": "Tenemos compañía",
+      "lugar": {
+        "recorrido": "torre",
+        "sala": "La azotea",
+        "propuesta": true
+      },
+      "duracionS": 116,
+      "camara": {
+        "tipo": "primera_persona",
+        "desde": "la barandilla de la azotea",
+        "hacia": "los vehículos corporativos abajo",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "luis",
+          "animacion": "idle",
+          "donde": "alerta",
+          "propuesta": true
+        },
+        {
+          "quien": "miguel_jr",
+          "animacion": "Idle_Loop",
+          "donde": "evaluando la situación",
+          "propuesta": true
+        },
+        {
+          "quien": "hacedor",
+          "animacion": "Idle_Loop",
+          "donde": "con el bastón",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "motores que hacen vibrar la estructura, focos",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "La alerta llegó demasiado tarde."
+        },
+        {
+          "en": 5.5,
+          "dur": 13,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Luis fue el primero en detectarlo, sus sensores captando el movimiento antes de que el resto de nosotros pudiéramos reaccionar. El pitido agudo de alarma que emitió cortó el aire como un cuchillo."
+        },
+        {
+          "en": 19,
+          "dur": 9,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Su voz atravesó el comunicador con una urgencia que raramente mostraba, el estático crepitando con la intensidad de la señal."
+        },
+        {
+          "en": 28.5,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Hacedor. Tenemos compañía. Mucha compañía."
+        },
+        {
+          "en": 33,
+          "dur": 10,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Me asomé por una de las ventanas de la torre. El sonido de motores se acercaba, un rugido grave que hacía vibrar las estructuras metálicas."
+        },
+        {
+          "en": 43.5,
+          "dur": 14,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Las luces de las linternas y los focos tácticos formaban un anillo alrededor de nuestra posición, su resplandor cortando la oscuridad como cuchillos. El olor a combustible de los vehículos llegaba incluso hasta nuestra altura."
+        },
+        {
+          "en": 58,
+          "dur": 13,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Vehículos corporativos bloqueaban todas las salidas, el chirrido de sus frenos resonando en la noche. Siluetas armadas se movían con la precisión de profesionales entrenados, sus pasos sincronizados creando un ritmo amenazante."
+        },
+        {
+          "en": 71.5,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—¿Cuántos? —pregunté, mi mano ya buscando mi bastón, el frío metal reconfortante bajo mis dedos."
+        },
+        {
+          "en": 79,
+          "dur": 12,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Al menos treinta. Quizás más. Están en todas las rutas de escape —la voz de Luis sonaba tensa incluso a través del sintetizador, sus palabras entrecortadas por estático."
+        },
+        {
+          "en": 91.5,
+          "dur": 15,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Miguel apareció a mi lado, evaluando la situación con esa calma fría que solo había visto en soldados veteranos. El sonido de su respiración era controlado, medido. Sus botas no hicieron ruido alguno sobre el suelo de metal."
+        },
+        {
+          "en": 107,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—No hay salida —dijo simplemente, el peso de esas palabras cayendo como piedras—. No sin luchar."
+        }
+      ]
+    },
+    {
+      "id": "cap11_entonces_peleamos",
+      "tipo": "pelicula",
+      "titulo": "Entonces peleamos",
+      "lugar": {
+        "recorrido": "torre",
+        "sala": "La azotea",
+        "propuesta": true
+      },
+      "duracionS": 168,
+      "camara": {
+        "tipo": "fija",
+        "desde": "junto a la caseta",
+        "hacia": "el grupo reunido",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "isthar",
+          "animacion": "Idle_Talking_Loop",
+          "donde": "sin aliento",
+          "propuesta": true
+        },
+        {
+          "quien": "nadine",
+          "animacion": "Idle_Talking_Loop",
+          "donde": "con un gruñido",
+          "propuesta": true
+        },
+        {
+          "quien": "miguel_jr",
+          "animacion": "Idle_Loop",
+          "donde": "frío",
+          "propuesta": true
+        },
+        {
+          "quien": "luis",
+          "animacion": "idle",
+          "donde": "tenso",
+          "propuesta": true
+        },
+        {
+          "quien": "hacedor",
+          "animacion": "Idle_Loop",
+          "donde": "decidido",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "órdenes abajo, armas que se cargan, el primer disparo",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 17,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Isthar llegó corriendo desde su puesto en el sistema de comunicaciones, el golpeteo urgente de sus pasos en las escaleras metálicas anunciando su llegada. Su rostro mostraba la primera chispa de algo que podría haber sido memoria muscular. Miedo, sí, pero también determinación."
+        },
+        {
+          "en": 18.5,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El olor acre de su sudor mezclado con adrenalina era palpable."
+        },
+        {
+          "en": 24,
+          "dur": 8,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Han cortado todas las comunicaciones externas —reportó, su voz entrecortada por la carrera, su respiración agitada—. Estamos solos."
+        },
+        {
+          "en": 32.5,
+          "dur": 16,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Nadine entró por la escalera de emergencia, el sonido metálico de sus garras contra el metal precediendo su aparición. Su pelaje estaba ligeramente erizado, haciendo un sonido suave como electricidad estática, sus ojos de gato brillando con adrenalina en la penumbra."
+        },
+        {
+          "en": 49,
+          "dur": 11,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Los he contado —su voz era un gruñido bajo, casi felino—. Son treinta y dos. Corporativos de élite. No son guardias de barrio, Hacedor. Son los buenos."
+        },
+        {
+          "en": 60.5,
+          "dur": 12,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El silencio que siguió fue roto solo por el sonido distante de órdenes siendo dadas abajo, el clic metálico de armas siendo preparadas, el zumbido de drones de vigilancia posicionándose."
+        },
+        {
+          "en": 73,
+          "dur": 10,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Me apoyé en mi bastón, sintiendo el peso de la katana oculta en su interior, el suave tintineo del mecanismo de liberación bajo mis dedos."
+        },
+        {
+          "en": 83.5,
+          "dur": 14,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Los implantes en mis brazos zumbaron levemente, un pitido ascendente mientras mi sistema nervioso acelerado se activaba por instinto, preparándome para lo que vendría. El olor a adrenalina de todos nosotros llenaba el aire."
+        },
+        {
+          "en": 98,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "No había escapatoria."
+        },
+        {
+          "en": 102.5,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Solo quedaba una opción."
+        },
+        {
+          "en": 107,
+          "dur": 17,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Entonces peleamos —dije, y en el silencio que siguió —roto solo por el rugido distante de los motores corporativos y el silbido del viento— todos asintieron. El sonido de armas siendo verificadas, de seguros siendo quitados, de sistemas activándose, llenó la torre."
+        },
+        {
+          "en": 124.5,
+          "dur": 8,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "La torre estaba rodeada. El olor a pólvora y metal comenzaba a filtrarse incluso a nuestra altura."
+        },
+        {
+          "en": 133,
+          "dur": 12,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Y nosotros estábamos en su interior, sin salida, escuchando el creciente rumor de botas acercándose, el siseo de cuerdas siendo lanzadas, el clic de imanes de escalada adhiriéndose al metal."
+        },
+        {
+          "en": 145.5,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Pero si iban a llevarnos, no sería fácil."
+        },
+        {
+          "en": 150,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El primer disparo resonó en la noche, un trueno que hizo vibrar las ventanas."
+        },
+        {
+          "en": 157.5,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "No sería fácil en absoluto."
+        },
+        {
+          "en": 162,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": ">"
+        }
+      ]
+    }
+  ],
+  "puntosDeTirada": [
+    {
+      "id": "cap11_la_obra",
+      "tramo": "cap11_acondicionar",
+      "habilidad": "Artesanía",
+      "dificultad": "normal",
+      "fallo": {
+        "modo": "tiempo",
+        "tiempo": {
+          "cantidad": 2,
+          "unidad": "semanas"
+        }
+      },
+      "siExito": {
+        "texto": "Paredes reforzadas, ventanas selladas: la torre empieza a ser un hogar."
+      },
+      "siFallo": {
+        "texto": "Una viga mal medida y vuelta a empezar: dos semanas más de obra."
+      },
+      "canon": "Acondicionan la torre durante meses y montan turnos entre la torre y la mansión."
+    },
+    {
+      "id": "cap11_sin_delatar",
+      "tramo": "cap11_un_amigo",
+      "habilidad": "Autocontrol",
+      "dificultad": "normal",
+      "fallo": {
+        "modo": "tiempo",
+        "tiempo": {
+          "cantidad": 1,
+          "unidad": "minutos"
+        }
+      },
+      "siExito": {
+        "texto": "Ni un gesto de más: «Un amigo. Alguien que está ayudando a Isthar»."
+      },
+      "siFallo": {
+        "texto": "El bastón cruje en tu mano; Marcus lo ve, pero no dice nada."
+      },
+      "canon": "No delata a Miguel; Marcus, Sara y Samuel no le identifican."
+    },
+    {
+      "id": "cap11_el_encendido",
+      "obligatorio": true,
+      "tramo": "cap11_teseo",
+      "habilidad": "Mecánica",
+      "dificultad": "dificil",
+      "fallo": {
+        "modo": "ambos",
+        "tiempo": {
+          "cantidad": 2,
+          "unidad": "dias"
+        },
+        "recursos": [
+          {
+            "recurso": "componentes_basicos",
+            "cantidad": 1
+          }
+        ]
+      },
+      "siExito": {
+        "texto": "Un chisporroteo, un silencio y el motor arranca: ya no es chatarra ensamblada."
+      },
+      "siFallo": {
+        "texto": "Tose, humea y se apaga. Dos días y un lote de componentes para el siguiente intento."
+      },
+      "canon": "El vehículo aerodeslizador cobra vida; el Hacedor lo llama Teseo, por el barco paradójico."
+    }
+  ],
+  "hitos": [
+    {
+      "id": "cap11_las_antenas",
+      "texto": "Encontráis las antenas: comunicaciones anteriores al control corporativo.",
+      "cuando": {
+        "alTerminarTramo": "cap11_las_antenas"
+      }
+    },
+    {
+      "id": "cap11_la_torre",
+      "texto": "La torre es vuestra base en Oasis.",
+      "cuando": {
+        "alTerminarTramo": "cap11_acondicionar"
+      }
+    },
+    {
+      "id": "cap11_sara",
+      "texto": "Sara, Marcus y Samuel reconocen a Isthar.",
+      "cuando": {
+        "alTerminarTramo": "cap11_isthar"
+      }
+    },
+    {
+      "id": "cap11_teseo",
+      "texto": "El vehículo cobra vida: lo llamas Teseo.",
+      "cuando": {
+        "alTerminarTramo": "cap11_teseo"
+      }
+    },
+    {
+      "id": "cap11_rodeados",
+      "texto": "Treinta y dos corporativos de élite rodean la torre.",
+      "cuando": {
+        "alTerminarTramo": "cap11_entonces_peleamos"
+      }
+    }
+  ],
+  "siguiente": {
+    "capitulo": 12,
+    "recorrido": "torre",
+    "url": "torre.html",
+    "nota": "El capítulo 12 es el asedio de la torre; el combate jugable es torre.html#asedio."
+  },
+  "avisosCanon": [
+    "Párrafos 46-47: el vehículo aerodeslizador recibe el nombre de Teseo, «por el barco paradójico». Es el origen del nombre de la nave del cap. 1; el decorado usa el vehículo bajo la lona del taller de la torre.",
+    "Marcus, Sara y Samuel no tienen modelo propio: civiles de la línea QS con tinte (propuesta).",
+    "Los tramos jugables los lleva el jugador como el Hacedor. Ningún fallo cambia lo que pasa: la torre se acondiciona, nadie delata a Miguel y el Teseo arranca."
+  ]
+}

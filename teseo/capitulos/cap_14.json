@@ -1,0 +1,1788 @@
+{
+  "formato": 1,
+  "capitulo": 14,
+  "titulo": "Recepción en las nubes",
+  "arco": "I — El Zippo, la Distorsión y el Despertar",
+  "url": "https://elpeciodeseawolf.blogspot.com/2025/12/recepcion-en-las-nubes.html",
+  "fuente": "BlogCapitulos/cap_14_Recepcion_en_las_nubes.md",
+  "resumen": "Gala en el palacio que flota sobre Oasis. El Hacedor y Nadine, invitados; Miguel, de camarero; Isthar y Luis, de seguridad. Runas explosivas en las cisternas, agua por las balconadas y, mientras los guardias corren hacia el «accidente», los túneles de servicio hasta la custodia. La vibroespada, los campos de fuerza, la contraseña. La resistencia asalta el palacio; el Teseo y Beky rompen el ventanal y se llevan a los prisioneros. De vuelta en la finca, naves federales en el claro: Miguel e Isthar, detenidos. El Hacedor sube con ellos. Dentro, de uniforme, Totovía. La rampa se cierra.",
+  "recorrido": {
+    "mundo": "oasis",
+    "destino": "palacio",
+    "url": "palacio.html"
+  },
+  "modo": "mixto",
+  "tiempoAventura": {
+    "cantidad": 6,
+    "unidad": "horas"
+  },
+  "personajes": [
+    {
+      "id": "hacedor",
+      "nombre": "el Hacedor (Adrián Seawolf)",
+      "rol": "narrador",
+      "jugable": true,
+      "nota": "De gala, con el bastón (la vibroespada oculta por la runa de ilusión). En los tramos jugables lo lleva el jugador con su ficha del QS (propuesta)."
+    },
+    {
+      "id": "nadine",
+      "nombre": "Nadine",
+      "rol": "mensajera de Oasis, mujer gato",
+      "jugable": false,
+      "nota": "Vestido largo de gala color vino (propuesta), armas disimuladas."
+    },
+    {
+      "id": "miguel_jr",
+      "nombre": "Miguel",
+      "rol": "hijo del Hacedor, de camarero",
+      "jugable": false,
+      "nota": "Uniforme impecable de camarero (tinte, propuesta). Modelo miguel_jr.glb."
+    },
+    {
+      "id": "isthar",
+      "nombre": "Isthar",
+      "rol": "hija del Hacedor",
+      "jugable": false,
+      "nota": "Camuflada como personal de seguridad."
+    },
+    {
+      "id": "luis",
+      "nombre": "Luis",
+      "rol": "el amigo, de técnico de seguridad",
+      "jugable": false,
+      "nota": "Robogato; hackea las cámaras."
+    },
+    {
+      "id": "beky",
+      "nombre": "Beky",
+      "rol": "la moto, con Luis integrado",
+      "jugable": false,
+      "nota": "becky.glb (propuesta)."
+    },
+    {
+      "id": "guardia",
+      "nombre": "Guardias del palacio",
+      "rol": "seguridad de la gala",
+      "jugable": false,
+      "nota": "soldado_prueba.glb con tinte grafito (propuesta)."
+    },
+    {
+      "id": "prisionero",
+      "nombre": "Prisioneros",
+      "rol": "gente de Oasis detenida",
+      "jugable": false,
+      "nota": "Civiles de la línea QS (propuesta)."
+    },
+    {
+      "id": "oficial_federal",
+      "nombre": "Oficial federal",
+      "rol": "al mando en el claro",
+      "jugable": false,
+      "nota": "soldado_prueba.glb con tinte federal (propuesta)."
+    },
+    {
+      "id": "totovia",
+      "nombre": "Totovía",
+      "rol": "comandante",
+      "jugable": false,
+      "nota": "Sentado dentro de la nave federal, de uniforme de comandante. Modelo totovia.glb."
+    }
+  ],
+  "tramos": [
+    {
+      "id": "cap14_el_palacio",
+      "tipo": "pelicula",
+      "titulo": "Como un sueño imposible",
+      "lugar": {
+        "recorrido": "palacio",
+        "sala": "El ventanal",
+        "propuesta": true
+      },
+      "duracionS": 46,
+      "camara": {
+        "tipo": "travelling",
+        "desde": "fuera, en el aire",
+        "hacia": "el palacio suspendido sobre Oasis",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Sitting_Idle_Loop",
+          "donde": "junto al ventanal",
+          "propuesta": true
+        },
+        {
+          "quien": "nadine",
+          "animacion": "Sitting_Idle_Loop",
+          "donde": "frente a él",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "fuegos artificiales, la ciudad muy abajo",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 16,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El palacio flotaba sobre Oasis como un sueño imposible. No era una nave orbital —era algo mucho más impresionante. Un edificio completo, masivo, que se había elevado del suelo y ahora permanecía suspendido a varios cientos de metros de altura."
+        },
+        {
+          "en": 17.5,
+          "dur": 12,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Las luces de la ciudad brillaban abajo como un mar de estrellas invertido, mientras a nuestro alrededor, los fuegos artificiales explotaban a la misma altura que nuestras ventanas."
+        },
+        {
+          "en": 30,
+          "dur": 14,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El reflejo de esas explosiones de color danzaba en el cristal frente a nosotros. Nos mirábamos a los ojos, Nadine y yo, con esa comodidad que solo viene después de haber sobrevivido juntos al infierno."
+        }
+      ]
+    },
+    {
+      "id": "cap14_las_copas",
+      "tipo": "pelicula",
+      "titulo": "El camarero",
+      "lugar": {
+        "recorrido": "palacio",
+        "sala": "El salón de gala",
+        "propuesta": true
+      },
+      "duracionS": 81,
+      "camara": {
+        "tipo": "fija",
+        "desde": "la mesa",
+        "hacia": "Nadine y el camarero",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Sitting_Talking_Loop",
+          "donde": "a la mesa",
+          "propuesta": true
+        },
+        {
+          "quien": "nadine",
+          "animacion": "Sitting_Idle_Loop",
+          "donde": "con su copa roja",
+          "propuesta": true
+        },
+        {
+          "quien": "miguel_jr",
+          "animacion": "Idle_Talking_Loop",
+          "donde": "de camarero",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "música suave, copas, conversaciones",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 17,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Las copas brillaban bajo las luces tenues del salón. La mía contenía un vino que me recordaba a casa —ácido con ese toque dulce que siempre me había gustado— aunque los tonos azulados lo delataban como algo alienígena. Algún tipo de baya local, supuse."
+        },
+        {
+          "en": 18.5,
+          "dur": 6,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El sabor era sorprendentemente bueno, el líquido deslizándose suave por mi garganta."
+        },
+        {
+          "en": 25,
+          "dur": 16,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Nadine prefería algo más fuerte. Su copa contenía un licor destilado, similar a la cazalla de mi tierra pero con un aroma que tenía ese toque anisado característico. El color era rojo intenso, casi carmesí, como si estuviera bebiendo sangre."
+        },
+        {
+          "en": 41.5,
+          "dur": 6,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El tinte manchaba sus labios, dándoles un brillo oscuro que resultaba... perturbadoramente sensual."
+        },
+        {
+          "en": 48,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El camarero se acercó, sus pasos medidos y profesionales."
+        },
+        {
+          "en": 53.5,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—¿Necesitan algo más? —preguntó con  tono educado."
+        },
+        {
+          "en": 58,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—No, está todo correcto —respondí, manteniendo el tono casual."
+        },
+        {
+          "en": 63.5,
+          "dur": 16,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Vi cómo Nadine le guiñaba un ojo al camarero. Miguel —porque era mi hijo bajo ese uniforme impecable— intentó devolverle el guiño, el resultado fue torpe pero entrañable. Continuó con sus tareas, ajustando copas y platos con manos que temblaban ligeramente."
+        }
+      ]
+    },
+    {
+      "id": "cap14_un_momento",
+      "tipo": "pelicula",
+      "titulo": "Volveré enseguida",
+      "lugar": {
+        "recorrido": "palacio",
+        "sala": "El salón de gala",
+        "propuesta": true
+      },
+      "duracionS": 47,
+      "camara": {
+        "tipo": "travelling",
+        "desde": "entre las mesas",
+        "hacia": "el Hacedor cruzando el salón",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Walk_Loop",
+          "donde": "cruzando el salón",
+          "propuesta": true
+        },
+        {
+          "quien": "nadine",
+          "animacion": "Sitting_Idle_Loop",
+          "donde": "a la mesa",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "risas, conversaciones, música",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 13,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Me levanté, besé la frente de Nadine. El calor de su piel contra mis labios, ese aroma sutil que siempre llevaba mezclado con el perfume que había elegido para la ocasión."
+        },
+        {
+          "en": 14.5,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Necesito ausentarme un momento —murmuré—. Volveré enseguida."
+        },
+        {
+          "en": 19,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Ella asintió, sus ojos brillando con comprensión."
+        },
+        {
+          "en": 23.5,
+          "dur": 15,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El ambiente de la fiesta era impresionante. Difería completamente de lo que yo consideraría riqueza en mi mundo, pero la exclusividad era palpable. Las entradas para Nadine y para mí habían costado favores que prefería no recordar."
+        },
+        {
+          "en": 39,
+          "dur": 6,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Luces suaves, conversaciones en múltiples idiomas, el tintineo constante de cristal contra cristal."
+        }
+      ]
+    },
+    {
+      "id": "cap14_las_runas",
+      "tipo": "jugable",
+      "titulo": "Las cisternas",
+      "lugar": {
+        "recorrido": "palacio",
+        "sala": "Los aseos",
+        "propuesta": true
+      },
+      "duracionS": 77,
+      "camara": {
+        "tipo": "libre",
+        "desde": "los aseos",
+        "hacia": "las cisternas",
+        "propuesta": true
+      },
+      "escena": [],
+      "sonido": {
+        "ambiente": "agua en las tuberías, la fiesta amortiguada",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 18,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Me dirigí a los baños. El olor a productos de limpieza caros —ese aroma floral artificial que intentaba enmascarar lo obvio— llenaba el espacio. Tras asegurarme de estar solo, me acerqué a las cisternas, o lo que fuera que pasara por ello en esta nave."
+        },
+        {
+          "en": 19.5,
+          "dur": 12,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Con cuidado, deposité cada una de las runas que había estado preparando durante días. Explosivas. Más potentes de lo normal, suficiente para causar caos sin matar a nadie... probablemente."
+        },
+        {
+          "en": 32,
+          "dur": 8,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Mis dedos temblaban ligeramente mientras las colocaba, el metal frío de las inscripciones rúnicas contra mi piel."
+        },
+        {
+          "en": 40.5,
+          "dur": 17,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Al salir, Miguel —el camarero— me vio y asintió casi imperceptiblemente. Era la señal. Al otro lado de la sala, camuflados como personal de seguridad, estarían Luis y mi hija. Del otro lado, más camareros: Miguel y uno de sus contactos de los federales."
+        },
+        {
+          "en": 58,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Necesitábamos una distracción para sacar a los prisioneros."
+        },
+        {
+          "en": 62.5,
+          "dur": 8,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Le hice una seña discreta. ¿Habían localizado a los presos? Miguel asintió brevemente, ajustando una bandeja vacía."
+        },
+        {
+          "en": 71,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Había comenzado."
+        }
+      ]
+    },
+    {
+      "id": "cap14_los_invitados",
+      "tipo": "pelicula",
+      "titulo": "Federales",
+      "lugar": {
+        "recorrido": "palacio",
+        "sala": "El salón de gala",
+        "propuesta": true
+      },
+      "duracionS": 89,
+      "camara": {
+        "tipo": "orbita",
+        "desde": "el salón",
+        "hacia": "los invitados y los federales",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Idle_Loop",
+          "donde": "con una copa",
+          "propuesta": true
+        },
+        {
+          "quien": "miguel_jr",
+          "animacion": "Idle_Loop",
+          "donde": "con la bandeja",
+          "propuesta": true
+        },
+        {
+          "quien": "oficial_federal",
+          "animacion": "Idle_FoldArms_Loop",
+          "donde": "vigilando",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "risas falsas, una copa de champán",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 11,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "No podíamos usar comunicadores. Cualquier señal electrónica sería detectada inmediatamente por los sistemas de seguridad de la nave. Así que mientras caminaba de vuelta hacia Nadine, observé."
+        },
+        {
+          "en": 12.5,
+          "dur": 18,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Los invitados eran exactamente lo que esperaba: corporativos de alto nivel, sus trajes caros y sus risas falsas. Pero entre ellos, camuflados con diversos grados de éxito, había guardias de seguridad. Algunos buenos en su trabajo, otros demasiado tensos, demasiado alertas para ser simples invitados."
+        },
+        {
+          "en": 31,
+          "dur": 12,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Y entonces los vi. Federales. Con sus uniformes de gala impecables, insignias brillando bajo las luces. No estaban allí para la fiesta. Sus ojos escaneaban constantemente, evaluando, calculando. Mierda."
+        },
+        {
+          "en": 43.5,
+          "dur": 6,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Me acerqué a Miguel, cogiendo una copa de champán de su bandeja."
+        },
+        {
+          "en": 50,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Una copa más, por favor —dije, el tono casual pero la mirada cargada de significado."
+        },
+        {
+          "en": 57.5,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Entendió inmediatamente. Hizo señales discretas a otros dos camareros. El plan estaba en marcha."
+        },
+        {
+          "en": 65,
+          "dur": 16,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Aproveché para tomar algunos aperitivos. No soy de esas personas a las que se les cierra el estómago con el estrés. El pequeño canapé tenía un sabor complejo, algún tipo de pasta con algo parecido al salmón. Delicioso, la verdad."
+        },
+        {
+          "en": 81.5,
+          "dur": 6,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Bebí mi champán, dejando que las burbujas hicieran cosquillas en mi lengua."
+        }
+      ]
+    },
+    {
+      "id": "cap14_el_croquis",
+      "tipo": "pelicula",
+      "titulo": "No era la cuenta",
+      "lugar": {
+        "recorrido": "palacio",
+        "sala": "El salón de gala",
+        "propuesta": true
+      },
+      "duracionS": 34,
+      "camara": {
+        "tipo": "fija",
+        "desde": "la mesa de aperitivos",
+        "hacia": "la bandeja con la nota",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Walk_Loop",
+          "donde": "hacia el paso de servicio",
+          "propuesta": true
+        },
+        {
+          "quien": "nadine",
+          "animacion": "Walk_Loop",
+          "donde": "a cierta distancia",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "la fiesta, casi hipnótica",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 15,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Al cabo de unos minutos, uno de los compañeros de Miguel se acercó con una bandeja. Bajo una servilleta, una nota. No era la cuenta. Era un pequeño croquis, líneas rápidas mostrando un camino, una puerta, una ubicación."
+        },
+        {
+          "en": 16.5,
+          "dur": 10,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Comencé a caminar en esa dirección, Nadine siguiéndome a cierta distancia. El sonido de la fiesta —risas, conversaciones, música suave— era casi hipnótico."
+        },
+        {
+          "en": 27,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Estaba a mitad de camino cuando activé las runas."
+        }
+      ]
+    },
+    {
+      "id": "cap14_la_explosion",
+      "tipo": "pelicula",
+      "titulo": "Mucha agua",
+      "lugar": {
+        "recorrido": "palacio",
+        "sala": "El salón de gala",
+        "propuesta": true
+      },
+      "duracionS": 47,
+      "camara": {
+        "tipo": "fija",
+        "desde": "el salón",
+        "hacia": "las balconadas",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "guardia",
+          "animacion": "Jog_Fwd_Loop",
+          "donde": "hacia el origen del caos",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "un estruendo arriba, tuberías reventadas, gritos",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 17,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "La explosión no fue ensordecedora, pero fue efectiva. El estruendo vino de arriba, seguido por el sonido de agua corriendo. Mucha agua. Las tuberías reventadas comenzaron a salpicar líquido por todas partes, el tabique que separaba los baños de las estancias principales agrietándose, cediendo."
+        },
+        {
+          "en": 18.5,
+          "dur": 17,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Pequeñas cascadas comenzaron a caer desde las balconadas superiores. Agua no muy limpia, a juzgar por el olor que comenzó a extenderse. Gritos. Confusión. El hedor era bastante desagradable, una mezcla de productos químicos de limpieza y... bueno, mejor no pensar en ello."
+        },
+        {
+          "en": 36,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Los guardias se giraron hacia el origen del caos."
+        },
+        {
+          "en": 41.5,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Nosotros nos movimos en la dirección opuesta."
+        }
+      ]
+    },
+    {
+      "id": "cap14_los_tuneles",
+      "tipo": "jugable",
+      "titulo": "Los túneles de servicio",
+      "lugar": {
+        "recorrido": "palacio",
+        "sala": "Los túneles de servicio",
+        "propuesta": true
+      },
+      "duracionS": 67,
+      "camara": {
+        "tipo": "libre",
+        "desde": "el pasillo de servicio",
+        "hacia": "las cámaras-ojo",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "nadine",
+          "animacion": "Idle_Loop",
+          "donde": "a tu lado",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "ventilación, pasos que corren, cámaras que giran",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 14,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Los túneles de servicio eran estrechos, el aire más fresco pero cargado con ese olor metálico de conductos de ventilación. Nadine y yo avanzamos rápido pero en silencio, nuestros pasos amortiguados por años de práctica."
+        },
+        {
+          "en": 15.5,
+          "dur": 17,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Las cámaras se iban apagando a nuestro paso. Luis, sin duda, hackeando los sistemas desde algún punto de acceso. Pero entonces una de ellas —esos dispositivos extraños con forma de ojos diabólicos, las pupilas mecánicas moviéndose arriba y abajo— nos hizo un gesto negativo."
+        },
+        {
+          "en": 33,
+          "dur": 12,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Nos detuvimos, buscando un hueco en la pared. El espacio era estrecho, apretándome contra Nadine. Podía sentir su respiración controlada, el calor de su cuerpo contra el mío."
+        },
+        {
+          "en": 45.5,
+          "dur": 8,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Pasos apresurados. Guardias corriendo hacia la zona del \"accidente\". Esperamos, conteniendo la respiración, hasta que el sonido se desvaneció."
+        },
+        {
+          "en": 54,
+          "dur": 11,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Continuamos. Escaleras arriba, evitando los ascensores que parpadeaban con luces de alarma rojas. El ascenso me dejó ligeramente sin aliento, mi corazón latiendo con fuerza pero controlado."
+        }
+      ]
+    },
+    {
+      "id": "cap14_alta_seguridad",
+      "tipo": "pelicula",
+      "titulo": "Esta zona está restringida",
+      "lugar": {
+        "recorrido": "palacio",
+        "sala": "La custodia",
+        "propuesta": true
+      },
+      "duracionS": 71,
+      "camara": {
+        "tipo": "fija",
+        "desde": "el pasillo de custodia",
+        "hacia": "el Hacedor y Nadine",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Idle_Loop",
+          "donde": "fingiéndose ebrio",
+          "propuesta": true
+        },
+        {
+          "quien": "nadine",
+          "animacion": "Idle_Loop",
+          "donde": "tensa",
+          "propuesta": true
+        },
+        {
+          "quien": "guardia",
+          "animacion": "Idle_Loop",
+          "donde": "con el arma enfundada",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "pasos, cámaras que giran todas a la vez",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 12,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Llegamos a una zona que claramente era de alta seguridad. Las cámaras eran más numerosas, más sofisticadas. Todas comenzaron a girar al mismo tiempo, haciendo ese mismo gesto negativo."
+        },
+        {
+          "en": 13.5,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Y entonces escuchamos pasos."
+        },
+        {
+          "en": 18,
+          "dur": 15,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Agarré a Nadine por la cintura, atrayéndola hacia mí, y la besé. Mis labios contra los suyos, el sabor dulce y anisado de su bebida todavía presente. Su sorpresa inicial se convirtió en comprensión, devolviéndome el beso con convicción."
+        },
+        {
+          "en": 33.5,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Una voz interrumpió."
+        },
+        {
+          "en": 38,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Disculpen, esta zona está restringida."
+        },
+        {
+          "en": 42.5,
+          "dur": 8,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Me giré, tambaleándome ligeramente, imitando la torpeza de alguien ebrio. Sonreí con esa sonrisa boba que los borrachos tienen."
+        },
+        {
+          "en": 51,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Perdona, no me di cuenta —mi voz arrastraba las palabras perfectamente—. ¿Viene por aquí...?"
+        },
+        {
+          "en": 58.5,
+          "dur": 11,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Me acerqué a ellos —dos guardias, armados, pero con las armas todavía enfundadas— mientras hablaba. Podía sentir a Nadine tensándose detrás de mí, sus músculos preparándose."
+        }
+      ]
+    },
+    {
+      "id": "cap14_dormido",
+      "tipo": "pelicula",
+      "titulo": "Dormido. Probablemente",
+      "lugar": {
+        "recorrido": "palacio",
+        "sala": "La custodia",
+        "propuesta": true
+      },
+      "duracionS": 85,
+      "camara": {
+        "tipo": "fija",
+        "desde": "detrás de Nadine",
+        "hacia": "los guardias",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Sword_Attack",
+          "donde": "con la vibroespada",
+          "propuesta": true
+        },
+        {
+          "quien": "nadine",
+          "animacion": "Punch_Cross",
+          "donde": "sobre el segundo guardia",
+          "propuesta": true
+        },
+        {
+          "quien": "guardia",
+          "animacion": "Hit_Knockback",
+          "donde": "desarmado",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "el zumbido de la vibroespada, un rugido",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Cuando uno de ellos comenzó a levantar su arma, me aparté hacia un lado."
+        },
+        {
+          "en": 8.5,
+          "dur": 14,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "La vibro-espada cantó al activarse, el zumbido grave llenando el espacio cerrado. Un movimiento fluido, años de práctica, y el arma del guardia se dividió en dos mitades perfectas con un siseo de metal fundido."
+        },
+        {
+          "en": 23,
+          "dur": 13,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Nadine saltó sobre el segundo, un rugido bajo escapando de su garganta. El impacto del cuerpo felino contra el humano fue brutal, el crujido de armadura y el gemido de dolor mezclándose."
+        },
+        {
+          "en": 36.5,
+          "dur": 15,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El primer guardia miró sus dedos —tres de ellos habían desaparecido junto con parte de su arma— con expresión de shock. Antes de que pudiera gritar, lo golpeé en la sien con la empuñadura de mi espada."
+        },
+        {
+          "en": 52,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El sonido sordo de su casco contra el suelo metálico resonó en el pasillo."
+        },
+        {
+          "en": 59.5,
+          "dur": 10,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Miré hacia Nadine. El otro guardia estaba inconsciente... o algo peor. Ella se lamía una garra, sus ojos brillando con esa luz predadora."
+        },
+        {
+          "en": 70,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—¿Muerto? —pregunté en un susurro."
+        },
+        {
+          "en": 74.5,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Dormido —ronroneó—. Probablemente."
+        },
+        {
+          "en": 79,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Continuamos."
+        }
+      ]
+    },
+    {
+      "id": "cap14_las_celdas",
+      "tipo": "jugable",
+      "titulo": "El amanecer llega desde el oeste",
+      "lugar": {
+        "recorrido": "palacio",
+        "sala": "La custodia",
+        "propuesta": true
+      },
+      "duracionS": 113,
+      "camara": {
+        "tipo": "libre",
+        "desde": "el pasillo de custodia",
+        "hacia": "los campos de fuerza",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "prisionero",
+          "animacion": "Idle_Loop",
+          "donde": "tras el campo de fuerza",
+          "propuesta": true
+        },
+        {
+          "quien": "nadine",
+          "animacion": "Idle_Loop",
+          "donde": "herida en el hombro",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "el zumbido de los campos de fuerza, láser",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 16,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "La zona de prisiones era... extraña. No había muros sólidos, solo campos de fuerza brillando con luz azulada en los marcos de cada celda. Dentro, lo básico: un retrete, un lavabo, una cama. Y personas. Muchas personas que reconocí de Oasis."
+        },
+        {
+          "en": 17.5,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Entonces aparecieron más guardias."
+        },
+        {
+          "en": 22,
+          "dur": 14,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El combate fue rápido y brutal. Nadine se movió como líquido, esquivando disparos láser que dejaban líneas brillantes en el aire. Yo usé la vibro-espada, cortando armas, desarmando, golpeando con la parte plana cuando podía."
+        },
+        {
+          "en": 36.5,
+          "dur": 8,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El sonido era una sinfonía de caos —siseos de energía, crujidos de metal, gruñidos felinos, mi propia respiración acelerada."
+        },
+        {
+          "en": 45,
+          "dur": 13,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Cuando el último guardia cayó, nos detuvimos. Sudor goteando por mi rostro, el sabor salado en mi lengua. Nadine tenía un arañazo en el hombro, sangre manchando su elegante vestido de fiesta."
+        },
+        {
+          "en": 58.5,
+          "dur": 6,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—La contraseña —dije, acercándome a las celdas—. \"El amanecer llega desde el oeste.\""
+        },
+        {
+          "en": 65,
+          "dur": 11,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Las caras de los prisioneros cambiaron de terror a esperanza. Comenzamos a desactivar los campos de fuerza, el zumbido de energía disipándose con cada celda liberada."
+        },
+        {
+          "en": 76.5,
+          "dur": 9,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Repartimos las armas que habíamos quitado a los guardias. Nadine y yo no necesitábamos más. Teníamos capacidad de sobra para defendernos."
+        },
+        {
+          "en": 86,
+          "dur": 15,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El camino de vuelta fue más caótico. Los liberados, hambrientos de libertad o venganza, se apresuraron hacia adelante. Algunos resultaron heridos en los primeros encuentros con más guardias. No tenía conocimientos médicos avanzados, pero llevaba un par de medi-kits."
+        },
+        {
+          "en": 101.5,
+          "dur": 10,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Pequeños inyectores con un cóctel de adrenalina, hormonas y nano-reparadores que cerraban heridas menores. El siseo de los inyectores aplicándose, seguido por suspiros de alivio."
+        }
+      ]
+    },
+    {
+      "id": "cap14_la_resistencia",
+      "tipo": "pelicula",
+      "titulo": "Esto ya no era nuestro problema",
+      "lugar": {
+        "recorrido": "palacio",
+        "sala": "El salón de gala",
+        "propuesta": true
+      },
+      "duracionS": 33,
+      "camara": {
+        "tipo": "fija",
+        "desde": "el paso de servicio",
+        "hacia": "el salón en llamas",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Idle_Loop",
+          "donde": "con el comunicador",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "disparos constantes, cordita",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Cuando salimos al nivel principal, el escenario había cambiado completamente."
+        },
+        {
+          "en": 6.5,
+          "dur": 16,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "La resistencia —esa resistencia que habíamos avisado de nuestra operación— había aprovechado el caos para su propio asalto. El sonido de disparos era constante ahora, olor a cordita llenando el aire. Vi a algunos de los líderes entre los atacantes."
+        },
+        {
+          "en": 23,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Esto ya no era nuestro problema."
+        },
+        {
+          "en": 27.5,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Saqué mi comunicador y marqué la secuencia."
+        }
+      ]
+    },
+    {
+      "id": "cap14_el_ventanal",
+      "tipo": "pelicula",
+      "titulo": "¡Todos adentro!",
+      "lugar": {
+        "recorrido": "palacio",
+        "sala": "El ventanal",
+        "propuesta": true
+      },
+      "duracionS": 114,
+      "camara": {
+        "tipo": "fija",
+        "desde": "el salón",
+        "hacia": "el ventanal que estalla",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "beky",
+          "animacion": "idle",
+          "donde": "atravesando el ventanal",
+          "propuesta": true
+        },
+        {
+          "quien": "luis",
+          "animacion": "idle",
+          "donde": "corriendo",
+          "propuesta": true
+        },
+        {
+          "quien": "nadine",
+          "animacion": "Idle_Loop",
+          "donde": "manteniendo el perímetro",
+          "propuesta": true
+        },
+        {
+          "quien": "prisionero",
+          "animacion": "Jog_Fwd_Loop",
+          "donde": "hacia la rampa",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "cristal, viento violento, alarmas, la rampa del Teseo",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 8,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El Teseo apareció como un fantasma metálico, ascendiendo desde las calles de Oasis donde había permanecido oculto."
+        },
+        {
+          "en": 9.5,
+          "dur": 12,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "La moto —Beky con Luis integrado— se estrelló contra el ventanal en una explosión de cristal, el rugido musical de sus propulsores mezclándose con el silbido del aire descomprimiéndose."
+        },
+        {
+          "en": 22,
+          "dur": 11,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "La ráfaga de viento fue violenta, arrastrando servilletas, copas, incluso a algunos invitados más ligeros. Las alarmas comenzaron a sonar, luces rojas parpadeando por toda la nave."
+        },
+        {
+          "en": 33.5,
+          "dur": 9,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Disparos impactaron contra las ventanas reforzadas mientras la nave descendía frente a nosotros. La rampa del Teseo descendió con un siseo neumático."
+        },
+        {
+          "en": 43,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—¡Todos adentro! —grité."
+        },
+        {
+          "en": 47.5,
+          "dur": 9,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Los rescatados corrieron hacia la nave. Hubo forcejeos, algunos guardias intentando detenerlos, pero entre Nadine y yo mantuvimos el perímetro."
+        },
+        {
+          "en": 57,
+          "dur": 16,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Mi bastón —porque eso era para cualquiera que mirara, un simple bastón de madera grabada— se movía en mis manos con precisión letal, golpeando puntos de presión, rompiendo rodillas. Las garras de Nadine desgarraban, y uno a uno los obstáculos caían."
+        },
+        {
+          "en": 73.5,
+          "dur": 12,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Luis apareció desde el otro lado del salón, su forma metálica inconfundible incluso entre el caos. Como técnico de seguridad había tenido acceso completo, y ahora corría hacia nosotros."
+        },
+        {
+          "en": 86,
+          "dur": 12,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Cuando el último prisionero subió a bordo, Nadine, Luis y yo corrimos hacia Beky. La moto había calculado el momento perfecto para la extracción, entrando justo cuando más la necesitábamos."
+        },
+        {
+          "en": 98.5,
+          "dur": 8,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Nos montamos al vuelo, el rugido musical de los propulsores subiendo de tono mientras acelerábamos hacia la salida destrozada."
+        },
+        {
+          "en": 107,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Para cuando se dieron cuenta, ya estábamos demasiado lejos."
+        }
+      ]
+    },
+    {
+      "id": "cap14_la_proclama",
+      "tipo": "pelicula",
+      "titulo": "No salimos en cámara",
+      "lugar": {
+        "recorrido": "palacio",
+        "sala": "El ventanal",
+        "propuesta": true
+      },
+      "duracionS": 39,
+      "camara": {
+        "tipo": "travelling",
+        "desde": "detrás del Teseo",
+        "hacia": "el palacio que se aleja",
+        "propuesta": true
+      },
+      "escena": [],
+      "sonido": {
+        "ambiente": "los motores del Teseo, un mensaje de la resistencia",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 13,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "A mitad de camino hacia nuestra ubicación segura, recibimos un mensaje. La resistencia. Lo habían logrado. Tenían el control. Querían hacer una proclama pública, querían que apareciéramos como los héroes que habíamos ayudado."
+        },
+        {
+          "en": 14.5,
+          "dur": 6,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Las caras de preocupación fueron unánimes cuando les mostramos el mensaje al grupo."
+        },
+        {
+          "en": 21,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Volvamos —dije finalmente—. Pero solo para llevarlos. No salimos en cámara."
+        },
+        {
+          "en": 26.5,
+          "dur": 11,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Cuando aterrizamos de nuevo, intentaron arrastrarnos frente a las grabadoras. Declinamos educadamente pero con firmeza. Mientras comenzaban a grabar su victoria, nosotros nos escabullimos hacia el Teseo."
+        }
+      ]
+    },
+    {
+      "id": "cap14_luces_en_el_claro",
+      "tipo": "pelicula",
+      "titulo": "Hay naves",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "finca",
+        "sala": "Claro de la mansión",
+        "propuesta": true
+      },
+      "duracionS": 64,
+      "camara": {
+        "tipo": "travelling",
+        "desde": "el Teseo descendiendo",
+        "hacia": "la nave federal en el claro",
+        "propuesta": true
+      },
+      "escena": [],
+      "sonido": {
+        "ambiente": "motores federales, el bosque en silencio",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 13,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El viaje de vuelta a la mansión de Totovía debería haber sido un momento de celebración. Lo habíamos logrado. Contra todo pronóstico, habíamos rescatado a los prisioneros y la resistencia había ganado."
+        },
+        {
+          "en": 14.5,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Pero mientras nos acercábamos, algo en mi estómago se retorció."
+        },
+        {
+          "en": 20,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Las luces. Demasiadas luces en el claro donde debería haber oscuridad."
+        },
+        {
+          "en": 25.5,
+          "dur": 6,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Papá... —la voz de Isthar sonó tensa a través del comunicador—. Hay naves."
+        },
+        {
+          "en": 32,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El Teseo descendió lentamente. Y allí estaban."
+        },
+        {
+          "en": 36.5,
+          "dur": 16,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Una nave federal en el centro del claro, su rampa descendida, luces de posición creando un perímetro perfecto. Pero no era solo una. Podía ver las siluetas de otras naves en el perímetro, sus formas amenazantes recortadas contra el cielo nocturno."
+        },
+        {
+          "en": 53,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "No había posibilidad de huir. No había posibilidad de luchar."
+        },
+        {
+          "en": 58.5,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Mi mundo se derrumbó."
+        }
+      ]
+    },
+    {
+      "id": "cap14_armas_en_el_suelo",
+      "tipo": "pelicula",
+      "titulo": "Armas en el suelo",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "finca",
+        "sala": "Claro de la mansión",
+        "propuesta": true
+      },
+      "duracionS": 68,
+      "camara": {
+        "tipo": "fija",
+        "desde": "la rampa del Teseo",
+        "hacia": "el oficial federal",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "oficial_federal",
+          "animacion": "Idle_Talking_Loop",
+          "donde": "adelantándose",
+          "propuesta": true
+        },
+        {
+          "quien": "nadine",
+          "animacion": "Idle_Loop",
+          "donde": "soltando sus armas",
+          "propuesta": true
+        },
+        {
+          "quien": "isthar",
+          "animacion": "Idle_Loop",
+          "donde": "entregando el rifle",
+          "propuesta": true
+        },
+        {
+          "quien": "luis",
+          "animacion": "idle",
+          "donde": "con las garras abiertas",
+          "propuesta": true
+        },
+        {
+          "quien": "hacedor",
+          "animacion": "Idle_Loop",
+          "donde": "con el bastón",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "el siseo de la rampa, un silencio tenso",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 13,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Aterrizamos. La rampa del Teseo descendió con un siseo que sonó demasiado fuerte en el silencio tenso. Cuando salimos, nos esperaban dos docenas de guardias federales, sus armas no apuntando pero claramente listas."
+        },
+        {
+          "en": 14.5,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Un oficial se adelantó. Su uniforme era impecable, las insignias brillando bajo las luces."
+        },
+        {
+          "en": 22,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Armas en el suelo. Ahora."
+        },
+        {
+          "en": 26.5,
+          "dur": 9,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "No había alternativa. Nadine soltó las pequeñas armas que llevaba ocultas. Isthar, con lágrimas en los ojos, entregó su rifle láser."
+        },
+        {
+          "en": 36,
+          "dur": 10,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Luis levantó sus manos, mostrando las garras abiertas en un gesto de rendición —no podía quitárselas, eran parte de él, pero el mensaje era claro."
+        },
+        {
+          "en": 46.5,
+          "dur": 15,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Yo dejé caer mi mochila con el equipo. Pero mi bastón —ese bastón de madera con grabados que parecían simplemente decorativos— permaneció en mi mano. Nadie le prestó atención. Era solo un bastón. Un apoyo para caminar."
+        },
+        {
+          "en": 62,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "La runa de ilusión funcionaba perfectamente."
+        }
+      ]
+    },
+    {
+      "id": "cap14_bajo_custodia",
+      "tipo": "pelicula",
+      "titulo": "Si se los llevan, yo voy con ellos",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "finca",
+        "sala": "Claro de la mansión",
+        "propuesta": true
+      },
+      "duracionS": 68,
+      "camara": {
+        "tipo": "fija",
+        "desde": "junto al Hacedor",
+        "hacia": "Miguel e Isthar esposados",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "oficial_federal",
+          "animacion": "Idle_Talking_Loop",
+          "donde": "leyendo los cargos",
+          "propuesta": true
+        },
+        {
+          "quien": "miguel_jr",
+          "animacion": "Idle_Loop",
+          "donde": "esposado",
+          "propuesta": true
+        },
+        {
+          "quien": "isthar",
+          "animacion": "Idle_Loop",
+          "donde": "esposada",
+          "propuesta": true
+        },
+        {
+          "quien": "hacedor",
+          "animacion": "Idle_Loop",
+          "donde": "detenido por una mano en el hombro",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "un clic metálico, como un disparo",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Entonces se acercaron a Miguel."
+        },
+        {
+          "en": 5.5,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Miguel Caballero Espinosa, queda bajo custodia federal por deserción y violación del código militar."
+        },
+        {
+          "en": 13,
+          "dur": 11,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Las esposas se cerraron alrededor de sus muñecas con un clic metálico que resonó como un disparo. Vi su cara —resignación, miedo, pero también una extraña calma."
+        },
+        {
+          "en": 24.5,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Isthar Caballero Espinosa, bajo custodia por asociación con elementos insurgentes y posesión de tecnología militar restringida."
+        },
+        {
+          "en": 32,
+          "dur": 6,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—¡No! —intenté intervenir, pero una mano firme en mi hombro me detuvo."
+        },
+        {
+          "en": 38.5,
+          "dur": 8,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Las esposas se cerraron también alrededor de las muñecas de mi hija. Sus ojos encontraron los míos, aterrados."
+        },
+        {
+          "en": 47,
+          "dur": 9,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Yo también voy —dije, mi voz sonando más firme de lo que me sentía—. Si se los llevan, yo voy con ellos."
+        },
+        {
+          "en": 56.5,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El oficial me miró durante un largo momento, evaluándome. Finalmente asintió."
+        },
+        {
+          "en": 62,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Está bien. Súbanse todos."
+        }
+      ]
+    },
+    {
+      "id": "cap14_la_rampa",
+      "tipo": "jugable",
+      "titulo": "La rampa comenzó a cerrarse",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "finca",
+        "sala": "La nave federal",
+        "propuesta": true
+      },
+      "duracionS": 103,
+      "camara": {
+        "tipo": "libre",
+        "desde": "la rampa",
+        "hacia": "Totovía, sentado dentro",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "totovia",
+          "animacion": "Sitting_Idle_Loop",
+          "donde": "sentado, de uniforme",
+          "propuesta": true
+        },
+        {
+          "quien": "miguel_jr",
+          "animacion": "Sitting_Idle_Loop",
+          "donde": "esposado",
+          "propuesta": true
+        },
+        {
+          "quien": "isthar",
+          "animacion": "Sitting_Idle_Loop",
+          "donde": "esposada",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "pasos sobre metal, el bastón contra el suelo, el siseo neumático de la rampa",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 16,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "La rampa de la nave federal parecía tragárselos mientras Miguel e Isthar eran conducidos hacia arriba, sus pasos resonando contra el metal. Los seguí, mi bastón golpeando suavemente contra el suelo con cada paso —solo un viejo apoyándose para caminar."
+        },
+        {
+          "en": 17.5,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Cada paso sintiéndose como caminar hacia el cadalso."
+        },
+        {
+          "en": 22,
+          "dur": 8,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Y allí, dentro de la nave, sentado con ese uniforme de Comandante que ahora parecía una traición, estaba Totovía."
+        },
+        {
+          "en": 30.5,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Le lancé una mirada. Fría. Dura. Cargada con toda la rabia y el miedo que sentía."
+        },
+        {
+          "en": 38,
+          "dur": 17,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Él sostuvo mi mirada pero no dijo nada. Sus ojos —esos ojos que habían visto décadas más de lo que yo vería jamás, sesenta y tantos años de experiencia que se notaban en cada arruga— mostraban algo que podría haber sido disculpa."
+        },
+        {
+          "en": 55.5,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "O quizás solo resignación."
+        },
+        {
+          "en": 60,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "La rampa comenzó a cerrarse detrás de nosotros. El siseo neumático sonó como una sentencia."
+        },
+        {
+          "en": 67.5,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "No sabía qué vendría después. No sabía si veríamos la luz del día otra vez."
+        },
+        {
+          "en": 75,
+          "dur": 8,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Pero al menos tenía un as bajo la manga. Mi bastón descansaba contra mi pierna, inocente, ignorado."
+        },
+        {
+          "en": 83.5,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "La vibro-espada esperaba. Oculta. Lista."
+        },
+        {
+          "en": 88,
+          "dur": 8,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Solo sabía que todo por lo que habíamos luchado, todo lo que habíamos logrado, podría terminar aquí."
+        },
+        {
+          "en": 96.5,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "En esta nave. Con estas esposas. Con este silencio."
+        }
+      ]
+    }
+  ],
+  "puntosDeTirada": [
+    {
+      "id": "cap14_las_runas",
+      "tramo": "cap14_las_runas",
+      "habilidad": "Manos ágiles",
+      "dificultad": "normal",
+      "fallo": {
+        "modo": "tiempo",
+        "tiempo": {
+          "cantidad": 5,
+          "unidad": "minutos"
+        }
+      },
+      "siExito": {
+        "texto": "Cada runa en su sitio, sin un ruido."
+      },
+      "siFallo": {
+        "texto": "Alguien entra a lavarse las manos; esperas cinco minutos con cara de aburrido."
+      },
+      "canon": "El Hacedor deposita en las cisternas las runas explosivas que ha preparado durante días."
+    },
+    {
+      "id": "cap14_las_camaras",
+      "obligatorio": true,
+      "tramo": "cap14_los_tuneles",
+      "habilidad": "Sigilo",
+      "dificultad": "normal",
+      "fallo": {
+        "modo": "tiempo",
+        "tiempo": {
+          "cantidad": 2,
+          "unidad": "minutos"
+        }
+      },
+      "siExito": {
+        "texto": "Un hueco en la pared y los guardias pasan de largo."
+      },
+      "siFallo": {
+        "texto": "La cámara-ojo os niega con la pupila; dos minutos encajados en un nicho hasta que pasan los guardias."
+      },
+      "canon": "Avanzan por los túneles de servicio hasta la zona de alta seguridad, evitando los ascensores."
+    },
+    {
+      "id": "cap14_los_heridos",
+      "tramo": "cap14_las_celdas",
+      "habilidad": "Primeros Auxilios",
+      "dificultad": "normal",
+      "fallo": {
+        "modo": "recursos",
+        "recursos": [
+          {
+            "recurso": "dosis",
+            "cantidad": 1
+          }
+        ]
+      },
+      "siExito": {
+        "texto": "Un vendaje bien hecho: el herido puede correr."
+      },
+      "siFallo": {
+        "texto": "Se va una dosis entera en un solo herido."
+      },
+      "canon": "Liberan a los prisioneros con la contraseña y atienden a los primeros heridos."
+    },
+    {
+      "id": "cap14_la_mirada",
+      "tramo": "cap14_la_rampa",
+      "habilidad": "Autocontrol",
+      "dificultad": "dificil",
+      "fallo": {
+        "modo": "tiempo",
+        "tiempo": {
+          "cantidad": 1,
+          "unidad": "minutos"
+        }
+      },
+      "siExito": {
+        "texto": "Una mirada fría. Ni una palabra."
+      },
+      "siFallo": {
+        "texto": "El bastón tiembla en tu mano; nadie lo nota."
+      },
+      "canon": "El Hacedor sube a la nave federal con su bastón; Totovía, de comandante, sostiene su mirada. La rampa se cierra."
+    }
+  ],
+  "hitos": [
+    {
+      "id": "cap14_la_gala",
+      "texto": "Dentro del palacio flotante: la gala.",
+      "cuando": {
+        "alTerminarTramo": "cap14_las_copas"
+      }
+    },
+    {
+      "id": "cap14_la_distraccion",
+      "texto": "Las runas revientan las tuberías: agua por las balconadas.",
+      "cuando": {
+        "alTerminarTramo": "cap14_la_explosion"
+      }
+    },
+    {
+      "id": "cap14_los_presos",
+      "texto": "Los prisioneros, libres: «El amanecer llega desde el oeste».",
+      "cuando": {
+        "alTerminarTramo": "cap14_las_celdas"
+      }
+    },
+    {
+      "id": "cap14_la_extraccion",
+      "texto": "El Teseo y Beky se llevan a los rescatados por el ventanal.",
+      "cuando": {
+        "alTerminarTramo": "cap14_el_ventanal"
+      }
+    },
+    {
+      "id": "cap14_detenidos",
+      "texto": "Miguel e Isthar, bajo custodia federal.",
+      "cuando": {
+        "alTerminarTramo": "cap14_bajo_custodia"
+      }
+    },
+    {
+      "id": "cap14_la_nave_federal",
+      "texto": "A bordo de la nave federal. Totovía, de comandante. La rampa se cierra.",
+      "cuando": {
+        "alTerminarTramo": "cap14_la_rampa"
+      }
+    }
+  ],
+  "avisosCanon": [
+    "El palacio se rueda en palacio.html: el sector jugable de la ficha de producción (salón de gala con ventanal, vestíbulo, servicio, galería con aseos y custodia de cuatro celdas, dos cotas a 4,2 m). Medidas y distribución, propuesta.",
+    "El regreso, las detenciones y la rampa se ruedan en el claro de la finca. La nave federal es un transporte compacto de cubierta única con rampa de popa (ficha de producción, propuesta); el último tramo termina con la rampa cerrándose.",
+    "Vestuario de gala, camarero y seguridad por tinte sobre los modelos existentes (propuesta). Guardias y federales, soldado_prueba.glb con tinte; prisioneros e invitados, civiles de la línea QS.",
+    "Los tramos jugables los lleva el jugador como el Hacedor. Ningún fallo cambia lo que pasa: las runas revientan las tuberías, los presos salen, el Teseo se los lleva y la rampa federal se cierra."
+  ]
+}

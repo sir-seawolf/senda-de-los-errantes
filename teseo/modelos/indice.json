@@ -128,6 +128,10 @@
       ],
       "plantilla": "skins/plantilla_uv.png",
       "nota": "cuerpo base con skin: un material «cuerpo_skin» y una textura; opción skin:'modelos/skins/x.jpg' en SENDA_MODELO.poner; animaciones idle, walk, sit y las de anim_teseo.glb"
+    },
+    {
+      "archivo": "becky.glb",
+      "nota": "Beky, la moto con IA (JUEGO_QS/tools/build_becky.mjs); vehículo sin esqueleto. asedio.js y escena_cap.js la giran −90° para que el morro mire a −x"
     }
   ]
 }
