@@ -1,0 +1,1623 @@
+{
+  "formato": 1,
+  "capitulo": 12,
+  "titulo": "El asedio (I)",
+  "arco": "I — El Zippo, la Distorsión y el Despertar",
+  "url": "https://elpeciodeseawolf.blogspot.com/2025/11/el-asedio-parte-i.html",
+  "fuente": "BlogCapitulos/cap_12_El_Asedio_-_Parte_I.md",
+  "resumen": "Treinta y dos soldados de élite abajo, cinco arriba. Una granada de fósforo blanco ciega a los corporativos y los demás se despliegan por los cables hacia los edificios vecinos mientras el Hacedor se queda a terminar el Teseo. A Miguel le falla la pistola y cae al vacío; Beky lo recoge. Llueve. Un disparo en el hombro, la vibroespada sale del bastón y la escalera preparada se viene abajo. Diez segundos: la nave está lista y el Hacedor activa el sistema de sonido.",
+  "recorrido": {
+    "mundo": "oasis",
+    "destino": "torre",
+    "url": "torre.html"
+  },
+  "modo": "mixto",
+  "tiempoAventura": {
+    "cantidad": 15,
+    "unidad": "minutos"
+  },
+  "personajes": [
+    {
+      "id": "hacedor",
+      "nombre": "el Hacedor (Adrián Seawolf)",
+      "rol": "narrador",
+      "jugable": true,
+      "nota": "En los tramos jugables lo lleva el jugador con su ficha del QS (propuesta). Implantes de aceleración nerviosa; el bastón esconde la vibroespada."
+    },
+    {
+      "id": "luis",
+      "nombre": "Luis",
+      "rol": "el amigo, en su cuerpo de robogato",
+      "jugable": false,
+      "nota": "Robogato. El último en tirarse por el cable."
+    },
+    {
+      "id": "miguel_jr",
+      "nombre": "Miguel",
+      "rol": "hijo del Hacedor",
+      "jugable": false,
+      "nota": "En la azotea del edificio este. Le falla la pistola y cae. Modelo miguel_jr.glb."
+    },
+    {
+      "id": "isthar",
+      "nombre": "Isthar",
+      "rol": "hija del Hacedor",
+      "jugable": false,
+      "nota": "En el edificio oeste: dispara desde la cadera con el visor inteligente; nunca a través de un cable."
+    },
+    {
+      "id": "nadine",
+      "nombre": "Nadine",
+      "rol": "mensajera de Oasis, mujer gato",
+      "jugable": false,
+      "nota": "Corre por los cables a cuatro patas. Un proyectil sólido la hiere."
+    },
+    {
+      "id": "beky",
+      "nombre": "Beky",
+      "rol": "la moto, con la IA que creó Luis",
+      "jugable": false,
+      "nota": "Reconstruida como triciclo de propulsores vectoriales. Modelo becky.glb (propuesta)."
+    },
+    {
+      "id": "soldado_corporativo",
+      "nombre": "Soldados corporativos",
+      "rol": "treinta y dos de élite",
+      "jugable": false,
+      "nota": "soldado_prueba.glb con tinte corporativo, visor rojo (propuesta)."
+    }
+  ],
+  "tramos": [
+    {
+      "id": "cap12_cinco_arriba",
+      "tipo": "pelicula",
+      "titulo": "Treinta y dos abajo, cinco arriba",
+      "lugar": {
+        "recorrido": "torre",
+        "sala": "La azotea",
+        "propuesta": true
+      },
+      "duracionS": 113,
+      "camara": {
+        "tipo": "fija",
+        "desde": "junto a la caseta",
+        "hacia": "el grupo reunido",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Idle_Talking_Loop",
+          "donde": "en el centro",
+          "propuesta": true
+        },
+        {
+          "quien": "miguel_jr",
+          "animacion": "Idle_Loop",
+          "donde": "cargando el arma",
+          "propuesta": true
+        },
+        {
+          "quien": "isthar",
+          "animacion": "Idle_Loop",
+          "donde": "respirando despacio",
+          "propuesta": true
+        },
+        {
+          "quien": "nadine",
+          "animacion": "Idle_Loop",
+          "donde": "estirándose",
+          "propuesta": true
+        },
+        {
+          "quien": "luis",
+          "animacion": "idle",
+          "donde": "calculando",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "motores corporativos lejanos, equipo que se verifica, el zumbido de los cables",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 17,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El olor a pólvora y metal caliente ya había comenzado a filtrarse en la torre cuando reuní a todos. Mi corazón latía con fuerza, el sabor metálico del miedo mezclándose con la adrenalina en mi boca. Treinta y dos soldados de élite abajo."
+        },
+        {
+          "en": 18.5,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Nosotros cinco arriba. Las probabilidades no estaban a nuestro favor."
+        },
+        {
+          "en": 24,
+          "dur": 13,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Escuchad —dije, mi voz más firme de lo que me sentía, el eco rebotando en las paredes metálicas de la torre—. Cada uno tiene su zona asignada. Ya lo hemos ensayado."
+        },
+        {
+          "en": 37.5,
+          "dur": 14,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El silencio que siguió fue roto solo por el rugido distante de los motores corporativos y el tintineo nervioso del equipo siendo verificado. Miguel asintió, el clic de su arma al cargarla resonando en el espacio."
+        },
+        {
+          "en": 52,
+          "dur": 13,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Isthar respiraba controladamente, el suave zumbido de sus implantes de coordinación activándose. Nadine se estiró con ese movimiento felino que siempre precedía a la acción, sus garras extrayéndose con un susurro apenas audible."
+        },
+        {
+          "en": 65.5,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Luis estaba inmóvil, pero sus sensores emitían un pitido constante mientras escaneaba las posiciones enemigas."
+        },
+        {
+          "en": 73,
+          "dur": 12,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Tenemos rutas de escape preparadas —continué, el olor a mi propio sudor nervioso mezclándose con el aroma a aceite lubricante de las armas—. Algunas que ellos esperan. Otras que no."
+        },
+        {
+          "en": 85.5,
+          "dur": 17,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Entre el maraña de cables que llegaban a la torre —ese zumbido constante de electricidad que había sido la banda sonora de nuestros últimos meses— habíamos disimulado algo. No eran puertas de acero. Eran cuerdas, cables de acero reforzado, ocultos entre el cableado eléctrico."
+        },
+        {
+          "en": 103,
+          "dur": 8,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Los habíamos preparado para funcionar como tirolinas improvisadas, rutas de escape que nos permitirían desplegarnos en los edificios circundantes."
+        }
+      ]
+    },
+    {
+      "id": "cap12_quince_minutos",
+      "tipo": "pelicula",
+      "titulo": "Dame quince minutos",
+      "lugar": {
+        "recorrido": "torre",
+        "sala": "La azotea",
+        "propuesta": true
+      },
+      "duracionS": 70,
+      "camara": {
+        "tipo": "orbita",
+        "desde": "alrededor del grupo",
+        "hacia": "el Hacedor con la granada",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Idle_Loop",
+          "donde": "la granada en la mano",
+          "propuesta": true
+        },
+        {
+          "quien": "miguel_jr",
+          "animacion": "Idle_Talking_Loop",
+          "donde": "tenso",
+          "propuesta": true
+        },
+        {
+          "quien": "nadine",
+          "animacion": "Idle_Talking_Loop",
+          "donde": "ronroneando",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "botas en las escaleras exteriores",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 14,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Cuando dé la señal —mi mano se cerró sobre la granada de fósforo blanco que había estado guardando para este momento, el peso frío y tranquilizador en mi palma—, nos movemos. Rápido. Como lo entrenamos."
+        },
+        {
+          "en": 15.5,
+          "dur": 10,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El estruendo de botas en las escaleras exteriores se hacía cada vez más fuerte, un ritmo amenazante que hacía vibrar la estructura metálica."
+        },
+        {
+          "en": 26,
+          "dur": 10,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El olor a plástico quemado de equipamiento sobrecalentado y lubricante de botas militares subía con ellos, mezclado con el aire ionizado de sus sistemas electrónicos."
+        },
+        {
+          "en": 36.5,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—¿La nave? —preguntó Miguel, su voz tensa pero controlada."
+        },
+        {
+          "en": 42,
+          "dur": 9,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Casi lista —mentí, o casi mentí. Necesitaba más tiempo. Mucho más tiempo—. Pero necesito que me cubráis. Quince minutos. Dame quince minutos."
+        },
+        {
+          "en": 51.5,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Nadine ronroneó, un sonido bajo y peligroso que en ella siempre significaba preparación para la caza."
+        },
+        {
+          "en": 59,
+          "dur": 9,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Te daremos veinte —dijo, sus ojos brillando con esa luz felina que había aprendido a asociar con su lado más salvaje."
+        }
+      ]
+    },
+    {
+      "id": "cap12_fosforo",
+      "tipo": "pelicula",
+      "titulo": "El mundo se volvió blanco",
+      "lugar": {
+        "recorrido": "torre",
+        "sala": "La azotea",
+        "propuesta": true
+      },
+      "duracionS": 65,
+      "camara": {
+        "tipo": "primera_persona",
+        "desde": "la barandilla",
+        "hacia": "la calle, abajo",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Idle_Loop",
+          "donde": "en la barandilla",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "el estallido, el fósforo que arde, gritos y pitidos de visores saturados",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 6,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Activé la granada de fósforo blanco y la arrojé por la ventana principal."
+        },
+        {
+          "en": 7.5,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El mundo se volvió blanco."
+        },
+        {
+          "en": 12,
+          "dur": 15,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "No fue solo luz. Fue como si el sol hubiera decidido nacer justo frente a nosotros. El estallido fue ensordecedor, un trueno que hizo temblar los cristales y envió vibraciones a través de toda la estructura metálica."
+        },
+        {
+          "en": 27.5,
+          "dur": 9,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El olor químico del fósforo ardiendo llenó el aire, acre y penetrante, haciéndome lagrimear incluso a través del visor del casco."
+        },
+        {
+          "en": 37,
+          "dur": 15,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Abajo, los gritos de confusión fueron inmediatos. Los sistemas de visión nocturna de los soldados corporativos —diseñados para amplificar la luz— se saturaron instantáneamente. El pitido agudo de equipamiento sobrecargado se mezcló con maldiciones y órdenes confusas."
+        },
+        {
+          "en": 52.5,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Pero nosotros habíamos entrenado para esto."
+        },
+        {
+          "en": 57,
+          "dur": 6,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—¡Ahora! —grité, aunque apenas podía oírme sobre el rugido del fósforo ardiendo."
+        }
+      ]
+    },
+    {
+      "id": "cap12_las_tirolinas",
+      "tipo": "pelicula",
+      "titulo": "Como una unidad",
+      "lugar": {
+        "recorrido": "torre",
+        "sala": "La azotea",
+        "propuesta": true
+      },
+      "duracionS": 51,
+      "camara": {
+        "tipo": "travelling",
+        "desde": "el borde de la azotea",
+        "hacia": "los cables hacia los edificios vecinos",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "miguel_jr",
+          "animacion": "Idle_Loop",
+          "donde": "en el cable este",
+          "propuesta": true
+        },
+        {
+          "quien": "isthar",
+          "animacion": "Idle_Loop",
+          "donde": "en el cable oeste",
+          "propuesta": true
+        },
+        {
+          "quien": "nadine",
+          "animacion": "Idle_Loop",
+          "donde": "a cuatro patas en el cable",
+          "propuesta": true
+        },
+        {
+          "quien": "luis",
+          "animacion": "idle",
+          "donde": "el último",
+          "propuesta": true
+        },
+        {
+          "quien": "hacedor",
+          "animacion": "Idle_Loop",
+          "donde": "se queda atrás",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "silbido del viento, el cable que canta",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 13,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Nos movimos como una unidad. Miguel fue el primero, lanzándose hacia el cable que llevaba al edificio este, el silbido del viento mientras se deslizaba mezclándose con el caos de abajo."
+        },
+        {
+          "en": 14.5,
+          "dur": 16,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Isthar le siguió, sus movimientos precisos y calculados, el roce de su arnés contra el cable produciendo un zumbido agudo. Nadine simplemente saltó, agarrándose al cable con las cuatro patas y deslizándose con esa gracia imposible que desafiaba la física."
+        },
+        {
+          "en": 31,
+          "dur": 13,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Luis fue el último en irse, sus sistemas emitiendo una serie de pitidos de confirmación antes de lanzarse. Su peso mecánico hizo cantar el cable con una nota grave y constante."
+        },
+        {
+          "en": 44.5,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Yo me quedé atrás. Alguien tenía que terminar la nave."
+        }
+      ]
+    },
+    {
+      "id": "cap12_el_teseo",
+      "tipo": "jugable",
+      "titulo": "Alguien tenía que terminar la nave",
+      "lugar": {
+        "recorrido": "torre",
+        "sala": "El hangar de la azotea",
+        "propuesta": true
+      },
+      "duracionS": 62,
+      "camara": {
+        "tipo": "libre",
+        "desde": "el hangar improvisado",
+        "hacia": "el Teseo",
+        "propuesta": true
+      },
+      "escena": [],
+      "sonido": {
+        "ambiente": "interruptores, sistemas que despiertan, combustible fresco",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 12,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El Teseo estaba casi listo. Casi. El olor a combustible fresco y lubricante sintético llenaba el hangar improvisado que habíamos construido en la parte superior de la torre."
+        },
+        {
+          "en": 13.5,
+          "dur": 9,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Era vectorial —había logrado integrar los sistemas de propulsión de forma que pudiera moverse en cualquier dirección, no solo hacia adelante."
+        },
+        {
+          "en": 23,
+          "dur": 11,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Parte de uno de los contenedores de los búnkeres antiguos formaba ahora su casco, integrado en la estructura con soldaduras que aún olían a metal fundido."
+        },
+        {
+          "en": 34.5,
+          "dur": 17,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Mis manos volaban sobre los controles, el clic-clic-clic de los interruptores siendo activados, el zumbido ascendente de los sistemas cobrando vida. Sabía que cuando despegáramos, la estructura de la torre probablemente se derrumbaría. Habíamos quitado demasiado material de soporte para construir la nave."
+        },
+        {
+          "en": 52,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Pero nos permitiría escapar a todos juntos."
+        },
+        {
+          "en": 56.5,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Si vivíamos lo suficiente para usarla."
+        }
+      ]
+    },
+    {
+      "id": "cap12_la_pistola",
+      "tipo": "pelicula",
+      "titulo": "Y entonces algo salió mal",
+      "lugar": {
+        "recorrido": "torre",
+        "sala": "La azotea",
+        "propuesta": true
+      },
+      "duracionS": 70,
+      "camara": {
+        "tipo": "fija",
+        "desde": "las ventanas rotas",
+        "hacia": "el edificio este",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "miguel_jr",
+          "animacion": "Idle_Loop",
+          "donde": "en la cornisa, apuntando",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "láser contra el cristal, un chisporroteo, el comunicador en estático",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 14,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El primer disparo impactó cerca de la ventana, el estallido de cristal y el olor a ozono del láser llenando el aire. Comencé a sudar, mis dedos temblando ligeramente mientras conectaba el último sistema de navegación."
+        },
+        {
+          "en": 15.5,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "A través de las ventanas rotas, podía ver la batalla desarrollándose."
+        },
+        {
+          "en": 21,
+          "dur": 15,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Miguel había tomado posición en un edificio a cien metros, su silueta visible contra las luces de neón de Oasis. Levantó su pistola, el suave zumbido del sistema de puntería activándose audible incluso a esta distancia. Apuntó. Disparó."
+        },
+        {
+          "en": 36.5,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Y entonces algo salió mal."
+        },
+        {
+          "en": 41,
+          "dur": 14,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "La pistola chisporrotéo, un crepitar eléctrico seguido de un fogonazo. Miguel gritó —pude oírlo incluso sobre el ruido del combate— y el arma cayó de sus manos, rebotando en la cornisa con un tintineo metálico."
+        },
+        {
+          "en": 55.5,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Humo salía de sus guantes, el olor acre a plástico fundido llegando incluso hasta mi posición."
+        },
+        {
+          "en": 63,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—¡Miguel! —grité en el comunicador, pero no hubo respuesta. Solo estático."
+        }
+      ]
+    },
+    {
+      "id": "cap12_isthar",
+      "tipo": "pelicula",
+      "titulo": "Aterradoramente hermoso",
+      "lugar": {
+        "recorrido": "torre",
+        "sala": "La azotea",
+        "propuesta": true
+      },
+      "duracionS": 78,
+      "camara": {
+        "tipo": "fija",
+        "desde": "la azotea",
+        "hacia": "el edificio oeste",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "isthar",
+          "animacion": "Idle_Loop",
+          "donde": "disparando desde la cadera",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "el siseo del rifle láser, aire ionizado",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Isthar estaba en el edificio opuesto, y lo que vi me dejó sin aliento."
+        },
+        {
+          "en": 8.5,
+          "dur": 15,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "No apuntaba. Disparaba desde la cadera, su rifle láser produciendo ese siseo característico con cada descarga, el olor a aire ionizado flotando en corrientes visibles. Pero cada disparo daba en el blanco. Brazos. Piernas. Armas que explotaban en chispas."
+        },
+        {
+          "en": 24,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Cascos que se agrietaban pero no mataban."
+        },
+        {
+          "en": 28.5,
+          "dur": 12,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Estaba conectada con su visor. Podía verlo ahora —el suave brillo azul en su casco, el sistema de alarma inteligente que distinguía amigos de enemigos. Y había algo más."
+        },
+        {
+          "en": 41,
+          "dur": 15,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Cuando un soldado corporativo se movía detrás de uno de nuestros cables de escape, ella dejaba de disparar. Solo por un segundo. El tiempo exacto para que el cable pasara por su línea de fuego. Luego continuaba."
+        },
+        {
+          "en": 56.5,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Era el arma inteligente combinada con su entrenamiento. Y era aterradoramente hermoso de ver."
+        },
+        {
+          "en": 64,
+          "dur": 12,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Papá, ten cuidado —su voz llegó por el comunicador, entrecortada pero clara, con ese tono de preocupación que me hacía sentir como si no estuviera realmente peleando por su vida."
+        }
+      ]
+    },
+    {
+      "id": "cap12_nadine",
+      "tipo": "pelicula",
+      "titulo": "Nadine era otra historia",
+      "lugar": {
+        "recorrido": "torre",
+        "sala": "La azotea",
+        "propuesta": true
+      },
+      "duracionS": 87,
+      "camara": {
+        "tipo": "travelling",
+        "desde": "la azotea",
+        "hacia": "Nadine sobre los cables",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "nadine",
+          "animacion": "Idle_Loop",
+          "donde": "sobre un cable",
+          "propuesta": true
+        },
+        {
+          "quien": "soldado_corporativo",
+          "animacion": "Idle_Loop",
+          "donde": "disparando hacia arriba",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "ráfagas de láser, un impacto sordo, un gruñido",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Nadine era otra historia."
+        },
+        {
+          "en": 5.5,
+          "dur": 15,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "No había necesitado ninguna tecnología especial. Corría sobre los cables como si fueran autopistas personales, a cuatro patas, su cuerpo bajo y aerodinámico. El silbido del viento contra su pelaje era audible en los momentos de silencio entre disparos."
+        },
+        {
+          "en": 21,
+          "dur": 8,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Saltaba sobre los soldados que intentaban subir, el crujido de huesos y armadura cuando impactaba era visceral."
+        },
+        {
+          "en": 29.5,
+          "dur": 17,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Era menos cuidadosa que Isthar. Vi caer soldados, sus gritos cortándose abruptamente. Le disparaban —ráfagas de láser dejando líneas brillantes en el aire nocturno, el olor a ozono intensificándose con cada descarga— pero ella esquivaba con movimientos que parecían anticipar los disparos."
+        },
+        {
+          "en": 47,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Un salto aquí, un giro allá, el susurro de su cuerpo cortando el aire."
+        },
+        {
+          "en": 54.5,
+          "dur": 12,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Pero algo la golpeó. Un proyectil sólido, no láser. El impacto resonó con un ruido sordo y la vi tambalearse, el olor a sangre mezclándose súbitamente con el de pólvora."
+        },
+        {
+          "en": 67,
+          "dur": 9,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Nadine... —susurré, pero ella ya estaba moviéndose de nuevo, cojeando pero viva, su ronroneo convertido en un gruñido grave y amenazante."
+        },
+        {
+          "en": 76.5,
+          "dur": 9,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Volví mi atención a la nave. Los dedos me dolían de la tensión mientras ajustaba el último sistema. Casi. Casi estaba lista."
+        }
+      ]
+    },
+    {
+      "id": "cap12_miguel_cae",
+      "tipo": "pelicula",
+      "titulo": "Hacia el vacío",
+      "lugar": {
+        "recorrido": "torre",
+        "sala": "La azotea",
+        "propuesta": true
+      },
+      "duracionS": 112,
+      "camara": {
+        "tipo": "fija",
+        "desde": "la azotea",
+        "hacia": "la cornisa este",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "miguel_jr",
+          "animacion": "Idle_Loop",
+          "donde": "la granada a sus pies",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "un clic metálico, la explosión, cristal que cae, un crujido",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Fue entonces cuando vi a Miguel hacer algo estúpido."
+        },
+        {
+          "en": 6.5,
+          "dur": 10,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Sacó una granada, el metal brillando bajo las luces de neón. La iba a lanzar hacia un grupo de soldados que se reagrupaban. Buena idea."
+        },
+        {
+          "en": 17,
+          "dur": 10,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Excepto que en el momento en que su brazo se movió hacia atrás, algo —un disparo de suerte, un fragmento de metralla— impactó su mano."
+        },
+        {
+          "en": 27.5,
+          "dur": 10,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El sonido fue un clic metálico seguido de un rebote. La granada golpeó un cable detrás de él, rebotó, y cayó a sus pies."
+        },
+        {
+          "en": 38,
+          "dur": 8,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El tiempo pareció detenerse. Pude ver su expresión incluso a través del visor del casco. Terror puro."
+        },
+        {
+          "en": 46.5,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Y entonces se lanzó."
+        },
+        {
+          "en": 51,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "No hacia la granada. Hacia el vacío."
+        },
+        {
+          "en": 55.5,
+          "dur": 17,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Su cuerpo cortó el aire con un silbido, brazos y piernas extendidos buscando algo, cualquier cosa. Los cables que había usado para descender se tensaron cuando los agarró, el gemido metálico de acero forzado mezclándose con el rugido de la explosión detrás de él."
+        },
+        {
+          "en": 73,
+          "dur": 17,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "La granada explotó en el edificio, mandando cascada de cristal y metal hacia abajo, el olor a explosivo llenando el aire. Pero Miguel estaba cayendo, los cables ralentizando su descenso pero no deteniéndolo. El silbido del aire se hizo más grave, más amenazante."
+        },
+        {
+          "en": 90.5,
+          "dur": 11,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Golpeó el suelo con un crujido audible incluso desde mi altura. Vi su cuerpo rodar, escuché su gemido a través del comunicador antes de que se cortara."
+        },
+        {
+          "en": 102,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—¡Miguel! —grité, mi voz quebrándose."
+        },
+        {
+          "en": 106.5,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "No se movía."
+        }
+      ]
+    },
+    {
+      "id": "cap12_beky",
+      "tipo": "pelicula",
+      "titulo": "Volaba como un sueño",
+      "lugar": {
+        "recorrido": "torre",
+        "sala": "La azotea",
+        "propuesta": true
+      },
+      "duracionS": 159,
+      "camara": {
+        "tipo": "travelling",
+        "desde": "el ventanal este",
+        "hacia": "Beky descendiendo",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "beky",
+          "animacion": "idle",
+          "donde": "entre los cables",
+          "propuesta": true
+        },
+        {
+          "quien": "miguel_jr",
+          "animacion": "Idle_Loop",
+          "donde": "en el suelo",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "el susurro musical de los propulsores, cristal que estalla",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Beky —ordené, mi voz temblorosa—. Ve por él. ¡Ahora!"
+        },
+        {
+          "en": 6.5,
+          "dur": 9,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "La respuesta de Beky fue un pitido agudo de confirmación, seguido por el susurro melodioso de su motor cobrando vida."
+        },
+        {
+          "en": 16,
+          "dur": 12,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "La moto —si aún podía llamarse así— salió disparada por el ventanal que daba al este, el estallido de cristal y el silbido del viento creando una sinfonía de destrucción."
+        },
+        {
+          "en": 28.5,
+          "dur": 15,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Beky no era una moto convencional ya. La habíamos reconstruido como un triciclo, pero propulsado por sistemas vectoriales. Donde normalmente habría ruedas —una delantera y dos traseras— ahora había propulsores, pequeños motores que expulsaban llamas de energía azul cristalina."
+        },
+        {
+          "en": 44,
+          "dur": 18,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El sistema le permitía moverse en cualquier dirección, no solo hacia adelante. Tenía una plaza en la parte delantera para el piloto, y dos plazas en la parte trasera, con un espacio especialmente diseñado donde Luis podía integrarse directamente con los sistemas de la moto."
+        },
+        {
+          "en": 62.5,
+          "dur": 10,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Su aspecto era... peculiar. Diferentes metales y piezas de distintas procedencias le daban un aire de chatarra que volaba. Pero era hermoso a su manera."
+        },
+        {
+          "en": 73,
+          "dur": 11,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El susurro musical de sus propulsores —una nota que cambiaba de tono según la dirección y velocidad— era casi hipnótico, mezclándose con el olor a energía limpia."
+        },
+        {
+          "en": 84.5,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Y volaba como un sueño."
+        },
+        {
+          "en": 89,
+          "dur": 10,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "La vi descender, esquivando disparos con movimientos que parecían más arte que pilotaje. La IA de Beky —la primera creación de Luis— había aprendido bien."
+        },
+        {
+          "en": 99.5,
+          "dur": 9,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Se deslizaba entre los cables como una bailarina, el susurro musical de sus propulsores creando melodías que cambiaban con cada maniobra."
+        },
+        {
+          "en": 109,
+          "dur": 14,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Cuando los soldados le disparaban, simplemente se detenía en seco, el giro de noventa grados tan rápido que dejaba estelas visuales, y luego se elevaba, la nota musical de sus motores subiendo de tono."
+        },
+        {
+          "en": 123.5,
+          "dur": 17,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Llegó hasta Miguel en segundos que parecieron horas. La compuerta del pasajero se abrió con un siseo neumático. Vi a Miguel, consciente pero dolorido, arrastrarse hacia el interior con movimientos torpes, el roce de armadura contra metal mezclándose con sus gemidos de esfuerzo."
+        },
+        {
+          "en": 141,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Lo tengo —la voz sintetizada de Beky sonó en mi comunicador—. Está vivo. Herido, pero vivo."
+        },
+        {
+          "en": 148.5,
+          "dur": 9,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Respiré. No me había dado cuenta de que había estado conteniendo el aliento. El olor a mi propio sudor frío era abrumador."
+        }
+      ]
+    },
+    {
+      "id": "cap12_la_lluvia",
+      "tipo": "pelicula",
+      "titulo": "Y entonces comenzó a llover",
+      "lugar": {
+        "recorrido": "torre",
+        "sala": "La azotea",
+        "propuesta": true
+      },
+      "duracionS": 105,
+      "camara": {
+        "tipo": "fija",
+        "desde": "el Teseo",
+        "hacia": "la escalera interna",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "soldado_corporativo",
+          "animacion": "Idle_Loop",
+          "donde": "en lo alto de la escalera",
+          "propuesta": true
+        },
+        {
+          "quien": "hacedor",
+          "animacion": "Idle_Loop",
+          "donde": "junto a la nave",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "botas en la escalera, lluvia fina sobre metal, un impacto",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 14,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Pero no tenía tiempo para alivio. Los soldados habían encontrado las escaleras internas. Podía oírlos —el golpeteo metálico de botas corriendo, el tintineo de equipo, el olor a lubricante de armas y determinación subiendo hacia mí."
+        },
+        {
+          "en": 15.5,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Necesitaba más tiempo. Solo un poco más."
+        },
+        {
+          "en": 20,
+          "dur": 12,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El primer soldado apareció en la escalera, su silueta recortada contra las luces de emergencia. Levantó su rifle, el láser de puntería creando un punto rojo en mi pecho."
+        },
+        {
+          "en": 32.5,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Y entonces comenzó a llover."
+        },
+        {
+          "en": 37,
+          "dur": 17,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "No fue un aguacero. Fue una lluvia fina, casi una neblina, que comenzó a caer como si el cielo mismo hubiera decidido llorar por lo que estaba pasando. El olor cambió inmediatamente —electricidad húmeda, metal mojado, ese aroma indefinible de ciudad bajo la lluvia."
+        },
+        {
+          "en": 54.5,
+          "dur": 9,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Las gotas golpeaban las superficies metálicas con un repiqueteo suave pero constante, añadiendo una nueva capa de sonido al caos."
+        },
+        {
+          "en": 64,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Y entonces sentí el impacto."
+        },
+        {
+          "en": 68.5,
+          "dur": 17,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "No fue como esperaba. Fue como si alguien me hubiera golpeado el hombro con un martillo gigante. El olor a plástico fundido —mi chaleco blindado absorbiendo el disparo— llenó mis fosas nasales. El dolor vino después, una llamarada que recorrió mi brazo izquierdo."
+        },
+        {
+          "en": 86,
+          "dur": 17,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Pero estaba vivo. Las hombreras del chaleco blindado me habían salvado. El casco había protegido mi cabeza del fragmento de metal que rebotó. La lluvia comenzaba a empapar todo, el olor a cuero mojado de mi equipo mezclándose con el de batalla."
+        }
+      ]
+    },
+    {
+      "id": "cap12_la_vibroespada",
+      "tipo": "jugable",
+      "titulo": "La vibroespada",
+      "lugar": {
+        "recorrido": "torre",
+        "sala": "La azotea",
+        "propuesta": true
+      },
+      "duracionS": 203,
+      "camara": {
+        "tipo": "libre",
+        "desde": "la azotea",
+        "hacia": "la escalera",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "soldado_corporativo",
+          "animacion": "Idle_Loop",
+          "donde": "en la escalera",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "el zumbido grave de la vibroespada, lluvia",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Y entonces algo en mí cambió."
+        },
+        {
+          "en": 5.5,
+          "dur": 9,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Tal vez fue la adrenalina. Tal vez fue el miedo convirtiéndose en rabia. Tal vez fue simplemente que no tenía más opciones."
+        },
+        {
+          "en": 15,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Me lancé hacia adelante."
+        },
+        {
+          "en": 19.5,
+          "dur": 14,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El mundo se ralentizó. Los implantes en mis brazos zumbaron, un pitido ascendente mientras el sistema de aceleración nerviosa se activaba. Podía sentir cada músculo, cada tendón. El aire parecía más denso, más rico."
+        },
+        {
+          "en": 34,
+          "dur": 13,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Los sonidos se volvieron más nítidos —la respiración del soldado, el clic de su arma recargando, el crujido del metal bajo mis pies, el repiqueteo de la lluvia contra todas las superficies."
+        },
+        {
+          "en": 47.5,
+          "dur": 14,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Mi plan era simple, brutal: golpearlo con todo mi peso, lanzarlo hacia atrás para derribar al que venía detrás. Probablemente me vería ridículo —un hombre de mediana edad con un bastón atacando a soldados de élite."
+        },
+        {
+          "en": 62,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Pero no les iba a dar tiempo para reírse."
+        },
+        {
+          "en": 67.5,
+          "dur": 13,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Levanté mi bastón, el familiar peso reconfortante en mi mano. La runa de ilusión que mantenía su apariencia de simple madera grabada brilló brevemente, y luego se apagó con un suspiro casi audible."
+        },
+        {
+          "en": 81,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "La vibro-espada se reveló en toda su gloria."
+        },
+        {
+          "en": 85.5,
+          "dur": 17,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "No era como las espadas tradicionales. Era más como una katana, pero recta. El material era una mezcla de cerámica y fibras de metal —algo parecido a la fibra de carbono que le daba estructura y al mismo tiempo una elasticidad imposible."
+        },
+        {
+          "en": 103,
+          "dur": 13,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Y en la base, un sistema que vibraba, creando un movimiento microscópico hacia adelante y hacia atrás miles de veces por segundo. El zumbido era grave, casi subsónico, haciéndome vibrar los huesos."
+        },
+        {
+          "en": 116.5,
+          "dur": 9,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El aire ionizado alrededor de la espada activándose se mezcló con el olor a lluvia y mi propio miedo controlado."
+        },
+        {
+          "en": 126,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El primer golpe seccionó su rifle como si fuera mantequilla caliente."
+        },
+        {
+          "en": 131.5,
+          "dur": 17,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El sonido fue hermoso y terrible —un siseo cortante seguido por el tintineo de las dos mitades del arma cayendo al suelo. El soldado tuvo tiempo de mirar su rifle destruido, sus ojos visibles a través del visor transparente de su casco."
+        },
+        {
+          "en": 149,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Sorpresa. Terror. Incredulidad."
+        },
+        {
+          "en": 153.5,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "No le di tiempo para procesar."
+        },
+        {
+          "en": 158,
+          "dur": 17,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Me lancé contra él, hombro primero. El impacto resonó a través de mi cuerpo —dolor en mi hombro herido, pero también satisfacción en escuchar su gruñido de dolor. Cayó hacia atrás, su armadura golpeando contra el soldado detrás con un crujido metálico."
+        },
+        {
+          "en": 175.5,
+          "dur": 10,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "A través del cristal de su casco, vi su cara. Joven. Demasiado joven. Y en sus ojos había algo que no había esperado ver: miedo."
+        },
+        {
+          "en": 186,
+          "dur": 15,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "No miedo de mí como persona. Miedo de mi velocidad. De mis reflejos. De cómo me movía, imposiblemente rápido, imposiblemente fluido. Los implantes hacían su trabajo, pero incluso yo estaba sorprendido de lo que mi cuerpo podía hacer."
+        }
+      ]
+    },
+    {
+      "id": "cap12_la_escalera",
+      "tipo": "pelicula",
+      "titulo": "Un hueco de más de cuatro metros",
+      "lugar": {
+        "recorrido": "torre",
+        "sala": "La azotea",
+        "propuesta": true
+      },
+      "duracionS": 65,
+      "camara": {
+        "tipo": "fija",
+        "desde": "detrás del Hacedor",
+        "hacia": "la escalera que se desprende",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Idle_Loop",
+          "donde": "con la vibroespada",
+          "propuesta": true
+        },
+        {
+          "quien": "soldado_corporativo",
+          "animacion": "Idle_Loop",
+          "donde": "al otro lado del vacío",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "metal que se desgarra, tornillos que saltan",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "No me detuve. Giré, la espada cortando el aire con un silbido, y golpeé la escalera."
+        },
+        {
+          "en": 8.5,
+          "dur": 12,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "La habíamos preparado. Un punto débil, soldaduras que parecían sólidas pero que estaban diseñadas para fallar con el impacto correcto. La vibro-espada encontró ese punto como si fuera magnética."
+        },
+        {
+          "en": 21,
+          "dur": 13,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El sonido fue como un trueno. Metal desgarrándose, tornillos saltando como proyectiles, el gemido de acero retorciéndose. La escalera se separó del edificio, creando un hueco de más de cuatro metros."
+        },
+        {
+          "en": 34.5,
+          "dur": 12,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Los soldados del otro lado me miraron a través del vacío. Yo les devolví la mirada, mi respiración agitada pero controlada, el olor a sudor y adrenalina abrumador."
+        },
+        {
+          "en": 47,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Tenían armas. Podían dispararme. Probablemente lo harían."
+        },
+        {
+          "en": 51.5,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Pero necesitarían tiempo para organizarse, para traer equipo de escalada, para cruzar ese vacío."
+        },
+        {
+          "en": 59,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Tiempo que yo necesitaba desesperadamente."
+        }
+      ]
+    },
+    {
+      "id": "cap12_treinta_segundos",
+      "tipo": "jugable",
+      "titulo": "Treinta segundos más",
+      "lugar": {
+        "recorrido": "torre",
+        "sala": "El hangar de la azotea",
+        "propuesta": true
+      },
+      "duracionS": 99,
+      "camara": {
+        "tipo": "libre",
+        "desde": "los mandos",
+        "hacia": "el Teseo encendido",
+        "propuesta": true
+      },
+      "escena": [],
+      "sonido": {
+        "ambiente": "un pitido ascendente, cuerdas y ganchos al otro lado",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 17,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Me giré hacia la nave, mis piernas temblando ahora que la adrenalina comenzaba a desvanecerse, el olor a mi propio nerviosismo mezclándose con el de la batalla y la lluvia. Sin Luis aquí para ayudarme con la programación, todo estaba tomando mucho más tiempo."
+        },
+        {
+          "en": 18.5,
+          "dur": 10,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Mis dedos volaron sobre los controles, el sudor mezclándose con la lluvia que entraba por las ventanas rotas, el sabor salado en mi lengua."
+        },
+        {
+          "en": 29,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Casi. Casi estaba lista."
+        },
+        {
+          "en": 33.5,
+          "dur": 13,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El zumbido de los sistemas de la nave subió de tono, un pitido ascendente que prometía vida. El olor a energía eléctrica llenó el aire, haciendo erizar los pelos de mi nuca."
+        },
+        {
+          "en": 47,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Treinta segundos más. Solo treinta segundos."
+        },
+        {
+          "en": 51.5,
+          "dur": 9,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Los soldados estaban trayendo equipo. Podía oírlos, el tintineo metálico de cuerdas y ganchos. Olía a determinación y lubricante de armas."
+        },
+        {
+          "en": 61,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Veinte segundos."
+        },
+        {
+          "en": 65.5,
+          "dur": 9,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Mi corazón latía tan fuerte que podía sentirlo en mis oídos, un tambor constante que ahogaba casi todos los demás sonidos."
+        },
+        {
+          "en": 75,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Diez segundos."
+        },
+        {
+          "en": 79.5,
+          "dur": 6,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "La nave emitió un pitido final. Sistemas online. Propulsión lista. Navegación calibrada."
+        },
+        {
+          "en": 86,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Activé el comunicador, el clic del botón resonando en el silencio súbito de mi concentración."
+        },
+        {
+          "en": 93.5,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Era hora de terminar esto."
+        }
+      ]
+    },
+    {
+      "id": "cap12_el_sistema_de_sonido",
+      "tipo": "pelicula",
+      "titulo": "Era hora de terminar esto",
+      "lugar": {
+        "recorrido": "torre",
+        "sala": "El hangar de la azotea",
+        "propuesta": true
+      },
+      "duracionS": 20,
+      "camara": {
+        "tipo": "fija",
+        "desde": "la cabina",
+        "hacia": "el Hacedor en los mandos",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Idle_Loop",
+          "donde": "en los mandos",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "el clic del comunicador, un silencio",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 10,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Y entonces, en medio del caos y el olor a pólvora, hice algo que probablemente era estúpido, definitivamente era teatral, pero que sentía absolutamente necesario."
+        },
+        {
+          "en": 11.5,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Activé el sistema de sonido que Luis y yo habíamos estado desarrollando en secreto."
+        }
+      ]
+    }
+  ],
+  "puntosDeTirada": [
+    {
+      "id": "cap12_terminar_la_nave",
+      "obligatorio": true,
+      "tramo": "cap12_el_teseo",
+      "habilidad": "Mecánica",
+      "dificultad": "dificil",
+      "fallo": {
+        "modo": "tiempo",
+        "tiempo": {
+          "cantidad": 2,
+          "unidad": "asaltos"
+        }
+      },
+      "siExito": {
+        "texto": "Los sistemas despiertan uno tras otro: el Teseo es casi una nave."
+      },
+      "siFallo": {
+        "texto": "Un conector que no encaja; dos asaltos más con los disparos cada vez más cerca."
+      },
+      "canon": "El Hacedor se queda en la torre terminando el Teseo mientras los demás le cubren."
+    },
+    {
+      "id": "cap12_la_vibroespada",
+      "tramo": "cap12_la_vibroespada",
+      "habilidad": "Arma CC Media",
+      "dificultad": "dificil",
+      "fallo": {
+        "modo": "tiempo",
+        "tiempo": {
+          "cantidad": 1,
+          "unidad": "asaltos"
+        }
+      },
+      "siExito": {
+        "texto": "El primer golpe secciona su rifle como si fuera mantequilla caliente."
+      },
+      "siFallo": {
+        "texto": "La hoja silba en el aire; el segundo golpe sí encuentra el rifle."
+      },
+      "canon": "La runa de ilusión se apaga, la vibroespada corta el rifle y el Hacedor derriba al soldado contra el que venía detrás."
+    },
+    {
+      "id": "cap12_sin_luis",
+      "tramo": "cap12_treinta_segundos",
+      "habilidad": "Programación",
+      "dificultad": "dificil",
+      "fallo": {
+        "modo": "tiempo",
+        "tiempo": {
+          "cantidad": 1,
+          "unidad": "asaltos"
+        }
+      },
+      "siExito": {
+        "texto": "Navegación calibrada a la primera, aun sin Luis."
+      },
+      "siFallo": {
+        "texto": "Sin Luis todo va más lento: treinta segundos más."
+      },
+      "canon": "La nave emite un pitido final: sistemas online, propulsión lista, navegación calibrada."
+    }
+  ],
+  "hitos": [
+    {
+      "id": "cap12_fosforo",
+      "texto": "La granada de fósforo blanco ciega a los corporativos.",
+      "cuando": {
+        "alTerminarTramo": "cap12_fosforo"
+      }
+    },
+    {
+      "id": "cap12_miguel",
+      "texto": "Miguel cae al vacío; Beky lo recoge vivo.",
+      "cuando": {
+        "alTerminarTramo": "cap12_beky"
+      }
+    },
+    {
+      "id": "cap12_vibroespada",
+      "texto": "La vibroespada sale del bastón y la escalera se viene abajo.",
+      "cuando": {
+        "alTerminarTramo": "cap12_la_escalera"
+      }
+    },
+    {
+      "id": "cap12_lista",
+      "texto": "El Teseo, listo. Activas el sistema de sonido.",
+      "cuando": {
+        "alTerminarTramo": "cap12_el_sistema_de_sonido"
+      }
+    }
+  ],
+  "siguiente": {
+    "capitulo": 13,
+    "recorrido": "torre",
+    "url": "torre.html",
+    "nota": "El capítulo 13 empieza en la torre (el ataque sónico y el despegue) y sigue en el bosque junto a la finca. El asedio jugable (torre.html#asedio) es el combate de los caps. 12-13."
+  },
+  "avisosCanon": [
+    "El capítulo publicado no tiene líneas en blanco entre párrafos: cada línea es un párrafo (porLineas). La última, el índice del blog, se omite.",
+    "El combate del asedio ya existe como modo propio de la torre (torre.html#asedio, combate por actuaciones): al terminar la película se ofrece jugarlo. La película no lo repite.",
+    "Beky usa becky.glb; los soldados, soldado_prueba.glb con tinte corporativo (propuesta). Los edificios vecinos de los cables son las torres más cercanas a este y oeste, como en el asedio.",
+    "La habilidad de la vibroespada (Arma CC Media) es propuesta: una katana recta de cerámica y fibra.",
+    "Los tramos jugables los lleva el jugador como el Hacedor. Ningún fallo cambia lo que pasa: la nave se termina, la escalera cae y el Teseo queda listo."
+  ]
+}

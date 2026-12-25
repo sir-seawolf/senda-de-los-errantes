@@ -1280,6 +1280,7 @@
   "puntosDeTirada": [
     {
       "id": "cap06_refugio",
+      "obligatorio": true,
       "tramo": "cap06_la_jungla",
       "habilidad": "Supervivencia",
       "dificultad": "normal",

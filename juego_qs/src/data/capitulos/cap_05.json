@@ -787,6 +787,7 @@
     },
     {
       "id": "cap05_cuerpo_dummybot",
+      "obligatorio": true,
       "tramo": "cap05_el_taller",
       "habilidad": "Diseño Hardware",
       "dificultad": "dificil",
@@ -813,6 +814,7 @@
     },
     {
       "id": "cap05_abrir_capsula",
+      "obligatorio": true,
       "tramo": "cap05_la_capsula",
       "habilidad": "Mecánica",
       "dificultad": "normal",
@@ -926,7 +928,7 @@
     "capitulo": 6,
     "recorrido": "finca",
     "url": "finca.html",
-    "nota": "El capítulo 6 sigue en la finca de Totovía (viajes.json: caps. 5, 6, 10, 11, 13)."
+    "nota": "El capítulo 6 sigue en la finca de Totovía (registro.js: caps. 5, 6, 10, 11, 13)."
   },
   "avisosCanon": [
     "Hecho: el capítulo 4 acaba ante «una pequeña casa de estilo colonial inglés que parecía abandonada» y el 5 empieza con «una mansión victoriana que parecía surgir de la nada». Como la casa colonial es la finca (decisión de Miguel), la puesta en escena hace llegar la calzada al Jardín delantero. Propuesta: el cap. 4 vería la casita de servicio o el lateral de la mansión.",

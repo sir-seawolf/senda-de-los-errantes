@@ -334,7 +334,9 @@
       "capitulos": [
         5,
         6,
-        7
+        7,
+        13,
+        14
       ],
       "mundo": "oasis",
       "url": "finca.html",
@@ -481,6 +483,26 @@
               "cita": "una nave descendió en el claro cerca de la mansión"
             }
           ]
+        },
+        {
+          "nombre": "El bosque junto a la mansión",
+          "propuesta": true,
+          "citas": [
+            {
+              "capitulo": 13,
+              "cita": "Estábamos en el bosque. Cerca de la mansión de Totovía"
+            }
+          ]
+        },
+        {
+          "nombre": "El transporte federal",
+          "propuesta": true,
+          "citas": [
+            {
+              "capitulo": 14,
+              "cita": "Una nave federal en el centro del claro, su rampa descendida"
+            }
+          ]
         }
       ],
       "objetos": [
@@ -505,6 +527,71 @@
         "aerodeslizador a medio montar (cap. 7)",
         "nave de transporte en el claro (cap. 7)"
       ]
+    },
+    "palacio": {
+      "nombre": "El palacio flotante de Oasis",
+      "capitulos": [
+        14
+      ],
+      "mundo": "oasis",
+      "url": "palacio.html",
+      "nota": "palacio.html: sector jugable de 44 × 28 m en dos cotas (ficha de producción JUEGO_QS/docs/webxr/PALACIO_OASIS_FICHA_PRODUCCION.md). El resto del edificio no se recorre.",
+      "salas": [
+        {
+          "nombre": "El ventanal",
+          "citas": [
+            {
+              "capitulo": 14,
+              "cita": "El reflejo de esas explosiones de color danzaba en el cristal frente a nosotros"
+            }
+          ]
+        },
+        {
+          "nombre": "El salón de gala",
+          "citas": [
+            {
+              "capitulo": 14,
+              "cita": "Las copas brillaban bajo las luces tenues del salón"
+            }
+          ]
+        },
+        {
+          "nombre": "Los aseos",
+          "citas": [
+            {
+              "capitulo": 14,
+              "cita": "Me dirigí a los baños"
+            }
+          ]
+        },
+        {
+          "nombre": "Los túneles de servicio",
+          "citas": [
+            {
+              "capitulo": 14,
+              "cita": "Los túneles de servicio eran estrechos"
+            }
+          ]
+        },
+        {
+          "nombre": "La custodia",
+          "citas": [
+            {
+              "capitulo": 14,
+              "cita": "No había muros sólidos, solo campos de fuerza brillando con luz azulada en los marcos de cada celda"
+            }
+          ]
+        }
+      ],
+      "objetos": [
+        "copas de vino azulado y licor carmesí",
+        "cisternas de los aseos",
+        "cámaras con forma de ojo",
+        "ascensores con luces de alarma rojas",
+        "campos de fuerza azules",
+        "el ventanal panorámico"
+      ],
+      "clima": "noche de gala; fuegos artificiales a la altura del ventanal"
     },
     "ruinas": {
       "nombre": "Antiguo Oasis: las ruinas y los búnkeres",
@@ -601,10 +688,77 @@
       ],
       "clima": "día nublado en la exploración; noche cerrada en el asalto al búnker"
     },
+    "torre": {
+      "nombre": "Oasis, la torre de contenedores",
+      "capitulos": [
+        11,
+        12,
+        13
+      ],
+      "mundo": "oasis",
+      "url": "torre.html",
+      "nota": "torre.html: la plataforma de los niveles altos, la pila de contenedores con la azotea y la caseta, el taller y el mercado. El asedio (caps. 12-13) es torre.html#asedio.",
+      "salas": [
+        {
+          "nombre": "La azotea",
+          "citas": [
+            {
+              "capitulo": 11,
+              "cita": "La caseta de control estaba en lo alto de la torre principal"
+            }
+          ]
+        },
+        {
+          "nombre": "La caseta de control",
+          "citas": [
+            {
+              "capitulo": 11,
+              "cita": "accesible solo por una escalera externa"
+            }
+          ]
+        },
+        {
+          "nombre": "El mercado de la plataforma",
+          "citas": [
+            {
+              "capitulo": 11,
+              "cita": "Estábamos en uno de los mercados de nivel medio"
+            }
+          ]
+        },
+        {
+          "nombre": "El taller",
+          "citas": [
+            {
+              "capitulo": 11,
+              "cita": "mientras trabajaba en los últimos ajustes del vehículo"
+            }
+          ]
+        },
+        {
+          "nombre": "El hangar de la azotea",
+          "propuesta": true,
+          "citas": [
+            {
+              "capitulo": 12,
+              "cita": "el hangar improvisado que habíamos construido en la parte superior de la torre"
+            }
+          ]
+        }
+      ],
+      "objetos": [
+        "la vieja antena",
+        "el vehículo bajo la lona",
+        "equipos de comunicación de la caseta"
+      ],
+      "clima": "atardecer con bruma cálida; noche en el asedio"
+    },
     "contenedores": {
       "nombre": "Oasis, la capital",
       "capitulos": [
-        7
+        7,
+        8,
+        9
       ],
       "mundo": "oasis",
       "url": "contenedores.html",
@@ -661,6 +815,116 @@
             {
               "capitulo": 7,
               "cita": "Observé el edificio desde una cafetería al otro lado de la calle"
+            }
+          ]
+        },
+        {
+          "nombre": "El bar sin nombre",
+          "citas": [
+            {
+              "capitulo": 8,
+              "cita": "El bar no tenía nombre"
+            },
+            {
+              "capitulo": 8,
+              "cita": "El interior era estrecho y alargado, con mesas de metal abolladas y sillas desparejadas"
+            }
+          ]
+        },
+        {
+          "nombre": "El callejón lateral",
+          "citas": [
+            {
+              "capitulo": 8,
+              "cita": "Me alejé del bar hacia un callejón lateral, donde la lluvia creaba cortinas de agua entre los edificios"
+            }
+          ]
+        },
+        {
+          "nombre": "La ruta del furgón",
+          "propuesta": true,
+          "citas": [
+            {
+              "capitulo": 8,
+              "cita": "Recorrí las calles circundantes"
+            }
+          ]
+        },
+        {
+          "nombre": "La azotea baja",
+          "citas": [
+            {
+              "capitulo": 8,
+              "cita": "Me posicioné en una azotea baja con vista a la calle principal"
+            }
+          ]
+        },
+        {
+          "nombre": "Los niveles bajos",
+          "citas": [
+            {
+              "capitulo": 8,
+              "cita": "Corrimos hacia los niveles más bajos"
+            },
+            {
+              "capitulo": 9,
+              "cita": "Bajamos nivel tras n"
+            }
+          ]
+        },
+        {
+          "nombre": "Casa de Nadine",
+          "propuesta": true,
+          "citas": [
+            {
+              "capitulo": 8,
+              "cita": "Nadine vivía en uno de los niveles intermedios"
+            }
+          ]
+        },
+        {
+          "nombre": "La autocaravana",
+          "citas": [
+            {
+              "capitulo": 9,
+              "cita": "lo que parecía ser una autocaravana vieja convertida en puesto móvil de venta"
+            }
+          ]
+        },
+        {
+          "nombre": "El túnel de los búnkeres",
+          "citas": [
+            {
+              "capitulo": 9,
+              "cita": "La trampilla se abría a una escalera metálica que descendía hacia la oscuridad"
+            }
+          ]
+        },
+        {
+          "nombre": "El taller del carnicero",
+          "citas": [
+            {
+              "capitulo": 9,
+              "cita": "El túnel se abría a una cámara, pequeña y claustrofóbica"
+            }
+          ]
+        },
+        {
+          "nombre": "El callejón trasero del bar",
+          "citas": [
+            {
+              "capitulo": 9,
+              "cita": "Salimos por la puerta trasera del bar"
+            }
+          ]
+        },
+        {
+          "nombre": "El muelle de carga",
+          "propuesta": true,
+          "citas": [
+            {
+              "capitulo": 9,
+              "cita": "Nadine se quedó en el muelle de carga"
             }
           ]
         }

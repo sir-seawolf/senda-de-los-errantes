@@ -189,6 +189,19 @@ suscribirFicha(renderFichaSiProcede);
 async function iniciarAplicacion() {
   try {
     const registro = await cargarListaModulos();
+    // ?pantalla=personajes[&module=id]: «Mis personajes» desde el launcher del Teseo y sus terminales. Abre la
+    // biblioteca de personajes (elegir, aspecto, equipo) del módulo pedido o del primero jugable.
+    const consulta = new URLSearchParams(window.location.search);
+    if (consulta.get("pantalla") === "personajes") {
+      const pedido = registro.find(m => m?.id === consulta.get("module") && m.enabled && m.status === "playable");
+      const modulo = pedido ?? registro.find(m => m?.enabled && m.status === "playable");
+      if (modulo) {
+        await cargarModulo(modulo.id);
+        globalThis.__sendaPantalla = "personajes";
+        cambiarEscena("menu");
+        return;
+      }
+    }
     const moduleIdRevision = resolverModuloRevision(window.location.search, registro);
     if (moduleIdRevision) {
       await cargarModulo(moduleIdRevision);

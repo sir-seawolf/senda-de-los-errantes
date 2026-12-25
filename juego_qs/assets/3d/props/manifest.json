@@ -2483,6 +2483,74 @@
           "nota": "Cartones aplastados y una caja."
         }
       ]
+    },
+    "comercios": {
+      "titulo": "Comercios de Oasis",
+      "archivo": "comercios.glb",
+      "bytes": 1652372,
+      "licencia": "Mallas CC0 1.0 de Elbolilloduro (6twelve, Gas station, Bus stop). Texturas CC0 (Poly Haven, ambientCG, Quaternius) y propias. Ninguna imagen original.",
+      "objetos": [
+        {
+          "nombre": "tienda_24h",
+          "medidas": [
+            24.22,
+            7.42,
+            30.9
+          ],
+          "triangulos": 13765,
+          "primitivas": 18,
+          "origen": "Elbolilloduro (CC0)",
+          "nota": "Local de barrio con su interior (baldas, neveras, mostrador, almacén). Se entra por la puerta de cristal del frente (+Z)."
+        },
+        {
+          "nombre": "gasolinera",
+          "medidas": [
+            21.67,
+            10.73,
+            16.73
+          ],
+          "triangulos": 4200,
+          "primitivas": 7,
+          "origen": "Elbolilloduro (CC0)",
+          "nota": "Marquesina de la gasolinera: pilares, techo con luces y cuatro surtidores."
+        },
+        {
+          "nombre": "surtidor",
+          "medidas": [
+            0.83,
+            2.81,
+            1.29
+          ],
+          "triangulos": 924,
+          "primitivas": 1,
+          "origen": "Elbolilloduro (CC0)",
+          "nota": "Un surtidor suelto."
+        },
+        {
+          "nombre": "parada_bus",
+          "medidas": [
+            5.22,
+            3.35,
+            2.71
+          ],
+          "triangulos": 430,
+          "primitivas": 3,
+          "origen": "Elbolilloduro (CC0)",
+          "nota": "Marquesina con banco y anuncio, poste de parada y bordillo."
+        },
+        {
+          "nombre": "autobus",
+          "medidas": [
+            3.37,
+            3.47,
+            11.21
+          ],
+          "triangulos": 6482,
+          "primitivas": 3,
+          "origen": "Elbolilloduro (CC0)",
+          "nota": "Autobús urbano de 11 m (frente +Z), con asientos y ruedas."
+        }
+      ]
     }
   }
 }

@@ -102,6 +102,8 @@ export function montarMenu(container) {
     e.preventDefault();
     cambiarEscena("module_select");
   });
+  // Entrada directa a la biblioteca de personajes (main.js, ?pantalla=personajes): una sola vez por carga.
+  if (globalThis.__sendaPantalla === "personajes") { delete globalThis.__sendaPantalla; montarSeleccion(container); }
   wrap.querySelectorAll(".btn-menu-dev").forEach(btn => {
     btn.addEventListener("click", async () => {
       // Una entrada de desarrollo debe poder abrirse sin pasar antes por la
@@ -131,6 +133,7 @@ async function montarSeleccion(container) {
     ${permiteImportar ? `
     <div class="importar-personaje">
       <div class="importar-copy"><strong>Tu biblioteca</strong><span>Importa una ficha JSON. Se conservará en este navegador junto con sus mejoras.</span></div>
+      <a class="btn-menu btn-importar btn-crear-ficha" href="../ficha_v4.html" target="_blank" rel="noopener" title="Rellena la ficha, pulsa «Guardar JSON» e impórtalo aquí">Crear ficha nueva</a>
       <label class="btn-menu btn-importar" for="input-importar-personaje">Importar JSON</label>
       <input id="input-importar-personaje" type="file" accept="application/json,.json" hidden>
       <p id="estado-importacion" role="status" aria-live="polite"></p>
@@ -162,7 +165,8 @@ async function montarSeleccion(container) {
             <label><input name="atencionMedica" type="checkbox"> Con atención médica</label>
             <label>Habilidad <select name="habilidad">${Object.keys(p.habilidades ?? {}).sort().map(h => `<option>${escaparHtml(h)}</option>`).join("")}</select></label>
             <label>Programa <input name="programa" maxlength="80" placeholder="Curso, instructor o contenido"></label>
-            <label>Coste de vida por semana (PC) <input name="costeVidaSemana" type="number" min="0" value="0"></label>
+            <label><input name="mundoDespertado" type="checkbox"> En un mundo despertado (coste de vida)</label>
+            <label>Alojamiento por semana (PC, lo fija el lugar; básico 100–500) <input name="alojamientoSemana" type="number" min="0" placeholder="Según el mundo"></label>
             <button type="submit">Pasar el tiempo</button>
             <p class="interludio-estado" role="status" aria-live="polite"></p>
           </form></details>` : ""}
@@ -253,7 +257,7 @@ async function montarSeleccion(container) {
       event.preventDefault();
       const d = new FormData(formulario);
       const r = aplicarInterludio(formulario.dataset.interludioForm, { actividad: d.get("actividad"), semanas: +d.get("semanas"), atencionMedica: d.get("atencionMedica") === "on",
-        habilidad: d.get("habilidad"), programa: d.get("programa"), costeVidaSemana: +d.get("costeVidaSemana") });
+        habilidad: d.get("habilidad"), programa: d.get("programa"), lugar: { mundoDespertado: d.get("mundoDespertado") === "on", alojamientoSemana: d.get("alojamientoSemana") || null } });
       if (r.ok) montarSeleccion(container);
       else formulario.querySelector(".interludio-estado").textContent = `No se pudo: ${r.motivo}.`;
     });

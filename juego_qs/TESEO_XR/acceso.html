@@ -1,8 +1,17 @@
 <!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Teseo · La Senda de los Errantes</title>
+<script src="../../teseo/registro.js"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% 20%,#193844,#091419 70%);color:#e6eeed;font:17px system-ui;min-height:100svh;display:grid;place-items:center}
-main{width:min(90%,32rem);padding:2rem 0}small{color:#f9ba72;letter-spacing:.15em}h1{font-size:clamp(52px,12vw,80px);margin:.1em 0;letter-spacing:.06em}p{color:#a7c7cb;margin:0 0 2rem}a,button{display:flex;width:100%;border:0;border-bottom:1px solid #406067;color:#c2f6ec;text-decoration:none;padding:1rem .7rem;align-items:center;font:inherit;justify-content:space-between;background:#0d222a}a:focus,a:hover{outline:2px solid #ffa65a;background:#223e45}button:disabled{color:#869ca1}span{font-size:.8rem}footer a{background:none;font-size:.88rem;margin-top:1rem}
+main{width:min(92%,34rem);padding:2rem 0}small{color:#f9ba72;letter-spacing:.15em}h1{font-size:clamp(52px,12vw,80px);margin:.1em 0;letter-spacing:.06em}main>p{color:#a7c7cb;margin:0 0 2rem}
+a,button{display:flex;width:100%;border:0;border-bottom:1px solid #406067;color:#c2f6ec;text-decoration:none;padding:1rem .7rem;align-items:center;font:inherit;justify-content:space-between;gap:.6rem;background:#0d222a;cursor:pointer;text-align:left}
+a:focus,a:hover,button:focus,button:hover{outline:2px solid #ffa65a;background:#223e45}button:disabled{color:#869ca1;cursor:default;outline:0;background:#0d222a}span{font-size:.8rem}
+button[aria-expanded]::after{content:'▸';color:#f9ba72}button[aria-expanded=true]::after{content:'▾'}
+.sub{display:none;padding:0 0 .4rem 1rem;background:#0a1a20;border-bottom:1px solid #406067}.sub.ab{display:block}.sub a,.sub button{background:#0a1a20;padding:.75rem .7rem;font-size:.95rem}
+.cap{display:flex;align-items:stretch;border-bottom:1px solid #2a464d}.cap b{flex:1;font-weight:400;padding:.6rem .7rem;font-size:.92rem}.cap b i{display:block;font-style:normal;color:#86a8ad;font-size:.75rem}.cap b.sig{color:#ffd29a}
+.cap a{width:auto;border:0;border-left:1px solid #2a464d;padding:.6rem .8rem;font-size:.8rem}
+#creditos li{margin:.5rem 0;font-size:.82rem;color:#a7c7cb;list-style:none}#creditos ul{padding:.4rem .7rem;margin:0}#creditos a{display:inline;width:auto;border:0;padding:0;background:none;text-decoration:underline}
+footer a{background:none;font-size:.88rem;margin-top:1rem}
 </style>
 <script>
 const params=new URLSearchParams(location.search)
@@ -26,28 +35,57 @@ if(params.has('zona')||params.has('test')||params.has('prueba')||location.hash){
 
  })().catch(()=>{document.body.innerHTML='<a style="display:block!important;color:white;padding:2em" href="?zona=hangar">Error de carga · Reintentar</a>'})
 }else document.addEventListener('DOMContentLoaded',()=>{
+ const T='../../teseo/', R=window.SENDA_REGISTRO, $=q=>document.querySelector(q)
+ const el=(tag,attrs,...hijos)=>{const e=document.createElement(tag);Object.assign(e,attrs||{});e.append(...hijos);return e}
+ const span=t=>el('span',{textContent:t})
+ // Continuar: el último escenario visitado, el viaje de simulación guardado o el siguiente capítulo de las Crónicas.
+ const cont=$('#continuar'), extra=[]
  try{
   const v=JSON.parse(localStorage.getItem('teseo.viaje.1'))
-  if(v?.perfil){
-   const a=document.createElement('a');a.href='?zona=continuar'
-   const s=document.createElement('span');s.textContent='Simulación · '+(v.perfil==='ep7'?'EP-7 · '+(v.lugar||'estación'):'Steelfang atracado en EP-7')+' →'
-   a.append('Continuar viaje ',s)
-   document.querySelector('#continuar').replaceWith(a)
-  }
+  if(v?.perfil) extra.push(el('a',{href:'?zona=continuar'},'Continuar viaje ',span('Simulación · '+(v.perfil==='ep7'?'EP-7 · '+(v.lugar||'estación'):'Steelfang atracado en EP-7')+' →')))
  }catch{}
+ const u=R&&R.ultimo(), sig=R&&R.siguiente()
+ if(u?.url) cont.replaceWith(el('a',{href:T+u.url,id:'continuar'},'Continuar ',span((u.titulo||'Último escenario')+' →')),...extra)
+ else if(sig) cont.replaceWith(el('a',{href:T+sig.pagina+'#cap'+sig.n,id:'continuar'},sig.n===1?'Empezar ':'Continuar ',span('Crónicas · capítulo '+sig.n+' · '+sig.titulo+' →')),...extra)
+ else if(extra.length) cont.replaceWith(...extra)
+ // Crónicas del Hacedor: capítulos 1–14 del registro, cada uno jugable o como película.
+ const lista=$('#cronicas')
+ ;(R?R.capitulos:[]).forEach(c=>{
+  const fila=el('div',{className:'cap'},el('b',{className:sig&&sig.n===c.n?'sig':''},c.n+' · '+c.titulo,el('i',{textContent:c.lugar+(sig&&sig.n===c.n?' · siguiente':'')})))
+  for(const [m,t] of c.modo==='mixto'?[['jugar','Jugar'],['peli','Película']]:[['peli','Ver']]){ /* los caps. 1–4 son solo película */
+   const a=el('a',{href:T+c.pagina+'#cap'+c.n,textContent:t})
+   a.addEventListener('click',()=>{try{sessionStorage.setItem('sendaModo',m)}catch{}})
+   fila.append(a)
+  }
+  lista.append(fila)
+ })
+ // Créditos y atribuciones: se piden al abrir la sección.
+ let creditos=false
+ const verCreditos=()=>{ if(creditos) return; creditos=true
+  fetch(T+'creditos.json').then(r=>r.json()).then(j=>{ const ul=el('ul'); (j.recursos||[]).forEach(x=>{
+   const li=el('li',{},el('strong',{textContent:x.autor}),' — '+x.recurso+' · ')
+   li.append(x.licenciaUrl?el('a',{href:x.licenciaUrl,target:'_blank',rel:'noopener',textContent:x.licencia}):x.licencia)
+   if(x.usadoEn) li.append(' · '+x.usadoEn); ul.append(li) }); $('#creditos').replaceChildren(ul) })
+  .catch(()=>{$('#creditos').textContent='No se pudieron cargar los créditos.'}) }
+ // Secciones plegables
+ document.querySelectorAll('button[aria-controls]').forEach(b=>b.addEventListener('click',()=>{
+  const s=document.getElementById(b.getAttribute('aria-controls')), ab=b.getAttribute('aria-expanded')!=='true'
+  document.querySelectorAll('button[aria-controls]').forEach(o=>{o.setAttribute('aria-expanded','false');document.getElementById(o.getAttribute('aria-controls')).classList.remove('ab')})
+  b.setAttribute('aria-expanded',String(ab)); s.classList.toggle('ab',ab); if(ab&&s.id==='creditos') verCreditos()
+ }))
  // La aventura entrada desde la portada vuelve a la portada (sin posición en la nave).
- document.querySelector('#aventura').addEventListener('click',()=>{
+ $('#aventura').addEventListener('click',()=>{
   try{localStorage.setItem('teseo.retorno.1',JSON.stringify({v:1,modalidad:'aventura',origen:'portada',aventura:'aventura.predator1'}))}catch{}
  })
- const links=[...document.links]
- links[0].focus()
+ const foco=()=>[...document.querySelectorAll('main a,main button:not(:disabled)')].filter(e=>e.offsetParent)
+ foco()[0].focus()
  let held=false
  function pad(){
   const p=Array.from(navigator.getGamepads?.()||[]).find(p=>p?.mapping==='standard')
   if(p){
-   const b=p.buttons,step=b[13].pressed||p.axes[1]>.6?1:b[12].pressed||p.axes[1]<-.6?-1:0
-   if(!held&&step)links[(links.indexOf(document.activeElement)+step+links.length)%links.length].focus()
-   if(!held&&b[0].pressed&&links.includes(document.activeElement))document.activeElement.click()
+   const L=foco(),b=p.buttons,step=b[13].pressed||p.axes[1]>.6?1:b[12].pressed||p.axes[1]<-.6?-1:0
+   if(!held&&step)L[(L.indexOf(document.activeElement)+step+L.length)%L.length].focus()
+   if(!held&&b[0].pressed&&L.includes(document.activeElement))document.activeElement.click()
    held=!!step||b[0].pressed
   }
   requestAnimationFrame(pad)
@@ -55,12 +93,24 @@ if(params.has('zona')||params.has('test')||params.has('prueba')||location.hash){
  pad()
 })
 </script>
-<body><main><small>LA SENDA DE LOS ERRANTES</small><h1>TESEO</h1><p>Exploración a bordo · Canal experimental</p>
-<a href="?zona=comedor">Explorar <span>Exploración libre · Comedor →</span></a>
-<a id="aventura" href="../../teseo/p1.html?origen=teseo">Aventura experimental <span>PREDATOR I · sin efectos oficiales →</span></a>
-<button disabled>Partidas oficiales <span>Tras la fiscalización de personajes</span></button>
-<button id="continuar" disabled>Continuar viaje <span>Simulación · sin viaje guardado</span></button>
+<body><main><small>LA SENDA DE LOS ERRANTES</small><h1>TESEO</h1><p>Canal experimental · un solo viaje, muchos mundos</p>
+<a id="continuar" href="?zona=comedor">Empezar <span>A bordo del Teseo →</span></a>
+<button type="button" aria-expanded="false" aria-controls="explorar">Explorar el universo <span>El Teseo y los viajes entre mundos</span></button>
+<div class="sub" id="explorar">
+<a href="?zona=comedor">A bordo del Teseo <span>Exploración libre · Comedor →</span></a>
+<a href="../../teseo/viajes.html">Viajar entre mundos <span>Tierra · Oasis · EP-7 →</span></a>
 <a href="?zona=hangar">Simulaciones <span>Steelfang · EP-7 →</span></a>
 <a href="?zona=entrenamiento">Entrenamiento <span>Simulación voluntaria · Drones y Arcanitas →</span></a>
+</div>
+<button type="button" aria-expanded="false" aria-controls="cronicas">Crónicas del Hacedor <span>Capítulos 1–14 · jugar o ver como película</span></button>
+<div class="sub" id="cronicas"></div>
+<button type="button" aria-expanded="false" aria-controls="aventuras">Aventuras de rol <span>PREDATOR I</span></button>
+<div class="sub" id="aventuras">
+<a id="aventura" href="../../teseo/p1.html?origen=teseo">PREDATOR I · aventura experimental <span>Personaje propio o pregenerado · sin efectos oficiales →</span></a>
+<button disabled>Partidas oficiales <span>Tras la fiscalización de personajes</span></button>
+</div>
+<a href="../../teseo/../juego_qs/index.html?pantalla=personajes">Mis personajes <span>Crear, personalizar y equipar fichas →</span></a>
 <a href="?zona=ajustes">Configuración <span>Brazal →</span></a>
+<button type="button" aria-expanded="false" aria-controls="creditos">Créditos y atribuciones <span>Recursos y licencias</span></button>
+<div class="sub" id="creditos">Cargando…</div>
 <footer><a href="../../teseo/xr.html">Versión estable ↗</a></footer></main></body></html>

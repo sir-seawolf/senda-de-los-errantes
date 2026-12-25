@@ -1,4 +1,5 @@
 function changeDeck(){
+ if(ruta.boarding.perfil!=='exploracion')return
  showLinks()
  const nearby=links.find(link=>link.sign.visible)
  if(nearby)return climb(nearby)

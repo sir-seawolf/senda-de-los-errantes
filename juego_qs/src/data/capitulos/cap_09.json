@@ -1,0 +1,2114 @@
+{
+  "formato": 1,
+  "capitulo": 9,
+  "titulo": "El taller del carnicero",
+  "arco": "I — El Zippo, la Distorsión y el Despertar",
+  "url": "https://elpeciodeseawolf.blogspot.com/2025/11/el-taller-del-carnicero.html",
+  "fuente": "BlogCapitulos/cap_09_El_Taller_del_Carnicero.md",
+  "resumen": "Nadine los lleva a un vendedor de componentes de los niveles bajos. Lo encuentran asesinado en su autocaravana; bajo la trampilla, un taller donde extraía implantes a las víctimas de las desapariciones. Entre los cuerpos hay una droide incompleta: Luis la termina y, al despertar, dice «Papá». Queman el taller, Crix los esconde, la cápsula de Totovía guarda el botín y un camión los saca de Oasis hacia el oeste.",
+  "recorrido": {
+    "mundo": "oasis",
+    "destino": "contenedores",
+    "url": "contenedores.html"
+  },
+  "modo": "mixto",
+  "tiempoAventura": {
+    "cantidad": 8,
+    "unidad": "horas"
+  },
+  "personajes": [
+    {
+      "id": "hacedor",
+      "nombre": "el Hacedor (Adrián Seawolf)",
+      "rol": "narrador",
+      "jugable": true,
+      "nota": "En los tramos jugables lo lleva el jugador con su ficha del QS (propuesta)."
+    },
+    {
+      "id": "nadine",
+      "nombre": "Nadine",
+      "rol": "mensajera de Oasis, mujer gato",
+      "jugable": false,
+      "nota": "Rasgos felinos, ojos ámbar, orejas que se mueven al escuchar; voz ligeramente ronroneante. Modelo nadine.glb."
+    },
+    {
+      "id": "crix",
+      "nombre": "Crix",
+      "rol": "el camarero del bar sin nombre",
+      "jugable": false,
+      "nota": "Hombre mayor, cicatrices, ojo izquierdo biónico con anillo metálico. Modelo crix.glb."
+    },
+    {
+      "id": "kais",
+      "nombre": "La droide",
+      "rol": "droide incompleta de clase Alpha",
+      "jugable": false,
+      "nota": "Del tamaño de una niña de diez años; ojos azules al despertar. En el cap. 10 recibe nombre (Kais). Modelo kais.glb."
+    },
+    {
+      "id": "miguel_jr",
+      "nombre": "Miguel",
+      "rol": "hijo del Hacedor",
+      "jugable": false,
+      "nota": "Lleva la runa de ilusión de la noche anterior; su aspecto parpadea de vez en cuando."
+    },
+    {
+      "id": "luis",
+      "nombre": "Luis",
+      "rol": "el amigo, en su cuerpo de robogato",
+      "jugable": false,
+      "nota": "Robogato. Completa a la droide con piezas del taller."
+    },
+    {
+      "id": "isthar",
+      "nombre": "Isthar",
+      "rol": "hija del Hacedor",
+      "jugable": false,
+      "nota": "Despierta, sin memoria. Se queda arriba con Luis; oye a la droide decir «Papá»."
+    }
+  ],
+  "tramos": [
+    {
+      "id": "cap09_despertar",
+      "tipo": "pelicula",
+      "titulo": "Buenos días, Hacedor",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "contenedores",
+        "sala": "Casa de Nadine",
+        "propuesta": true
+      },
+      "duracionS": 65,
+      "camara": {
+        "tipo": "fija",
+        "desde": "la cocina",
+        "hacia": "el sofá con luz de mañana",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "nadine",
+          "animacion": "Idle_Talking_Loop",
+          "donde": "con dos tazas de café",
+          "propuesta": true
+        },
+        {
+          "quien": "hacedor",
+          "animacion": "Sitting_Idle_Loop",
+          "donde": "en el sofá",
+          "propuesta": true
+        },
+        {
+          "quien": "miguel_jr",
+          "animacion": "Sitting_Idle_Loop",
+          "donde": "en el suelo",
+          "propuesta": true
+        },
+        {
+          "quien": "isthar",
+          "animacion": "Sitting_Idle_Loop",
+          "donde": "en el suelo",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "café, la ciudad despertando",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 17,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Desperté con el olor a café recién hecho y el sonido suave de la ciudad despertando. Nadine ya no estaba sobre mi pecho —la encontré en la pequeña cocina, preparando desayuno con esa economía de movimientos que habla de rutinas bien establecidas."
+        },
+        {
+          "en": 18.5,
+          "dur": 8,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Me sonrió cuando me vio incorporarme con esfuerzo, mi espalda protestando por haber dormido en el sofá."
+        },
+        {
+          "en": 27,
+          "dur": 6,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Buenos días, Hacedor —dijo, pasándome una taza humeante—. Tienes mejor cara que anoche."
+        },
+        {
+          "en": 33.5,
+          "dur": 15,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Tenía razón. El agotamiento de usar mi vitalidad para las runas había desaparecido casi por completo. Me sentía... renovado. Como si una noche de descanso hubiera sido suficiente para restaurar lo que había gastado. Era extraño, pero agradecido."
+        },
+        {
+          "en": 49,
+          "dur": 14,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Miguel e Isthar ya estaban despiertos, sentados en el suelo compartiendo lo que parecía ser pan tostado con algún tipo de mermelada. Luis estaba en un rincón, en modo de baja energía pero alerta."
+        }
+      ]
+    },
+    {
+      "id": "cap09_turbio",
+      "tipo": "pelicula",
+      "titulo": "¿Qué tan turbio?",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "contenedores",
+        "sala": "Casa de Nadine",
+        "propuesta": true
+      },
+      "duracionS": 78,
+      "camara": {
+        "tipo": "fija",
+        "desde": "el sofá",
+        "hacia": "Nadine con su taza",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "nadine",
+          "animacion": "Sitting_Talking_Loop",
+          "donde": "con su taza",
+          "propuesta": true
+        },
+        {
+          "quien": "hacedor",
+          "animacion": "Sitting_Talking_Loop",
+          "donde": "en el sofá",
+          "propuesta": true
+        },
+        {
+          "quien": "miguel_jr",
+          "animacion": "Sitting_Idle_Loop",
+          "donde": "atento",
+          "propuesta": true
+        }
+      ],
+      "textos": [
+        {
+          "en": 1,
+          "dur": 15,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Tenemos que movernos —dije después del primer sorbo de café. Sabía amargo y fuerte, exactamente lo que necesitaba—. Conseguir lo que vinimos a buscar y salir de Oasis antes de que la red se cierre por completo."
+        },
+        {
+          "en": 16.5,
+          "dur": 14,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Hay un lugar —ofreció Nadine, sentándose con su propia taza—. En los niveles bajos. Un tipo que vende componentes de segunda mano. No hace preguntas, no llama a las autoridades. Es... turbio, pero efectivo."
+        },
+        {
+          "en": 31,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—¿Qué tan turbio? —preguntó Miguel, con esa cautela recién aprendida."
+        },
+        {
+          "en": 36.5,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Nadine se encogió de hombros, sus orejas moviéndose ligeramente."
+        },
+        {
+          "en": 42,
+          "dur": 9,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—El tipo de turbio que te hace preguntarte de dónde saca su mercancía. Pero si necesitáis piezas que no podéis conseguir legalmente..."
+        },
+        {
+          "en": 51.5,
+          "dur": 8,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Era exactamente el tipo de lugar que necesitábamos. Y probablemente el tipo de lugar que debería evitar."
+        },
+        {
+          "en": 60,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Llévanos —decidí."
+        },
+        {
+          "en": 64.5,
+          "dur": 12,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Nos preparamos rápidamente. Miguel todavía llevaba la ilusión que había trazado la noche anterior, aunque estaba empezando a difuminarse. Tendría que renovarla pronto, pero con suerte no necesitaríamos mucho tiempo."
+        }
+      ]
+    },
+    {
+      "id": "cap09_bajar",
+      "tipo": "pelicula",
+      "titulo": "Nivel tras nivel",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "contenedores",
+        "sala": "Los niveles bajos",
+        "propuesta": true
+      },
+      "duracionS": 47,
+      "camara": {
+        "tipo": "travelling",
+        "desde": "detrás del grupo",
+        "hacia": "la autocaravana aparcada",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "nadine",
+          "animacion": "Walk_Loop",
+          "donde": "guiando",
+          "propuesta": true
+        },
+        {
+          "quien": "hacedor",
+          "animacion": "Walk_Loop",
+          "donde": "con el bastón",
+          "propuesta": true
+        },
+        {
+          "quien": "miguel_jr",
+          "animacion": "Walk_Loop",
+          "donde": "detrás",
+          "propuesta": true
+        },
+        {
+          "quien": "isthar",
+          "animacion": "Walk_Loop",
+          "donde": "detrás",
+          "propuesta": true
+        },
+        {
+          "quien": "luis",
+          "animacion": "walk",
+          "donde": "detrás",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "goteo, generadores, eco de pasos",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 13,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Nadine nos guió a través de Oasis con la confianza de quien conoce cada callejón y atajo. Bajamos nivel tras nivel, alejándonos de las zonas comerciales hacia las áreas industriales abandonadas."
+        },
+        {
+          "en": 14.5,
+          "dur": 13,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El aire cambiaba, volviéndose más denso, más cargado de ese olor a metal oxidado y aceite viejo. La luz aquí era artificial y parpadeante, creando sombras que se movían de forma inquietante."
+        },
+        {
+          "en": 28,
+          "dur": 13,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Ahí —señaló hacia lo que parecía ser una autocaravana vieja convertida en puesto móvil de venta. Estaba aparcada en un callejón amplio, rodeada de contenedores apilados que creaban una especie de patio privado."
+        },
+        {
+          "en": 41.5,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Pero algo estaba mal."
+        }
+      ]
+    },
+    {
+      "id": "cap09_la_autocaravana",
+      "tipo": "jugable",
+      "titulo": "Algo estaba mal",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "contenedores",
+        "sala": "La autocaravana",
+        "propuesta": true
+      },
+      "duracionS": 80,
+      "camara": {
+        "tipo": "libre",
+        "desde": "la puerta entreabierta",
+        "hacia": "el interior revuelto",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Idle_Loop",
+          "donde": "empujando la puerta con el bastón",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "una puerta que se mueve sin brisa, goteo",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 14,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "La puerta de la autocaravana estaba entreabierta, moviéndose ligeramente con una brisa que no existía en estos niveles cerrados. No había luces encendidas, ni el tipo de ruido que uno esperaría de un negocio activo."
+        },
+        {
+          "en": 15.5,
+          "dur": 6,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Esperad aquí —ordené, apoyándome en mi bastón mientras me acercaba con cautela."
+        },
+        {
+          "en": 22,
+          "dur": 9,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El olor me golpeó antes de ver nada: cobre y algo orgánico, dulce y nauseabundo a la vez. Sangre. Mucha sangre."
+        },
+        {
+          "en": 31.5,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Empujé la puerta con la punta de mi bastón."
+        },
+        {
+          "en": 37,
+          "dur": 15,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El interior de la autocaravana era un caos. Mercancía tirada por todas partes, estanterías volcadas, y en el suelo, un cuerpo. El vendedor, supuse. Vestía ropa manchada de grasa y llevaba múltiples implantes visibles en brazos y cuello."
+        },
+        {
+          "en": 52.5,
+          "dur": 8,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Su garganta había sido cortada de forma brutal, y la sangre había formado un charco que se extendía hacia..."
+        },
+        {
+          "en": 61,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Hacia una trampilla en el suelo."
+        },
+        {
+          "en": 65.5,
+          "dur": 13,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "La sangre se derramaba literalmente por el borde de la trampilla, goteando hacia la oscuridad de abajo. Como si alguien hubiera matado al tipo justo encima de su propia entrada secreta."
+        }
+      ]
+    },
+    {
+      "id": "cap09_bajar_o_no",
+      "tipo": "pelicula",
+      "titulo": "De perdidos al río",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "contenedores",
+        "sala": "La autocaravana",
+        "propuesta": true
+      },
+      "duracionS": 74,
+      "camara": {
+        "tipo": "fija",
+        "desde": "junto a la autocaravana",
+        "hacia": "el grupo",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Idle_Talking_Loop",
+          "donde": "junto a la puerta",
+          "propuesta": true
+        },
+        {
+          "quien": "nadine",
+          "animacion": "Idle_Loop",
+          "donde": "con las orejas aplastadas",
+          "propuesta": true
+        },
+        {
+          "quien": "miguel_jr",
+          "animacion": "Idle_Loop",
+          "donde": "por encima de su hombro",
+          "propuesta": true
+        },
+        {
+          "quien": "isthar",
+          "animacion": "Idle_Loop",
+          "donde": "con Luis",
+          "propuesta": true
+        },
+        {
+          "quien": "luis",
+          "animacion": "idle",
+          "donde": "con Isthar",
+          "propuesta": true
+        }
+      ],
+      "textos": [
+        {
+          "en": 1,
+          "dur": 6,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Está muerto —anuncié, volviendo hacia donde los demás esperaban—. Asesinado. Hace poco, diría."
+        },
+        {
+          "en": 7.5,
+          "dur": 6,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—¿Robo? —preguntó Nadine, sus orejas aplastadas contra su cabeza en señal de alarma."
+        },
+        {
+          "en": 14,
+          "dur": 9,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Posiblemente —miré la autocaravana, pensando—. Pero hay algo más. Una trampilla. Parece que llevaba a algún tipo de sótano o túnel."
+        },
+        {
+          "en": 23.5,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Miguel se acercó, observando por encima de mi hombro."
+        },
+        {
+          "en": 29,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—¿Crees que quien lo mató bajó por ahí?"
+        },
+        {
+          "en": 33.5,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—O vino de ahí —señalé—. De cualquier manera, si tenía mercancía valiosa, probablemente la guardaba abajo."
+        },
+        {
+          "en": 41,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "De perdidos al río, como decía mi padre."
+        },
+        {
+          "en": 45.5,
+          "dur": 6,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Voy a bajar —decidí—. Luis, quédate aquí con Isthar. Si alguien viene, avisadme."
+        },
+        {
+          "en": 52,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Yo voy contigo —insistió Miguel."
+        },
+        {
+          "en": 56.5,
+          "dur": 11,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Y yo —añadió Nadine, con esa sonrisa que mostraba dientes afilados—. Es mi ciudad. Y además, alguien tiene que asegurarse de que no hagas alguna estupidez heroica."
+        },
+        {
+          "en": 68,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "No tenía energía para discutir."
+        }
+      ]
+    },
+    {
+      "id": "cap09_el_tunel",
+      "tipo": "jugable",
+      "titulo": "La escalera metálica",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "contenedores",
+        "sala": "El túnel de los búnkeres",
+        "propuesta": true
+      },
+      "duracionS": 49,
+      "camara": {
+        "tipo": "libre",
+        "desde": "la escalera",
+        "hacia": "el túnel",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Walk_Loop",
+          "donde": "bajando",
+          "propuesta": true
+        },
+        {
+          "quien": "miguel_jr",
+          "animacion": "Walk_Loop",
+          "donde": "detrás",
+          "propuesta": true
+        },
+        {
+          "quien": "nadine",
+          "animacion": "Walk_Loop",
+          "donde": "detrás",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "eco hueco, humedad, algo químico",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 17,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "La trampilla se abría a una escalera metálica que descendía hacia la oscuridad. Mis pasos resonaban con un eco hueco mientras bajábamos, la luz de nuestras linternas creando sombras danzantes en las paredes. El olor a humedad y algo químico llenaba el aire."
+        },
+        {
+          "en": 18.5,
+          "dur": 10,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Llegamos a un túnel que parecía ser parte del sistema de búnkeres antiguo que había visto en las ruinas cerca de la mansión de Totovía."
+        },
+        {
+          "en": 29,
+          "dur": 9,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Las paredes eran de hormigón reforzado, con cables y tuberías expuestas que sugerían que esto había sido parte de alguna infraestructura mayor."
+        },
+        {
+          "en": 38.5,
+          "dur": 9,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El túnel se abría a una cámara, pequeña y claustrofóbica, y lo que vi allí me hizo detenerme en seco."
+        }
+      ]
+    },
+    {
+      "id": "cap09_el_taller",
+      "tipo": "pelicula",
+      "titulo": "No cualquier taller",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "contenedores",
+        "sala": "El taller del carnicero",
+        "propuesta": true
+      },
+      "duracionS": 94,
+      "camara": {
+        "tipo": "fija",
+        "desde": "la entrada de la cámara",
+        "hacia": "las mesas de trabajo",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Idle_Loop",
+          "donde": "detenido en seco",
+          "propuesta": true
+        },
+        {
+          "quien": "nadine",
+          "animacion": "Idle_Loop",
+          "donde": "tapándose la boca",
+          "propuesta": true
+        },
+        {
+          "quien": "miguel_jr",
+          "animacion": "Idle_Loop",
+          "donde": "señalando",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "zumbido de una nevera, goteo, silencio",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Era un taller. Pero no cualquier taller."
+        },
+        {
+          "en": 5.5,
+          "dur": 14,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El espacio era estrecho, apenas suficiente para moverse entre las mesas de trabajo. Herramientas quirúrgicas colgaban de ganchos en las paredes. Contenedores etiquetados meticulosamente con nombres de implantes y órganos cibernéticos se apilaban en estanterías improvisadas."
+        },
+        {
+          "en": 20,
+          "dur": 12,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Una nevera industrial ocupaba casi toda una pared, con una luz roja parpadeando en su panel de control. Y sobre una de las mesas, aprovechando cada centímetro de espacio..."
+        },
+        {
+          "en": 32.5,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Cuerpos. Tres de ellos, en diferentes estados de... procesamiento."
+        },
+        {
+          "en": 38,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Dios mío —susurró Nadine, su voz apenas audible—. Él. El vendedor. Era el asesino."
+        },
+        {
+          "en": 45.5,
+          "dur": 13,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Todo encajaba de forma horrible. Las desapariciones que Crix había mencionado. Los cuerpos encontrados sin implantes. Este tipo no estaba revendiendo componentes de segunda mano de forma inocente. Los estaba extrayendo él mismo."
+        },
+        {
+          "en": 59,
+          "dur": 6,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Cazando personas, matándolas, cosechando sus partes cibernéticas como si fueran repuestos de coches."
+        },
+        {
+          "en": 65.5,
+          "dur": 9,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Alguien más lo descubrió —dijo Miguel, señalando el cuerpo que habíamos visto arriba—. Y decidió hacer justicia. O eliminó a la competencia."
+        },
+        {
+          "en": 75,
+          "dur": 17,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Me obligué a moverme por el taller estrecho, rozando las paredes mientras catalogaba mentalmente lo que había. Componentes de propulsión —exactamente los que necesitaba para la moto aerodeslizadora. Fuentes de energía compactas. Procesadores neurales. Todo organizado con una eficiencia espeluznante en el espacio reducido."
+        }
+      ]
+    },
+    {
+      "id": "cap09_la_droide",
+      "tipo": "pelicula",
+      "titulo": "Algo que no encajaba",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "contenedores",
+        "sala": "El taller del carnicero",
+        "propuesta": true
+      },
+      "duracionS": 94,
+      "camara": {
+        "tipo": "fija",
+        "desde": "el pasillo entre mesas",
+        "hacia": "la droide entre la nevera y la pared",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "kais",
+          "animacion": "idle",
+          "donde": "encajada, inmóvil",
+          "propuesta": true
+        },
+        {
+          "quien": "luis",
+          "animacion": "idle",
+          "donde": "escaneándola",
+          "propuesta": true
+        },
+        {
+          "quien": "hacedor",
+          "animacion": "Idle_Loop",
+          "donde": "frente a ella",
+          "propuesta": true
+        }
+      ],
+      "textos": [
+        {
+          "en": 1,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Fue entonces cuando vi algo que no encajaba."
+        },
+        {
+          "en": 5.5,
+          "dur": 11,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "En un rincón, apretada entre la nevera y la pared, había lo que parecía ser un robot. O más bien, un droide de aspecto increíblemente humanoide."
+        },
+        {
+          "en": 17,
+          "dur": 14,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Tenía el tamaño de una niña de unos diez años, con rasgos faciales delicadamente tallados que le daban una expresión casi inocente. Su cuerpo estaba parcialmente ensamblado, con paneles abiertos que revelaban su interior mecánico."
+        },
+        {
+          "en": 31.5,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—¿Por qué tendría algo así? —murmuró Nadine, acercándose con cautela."
+        },
+        {
+          "en": 37,
+          "dur": 9,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "No lo sabía. Pero algo en mi interior gritaba que no podíamos dejarla aquí. No en este lugar de muerte y horror."
+        },
+        {
+          "en": 46.5,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Luis —hablé por el comunicador—. Baja. Te necesito aquí."
+        },
+        {
+          "en": 52,
+          "dur": 11,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Cuando Luis llegó, el espacio se volvió aún más estrecho con todos nosotros dentro. Le expliqué la situación. Su ojo óptico escaneó a la droide con eficiencia."
+        },
+        {
+          "en": 63.5,
+          "dur": 9,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Modelo avanzado —diagnosticó—. Inteligencia artificial de clase Alpha. Pero está incompleta. Le falta el núcleo de procesamiento emocional y varios sistemas críticos."
+        },
+        {
+          "en": 73,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—¿Puedes completarla?"
+        },
+        {
+          "en": 77.5,
+          "dur": 6,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Con las piezas que hay aquí... posiblemente. Sería una chapuza, pero funcional."
+        },
+        {
+          "en": 84,
+          "dur": 8,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Hazlo —ordené—. Nadine, Miguel, ayudadme a recoger todo lo que podamos llevar. Componentes, herramientas, cualquier cosa útil."
+        }
+      ]
+    },
+    {
+      "id": "cap09_el_rompecabezas",
+      "tipo": "jugable",
+      "titulo": "Un rompecabezas tridimensional",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "contenedores",
+        "sala": "El taller del carnicero",
+        "propuesta": true
+      },
+      "duracionS": 64,
+      "camara": {
+        "tipo": "libre",
+        "desde": "la camilla",
+        "hacia": "la droide abierta",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "luis",
+          "animacion": "idle",
+          "donde": "conectado a una terminal",
+          "propuesta": true
+        },
+        {
+          "quien": "hacedor",
+          "animacion": "Fixing_Kneeling",
+          "donde": "pasándole piezas",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "soldador, chispas, un ventilador",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 16,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Trabajamos rápido en el espacio reducido, moviéndonos con cuidado para no tropezarnos unos con otros. Luis se conectó a una terminal del taller, sus dedos mecánicos danzando sobre los controles mientras me iba diciendo qué piezas necesitaba y dónde encontrarlas."
+        },
+        {
+          "en": 17.5,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Yo las recuperaba del caos organizado del taller, pasándoselas, siguiendo sus instrucciones meticulosas sobre cómo ensamblarlas."
+        },
+        {
+          "en": 25,
+          "dur": 13,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Era como hacer un rompecabezas tridimensional bajo presión. Conectar esto aquí, soldar aquello allá, verificar conexiones, calibrar sensores. Miguel y Nadine empaquetaban sistemáticamente todo el resto del material útil que encontraban."
+        },
+        {
+          "en": 38.5,
+          "dur": 12,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Pasó una hora. Luego otra. El trabajo era minucioso y agotador. Mi espalda protestaba, mi pierna izquierda gritaba, pero no podía parar. Algo en esto me parecía importante. Necesario."
+        },
+        {
+          "en": 51,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Finalmente, Luis dio un paso atrás."
+        },
+        {
+          "en": 55.5,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Hecho. No es perfecto, pero debería funcionar. Voy a activar su sistema de arranque."
+        }
+      ]
+    },
+    {
+      "id": "cap09_papa",
+      "tipo": "pelicula",
+      "titulo": "Papá",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "contenedores",
+        "sala": "El taller del carnicero",
+        "propuesta": true
+      },
+      "duracionS": 113,
+      "camara": {
+        "tipo": "fija",
+        "desde": "detrás del Hacedor",
+        "hacia": "los ojos azules de la droide",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "kais",
+          "animacion": "despertar",
+          "donde": "en la camilla",
+          "propuesta": true
+        },
+        {
+          "quien": "hacedor",
+          "animacion": "Idle_Loop",
+          "donde": "inmóvil",
+          "propuesta": true
+        },
+        {
+          "quien": "miguel_jr",
+          "animacion": "Idle_Loop",
+          "donde": "con los ojos muy abiertos",
+          "propuesta": true
+        },
+        {
+          "quien": "nadine",
+          "animacion": "Idle_Loop",
+          "donde": "entre sorpresa y ternura",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "un arranque de sistema, silencio",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 12,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "La droide permaneció inmóvil por un momento. Luego, sus ojos —de un color azul suave— se iluminaron. Su cabeza se movió ligeramente, mirando alrededor con lo que parecía ser confusión."
+        },
+        {
+          "en": 13.5,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Sus ojos se posaron en mí."
+        },
+        {
+          "en": 18,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Papá —dijo, con una voz suave y clara."
+        },
+        {
+          "en": 22.5,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El mundo se detuvo."
+        },
+        {
+          "en": 27,
+          "dur": 10,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Todos nos quedamos congelados. Miguel me miró con los ojos muy abiertos. Nadine tenía una expresión entre sorprendida y tierna. Luis simplemente procesaba."
+        },
+        {
+          "en": 37.5,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "La droide parpadeó, su expresión volviéndose vacía nuevamente."
+        },
+        {
+          "en": 42,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Sistema de reconocimiento facial... error —murmuró, su voz volviéndose más monótona—. Modo básico activado. Esperando instrucciones."
+        },
+        {
+          "en": 49.5,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—¿Qué fue eso? —preguntó Miguel."
+        },
+        {
+          "en": 54,
+          "dur": 16,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Un atisbo —respondió Luis—. Su IA intentó establecer conexiones emocionales primarias. Es normal en unidades Alpha. Buscan figuras parentales para anclar su desarrollo emocional. Pero sin un núcleo completo, no puede mantener ese nivel de conciencia. Volvió al modo básico."
+        },
+        {
+          "en": 70.5,
+          "dur": 12,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Miré a la pequeña droide, con su expresión ahora neutral y sus ojos brillantes esperando órdenes. Había dicho \"papá\". Una palabra que mis propios hijos no recordaban dirigirme."
+        },
+        {
+          "en": 83,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Llévala —le dije a Miguel—. Con cuidado. Viene con nosotros."
+        },
+        {
+          "en": 88.5,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—¿Estás seguro? —preguntó Nadine—. Es un droide. Es... complicado."
+        },
+        {
+          "en": 94,
+          "dur": 6,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Estoy seguro —no sabía por qué, pero lo estaba—. No podemos dejarla aquí."
+        },
+        {
+          "en": 100.5,
+          "dur": 11,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Entre los tres ayudamos a la droide a levantarse. Se movía con una gracia mecánica, obedeciendo instrucciones básicas pero sin iniciativa propia. La guiamos hacia la escalera."
+        }
+      ]
+    },
+    {
+      "id": "cap09_la_tea",
+      "tipo": "pelicula",
+      "titulo": "Nadie debería encontrar esto",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "contenedores",
+        "sala": "La autocaravana",
+        "propuesta": true
+      },
+      "duracionS": 49,
+      "camara": {
+        "tipo": "fija",
+        "desde": "la entrada de la autocaravana",
+        "hacia": "la trampilla",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Interact",
+          "donde": "arrojando la tea",
+          "propuesta": true
+        },
+        {
+          "quien": "miguel_jr",
+          "animacion": "Idle_Loop",
+          "donde": "con los bidones",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "líquido que se derrama, un mechero, fuego",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Tenemos que eliminar evidencia —dije, mirando alrededor del taller—. Este lugar... no puede quedarse así."
+        },
+        {
+          "en": 8.5,
+          "dur": 9,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Miguel entendió inmediatamente. Buscó entre los químicos del taller hasta encontrar varios contenedores de líquido inflamable. Los distribuyó estratégicamente por el lugar."
+        },
+        {
+          "en": 18,
+          "dur": 6,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—¿Seguro de esto? —preguntó—. Podría llamar más atención de la que queremos."
+        },
+        {
+          "en": 24.5,
+          "dur": 11,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Ya nos buscan —respondí—. Y este lugar... nadie debería encontrar lo que hay aquí. Las familias de esas víctimas merecen no saber cómo terminaron sus seres queridos."
+        },
+        {
+          "en": 36,
+          "dur": 11,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Esperamos hasta estar todos arriba. Desde la entrada de la autocaravana, arrojé una tea improvisada —un trapo empapado en el mismo químico inflamable— por la trampilla."
+        }
+      ]
+    },
+    {
+      "id": "cap09_el_humo",
+      "tipo": "jugable",
+      "titulo": "Tenemos que irnos. Ya",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "contenedores",
+        "sala": "Los niveles bajos",
+        "propuesta": true
+      },
+      "duracionS": 41,
+      "camara": {
+        "tipo": "libre",
+        "desde": "el callejón",
+        "hacia": "el humo sobre la autocaravana",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "nadine",
+          "animacion": "Jog_Fwd_Loop",
+          "donde": "delante",
+          "propuesta": true
+        },
+        {
+          "quien": "kais",
+          "animacion": "walk",
+          "donde": "obedeciendo instrucciones",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "alarmas antiincendios, gente que sale a mirar",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 11,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El fuego se extendió rápido. Demasiado rápido. En cuestión de minutos, el humo comenzó a salir por la trampilla. Las alarmas antiincendio del nivel empezaron a sonar."
+        },
+        {
+          "en": 12.5,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Tenemos que irnos —urgió Nadine—. Ya."
+        },
+        {
+          "en": 17,
+          "dur": 13,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Corrimos —o más bien, nos movimos tan rápido como pudimos con una droide en modo básico que necesitaba instrucciones constantes— hacia el punto de encuentro que habíamos acordado: el bar de Crix."
+        },
+        {
+          "en": 30.5,
+          "dur": 9,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Llegamos jadeando, yo apoyándome pesadamente en mi bastón. Isthar corrió hacia nosotros, aliviada de vernos bien. Y detrás de ella..."
+        }
+      ]
+    },
+    {
+      "id": "cap09_crix",
+      "tipo": "pelicula",
+      "titulo": "Ese cabrón tenía que pagar",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "contenedores",
+        "sala": "El bar sin nombre",
+        "propuesta": true
+      },
+      "duracionS": 126,
+      "camara": {
+        "tipo": "fija",
+        "desde": "la barra",
+        "hacia": "el grupo con las cortinas corridas",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "crix",
+          "animacion": "Idle_Talking_Loop",
+          "donde": "con los brazos cruzados",
+          "propuesta": true
+        },
+        {
+          "quien": "hacedor",
+          "animacion": "Idle_Loop",
+          "donde": "apoyado en el bastón",
+          "propuesta": true
+        },
+        {
+          "quien": "nadine",
+          "animacion": "Idle_Loop",
+          "donde": "junto a Crix",
+          "propuesta": true
+        },
+        {
+          "quien": "kais",
+          "animacion": "idle",
+          "donde": "de pie en un rincón",
+          "propuesta": true
+        },
+        {
+          "quien": "isthar",
+          "animacion": "Idle_Loop",
+          "donde": "junto a Miguel",
+          "propuesta": true
+        },
+        {
+          "quien": "miguel_jr",
+          "animacion": "Idle_Loop",
+          "donde": "señalando a la droide",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "lluvia tras las cortinas, vasos",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Crix nos observaba desde la puerta del bar, sus brazos cruzados y su ojo biónico evaluándonos."
+        },
+        {
+          "en": 8.5,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Dentro —ordenó simplemente—. Rápido."
+        },
+        {
+          "en": 13,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "No discutimos."
+        },
+        {
+          "en": 17.5,
+          "dur": 12,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Una vez dentro, con la puerta cerrada y las cortinas corridas, Crix nos sirvió agua sin pedir nada a cambio. El bar estaba vacío a esta hora, solo nosotros."
+        },
+        {
+          "en": 30,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—El fuego —dijo, no era una pregunta."
+        },
+        {
+          "en": 34.5,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Había un taller —expliqué—. El asesino de las desapariciones. Era el vendedor de componentes."
+        },
+        {
+          "en": 42,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Crix cerró su ojo bueno, su expresión volviéndose sombría."
+        },
+        {
+          "en": 47.5,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—¿Muerto?"
+        },
+        {
+          "en": 52,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Cuando llegamos —confirmó Nadine—. Alguien más lo encontró primero."
+        },
+        {
+          "en": 57.5,
+          "dur": 8,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Bien —dijo Crix simplemente—. Ese cabrón tenía que pagar. Solo lamento no haber sido yo quien lo hizo."
+        },
+        {
+          "en": 66,
+          "dur": 10,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Fue entonces cuando noté lo que llevábamos. Las mochilas llenas de componentes. La droide de pie en un rincón, esperando en modo básico."
+        },
+        {
+          "en": 76.5,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—¿Quién es ella? —preguntó Miguel, señalando a la droide."
+        },
+        {
+          "en": 82,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—No lo sé —admití—. Pero no podíamos dejarla allí."
+        },
+        {
+          "en": 87.5,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Papá —observó Isthar suavemente—. Eso es lo que dijo, ¿verdad? La oí desde fuera."
+        },
+        {
+          "en": 95,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Todos me miraron. No tenía una respuesta que tuviera sentido."
+        },
+        {
+          "en": 100.5,
+          "dur": 10,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Necesitamos irnos de Oasis —cambié de tema—. Hoy. Ahora. Tenemos lo que vinimos a buscar y mucho más. Quedarnos solo complicará las cosas."
+        },
+        {
+          "en": 111,
+          "dur": 6,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Tenéis razón —acordó Nadine—. Pero ¿cómo? Los puntos de salida estarán vigilados."
+        },
+        {
+          "en": 117.5,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Totovía —dije, recordando algo que me había dado—. Me dio algo antes de venir."
+        }
+      ]
+    },
+    {
+      "id": "cap09_la_capsula",
+      "tipo": "pelicula",
+      "titulo": "Origami mecánico",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "contenedores",
+        "sala": "El callejón trasero del bar",
+        "propuesta": true
+      },
+      "duracionS": 110,
+      "camara": {
+        "tipo": "fija",
+        "desde": "el callejón",
+        "hacia": "la cápsula desplegada",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Interact",
+          "donde": "activando la cápsula",
+          "propuesta": true
+        },
+        {
+          "quien": "miguel_jr",
+          "animacion": "PickUp_Table",
+          "donde": "metiendo mochilas",
+          "propuesta": true
+        },
+        {
+          "quien": "luis",
+          "animacion": "idle",
+          "donde": "preguntando",
+          "propuesta": true
+        },
+        {
+          "quien": "nadine",
+          "animacion": "Idle_Loop",
+          "donde": "mirando",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "un siseo suave, metal que se despliega",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 12,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Salimos por la puerta trasera del bar, hacia un callejón donde tendríamos privacidad. Saqué de mi bolsillo interior un pequeño objeto: una cápsula hotpoi, como la había llamado Totovía."
+        },
+        {
+          "en": 13.5,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—¿Qué es eso? —preguntó Miguel, curioso."
+        },
+        {
+          "en": 18,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Mirad —coloqué la cápsula en el suelo y la activé."
+        },
+        {
+          "en": 23.5,
+          "dur": 11,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "La cápsula se expandió con un siseo suave, desplegándose como origami mecánico hasta convertirse en un armario metálico del tamaño de una taquilla grande, con dos puertas."
+        },
+        {
+          "en": 35,
+          "dur": 16,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Totovía me explicó —dije mientras abría las puertas, revelando un interior que parecía imposiblemente grande—. Es una especie de almacenamiento dimensional. Puedo guardar aquí todo lo que he conseguido. Todo el material de las naves, las piezas del taller, todo."
+        },
+        {
+          "en": 51.5,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—¿Hay alguna limitación? —preguntó Luis, siempre pragmático."
+        },
+        {
+          "en": 56,
+          "dur": 9,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—No se pueden meter cosas vivas —recordé—. O las rechaza o impide que se cierre. Totovía fue muy claro en eso."
+        },
+        {
+          "en": 65.5,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—¿Bacterias? ¿Virus? —cuestionó Luis."
+        },
+        {
+          "en": 70,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Supongo que están en todas partes de todas formas —me encogí de hombros—. No parecía preocuparle."
+        },
+        {
+          "en": 77.5,
+          "dur": 15,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Comenzamos a transferir todo. Las mochilas llenas de componentes del taller. Las piezas que habíamos estado recolectando de las naves. Herramientas. Cada cosa que metiéramos simplemente... desaparecía en el interior, sin parecer ocupar espacio. Era desconcertante y maravilloso."
+        },
+        {
+          "en": 93,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Esto es increíble —murmuró Miguel, metiendo la última mochila."
+        },
+        {
+          "en": 98.5,
+          "dur": 10,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Totovía tiene sus recursos —cerré las puertas y la cápsula se replegó sobre sí misma, volviendo a su tamaño de bolsillo. La guardé cuidadosamente."
+        }
+      ]
+    },
+    {
+      "id": "cap09_el_favor",
+      "tipo": "pelicula",
+      "titulo": "Buenos imprudentes",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "contenedores",
+        "sala": "El bar sin nombre",
+        "propuesta": true
+      },
+      "duracionS": 70,
+      "camara": {
+        "tipo": "fija",
+        "desde": "la barra",
+        "hacia": "Crix y el Hacedor",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "crix",
+          "animacion": "Idle_Talking_Loop",
+          "donde": "tras la barra",
+          "propuesta": true
+        },
+        {
+          "quien": "hacedor",
+          "animacion": "Idle_Talking_Loop",
+          "donde": "frente a él",
+          "propuesta": true
+        },
+        {
+          "quien": "nadine",
+          "animacion": "Idle_Loop",
+          "donde": "frotando su mejilla contra la de Crix",
+          "propuesta": true
+        }
+      ],
+      "textos": [
+        {
+          "en": 1,
+          "dur": 6,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Regresamos al interior del bar, donde Crix nos esperaba con los brazos cruzados."
+        },
+        {
+          "en": 7.5,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Necesito un favor —le dije directamente—. Necesitamos transporte fuera de la ciudad. Algo discreto."
+        },
+        {
+          "en": 15,
+          "dur": 9,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Crix me estudió con su ojo biónico, ese artilugio que probablemente estaba escaneándome en más espectros de los que yo podía imaginar."
+        },
+        {
+          "en": 24.5,
+          "dur": 10,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Sé de alguien —dijo finalmente—. Sale dentro de dos horas hacia el oeste. Transporta mercancía. No hace preguntas si el precio es correcto."
+        },
+        {
+          "en": 35,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Pagaré lo que pida —prometí."
+        },
+        {
+          "en": 39.5,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Ya lo has hecho —señaló hacia Nadine—. Cuidaste de una de las mías. Eso cuenta."
+        },
+        {
+          "en": 47,
+          "dur": 9,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Nadine sonrió, acercándose a Crix y frotando su mejilla contra la de él en un gesto claramente felino de afecto."
+        },
+        {
+          "en": 56.5,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Gracias, viejo."
+        },
+        {
+          "en": 61,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Sois unos imprudentes —gruñó, pero había afecto en su voz—. Todos vosotros. Pero buenos imprudentes."
+        }
+      ]
+    },
+    {
+      "id": "cap09_dos_horas",
+      "tipo": "pelicula",
+      "titulo": "Lo pensaré",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "contenedores",
+        "sala": "El bar sin nombre",
+        "propuesta": true
+      },
+      "duracionS": 67,
+      "camara": {
+        "tipo": "fija",
+        "desde": "la mesa del fondo",
+        "hacia": "Nadine y el Hacedor",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "nadine",
+          "animacion": "Sitting_Talking_Loop",
+          "donde": "sentada cerca",
+          "propuesta": true
+        },
+        {
+          "quien": "hacedor",
+          "animacion": "Sitting_Talking_Loop",
+          "donde": "a su lado",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "el bar a media luz, lluvia",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 16,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Las dos horas pasaron en una especie de limbo temporal. Comimos lo que Crix nos preparó —algo que sabía a especias y carne pero que no pregunté qué era exactamente. Nos lavamos como pudimos en el pequeño baño del bar."
+        },
+        {
+          "en": 17.5,
+          "dur": 8,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Miguel renovó su aspecto ilusorio con la ayuda de Luis y la tinta rúnica que me quedaba."
+        },
+        {
+          "en": 26,
+          "dur": 10,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Nadine se quedó conmigo la mayor parte del tiempo, sentada cerca, su presencia tranquilizadora. No hablamos mucho. A veces las palabras no son necesarias."
+        },
+        {
+          "en": 36.5,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Podrías venir con nosotros —ofrecí en un momento de impulso."
+        },
+        {
+          "en": 42,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Ella me miró con esos ojos ámbar, considerando."
+        },
+        {
+          "en": 46.5,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Oasis es mi hogar —dijo finalmente—. Pero... no es una oferta que rechace fácilmente."
+        },
+        {
+          "en": 54,
+          "dur": 4,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Entonces no la rechaces —insistí—. Al menos piénsalo."
+        },
+        {
+          "en": 58.5,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—Lo pensaré —prometió, y en sus ojos vi algo que podría haber sido esperanza."
+        }
+      ]
+    },
+    {
+      "id": "cap09_el_camion",
+      "tipo": "pelicula",
+      "titulo": "El muelle de carga",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "contenedores",
+        "sala": "El muelle de carga",
+        "propuesta": true
+      },
+      "duracionS": 54,
+      "camara": {
+        "tipo": "fija",
+        "desde": "la trasera del camión",
+        "hacia": "Nadine en el muelle",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "nadine",
+          "animacion": "Idle_Loop",
+          "donde": "en el muelle, con la mano alzada",
+          "propuesta": true
+        },
+        {
+          "quien": "hacedor",
+          "animacion": "Sitting_Idle_Loop",
+          "donde": "entre las cajas",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "motor antiguo al ralentí, lluvia",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 12,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El transporte resultó ser un camión de carga antiguo, con un conductor que tenía más implantes mecánicos que partes orgánicas. No dijo su nombre, solo asintió cuando Crix le habló."
+        },
+        {
+          "en": 13.5,
+          "dur": 8,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El precio fue pagado en créditos que habíamos salvado del taller del asesino —dinero manchado de sangre, pero útil."
+        },
+        {
+          "en": 22,
+          "dur": 13,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Subimos a la parte trasera, entre cajas de mercancía que tampoco preguntamos qué contenían. La droide vino con nosotros, silenciosa en su modo básico. Isthar parecía fascinada por ella, observándola con curiosidad."
+        },
+        {
+          "en": 35.5,
+          "dur": 9,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Nadine se quedó en el muelle de carga, sus brazos cruzados. Cuando nuestras miradas se encontraron, levantó una mano en despedida."
+        },
+        {
+          "en": 45,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "No sé por qué, pero sentí que no sería la última vez que la vería."
+        }
+      ]
+    },
+    {
+      "id": "cap09_hacia_el_oeste",
+      "tipo": "pelicula",
+      "titulo": "Solo el principio",
+      "lugar": {
+        "mundo": "oasis",
+        "recorrido": "contenedores",
+        "sala": "El muelle de carga",
+        "propuesta": true
+      },
+      "duracionS": 127,
+      "camara": {
+        "tipo": "travelling",
+        "desde": "dentro del camión",
+        "hacia": "Oasis alejándose",
+        "propuesta": true
+      },
+      "escena": [
+        {
+          "quien": "hacedor",
+          "animacion": "Sitting_Idle_Loop",
+          "donde": "recostado en las cajas",
+          "propuesta": true
+        },
+        {
+          "quien": "miguel_jr",
+          "animacion": "Sitting_Idle_Loop",
+          "donde": "junto a él",
+          "propuesta": true
+        },
+        {
+          "quien": "isthar",
+          "animacion": "Sitting_Idle_Loop",
+          "donde": "dormida",
+          "propuesta": true
+        },
+        {
+          "quien": "kais",
+          "animacion": "idle",
+          "donde": "inmóvil, ojos azules",
+          "propuesta": true
+        },
+        {
+          "quien": "luis",
+          "animacion": "idle",
+          "donde": "en su rincón",
+          "propuesta": true
+        }
+      ],
+      "sonido": {
+        "ambiente": "motor, vibración, la ciudad que se aleja",
+        "propuesta": true
+      },
+      "textos": [
+        {
+          "en": 1,
+          "dur": 11,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El camión arrancó con un rugido de motor antiguo. Oasis comenzó a alejarse, sus torres iluminadas por neón desapareciendo gradualmente en la bruma y la distancia."
+        },
+        {
+          "en": 12.5,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Miguel se sentó junto a mí, su aspecto ilusorio parpadeando ocasionalmente."
+        },
+        {
+          "en": 18,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—¿Qué vamos a hacer con ella? —señaló a la droide."
+        },
+        {
+          "en": 23.5,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "—No lo sé todavía —admití—. Pero algo me dice que estaba destinada a venir con nosotros."
+        },
+        {
+          "en": 31,
+          "dur": 6,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Luis, desde su rincón, emitió un sonido que podría haber sido acuerdo."
+        },
+        {
+          "en": 37.5,
+          "dur": 17,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "El viaje de vuelta hacia la mansión de Totovía sería largo. Tenía tiempo para pensar en todo lo que había pasado. En el rescate de Miguel. En el taller del horror que habíamos descubierto. En la droide que me había llamado papá."
+        },
+        {
+          "en": 55,
+          "dur": 6,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "En Nadine y la posibilidad de algo que ni siquiera sabía cómo nombrar."
+        },
+        {
+          "en": 61.5,
+          "dur": 9,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Pero sobre todo, pensé en lo que vendría después. Teníamos los componentes que necesitábamos. Teníamos una nueva adición a nuestro extraño grupo."
+        },
+        {
+          "en": 71,
+          "dur": 11,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Y teníamos más preguntas que respuestas sobre por qué Miguel e Isthar habían aparecido aquí, años mayores de lo que deberían ser, sin memoria de mí."
+        },
+        {
+          "en": 82.5,
+          "dur": 5,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Totovía tendría respuestas. O al menos, espera que las tuviera."
+        },
+        {
+          "en": 88,
+          "dur": 15,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Me recosté contra las cajas de mercancía, sintiendo cómo la vibración del motor me adormecía. Isthar se había quedado dormida apoyada en Luis. Miguel miraba por una rendija en las puertas traseras, observando cómo Oasis desaparecía en la distancia."
+        },
+        {
+          "en": 103.5,
+          "dur": 6,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "La droide permanecía inmóvil, sus ojos azules brillando suavemente en la penumbra."
+        },
+        {
+          "en": 110,
+          "dur": 8,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Y yo, el Hacedor, con mi bastón oculto y mis runas aprendidas, me pregunté qué otras aventuras nos esperaban."
+        },
+        {
+          "en": 118.5,
+          "dur": 7,
+          "voz": "narrador",
+          "quien": "hacedor",
+          "texto": "Porque sabía, con la certeza que solo da la experiencia, que esto era solo el principio."
+        }
+      ]
+    }
+  ],
+  "puntosDeTirada": [
+    {
+      "id": "cap09_la_sangre",
+      "tramo": "cap09_la_autocaravana",
+      "habilidad": "Investigación",
+      "dificultad": "normal",
+      "fallo": {
+        "modo": "tiempo",
+        "tiempo": {
+          "cantidad": 10,
+          "unidad": "minutos"
+        }
+      },
+      "siExito": {
+        "texto": "La sangre aún no se ha secado: lo mataron hace poco. Y el rastro baja por la trampilla."
+      },
+      "siFallo": {
+        "texto": "Tardas en ver más allá del caos; al final, el rastro de sangre te lleva a la trampilla."
+      },
+      "canon": "El vendedor está muerto, asesinado hace poco; la sangre se derrama por el borde de una trampilla."
+    },
+    {
+      "id": "cap09_el_eco",
+      "tramo": "cap09_el_tunel",
+      "habilidad": "Alerta",
+      "dificultad": "normal",
+      "opcional": true,
+      "fallo": {
+        "modo": "tiempo",
+        "tiempo": {
+          "cantidad": 5,
+          "unidad": "minutos"
+        }
+      },
+      "siExito": {
+        "texto": "Nada se mueve ahí abajo. Solo vuestro eco."
+      },
+      "siFallo": {
+        "texto": "Cada goteo suena a pasos; avanzáis despacio."
+      },
+      "canon": "Bajan sin encontrar a nadie: un túnel del sistema de búnkeres antiguo lleva a una cámara."
+    },
+    {
+      "id": "cap09_ayudar_a_luis",
+      "tramo": "cap09_el_rompecabezas",
+      "habilidad": "Ciber-tecnología",
+      "dificultad": "dificil",
+      "fallo": {
+        "modo": "ambos",
+        "tiempo": {
+          "cantidad": 1,
+          "unidad": "horas"
+        },
+        "recursos": [
+          {
+            "recurso": "componentes_basicos",
+            "cantidad": 1
+          }
+        ]
+      },
+      "siExito": {
+        "texto": "Le pasas a Luis cada pieza antes de que la pida."
+      },
+      "siFallo": {
+        "texto": "Una soldadura mal hecha: una hora más y un lote de componentes quemado."
+      },
+      "canon": "Luis completa a la droide con piezas del taller; es una chapuza, pero funciona."
+    },
+    {
+      "id": "cap09_entre_el_humo",
+      "tramo": "cap09_el_humo",
+      "habilidad": "Sigilo",
+      "dificultad": "normal",
+      "fallo": {
+        "modo": "tiempo",
+        "tiempo": {
+          "cantidad": 20,
+          "unidad": "minutos"
+        }
+      },
+      "siExito": {
+        "texto": "Os perdéis entre la gente que sale a mirar el humo."
+      },
+      "siFallo": {
+        "texto": "Un vigilante del nivel os mira demasiado; dais un rodeo largo hasta el bar."
+      },
+      "canon": "Llegan al bar de Crix sin que nadie los detenga."
+    }
+  ],
+  "hitos": [
+    {
+      "id": "cap09_el_vendedor_muerto",
+      "texto": "El vendedor de componentes está muerto en su autocaravana.",
+      "cuando": {
+        "alTerminarTramo": "cap09_la_autocaravana"
+      }
+    },
+    {
+      "id": "cap09_el_carnicero",
+      "texto": "El vendedor era el carnicero de las desapariciones.",
+      "cuando": {
+        "alTerminarTramo": "cap09_el_taller"
+      }
+    },
+    {
+      "id": "cap09_kais",
+      "texto": "Una droide incompleta, de clase Alpha, en el taller.",
+      "cuando": {
+        "alTerminarTramo": "cap09_la_droide"
+      }
+    },
+    {
+      "id": "cap09_papa",
+      "texto": "La droide despierta y te llama «Papá».",
+      "cuando": {
+        "alTerminarTramo": "cap09_papa"
+      }
+    },
+    {
+      "id": "cap09_el_fuego",
+      "texto": "El taller arde: nadie encontrará lo que había allí.",
+      "cuando": {
+        "alTerminarTramo": "cap09_la_tea"
+      }
+    },
+    {
+      "id": "cap09_la_capsula",
+      "texto": "La cápsula de Totovía guarda todo el botín.",
+      "cuando": {
+        "alTerminarTramo": "cap09_la_capsula"
+      }
+    },
+    {
+      "id": "cap09_fuera_de_oasis",
+      "texto": "Un camión os saca de Oasis hacia el oeste.",
+      "cuando": {
+        "alTerminarTramo": "cap09_hacia_el_oeste"
+      }
+    }
+  ],
+  "siguiente": {
+    "capitulo": 10,
+    "recorrido": "finca",
+    "url": "finca.html",
+    "nota": "El capítulo 10 empieza con el regreso a la finca de Totovía y vuelve a Oasis (la torre)."
+  },
+  "avisosCanon": [
+    "El blog llama «la droide» a Kais en este capítulo; el nombre llega en el cap. 10. El personaje es `kais`, con nombre «La droide».",
+    "Los tramos jugables los lleva el jugador como el Hacedor. Ningún fallo cambia lo que pasa: el vendedor ya está muerto, la droide despierta y dice «Papá», el taller arde y salen de Oasis en el camión.",
+    "Fuera del capítulo sigue el episodio jugable del taller (botón «Episodio 2» de la página), que cuenta lo mismo como misión libre."
+  ]
+}

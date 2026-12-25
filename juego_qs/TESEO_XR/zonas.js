@@ -57,6 +57,9 @@ function zonasVisita(){
   }
   stats.ocultas=hidden.length
   if(enabled&&usePortal)portal.update(p)
+  // cámaras de seguridad del Teseo, después de D11 y antes del render del fotograma
+  const cams=window.ship.camaras
+  if(cams){cams.envolver=(ids,fn)=>enabled&&usePortal?portal.mostrar(ids,fn):fn();cams.update(window.ship.ren,cam,performance.now()/1000)}
  }
  return {update,stats,portal,portals(v){usePortal=v;update()},set(v){enabled=v;update()}}
 }

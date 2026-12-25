@@ -6,7 +6,8 @@
 //                 Un mismo programa solo concede el +1 una vez al mismo personaje.
 // Quedan fuera, porque el interludio de la biblioteca no tiene con quién o cuánto: la enseñanza directa
 // (necesita un maestro y su tirada) y el entrenamiento individual (tres meses, +5 temporal).
-// Coste de vida: solo si se indica el importe por semana (depende del mundo y el alojamiento, Tabla 8).
+// Coste de vida (CAP04d §7, CAP05 §6): solo en mundo despertado; por persona y semana, alojamiento (lo fija el mundo, el
+// módulo o el Narrador: básico 100–500 PC) + raciones (200 PC). No hay coste universal: sin alojamiento indicado no se cobra.
 // Los Puntos Épicos no se recuperan: el reglamento no lo prevé. Humanidad, Alma y Salud Mental no se tocan.
 // Solo para quien ya tiene continuidad (aventura oficial cerrada) y no ha fallecido.
 import { listarPersonajesImportados, guardarPersonajeImportado } from "./characterVault.js";
@@ -16,13 +17,20 @@ import { evaluarProgreso } from "../rules/progression.js";
 import { rollD100, interpretarTirada } from "../rules/dice.js";
 
 export const ACTIVIDADES_INTERLUDIO = ["recuperar", "entrenar"];
+export const RACIONES_SEMANA = 200; // CAP05 §6, raciones 1 persona / semana
+
+/** Coste de vida semanal por persona según el lugar: { mundoDespertado, alojamientoSemana } → PC (0 si no aplica). */
+export function costeVidaSemanal({ mundoDespertado = false, alojamientoSemana = null } = {}) {
+  const a = Math.round(+alojamientoSemana);
+  return mundoDespertado && Number.isFinite(a) && a >= 0 && alojamientoSemana !== null && alojamientoSemana !== "" ? a + RACIONES_SEMANA : 0;
+}
 
 export function puedeHacerInterludio(p) {
   return !!(p && !p.fallecido && p.continuidad);
 }
 
 /** Aplica un turno (o varios) de tiempo muerto y lo guarda en la biblioteca. Devuelve { ok, registro | motivo }. */
-export function aplicarInterludio(personajeId, { actividad, semanas = 1, atencionMedica = false, habilidad = null, programa = null, costeVidaSemana = 0 } = {},
+export function aplicarInterludio(personajeId, { actividad, semanas = 1, atencionMedica = false, habilidad = null, programa = null, lugar = null } = {},
   { storage = globalThis.localStorage, tirar = rollD100 } = {}) {
   const p = listarPersonajesImportados(storage).find(x => x.id === personajeId);
   if (!puedeHacerInterludio(p)) return { ok: false, motivo: "solo tras una aventura oficial cerrada y con el personaje vivo" };
@@ -51,11 +59,11 @@ export function aplicarInterludio(personajeId, { actividad, semanas = 1, atencio
     Object.assign(registro, { habilidad, programa: prog, tirada: tirada.tirada, exito: tirada.exito, anterior: valor, aprendizaje: mas, mejoraNormal: normal });
   }
 
-  const coste = Math.max(0, Math.round(+costeVidaSemana) || 0) * n;
+  const coste = costeVidaSemanal(lugar ?? {}) * n;
   if (coste) {
     const bolsillo = (p.creditos ?? 0) + c.saldoPC;
     if (coste > bolsillo) return { ok: false, motivo: `el coste de vida (${coste} PC) supera lo que tiene (${bolsillo} PC)` };
-    c.saldoPC -= coste; registro.costeVida = coste;
+    c.saldoPC -= coste; Object.assign(registro, { costeVida: coste, alojamientoSemana: Math.round(+lugar.alojamientoSemana), racionesSemana: RACIONES_SEMANA });
   }
   const continuidad = { ...p.continuidad, ...c, programas, interludios: [...(p.continuidad.interludios ?? []), registro].slice(-50) };
   if (!guardarPersonajeImportado({ ...p, habilidades, continuidad }, storage)) return { ok: false, motivo: "no se pudo guardar la ficha" };

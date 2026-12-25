@@ -1,4 +1,13 @@
 const T=THREE,{ren:r,scene,cam,ROOMS,FL,free,doorObjs,lights,inStair}=window.ship
+// Meshopt (paso 2): personajes y catalogos van comprimidos; todo GLTFLoader del recorrido espera al decodificador
+{
+ const dec=import('./vendor/meshopt_decoder.module.js').then(m=>m.MeshoptDecoder.ready.then(()=>m.MeshoptDecoder)).catch(()=>null)
+ const L=T.GLTFLoader.prototype,load=L.load
+ L.load=function(...a){
+  if(this.meshoptDecoder)return load.apply(this,a)
+  dec.then(d=>{if(d&&!this.meshoptDecoder)this.setMeshoptDecoder(d);load.apply(this,a)})
+ }
+}
 const btn=document.querySelector('#xrbar button'),msg=document.querySelector('#xrbar span'),failures=[]
 const rig=new T.Group()
 scene.add(rig)
@@ -21,6 +30,7 @@ const rooms=[...ROOMS,['han',14,'Hangar',0,18,1.6,30,7.3]]
 const menu=document.querySelector('#rooms')
 rooms.forEach(a=>menu.add(new Option(a[2])))
 function reset(){
+ deck=0
  rig.position.set(0,0,0)
  rig.rotation.set(0,0,0)
  cam.position.set(0,1.74,0)

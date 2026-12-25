@@ -71,5 +71,11 @@ function portalesVisita(){
   }
   state.visibles=[...visible];state.ocultos=hidden.length
  }
- return {restore,update,state}
+ // Cámaras de seguridad: durante su render se ven las piezas ocultas de sus áreas y vuelven a ocultarse
+ function mostrar(ids,fn){
+  const h=new Set(hidden),on=[]
+  for(const [id,o] of pboxes)if(ids.includes(id)&&h.has(o)){o.visible=true;on.push(o)}
+  try{fn()}finally{for(const o of on)o.visible=false}
+ }
+ return {restore,update,state,mostrar}
 }

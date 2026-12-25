@@ -34,7 +34,8 @@ export function abrirEditorAspecto(personaje, { onGuardar } = {}) {
     overlay.className = "editor-aspecto"; overlay.setAttribute("role", "dialog"); overlay.setAttribute("aria-modal", "true"); overlay.setAttribute("aria-labelledby", "ea-titulo");
     document.body.appendChild(overlay);
 
-    const cuerpo = () => borrador.cuerpo ?? "cuerpo_hombre";
+    // sin cuerpo guardado, el de su ficha (apariencia_equipo.json): el mismo que dibuja el visor (vestuario())
+    const cuerpo = () => borrador.cuerpo ?? ap?.personajes?.[personaje.id]?.cuerpo ?? "cuerpo_hombre";
     const nota = () => {
       const r = rangosAspecto(reglas, cuerpo()).altura;
       return reglas.tamano ? `${reglas.tamano} (mérito de tu ficha): estatura entre ${r.min} y ${r.max} cm.` : `Estatura humana corriente: ${r.min}–${r.max} cm. Ser Grande o Pequeño es un mérito de la ficha, no de este aspecto.`;
