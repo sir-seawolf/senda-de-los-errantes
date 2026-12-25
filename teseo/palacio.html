@@ -254,7 +254,7 @@ function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt;
 document.getElementById('load').remove(); requestAnimationFrame(loop); if(window.llegada) llegada();
 // ===== muebles del catálogo: sillas alrededor de las mesas, copas y botellas, arañas sobre el salón; camas de celda y equipo de servicio =====
 addEventListener('load',()=>{ const P=window.SENDA_PROPS; if(!P) return; const sillas=[], vasos=[], bot=[];
-  MESAS.forEach(([x,z])=>{ for(let k=0;k<5;k++){ const a=k/5*Math.PI*2+0.3; sillas.push([x+Math.cos(a)*1.25,0,z+Math.sin(a)*1.25,-a+Math.PI/2,1,0,0,[0.35,0.3,0.28]]); vasos.push([x+Math.cos(a)*0.55,0.79,z+Math.sin(a)*0.55,0,1]); } bot.push([x,0.79,z,0,1]); });
+  MESAS.forEach(([x,z])=>{ for(let k=0;k<5;k++){ const a=k/5*Math.PI*2+0.3; sillas.push([x+Math.cos(a)*1.25,0,z+Math.sin(a)*1.25,-a-Math.PI/2,1,0,0,[0.35,0.3,0.28]]); vasos.push([x+Math.cos(a)*0.55,0.79,z+Math.sin(a)*0.55,0,1]); } bot.push([x,0.79,z,0,1]); });
   P.instancias('finca','silla',sillas,scene); P.instancias('finca','vaso_vino',vasos,scene); P.instancias('finca','botella',bot,scene);
   P.instancias('finca','lampara_arana',[[7.4,H2-0.2,12,0,1.4],[14.4,H2-0.2,12,0,1.4],[7.4,H2-0.2,18.5,0,1.4],[14.4,H2-0.2,18.5,0,1.4],[21,H2-0.2,15,0,1.4]],scene);
   P.instancias('finca','sofa',[[XS1-0.6,0,12,-Math.PI/2,1,0,0,[0.5,0.18,0.22]],[XS1-0.6,0,16,-Math.PI/2,1,0,0,[0.5,0.18,0.22]]],scene);

@@ -23,7 +23,7 @@
   function cargar(url,ms){ if(cache[url]) return cache[url];
     return cache[url]=enIndice(url).then(si=>!si?null:Promise.race([ Promise.all([cargarLibs(),cargarMeshopt()]).then(([,dec])=>new Promise((ok,ko)=>{ const L=new THREE.GLTFLoader(); if(dec&&L.setMeshoptDecoder) L.setMeshoptDecoder(dec); L.load(url,ok,undefined,ko); })), new Promise(ok=>setTimeout(()=>ok(null),ms||4000)) ])
       ).then(g=>{ if(!g) delete cache[url]; return g||null; }).catch(e=>{ delete cache[url]; console.info('Modelo opcional no disponible, sigo con la figura sencilla:',url); return null; }); } /* lo que no llega no se guarda: un reintento vuelve a pedirlo */
-  function bucle(){ if(reloj) return; reloj=new THREE.Clock(); const f=()=>{ const dt=Math.min(0.05,reloj.getDelta()); vivos.forEach(v=>{ let o=v.m; while(o){ if(!o.visible) return; o=o.parent; } /* oculto (en su casa, tras una puerta, otra cubierta): no se anima; su lógica sigue en la página (D11) */ v.mixer.update(dt); if(v.mira) mirarPaso(v,dt); }); requestAnimationFrame(f); }; requestAnimationFrame(f); }
+  function bucle(){ if(reloj) return; reloj=new THREE.Clock(); const f=()=>{ const dt=Math.min(0.05,reloj.getDelta()); vivos.forEach(v=>{ let o=v.m; while(o){ if(!o.visible) return; o=o.parent; } /* oculto (en su casa, tras una puerta, otra cubierta): no se anima; su lógica sigue en la página (D11) */ v.mixer.update(dt); if(v.bst) anclajesPaso(v,dt); if(v.mira) mirarPaso(v,dt); }); requestAnimationFrame(f); }; requestAnimationFrame(f); }
   /* mirar(G, objetivo|null, {max, vel}): la cabeza (y algo el cuello) se vuelve hacia un Object3D, un Vector3 o una función que lo da; se suma a la animación
      después del mezclador, con límite de giro y entrada/salida suaves. Solo presentación: no mueve la figura ni toca la lógica. null = deja de mirar. */
   const _v=new THREE.Vector3(), _w=new THREE.Vector3(), _f=new THREE.Vector3(), _q=new THREE.Quaternion(), _qp=new THREE.Quaternion(), _qd=new THREE.Quaternion(), _id=new THREE.Quaternion();
@@ -50,9 +50,47 @@
         if(c.isMesh){ const arr=Array.isArray(c.material), ms=arr?c.material:[c.material]; const nm=ms.map(mt=>{ if(n.indexOf('ojos')===0||((mt&&mt.name)||'').toLowerCase().indexOf('ojos')===0){ const k=mt.clone(); ojos.push(k); return k; } return mt; }); c.material=arr?nm:nm[0]; } });
       G.children.forEach(c=>{ if(!(o.conservar&&o.conservar.includes(c))) c.visible=false; }); /* conservar: piezas propias que siguen (linterna, luces) */ const piv=new THREE.Group(); piv.rotation.y=o.frente==='-z'?0:Math.PI; if(o.dy) piv.position.y=o.dy; if(o.dz) piv.position.z=o.dz; piv.add(m); G.add(piv);
       const mixer=new THREE.AnimationMixer(m), acc={}; (g.animations||[]).forEach(cl=>acc[cl.name]=mixer.clipAction(cl));
-      const d={m,mixer,acc,ojos,paneles,actual:null}; G.userData.modelo=d; vivos.push(d); bucle();
+      const d={m,mixer,acc,ojos,paneles,actual:null}; G.userData.modelo=d; d.bst=anclajes(m); vivos.push(d); bucle();
       if(paneles&&o.paneles===false) paneles.visible=false; if(o.skin) skin(G,o.skin); anim(G,o.anim||'idle'); if(o.ojos!=null) verOjos(G,o.ojos); });
     return true; }); }
+  /* ANCLAJES COMUNES: objetos que lleva una figura (bastón, armas, herramientas) colocados según su estado — andando, reposo, sentado, combate —
+     sin depender de que cada animación los traiga. Si un GLB trae un nodo con el nombre de la tabla, sus mallas se hornean en piezas rígidas
+     (las que van atadas solo a la raíz se quedaban flotando junto al cuerpo) y cada fotograma se recolocan con la regla de su estado.
+     Espacio del personaje: +z al frente, −x a su derecha, suelo en y=0. Reglas:
+       {modo:'apoyo', inc}        extremo de arriba en el hueso y punta al suelo (inclinación máx. inc rad; si la mano queda baja, la empuña más abajo)
+       {modo:'empunar', dir}      extremo de arriba en el hueso y la punta hacia dir
+       {modo:'dejar', pos, dir}   apoyado: la punta en pos y el eje hacia dir (junto a la silla, contra la pared)
+       {modo:'oculto'}
+     El estado lo fija la página con SENDA_MODELO.estado(G,'combate') o se deduce de la animación en curso. La tabla se amplía con SENDA_MODELO.anclajes. */
+  const ANCLAJES={
+    baston:{hueso:'hand_r', siguen:['katana_oculta'], estados:{ andando:{modo:'apoyo',inc:0.3}, reposo:{modo:'apoyo',inc:0.3},
+      sentado:{modo:'dejar',pos:[-0.40,0,0.34],dir:[0.10,1,-0.12]}, combate:{modo:'empunar',dir:[0,0.35,1]} }} };
+  const EST=[[/sit/i,'sentado'],[/walk|run|jog|limp|strafe/i,'andando'],[/sword|punch|kick|pistol|shoot|hit_|death|attack|block|spell|combat|reload/i,'combate']];
+  function estadoDe(d){ if(d.estado) return d.estado; const n=d.actual||''; for(const [r,e] of EST) if(r.test(n)) return e; return 'reposo'; }
+  function anclajes(m){ m.updateMatrixWorld(true); const out=[], inv=new THREE.Matrix4(), v=new THREE.Vector3();
+    Object.entries(ANCLAJES).forEach(([nom,A])=>{ const B=m.getObjectByName(nom), H=m.getObjectByName(A.hueso); if(!B||!H||!B.parent) return; const nodos=[B].concat((A.siguen||[]).map(n=>m.getObjectByName(n)).filter(Boolean));
+      inv.copy(B.matrixWorld).invert(); let y0=Infinity, y1=-Infinity, cx=0, cz=0, n=0;
+      nodos.forEach(N=>N.children.slice().forEach(s=>{ if(!s.isMesh) return; if(s.skeleton) s.skeleton.update(); const pa=s.geometry.attributes.position, out3=new Float32Array(pa.count*3);
+        for(let i=0;i<pa.count;i++){ v.fromBufferAttribute(pa,i); if(s.isSkinnedMesh) s.boneTransform(i,v); v.applyMatrix4(s.matrixWorld).applyMatrix4(inv); out3.set([v.x,v.y,v.z],i*3); if(N===B){ y0=Math.min(y0,v.y); y1=Math.max(y1,v.y); cx+=v.x; cz+=v.z; n++; } }
+        const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(out3,3)); if(s.geometry.index) g.setIndex(s.geometry.index); g.computeVertexNormals();
+        const r=new THREE.Mesh(g,s.material); r.name=s.name; r.castShadow=s.castShadow; r.frustumCulled=false; N.add(r); N.remove(s); }));
+      if(!n) return; nodos.forEach(N=>{ N.position.copy(B.position); N.quaternion.copy(B.quaternion); N.scale.copy(B.scale); }); /* los que siguen se hornearon en el marco del principal */
+      out.push({A,B,nodos,H,P:B.parent,top:new THREE.Vector3(cx/n,y1,cz/n),L:y1-y0,base:y0,q:new THREE.Quaternion(),p:new THREE.Vector3(),ok:false}); });
+    return out.length?out:null; }
+  const _Y=new THREE.Vector3(0,1,0), _h=new THREE.Vector3(), _a=new THREE.Vector3(), _o=new THREE.Vector3(), _t=new THREE.Vector3(), _q2=new THREE.Quaternion(), _p2=new THREE.Vector3(), _k=new THREE.Vector3();
+  function anclajesPaso(d,dt){ const e=estadoDe(d); d.bst.forEach(b=>{ const R=b.A.estados[e]||b.A.estados.reposo||{modo:'apoyo'}, sc=b.B.scale.y, L=b.L*sc;
+      const N0=b.nodos[0]; if(R.modo==='oculto'){ if(N0.visible){ N0.visible=false; b.oc=true; } return; } if(b.oc){ N0.visible=true; b.oc=false; } /* la visibilidad sigue siendo de la página: solo se devuelve lo que ocultó la regla */
+      if(!N0.visible) return;
+      b.H.getWorldPosition(_h); b.P.worldToLocal(_h);
+      if(R.modo==='dejar'){ _a.fromArray(R.dir).normalize(); _t.fromArray(R.pos).addScaledVector(_a,L); }
+      else if(R.modo==='empunar'){ _a.fromArray(R.dir).normalize().negate(); _t.copy(_h); }
+      else { const hy=_h.y-b.base*sc; _o.set(_h.x,0,_h.z); if(_o.lengthSq()<1e-4) _o.set(-1,0,0); _o.normalize();
+        const t=hy<L?Math.min(R.inc||0.3,Math.acos(Math.max(0,hy)/L)):0, gy=hy>L?hy-L:0, hz=Math.max(0,hy)*Math.tan(t);
+        _a.set(-_o.x*Math.sin(t),Math.cos(t),-_o.z*Math.sin(t)); /* la punta fuera, el eje sube hacia la mano */ _t.set(_h.x+_o.x*hz,b.base*sc+gy,_h.z+_o.z*hz).addScaledVector(_a,L); }
+      _q2.setFromUnitVectors(_Y,_a); _k.set(b.top.x*b.B.scale.x,b.top.y*sc,b.top.z*b.B.scale.z).applyQuaternion(_q2); _p2.copy(_t).sub(_k);
+      if(b.e!==e){ b.e=e; b.te=0; } b.te+=dt; const f=(b.ok&&b.te<0.3)?1-Math.exp(-dt*12):1; b.ok=true; b.p.lerp(_p2,f); b.q.slerp(_q2,f); /* transición suave solo al cambiar de estado; después va exacto con el hueso */
+      b.nodos.forEach(N=>{ N.position.copy(b.p); N.quaternion.copy(b.q); }); }); }
+  function estado(G,e){ const d=G&&G.userData.modelo; if(d) d.estado=e||null; return !!d; }
   const UNAVEZ=/^(LayToIdle|Death|Hit_|Pistol_Shoot|Pistol_Reload|sit_enter|sit_exit|Sitting_Enter|Sitting_Exit|despertar|Interact)/; // se reproducen una vez y se quedan en la última pose
   // biblioteca compartida de animaciones (anim_teseo.glb, mismo esqueleto): si el modelo no trae una, se toma de ahí; la posición de la pelvis se escala por rigScale
   let LIB=null, LIBP=null; function biblioteca(url){ if(LIBP) return LIBP; LIBP=cargar(url).then(g=>{ LIB={}; (g&&g.animations||[]).forEach(c=>LIB[c.name]=c); return LIB; }); return LIBP; }
@@ -99,5 +137,5 @@
       const ac=d&&d.acc[clip]; if(ac) ac.timeScale=vel/nat; /* las piernas al ritmo del avance */
       if(s>=tot){ fin=true; if(ac) ac.timeScale=1; anim(G,o.alFinal||'Idle_Loop'); } return fin; } };
     return R; }
-  window.SENDA_MODELO={poner,anim,ojos:verOjos,paneles,cargar,tinte,skin,biblioteca,ruta,mirar,colisiones,PASO};
+  window.SENDA_MODELO={poner,estado,anclajes:ANCLAJES,anim,ojos:verOjos,paneles,cargar,tinte,skin,biblioteca,ruta,mirar,colisiones,PASO};
 })();
