@@ -1,4 +1,5 @@
-import { state, iniciarPartida, cambiarEscena, cargar, hayPartidaGuardada, borrarGuardado } from "../gameState.js";
+import { state, iniciarPartida, cambiarEscena, cargar, hayPartidaGuardada, borrarGuardado, prepararDotacionFueraDePartida } from "../gameState.js";
+import { guardarDotacion } from "../data/dotacionStore.js";
 import { manifiestoActivo, rutaDeManifiesto, rutaAsset } from "../engine/moduleLoader.js";
 import { normalizeCharacter, desdeExportFichaAutocalculada } from "../data/adapters/characterImport.js";
 import { listarPersonajesImportados, guardarPersonajeImportado, eliminarPersonajeImportado, renombrarPersonajeImportado, serializarPersonajeImportado } from "../data/characterVault.js";
@@ -152,7 +153,7 @@ async function montarSeleccion(container) {
           ${p.fortaleza ? `<span class="cp-fortaleza">${escaparHtml(p.fortaleza)}</span>` : ""}
           ${p.fallecido ? `<span class="cp-fallecido">Fallecido${p.fallecido.modulo ? ` · ${escaparHtml(p.fallecido.modulo)}` : ""}</span>` : p.continuidad ? `<span class="cp-continuidad">${escaparHtml(textoContinuidad(p))}</span>` : ""}
         </button>
-        ${reglasDeAspecto(p).humano ? `<div class="acciones-pj acciones-aspecto"><button type="button" data-aspecto-id="${escaparHtml(p.id)}" aria-label="Aspecto de ${escaparHtml(p.nombre)}">Aspecto</button></div>` : ""}
+        ${reglasDeAspecto(p).humano || (!p.fallecido && p.equipo?.length) ? `<div class="acciones-pj acciones-aspecto">${reglasDeAspecto(p).humano ? `<button type="button" data-aspecto-id="${escaparHtml(p.id)}" aria-label="Aspecto de ${escaparHtml(p.nombre)}">Aspecto</button>` : ""}${!p.fallecido && p.equipo?.length ? `<button type="button" data-equipo-id="${escaparHtml(p.id)}" aria-label="Equipo de ${escaparHtml(p.nombre)}">Equipo</button>` : ""}</div>` : ""}
         ${p.origen === "importado" ? `<div class="acciones-pj">
           <button type="button" data-export-id="${escaparHtml(p.id)}">Exportar</button>
           <button type="button" data-rename-id="${escaparHtml(p.id)}">Renombrar</button>
@@ -188,6 +189,13 @@ async function montarSeleccion(container) {
     if (img.complete && img.naturalWidth === 0) retirarImagenRota();
   });
 
+  wrap.querySelectorAll("[data-equipo-id]").forEach(btn => btn.addEventListener("click", async () => {
+    const base = conApariencia(personajes).find(p => p.id === btn.dataset.equipoId);
+    if (!base) return;
+    const { mostrarGestorInventario } = await import("../ui/inventoryManager.js");
+    const gestion = prepararDotacionFueraDePartida(base);
+    mostrarGestorInventario(base.id, { fueraDePartida: true, onCambio: () => guardarDotacion(base.id, gestion.miembro), onCerrar: () => { gestion.terminar(); btn.focus(); } });
+  }));
   wrap.querySelectorAll(".card-pj").forEach(card => {
     card.addEventListener("click", () => {
       if (!puedeIniciarAventura(personajes.find(p => p.id === card.dataset.id))) return;
