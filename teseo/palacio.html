@@ -265,6 +265,8 @@ addEventListener('load',()=>{ const P=window.SENDA_PROPS; if(!P) return; const s
 window.SENDA={estetica:()=>({ // la gala: luz cálida dentro, azul fuera; el servicio, frío
   entorno:{base:0x14100c,mate:0.18,brillante:1.0,paneles:[[0xffd6a0,1.8,0,9,0,14,14],[0x35556b,1.2,0,3,12,8,2],[0xdce7e5,0.8,8,4,-6,4,2]]},
   brillo:{fuerza:0.55,radio:0.4,umbral:0.86}, sombras:()=>[],
+  ao:{niveles:[0,[H1,5,-0.5,27,4.8],[H1,27.1,-0.5,40.5,24.5],H2],alto:1.1,techo:0.7,fuerza:0.55}, /* zócalos y rincones; la planta +1 solo cuenta sobre el balcón, los aseos y el servicio */
+  halos:()=>LUCES.map(l=>({en:l,tam:1.5,color:0xffd6a0,op:0.32,vis:()=>l.visible&&l.intensity>0.05})),
   cielo:{malla:skyDome,estado:()=>({clave:'noche',arriba:'#08060f',medio:'#140e26',horizonte:'#2a1a34',niebla:0x1a1428,nubes:0.45,luzNubes:'#9a3f86',estrellas:0.45,luna:[0.33,0.42,0.84]})} }),
   ren:()=>ren,scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>false,keep:()=>[...VENT,...CAMPOS.map(c=>c.f),ASCL,...GENTE.map(p=>p.g)],audio:()=>({AC,master}),audioInit:()=>audioInit()};
 window.SENDA.palacio={ THREE, scene, grp, cam, M, H1, H2, XS, ZS, XS1, obst, OBX, CAMPOS, VENT, OJOS, CIST, GENTE, LUCES, HOOKS, say, alarma, heightAt, set fuegos(v){ FWon=!!v; }, set contrasena(v){ CONTRA=!!v; if(!v) CAMPOS.forEach(c=>{ c.f.visible=true; c.o[5]=H2; }); }, get fuegos(){ return FWon; },

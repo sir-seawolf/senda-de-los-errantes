@@ -28,10 +28,35 @@
       let hueso=null, rs=1; d.m.traverse(k=>{ if(k.name===mm.hueso) hueso=k; if(k.userData&&k.userData.senda&&k.userData.senda.rigScale) rs=k.userData.senda.rigScale; }); if(!hueso) return null;
       const a=new T.Group(); a.add(m[arma].clone(true)); a.position.fromArray(mm.posicion).multiplyScalar(rs); a.quaternion.fromArray(mm.rotacion); hueso.add(a); const prop=d.m.getObjectByName('arma'); if(prop) prop.visible=false; return a; }); }
   // muchas copias de un mismo objeto (filas de libros en estanterías…) en una sola llamada de dibujo: SENDA_PROPS.instancias(amb,n,[[x,y,z,ry,esc,rz,rx,color],…],par) → InstancedMesh(es)
-  function instancias(amb,n,L,par){ return cargar(amb).then(m=>{ if(!m||!m[n]||!L.length) return null; const raiz=new T.Group(); raiz.add(m[n].clone(true)); raiz.updateMatrixWorld(true); const res=[];
+  function instancias(amb,n,L,par,op){ return cargar(amb).then(m=>{ if(!m||!m[n]||!L.length) return null; const raiz=new T.Group(); raiz.add(m[n].clone(true)); raiz.updateMatrixWorld(true); const res=[];
+    const lod=lodDe(amb,L,op), BASE=lod?[]:null;
+    if(lod&&!(op&&op.lod&&op.lod.cerca)){ const h=new T.Box3().setFromObject(raiz).getSize(new T.Vector3()).y*L.reduce((a,p)=>a+(Array.isArray(p[4])?p[4][1]:(p[4]||1)),0)/L.length;
+      if(h<1.2){ lod.cerca=22; lod.lejos=lod.lejos||40; } } /* matas y flores: no se distinguen a 40 m */
     raiz.traverse(o=>{ if(!o.isMesh) return; const loc=o.matrixWorld.clone(), im=new T.InstancedMesh(o.geometry,L.some(p=>p[7]!=null)?(Array.isArray(o.material)?o.material.map(x=>x.clone()):o.material.clone()):o.material,L.length), M4=new T.Matrix4(), q=new T.Quaternion(), e=new T.Euler(), v=new T.Vector3(), sc=new T.Vector3();
-      L.forEach((p,i)=>{ e.set(p[6]||0,p[3]||0,p[5]||0,'YXZ'); q.setFromEuler(e); v.set(p[0],p[1],p[2]); const k=p[4]||1; if(Array.isArray(k)) sc.set(k[0],k[1],k[2]); else sc.set(k,k,k); /* p[4]: escala, o [x,y,z] para estirar (cipreses) */ M4.compose(v,q,sc).multiply(loc); im.setMatrixAt(i,M4); if(p[7]!=null) im.setColorAt(i,Array.isArray(p[7])?new T.Color(p[7][0],p[7][1],p[7][2]):new T.Color(p[7])); }); /* p[7]: tono que multiplica el material (lomos de colores distintos); con tono, material propio: three r128 no distingue en su caché un material con color por instancia de uno sin él, y la mezcla rompe el dibujo */
-      im.instanceMatrix.needsUpdate=true; im.castShadow=im.receiveShadow=false; (par||window.SENDA&&SENDA.grp&&SENDA.grp()).add(im); res.push(im); });
+      L.forEach((p,i)=>{ e.set(p[6]||0,p[3]||0,p[5]||0,'YXZ'); q.setFromEuler(e); v.set(p[0],p[1],p[2]); const k=p[4]||1; if(Array.isArray(k)) sc.set(k[0],k[1],k[2]); else sc.set(k,k,k); /* p[4]: escala, o [x,y,z] para estirar (cipreses) */ M4.compose(v,q,sc); if(BASE&&!BASE[i]) BASE[i]=M4.clone(); M4.multiply(loc); im.setMatrixAt(i,M4); if(p[7]!=null) im.setColorAt(i,Array.isArray(p[7])?new T.Color(p[7][0],p[7][1],p[7][2]):new T.Color(p[7])); }); /* p[7]: tono que multiplica el material (lomos de colores distintos); con tono, material propio: three r128 no distingue en su caché un material con color por instancia de uno sin él, y la mezcla rompe el dibujo */
+      im.instanceMatrix.needsUpdate=true; im.castShadow=im.receiveShadow=false; (par||window.SENDA&&SENDA.grp&&SENDA.grp()).add(im); res.push(im);
+      if(lod) lodParte(lod,im,o.geometry,loc,L,par); });
+    if(lod){ lod.base=BASE; LODS.push(lod); lodBucle(); }
     return res; }); }
+  /* LOD por distancia de las instancias (vegetación y lo que pida op.lod): cerca, el modelo de la biblioteca; a media distancia, una silueta
+     (icosaedro del tamaño de la pieza, con su mismo material y textura: sin programas nuevos); pasada la niebla, nada. Las mismas llamadas de dibujo
+     y muchos menos triángulos. Se reordena cada 0,3 s si la cámara se ha movido. op.lod:false lo desactiva; {cerca, lejos} lo ajusta. */
+  const LODS=[]; let lodOn=false; const ICO=new T.IcosahedronGeometry(1,1);
+  function lodDe(amb,L,op){ const o=op&&op.lod; if(o===false) return null; if(!o&&amb!=='naturaleza') return null; if(L.length<8) return null;
+    return {cerca:(o&&o.cerca)||45, lejos:(o&&o.lejos)||0, partes:[], pos:L.map(p=>[p[0],p[1],p[2]]), col:L.map(p=>p[7]), ult:null}; }
+  function lodParte(lod,im,geo,loc,L,par){ if(!geo.boundingBox) geo.computeBoundingBox(); const bb=geo.boundingBox, c=bb.getCenter(new T.Vector3()), z=bb.getSize(new T.Vector3());
+    const g=ICO.clone(); g.scale(Math.max(z.x,0.05)/2,Math.max(z.y,0.05)/2,Math.max(z.z,0.05)/2); g.translate(c.x,c.y,c.z);
+    const px=new T.InstancedMesh(g,im.material,L.length); px.count=0; px.frustumCulled=false; im.frustumCulled=false; px.castShadow=px.receiveShadow=false; im.parent.add(px);
+    if(im.instanceColor) L.forEach((p,i)=>{ if(p[7]!=null) px.setColorAt(i,Array.isArray(p[7])?new T.Color(p[7][0],p[7][1],p[7][2]):new T.Color(p[7])); });
+    lod.partes.push({im,px,loc}); }
+  function lodBucle(){ if(lodOn) return; lodOn=true; const v=new T.Vector3(), M=new T.Matrix4(), C=new T.Color(); let t0=0;
+    const f=t=>{ requestAnimationFrame(f); if(t-t0<300) return; t0=t; const cam=window.SENDA&&SENDA.cam&&SENDA.cam(); if(!cam) return; cam.getWorldPosition(v);
+      const sc=window.SENDA&&SENDA.scene&&SENDA.scene(), fog=sc&&sc.fog, lejNiebla=fog?(fog.isFogExp2?2.2/Math.max(fog.density,1e-4):fog.far*1.02):1e9;
+      LODS.forEach(l=>{ if(l.ult&&l.ult.distanceToSquared(v)<9) return; (l.ult||(l.ult=new T.Vector3())).copy(v);
+        const c2=l.cerca*l.cerca, lj=l.lejos||lejNiebla, l2=lj*lj; const cerca=[], medio=[];
+        l.pos.forEach((p,i)=>{ const dx=p[0]-v.x, dz=p[2]-v.z, d=dx*dx+dz*dz; if(d<c2) cerca.push(i); else if(d<l2) medio.push(i); });
+        l.partes.forEach(P=>{ [[P.im,cerca],[P.px,medio]].forEach(([im,ids])=>{ ids.forEach((i,k)=>{ M.copy(l.base[i]).multiply(P.loc); im.setMatrixAt(k,M); if(im.instanceColor&&l.col[i]!=null){ const q=l.col[i]; im.setColorAt(k,Array.isArray(q)?C.setRGB(q[0],q[1],q[2]):C.set(q)); } });
+          im.count=ids.length; im.instanceMatrix.needsUpdate=true; if(im.instanceColor) im.instanceColor.needsUpdate=true; }); }); }); };
+    requestAnimationFrame(f); }
   window.SENDA_PROPS={cargar,poner,puerta,enMano,instancias,get manifest(){ return man; }};
 })();

@@ -15,6 +15,14 @@
           Mapa de 2048 en calidad alta, 1024 en media; en baja, nada.
      sombras: () => [[objeto, radio], ...]
         → sombras de contacto falsas (una mancha suave bajo cada objeto, que lo sigue si se mueve).
+     ao: {niveles:[0, 4.2, [y, x0, z0, x1, z1], ...], alto, techo, fuerza, en:() => Object3D}
+        → oclusión ambiental económica: oscurece paredes, pilares y muebles junto al suelo (y algo bajo el techo) de cada planta.
+          Solo en superficies verticales y en lo estático de «en» (por defecto, toda la escena menos las figuras); un único programa compartido.
+     haces: () => [{de, a, r0, r1, color, op, vis}]   (de/a: [x,y,z], Object3D o función)
+        → luz volumétrica económica: un haz (cono aditivo de bordes suaves que se desvanece) por foco, ventana o farola.
+     halos: () => [{en, tam, color, op, vis}]
+        → resplandor alrededor de bombillas y apliques (una lámina que mira a la cámara).
+     En marcha: SENDA_ESTETICA.haz({...}) y SENDA_ESTETICA.halo({...}) añaden uno y devuelven su malla (p. ej. focos de una escena).
    Si la página no declara nada, este archivo no hace nada. */
 (function(){
   const G=window.SENDA; if(!G||!G.estetica||!window.THREE) return;
@@ -55,7 +63,7 @@
   addEventListener('resize',()=>setTimeout(ajustar,0));
   // la página sigue llamando a ren.render(scene, cam) como siempre; si el resplandor está activo, se dibuja a través de él
   const orig=ren.render.bind(ren); let dentro=false;
-  ren.render=function(s,c){ if(s===scene&&!dentro){ seguir(); if(CI) CI.tick(); if(SR) SR.tick(); if(comp&&activo){ dentro=true; try{ comp.render(); } finally{ dentro=false; } return; } } return orig(s,c); };
+  ren.render=function(s,c){ if(s===scene&&!dentro){ seguir(); if(HZ.length||HL.length) volTick(); if(CI) CI.tick(); if(SR) SR.tick(); if(comp&&activo){ dentro=true; try{ comp.render(); } finally{ dentro=false; } return; } } return orig(s,c); };
   let Qp=null; function decidir(e){ if(e&&e.detail) Qp=e.detail; activo=!!C.brillo&&!tactil&&(Qp||calidad())==='alta'; if(activo&&!comp) cargarBrillo(C.brillo); }
   addEventListener('teseo-calidad',decidir); addEventListener('storage',decidir);
 
@@ -100,10 +108,41 @@
       L.target.position.set(v.x,0,v.z); L.position.copy(L.target.position).addScaledVector(dir,200); const t=performance.now(); if(t-tm>2000){ tm=t; marcar(); } }};
   }catch(e){ console.warn('sombras',e); } }
 
+  // ---------- 6. oclusión ambiental económica ----------
+  const AOU={uAoL:{value:[0,1e4,1e4,1e4]},uAoZ:{value:[0,0,0,0].map(()=>new THREE.Vector4(-1e5,-1e5,1e5,1e5))},uAoA:{value:0.9},uAoT:{value:0.5},uAoF:{value:0.45}};
+  const aoCompile=function(sh){ Object.assign(sh.uniforms,AOU);
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying float vAoY; varying float vAoN; varying vec2 vAoP;')
+      .replace('#include <project_vertex>','#include <project_vertex>\n vec4 aoW=vec4(transformed,1.0);\n #ifdef USE_INSTANCING\n aoW=instanceMatrix*aoW;\n #endif\n aoW=modelMatrix*aoW; vAoY=aoW.y; vAoP=aoW.xz; vAoN=abs(normalize(mat3(modelMatrix)*objectNormal).y);');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vAoY; varying float vAoN; varying vec2 vAoP; uniform float uAoL[4]; uniform vec4 uAoZ[4]; uniform float uAoA, uAoT, uAoF;')
+      .replace(/#include <output_fragment>|gl_FragColor = vec4\( outgoingLight, diffuseColor\.a \);/,m=>'float aoB=-1e4, aoU=1e4; for(int i=0;i<4;i++){ float l=uAoL[i]; vec4 z=uAoZ[i]; if(vAoP.x<z.x||vAoP.y<z.y||vAoP.x>z.z||vAoP.y>z.w) continue; if(l<=vAoY+0.01) aoB=max(aoB,l); else aoU=min(aoU,l); }\n float aoK=mix(1.0-uAoF,1.0,smoothstep(0.0,uAoA,vAoY-aoB))*mix(1.0-uAoF*0.5,1.0,smoothstep(0.0,uAoT,aoU-vAoY));\n outgoingLight*=mix(aoK,1.0,smoothstep(0.35,0.7,vAoN));\n'+m); }; /* r128 escribe gl_FragColor a mano; versiones nuevas usan output_fragment */
+  function ao(Q){ try{ if(!Q) return; const N=(Q.niveles||[0]).slice(0,4), L=N.map(n=>Array.isArray(n)?n[0]:n); N.forEach((n,i)=>{ if(Array.isArray(n)&&n.length>=5) AOU.uAoZ.value[i].set(n[1],n[2],n[3],n[4]); }); while(L.length<4) L.push(1e4); AOU.uAoL.value=L; /* nivel: y, o [y, x0, z0, x1, z1] si solo cuenta en una zona */ if(Q.alto) AOU.uAoA.value=Q.alto; if(Q.techo) AOU.uAoT.value=Q.techo; if(Q.fuerza!=null) AOU.uAoF.value=Q.fuerza;
+    const raiz=(Q.en&&Q.en())||scene; const hechos=new Set(); const figura=o=>{ while(o){ if(o.userData&&(o.userData.modelo||o.userData.haz)) return true; o=o.parent; } return false; };
+    const marcar=()=>raiz.traverse(o=>{ if(!o.isMesh||o.isSkinnedMesh||figura(o)) return; (Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{ if(!m||hechos.has(m)||!(m.isMeshStandardMaterial||m.isMeshLambertMaterial||m.isMeshPhongMaterial)||m.onBeforeCompile!==THREE.Material.prototype.onBeforeCompile) return; hechos.add(m); m.onBeforeCompile=aoCompile; m.customProgramCacheKey=()=>'senda-ao'; m.needsUpdate=true; }); });
+    marcar(); setTimeout(marcar,4000); setTimeout(marcar,12000); /* lo que llega tarde del catálogo */
+  }catch(e){ console.warn('ao',e); } }
+
+  // ---------- 7. luz volumétrica económica: haces y halos ----------
+  const HZ=[], HL=[]; const pos=(x,v)=>{ if(!x) return null; if(typeof x==='function') x=x(); if(!x) return null; if(x.isObject3D) return x.getWorldPosition(v); return v.set(x[0],x[1],x[2]); };
+  const HVS='#include <common>\n#include <logdepthbuf_pars_vertex>\nvarying vec3 vN; varying vec3 vV; varying float vT; void main(){ vT=uv.y; vec4 w=modelMatrix*vec4(position,1.0); vN=normalize(mat3(modelMatrix)*normal); vV=normalize(cameraPosition-w.xyz); gl_Position=projectionMatrix*viewMatrix*w;\n#include <logdepthbuf_vertex>\n}'; /* las páginas usan profundidad logarítmica: sin estos trozos el haz no se ve */
+  const HFS='#include <logdepthbuf_pars_fragment>\nuniform vec3 uC; uniform float uO; varying vec3 vN; varying vec3 vV; varying float vT; void main(){\n#include <logdepthbuf_fragment>\n float e=pow(abs(dot(normalize(vN),normalize(vV))),1.2); float a=uO*e*pow(vT,0.9); gl_FragColor=vec4(uC,a); }';
+  function haz(D){ try{ const g=new THREE.CylinderGeometry(D.r0||0.15,D.r1||1.2,1,20,1,true); g.translate(0,-0.5,0); /* arriba (y=0) el foco, uv.y=1; abajo (y=-1) la punta */
+    const m=new THREE.Mesh(g,new THREE.ShaderMaterial({uniforms:{uC:{value:new THREE.Color(D.color||0xfff0d0)},uO:{value:0.18}},vertexShader:HVS,fragmentShader:HFS,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,fog:false}));
+    m.frustumCulled=false; m.renderOrder=5; m.userData.haz=D; scene.add(m); HZ.push(m); return m; }catch(e){ return null; } }
+  const texHalo=(()=>{ const c=document.createElement('canvas'); c.width=c.height=64; const g=c.getContext('2d'), gr=g.createRadialGradient(32,32,0,32,32,32); gr.addColorStop(0,'rgba(255,255,255,1)'); gr.addColorStop(0.25,'rgba(255,255,255,.45)'); gr.addColorStop(1,'rgba(255,255,255,0)'); g.fillStyle=gr; g.fillRect(0,0,64,64); return new THREE.CanvasTexture(c); })();
+  function halo(D){ try{ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:texHalo,color:new THREE.Color(D.color||0xffd6a0),transparent:true,opacity:D.op!=null?D.op:0.5,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));
+    s.scale.setScalar(D.tam||0.8); s.renderOrder=5; s.userData.halo=D; scene.add(s); HL.push(s); return s; }catch(e){ return null; } }
+  const _a=new THREE.Vector3(), _b=new THREE.Vector3(), _d=new THREE.Vector3();
+  const _Yn=new THREE.Vector3(0,-1,0);
+  function volTick(){ HZ.forEach(m=>{ const D=m.userData.haz; const ok=(!D.vis||D.vis())&&pos(D.de,_a)&&pos(D.a,_b); m.visible=!!ok; if(!ok) return; _d.subVectors(_b,_a); const L=_d.length(); if(L<0.01){ m.visible=false; return; }
+      m.position.copy(_a); m.quaternion.setFromUnitVectors(_Yn,_d.divideScalar(L)); m.scale.set(1,L,1); const U=m.material.uniforms; if(U&&U.uO) U.uO.value=D.op==null?0.18:(typeof D.op==='function'?D.op():D.op); });
+    HL.forEach(s=>{ const D=s.userData.halo; const ok=(!D.vis||D.vis())&&pos(D.en,_a); s.visible=!!ok; if(ok) s.position.copy(_a); }); }
   if(C.entorno) entorno(C.entorno);
   if(C.cielo) cielo(C.cielo);
   if(C.luzSombras) luzSombras(C.luzSombras);
   if(C.sombras) sombras(typeof C.sombras==='function'?C.sombras():C.sombras);
+  if(C.ao) ao(C.ao);
+  if(C.haces) (C.haces()||[]).forEach(haz);
+  if(C.halos) (C.halos()||[]).forEach(halo);
   decidir();
-  window.SENDA_ESTETICA={get brillo(){ return activo&&!!comp; }, decidir, get cielo(){ return !!CI; }, get sombrasReales(){ return !!SR; }};
+  window.SENDA_ESTETICA={haz,halo,aoU:AOU,get brillo(){ return activo&&!!comp; }, decidir, get cielo(){ return !!CI; }, get sombrasReales(){ return !!SR; }};
 })();

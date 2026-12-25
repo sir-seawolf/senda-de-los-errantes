@@ -702,7 +702,8 @@ addEventListener('load',()=>{ if(!window.SENDA_PROPS) return; const P=(n,x,y,z,r
 addEventListener('load',()=>{ }); if(window.llegada) llegada();
 window.SENDA={estetica:()=>({ // la finca: claro en la selva de Oasis, luz cálida de casa habitada (ESTILO.md)
   entorno:{base:0x1a2414,mate:0.3,brillante:1.0,paneles:[[0xbfd8e8,1.6,0,9,0,14,14],[0xffe0b0,2.4,-8,4,-4,6,3],[0x4a7a3a,1.2,6,1,6,10,2]]},
-  brillo:{fuerza:0.5,radio:0.4,umbral:0.92}, sombras:()=>CASA.gente.map(p=>[p.g,0.38,0.37]) }),
+  brillo:{fuerza:0.5,radio:0.4,umbral:0.92}, sombras:()=>CASA.gente.map(p=>[p.g,0.38,0.37]),
+  ao:{niveles:[[0,X0-2,Z0-2,X1+2,Z1+2],[UF,X0,Z0,X1,Z1],[H2,X0,Z0,X1,Z1]],alto:1.0,techo:0.6,fuerza:0.5} }), /* rincones y zócalos de la mansión (fuera, el terreno no es llano) */
   ren:()=>ren,scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>false,keep:()=>[LIBG,...SALON,...BEDS.flatMap(b=>b.ms),...DOORS.map(d=>d.piv),...CASA.gente.map(p=>p.g),...TALLER.gente.map(p=>p.g),LUISP,...(window.__AVES||[])] /* las aves se mueven: no se funden con lo estático */.filter(Boolean),audio:()=>({AC,master}),audioInit:()=>audioInit()};
 // ===== capítulo 5 (capitulos/cap_05.json, pelicula.js): el cráter de la cápsula en la jungla, el meteoro, Totovía y el Hacedor =====
 // ¿algo tapa la vista de p a m? (para los planos de las películas; no cuentan los personajes ni lo transparente)
@@ -1073,6 +1074,7 @@ const CAP5=(()=>{ const G=new THREE.Group(); scene.add(G); const dk=cm(0x2a2218)
       // naves en el perímetro (el transporte del cap. 7) con luces de posición ámbar, y focos sobre el claro
       const PERI=[[84.5,17.0,-2.2],[92,27.5,1.6],[90.5,34.0,2.4]].map(([x,z,r])=>{ const n=NAVE7.clone(true); n.visible=true; n.position.set(x,1.4,z); n.rotation.y=r; G.add(n); const l=pon(new THREE.SphereGeometry(0.16,8,6),C.pos,0,0.35,3.1,0,0,0,n); return n; });
       const FOCOS=[[66,31.5],[84,21],[85,31]].map(([x,z])=>{ const L=new THREE.SpotLight(0xffe2b0,0,40,0.5,0.6,1.2); L.position.set(x,5.5,z); L.target.position.set(76,0,26); G.add(L); G.add(L.target); return L; });
+      const conHaces=()=>{ const E=window.SENDA_ESTETICA; if(!E||!E.haz) return; FOCOS.forEach(L=>{ const vis=()=>G.visible&&L.intensity>0; E.haz({de:L,a:L.target,r0:0.14,r1:2.4,color:0xffe2b0,op:0.32,vis}); E.halo({en:L,tam:1.6,color:0xfff0d0,op:0.7,vis}); }); }; if(document.readyState==='complete') setTimeout(conHaces,0); else addEventListener('load',conHaces); /* los focos se ven en el aire de la noche */
       // el Teseo que vuelve y aterriza en el claro, y lo que se deja en el suelo
       const TES=SENDA_ESCENA_CAP.teseo(); TES.visible=false; G.add(TES); const TP=new THREE.Vector3(66,0,20.6);
       const SUELO=[pon(Bx(0.5,0.32,0.3),MS(0x6a4a2a,0,0.9),67.4,0.16,25.2,0,0.4,0),pon(Bx(1.1,0.1,0.14),MS(0x2a2e34,0.7,0.4),68.6,0.05,26.4,0,1.1,0),pon(Bx(0.18,0.08,0.12),MS(0x2a2e34,0.7,0.4),67.8,0.04,26.9,0,0.3,0),pon(Bx(0.14,0.08,0.1),MS(0x2a2e34,0.7,0.4),68.1,0.04,27.2,0,2.1,0)];
@@ -1083,7 +1085,7 @@ const CAP5=(()=>{ const G=new THREE.Group(); scene.add(G); const dk=cm(0x2a2218)
       const GR=[[66.4,23.4],[67.4,23.8],[68.4,24.0],[65.6,24.4],[69.2,23.2]], FD=[[71.8,21.2],[72.6,23.6],[72.4,30.4],[71.2,32.0],[69.2,32.6],[73.6,27.0]];
       const fed=(i,an)=>({de:FD[i],ry:R(FD[i][0],FD[i][1],67.6,24.6),an:an||'Pistol_Idle_Loop'});
       const PRE={
-        cap14_luces_en_el_claro:{noche:1,corte:9,rampa:0,teseo:'baja',focos:1,cams:[[[58,9,12],[76,1.5,26]],[[61.4,2.2,40.6],[76,2,25]],[[71,6.5,31],[66,1.5,20.6]],[[92,3.4,40],[74,1.2,25]]],
+        cap14_luces_en_el_claro:{noche:1,corte:9,rampa:0,teseo:'baja',focos:1,cams:[[[58,9,12],[76,1.5,26]],[[61.4,2.2,40.6],[76,2,25]],[[71,6.5,31],[66,1.5,20.6]],[[63.6,3.0,33.2],[76,1.2,25]]],
           f:{fed1:fed(0),fed2:fed(1),fed3:fed(2),fed4:fed(3),oficial:{de:[69.8,26],ry:R(69.8,26,66,21),an:'Idle_FoldArms_Loop'}}},
         cap14_armas_en_el_suelo:{noche:1,corte:8,rampa:0,teseo:'en',focos:1,suelo:0.4,cams:[[[63.2,1.6,27.6],[68.6,1.3,24.4]],[[71.4,1.6,25.2],[66.8,1.2,23.8]],[[66,1.4,28.8],[67.4,0.4,25.8]],[[64,2.2,31.5],[68.6,1.2,24.4]]],
           f:{hacedor:{de:GR[0],ry:R(...GR[0],69.8,26),an:'Idle_Loop'},nadine:{de:GR[1],ry:R(...GR[1],69.8,26),an:'Idle_Loop'},isthar:{de:GR[2],ry:R(...GR[2],69.8,26),an:'Idle_Loop'},luis:{de:GR[3],ry:R(...GR[3],69.8,26),an:'idle'},miguel_jr:{de:GR[4],ry:R(...GR[4],69.8,26),an:'Idle_Loop'},
