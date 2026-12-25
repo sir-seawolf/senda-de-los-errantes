@@ -40,12 +40,13 @@ footer{color:var(--mut);font-size:13px;margin-top:30px}
 <div id="lista">Cargando la carta de navegación…</div>
 <footer>La Senda de los Errantes · A. Seawolf · los destinos «pronto» están en construcción</footer>
 </main>
+<script src="registro.js"></script>
 <script src="viaje.js"></script>
 <script>
 // estrellas de fondo
 { const c=document.getElementById('sky'), g=c.getContext('2d'); const draw=()=>{ c.width=innerWidth; c.height=innerHeight; g.clearRect(0,0,c.width,c.height); for(let i=0;i<260;i++){ g.fillStyle=`rgba(220,235,255,${Math.random()*0.7+0.1})`; g.fillRect(Math.random()*c.width,Math.random()*c.height,Math.random()<0.1?2:1,Math.random()<0.1?2:1); } }; draw(); addEventListener('resize',draw); }
 const esc=s=>String(s||'').replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
-fetch('viajes.json').then(r=>r.json()).then(D=>{ const L=document.getElementById('lista'); L.innerHTML='';
+(window.SENDA_REGISTRO?Promise.resolve(SENDA_REGISTRO):Promise.reject()).then(D=>{ const L=document.getElementById('lista'); L.innerHTML='';
   D.mundos.forEach(m=>{ const s=document.createElement('section'); s.className='mundo';
     s.innerHTML=`<h2>${esc(m.nombre)} <small>${esc(m.epoca)}</small></h2><p>${esc(m.texto)}</p><div class="grid"></div>`;
     const G=s.querySelector('.grid');

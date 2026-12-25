@@ -85,7 +85,7 @@
       "nombre": "Totovía",
       "rol": "comandante",
       "jugable": false,
-      "nota": "Sentado dentro de la nave federal, de uniforme de comandante. Modelo totovia.glb."
+      "nota": "Sentado dentro del transporte federal, de uniforme de comandante. Modelo totovia.glb."
     }
   ],
   "tramos": [
@@ -1236,7 +1236,7 @@
       "camara": {
         "tipo": "travelling",
         "desde": "el Teseo descendiendo",
-        "hacia": "la nave federal en el claro",
+        "hacia": "el transporte federal en el claro",
         "propuesta": true
       },
       "escena": [],
@@ -1528,7 +1528,7 @@
       "lugar": {
         "mundo": "oasis",
         "recorrido": "finca",
-        "sala": "La nave federal",
+        "sala": "El transporte federal",
         "propuesta": true
       },
       "duracionS": 103,
@@ -1732,7 +1732,7 @@
       "siFallo": {
         "texto": "El bastón tiembla en tu mano; nadie lo nota."
       },
-      "canon": "El Hacedor sube a la nave federal con su bastón; Totovía, de comandante, sostiene su mirada. La rampa se cierra."
+      "canon": "El Hacedor sube al transporte federal con su bastón; Totovía, de comandante, sostiene su mirada. La rampa del transporte se cierra. La nave federal principal sigue en órbita: el traslado y su interior quedan para la siguiente etapa."
     }
   ],
   "hitos": [
@@ -1773,7 +1773,7 @@
     },
     {
       "id": "cap14_la_nave_federal",
-      "texto": "A bordo de la nave federal. Totovía, de comandante. La rampa se cierra.",
+      "texto": "A bordo del transporte federal. Totovía, de comandante. La rampa se cierra.",
       "cuando": {
         "alTerminarTramo": "cap14_la_rampa"
       }
@@ -1781,7 +1781,7 @@
   ],
   "avisosCanon": [
     "El palacio se rueda en palacio.html: el sector jugable de la ficha de producción (salón de gala con ventanal, vestíbulo, servicio, galería con aseos y custodia de cuatro celdas, dos cotas a 4,2 m). Medidas y distribución, propuesta.",
-    "El regreso, las detenciones y la rampa se ruedan en el claro de la finca. La nave federal es un transporte compacto de cubierta única con rampa de popa (ficha de producción, propuesta); el último tramo termina con la rampa cerrándose.",
+    "El regreso, las detenciones y la rampa se ruedan en el claro de la finca. Lo que baja al claro es un transporte federal compacto, de cubierta única y rampa de popa, que llevará a los detenidos hasta la nave federal principal, que permanece en órbita y no desciende (ficha de producción, propuesta); el último tramo termina con la rampa del transporte cerrándose.",
     "Vestuario de gala, camarero y seguridad por tinte sobre los modelos existentes (propuesta). Guardias y federales, soldado_prueba.glb con tinte; prisioneros e invitados, civiles de la línea QS.",
     "Los tramos jugables los lleva el jugador como el Hacedor. Ningún fallo cambia lo que pasa: las runas revientan las tuberías, los presos salen, el Teseo se los lleva y la rampa federal se cierra."
   ]

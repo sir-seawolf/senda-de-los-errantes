@@ -1,0 +1,349 @@
+/* registro.js — registro único del juego: mundos y destinos, capítulos de las Crónicas del Hacedor y aventuras de rol.
+   Lo leen el launcher (experimental.html), el lanzador de viajes (viajes.html), el panel de aventura de cada escenario
+   (SENDA_CAPITULOS) y el aerobús de Oasis. Un cambio aquí se ve en todos los accesos. Cárguese con <script> antes del script de la página.
+   Además anota el último escenario visitado para «Continuar» (localStorage 'sendaUltimo'). */
+(function(){
+  const R={
+ "mundos": [
+  {
+   "id": "teseo",
+   "nombre": "El Teseo",
+   "epoca": "hoy",
+   "texto": "La nave del Hacedor: el presente desde el que escribe el blog. Exploración a bordo, simulaciones y entrenamiento.",
+   "destinos": [
+    {
+     "id": "a_bordo",
+     "tipo": "zona",
+     "nombre": "A bordo del Teseo",
+     "url": "experimental.html?zona=comedor",
+     "estado": "disponible",
+     "texto": "Recorre las cubiertas, el comedor, el puente y el hangar."
+    },
+    {
+     "id": "simulaciones",
+     "tipo": "zona",
+     "nombre": "Simulaciones",
+     "url": "experimental.html?zona=hangar",
+     "estado": "disponible",
+     "texto": "Steelfang atracado en EP-7: viaje simulado, sin efectos oficiales."
+    },
+    {
+     "id": "entrenamiento",
+     "tipo": "zona",
+     "nombre": "Entrenamiento",
+     "url": "experimental.html?zona=entrenamiento",
+     "estado": "disponible",
+     "texto": "Simulación voluntaria contra drones y Arcanitas."
+    }
+   ]
+  },
+  {
+   "id": "tierra",
+   "nombre": "La Tierra",
+   "epoca": "caps. 2–4",
+   "texto": "Antes de la Senda: la casa de campo a las afueras de Cuenca, donde desapareció Luis y apareció el zippo.",
+   "destinos": [
+    {
+     "id": "casa_campo",
+     "tipo": "episodio",
+     "nombre": "La casa de campo",
+     "caps": "2, 3, 4",
+     "url": "tierra.html",
+     "estado": "disponible",
+     "texto": "El dormitorio del dosel, el despacho de Luis con el portátil y el zippo de Alfa y Omega; los capítulos 2 a 4 como película."
+    }
+   ]
+  },
+  {
+   "id": "oasis",
+   "nombre": "Oasis",
+   "epoca": "caps. 5–14",
+   "texto": "Donde empezó todo: la jungla, la mansión de Totovía y la capital, Oasis.",
+   "destinos": [
+    {
+     "id": "selva",
+     "tipo": "episodio",
+     "nombre": "La llegada: la selva y las falsas ruinas",
+     "caps": "4",
+     "url": "tierra.html#selva",
+     "estado": "disponible",
+     "texto": "Tras la desconexión: el templo de imitación que devora la selva, la tormenta en el tronco hueco y la calzada hasta la finca de Totovía."
+    },
+    {
+     "id": "finca",
+     "tipo": "zona",
+     "nombre": "La finca de Totovía",
+     "caps": "5, 6, 10, 11, 13, 14",
+     "url": "finca.html",
+     "estado": "disponible",
+     "texto": "La mansión victoriana en el claro, la casita de servicio, el taller donde nació Becky y la cuadra de Orange y Flash."
+    },
+    {
+     "id": "ruinas",
+     "tipo": "zona",
+     "nombre": "Antiguo Oasis: las ruinas y los búnkeres",
+     "caps": "7",
+     "url": "ruinas.html",
+     "estado": "disponible",
+     "texto": "Al oeste de la finca, por el sendero del bosque. De noche, entre federales: llena la mochila en su búnker sin que te vean."
+    },
+    {
+     "id": "contenedores",
+     "tipo": "zona",
+     "nombre": "Oasis: el rescate y el taller del carnicero",
+     "caps": "8, 9, 10",
+     "url": "contenedores.html",
+     "estado": "disponible",
+     "texto": "Lluvia y neón en la capital. Dos episodios: el rescate de Miguel con runas de azúcar y el taller del carnicero, donde aparece Kais."
+    },
+    {
+     "id": "cap09-taller",
+     "tipo": "episodio",
+     "nombre": "El taller del carnicero",
+     "caps": "9",
+     "url": "contenedores.html#taller",
+     "estado": "disponible",
+     "texto": "Bajo la autocaravana del vendedor, el taller del horror… y una droide a medio montar que te llama papá."
+    },
+    {
+     "id": "torre",
+     "tipo": "zona",
+     "nombre": "Oasis: la zona de contenedores (la torre)",
+     "caps": "11, 12, 13",
+     "url": "torre.html",
+     "estado": "disponible",
+     "texto": "El suburbio vertical de contenedores apilados alrededor de la vieja torre de comunicaciones: vuestra casa, la caseta de Isthar y el taller donde nació el Teseo."
+    },
+    {
+     "id": "asedio",
+     "tipo": "episodio",
+     "nombre": "El asedio de la torre",
+     "caps": "12, 13",
+     "url": "torre.html#asedio",
+     "estado": "disponible",
+     "texto": "Treinta y dos soldados abajo, vosotros cinco arriba. Unos cinco minutos para terminar el Teseo en la azotea: corta la escalera, aguanta con la vibroespada y despega mientras la torre se viene abajo."
+    },
+    {
+     "id": "palacio",
+     "tipo": "zona",
+     "nombre": "El palacio flotante",
+     "caps": "14",
+     "url": "palacio.html",
+     "estado": "disponible",
+     "texto": "Sobre Central City: la gala, los pasillos de servicio y la custodia del palacio que flota encima de Oasis."
+    },
+    {
+     "id": "central",
+     "tipo": "zona",
+     "nombre": "Central City",
+     "url": "",
+     "estado": "pronto",
+     "texto": "El centro de Oasis, por encima de los arrabales: avenidas, aerobuses y torres de cristal."
+    },
+    {
+     "id": "espaciopuerto",
+     "tipo": "zona",
+     "nombre": "El espaciopuerto",
+     "url": "",
+     "estado": "pronto",
+     "texto": "Donde aterrizan las naves que llegan a Oasis."
+    }
+   ]
+  },
+  {
+   "id": "ep7",
+   "nombre": "EP-7",
+   "epoca": "caps. 32–47",
+   "texto": "La vieja estación hospital, el colmillo vertical.",
+   "destinos": [
+    {
+     "id": "ep7",
+     "tipo": "zona",
+     "nombre": "La estación EP-7",
+     "caps": "32–47",
+     "url": "ep7.html#llegada",
+     "estado": "disponible",
+     "texto": "Nueve niveles, el hangar donde atraca el Teseo y Becky."
+    },
+    {
+     "id": "cap47-vuelo",
+     "tipo": "episodio",
+     "nombre": "Cap. 47 · Becky contra la fragata",
+     "caps": "47",
+     "url": "ep7.html#vuelo",
+     "estado": "disponible",
+     "texto": "Kais saca a Becky al espacio contra cuatro Steelfang."
+    },
+    {
+     "id": "cap47-casco",
+     "tipo": "episodio",
+     "nombre": "Cap. 47 · La mecha sobre el casco",
+     "caps": "47",
+     "url": "ep7.html#casco",
+     "estado": "disponible",
+     "texto": "Juanda salta, abraza un Steelfang y lo estrella contra el casco."
+    }
+   ]
+  },
+  {
+   "id": "rol",
+   "nombre": "El juego de rol",
+   "epoca": "",
+   "texto": "El motor de partidas con reglas d100: funciona por su cuenta.",
+   "destinos": [
+    {
+     "id": "predator",
+     "tipo": "juego",
+     "nombre": "Predator N-5.2 · Las guerras secretas",
+     "caps": "",
+     "url": "../juego_qs/index.html",
+     "estado": "disponible",
+     "texto": "El módulo de ejemplo del Kit de Inicio."
+    }
+   ]
+  }
+ ],
+ "capitulos": [
+  {
+   "n": 1,
+   "titulo": "Encontrando el camino desde casa",
+   "url": "capitulos/cap_01.json",
+   "modo": "pelicula",
+   "pagina": "experimental.html",
+   "lugar": "El Teseo"
+  },
+  {
+   "n": 2,
+   "titulo": "El Zippo I",
+   "url": "capitulos/cap_02.json",
+   "modo": "pelicula",
+   "pagina": "tierra.html",
+   "lugar": "La Tierra"
+  },
+  {
+   "n": 3,
+   "titulo": "El Zippo II",
+   "url": "capitulos/cap_03.json",
+   "modo": "pelicula",
+   "pagina": "tierra.html",
+   "lugar": "La Tierra"
+  },
+  {
+   "n": 4,
+   "titulo": "Sonríe, esto no es una broma",
+   "url": "capitulos/cap_04.json",
+   "modo": "pelicula",
+   "pagina": "tierra.html",
+   "lugar": "La Tierra · la selva"
+  },
+  {
+   "n": 5,
+   "titulo": "La mansión del bosque",
+   "url": "capitulos/cap_05.json",
+   "modo": "mixto",
+   "pagina": "finca.html",
+   "lugar": "Oasis · la finca"
+  },
+  {
+   "n": 6,
+   "titulo": "El regreso",
+   "url": "capitulos/cap_06.json",
+   "modo": "mixto",
+   "pagina": "finca.html",
+   "lugar": "Oasis · la finca"
+  },
+  {
+   "n": 7,
+   "titulo": "Ruinas y sombras",
+   "url": "capitulos/cap_07.json",
+   "modo": "mixto",
+   "pagina": "finca.html",
+   "lugar": "Oasis · la finca y las ruinas"
+  },
+  {
+   "n": 8,
+   "titulo": "El rescate",
+   "url": "capitulos/cap_08.json",
+   "modo": "mixto",
+   "pagina": "contenedores.html",
+   "lugar": "Oasis · los arrabales"
+  },
+  {
+   "n": 9,
+   "titulo": "El taller del carnicero",
+   "url": "capitulos/cap_09.json",
+   "modo": "mixto",
+   "pagina": "contenedores.html",
+   "lugar": "Oasis · los arrabales"
+  },
+  {
+   "n": 10,
+   "titulo": "Raíces en Oasis (I)",
+   "url": "capitulos/cap_10.json",
+   "modo": "mixto",
+   "pagina": "finca.html",
+   "lugar": "Oasis · la finca y el cuartel"
+  },
+  {
+   "n": 11,
+   "titulo": "Raíces en Oasis (II)",
+   "url": "capitulos/cap_11.json",
+   "modo": "mixto",
+   "pagina": "torre.html",
+   "lugar": "Oasis · la torre"
+  },
+  {
+   "n": 12,
+   "titulo": "El asedio (I)",
+   "url": "capitulos/cap_12.json",
+   "modo": "mixto",
+   "pagina": "torre.html",
+   "lugar": "Oasis · la torre"
+  },
+  {
+   "n": 13,
+   "titulo": "El asedio (II)",
+   "url": "capitulos/cap_13.json",
+   "modo": "mixto",
+   "pagina": "torre.html",
+   "lugar": "Oasis · la torre y la finca"
+  },
+  {
+   "n": 14,
+   "titulo": "La fiesta orbital",
+   "url": "capitulos/cap_14.json",
+   "modo": "mixto",
+   "pagina": "palacio.html",
+   "lugar": "Oasis · el palacio y la finca"
+  }
+ ],
+ "aventuras": [
+  {
+   "id": "predator1",
+   "nombre": "PREDATOR I",
+   "texto": "Primera aventura del sistema de rol oficial, con tu personaje, uno pregenerado o uno nuevo. Canal experimental: sin efectos oficiales.",
+   "url": "p1.html?origen=portada",
+   "estado": "disponible"
+  },
+  {
+   "id": "oficiales",
+   "nombre": "Partidas oficiales",
+   "texto": "Se abrirán tras la validación del autor.",
+   "url": null,
+   "estado": "cerrado"
+  }
+ ]
+};
+  const pag=()=>location.pathname.split('/').pop()||'index.html';
+  R.capitulo=n=>R.capitulos.find(c=>c.n===+n)||null;
+  R.destino=id=>{ for(const m of R.mundos) for(const d of m.destinos) if(d.id===id) return d; return null; };
+  /* siguiente capítulo de la partida: el primero sin hitos en 'sendaPartida' (aventura.js) */
+  R.siguiente=()=>{ let h=[]; try{ h=(JSON.parse(localStorage.getItem('sendaPartida')||'{}').hitos||[]).map(x=>x.id||''); }catch(e){} return R.capitulos.find(c=>!h.some(id=>id.startsWith('cap'+String(c.n).padStart(2,'0')+'_')))||null; };
+  R.ultimo=()=>{ try{ return JSON.parse(localStorage.getItem('sendaUltimo')||'null'); }catch(e){ return null; } };
+  /* abrir un capítulo: la página de su escenario con #capN; modo 'peli' o 'jugar' salta la pregunta de pelicula.js */
+  R.abrirCapitulo=(n,modo)=>{ const c=R.capitulo(n); if(!c) return; try{ if(modo) sessionStorage.setItem('sendaModo',modo); }catch(e){} location.href=c.pagina+'#cap'+c.n; };
+  window.SENDA_REGISTRO=R;
+  if(!/experimental\.html$|viajes\.html$|acceso\.html$/.test(pag())||location.search||location.hash){ /* un escenario (o el Teseo ya dentro): es lo que retoma «Continuar» */
+    const anotar=()=>{ try{ const m=/^#cap(\d+)/.exec(location.hash); localStorage.setItem('sendaUltimo',JSON.stringify({url:pag()+location.search+(m?'':location.hash),titulo:(document.title||'').split('·')[0].trim(),t:Date.now()})); }catch(e){} };
+    if(document.readyState==='loading') addEventListener('DOMContentLoaded',anotar); else anotar(); }
+})();

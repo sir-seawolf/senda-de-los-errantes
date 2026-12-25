@@ -80,9 +80,11 @@ body.pelij .card,body.pelij #avP{display:none!important}
   O.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; if(b.dataset.a==='voz'){ VOZ=!VOZ; try{ localStorage.setItem('sendaVoz',VOZ?'1':'0'); }catch(e){} pintarVoz(); if(!VOZ) callar(); else if(txt) decir(nombrar(txt.texto)); return; } if(b.dataset.a==='sig'){ siguiente(); return; } if(b.dataset.a==='saltar'){ if(jug) return; callar(); finTramo(true); } else if(b.dataset.a==='salir') terminar(false); });
   addEventListener('keydown',e=>{ if(!cap||jug) return; if(e.code==='Escape') terminar(false); if(e.code==='Space'||e.code==='Enter'){ e.preventDefault(); siguiente(); } },true); /* Espacio o Intro: el párrafo siguiente; «Saltar escena», la escena entera */
   let capURL=null;
-  function reproducir(c,desde){ if(c.modo==='mixto'&&!c._elegido){ elegir(c); return; } cap=c; i=desde|0; NOMBRES=(c.enPantalla||[]).concat((c.personajes||[]).filter(p=>p.nombreEnCapitulo&&p.nombreEnPantalla).map(p=>[p.nombreEnCapitulo,p.nombreEnPantalla])); /* frases enteras primero, luego nombres sueltos */ pintarVoz(); last=performance.now(); O.style.display='block'; document.body.classList.add('peli'); empezarTramo(); cancelAnimationFrame(raf); raf=requestAnimationFrame(frame); }
+  function reproducir(c,desde){ if(c.modo==='mixto'&&!c._elegido){ elegir(c); return; } if(c.modo!=='mixto'){ try{ sessionStorage.removeItem('sendaModo'); }catch(_){} } cap=c; i=desde|0; NOMBRES=(c.enPantalla||[]).concat((c.personajes||[]).filter(p=>p.nombreEnCapitulo&&p.nombreEnPantalla).map(p=>[p.nombreEnCapitulo,p.nombreEnPantalla])); /* frases enteras primero, luego nombres sueltos */ pintarVoz(); last=performance.now(); O.style.display='block'; document.body.classList.add('peli'); empezarTramo(); cancelAnimationFrame(raf); raf=requestAnimationFrame(frame); }
   // capítulo mixto: verlo (y escucharlo) como película, o jugar sus tramos con tu ficha
-  function elegir(c){ O.style.display='block'; document.body.classList.add('peli'); ELG.style.display='flex'; O.querySelector('.ctl').style.display='none';
+  function elegir(c){ let md=null; try{ md=sessionStorage.getItem('sendaModo'); sessionStorage.removeItem('sendaModo'); }catch(_){} /* el launcher ya preguntó «Jugar / Película» */
+    if(md==='peli'||md==='jugar'){ comoPeli=md==='peli'; if(comoPeli&&SY&&!VOZ){ VOZ=true; try{ localStorage.setItem('sendaVoz','1'); }catch(_){} } c._elegido=true; reproducir(c); return; }
+    O.style.display='block'; document.body.classList.add('peli'); ELG.style.display='flex'; O.querySelector('.ctl').style.display='none';
     ELG.innerHTML='<b>Cap. '+c.capitulo+' · '+esc(c.titulo)+'</b><span>Tiene tramos que se pueden jugar con tu ficha. ¿Cómo lo quieres?</span>'+
       '<button type="button" data-m="peli">🎬 Verlo como película, con voz<br><small>Todo seguido, como un audiolibro con imágenes</small></button>'+
       '<button type="button" data-m="jugar" class="on">🎲 Jugarlo<br><small>Película y, en los tramos jugables, te mueves y tiras con tu ficha</small></button>';
@@ -139,6 +141,13 @@ body.pelij .card,body.pelij #avP{display:none!important}
   addEventListener('load',()=>{ const m=/^#cap(\d+)@(\d+)$/.exec(location.hash); if(!m) return; let s=null; try{ s=JSON.parse(sessionStorage.getItem('sendaPeli')||'null'); }catch(e){} if(!s||s.n!==+m[1]) return;
     let ya=false; const go=()=>{ if(ya) return; ya=true; capURL=s.url; cargar(s.url).then(c=>{ c._elegido=true; comoPeli=!!s.comoPeli; reproducir(c,+m[2]); }).catch(()=>{}); };
     if(window.SENDA_CARGA&&!SENDA_CARGA.lista()){ addEventListener('senda-cargada',()=>setTimeout(go,400)); setTimeout(go,40000); } else setTimeout(go,1500); });
+  let pedido=false; /* algún gancho de la página ya pidió un capítulo */
+  /* #capN: red común para abrir un capítulo desde el launcher o el panel en cualquier escenario. Si la página ya lo arrancó
+     con su propio gancho (finca, palacio, tierra), o tiene puerta de entrada (#start del Teseo), no hace nada */
+  addEventListener('load',()=>{ const m=/^#cap(\d+)$/.exec(location.hash); if(!m) return;
+    const go=()=>{ if(pedido||cap||O.style.display==='block') return; const st=document.getElementById('start'); if(st&&getComputedStyle(st).display!=='none') return;
+      const c=(window.SENDA_CAPITULOS||[]).find(q=>q.n===+m[1]); if(c){ capURL=c.url; cargar(c.url).then(k=>reproducir(k)).catch(()=>{}); } };
+    if(window.SENDA_CARGA&&!SENDA_CARGA.lista()){ addEventListener('senda-cargada',()=>setTimeout(go,3000)); setTimeout(go,45000); } else setTimeout(go,3000); });
   if(document.readyState==='loading') addEventListener('DOMContentLoaded',montar); else montar();
-  window.SENDA_PELICULA={reproducir, cargar, jugar:url=>{ capURL=url; return cargar(url).then(c=>reproducir(c)); }, get activo(){ return !!cap; }, _encuadre:encuadre, get _plano(){ return PL; }};
+  window.SENDA_PELICULA={reproducir, cargar, jugar:url=>{ pedido=true; capURL=url; return cargar(url).then(c=>reproducir(c)); }, get activo(){ return !!cap; }, _encuadre:encuadre, get _plano(){ return PL; }};
 })();

@@ -57,6 +57,7 @@ button:focus-visible{outline:3px solid #6fd3ff;outline-offset:2px}
 <button id="lad" type="button">Acción</button>
 <div id="joy"><div id="knob"></div></div>
 <audio id="mus" src="audio/senda_game_zone.mp3" loop preload="none"></audio>
+<script src="registro.js"></script>
 <script src="carga.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="vida.js"></script>
@@ -648,7 +649,7 @@ window.SENDA={estetica:()=>({
         if(c.capitulo===13&&window.SENDA_AVENTURA){ SENDA_AVENTURA.aviso('La fiesta orbital: el capítulo 14 es la recepción en las nubes'); return true; } return false; }}); };
   const esp=setInterval(()=>{ if(!window.SENDA_ESCENA_CAP||!window.SENDA||!SENDA.torre) return; clearInterval(esp); try{ montar(); }catch(e){ console.error("escena_cap",e); } },40);
 }
-window.SENDA_CAPITULOS=[{n:11,titulo:'Raíces en Oasis (II)',url:'capitulos/cap_11.json',pagina:'torre.html'},{n:12,titulo:'El asedio (I)',url:'capitulos/cap_12.json',pagina:'torre.html'},{n:13,titulo:'El asedio (II)',url:'capitulos/cap_13.json',pagina:'torre.html'}];
+window.SENDA_CAPITULOS=window.SENDA_REGISTRO?SENDA_REGISTRO.capitulos:[]; /* capítulos 1–14 desde registro.js (fuente única) */
 window.SENDA.torre={ THREE, scene, grp, dyn, cam, ren, YR, H, LV, SX0, SXM, SX1, SZ0, SZ1, W, OB, solid, walk, PEOPLE, BECKY, TL, TOWERS, CAS, MAST, PL, M, S, cm, bm, B, C, P, box, add, person, robogato, ctex, say, note, lad, setNight, sendaEv, keys, TOPF, get TOPW(){ return TOPW; }, HOOKS,
   get p(){ return {px,pz,py,yaw,pitch}; }, setP(o){ if(o.px!=null) px=o.px; if(o.pz!=null) pz=o.pz; if(o.py!=null) py=o.py; if(o.yaw!=null) yaw=o.yaw; if(o.pitch!=null) pitch=o.pitch; },
   lock(v){ LOCK=v; }, ui(fn){ UIO=fn; }, act(fn,txt){ ladAct=fn; lad.style.display=fn?'block':'none'; if(fn) lad.textContent=txt; }, audio:()=>({AC,master}), audioInit:()=>audioInit() };

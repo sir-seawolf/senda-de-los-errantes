@@ -53,6 +53,7 @@ button:focus-visible{outline:3px solid #6fd3ff;outline-offset:2px}
 <button id="lad" type="button">Acción</button>
 <div id="joy"><div id="knob"></div></div>
 <audio id="mus" src="audio/senda_game_zone.mp3" loop preload="none"></audio>
+<script src="registro.js"></script>
 <script src="carga.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -271,7 +272,7 @@ window.SENDA={estetica:()=>({ // la gala: luz cálida dentro, azul fuera; el ser
   ren:()=>ren,scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>false,keep:()=>[...VENT,...CAMPOS.map(c=>c.f),ASCL,...GENTE.map(p=>p.g)],audio:()=>({AC,master}),audioInit:()=>audioInit()};
 window.SENDA.palacio={ THREE, scene, grp, cam, M, H1, H2, XS, ZS, XS1, obst, OBX, CAMPOS, VENT, OJOS, CIST, GENTE, LUCES, HOOKS, say, alarma, heightAt, set fuegos(v){ FWon=!!v; }, set contrasena(v){ CONTRA=!!v; if(!v) CAMPOS.forEach(c=>{ c.f.visible=true; c.o[5]=H2; }); }, get fuegos(){ return FWon; },
   get p(){ return {px,pz,py,yaw,pitch}; }, setP(o){ if(o.px!=null) px=o.px; if(o.pz!=null) pz=o.pz; if(o.py!=null) py=o.py; if(o.yaw!=null) yaw=o.yaw; if(o.pitch!=null) pitch=o.pitch; }, lock(v){ LOCK=!!v; } };
-window.SENDA_CAPITULOS=[{n:14,titulo:'La fiesta orbital',url:'capitulos/cap_14.json',pagina:'palacio.html'}];
+window.SENDA_CAPITULOS=window.SENDA_REGISTRO?SENDA_REGISTRO.capitulos:[]; /* capítulos 1–14 desde registro.js (fuente única) */
 { /* ===== capítulo 14 (La fiesta orbital), la parte del palacio: la gala, las runas en los aseos, el croquis, la explosión, los túneles de servicio,
      la custodia y las celdas, la resistencia y la extracción por el ventanal (escena_cap.js). Lo de la finca y la nave federal se rueda en finca.html ===== */
   const montar=()=>{ const PL=SENDA.palacio, R=SENDA_ESCENA_CAP.R, V=THREE.Vector3, H1=PL.H1, G=new THREE.Group(); G.visible=false; scene.add(G);

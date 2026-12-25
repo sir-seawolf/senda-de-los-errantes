@@ -57,6 +57,7 @@ button:focus-visible{outline:3px solid #6fd3ff;outline-offset:2px}
 <button id="lad" type="button">Acción</button>
 <div id="joy"><div id="knob"></div></div>
 <audio id="mus" src="audio/senda_game_zone.mp3" loop preload="none"></audio>
+<script src="registro.js"></script>
 <script src="carga.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="vida.js"></script>
@@ -652,7 +653,9 @@ function ui(){ const z=zoneAt(px,pz), name=z?z[0]:'Oasis'; if(name!==lastZ){ las
   if(!act&&!UNDER&&!ROOFED&&!PLAT&&window.SENDA_TIENDA){ const t=TIENDAS.find(t=>Math.hypot(px-t.x,pz-t.z)<t.r); if(t){ txt='🛒 '+t.txt; act=()=>SENDA_TIENDA.abrir(t.id); } } /* los locales: se puede entrar a comprar */
   if(!act&&!UNDER&&!ROOFED&&!PLAT&&px>66.6&&px<73.4&&pz>38.2&&pz<41.2){ txt='🚌 Coger el aerobús'; act=()=>parada(); } /* la parada: menú de destinos de Oasis */
   ladAct=act; lad.style.display=act?'block':'none'; if(act) lad.textContent=txt; }
-const DESTINOS=[['Los arrabales',null,'Estás aquí'],['Central City',null,'Próximamente'],['El palacio flotante','palacio.html','La gala sobre Oasis · capítulo 14'],['La finca de Totovía','finca.html','A las afueras, en la selva'],['Las ruinas','ruinas.html','El Antiguo Oasis'],['El espaciopuerto',null,'Próximamente']];
+/* paradas del aerobús: los destinos de Oasis del registro único (registro.js); los episodios con #tramo no son paradas */
+const DESTINOS=[['Los arrabales',null,'Estás aquí']].concat(((window.SENDA_REGISTRO&&SENDA_REGISTRO.destino&&(SENDA_REGISTRO.mundos.find(m=>m.id==='oasis')||{}).destinos)||[])
+  .filter(d=>d.tipo==='zona'&&!/contenedores/.test(d.url||'')&&!/#/.test(d.url||'')).map(d=>[d.nombre,d.estado==='disponible'?d.url:null,d.estado==='disponible'?(d.caps?'Capítulos '+d.caps:'Disponible'):'Próximamente']));
 function parada(){ let d=document.getElementById('parada'); if(!d){ d=document.createElement('div'); d.id='parada'; d.setAttribute('role','dialog'); d.setAttribute('aria-label','Destinos del aerobús');
   d.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:80;width:min(380px,calc(100% - 32px));background:rgba(14,18,22,.95);border:1px solid #ffb648;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px;color:#eef2f4;font:15px/1.4 Inter,sans-serif';
   d.innerHTML='<b style="font:600 22px Barlow Condensed,Inter,sans-serif;color:#ffb648">🚌 Aerobús de Oasis</b><span style="color:#9fb0bb;font-size:13px">Línea 4 · arrabales — Central — afueras</span>'+DESTINOS.map(([n,u,t],i)=>'<button type="button" data-i="'+i+'" '+(u?'':'disabled ')+'style="text-align:left;min-height:48px;padding:6px 12px;border-radius:8px;border:1px solid '+(u?'#ffb648':'#3a4450')+';background:rgba(14,18,22,.85);color:'+(u?'#ffe0a8':'#6f7d88')+';font:600 15px Inter,sans-serif;cursor:'+(u?'pointer':'default')+'">'+n+'<br><small style="font-weight:400;color:#9fb0bb">'+t+'</small></button>').join('')+'<button type="button" data-i="x" style="min-height:40px;border-radius:8px;border:1px solid #3a4450;background:transparent;color:#cfd8de;cursor:pointer">Seguir aquí</button>';
@@ -935,7 +938,7 @@ window.SENDA={estetica:()=>({
  
   }; const esp=setInterval(()=>{ if(!window.SENDA_ESCENA_CAP) return; clearInterval(esp); try{ montar(); }catch(e){ console.error("escena_cap",e); } },40); /* carga.js puede ejecutar este script antes o después que escena_cap.js */
 }
-window.SENDA_CAPITULOS=[{n:7,titulo:'Ruinas y sombras',url:'capitulos/cap_07.json',pagina:'finca.html'},{n:8,titulo:'El rescate',url:'capitulos/cap_08.json',pagina:'contenedores.html'},{n:9,titulo:'El taller del carnicero',url:'capitulos/cap_09.json',pagina:'contenedores.html'},{n:10,titulo:'Raíces en Oasis (I)',url:'capitulos/cap_10.json',pagina:'finca.html'}];
+window.SENDA_CAPITULOS=window.SENDA_REGISTRO?SENDA_REGISTRO.capitulos:[]; /* capítulos 1–14 desde registro.js (fuente única) */
 addEventListener('load',()=>{ if(/^#cap([789]|1\d)@/.test(location.hash)){ note.style.display='none'; holdT=0; } }); /* llegando a mitad del cap. 7, la entrada del episodio 1 (Miguel ya esposado) no se muestra */
 window.__C={fase(st,under){ ST=st; UNDER=!!under; }, set(x,z,y,p){ px=x; pz=z; if(y!=null) yaw=y; if(p!=null) pitch=p; }, get s(){ return {px,pz,yaw,EP,ST,VIT,ROOFED,UNDER,chase,van:VAN.position.x}; }, act:()=>ladAct&&ladAct(), get lad(){ return lad.style.display==='block'?lad.textContent:''; }, ep:startEp, get obj(){ return bag.textContent; }};
 window.__C.plat=i=>{ PLAT=i==null?null:PASAS[i].plat; }; /* prueba: subir a la pasarela i */
