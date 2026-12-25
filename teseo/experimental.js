@@ -2041,7 +2041,8 @@ const fichasA12={
  vaso:{nombre:'Vaso',detalle:'Vaso de la mesa del comedor.'},
  termo:{nombre:'Termo',detalle:'Tapón con cierre. Utilizar alterna entre abierto y cerrado.'},
  consola:{nombre:'Consola del comedor',detalle:'Cubierta inferior · paso del comedor al pasillo.',contenidos:[
-  {id:'aventura.predator1',modalidad:'aventura',tipo:'aventura',titulo:'PREDATOR I',url:'p1.html?origen=teseo'}]},
+  {id:'aventura.predator1',modalidad:'aventura',tipo:'aventura',titulo:'PREDATOR I',url:'p1.html?origen=teseo'},
+  {id:'personajes.biblioteca',modalidad:'personajes',tipo:'personajes',titulo:'Mis personajes',url:'../juego_qs/index.html?pantalla=personajes'}]},
  'ep7.carga':{nombre:'Carga del almacén',detalle:'Repuestos, cajas del Vertedero y piezas para la Mecha.'}
 }
 // Sistema de recuerdos (docs/SISTEMA_RECUERDOS.md): antes de entrar se dice qué es.
@@ -2050,6 +2051,7 @@ const fichasA12={
 let salirA=url=>location.assign(new URL(url,location.href))
 function claseRecuerdo(c){
  if(c.modalidad==='aventura')return 'Aventura experimental · sin efectos oficiales · su progreso se guarda en la propia aventura'
+ if(c.modalidad==='personajes')return 'Biblioteca de personajes · crear ficha, aspecto y equipo · solo apariencia, las reglas no cambian'
  if(c.clase==='canonico'&&c.fuente)return 'Acontecimiento canónico · '+c.fuente
  if(c.clase==='alternativo')return 'Experiencia alternativa · tus decisiones no reescriben la historia'
  return 'Clasificación pendiente'
@@ -2128,16 +2130,16 @@ function conectarContexto(api,door,consoleModel){
  function entrar(c){
   pendiente=null
   const say=text=>{info=text;render()}
-  const modalidad=c.modalidad||'recuerdo',aventura=modalidad==='aventura'
+  const modalidad=c.modalidad||'recuerdo',aventura=modalidad==='aventura',enSitio=aventura||modalidad==='personajes'
   const evento=accion=>window.dispatchEvent(new CustomEvent('senda:evento',{detail:{tipo:modalidad,id:c.id,accion,clase:aventura?'experimental':c.clase||'pendiente',objeto:focus}}))
   // Recuerdos: web https en otra pestaña. Aventuras: página del propio sitio, misma pestaña.
-  const web=c.url&&(aventura||new URL(c.url,location.href).protocol==='https:')
+  const web=c.url&&(enSitio||new URL(c.url,location.href).protocol==='https:')
   if(!web&&!c.texto){evento('ausente');say('Destino no disponible · '+c.titulo);return}
-  if(web&&session){say(aventura?'Sal de VR para empezar la aventura':'Sal de VR para leer en el navegador');return}
+  if(web&&session){say(aventura?'Sal de VR para empezar la aventura':enSitio?'Sal de VR para abrir tus personajes':'Sal de VR para leer en el navegador');return}
   const p=head()
   try{localStorage.setItem('teseo.retorno.1',JSON.stringify({v:1,modalidad,origen:'nave',objeto:focus,[modalidad]:c.id,zona:rooms[index][0],pos:[+p.x.toFixed(2),+p.z.toFixed(2)],rot:+rig.rotation.y.toFixed(3)}))}catch{}
   evento('entrar')
-  if(aventura)salirA(c.url)
+  if(enSitio)salirA(c.url)
   else if(web)window.open(c.url,'_blank','noopener,noreferrer')
   else say(c.texto)
  }
