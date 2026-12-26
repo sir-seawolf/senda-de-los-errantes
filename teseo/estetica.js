@@ -104,7 +104,8 @@
     if(!L.target.parent) scene.add(L.target); const dir=L.position.clone().sub(L.target.position).normalize(), v=new THREE.Vector3(); let tm=0;
     const marcar=()=>scene.traverse(o=>{ if(!o.isMesh||o.userData.sr) return; o.userData.sr=1; const ms=Array.isArray(o.material)?o.material:[o.material], m=ms[0];
       if(!m||m.isShaderMaterial||m.transparent||m.side===THREE.BackSide) return; const lit=!m.isMeshBasicMaterial; o.receiveShadow=lit; o.castShadow=lit; if(lit) ms.forEach(x=>{ x.needsUpdate=true; }); });
-    SR={tick(){ cam.getWorldPosition(v); const k=r*2/n; v.x=Math.round(v.x/k)*k; v.z=Math.round(v.z/k)*k; /* sin parpadeo al andar */
+    ren.shadowMap.autoUpdate=false; let par=0; /* el mapa se redibuja un fotograma sí y otro no: en Oasis era un tercio de las llamadas. Su matriz solo cambia al redibujarlo, así que no se desalinea */
+    SR={tick(){ if(par++%2===0) ren.shadowMap.needsUpdate=true; cam.getWorldPosition(v); const k=r*2/n; v.x=Math.round(v.x/k)*k; v.z=Math.round(v.z/k)*k; /* sin parpadeo al andar */
       L.target.position.set(v.x,0,v.z); L.position.copy(L.target.position).addScaledVector(dir,200); const t=performance.now(); if(t-tm>2000){ tm=t; marcar(); } }};
   }catch(e){ console.warn('sombras',e); } }
 
