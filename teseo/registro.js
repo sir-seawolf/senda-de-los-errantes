@@ -342,6 +342,12 @@
   R.ultimo=()=>{ try{ return JSON.parse(localStorage.getItem('sendaUltimo')||'null'); }catch(e){ return null; } };
   /* abrir un capítulo: la página de su escenario con #capN; modo 'peli' o 'jugar' salta la pregunta de pelicula.js */
   R.abrirCapitulo=(n,modo)=>{ const c=R.capitulo(n); if(!c) return; try{ if(modo) sessionStorage.setItem('sendaModo',modo); }catch(e){} location.href=c.pagina+'#cap'+c.n; };
+  /* PRECARGA DE LO PREVISIBLE: con el escenario ya en marcha, trae a la caché los modelos y texturas del siguiente que toca por orden de capítulo.
+     De uno en uno y con prioridad baja; no con ahorro de datos, red lenta, pestaña oculta ni sin service worker (sin él no quedaría guardado). Lista: precarga.json */
+  R.siguientePagina=()=>{ const m=/^#cap(\d+)/.exec(location.hash), s=m?null:R.siguiente(), n=m?+m[1]:s?s.n:null; if(n==null) return null; const c=R.capitulos.find(q=>q.n>=n&&q.pagina!==pag()); return c?c.pagina:null; };
+  R.precargar=async()=>{ const N=navigator, red=N.connection||{}; if(!N.serviceWorker||!N.serviceWorker.controller||!window.caches||red.saveData||/2g|3g/.test(red.effectiveType||'')) return 0; const P=R.siguientePagina(); if(!P) return 0; let n=0;
+    try{ const L=(await (await fetch('precarga.json')).json())[P]||[]; for(const u of L){ while(document.hidden) await new Promise(r=>setTimeout(r,2000)); if(await caches.match(new URL(u,location.href).href)) continue; const r=await fetch(u,{priority:'low'}); if(r.ok){ await r.arrayBuffer(); n++; } await new Promise(r=>setTimeout(r,150)); } }catch(e){} return n; };
+  addEventListener('load',()=>setTimeout(R.precargar,30000));
   window.SENDA_REGISTRO=R;
   if(!/experimental\.html$|viajes\.html$|acceso\.html$/.test(pag())||location.search||location.hash){ /* un escenario (o el Teseo ya dentro): es lo que retoma «Continuar» */
     const anotar=()=>{ try{ const m=/^#cap(\d+)/.exec(location.hash); localStorage.setItem('sendaUltimo',JSON.stringify({url:pag()+location.search+(m?'':location.hash),titulo:(document.title||'').split('·')[0].trim(),t:Date.now()})); }catch(e){} };

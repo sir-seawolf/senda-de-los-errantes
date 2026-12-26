@@ -89,6 +89,15 @@
     if(out) uncullAll(); else if((tAcc+=dt)>0.25){ tAcc=0; cull(); if(Q==='baja') lightsOn(false); }
     if(auto&&!measured&&!waiting&&!out&&!document.hidden){ ft+=dt; if(ft>3){ fr++; if(ft>8){ measured=true; const fps=fr/(ft-3); if(fps<30&&Q==='alta'){ if(!ligero){ /* primero, lo que no obliga a recompilar; si no basta, la calidad baja */ ligero=true; if(window.SENDA_PINTA) SENDA_PINTA.ligero=true; ren.setPixelRatio(1); dispatchEvent(new Event('resize')); fr=0; ft=0; measured=false; } else aBaja('Iba a '+Math.round(fps)+' imágenes por segundo: paso a calidad baja (puedes cambiarlo en el menú)'); } } } }
     requestAnimationFrame(tick); }
+  /* TEXTURAS REPETIDAS: three.js sube a la tarjeta una copia por cada textura, aunque salgan del mismo archivo y solo cambie su repetición. Aquí las que
+     comparten archivo y ajustes de muestreo pasan a usar una sola copia. Los lienzos no se tocan: un mismo lienzo puede haberse redibujado entre dos subidas. */
+  const UNA=new Map(); let unidas=0, megas=0;
+  function compartir(){ const PR=ren.properties, gl=ren.getContext(), V=new Set(); if(!PR) return; scene.traverse(o=>{ if(o.material) for(const m of [].concat(o.material)) for(const k in m){ const t=m[k]; if(t&&t.isTexture&&t.version>0&&t.image&&t.image.src&&t.image.complete&&!t.isVideoTexture) V.add(t); } });
+    V.forEach(t=>{ const p=PR.get(t); if(p.__comun) return; const k=[t.image.src,t.wrapS,t.wrapT,t.minFilter,t.magFilter,t.anisotropy,t.flipY,t.format,t.type,t.premultiplyAlpha,t.unpackAlignment,t.generateMipmaps,t.internalFormat].join('|');
+      if(!p.__webglTexture||p.__version!==t.version) return; /* aún sin subir: a la próxima pasada */
+      let c=UNA.get(k); if(!c){ c={tex:p.__webglTexture,de:new Set()}; UNA.set(k,c); } else { gl.deleteTexture(p.__webglTexture); p.__webglTexture=c.tex; ren.info.memory.textures--; unidas++; megas+=t.image.width*t.image.height*4*(t.generateMipmaps?1.333:1)/1048576; } p.__comun=true; c.de.add(t);
+      const fin=()=>{ t.removeEventListener('dispose',fin); if(UNA.get(k)===c) UNA.delete(k); c.de.forEach(o=>{ if(o!==t&&PR.get(o).__webglTexture===c.tex) PR.remove(o); }); c.de.clear(); }; t.addEventListener('dispose',fin); /* si una se libera, las demás se vuelven a subir solas */ }); }
+  window.SENDA_TEXTURAS={compartir,unidas:()=>unidas,megas:()=>Math.round(megas)}; [4,9,18,35,70].forEach(s=>setTimeout(()=>{ try{ compartir(); }catch(e){ console.warn('texturas',e); } },s*1000));
   apply(); requestAnimationFrame(tick);
   if('serviceWorker' in navigator&&location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
