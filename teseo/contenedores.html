@@ -60,6 +60,7 @@ button:focus-visible{outline:3px solid #6fd3ff;outline-offset:2px}
 <script src="registro.js"></script>
 <script src="carga.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="luces.js"></script>
 <script src="vida.js"></script>
 <script>
 {
@@ -524,7 +525,7 @@ const ZONES=[['El bar sin nombre',20,14,34,27,'Café quemado, aceite reutilizado
   ['El túnel de los búnkeres',UG.x-0.3,UG.z,UG.x+3.3,UG.z+16,'Hormigón reforzado, cables y tuberías: los mismos búnkeres que viste en las ruinas'],['El taller',UG.x-4,UG.z+16,UG.x+7,UG.z+25,'']];
 const zoneAt=(x,z)=>{ if(ROOFED) return ZONES[2]; if(PLAT) return ['La pasarela',0,0,0,0,'Viento, lluvia y la calle entera a tus pies']; return ZONES.find(q=>x>=q[1]&&x<=q[3]&&z>=q[2]&&z<=q[4]); };
 // ===== jugador =====
-let pasoY=0, px=6, pz=33, yaw=-Math.PI/2, pitch=0, ROOFED=false, UNDER=false, PLAT=null; const LOCALES=[], enLocal=(x,z)=>LOCALES.some(L=>x>L.x0&&x<L.x1&&z>L.z0&&z<L.z1); let BUSO=null; const enBus=(x,z)=>!!BUSO&&x>BUSO[0]-R&&x<BUSO[2]+R&&z>BUSO[1]-R&&z<BUSO[3]+R; window.SENDA_IR=(x,y,z)=>{ px=x; pz=z; }; /* «ir a donde está» de jugar juntos */ const R=0.28;
+const luces=window.SENDA_LUCES?SENDA_LUCES(scene,cam,12):()=>{}; let pasoY=0, px=6, pz=33, yaw=-Math.PI/2, pitch=0, ROOFED=false, UNDER=false, PLAT=null; const LOCALES=[], enLocal=(x,z)=>LOCALES.some(L=>x>L.x0&&x<L.x1&&z>L.z0&&z<L.z1); let BUSO=null; const enBus=(x,z)=>!!BUSO&&x>BUSO[0]-R&&x<BUSO[2]+R&&z>BUSO[1]-R&&z<BUSO[3]+R; window.SENDA_IR=(x,y,z)=>{ px=x; pz=z; }; /* «ir a donde está» de jugar juntos */ const R=0.28;
 let LIMIT=false; // true si el último paso chocó con el borde del mapa (no con un objeto)
 function free(x,z){ LIMIT=false; if(PLAT) return x>PLAT.x0&&x<PLAT.x1&&z>PLAT.z0&&z<PLAT.z1; if(!UNDER&&!ROOFED&&enLocal(x,z)) return !obst.some(([a,b,c,d])=>x>a-R&&x<c+R&&z>b-R&&z<d+R)&&!enBus(x,z); if(ROOFED) return x>ROOF.x0+0.6&&x<ROOF.x1-0.6&&z>ROOF.z0+0.6&&z<ROOF.z1-0.6&&!(Math.abs(x-55)<0.9&&Math.abs(z-19)<0.9)&&Math.hypot(x-59,z-18)>0.7;
   if(UNDER){ const X=UG.x, Z=UG.z; const inT=x>X+R&&x<X+3-R&&z>Z+R&&z<Z+16.2, inC=x>X-3.5+R&&x<X+6.5-R&&z>Z+16&&z<Z+24-R; if(!(inT||inC)) return false; }
@@ -707,7 +708,7 @@ function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt; i
   if(EP===2&&!UNDER){ let i=0; [MIGUEL,NAD2,ISTHAR,LUIS,KAISF].forEach(f=>{ if(f.visible&&(ST>=4||f!==KAISF)) { if(ST>=1&&f!==KAISF&&ST<4){ return; } follow(f,i++,dt); } }); }
   HOVER.forEach(h=>{ const u=h.userData; u.x+=u.v*dt; if(u.x>130) u.x=-30; if(u.x<-30) u.x=130; h.position.set(u.x,u.y+Math.sin(t0+u.z)*0.2,u.z); h.rotation.y=u.v>0?0:Math.PI; });
   skyDome.position.set(px,0,pz);
-  trail(); holdT-=dt; city(dt); ui(); if((mapT+=dt)>0.15){ mapT=0; drawMap(); } ren.render(scene,cam); requestAnimationFrame(loop); }
+  trail(); holdT-=dt; city(dt); ui(); if((mapT+=dt)>0.15){ mapT=0; drawMap(); } luces(dt); if(document.readyState==='complete'||!window.SENDA_CARGA) ren.render(scene,cam); /* tapada por la pantalla de carga: dibujar sin el compositor compila todo dos veces */ requestAnimationFrame(loop); }
 /* se entra de noche (ESTILO.md: violeta oscuro de base); el botón de la hora sigue dando el anochecer */ document.getElementById('load').remove(); startEp(location.hash==='#taller'?2:1);
 // figura GLB opcional de Kais (si no está o no carga, se queda la sencilla)
 // objetos del catálogo QS (oasis.glb): cajas apiladas que tapan los huecos entre fachadas y bidones junto a los puestos y el control
@@ -1049,7 +1050,7 @@ window.__C.plat=i=>{ PLAT=i==null?null:PASAS[i].plat; }; /* prueba: subir a la p
 </script>
 <script src="viaje.js"></script>
 <script src="sfx.js"></script>
-<script src="modelos.js"></script>
+<script src="modelos.js"></script><script>if(window.SENDA_MODELO) SENDA_MODELO.fondo(!/^#cap/.test(location.hash)); /* explorando, la gente va llegando sin retener la entrada; en una escena de capítulo se espera a los actores */</script>
 <script src="props.js"></script><script>if(window.SENDA_PROPS) SENDA_PROPS.compacto=true;</script>
 <script src="tienda.js"></script>
 <script src="estetica.js"></script>

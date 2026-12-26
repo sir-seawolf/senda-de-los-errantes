@@ -26,7 +26,7 @@
     const k=t?l/t:0; barra.style.width=Math.round((cargada?0.35+0.65*k:0.3*Math.min(1,seg/6))*100)+'%';
     msg.textContent=t?`Cargando modelos y texturas… ${l} de ${t}`:'Preparando el escenario…';
     if(seg>7) bt.style.display='inline-block';
-    if((cargada&&l>=t&&now-ultimo>900&&seg>1.5)||seg>30) return abrir(); /* sin peticiones nuevas durante casi un segundo: ya está todo */
+    if((cargada&&l>=t&&now-ultimo>900&&seg>1.5&&!(window.SENDA_PINTA&&SENDA_PINTA.espera))||seg>30) return abrir(); /* SENDA_PINTA: falta la primera imagen */ /* sin peticiones nuevas durante casi un segundo: ya está todo */
     setTimeout(mira,150); })();
   window.SENDA_CARGA={ lista:()=>abierta, abrir };
 })();
