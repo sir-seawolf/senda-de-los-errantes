@@ -21,9 +21,43 @@
   let indice=null; const enIndice=url=>(indice||(indice=fetch('modelos/indice.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{modelos:[]}).catch(()=>({modelos:[]}))))
     .then(j=>(j.modelos||[]).some(m=>url.endsWith('/'+(m.archivo||m))));
   function cargar(url,ms){ if(cache[url]) return cache[url];
-    return cache[url]=enIndice(url).then(si=>!si?null:Promise.race([ Promise.all([cargarLibs(),cargarMeshopt()]).then(([,dec])=>new Promise((ok,ko)=>{ const L=new THREE.GLTFLoader(); if(dec&&L.setMeshoptDecoder) L.setMeshoptDecoder(dec); L.load(url,ok,undefined,ko); })), new Promise(ok=>setTimeout(()=>ok(null),ms||4000)) ])
+    return cache[url]=enIndice(url).then(si=>!si?null:Promise.race([ Promise.all([cargarLibs(),cargarMeshopt()]).then(([,dec])=>new Promise((ok,ko)=>{ const L=new THREE.GLTFLoader(); if(dec&&L.setMeshoptDecoder) L.setMeshoptDecoder(dec); L.load(url,ok,undefined,ko); })), new Promise(ok=>setTimeout(()=>ok(null),Math.max(ms||0,120000)) /* como los catálogos: en móvil o red lenta tardan; con 4 s los personajes se quedaban en figura de cajas toda la visita */) ])
       ).then(g=>{ if(!g) delete cache[url]; return g||null; }).catch(e=>{ delete cache[url]; console.info('Modelo opcional no disponible, sigo con la figura sencilla:',url); return null; }); } /* lo que no llega no se guarda: un reintento vuelve a pedirlo */
-  function bucle(){ if(reloj) return; reloj=new THREE.Clock(); const f=()=>{ const dt=Math.min(0.05,reloj.getDelta()); vivos.forEach(v=>{ let o=v.m; while(o){ if(!o.visible) return; o=o.parent; } /* oculto (en su casa, tras una puerta, otra cubierta): no se anima; su lógica sigue en la página (D11) */ v.mixer.update(dt); if(v.bst) anclajesPaso(v,dt); if(v.mira) mirarPaso(v,dt); }); requestAnimationFrame(f); }; requestAnimationFrame(f); }
+  /* FIGURAS COMPACTAS A DISTANCIA: una figura son 7-20 mallas de color liso con el mismo esqueleto. A partir de COMPACTA.lejos metros se dibuja como una
+     sola malla (mismos huesos, geometría y animación; el color de cada material pasa a los vértices) y al acercarse vuelven las piezas. Lo que tiene
+     textura, transparencia o luz propia (ojos encendidos, pantallas) se sigue dibujando aparte. Si cambian la ropa, el tinte o una pieza visible, se rehace.
+     La distancia tiene en cuenta el teleobjetivo de las cinemáticas. Más allá de 30 y 55 m la animación avanza cada 2 y 3 fotogramas, sin perder tiempo. */
+  const COMPACTA={lejos:18,cerca:15,activa:true}, GEOC={}, _pc=new THREE.Vector3(), _pg=new THREE.Vector3(); let NF=0, MATC=null;
+  const camara=()=>{ const S=window.SENDA; return S&&S.cam?S.cam():null; };
+  function lejania(d,cam){ cam.getWorldPosition(_pc); d.m.getWorldPosition(_pg); const t=cam.isPerspectiveCamera?Math.tan((cam.fov||60)*Math.PI/360)/0.7:1; d.lej=_pc.distanceTo(_pg)*Math.min(1,t);
+    const quiere=COMPACTA.activa&&d.lej>(d.cmp&&d.cmp.on?COMPACTA.cerca:COMPACTA.lejos);
+    if(!quiere){ if(d.cmp&&d.cmp.on) expandir(d); return; } if(d.nocmp) return;
+    if(d.cmp&&d.cmp.on){ if(firmaC(d,d.cmp.partes)===d.cmp.firma) return; expandir(d); }
+    try{ compactar(d); }catch(e){ d.nocmp=true; if(d.cmp) expandir(d); console.info('Figura sin versión compacta:',e.message); } }
+  function piezasC(d){ const L=[]; d.m.traverse(o=>{ if(!o.isSkinnedMesh||o.userData.compacta) return; let p=o; while(p&&p!==d.m){ if(!p.visible) return; p=p.parent; } const m=o.material;
+      if(!m||Array.isArray(m)||m.map||m.normalMap||m.transparent||m.alphaTest>0||m.visible===false||o.morphTargetInfluences&&o.morphTargetInfluences.length||(m.emissive&&m.emissive.getHex()&&m.emissiveIntensity>0)) return; L.push(o); }); return L; }
+  const firmaC=(d,L0)=>{ const L=piezasC(d); return L.map(o=>o.uuid+o.material.color.getHexString()).join(); };
+  function expandir(d){ const c=d.cmp; c.on=false; c.malla.visible=false; c.partes.forEach(o=>{ if(o.userData.capas!=null){ o.layers.mask=o.userData.capas; delete o.userData.capas; } }); }
+  const lee=(a,i,k)=>{ const v=k===0?a.getX(i):k===1?a.getY(i):k===2?a.getZ(i):a.getW(i); if(!a.normalized) return v; const A=(a.data?a.data.array:a.array); return A instanceof Int8Array?Math.max(v/127,-1):A instanceof Uint8Array?v/255:A instanceof Int16Array?Math.max(v/32767,-1):A instanceof Uint16Array?v/65535:v; }; /* los GLB cuantizados guardan enteros normalizados y r128 no los convierte al leer */
+  function geometriaC(L){ const k=L.map(o=>o.geometry.uuid).join(); if(GEOC[k]) return GEOC[k]; const S0=L[0].skeleton, ref=S0.boneInverses, idx=new Map(S0.bones.map((b,i)=>[b.name,i]));
+    let nv=0, ni=0; L.forEach(o=>{ const g=o.geometry, n=g.attributes.position.count; nv+=n; ni+=g.index?g.index.count:n; });
+    const P=new Float32Array(nv*3), N=new Float32Array(nv*3), SI=new Uint16Array(nv*4), SW=new Float32Array(nv*4), I=new Uint32Array(ni), tramos=[], v=new THREE.Vector3(), NM=new THREE.Matrix3(); let ov=0, oi=0;
+    L.forEach(o=>{ const g=o.geometry, A=g.attributes, B=o.skeleton.bones, rem=B.map(b=>idx.has(b.name)?idx.get(b.name):-1); let T=null;
+      for(let j=0;j<B.length;j++){ if(rem[j]<0) throw new Error('huesos distintos'); const M=ref[rem[j]].clone().invert().multiply(o.skeleton.boneInverses[j]).multiply(o.bindMatrix); if(!T) T=M; else if(M.elements.some((e,q)=>Math.abs(e-T.elements[q])>2e-3)) throw new Error('poses de enlace distintas'); }
+      NM.getNormalMatrix(T); const n=A.position.count; tramos.push([ov,n]);
+      for(let i=0;i<n;i++){ v.set(lee(A.position,i,0),lee(A.position,i,1),lee(A.position,i,2)).applyMatrix4(T); P.set([v.x,v.y,v.z],(ov+i)*3); v.set(lee(A.normal,i,0),lee(A.normal,i,1),lee(A.normal,i,2)).applyMatrix3(NM).normalize(); N.set([v.x,v.y,v.z],(ov+i)*3);
+        let s=0; for(let q=0;q<4;q++) s+=lee(A.skinWeight,i,q); for(let q=0;q<4;q++){ const j=q===0?A.skinIndex.getX(i):q===1?A.skinIndex.getY(i):q===2?A.skinIndex.getZ(i):A.skinIndex.getW(i); SI[(ov+i)*4+q]=Math.max(0,rem[j]||0); SW[(ov+i)*4+q]=lee(A.skinWeight,i,q)/(s||1); } }
+      if(g.index) for(let i=0;i<g.index.count;i++) I[oi+i]=g.index.getX(i)+ov; else for(let i=0;i<n;i++) I[oi+i]=i+ov; oi+=g.index?g.index.count:n; ov+=n; });
+    return GEOC[k]={P:new THREE.BufferAttribute(P,3),N:new THREE.BufferAttribute(N,3),SI:new THREE.BufferAttribute(SI,4),SW:new THREE.BufferAttribute(SW,4),I:new THREE.BufferAttribute(I,1),tramos,nv}; }
+  function compactar(d){ const L=piezasC(d); if(L.length<3){ d.nocmp=!L.length; return; } const Q=geometriaC(L), C=new Float32Array(Q.nv*3);
+    L.forEach((o,q)=>{ const [a,n]=Q.tramos[q], c=o.material.color, vc=o.material.vertexColors&&o.geometry.attributes.color; for(let i=0;i<n;i++){ C[(a+i)*3]=c.r*(vc?lee(vc,i,0):1); C[(a+i)*3+1]=c.g*(vc?lee(vc,i,1):1); C[(a+i)*3+2]=c.b*(vc?lee(vc,i,2):1); } });
+    const g=new THREE.BufferGeometry(); g.setAttribute('position',Q.P); g.setAttribute('normal',Q.N); g.setAttribute('skinIndex',Q.SI); g.setAttribute('skinWeight',Q.SW); g.setAttribute('color',new THREE.BufferAttribute(C,3)); g.setIndex(Q.I);
+    const piv=d.m.parent, alto=(piv.parent&&piv.parent.userData.alto)||2; g.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,alto*0.5,0),alto*0.9);
+    if(!MATC) MATC=new THREE.MeshStandardMaterial({vertexColors:true,skinning:true,roughness:0.72,metalness:0,side:L[0].material.side});
+    if(d.cmp){ d.cmp.malla.geometry.dispose(); piv.remove(d.cmp.malla); }
+    const s=new THREE.SkinnedMesh(g,MATC); s.userData.compacta=true; s.userData.sinColision=true; s.castShadow=L.some(o=>o.castShadow); s.receiveShadow=L.some(o=>o.receiveShadow); piv.add(s); s.updateMatrixWorld(true); s.bind(new THREE.Skeleton(L[0].skeleton.bones,L[0].skeleton.boneInverses),new THREE.Matrix4());
+    L.forEach(o=>{ o.userData.capas=o.layers.mask; o.layers.mask=0; }); d.cmp={on:true,malla:s,partes:L,firma:firmaC(d)}; }
+  function bucle(){ if(reloj) return; reloj=new THREE.Clock(); const f=()=>{ const dt=Math.min(0.05,reloj.getDelta()); NF++; const cam=camara(); vivos.forEach((v,iv)=>{ let o=v.m; while(o){ if(!o.visible) return; o=o.parent; } /* oculto (en su casa, tras una puerta, otra cubierta): no se anima; su lógica sigue en la página (D11) */ if(cam&&(NF+iv)%12===0) lejania(v,cam); v.ac=(v.ac||0)+dt; const cada=v.lej>55?3:v.lej>30?2:1; if((NF+iv)%cada) return; const du=v.ac; v.ac=0; v.mixer.update(du); if(v.bst) anclajesPaso(v,du); if(v.mira) mirarPaso(v,du); }); requestAnimationFrame(f); }; requestAnimationFrame(f); }
   /* mirar(G, objetivo|null, {max, vel}): la cabeza (y algo el cuello) se vuelve hacia un Object3D, un Vector3 o una función que lo da; se suma a la animación
      después del mezclador, con límite de giro y entrada/salida suaves. Solo presentación: no mueve la figura ni toca la lógica. null = deja de mirar. */
   const _v=new THREE.Vector3(), _w=new THREE.Vector3(), _f=new THREE.Vector3(), _q=new THREE.Quaternion(), _qp=new THREE.Quaternion(), _qd=new THREE.Quaternion(), _id=new THREE.Quaternion();
@@ -137,5 +171,5 @@
       const ac=d&&d.acc[clip]; if(ac) ac.timeScale=vel/nat; /* las piernas al ritmo del avance */
       if(s>=tot){ fin=true; if(ac) ac.timeScale=1; anim(G,o.alFinal||'Idle_Loop'); } return fin; } };
     return R; }
-  window.SENDA_MODELO={poner,estado,anclajes:ANCLAJES,anim,ojos:verOjos,paneles,cargar,tinte,skin,biblioteca,ruta,mirar,colisiones,PASO};
+  window.SENDA_MODELO={compacta:COMPACTA,poner,estado,anclajes:ANCLAJES,anim,ojos:verOjos,paneles,cargar,tinte,skin,biblioteca,ruta,mirar,colisiones,PASO};
 })();

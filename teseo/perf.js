@@ -19,21 +19,26 @@
     if(on&&G.relight) G.relight(); amb.intensity=on?0:0.22; }
   // fusionar piezas: todo lo que no se mueve y comparte material se junta en una sola malla por celda de 8 m,
   // así el móvil dibuja decenas de veces en vez de cientos. Lo que la página marca como vivo (puertas, Becky...) no se toca.
-  function merge(root,keep){ root.updateMatrixWorld(true); const prot=new Set(); keep.forEach(o=>o&&o.traverse&&o.traverse(c=>prot.add(c)));
-    const B=new Map(), cell=8, v=new THREE.Vector3();
+  // La página puede pedir una fusión más amplia con SENDA.fusion={celda:16}: celdas de ese lado sin cortar por altura (fachadas), y los materiales que solo
+  // se distinguen en el color se juntan llevando el color a los vértices. Los materiales con luz propia, los que cambian (userData.vivo) y los de SENDA.materialesVivos() van aparte.
+  function merge(root,keep){ const FU=G.fusion||null, MV=new Set(FU&&G.materialesVivos?G.materialesVivos():[]), MC={};
+    const firma=m=>(!FU||MV.has(m)||m.userData.vivo||m.vertexColors||!m.color||(m.emissive&&m.emissive.getHex())||m.onBeforeCompile!==THREE.Material.prototype.onBeforeCompile||!/^Mesh(Standard|Basic|Lambert)Material$/.test(m.type))?null:[m.type,m.map&&m.map.uuid,m.normalMap&&m.normalMap.uuid,m.roughnessMap&&m.roughnessMap.uuid,m.alphaMap&&m.alphaMap.uuid,m.aoMap&&m.aoMap.uuid,m.bumpMap&&m.bumpMap.uuid,m.envMap&&m.envMap.uuid,m.normalScale&&m.normalScale.x,Math.round((m.roughness||0)*10),Math.round((m.metalness||0)*10),m.side,m.toneMapped,m.fog,m.polygonOffset,m.polygonOffsetFactor,m.opacity,m.alphaTest,m.depthWrite,m.visible,m.flatShading,m.envMapIntensity].join('|'); root.updateMatrixWorld(true); const prot=new Set(); keep.forEach(o=>o&&o.traverse&&o.traverse(c=>prot.add(c)));
+    const B=new Map(), cell=FU?FU.celda||16:8, v=new THREE.Vector3();
     root.traverse(o=>{ if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||prot.has(o)||!o.visible||o.renderOrder||o.name||o.userData.vivo||o.onBeforeRender!==THREE.Object3D.prototype.onBeforeRender) return; /* con nombre (otro script la busca), con esqueleto, viva o con su propio dibujo: no se funde */ /* las instancias no se funden: su geometría es una sola pieza repetida */ const m=o.material, g=o.geometry;
-      if(Array.isArray(m)||m.transparent||!g.index||!g.attributes.uv||!g.attributes.normal) return;
+      if(Array.isArray(m)||m.transparent||m.vertexColors||(!g.index&&!FU)||!g.attributes.uv||!g.attributes.normal||g.morphAttributes.position) return;
       let top=o, ok=true; while(top.parent&&top.parent!==root){ top=top.parent; if(!top.visible||prot.has(top)){ ok=false; break; } } if(!ok) return; if(top===o) top=root;
       if(!g.boundingSphere) g.computeBoundingSphere(); v.copy(g.boundingSphere.center).applyMatrix4(o.matrixWorld);
-      const k=top.uuid+'|'+m.uuid+'|'+Math.floor(v.x/cell)+','+Math.floor(v.y/cell)+','+Math.floor(v.z/cell); if(!B.has(k)) B.set(k,{top,m,list:[]}); B.get(k).list.push(o); });
+      const s=firma(m), chica=FU?(g.boundingSphere.radius*o.matrixWorld.getMaxScaleOnAxis()<=2.5):false; const k=top.uuid+'|'+(s||m.uuid)+'|'+chica+Math.floor(v.x/cell)+','+(FU?0:Math.floor(v.y/cell))+','+Math.floor(v.z/cell); if(!B.has(k)) B.set(k,{top,m,s,chica,list:[]}); B.get(k).list.push(o); });
     let n0=0, n1=0;
-    B.forEach(({top,m,list})=>{ if(list.length<2) return; n0+=list.length; n1++; let nv=0, ni=0; list.forEach(o=>{ nv+=o.geometry.attributes.position.count; ni+=o.geometry.index.count; });
+    B.forEach(({top,m,s,chica,list})=>{ if(list.length<2) return; n0+=list.length; n1++; let nv=0, ni=0; list.forEach(o=>{ nv+=o.geometry.attributes.position.count; ni+=o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count; });
+      const CO=s&&list.some(o=>o.material!==m)?new Float32Array(nv*3):null;
       const P=new Float32Array(nv*3), N=new Float32Array(nv*3), U=new Float32Array(nv*2), I=new Uint32Array(ni), inv=new THREE.Matrix4().copy(top.matrixWorld).invert(), M4=new THREE.Matrix4(), NM=new THREE.Matrix3(); let ov=0, oi=0;
-      list.forEach(o=>{ const g=o.geometry, pa=g.attributes.position, na=g.attributes.normal, ua=g.attributes.uv, ix=g.index; M4.multiplyMatrices(inv,o.matrixWorld); NM.getNormalMatrix(M4);
-        for(let i=0;i<pa.count;i++){ v.fromBufferAttribute(pa,i).applyMatrix4(M4); P[(ov+i)*3]=v.x; P[(ov+i)*3+1]=v.y; P[(ov+i)*3+2]=v.z; v.fromBufferAttribute(na,i).applyMatrix3(NM).normalize(); N[(ov+i)*3]=v.x; N[(ov+i)*3+1]=v.y; N[(ov+i)*3+2]=v.z; U[(ov+i)*2]=ua.getX(i); U[(ov+i)*2+1]=ua.getY(i); }
+      list.forEach(o=>{ const g=o.geometry, pa=g.attributes.position, na=g.attributes.normal, ua=g.attributes.uv, ix=g.index||{count:pa.count,getX:i=>i}, cc=o.material.color; M4.multiplyMatrices(inv,o.matrixWorld); NM.getNormalMatrix(M4);
+        for(let i=0;i<pa.count;i++){ v.fromBufferAttribute(pa,i).applyMatrix4(M4); P[(ov+i)*3]=v.x; P[(ov+i)*3+1]=v.y; P[(ov+i)*3+2]=v.z; v.fromBufferAttribute(na,i).applyMatrix3(NM).normalize(); N[(ov+i)*3]=v.x; N[(ov+i)*3+1]=v.y; N[(ov+i)*3+2]=v.z; U[(ov+i)*2]=ua.getX(i); U[(ov+i)*2+1]=ua.getY(i); if(CO){ CO[(ov+i)*3]=cc.r; CO[(ov+i)*3+1]=cc.g; CO[(ov+i)*3+2]=cc.b; } }
         for(let i=0;i<ix.count;i++) I[oi+i]=ix.getX(i)+ov; ov+=pa.count; oi+=ix.count; o.parent.remove(o); });
       const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(P,3)); g.setAttribute('normal',new THREE.BufferAttribute(N,3)); g.setAttribute('uv',new THREE.BufferAttribute(U,2)); g.setIndex(new THREE.BufferAttribute(I,1)); g.computeBoundingSphere();
-      const mm=new THREE.Mesh(g,m); mm.userData.merged=true; top.add(mm); });
+      let mt=m; if(CO){ g.setAttribute('color',new THREE.BufferAttribute(CO,3)); mt=MC[s]; if(!mt){ mt=MC[s]=m.clone(); mt.color.setRGB(1,1,1); mt.vertexColors=true; } }
+      const mm=new THREE.Mesh(g,mt); mm.userData.merged=!chica; if(chica) mm.userData.menuda=true; /* menuda: solo piezas pequeñas; se sigue descartando por distancia, como cada una de ellas */ top.add(mm); });
     return [n0,n1]; }
   // despegar caras que coinciden: dos piezas alineadas con una cara en el mismo plano y mirando al mismo lado parpadean
   // (el ordenador no sabe cuál pintar encima). La más pequeña es el detalle (alfombra, moldura, placa): se adelanta 4 mm.
@@ -52,7 +57,7 @@
   function scan(){ items=[]; const grp=G.grp(); if(!grp) return;
     if(!grp.userData.zf){ grp.userData.zf=true; try{ const n=dezf(grp); grp.userData.zfN=n; console.info('Caras despegadas: '+n); }catch(e){ console.warn('dezf',e); } }
     if(G.keep&&!grp.userData.merged){ grp.userData.merged=true; try{ const r=merge(grp,G.keep()); console.info('Fusionadas '+r[0]+' piezas en '+r[1]+' mallas'); }catch(e){ console.warn('fusión',e); } }
-    grp.updateMatrixWorld(true); grp.traverse(o=>{ if(!o.isMesh) return; const g=o.geometry; if(!g.boundingSphere) g.computeBoundingSphere(); const sp=g.boundingSphere.clone().applyMatrix4(o.matrixWorld); items.push({o,c:sp.center,r:sp.radius,f:true,big:o.isInstancedMesh||o.userData.merged||sp.radius>2.5}); }); } // las instancias (repartidas por toda la escena) y lo grande (paredes, suelos, casco) siempre se dibuja
+    grp.updateMatrixWorld(true); grp.traverse(o=>{ if(!o.isMesh) return; const g=o.geometry; if(!g.boundingSphere) g.computeBoundingSphere(); const sp=g.boundingSphere.clone().applyMatrix4(o.matrixWorld); items.push({o,c:sp.center,r:sp.radius,f:true,big:o.isInstancedMesh||o.userData.merged||(sp.radius>2.5&&!o.userData.menuda)}); }); } // las instancias (repartidas por toda la escena) y lo grande (paredes, suelos, casco) siempre se dibuja
   function cull(){ const R=Q==='alta'?40:22, p=cam.getWorldPosition(new THREE.Vector3());
     items.forEach(it=>{ const near=it.big||p.distanceTo(it.c)-it.r<R; if(near!==it.f){ it.f=near; it.o.layers.set(near?0:1); } }); }
   function uncullAll(){ items.forEach(it=>{ if(!it.f){ it.f=true; it.o.layers.set(0); } }); }

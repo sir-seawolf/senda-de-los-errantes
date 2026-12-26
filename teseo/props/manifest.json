@@ -3058,7 +3058,7 @@
     "comercios": {
       "titulo": "Comercios de Oasis",
       "archivo": "comercios.glb",
-      "bytes": 1652420,
+      "bytes": 884176,
       "licencia": "Mallas CC0 1.0 de Elbolilloduro (6twelve, Gas station, Bus stop). Texturas CC0 (Poly Haven, ambientCG, Quaternius) y propias. Ninguna imagen original.",
       "objetos": [
         {
@@ -3068,7 +3068,7 @@
             7.42,
             30.9
           ],
-          "triangulos": 13765,
+          "triangulos": 13782,
           "primitivas": 18,
           "origen": "Elbolilloduro (CC0)",
           "nota": "Local de barrio con su interior (baldas, neveras, mostrador, almacén). Se entra por la puerta de cristal del frente (+Z)."
@@ -3121,7 +3121,8 @@
           "origen": "Elbolilloduro (CC0)",
           "nota": "Autobús urbano de 11 m (frente +Z), con asientos y ruedas."
         }
-      ]
+      ],
+      "version": 2
     },
     "oasis_mercado": {
       "titulo": "Mercado y bar de Oasis",
