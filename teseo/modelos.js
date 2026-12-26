@@ -85,7 +85,41 @@
   // y las demás copias se quedan con la figura sencilla (mejor eso que dos figuras compartiendo huesos)
   function clonar(sc){ let skinned=false; sc.traverse(o=>{ if(o.isSkinnedMesh) skinned=true; }); if(!skinned) return sc.clone(true);
     if(THREE.SkeletonUtils) return THREE.SkeletonUtils.clone(sc); if(sc.userData.usado) return null; sc.userData.usado=true; return sc; }
-  function montar(G,g,o){ if(!G||G.userData.modelo) return; const m=clonar(g.scene); if(!m) return;
+  /* POSTURA DE CALLE: el reposo de la biblioteca es de combate (pies a más de medio metro, puntas abiertas, puños cerrados) y toda la gente parecía en guardia.
+     Al cargar cada GLB se corrigen una vez sus animaciones de estar de pie: pies bajo la cadera, puntas casi al frente, la cadera sube hasta casi estirar la pierna, la espalda se endereza
+     y los dedos se abren a medias. El desplazamiento es constante en todo el clip, así que los pies siguen tan quietos como antes. No hay coste por fotograma.
+     No se toca a quien sí debe estar en guardia (soldados, máquinas) ni la mano que lleva un anclaje. */
+  const POSTURA={activa:true, sin:/soldado|predator|robo|glados|agente/i, pie:/^(idle|Idle_Loop|Idle_Talking_Loop|Idle_FoldArms_Loop|Idle_No_Loop|Idle_TalkingPhone_Loop|Yes)$/, manos:/^(idle|walk|sit|Idle_Loop|Idle_Talking_Loop|Idle_No_Loop|Walk_Loop|Walk_Limp_Loop|Sitting_Idle_Loop|Sitting_Talking_Loop|Yes)$/};
+  function relajar(g,url){ if(!g||g.postura||!POSTURA.activa) return; g.postura=true; if(POSTURA.sin.test(url||'')||!(g.animations||[]).length||!THREE.SkeletonUtils) return;
+    const m=THREE.SkeletonUtils.clone(g.scene), H={}; let sk=null; m.traverse(o=>{ if(o.isBone||o.isObject3D&&!H[o.name]) H[o.name]=o; if(o.isSkinnedMesh&&(!sk||o.skeleton.bones.length>sk.bones.length)) sk=o.skeleton; });
+    if(!H.pelvis||!H.thigh_l||!H.calf_l||!H.foot_l||!H.thigh_r||!H.calf_r||!H.foot_r) return;
+    const V=()=>new THREE.Vector3(), Q=()=>new THREE.Quaternion(), wp=o=>o.getWorldPosition(V()), wq=o=>o.getWorldQuaternion(Q()), abierta={};
+    if(sk) sk.bones.forEach((b,i)=>{ if(!/^(index|middle|ring|pinky|thumb)_0[1-3]/.test(b.name)) return; const j=sk.bones.indexOf(b.parent); if(j<0) return; const q=Q(); sk.boneInverses[j].clone().multiply(sk.boneInverses[i].clone().invert()).decompose(V(),q,V()); abierta[b.name]=q; });
+    const lleva=l=>Object.keys(ANCLAJES).some(k=>H[k]&&ANCLAJES[k].hueso==='hand_'+l);
+    const marco=(u,w)=>{ const y=u.clone().normalize(), z=w.clone().addScaledVector(y,-w.dot(y)).normalize(), x=V().crossVectors(y,z); return new THREE.Matrix4().makeBasis(x,y,z); };
+    const giro=(u0,w0,u1,w1)=>Q().setFromRotationMatrix(marco(u1,w1).multiply(marco(u0,w0).transpose()));
+    g.animations.forEach(c=>{ if(POSTURA.manos.test(c.name)) c.tracks.forEach(t=>{ const n=t.name.split('.')[0], q=abierta[n]; if(!q||!/quaternion$/.test(t.name)||lleva(n.slice(-1))) return; const a=Q(), f=/^thumb/.test(n)?0.35:0.6, W=t.values=Float32Array.from(t.values); for(let i=0;i<W.length;i+=4){ a.fromArray(W,i).slerp(q,f).toArray(W,i); } });
+      if(!POSTURA.pie.test(c.name)) return;
+      const T=c.tracks.filter(t=>/^(root|pelvis|thigh_[lr]|calf_[lr]|foot_[lr]|ball_[lr])\./.test(t.name)).map(t=>{ const [n,k]=t.name.split('.'); return {o:H[n],k,f:t.createInterpolant()}; }).filter(t=>t.o), tp=c.tracks.find(t=>t.name==='pelvis.position'); if(!tp) return;
+      const N=Math.max(2,Math.ceil(c.duration*12)+1), ts=new Float32Array(N); for(let i=0;i<N;i++) ts[i]=c.duration*i/(N-1);
+      const pon=t=>{ T.forEach(e=>{ if(e.o[e.k]&&e.o[e.k].fromArray) e.o[e.k].fromArray(e.f.evaluate(t)); }); m.updateMatrixWorld(true); };
+      const lee1=()=>['l','r'].map(l=>{ const h=wp(H['thigh_'+l]), k=wp(H['calf_'+l]), f=wp(H['foot_'+l]), b=H['ball_'+l]?wp(H['ball_'+l]).sub(f):V().set(0,0,1); return {h,k,f,b}; });
+      const med=[0,1].map(()=>({h:V(),f:V(),b:V(),l:0})), tor=V(), qpel=wq(H.pelvis); for(let i=0;i<N;i++){ pon(ts[i]); lee1().forEach((p,j)=>['h','f','b'].forEach(k=>med[j][k].addScaledVector(p[k],1/N))); if(!i){ lee1().forEach((p,j)=>med[j].l=p.h.distanceTo(p.k)+p.k.distanceTo(p.f)); if(H.spine_01) qpel.copy(wq(H.spine_01.parent)); } if(H.spine_01&&H.neck_01) tor.add(wp(H.neck_01).sub(wp(H.spine_01))); }
+      const cx=(med[0].h.x+med[1].h.x)/2, cz=(med[0].h.z+med[1].h.z)/2, ancho=Math.abs(med[0].h.x-med[1].h.x)/2; let sube=Infinity;
+      const D=med.map(p=>{ const s=Math.sign(p.f.x-cx)||1, x=cx+s*Math.min(Math.abs(p.f.x-cx),ancho*1.15), z=cz+(p.f.z-cz)*0.55, L2=p.h.distanceToSquared(p.f), y=p.h.y-p.f.y, h2=(x-p.h.x)**2+(z-p.h.z)**2; sube=Math.min(sube,Math.sqrt(Math.max(L2,(p.l*0.988)**2)-h2)-y);
+        const yaw=Math.atan2(p.b.x,p.b.z), obj=s*Math.min(Math.abs(yaw),0.2); return {d:V().set(x-p.f.x,0,z-p.f.z),q:Q().setFromAxisAngle(V().set(0,1,0),obj-yaw)}; });
+      /* la espalda: se quitan dos tercios de la inclinación media hacia delante; la cabeza, que miraba al suelo, sube con ella */
+      const te=c.tracks.find(t=>t.name==='spine_01.quaternion'), incl=Math.atan2(tor.z,tor.y); if(te&&incl>0.02&&incl<0.7){ const k=qpel.clone().invert().multiply(Q().setFromAxisAngle(V().set(1,0,0),-incl*0.66)).multiply(qpel), a=Q(), W=te.values=Float32Array.from(te.values); for(let i=0;i<W.length;i+=4) a.fromArray(W,i).premultiply(k).toArray(W,i); }
+      const S=V().set(0,sube,0), out={}; ['l','r'].forEach(l=>['thigh_','calf_','foot_'].forEach(n=>out[n+l]=new Float32Array(N*4)));
+      for(let i=0;i<N;i++){ pon(ts[i]); const P=lee1(); ['l','r'].forEach((l,j)=>{ const p=P[j], h=p.h.clone().add(S), f=p.f.clone().add(D[j].d), a=p.h.distanceTo(p.k), b=p.k.distanceTo(p.f), e=f.clone().sub(h), d=Math.min(e.length(),(a+b)*0.999); e.normalize();
+          const e0=p.f.clone().sub(p.h).normalize(), po0=p.k.clone().sub(p.h); po0.addScaledVector(e0,-po0.dot(e0)); if(po0.lengthSq()<1e-8) po0.set(0,0,1); po0.normalize(); const po=po0.clone().applyQuaternion(D[j].q); po.addScaledVector(e,-po.dot(e)).normalize();
+          const c1=Math.max(-1,Math.min(1,(a*a+d*d-b*b)/(2*a*d))), k=h.clone().addScaledVector(e,a*c1).addScaledVector(po,a*Math.sqrt(1-c1*c1)), fr=h.clone().addScaledVector(e,d);
+          const qp=wq(H['thigh_'+l].parent), qt=giro(p.k.clone().sub(p.h),po0,k.clone().sub(h),po).multiply(wq(H['thigh_'+l])), qc=giro(p.f.clone().sub(p.k),po0,fr.sub(k),po).multiply(wq(H['calf_'+l])), qf=D[j].q.clone().multiply(wq(H['foot_'+l]));
+          qp.invert().multiply(qt).toArray(out['thigh_'+l],i*4); qt.invert().multiply(qc).toArray(out['calf_'+l],i*4); qc.invert().multiply(qf).toArray(out['foot_'+l],i*4); }); }
+      Object.keys(out).forEach(n=>{ const W=out[n]; for(let i=4;i<W.length;i+=4) if(W[i]*W[i-4]+W[i+1]*W[i-3]+W[i+2]*W[i-2]+W[i+3]*W[i-1]<0) for(let q=0;q<4;q++) W[i+q]*=-1; const k=c.tracks.findIndex(t=>t.name===n+'.quaternion'), t=new THREE.QuaternionKeyframeTrack(n+'.quaternion',Array.from(ts),Array.from(W)); if(k<0) c.tracks.push(t); else c.tracks[k]=t; });
+      const M=new THREE.Matrix4().copy(H.pelvis.parent.matrixWorld).invert(), o=V().applyMatrix4(M), dl=S.clone().applyMatrix4(M).sub(o), W=tp.values=Float32Array.from(tp.values); for(let i=0;i<W.length;i+=3){ W[i]+=dl.x; W[i+1]+=dl.y; W[i+2]+=dl.z; }
+    }); }
+  function montar(G,g,o,url){ if(!G||G.userData.modelo) return; try{ relajar(g,url); }catch(e){ console.info('Postura sin corregir:',url,e.message); } const m=clonar(g.scene); if(!m) return;
       // escala: se respeta la del archivo; solo se corrige si se aleja más de un 15 % de la altura pedida
       if(o.altura){ const b=new THREE.Box3().setFromObject(m), h=b.max.y-b.min.y; if(h>0&&Math.abs(h/o.altura-1)>0.15) m.scale.multiplyScalar(o.altura/h); }
       let ojos=[], paneles=null; m.traverse(c=>{ const n=(c.name||'').toLowerCase(); if(n==='paneles') paneles=c; else if(!paneles&&n.indexOf('paneles')===0) paneles=c; /* el grupo, no la última pieza suelta (p. ej. paneles_espalda) */
@@ -103,7 +137,7 @@
     while(bajando<3){ const e=COLA.filter(q=>q.est===0).sort((a,b)=>a.u-b.u)[0]; if(!e) break; bajando++; let suelto=false; const fin=()=>{ if(!suelto){ suelto=true; bajando--; } };
       COLA.filter(q=>q.est===0&&q.url===e.url).forEach(q=>{ q.est=1; cargar(q.url,q.o.ms).then(g=>{ fin(); q.g=g; q.est=2; if(!g){ COLA.splice(COLA.indexOf(q),1); q.res(false); } otro(); }); }); }
     const t0=performance.now(); do{ const L=COLA.filter(q=>q.est===2&&q.g); if(!L.length) break; let e=L[0]; L.forEach(q=>{ if(q.u<e.u) e=q; }); let k=0; if(e.faltan.length>1){ let m=1e9; e.faltan.forEach((G,i)=>{ const u=urgencia(G,0); if(u<m){ m=u; k=i; } }); }
-      const G=e.faltan.splice(k,1)[0]; try{ montar(G,e.g,e.o); }catch(x){ console.warn('figura',e.url,x); } if(e.faltan.length) e.u=Math.min(...e.faltan.map(q=>urgencia(q,e.n))); else { COLA.splice(COLA.indexOf(e),1); e.res(true); } }while(performance.now()-t0<5);
+      const G=e.faltan.splice(k,1)[0]; try{ montar(G,e.g,e.o,e.url); }catch(x){ console.warn('figura',e.url,x); } if(e.faltan.length) e.u=Math.min(...e.faltan.map(q=>urgencia(q,e.n))); else { COLA.splice(COLA.indexOf(e),1); e.res(true); } }while(performance.now()-t0<5);
     if(COLA.some(q=>q.est===2&&q.g)) otro(); }
   function otro(){ if(turnoOn) return; turnoOn=true; let h=false; const f=()=>{ if(!h){ h=true; turno(); } }; requestAnimationFrame(f); setTimeout(f,80); /* en visor el fotograma de la ventana puede no llegar */ }
   function poner(url,grupos,o){ return new Promise(res=>{ const faltan=(grupos||[]).filter(Boolean); if(!faltan.length) return cargar(url,o&&o.ms).then(g=>res(!!g)); COLA.push({url,faltan,o:o||{},res,est:0,g:null,u:0,n:orden++}); otro(); }); }
@@ -147,7 +181,7 @@
   function estado(G,e){ const d=G&&G.userData.modelo; if(d) d.estado=e||null; return !!d; }
   const UNAVEZ=/^(LayToIdle|Death|Hit_|Pistol_Shoot|Pistol_Reload|sit_enter|sit_exit|Sitting_Enter|Sitting_Exit|despertar|Interact)/; // se reproducen una vez y se quedan en la última pose
   // biblioteca compartida de animaciones (anim_teseo.glb, mismo esqueleto): si el modelo no trae una, se toma de ahí; la posición de la pelvis se escala por rigScale
-  let LIB=null, LIBP=null; function biblioteca(url){ if(LIBP) return LIBP; LIBP=cargar(url).then(g=>{ LIB={}; (g&&g.animations||[]).forEach(c=>LIB[c.name]=c); return LIB; }); return LIBP; }
+  let LIB=null, LIBP=null; function biblioteca(url){ if(LIBP) return LIBP; LIBP=cargar(url).then(g=>{ try{ relajar(g,url); }catch(e){ console.info('Postura sin corregir:',url,e.message); } LIB={}; (g&&g.animations||[]).forEach(c=>LIB[c.name]=c); return LIB; }); return LIBP; }
   function deLib(d,n){ if(!LIB||!LIB[n]) return null; let rs=1; d.m.traverse(k=>{ if(k.userData&&k.userData.senda&&k.userData.senda.rigScale) rs=k.userData.senda.rigScale; });
     const c=LIB[n].clone(); if(rs!==1) c.tracks.forEach(t=>{ if(/\.position$/.test(t.name)) for(let i=0;i<t.values.length;i++) t.values[i]*=rs; }); return d.acc[n]=d.mixer.clipAction(c); }
   function anim(G,n,o){ if(n==='Walk_Loop'&&G&&G.userData.cojea) n='Walk_Limp_Loop'; /* el Hacedor cojea de la pierna izquierda */ const d=G&&G.userData.modelo; if(!d||d.actual===n) return; const a=d.acc[n]||deLib(d,n)||d.acc.idle; if(!a) return; if(UNAVEZ.test(n)){ a.setLoop(THREE.LoopOnce,1); a.clampWhenFinished=true; } a.paused=false;
@@ -191,5 +225,5 @@
       const ac=d&&d.acc[clip]; if(ac) ac.timeScale=vel/nat; /* las piernas al ritmo del avance */
       if(s>=tot){ fin=true; if(ac) ac.timeScale=1; anim(G,o.alFinal||'Idle_Loop'); } return fin; } };
     return R; }
-  window.SENDA_MODELO={compacta:COMPACTA,fondo,cola:()=>COLA.length,poner,estado,anclajes:ANCLAJES,anim,ojos:verOjos,paneles,cargar,tinte,unir,skin,biblioteca,ruta,mirar,colisiones,PASO};
+  window.SENDA_MODELO={compacta:COMPACTA,postura:POSTURA,relajar,fondo,cola:()=>COLA.length,poner,estado,anclajes:ANCLAJES,anim,ojos:verOjos,paneles,cargar,tinte,unir,skin,biblioteca,ruta,mirar,colisiones,PASO};
 })();
