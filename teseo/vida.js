@@ -66,7 +66,7 @@
       if(b.cuerpo){ const esp=[]; g.children.forEach(c=>{ if(c.visible){ c.visible=false; esp.push(c); } }); /* mientras llega el GLB no se ve la figura de bloques: si falla, vuelve */
         const ponerB=()=>{ const r=ponerC(); if(r&&r.then) r.then(()=>{ if(!g.userData.glb) esp.forEach(c=>c.visible=true); }); else esp.forEach(c=>c.visible=true); };
         if(window.SENDA_MODELO) ponerB(); else addEventListener('load',ponerB); } // modelos.js se carga al final de la página
-      const ini=b.en?P.find(q=>q.id===b.en):null; if(ini){ sentar(p,ini,true); } else { g.position.set(b.x||0,Y0+(cfg.sueloEn?cfg.sueloEn(b.x||0,b.z||0):0),b.z||0); g.rotation.y=b.ry||0; }
+      const ini=b.en?P.find(q=>q.id===b.en):null; if(ini){ sentar(p,ini,true); } else { if(b.x==null&&N.length>1){ const k=N[(gente.length*7+3)%N.length]; b.x=k.x; b.z=k.z; b.ry=gente.length*2.4; } /* sin sitio dado: ya repartidos por la calle, no todos saliendo del origen */ g.position.set(b.x||0,Y0+(cfg.sueloEn?cfg.sueloEn(b.x||0,b.z||0):0),b.z||0); g.rotation.y=b.ry||0; }
       gente.push(p); return g; }
     function sentar(p,q,ya){ if(p.poi) p.poi.occ=null; p.poi=q; q.occ=p; if(ya){ p.g.position.set(q.x,Y0+(cfg.sueloEn?cfg.sueloEn(q.x,q.z):0),q.z); p.g.rotation.y=q.ry; p.g.userData.seat=q.alto!=null?q.alto+0.08:0.92; p.st=q.sit?'sit':'idle'; p.t=q.dur?q.dur[0]+R()*(q.dur[1]-q.dur[0]):20; } }
     function elegir(p){ const pref=P.filter(q=>(!q.occ||q.tipo==='salir')&&(p.rol==='cliente'?!q.rol:q.rol===p.rol)&&(!p.zona||q.zona===p.zona)); let best=null, bs=-1e9;

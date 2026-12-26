@@ -114,7 +114,7 @@ const M={ wall:S(0xffffff,0.1,0.9,{map:rep(tWall,3,3)}), wet:S(0x8a8a96,0.25,0.5
 { const g=new THREE.Mesh(P(220,180),S(0x24222a,0.2,0.78,{map:rep(tWet,30,24)})); g.rotation.x=-Math.PI/2; g.position.set(50,0,40); grp.add(g);
   const st=new THREE.Mesh(P(110,8),M.wet); st.rotation.x=-Math.PI/2; st.position.set(50,0.02,34); grp.add(st);
   [[28.5],[39.5]].forEach(([z])=>box(-5,z-1.5,105,z+1.5,0,0.15,M.walk)); }
-function ACERA(x,z){ return (x>-5&&x<105&&((z>27&&z<30)||(z>38&&z<41)))||(x>34&&x<72&&z>=41&&z<44)||(z>=41&&z<50.4&&(Math.abs(x-14)<11||Math.abs(x-86)<11))?0.15:0; } /* altura de las aceras (15 cm) y de los dos locales a ras de ellas, para todos los que andan por la calle, también quien juega */
+function ACERA(x,z){ return (x>-5&&x<105&&((z>26.9&&z<30)||(z>38&&z<41)))||(x>34&&x<72&&z>=41&&z<47.9)||(z>=41&&z<50.4&&(Math.abs(x-14)<11||Math.abs(x-86)<11))?0.15:0; } /* altura de las aceras (15 cm) y de los dos locales a ras de ellas, para todos los que andan por la calle, también quien juega */
 // ===== torres de Oasis: fachadas con ventanas, neones, pasarelas =====
 const TOWERS=[], TOWERM=[]; function tower(x0,z0,x1,z1,h,o){ o=o||{}; const w=Math.max(x1-x0,z1-z0), y0=o.y0||0, yb=y0?y0:(o.bajo||7.5); /* bajos comerciales a doble altura (7,5 m): caben locales de verdad */
   if(!y0){ const ts=rep(tShop,Math.max(1,Math.round(w/16)),1), te=rep(tShopE,Math.max(1,Math.round(w/16)),1); box(x0,o.local?z0+o.local:z0,x1,z1,0,yb,S(0xffffff,0.2,0.7,{map:ts,emissive:0xffffff,emissiveMap:te,emissiveIntensity:0.6}),true); /* o.local: fondo del local que ocupa el frente */ box(x0-0.05,z0-0.05,x1+0.05,z1+0.05,yb,yb+0.35,cm(0x1c1a20)); }
@@ -211,7 +211,7 @@ const ROOF={x0:50,z0:15,x1:62,z1:27,y:5};
   [[52.5,-0.1],[57,0.08],[60.5,-0.05]].forEach(([x,r])=>{ add(B(3.2,1.8,0.08),new THREE.MeshStandardMaterial({map:tb,emissive:0xffffff,emissiveMap:tb,emissiveIntensity:0.6,transparent:true,alphaTest:0.1}),x,ROOF.y+1.4,26.6,r,0,r); add(B(0.08,1.6,0.08),M.metal,x-1.2,ROOF.y+0.8,26.7); });
   add(B(1.2,0.9,1.2),M.metal,55,ROOF.y+0.45,19); add(C(0.4,0.4,1.2,10),M.metal,59,ROOF.y+0.6,18); }
 // ===== contenedores de basura donde van las runas de azúcar =====
-const RUNES=[[10,29.4],[38,38.6],[46,29.4],[61,38.6],[78,29.4]].map( /* ninguno dentro de la parada del aerobús (x 67,6–72,4) */([x,z],i)=>{ const g=new THREE.Group(); g.position.set(x,0,z); dyn.add(g); const body=new THREE.Mesh(B(1.8,1.2,1.1),cm([0x2a5a3a,0x3a3a6a][i%2])); body.position.y=0.6; g.add(body);
+const RUNES=[[10,29.4],[38,38.6],[46,29.4],[61,38.6],[78,29.4]].map( /* ninguno dentro de la parada del aerobús (x 67,6–72,4) */([x,z],i)=>{ const g=new THREE.Group(); g.position.set(x,ACERA(x,z),z); dyn.add(g); const body=new THREE.Mesh(B(1.8,1.2,1.1),cm([0x2a5a3a,0x3a3a6a][i%2])); body.position.y=0.6; g.add(body);
   const lid=new THREE.Mesh(B(1.85,0.08,1.15),cm(0x1a3a2a)); lid.position.y=1.24; g.add(lid); const gl=new THREE.Mesh(new THREE.RingGeometry(0.1,0.2,6),new THREE.MeshBasicMaterial({color:0xffb648,transparent:true,opacity:0})); gl.position.set(0,1.3,0); gl.rotation.x=-Math.PI/2; g.add(gl);
   obst.push([x-0.95,z-0.6,x+0.95,z+0.6]); return {x,z,g,lid,gl,set:false,boom:false,lv:null}; });
 // cajas de embalaje abandonadas y bolsas
@@ -336,8 +336,8 @@ const RV={x:50,z:66};
   { const wd=S(0x8a6a44,0,0.9,{map:tx('brown_planks_09_diff',[1,1])}); [[33.2,73.4,0],[33.4,73.5,1],[66.6,52.3,0],[42.5,74.2,0]].forEach(([x,z,n])=>{ const y=n*0.15; for(let k=0;k<5;k++) box(x-0.6,z-0.5+k*0.24,x+0.6,z-0.5+k*0.24+0.14,y+0.1,y+0.14,wd); [-0.5,0,0.5].forEach(o=>box(x-0.6,z+o-0.05,x+0.6,z+o+0.05,y,y+0.1,wd)); obst.push([x-0.65,z-0.55,x+0.65,z+0.55]); }); } /* palets */
   { const ne=cm(0x18161a); [[31.6,57.6,3],[68.3,69.2,2],[45.2,74.4,4]].forEach(([x,z,n])=>{ for(let k=0;k<n;k++) add(new THREE.TorusGeometry(0.34,0.14,8,16),ne,x+(rnd()-0.5)*0.08,0.14+k*0.27,z,Math.PI/2); obst.push([x-0.5,z-0.5,x+0.5,z+0.5]); }); } /* neumaticos apilados */
   addEventListener('load',()=>{ if(!window.SENDA_PROPS) return; const Q=(a,n,x,y,z,ry)=>SENDA_PROPS.poner(a,n,x,y,z,ry,{par:grp});
-    [['oasis_mercado','silla',X-2.6,0.02,Z-3.4,0.5],['oasis_mercado','silla',X-0.6,0.02,Z-3.7,-0.4],['oasis_mercado','mesilla',X-1.6,0.02,Z-3.2,0],['oasis_mercado','taza_loza',X-1.6,0.55,Z-3.2,0],['oasis','bidon_abierto',X-5.2,0,Z-2.4,0],
-     ['oasis','caja',31.2,0,61.5,0.2],['oasis','caja',31.2,0.8,61.6,0.6],['oasis','caja_lona_larga',31.4,0,65.5,1.57],['oasis','bidon_cerrado',68.8,0,57.2,0],['oasis','bidon',68.7,0,58.2,0.4],['oasis','caja_larga',68.9,0,65.8,1.57],
+    [['oasis_mercado','silla',X-2.6,0.02,Z-3.4,0.5],['oasis_mercado','silla',X-0.6,0.02,Z-3.7,-0.4],['oasis_mercado','mesilla',X-1.6,0.02,Z-3.2,0],['oasis_mercado','taza_loza',X-1.6,0.77,Z-3.2,0],['oasis','bidon_abierto',X-5.2,0,Z-2.4,0],
+     ['oasis','caja',31.2,0,61.5,0.2],['oasis','caja',31.2,0.9,61.6,0.6],['oasis','caja_lona_larga',31.4,0,65.5,1.57],['oasis','bidon_cerrado',68.8,0,57.2,0],['oasis','bidon',68.7,0,58.2,0.4],['oasis','caja_larga',68.9,0,65.8,1.57],
      ['predator','cartones',36.5,0,74.6,0.3],['predator','bolsas_basura',58.4,0,74.6,0],['predator','bolsas_basura',31.0,0,69.8,1.2],['nave','cables_suelo_largo',X-4.4,0.01,Z-0.4,0.2],['vehiculos','todoterreno',63.6,0,71.2,2.7]].forEach(q=>Q(...q));
     obst.push([X-3,Z-3.8,X-2.2,Z-3.0],[X-1,Z-4.1,X-0.2,Z-3.3],[X-1.9,Z-3.5,X-1.3,Z-2.9],[30.6,60.9,31.9,62.2],[30.8,64.4,32.1,66.6],[68.2,56.6,69.4,58.8],[68.3,64.6,69.5,67],[61.2,69.2,66,73.2]); }); }
 // ===== bajo la autocaravana: túnel de los búnkeres antiguos y el taller del carnicero (aparte, a 300 m) =====
@@ -712,9 +712,9 @@ function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt; i
 /* se entra de noche (ESTILO.md: violeta oscuro de base); el botón de la hora sigue dando el anochecer */ document.getElementById('load').remove(); startEp(location.hash==='#taller'?2:1);
 // figura GLB opcional de Kais (si no está o no carga, se queda la sencilla)
 // objetos del catálogo QS (oasis.glb): cajas apiladas que tapan los huecos entre fachadas y bidones junto a los puestos y el control
-addEventListener('load',()=>{ if(!window.SENDA_PROPS) return; const put=(n,x,y,z,ry)=>SENDA_PROPS.poner('oasis',n,x,y,z,ry,{par:grp,solido:y<0.1?obst:null});
+addEventListener('load',()=>{ if(!window.SENDA_PROPS) return; const put=(n,x,y,z,ry)=>SENDA_PROPS.poner('oasis',n,x,y+ACERA(x,z),z,ry,{par:grp,solido:y<0.1?obst:null}); /* y: sobre lo que pisa (calzada o acera) */
   [['caja_lona_larga',19,0,27.55,0],['caja',18.95,0.95,27.6,0.1],['caja_larga',37.6,0,27.55,0],['caja_lona',37.9,0.9,27.6,-0.1],['caja_lona_larga',81,0,27.55,0],['bidon_cerrado',80.6,0.95,27.6,0],
-   ['bidon',60.6,0,40.7,0.4],['bidon_abierto',86.4,0,27.45,0],['bidon',91,0,27.5,-0.3],['caja',2.6,0,29.0,0.2],['bidon',2.5,0,30.2,0],['caja_lona',97.3,0,39.2,-0.2],['bidon_cerrado',97.4,0,37.9,0],['caja_municion',97.3,1.0,39.2,0.5]].forEach(a=>put(...a)); });
+   ['bidon',60.6,0,40.7,0.4],['bidon_abierto',86.4,0,27.45,0],['bidon',91,0,27.5,-0.3],['caja',2.6,0,29.0,0.2],['bidon',2.5,0,30.4,0],['caja_lona',97.3,0,39.2,-0.2],['bidon_cerrado',97.4,0,38.4,0],['caja_municion',97.3,1.0,39.2,0.5]].forEach(a=>put(...a)); });
 addEventListener('load',()=>{ if(!window.SENDA_MODELO) return; SENDA_MODELO.poner('modelos/kais.glb',[KAIS],{altura:1.38,paneles:true,ojos:false,anim:'idle'}); SENDA_MODELO.poner('modelos/kais.glb',[KAISF],{altura:1.38,paneles:true,ojos:true,anim:'idle'}); }); requestAnimationFrame(loop); if(window.llegada) llegada();
 window.SENDA={estetica:()=>({
   // Oasis (DLC Oasis §12–13): neón difuminado por niebla y lluvia fina; niveles bajos con niebla, humedad y generadores
@@ -970,7 +970,7 @@ window.__C.plat=i=>{ PLAT=i==null?null:PASAS[i].plat; }; /* prueba: subir a la p
     // coches voladores: los de la biblioteca, sin ruedas a la vista (van muy alto) y con el resplandor de los impulsores
     const COCHE=['taxi','coche_policia','deportivo']; HOVER.forEach((h,i)=>SENDA_PROPS.poner('vehiculos',COCHE[i%3],0,-0.3,0,Math.PI/2,{par:h}).then(o=>{ if(!o) return; h.children.forEach(c=>{ if(c!==o&&!(c.material&&c.material.color&&c.material.toneMapped===false)) c.visible=false; }); }));
     // la parada y el aerobús (cada 45 s baja a la parada de la acera sur, espera y vuelve a subir al carril alto)
-    SENDA_PROPS.poner('comercios','parada_bus',70,0,39.7,Math.PI,{par:grp}).then(o=>{ if(o) obst.push([67.6,40.3,72.4,40.95]); });
+    SENDA_PROPS.poner('comercios','parada_bus',70,0.15,39.7,Math.PI,{par:grp}).then(o=>{ if(o) obst.push([67.6,40.3,72.4,40.95]); });
     const BUS=new THREE.Group(); dyn.add(BUS); SENDA_PROPS.poner('comercios','autobus',0,0,0,Math.PI/2,{par:BUS}).then(o=>{ if(!o) BUS.visible=false; });
     const luz=new THREE.PointLight(0xffe8c0,0,10,1.8); luz.position.set(0,1.5,0); BUS.add(luz);
     let bt=0; const PARA=70, Y0=21; window.__BUS=BUS; /* carril alto a 21 m: por encima de los pasamanos de la pasarela más alta (18,4 m); solo baja entre x=52 y x=80, donde no hay pasarelas */
