@@ -1291,13 +1291,13 @@ window.SENDA={particulas:()=>({polvo:{color:0xffe0b0},vapor:[[31.2,0.05,1.6],[33
   entorno:{base:0x14100c,mate:0.2,brillante:1.0,paneles:[[0xffb060,2.0,0,7,0,10,3],[0xfff0d8,1.4,-8,3,0,3,2],[0x4fc8d8,1.0,8,2,4,2,1]]},
   brillo:{fuerza:0.6,radio:0.4,umbral:0.85,gamma:false} }),
   audio:()=>({AC,master}),audioInit:()=>audioInit(),ren:()=>ren,scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>EXT,FLY:()=>FLY,TURM:()=>TURM,
-  keep:()=>[...doorObjs.map(d=>d.leaf),...hover,...spinners,...camObjs,...camScr.flatMap(e=>e&&e.sc?[e.sc,e.lb]:[e]),MECHEYE&&MECHEYE.parent,TUR&&TUR.H,TUR&&TUR.G,TUR&&TUR.beam,...HBK,...ALMS.map(a=>a.m),...MANDO.crt,...MANDO.pil,...MANDO.aux].filter(Boolean)}; /* perf.js funde lo estático por celdas; esto se mueve, cambia, se usa o lo sustituye el catálogo (catNave) y no se toca */ // para perf.js (calidad, distancia de dibujo y caché)
+  fusion:{celda:16},keep:()=>[...doorObjs.map(d=>d.leaf),...hover,...spinners,...camObjs,...camScr.flatMap(e=>e&&e.sc?[e.sc,e.lb]:[e]),MECHEYE&&MECHEYE.parent,TUR&&TUR.H,TUR&&TUR.G,TUR&&TUR.beam,...HBK,...ALMS.map(a=>a.m),...MANDO.crt,...MANDO.pil,...MANDO.aux].filter(Boolean)}; /* perf.js funde lo estático por celdas; esto se mueve, cambia, se usa o lo sustituye el catálogo (catNave) y no se toca */ // para perf.js (calidad, distancia de dibujo y caché)
 }
 </script>
 <script src="viaje.js"></script>
 <script src="sfx.js"></script>
 <script src="estetica.js"></script>
-<script src="props.js"></script>
+<script src="props.js"></script><script>if(window.SENDA_PROPS) SENDA_PROPS.compacto=true;</script>
 <script src="perf.js"></script>
 <script src="particulas.js"></script>
 <script src="modelos.js"></script>

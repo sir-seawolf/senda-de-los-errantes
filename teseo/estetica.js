@@ -51,21 +51,21 @@
   // ---------- 3. resplandor (bloom) ----------
   /* esperaComp: el compositor está en camino. Mientras la pantalla de carga tape la escena no se dibuja: hacerlo antes compilaba todos los materiales
      dos veces (la salida directa y la del compositor usan sombreadores distintos). SENDA_CARGA espera a la primera imagen con SENDA_PINTA.espera. */
-  let comp=null, activo=false, cargando=null, esperaComp=false; const PINTA=window.SENDA_PINTA=window.SENDA_PINTA||{espera:false}, tapada=()=>!!(window.SENDA_CARGA&&SENDA_CARGA.lista&&!SENDA_CARGA.lista());
+  let comp=null, BP=null, activo=false, cargando=null, esperaComp=false; const PINTA=window.SENDA_PINTA=window.SENDA_PINTA||{espera:false}, tapada=()=>!!(window.SENDA_CARGA&&SENDA_CARGA.lista&&!SENDA_CARGA.lista());
   const CDN='https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/';
   const script=src=>new Promise((ok,ko)=>{ const s=document.createElement('script'); s.src=CDN+src; s.onload=ok; s.onerror=ko; document.head.appendChild(s); });
   function cargarBrillo(B){ if(cargando) return cargando;
     esperaComp=true; PINTA.espera=true; return cargando=script('shaders/CopyShader.js').then(()=>Promise.all([script('shaders/LuminosityHighPassShader.js'),script('shaders/GammaCorrectionShader.js'),script('postprocessing/EffectComposer.js')]))
       .then(()=>Promise.all([script('postprocessing/RenderPass.js'),script('postprocessing/ShaderPass.js'),script('postprocessing/UnrealBloomPass.js')]))
       .then(()=>{ const w=innerWidth, h=innerHeight; comp=new THREE.EffectComposer(ren); comp.addPass(new THREE.RenderPass(scene,cam));
-        comp.addPass(new THREE.UnrealBloomPass(new THREE.Vector2(w/2,h/2),B.fuerza||0.8,B.radio||0.5,B.umbral!=null?B.umbral:0.8));
+        if(B.gamma!==false){ BP=new THREE.UnrealBloomPass(new THREE.Vector2(w/2,h/2),B.fuerza||0.8,B.radio||0.5,B.umbral!=null?B.umbral:0.8); comp.addPass(BP); } else comp.addPass(new THREE.UnrealBloomPass(new THREE.Vector2(w/2,h/2),B.fuerza||0.8,B.radio||0.5,B.umbral!=null?B.umbral:0.8));
         if(B.gamma!==false) comp.addPass(new THREE.ShaderPass(THREE.GammaCorrectionShader)); ajustar(); esperaComp=false; return true; })
       .catch(e=>{ console.info('Resplandor no disponible; sigue sin él.'); comp=null; esperaComp=false; return false; }); }
   function ajustar(){ if(!comp) return; comp.setPixelRatio(Math.min(ren.getPixelRatio(),1)); comp.setSize(innerWidth,innerHeight); }
   addEventListener('resize',()=>setTimeout(ajustar,0));
   // la página sigue llamando a ren.render(scene, cam) como siempre; si el resplandor está activo, se dibuja a través de él
   const orig=ren.render.bind(ren); let dentro=false;
-  ren.render=function(s,c){ if(s===scene&&!dentro&&!ren.getRenderTarget()){ if(esperaComp&&activo&&tapada()) return; PINTA.espera=false; /* con destino propio (monitores de seguridad) se dibuja directo: el compositor lo mandaría a la pantalla */ seguir(); if(HZ.length||HL.length) volTick(); if(CI) CI.tick(); if(SR) SR.tick(); if(comp&&activo){ dentro=true; try{ comp.render(); } finally{ dentro=false; } return; } } return orig(s,c); };
+  ren.render=function(s,c){ if(s===scene&&!dentro&&!ren.getRenderTarget()){ if(esperaComp&&activo&&tapada()) return; PINTA.espera=false; /* con destino propio (monitores de seguridad) se dibuja directo: el compositor lo mandaría a la pantalla */ seguir(); if(HZ.length||HL.length) volTick(); if(CI) CI.tick(); if(SR) SR.tick(); if(comp&&activo){ if(BP) BP.enabled=!PINTA.ligero; /* primer escalón de calidad: sin resplandor pero por el mismo camino, así no se recompila nada */ dentro=true; try{ comp.render(); } finally{ dentro=false; } return; } } return orig(s,c); };
   let Qp=null; function decidir(e){ if(e&&e.detail) Qp=e.detail; activo=!!C.brillo&&!tactil&&(Qp||calidad())==='alta'; if(activo&&!comp) cargarBrillo(C.brillo); }
   addEventListener('teseo-calidad',decidir); addEventListener('storage',decidir);
 

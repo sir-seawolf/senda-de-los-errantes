@@ -275,7 +275,7 @@ window.SENDA={estetica:()=>({ // la gala: luz cálida dentro, azul fuera; el ser
   ao:{niveles:[0,[H1,5,-0.5,27,4.8],[H1,27.1,-0.5,40.5,24.5],H2],alto:1.1,techo:0.7,fuerza:0.55}, /* zócalos y rincones; la planta +1 solo cuenta sobre el balcón, los aseos y el servicio */
   halos:()=>LUCES.map(l=>({en:l,tam:1.5,color:0xffd6a0,op:0.32,vis:()=>l.visible&&l.intensity>0.05})),
   cielo:{malla:skyDome,estado:()=>({clave:'noche',arriba:'#08060f',medio:'#140e26',horizonte:'#2a1a34',niebla:0x1a1428,nubes:0.45,luzNubes:'#9a3f86',estrellas:0.45,luna:[0.33,0.42,0.84]})} }),
-  ren:()=>ren,scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>false,keep:()=>[...VENT,...CAMPOS.map(c=>c.f),ASCL,...GENTE.map(p=>p.g)],audio:()=>({AC,master}),audioInit:()=>audioInit()};
+  ren:()=>ren,scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>false,fusion:{celda:16},keep:()=>[...OJOS.map(o=>o.b),...VENT,...CAMPOS.map(c=>c.f),ASCL,...GENTE.map(p=>p.g)],audio:()=>({AC,master}),audioInit:()=>audioInit()};
 window.SENDA.palacio={ THREE, scene, grp, cam, M, H1, H2, XS, ZS, XS1, obst, OBX, CAMPOS, VENT, OJOS, CIST, GENTE, LUCES, HOOKS, say, alarma, heightAt, set fuegos(v){ FWon=!!v; }, set contrasena(v){ CONTRA=!!v; if(!v) CAMPOS.forEach(c=>{ c.f.visible=true; c.o[5]=H2; }); }, get fuegos(){ return FWon; },
   get p(){ return {px,pz,py,yaw,pitch}; }, setP(o){ if(o.px!=null) px=o.px; if(o.pz!=null) pz=o.pz; if(o.py!=null) py=o.py; if(o.yaw!=null) yaw=o.yaw; if(o.pitch!=null) pitch=o.pitch; }, lock(v){ LOCK=!!v; } };
 window.SENDA_CAPITULOS=window.SENDA_REGISTRO?SENDA_REGISTRO.capitulos:[]; /* capítulos 1–14 desde registro.js (fuente única) */
@@ -410,7 +410,7 @@ addEventListener('load',()=>{ const m=/^#cap(\d+)$/.exec(location.hash), c=m&&SE
 <script src="estetica.js"></script>
 <script src="modelos.js"></script>
 <script src="poblacion.js"></script>
-<script src="props.js"></script>
+<script src="props.js"></script><script>if(window.SENDA_PROPS) SENDA_PROPS.compacto=true;</script>
 <script src="perf.js"></script>
 <script src="reglas/reglas.js"></script>
 <script src="aventura.js"></script><script src="pelicula.js"></script><script src="escena_cap.js"></script>

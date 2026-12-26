@@ -53,7 +53,7 @@
       L.forEach((p,i)=>{ e.set(p[6]||0,p[3]||0,p[5]||0,'YXZ'); q.setFromEuler(e); v.set(p[0],p[1],p[2]); const k=p[4]||1; if(Array.isArray(k)) sc.set(k[0],k[1],k[2]); else sc.set(k,k,k); /* p[4]: escala, o [x,y,z] para estirar (cipreses) */ M4.compose(v,q,sc); if(BASE&&!BASE[i]) BASE[i]=M4.clone(); M4.multiply(loc); im.setMatrixAt(i,M4); if(p[7]!=null) im.setColorAt(i,Array.isArray(p[7])?new T.Color(p[7][0],p[7][1],p[7][2]):new T.Color(p[7])); }); /* p[7]: tono que multiplica el material (lomos de colores distintos); con tono, material propio: three r128 no distingue en su caché un material con color por instancia de uno sin él, y la mezcla rompe el dibujo */
       im.instanceMatrix.needsUpdate=true; im.castShadow=im.receiveShadow=false; (par||window.SENDA&&SENDA.grp&&SENDA.grp()).add(im); res.push(im);
       if(lod) lodParte(lod,im,o.geometry,loc,L,par); });
-    if(lod){ lod.base=BASE; LODS.push(lod); lodBucle(); }
+    if(lod){ lod.base=BASE; if(amb==='naturaleza') impostor(lod,raiz,L,(par||window.SENDA&&SENDA.grp&&SENDA.grp())); LODS.push(lod); lodBucle(); }
     return res; }); }
   /* LOD por distancia de las instancias (vegetación y lo que pida op.lod): cerca, el modelo de la biblioteca; a media distancia, una silueta
      (icosaedro del tamaño de la pieza, con su mismo material y textura: sin programas nuevos); pasada la niebla, nada. Las mismas llamadas de dibujo
@@ -67,16 +67,33 @@
     if(im.instanceColor) L.forEach((p,i)=>{ if(p[7]!=null) px.setColorAt(i,Array.isArray(p[7])?new T.Color(p[7][0],p[7][1],p[7][2]):new T.Color(p[7])); });
     const wb=new T.Box3().copy(bb).applyMatrix4(loc), esc=L.reduce((a,p)=>Math.max(a,...(Array.isArray(p[4])?p[4]:[p[4]||1])),0); lod.rad=Math.max(lod.rad,Math.max(wb.min.length(),wb.max.length())*esc); /* radio de la copia mayor: nadie desaparece asomando por el borde */
     lod.partes.push({im,px,loc}); }
-  function lodBucle(){ if(lodOn) return; lodOn=true; const v=new T.Vector3(), M=new T.Matrix4(), C=new T.Color(), D=new T.Vector3();
+  /* IMPOSTORES: la vegetación lejana es un plano vertical por árbol con la imagen de su propio modelo, hecha una sola vez al cargar (nada que descargar).
+     Material corriente, así que recibe la luz, la niebla y la noche de la escena. Un dibujo y 2 triángulos por copia, en vez de una silueta lisa por pieza.
+     Se orienta al recolocar (cada 3 m): a más de 40 m son menos de 5 grados de error. Lo muy inclinado o tumbado sigue siendo modelo. */
+  function impostor(lod,raiz,L,par){ const R=window.SENDA&&SENDA.ren&&SENDA.ren(); if(!R) return; const b=new T.Box3().setFromObject(raiz), w=2*Math.max(-b.min.x,b.max.x,0.05), h=Math.max(b.max.y-b.min.y,0.05);
+    const g=new T.PlaneGeometry(w,h); g.translate(0,(b.max.y+b.min.y)/2,0); { const n=g.attributes.normal; for(let i=0;i<n.count;i++) n.setXYZ(i,0,0.6,0.8); } /* copa: mira al jugador y al cielo */
+    const alto=h>1.2, rt=new T.WebGLRenderTarget(alto?256:128,alto?512:128,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,magFilter:T.LinearFilter,encoding:T.sRGBEncoding}); rt.texture.anisotropy=4;
+    const m=new T.MeshStandardMaterial({map:rt.texture,color:new T.Color(0.42,0.42,0.42) /* las hojas del modelo miran a todos lados y reciben menos luz que un plano de cara */,alphaTest:0.45,roughness:1,metalness:0,side:T.DoubleSide}), im=new T.InstancedMesh(g,m,L.length); im.count=0; im.frustumCulled=false; im.castShadow=im.receiveShadow=false; im.name='impostor'; par.add(im);
+    if(L.some(p=>p[7]!=null)) L.forEach((p,i)=>im.setColorAt(i,p[7]==null?new T.Color(1,1,1):Array.isArray(p[7])?new T.Color(p[7][0],p[7][1],p[7][2]):new T.Color(p[7])));
+    lod.partes.forEach(P=>{ P.px.parent.remove(P.px); P.px=null; }); lod.tumba=L.map(p=>Math.abs(p[5]||0)>0.2||Math.abs(p[6]||0)>0.2); lod.esc=L.map(p=>{ const k=p[4]||1; return Array.isArray(k)?[Math.max(k[0],k[2]),k[1]]:[k,k]; }); lod.y=L.map(p=>p[1]);
+    lod.imp={im,rt,raiz,w,h,b,hecho:false}; }
+  function retrata(I){ I.hecho=true; const R=SENDA.ren(), sc=new T.Scene(), c=new T.OrthographicCamera(-I.w/2,I.w/2,I.b.max.y,I.b.min.y,0.01,200), q=I.raiz; c.position.set(0,0,100);
+    const MB={}, mb=m=>MB[m.uuid]||(MB[m.uuid]=new T.MeshLambertMaterial({map:m.map,color:m.color,alphaTest:m.alphaTest||(m.transparent?0.4:0),side:T.DoubleSide,vertexColors:m.vertexColors})); let tono=null;
+    q.traverse(o=>{ if(o.isMesh){ o.userData._m=o.material; o.material=Array.isArray(o.material)?o.material.map(mb):mb(o.material); if(o.geometry.attributes.position) tono=(o.userData._m.color||tono); } });
+    sc.add(q,new T.HemisphereLight(0xffffff,0x6a6a6a,0.95)); const d=new T.DirectionalLight(0xffffff,0.35); d.position.set(0.4,1,0.6); sc.add(d);
+    const rt0=R.getRenderTarget(), a0=R.getClearAlpha(), c0=R.getClearColor(new T.Color()), tm=R.toneMapping, sa=R.shadowMap.autoUpdate, sn=R.shadowMap.needsUpdate; R.shadowMap.autoUpdate=false; R.shadowMap.needsUpdate=false; R.toneMapping=T.NoToneMapping; R.setRenderTarget(I.rt); R.setClearColor(0x3a4a2a,0); R.clear(); R.render(sc,c);
+    R.setRenderTarget(rt0); R.setClearColor(c0,a0); R.toneMapping=tm; R.shadowMap.autoUpdate=sa; R.shadowMap.needsUpdate=sn; q.traverse(o=>{ if(o.isMesh){ o.material=o.userData._m; delete o.userData._m; } }); sc.remove(q); Object.values(MB).forEach(m=>m.dispose()); }
+  function lodBucle(){ if(lodOn) return; lodOn=true; const v=new T.Vector3(), M=new T.Matrix4(), C=new T.Color(), D=new T.Vector3(), IP=new T.Vector3(), IQ=new T.Quaternion(), IS=new T.Vector3(), EJE=new T.Vector3(0,1,0);
     const f=()=>{ const cam=window.SENDA&&SENDA.cam&&SENDA.cam(); if(!cam) return; { const R=SENDA.ren&&SENDA.ren(); if(R&&R.xr&&R.xr.isPresenting) D.set(0,0,0); else { cam.getWorldDirection(D); } } cam.getWorldPosition(v);
       /* en visor no se recorta por dirección: la cabeza gira más deprisa que cualquier margen. Mirando muy arriba o abajo, tampoco */
       const h=Math.hypot(D.x,D.z), dirigido=h>0.5&&!todas; if(dirigido){ D.x/=h; D.z/=h; } const med=Math.atan(Math.tan((cam.fov||60)*Math.PI/360)*Math.max(1,cam.aspect||1)*1.15/Math.max(h,0.5))+0.44, cosM=Math.cos(Math.min(Math.PI,med));
       const sc=window.SENDA&&SENDA.scene&&SENDA.scene(), fog=sc&&sc.fog, lejNiebla=fog?(fog.isFogExp2?2.2/Math.max(fog.density,1e-4):fog.far*1.02):1e9;
       LODS.forEach(l=>{ if(l.ult&&l.ult.distanceToSquared(v)<9&&l.dir===dirigido&&(!dirigido||(l.dx*D.x+l.dz*D.z>0.978&&Math.abs(l.med-med)<0.1))) return; (l.ult||(l.ult=new T.Vector3())).copy(v); l.dir=dirigido; l.dx=D.x; l.dz=D.z; l.med=med; const cer2=(l.rad+4)*(l.rad+4);
         const c2=l.cerca*l.cerca, lj=l.lejos||lejNiebla, l2=lj*lj; const cerca=[], medio=[];
-        l.pos.forEach((p,i)=>{ const dx=p[0]-v.x, dz=p[2]-v.z, d=dx*dx+dz*dz; if(dirigido&&d>cer2){ const r=Math.sqrt(d); if((dx*D.x+dz*D.z+l.rad)/r<cosM) return; } if(d<c2) cerca.push(i); else if(d<l2) medio.push(i); });
-        l.partes.forEach(P=>{ [[P.im,cerca],[P.px,medio]].forEach(([im,ids])=>{ ids.forEach((i,k)=>{ M.copy(l.base[i]).multiply(P.loc); im.setMatrixAt(k,M); if(im.instanceColor&&l.col[i]!=null){ const q=l.col[i]; im.setColorAt(k,Array.isArray(q)?C.setRGB(q[0],q[1],q[2]):C.set(q)); } });
-          im.count=ids.length; im.instanceMatrix.needsUpdate=true; if(im.instanceColor) im.instanceColor.needsUpdate=true; }); }); }); };
+        l.pos.forEach((p,i)=>{ const dx=p[0]-v.x, dz=p[2]-v.z, d=dx*dx+dz*dz; if(dirigido&&d>cer2){ const r=Math.sqrt(d); if((dx*D.x+dz*D.z+l.rad)/r<cosM) return; } if(d<c2||(l.tumba&&l.tumba[i]&&d<l2)) cerca.push(i); else if(d<l2) medio.push(i); });
+        l.partes.forEach(P=>{ [[P.im,cerca],[P.px,medio]].forEach(([im,ids])=>{ if(!im) return; ids.forEach((i,k)=>{ M.copy(l.base[i]).multiply(P.loc); im.setMatrixAt(k,M); if(im.instanceColor&&l.col[i]!=null){ const q=l.col[i]; im.setColorAt(k,Array.isArray(q)?C.setRGB(q[0],q[1],q[2]):C.set(q)); } });
+          im.count=ids.length; im.instanceMatrix.needsUpdate=true; if(im.instanceColor) im.instanceColor.needsUpdate=true; }); });
+        if(l.imp){ const I=l.imp, im=I.im; if(!I.hecho) retrata(I); medio.forEach((i,k)=>{ const p=l.pos[i], e=l.esc[i]; IP.set(p[0],l.y[i],p[2]); IQ.setFromAxisAngle(EJE,Math.atan2(v.x-p[0],v.z-p[2])); IS.set(e[0],e[1],e[0]); im.setMatrixAt(k,M.compose(IP,IQ,IS)); if(im.instanceColor){ const q=l.col[i]; im.setColorAt(k,q==null?C.setRGB(1,1,1):Array.isArray(q)?C.setRGB(q[0],q[1],q[2]):C.set(q)); } }); im.count=medio.length; im.instanceMatrix.needsUpdate=true; if(im.instanceColor) im.instanceColor.needsUpdate=true; } }); };
     lodYa=f; /* justo antes de cada dibujo, con la cámara ya en su sitio: ni al girar deprisa ni en un corte de plano falta nada un solo fotograma */
     const engancha=()=>{ const sc=window.SENDA&&SENDA.scene&&SENDA.scene(); if(!sc){ setTimeout(engancha,100); return; } const ant=sc.onBeforeRender; sc.onBeforeRender=function(r,s,c){ ant.apply(this,arguments); todas=c===SENDA.cam()?0:1; f(); todas=0; }; }; engancha(); }
   /* para quien lance rayos contra la vegetación (planos de película: ¿hay un árbol delante?): repone lo que está a la espalda de la cámara hasta el fotograma siguiente */

@@ -507,7 +507,7 @@ window.SENDA={estetica:()=>({
   entorno:{base:0x2a1e26,mate:0.3,brillante:1.3,paneles:[[0xffa050,3.2,-9,1.5,-2,9,3],[0xc07090,1.6,0,6,6,12,6],[0x3a3060,1.2,0,9,0,14,14],[0xff5ab4,2.5,7,2,-6,3,0.8],[0x5fe0ff,2.5,-6,2.5,8,3,0.8]]},
   brillo:{fuerza:0.7,radio:0.5,umbral:0.88},
   sombras:()=>[...Object.values(PEOPLE).map(o=>[o,0.45,o.position.y+0.025])] }),
-  ren:()=>ren,scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>false,keep:()=>[...NEON,TL.v,...MAST.lights,...TOPF,BECKY.halo&&BECKY.halo.parent],audio:()=>({AC,master}),audioInit:()=>audioInit()};
+  ren:()=>ren,scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>false,fusion:{celda:16},keep:()=>[...FIRES.map(f=>f.f),...NEON,TL.v,...MAST.lights,...TOPF,BECKY.halo&&BECKY.halo.parent],audio:()=>({AC,master}),audioInit:()=>audioInit()};
 { /* ===== capítulo 11 (Raíces en Oasis II): las antenas, la caseta, el mercado de la plataforma, el taller (el Teseo bajo la lona) y la noche en que rodean la torre (escena_cap.js) ===== */
   const montar=()=>{ const R=SENDA_ESCENA_CAP.R, Y=YR; let noche0=null, gente0=null;
     const PRE={
@@ -659,7 +659,7 @@ window.__T2={h:(x,z,c)=>heightAt(x,z,c), f:(x,z)=>free(x,z), W, OB, set(x,z,y,yw
 <script src="viaje.js"></script>
 <script src="sfx.js"></script>
 <script src="modelos.js"></script>
-<script src="props.js"></script>
+<script src="props.js"></script><script>if(window.SENDA_PROPS) SENDA_PROPS.compacto=true;</script>
 <script src="estetica.js"></script>
 <script src="perf.js"></script>
 <script src="reglas/reglas.js"></script>

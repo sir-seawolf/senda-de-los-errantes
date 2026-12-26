@@ -58,14 +58,27 @@
     if(!grp.userData.zf){ grp.userData.zf=true; try{ const n=dezf(grp); grp.userData.zfN=n; console.info('Caras despegadas: '+n); }catch(e){ console.warn('dezf',e); } }
     if(G.keep&&!grp.userData.merged){ grp.userData.merged=true; try{ const r=merge(grp,G.keep()); console.info('Fusionadas '+r[0]+' piezas en '+r[1]+' mallas'); }catch(e){ console.warn('fusión',e); } }
     grp.updateMatrixWorld(true); grp.traverse(o=>{ if(!o.isMesh) return; const g=o.geometry; if(!g.boundingSphere) g.computeBoundingSphere(); const sp=g.boundingSphere.clone().applyMatrix4(o.matrixWorld); items.push({o,c:sp.center,r:sp.radius,f:true,big:o.isInstancedMesh||o.userData.merged||(sp.radius>2.5&&!o.userData.menuda)}); }); } // las instancias (repartidas por toda la escena) y lo grande (paredes, suelos, casco) siempre se dibuja
-  function cull(){ const R=Q==='alta'?40:22, p=cam.getWorldPosition(new THREE.Vector3());
+  let ligero=false; /* primer escalón: alta sin resplandor, a resolución 1 y con menos distancia para lo menudo */
+  function cull(){ const R=Q==='alta'?(ligero?28:40):22, p=cam.getWorldPosition(new THREE.Vector3());
     items.forEach(it=>{ const near=it.big||p.distanceTo(it.c)-it.r<R; if(near!==it.f){ it.f=near; it.o.layers.set(near?0:1); } }); }
   function uncullAll(){ items.forEach(it=>{ if(!it.f){ it.f=true; it.o.layers.set(0); } }); }
-  function apply(){ ren.setPixelRatio(Math.min(devicePixelRatio,Q==='alta'?2:1)); dispatchEvent(new Event('resize')); lightsOn(Q==='alta');
+  function apply(){ ren.setPixelRatio(Math.min(devicePixelRatio,Q==='alta'&&!ligero?2:1)); dispatchEvent(new Event('resize')); lightsOn(Q==='alta');
     const b=$('bq'); if(b){ b.textContent='Calidad: '+Q; b.setAttribute('aria-pressed',String(Q==='alta')); } try{ dispatchEvent(new CustomEvent('teseo-calidad',{detail:Q})); }catch(e){} }
+  /* PREPARAR LA CALIDAD BAJA: three.js escribe en cada sombreador el número de luces y la salida de color, así que al bajar se recompilaba todo en un
+     solo fotograma. Aquí se compilan antes, unos pocos por fotograma, en una escena aparte con las luces que quedarán; al cambiar ya están hechos. */
+  let preparando=false;
+  function preparar(fin){ if(preparando) return; preparando=true; const mini=new THREE.Scene(), grp=G.grp(), LU=window.SENDA_LUCES; let np=0; mini.fog=scene.fog; mini.environment=scene.environment;
+    const enGrp=o=>{ while(o){ if(o===grp) return true; o=o.parent; } return false; };
+    scene.traverseVisible(o=>{ if(!o.isLight) return; if(o.isPointLight){ if(LU&&LU.NB){ return; } if(!o.layers.test(cam.layers)||(enGrp(o)&&!o.userData.clave&&!o.userData.qOff)||o.userData.qOff) return; np++; return; } if(o.layers.test(cam.layers)) mini.add(o.clone(false)); });
+    if(LU&&LU.NB) np=LU.NB; for(let i=0;i<np;i++) mini.add(new THREE.PointLight(0,0,1,1)); mini.children.forEach(l=>l.layers.set(0));
+    const vis=new Set(), L=[]; scene.traverse(o=>{ if(!(o.isMesh||o.isPoints||o.isLine||o.isSprite)||!o.material||!o.geometry) return; (Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{ if(!m||!m.visible) return; const k=m.uuid+(o.isSkinnedMesh?'s'+o.skeleton.bones.length:'')+(o.isInstancedMesh?'i'+!!o.instanceColor:''); if(vis.has(k)) return; vis.add(k); L.push([o,m]); }); });
+    const una=([o,m])=>{ const c=m.clone(); c.onBeforeCompile=m.onBeforeCompile; c.customProgramCacheKey=m.customProgramCacheKey; let q; if(o.isSkinnedMesh){ q=new THREE.SkinnedMesh(o.geometry,c); q.skeleton=o.skeleton; q.bindMatrix=o.bindMatrix; } else if(o.isInstancedMesh){ q=new THREE.InstancedMesh(o.geometry,c,1); if(o.instanceColor) q.instanceColor=o.instanceColor; } else q=o.isSprite?new THREE.Sprite(c):o.isPoints?new THREE.Points(o.geometry,c):o.isLineSegments?new THREE.LineSegments(o.geometry,c):o.isLine?new THREE.Line(o.geometry,c):new THREE.Mesh(o.geometry,c); q.receiveShadow=o.receiveShadow; q.frustumCulled=false; return q; };
+    const hechos=[], paso=()=>{ const t0=performance.now(); const n0=ren.info.programs.length; while(L.length&&performance.now()-t0<5&&ren.info.programs.length===n0){ try{ const q=una(L.pop()); mini.add(q); ren.compile(mini,cam); mini.remove(q); hechos.push(q.material); }catch(e){} }
+      if(L.length) return requestAnimationFrame(paso); preparando=false; fin(); setTimeout(()=>hechos.forEach(m=>m.dispose()),4000); }; requestAnimationFrame(paso); }
+  const aBaja=msg=>preparar(()=>{ Q='baja'; ligero=false; apply(); if(msg) toast(msg); });
   // botón en el menú, junto a «Por fuera»
-  const be=$('bext'); if(be&&!$('bq')){ const b=document.createElement('button'); b.id='bq'; b.type='button'; be.parentNode.appendChild(b);
-    b.addEventListener('click',()=>{ Q=Q==='alta'?'baja':'alta'; auto=false; try{ localStorage.setItem(KEY,Q); }catch(e){} apply(); toast(Q==='alta'?'Calidad alta: más luces y más distancia de dibujo':'Calidad baja: más fluido en móviles modestos'); }); }
+  const be=$('bext')||$('bamb'); if(be&&!$('bq')){ const b=document.createElement('button'); b.id='bq'; b.type='button'; be.parentNode.appendChild(b);
+    b.addEventListener('click',()=>{ if(preparando) return; auto=false; ligero=false; if(window.SENDA_PINTA) SENDA_PINTA.ligero=false; const N=Q==='alta'?'baja':'alta'; try{ localStorage.setItem(KEY,N); }catch(e){} if(N==='baja'){ toast('Preparando la calidad baja…'); aBaja('Calidad baja: más fluido en móviles modestos'); } else { Q=N; apply(); toast('Calidad alta: más luces y más distancia de dibujo'); } }); }
   function toast(t){ let d=$('qtoast'); if(!d){ d=document.createElement('div'); d.id='qtoast'; d.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:60;background:rgba(14,18,22,.88);color:#f0e6d2;padding:8px 14px;border-radius:10px;font:600 13px Inter,system-ui,sans-serif;pointer-events:none;transition:opacity .4s'; document.body.appendChild(d); }
     d.textContent=t; d.style.opacity=1; clearTimeout(d._t); d._t=setTimeout(()=>d.style.opacity=0,3200); }
   // medir la fluidez: de 3 a 8 s tras empezar a moverse por la nave
@@ -74,7 +87,7 @@
     if(G.grp()!==lastG){ lastG=G.grp(); scan(); lightsOn(Q==='alta'); }
     const out=on('EXT')||on('FLY')||on('TURM'), st=$('start'), waiting=st&&!st.hidden&&getComputedStyle(st).display!=='none';
     if(out) uncullAll(); else if((tAcc+=dt)>0.25){ tAcc=0; cull(); if(Q==='baja') lightsOn(false); }
-    if(auto&&!measured&&!waiting&&!out&&!document.hidden){ ft+=dt; if(ft>3){ fr++; if(ft>8){ measured=true; const fps=fr/(ft-3); if(fps<30&&Q==='alta'){ Q='baja'; apply(); toast('Iba a '+Math.round(fps)+' imágenes por segundo: paso a calidad baja (puedes cambiarlo en el menú)'); } } } }
+    if(auto&&!measured&&!waiting&&!out&&!document.hidden){ ft+=dt; if(ft>3){ fr++; if(ft>8){ measured=true; const fps=fr/(ft-3); if(fps<30&&Q==='alta'){ if(!ligero){ /* primero, lo que no obliga a recompilar; si no basta, la calidad baja */ ligero=true; if(window.SENDA_PINTA) SENDA_PINTA.ligero=true; ren.setPixelRatio(1); dispatchEvent(new Event('resize')); fr=0; ft=0; measured=false; } else aBaja('Iba a '+Math.round(fps)+' imágenes por segundo: paso a calidad baja (puedes cambiarlo en el menú)'); } } } }
     requestAnimationFrame(tick); }
   apply(); requestAnimationFrame(tick);
   if('serviceWorker' in navigator&&location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
