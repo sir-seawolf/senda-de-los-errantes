@@ -130,7 +130,7 @@
       G.children.forEach(c=>{ if(!(o.conservar&&o.conservar.includes(c))) c.visible=false; }); /* conservar: piezas propias que siguen (linterna, luces) */ const piv=new THREE.Group(); piv.rotation.y=o.frente==='-z'?0:Math.PI; if(o.dy) piv.position.y=o.dy; if(o.dz) piv.position.z=o.dz; piv.add(m); G.add(piv);
       const mixer=new THREE.AnimationMixer(m), acc={}; (g.animations||[]).forEach(cl=>acc[cl.name]=mixer.clipAction(cl));
       const d={m,mixer,acc,ojos,paneles,actual:null}; G.userData.modelo=d; d.bst=anclajes(m); vivos.push(d); bucle();
-      if(paneles&&o.paneles===false) paneles.visible=false; if(o.skin) skin(G,o.skin); anim(G,o.anim||'idle'); if(o.ojos!=null) verOjos(G,o.ojos);  }
+      if(paneles&&o.paneles===false) paneles.visible=false; if(o.skin) skin(G,o.skin); anim(G,o.anim||'idle'); mixer.update(0); if(o.ojos!=null) verOjos(G,o.ojos);  }
   /* COLA DE FIGURAS: poner() no bloquea. Se descargan hasta 3 modelos a la vez y se monta una figura por turno (o las que quepan en 5 ms), siempre la más
      urgente: primero las visibles y cercanas, luego las que quedan a la espalda y al final las ocultas (escenas de capítulo, gente en su casa). La urgencia
      se recalcula en cada turno, así que si el jugador se mueve o una escena empieza, cambian de orden. La promesa se cumple con todas sus figuras puestas. */
@@ -188,7 +188,7 @@
   function deLib(d,n){ if(!LIB||!LIB[n]) return null; let rs=1; d.m.traverse(k=>{ if(k.userData&&k.userData.senda&&k.userData.senda.rigScale) rs=k.userData.senda.rigScale; });
     const c=LIB[n].clone(); if(rs!==1) c.tracks.forEach(t=>{ if(/\.position$/.test(t.name)) for(let i=0;i<t.values.length;i++) t.values[i]*=rs; }); return d.acc[n]=d.mixer.clipAction(c); }
   function anim(G,n,o){ if(n==='Walk_Loop'&&G&&G.userData.cojea) n='Walk_Limp_Loop'; /* el Hacedor cojea de la pierna izquierda */ const d=G&&G.userData.modelo; if(!d||d.actual===n) return; const a=d.acc[n]||deLib(d,n)||d.acc.idle; if(!a) return; if(UNAVEZ.test(n)){ a.setLoop(THREE.LoopOnce,1); a.clampWhenFinished=true; } a.paused=false;
-    if(o&&o.congelar!=null){ d.actual=null; Object.values(d.acc).forEach(x=>x!==a&&x.stop()); a.reset().play(); a.time=o.congelar<0?Math.max(0,a.getClip().duration+o.congelar):o.congelar; a.paused=true; d.actual=n; return; } /* congelado en un fotograma (p. ej. Kais tumbada en la camilla) */ const prev=d.actual&&d.acc[d.actual]; a.reset().fadeIn(0.25).play(); if(prev&&prev!==a) prev.fadeOut(0.25); d.actual=n; }
+    if(o&&o.congelar!=null){ d.actual=null; Object.values(d.acc).forEach(x=>x!==a&&x.stop()); a.reset().play(); a.time=o.congelar<0?Math.max(0,a.getClip().duration+o.congelar):o.congelar; a.paused=true; d.actual=n; return; } /* congelado en un fotograma (p. ej. Kais tumbada en la camilla) */ const prev=d.actual&&d.acc[d.actual]; if(prev&&prev!==a){ a.reset().fadeIn(0.25).play(); prev.fadeOut(0.25); } else { Object.values(d.acc).forEach(x=>x!==a&&x.stop()); a.reset().stopFading().setEffectiveWeight(1).play(); } /* sin postura anterior se entra de golpe: fundir desde nada enseñaba los brazos en cruz */ d.actual=n; }
   function verOjos(G,on){ const d=G&&G.userData.modelo; if(!d) return; d.ojos.forEach(mt=>{ if(mt.emissive){ mt.emissive.set(on?0x7fe3ff:0x000000); mt.emissiveIntensity=on?1.6:0; } }); }
   // skins (cuerpos base cuerpo_hombre/cuerpo_mujer): una imagen JPG/WebP con la plantilla de modelos/skins/plantilla_uv.png
   // sustituye la textura del material «cuerpo_skin». Un material por skin, compartido por todas las figuras que la llevan.

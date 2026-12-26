@@ -481,14 +481,14 @@ const LUIS=robogato(0,0,0,0); LUIS.visible=false; const NAD2=person(0,0,0,{body:
 const KAISF=person(0,0,0,{s:0.72,body:0x5a6068,skin:0xd8d8dc,hair:0xd8dde4,eyes:0x7fe3ff}); KAISF.visible=false;
 // el furgón blindado y los agentes
 const VAN=new THREE.Group(); dyn.add(VAN); { const a=(ge,m,px,py,pz)=>{ const q=new THREE.Mesh(ge,m); q.position.set(px,py,pz); VAN.add(q); return q; };
-  a(B(5,2.4,2.4),cm(0x2a3442),0,1.6,0); a(B(1.6,1.8,2.3),cm(0x2a3442),3.2,1.3,0); a(B(0.9,0.7,2.32),M.dark,3.6,1.7,0); a(B(5.02,0.25,2.42),bm(0x2a5aff),0,2.2,0);
+  /* caja hueca: suelo, techo, costados, mamparo y dos bancos; atrás, las puertas */ const ch=cm(0x2a3442); a(B(5,0.06,2.4),ch,0,0.43,0); a(B(5,0.06,2.4),ch,0,2.77,0); [1.17,-1.17].forEach(z=>{ a(B(5,2.4,0.06),ch,0,1.6,z); a(B(3.6,0.08,0.4),M.dark,-0.6,0.86,z*0.8); a(B(3.6,0.4,0.05),M.dark,-0.6,0.64,z*0.66); }); a(B(0.06,2.4,2.4),ch,2.47,1.6,0); a(B(0.9,0.03,0.12),lz(0xdfe8ff),-0.6,2.72,0); a(B(1.6,1.8,2.3),cm(0x2a3442),3.2,1.3,0); a(B(0.9,0.7,2.32),M.dark,3.6,1.7,0); [1.205,-1.205].forEach(z=>a(B(5.02,0.25,0.02),bm(0x2a5aff),0,2.2,z));
   [[-1.6,1.2],[1.6,1.2],[-1.6,-1.2],[1.6,-1.2],[3.2,1.2],[3.2,-1.2]].forEach(([x,z])=>{ const w=new THREE.Mesh(C(0.42,0.42,0.3,12),M.dark); w.rotation.x=Math.PI/2; w.position.set(x,0.42,z); VAN.add(w); });
   [[4.05,0.8],[4.05,-0.8]].forEach(([x,z])=>a(B(0.04,0.2,0.4),lz(0xfff0d0),x,1.0,z)); const lb=a(B(0.5,0.15,0.3),M.red,2.8,2.3,0); VAN.userData.lb=lb;
   const dL=new THREE.Group(); dL.position.set(-2.51,1.6,1.15); VAN.add(dL); const dR=new THREE.Group(); dR.position.set(-2.51,1.6,-1.15); VAN.add(dR);
   [dL,dR].forEach((d,i)=>{ const q=new THREE.Mesh(B(0.06,2.2,1.14),cm(0x223040)); q.position.z=i?0.57:-0.57; d.add(q); }); VAN.userData.doors=[dL,dR];
-  const lock=a(B(0.08,0.3,0.3),M.green,-2.56,1.6,0); VAN.userData.lock=lock; }
-const GUARD=person(0,0,0,{sit:true,body:0x1a2a4a,skin:0xc8a890,eyes:0x222222,visor:true},VAN); GUARD.position.set(-1.6,0.4,0.7); GUARD.rotation.y=Math.PI;
-const MIGV=person(0,0,0,{sit:true,body:0x4a5a6a,skin:0xd8b494,hair:0x3a2a1a,eyes:0x2a2a2a},VAN); MIGV.position.set(-1.4,0.4,-0.7); MIGV.rotation.y=0; { const cuff=new THREE.Mesh(B(0.3,0.08,0.12),M.cyan); cuff.position.set(0,0.75,-0.25); MIGV.add(cuff); }
+  const lock=a(B(0.08,0.3,0.3),M.green,-2.56,1.6,0); dR.add(lock); lock.position.set(-0.05,0,1.0); /* va en la hoja y se abre con ella */ VAN.userData.lock=lock; }
+const GUARD=person(0,0,0,{sit:true,body:0x1a2a4a,skin:0xc8a890,eyes:0x222222,visor:true},VAN); GUARD.position.set(-1.6,0.46,0.7); GUARD.rotation.y=0; /* cada uno en su banco, frente a frente */
+const MIGV=person(0,0,0,{sit:true,body:0x4a5a6a,skin:0xd8b494,hair:0x3a2a1a,eyes:0x2a2a2a},VAN); MIGV.position.set(-1.4,0.46,-0.7); MIGV.rotation.y=Math.PI; { const cuff=new THREE.Mesh(B(0.3,0.08,0.12),M.cyan); cuff.position.set(0,0.63,-0.1); MIGV.add(cuff); MIGV.userData.cuff=cuff; }
 const AGENTS=[0,1,2,3].map(i=>{ const g=person(0,0,0,{body:0x1a2a4a,skin:0xc8a890,eyes:0x222222,visor:true}); g.visible=false; return g; });
 // lluvia
 const rainN=2200, rainG=new THREE.BufferGeometry(), rp=new Float32Array(rainN*6); for(let i=0;i<rainN;i++){ const x=Math.random()*50-25, y=Math.random()*22, z=Math.random()*50-25; rp.set([x,y,z,x+0.04,y-0.55,z],i*6); }
@@ -601,7 +601,7 @@ function setObj(){ const T={1:['Dibuja runas de explosión en el azúcar y escó
   obj(T[EP][ST]); }
 function startEp(n){ TRAIL.length=0; EP=n; ST=0; UNDER=false; setHora(HORA); ROOFED=false; VIT=100; holdT=0; SMOKE.pts.visible=false; alarm.style.opacity='0';
   RUNES.forEach(r=>{ r.set=false; r.boom=false; r.gl.material.opacity=0; r.lid.position.set(0,1.24,0); r.lid.rotation.set(0,0,0); r.lv=null; });
-  VAN.visible=false; VAN.position.set(-20,0,34); VAN.userData.doors.forEach(d=>d.rotation.y=0); VAN.userData.lock.material=M.green; GUARD.rotation.set(0,Math.PI,0); GUARD.position.set(-1.6,0.4,0.7); MIGV.visible=true; vanT=0;
+  VAN.visible=false; VAN.position.set(-20,0,34); VAN.userData.doors.forEach(d=>d.rotation.y=0); VAN.userData.lock.material=M.green; GUARD.rotation.set(0,0,0); GUARD.position.set(-1.6,0.46,0.7); MIGV.visible=true; vanT=0;
   AGENTS.forEach(a=>a.visible=false); ILLU.visible=false; [MIGUEL,ISTHAR,LUIS,NAD2,KAISF].forEach(f=>f.visible=false); LUISU.visible=false; KAIS.visible=true; KAIS.position.set(UG.x+6.0,0,UG.z+21.2); KAIS.rotation.set(0,Math.PI/2+0.4,0); KAIS.eyesM.color.set(0x1a2a33); if(window.SENDA_MODELO){ SENDA_MODELO.ojos(KAIS,false); SENDA_MODELO.anim(KAIS,'idle'); }
   PARTS.forEach(p=>{ p.taken=false; p.m.visible=true; }); NADINE.visible=n===1; CAP.visible=false;
   if(n===1){ px=6; pz=33; yaw=-Math.PI/2; say('Lluvia fina en los niveles medios de Oasis. Desde el ventanal del bar acabas de ver a Miguel esposado en un furgón. Tienes azúcar en los bolsillos y la tinta rúnica de Totovía.'); }
@@ -622,10 +622,10 @@ function ui(){ const z=zoneAt(px,pz), name=z?z[0]:'Oasis'; if(name!==lastZ){ las
         say(['Un estallido como una mascletà: el contenedor salta y llueve basura. El furgón frena en seco.','La segunda, al otro lado de la calle. Los agentes no saben si es un ataque o un disturbio.','La tercera, más adelante. Saltan las alarmas; los carteles parpadean.','',''][n-1]||'La cuarta y la quinta, casi a la vez: el eco rebota entre las torres. Los agentes salen con las armas en la mano.');
         if(n===5){ ST=4; AGENTS.forEach((a,i)=>{ a.visible=true; a.position.set(VAN.position.x+(i<2?3:-1),0,VAN.position.z+(i%2?1.8:-1.8)); }); chase=0; setTimeout(()=>{ ILLU.visible=true; ILLU.position.set(80.8,0,30); say('Y entonces ves a Luis: con la máscara de ilusión es Miguel, idéntico, corriendo con torpeza fingida. «¡Ahí! ¡El prisionero ha escapado!» Los cuatro agentes van tras él.'); chase=1; },1500); }
         setObj(); }; }
-    else if(ST===4&&!ROOFED&&Math.hypot(px-(VAN.position.x-3),pz-34)<1.8&&chase>=2){ txt='Poner la última runa en el cierre'; act=()=>{ VIT-=16; boom(VAN.position.x-2.6,0.4,34); VAN.userData.lock.material=M.red; VAN.userData.doors[0].rotation.y=-1.7; VAN.userData.doors[1].rotation.y=1.7; ST=5; window.SFX&&SFX('hatch');
+    else if(ST===4&&!ROOFED&&Math.hypot(px-(VAN.position.x-3),pz-34)<1.8&&chase>=2){ txt='Poner la última runa en el cierre'; act=()=>{ VIT-=16; boom(VAN.position.x-2.6,0.4,34); VAN.userData.lock.material=M.red; VAN.userData.doors[0].rotation.y=1.7; VAN.userData.doors[1].rotation.y=-1.7; ST=5; window.SFX&&SFX('hatch');
         say('Una explosión pequeña y precisa: huele a plástico quemado. Dentro, un guardia aturdido… y Miguel, esposado al asiento. «¿Papá?»'); setObj(); }; }
     else if(ST===4&&!ROOFED&&Math.hypot(px-(VAN.position.x-3),pz-34)<1.8){ txt='Esperar a que se alejen'; act=()=>say('Todavía no: los agentes están junto al furgón.'); }
-    else if(ST===5&&Math.hypot(px-(VAN.position.x-3),pz-34)<2.2){ txt='«Lo siento»: golpe en el cuello'; act=()=>{ GUARD.rotation.set(0,Math.PI,1.3); GUARD.position.y=0.25; MIGV.visible=false; MIGUEL.visible=true; MIGUEL.position.set(VAN.position.x-3.5,0,33); window.SFX&&SFX('hit'); ST=6; VIT=Math.max(VIT,8);
+    else if(ST===5&&Math.hypot(px-(VAN.position.x-3),pz-34)<2.2){ txt='«Lo siento»: golpe en el cuello'; act=()=>{ GUARD.rotation.set(0,0,-1.3); GUARD.position.y=0.68; MIGV.visible=false; MIGUEL.visible=true; MIGUEL.position.set(VAN.position.x-3.5,0,33); window.SFX&&SFX('hit'); ST=6; VIT=Math.max(VIT,8);
         say('Con la base de la palma, en el punto exacto. El disruptor de Luis hace saltar los grilletes. «Agacha la cabeza. Corre.»'); setObj(); }; }
     else if(ST===6&&px>28&&px<34&&pz>45){ txt='Bajar a los niveles bajos'; act=()=>{ ST=7; setObj(); emit('mision','rescate',{resultado:'cumplida'}); blackout('Los agentes descubren el engaño, pero Luis e Isthar los entretienen casi una hora. Esa noche, Nadine os da refugio en su casa: té de especias, lluvia en la ventana, y nadie hace preguntas.',5200,()=>startEp(2)); }; }
     else if(inBar()&&Math.hypot(px-26,pz-17.9)<1.6){ txt='Hablar con Crix'; act=()=>say(ST<4?'Crix: «Otra vez. Otra maldita vez esos cabrones detienen a alguien. Cinco desaparecidos en dos semanas… y aparecen sin implantes.»':'Crix te mira con su ojo biónico. No dice nada. Es más que suficiente.'); }
@@ -693,7 +693,7 @@ function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt; i
   if(EP===1&&ST>=2&&VAN.visible){ if(ST===2){ vanT+=dt; const x=Math.min(60,-20+vanT*9); VAN.position.x=x; if(x>=60){ ST=3; setObj(); say('El furgón blindado aparece veinte minutos después, con esa arrogancia de los vehículos oficiales. Respira hondo.'); } }
     VAN.userData.lb.material=(t0*4|0)%2?M.red:bm(0x2a5aff); }
   // la persecución: Luis-como-Miguel huye hacia el callejón entre torres y los agentes lo siguen
-  if(chase===1){ ILLU.visible=true; const tgt=[[81,30],[81,14],[81,-6]]; const step=(o,sp)=>{ o.k=o.k||0; const t=tgt[o.k]; const dx=t[0]-o.position.x, dz=t[1]-o.position.z, d=Math.hypot(dx,dz); if(d<0.5){ if(o.k<tgt.length-1) o.k++; return d; } o.position.x+=dx/d*sp*dt; o.position.z+=dz/d*sp*dt; o.rotation.y=Math.atan2(-dx,-dz); o.children[1]&&(o.children[1].rotation.x=Math.sin(t0*12)*0.5); return 99; };
+  if(chase===1){ ILLU.visible=true; const tgt=[[81,30],[81,14],[81,-6]]; const step=(o,sp)=>{ window.SENDA_MODELO&&SENDA_MODELO.anim(o,'Jog_Fwd_Loop'); o.k=o.k||0; const t=tgt[o.k]; const dx=t[0]-o.position.x, dz=t[1]-o.position.z, d=Math.hypot(dx,dz); if(d<0.5){ if(o.k<tgt.length-1) o.k++; return d; } o.position.x+=dx/d*sp*dt; o.position.z+=dz/d*sp*dt; o.rotation.y=Math.atan2(-dx,-dz); o.children[1]&&(o.children[1].rotation.x=Math.sin(t0*12)*0.5); return 99; };
     step(ILLU,4.6); ILLU.visible=Math.random()>0.05; let gone=0; AGENTS.forEach((a,i)=>{ step(a,4.2-i*0.2); if(a.position.z<0) gone++; }); if(ILLU.position.z<0) ILLU.visible=false; if(gone>=4){ chase=2; AGENTS.forEach(a=>a.visible=false); say('La calle queda vacía. La ilusión durará una hora como mucho: muévete.'); } }
   // contenedores reventados: la tapa vuela
   RUNES.forEach(r=>{ if(r.lv){ r.lv[1]-=18*dt; r.lid.visible=true; r.lid.position.x+=r.lv[0]*dt; r.lid.position.y+=r.lv[1]*dt; r.lid.position.z+=r.lv[2]*dt; r.lid.rotation.x+=dt*6; if(r.lid.position.y<0.05){ r.lid.position.y=0.05; r.lv=null; r.lid.rotation.x=1.57; } } });
@@ -714,8 +714,14 @@ function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt; i
 addEventListener('load',()=>{ if(!window.SENDA_PROPS) return; const put=(n,x,y,z,ry)=>SENDA_PROPS.poner('oasis',n,x,y+ACERA(x,z),z,ry,{par:grp,solido:y<0.1?obst:null}); /* y: sobre lo que pisa (calzada o acera) */
   [['caja_lona_larga',19,0,27.55,0],['caja',18.95,0.95,27.6,0.1],['caja_larga',37.6,0,27.55,0],['caja_lona',37.9,0.9,27.6,-0.1],['caja_lona_larga',81,0,27.55,0],['bidon_cerrado',80.6,0.95,27.6,0],
    ['bidon',60.6,0,40.7,0.4],['bidon_abierto',86.4,0,27.45,0],['bidon',91,0,27.5,-0.3],['caja',2.6,0,29.0,0.2],['bidon',2.5,0,30.4,0],['caja_lona',97.3,0,39.2,-0.2],['bidon_cerrado',97.4,0,38.4,0],['caja_municion',97.3,1.0,39.2,0.5]].forEach(a=>put(...a)); });
-addEventListener('load',()=>{ if(!window.SENDA_MODELO) return; SENDA_MODELO.poner('modelos/kais.glb',[KAIS],{altura:1.38,paneles:true,ojos:false,anim:'idle'}); SENDA_MODELO.poner('modelos/kais.glb',[KAISF],{altura:1.38,paneles:true,ojos:true,anim:'idle'}); }); requestAnimationFrame(loop); if(window.llegada) llegada();
-window.SENDA={estetica:()=>({
+addEventListener('load',()=>{ if(!window.SENDA_MODELO) return; SENDA_MODELO.poner('modelos/kais.glb',[KAIS],{altura:1.38,paneles:true,ojos:false,anim:'idle'}); SENDA_MODELO.poner('modelos/kais.glb',[KAISF],{altura:1.38,paneles:true,ojos:true,anim:'idle'});
+  /* los personajes con nombre y los agentes llevan su modelo, el mismo de las escenas; la figura de piezas queda solo si el archivo falla */
+  const M=SENDA_MODELO, pon=(url,L,o)=>M.poner(url,L,o).then(ok=>ok&&L), une=L=>L&&L.forEach(M.unir);
+  pon('modelos/miguel_jr.glb',[MIGUEL,ILLU],{altura:1.79}).then(une); pon('modelos/miguel_jr.glb',[MIGV],{altura:1.79,anim:'sit',conservar:[MIGV.userData.cuff]}).then(une);
+  pon('modelos/isthar.glb',[ISTHAR],{altura:1.67}).then(une); pon('modelos/robogato.glb',[LUIS,LUISU],{altura:1.15});
+  pon('modelos/nadine.glb',[NAD2],{altura:1.724}).then(L=>{ if(!L) return; const a=NAD2.getObjectByName('arma'); if(a) a.visible=false; une(L); });
+  M.biblioteca('modelos/anim_teseo.glb').then(()=>Promise.all([pon('modelos/soldado_prueba.glb',AGENTS,{altura:1.85}),pon('modelos/soldado_prueba.glb',[GUARD],{altura:1.85,anim:'Sitting_Idle_Loop',dy:-0.17,dz:0.1})])).then(R=>{ const L=R.filter(Boolean).flat(); L.forEach(g=>M.tinte(g,{uniforme:0x1c1e22,blindaje:0x26282c,ojos:{color:0xffb648,emissive:0xffa020}})); une(L); }); }); requestAnimationFrame(loop); if(window.llegada) llegada();
+window.SENDA={reparto:{MIGUEL,ILLU,ISTHAR,LUIS,NAD2,KAISF,VAN,GUARD,MIGV,AGENTS},estetica:()=>({
   // Oasis (DLC Oasis §12–13): neón difuminado por niebla y lluvia fina; niveles bajos con niebla, humedad y generadores
   entorno:{base:0x0a0812,mate:0.25,brillante:1.4,paneles:[[0xff5ab4,3,-8,3,-6,6,1.2],[0x5fe0ff,3,8,4,5,5,1],[0xffb648,2.2,0,2,9,8,2],[0x6a4ac8,1.2,0,9,0,14,14],[0x7dff9a,1.5,-9,1.5,6,3,0.8]]},
   brillo:{fuerza:0.85,radio:0.45,umbral:0.86},
@@ -870,7 +876,7 @@ window.SENDA={estetica:()=>({
     HACEDOR.visible=false; NADINE.visible=false; /* los del bar (vida.js) ceden su sitio a los del capítulo */
     bajo(!!p.under); APT.visible=!!p.apt; if(p.apt){ APT.userData.lamp.intensity=p.oscuro?0.35:p.dia?0.8:1.2; APT.userData.lamp.color.set(p.dia?0xfff0d8:0xffb070); }
     TRK.visible=!!p.camion; if(p.camion) TRK.position.set(TRK0[0],0,TRK0[1]);
-    if(p.van){ VAN.visible=true; VAN.position.set(p.van[0],0,p.van[1]); const ab=!!p.abierto; VAN.userData.doors[0].rotation.y=ab?-1.7:0; VAN.userData.doors[1].rotation.y=ab?1.7:0; VAN.userData.lock.material=ab?M.red:M.green; }
+    if(p.van){ VAN.visible=true; VAN.position.set(p.van[0],0,p.van[1]); const ab=!!p.abierto; VAN.userData.doors[0].rotation.y=ab?1.7:0; VAN.userData.doors[1].rotation.y=ab?-1.7:0; VAN.userData.lock.material=ab?M.red:M.green; }
     if(p.runas){ tocado.runas=true; runasFuera(); p._b=0; } p._ag=0; p._cap=0; p._humo=0;
     if(p.kais){ tocado.kais=true; KAIS.rotation.set(0,-Math.PI/2,0); KAIS.position.set(UG.camilla.x-0.35,UG.camilla.y+0.04,UG.camilla.z); KAIS.eyesM&&KAIS.eyesM.color.set(0x7fe3ff); if(window.SENDA_MODELO&&KAIS.userData.modelo){ SENDA_MODELO.ojos(KAIS,true); SENDA_MODELO.anim(KAIS,'despertar',{congelar:0}); } }
     if(p.humo===0){ SMOKE.pts.visible=true; } if(p.alarma) alarm.style.opacity='0.3';

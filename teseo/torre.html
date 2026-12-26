@@ -180,7 +180,9 @@ const CAS={x0:-5,x1:2,z0:-7.6,z1:-2.6};
   // macetas, mesa con sillas, cuerdas de luces, depósito de agua, ropa tendida
   SEED=61; for(let i=0;i<14;i++){ const x=-11+rnd()*22, z=rnd()<0.5?8.4+rnd()*0.6:-1+rnd()*2; if(x>-6&&x<3&&z<0) continue; add(C(0.22,0.17,0.35,10),M.pot,x,y+0.18,z); add(new THREE.IcosahedronGeometry(0.28+rnd()*0.2,0),M.leaf,x,y+0.55,z); }
   box(4.2,3.2,6.2,4.4,y+0.72,y+0.78,M.wood); [[4.3,3.3],[6.1,3.3],[4.3,4.3],[6.1,4.3]].forEach(([x,z])=>add(C(0.03,0.03,0.72,5),M.metal,x,y+0.36,z)); solid(4.2,3.2,6.2,4.4,y,y+0.78);
-  [[3.6,3.8],[6.8,3.8],[5.2,5.0]].forEach(([x,z])=>{ add(B(0.45,0.05,0.45),M.wood,x,y+0.45,z); add(B(0.45,0.45,0.05),M.wood,x,y+0.68,z+(z>4.4?0.22:0)); });
+  // sillas con patas y el respaldo detrás de quien se sienta: [x, z, hacia dónde queda el respaldo]; la última, la de Isthar ante su consola
+  [[3.6,3.8,-1,0],[6.8,3.8,1,0],[5.2,5.0,0,1],[-2.6,-6.0,0,1]].forEach(([x,z,ax,az])=>{ box(x-0.22,z-0.22,x+0.22,z+0.22,y+0.42,y+0.47,M.wood); [-1,1].forEach(a=>[-1,1].forEach(b=>box(x+a*0.19-0.02,z+b*0.19-0.02,x+a*0.19+0.02,z+b*0.19+0.02,y,y+0.42,M.metal)));
+    const bx=x+ax*0.2, bz=z+az*0.2; box(bx-(ax?0.02:0.22),bz-(az?0.02:0.22),bx+(ax?0.02:0.22),bz+(az?0.02:0.22),y+0.5,y+0.95,M.wood); });
   add(C(0.08,0.06,0.1,8),cm(0xe8e0d0),4.6,y+0.83,3.6); add(C(0.08,0.06,0.1,8),cm(0x8a3a2a),5.8,y+0.83,4.0);
   box(8,-6.5,10.4,-4.1,y,y+2.2,S(0x6a7a8a,0.6,0.5)); solid(8,-6.5,10.4,-4.1,y,y+2.2);
   const bulbs=[]; for(let k=0;k<12;k++){ const x=-10+k*1.9; add(new THREE.SphereGeometry(0.06,6,4),M.warm,x,y+2.6+Math.sin(k*0.5)*0.2,7.6); } box(-10,7.58,11,7.62,y+2.75,y+2.77,M.dark);
@@ -401,11 +403,15 @@ const PEOPLE={
   luis:robogato(3.4,YR,3.6,-Math.PI/2),
   kais:person(6.8,YR,3.8,Math.PI/2,{sit:true,s:0.72,body:0x5a6068,skin:0xd8d8dc,hair:0xd8dde4,eyes:0x7fe3ff,glow:true}),
   nadine:person(-6.5,2*H,8.7,Math.PI*0.9,{body:0x6a2e22,skin:0xd8b898,hair:0x1e1a1a,long:true,ears:true,tail:true,eyes:0xffd23a,glow:true}),
-  miguel:person(25.2,0,13.6,-0.6,{body:0x4a5a6a,skin:0xd8b494,hair:0x3a2a1a,eyes:0x2a2a2a}),
-  sara:person(-9.5,0,15.5,Math.PI*0.2,{body:0x3a3c40,skin:0xd8b898,hair:0x6a4a2a,long:true,eyes:0x2a2a2a}),
-  marcus:person(-10.6,0,16.3,Math.PI*0.35,{body:0x2a2c30,skin:0xc8a080,hair:0x2a2a2a,eyes:0x2a2a2a}),
-  samuel:person(-8.4,0,16.4,-Math.PI*0.1,{body:0x3a3a34,skin:0xd8b898,hair:0x6a4a2a,eyes:0x2a2a2a}) };
-// (los vecinos del mercado viven ahora en vida.js: ver MERCADO)
+  miguel:person(24.9,0,13.0,1.5,{body:0x4a5a6a,skin:0xd8b494,hair:0x3a2a1a,eyes:0x2a2a2a}),
+  sara:person(-9.5,0,15.5,Math.PI,{body:0x3a3c40,skin:0xd8b898,hair:0x6a4a2a,long:true,eyes:0x2a2a2a}),
+  marcus:person(-10.6,0,16.3,-1.3,{body:0x2a2c30,skin:0xc8a080,hair:0x2a2a2a,eyes:0x2a2a2a}),
+  samuel:person(-8.4,0,16.4,1.22,{body:0x3a3a34,skin:0xd8b898,hair:0x6a4a2a,eyes:0x2a2a2a}) };
+/* cada uno con su modelo, el mismo de las escenas de los capítulos 10 y 11; la figura de piezas queda solo si el archivo falla */
+const PAISANO={marcus:{piel:0xc8a080,ropa:0x2a2c30,ropa2:0x1e1e24,pelo:0x2a2a2a,calzado:0x1a1a1a},sara:{piel:0xd8b898,ropa:0x3a3c40,ropa2:0x24303a,pelo:0x6a4a2a,calzado:0x1a1a1a},samuel:{piel:0xd8b898,ropa:0x3a3a34,ropa2:0x2a2a30,pelo:0x6a4a2a,calzado:0x1a1a1a}};
+addEventListener('load',()=>{ const M=window.SENDA_MODELO; if(!M) return; const pon=(q,url,alt,anim,o)=>M.poner('modelos/'+url+'.glb',[PEOPLE[q]],Object.assign({altura:alt,anim},o)).then(ok=>{ if(!ok) return; if(PAISANO[q]) M.tinte(PEOPLE[q],PAISANO[q],{propio:true}); const a=q==='nadine'&&PEOPLE[q].getObjectByName('arma'); if(a) a.visible=false; if(q!=='kais'&&q!=='luis') M.unir(PEOPLE[q]); });
+  M.biblioteca('modelos/anim_teseo.glb').then(()=>{ pon('isthar','isthar',1.67,'sit',{dz:-0.29,dy:0.01}); pon('luis','robogato',1.15,'idle'); pon('kais','kais',1.38,'sit',{ojos:true,dz:-0.24,dy:0.09}); pon('nadine','nadine',1.724,'Idle_FoldArms_Loop'); pon('miguel','miguel_jr',1.79,'Fixing_Kneeling');
+    pon('marcus','civil_hombre_1',1.8,'Idle_FoldArms_Loop'); pon('sara','civil_mujer_2',1.66,'Idle_Talking_Loop'); pon('samuel','civil_hombre_2',1.76,'Idle_Loop'); }); });
 // ===== zonas, guiones y conversaciones =====
 const ZONES=[['La caseta de control',CAS.x0,CAS.z0,CAS.x1,CAS.z1,YR,'Isthar vigila el sistema de comunicaciones: cifrado, analógico, anterior al control de la corporación'],
   ['La azotea',-12.2,-10.5,16.6,9.4,YR,'Macetas, una mesa, cuerdas de luces… y las luces de Oasis hasta donde alcanza la vista'],
@@ -525,7 +531,7 @@ window.SENDA={estetica:()=>({
     };
     SENDA_ESCENA_CAP({ids:/^cap11_/,scene,cam,PRE,suelo:(x,z)=>{ const h=heightAt(x,z,0); return h==null?0:h; },
       figs:{hacedor:['modelos/hacedor_oasis.glb',1.87,{cojea:true,ocultar:['katana_oculta']}],luis:['modelos/robogato.glb',1.15],miguel_jr:['modelos/miguel_jr.glb',1.79],isthar:['modelos/isthar.glb',1.67],nadine:['modelos/nadine.glb',1.724,{ocultar:['arma']}],
-        marcus:['modelos/civil_hombre_1.glb',1.8,{tinte:{piel:0xc8a080,ropa:0x2a2c30,ropa2:0x1e1e24,pelo:0x2a2a2a,calzado:0x1a1a1a}}],sara:['modelos/civil_mujer_2.glb',1.66,{tinte:{piel:0xd8b898,ropa:0x3a3c40,ropa2:0x24303a,pelo:0x6a4a2a,calzado:0x1a1a1a}}],samuel:['modelos/civil_hombre_2.glb',1.76,{tinte:{piel:0xd8b898,ropa:0x3a3a34,ropa2:0x2a2a30,pelo:0x6a4a2a,calzado:0x1a1a1a}}]},
+        marcus:['modelos/civil_hombre_1.glb',1.8,{tinte:PAISANO.marcus}],sara:['modelos/civil_mujer_2.glb',1.66,{tinte:PAISANO.sara}],samuel:['modelos/civil_hombre_2.glb',1.76,{tinte:PAISANO.samuel}]},
       jugar:p=>{ px=p.jug[0]; pz=p.jug[1]; py=p.jug[3]||0; yaw=p.jug[2]; pitch=-0.03; },
       extra:{preparar(p){ note.style.display='none'; if(!gente0){ gente0=Object.values(PEOPLE).map(o=>[o,o.visible]); Object.values(PEOPLE).forEach(o=>o.visible=false); }
           if(noche0===null) noche0=NIGHT; if(!!p.noche!==NIGHT) setNight(!!p.noche); p._sh=0; },
