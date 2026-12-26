@@ -36,6 +36,26 @@
       "nota": "civil base; materiales piel, ropa, ropa2, calzado, pelo, iris"
     },
     {
+      "archivo": "gala_hombre_1.glb",
+      "altura": 1.79,
+      "nota": "invitado de gala; traje con corbata; materiales piel, ropa, ropa2, calzado, pelo, camisa, solapa, corbata, iris"
+    },
+    {
+      "archivo": "gala_hombre_2.glb",
+      "altura": 1.74,
+      "nota": "invitado de gala; traje con pajarita, complexión gruesa; mismos materiales"
+    },
+    {
+      "archivo": "gala_mujer_1.glb",
+      "altura": 1.67,
+      "nota": "invitado de gala; vestido largo sin mangas; materiales piel, ropa, calzado, pelo, solapa (cinturón), corbata (pendientes), iris"
+    },
+    {
+      "archivo": "gala_mujer_2.glb",
+      "altura": 1.63,
+      "nota": "invitado de gala; vestido largo con mangas y moño; mismos materiales"
+    },
+    {
       "archivo": "hacedor_oasis.glb",
       "altura": 1.874,
       "nota": "el Hacedor de Oasis; 1,87 m, complexión fuerte (~96 kg); animaciones idle, walk, sit, Idle_Talking_Loop; cojera izquierda: Walk_Limp_Loop de anim_teseo.glb; nodos cabeza (piel + capa barba), abrigo (capa, correa_L, correa_R, cuello_abrigo, puno_L, puno_R), brazal_runico, baston, katana_oculta (oculta); pelo y barba de tres días con textura (materiales pelo y barba: no teñir)",

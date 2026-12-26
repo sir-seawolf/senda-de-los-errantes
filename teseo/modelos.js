@@ -29,10 +29,16 @@
      sola malla (mismos huesos, geometría y animación; el color de cada material pasa a los vértices) y al acercarse vuelven las piezas. Lo que tiene
      textura, transparencia o luz propia (ojos encendidos, pantallas) se sigue dibujando aparte. Si cambian la ropa, el tinte o una pieza visible, se rehace.
      La distancia tiene en cuenta el teleobjetivo de las cinemáticas. Más allá de 30 y 55 m la animación avanza cada 2 y 3 fotogramas, sin perder tiempo. */
-  const COMPACTA={lejos:18,cerca:15,activa:true}, GEOC={}, _pc=new THREE.Vector3(), _pg=new THREE.Vector3(); let NF=0, ultC=-1, MATC=null;
+  const COMPACTA={lejos:18,cerca:15,activa:true}, GEOC={}, _pc=new THREE.Vector3(), _pg=new THREE.Vector3(); let NF=0, ultC=-1; const MATC={};
+  /* material de la figura unida: la rugosidad y el metal de cada pieza van en los vértices, así que la seda sigue brillando y la lana no. Por eso la gente de
+     ambiente (unir) se dibuja siempre en una sola malla, también de cerca: una llamada por persona en vez de una por prenda. */
+  function materialC(side){ if(MATC[side]) return MATC[side]; const m=MATC[side]=new THREE.MeshStandardMaterial({vertexColors:true,skinning:true,roughness:1,metalness:1,side});
+    m.onBeforeCompile=sh=>{ sh.vertexShader='attribute vec2 acabado; varying vec2 vAcabado;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vAcabado=acabado;');
+      sh.fragmentShader='varying vec2 vAcabado;\n'+sh.fragmentShader.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n roughnessFactor*=vAcabado.x;').replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\n metalnessFactor*=vAcabado.y;'); }; return m; }
+  function unir(G){ const d=G&&G.userData.modelo; if(d) d.unida=true; }
   const camara=()=>{ const S=window.SENDA; return S&&S.cam?S.cam():null; };
   function lejania(d,cam){ cam.getWorldPosition(_pc); d.m.getWorldPosition(_pg); const t=cam.isPerspectiveCamera?Math.tan((cam.fov||60)*Math.PI/360)/0.7:1; d.lej=_pc.distanceTo(_pg)*Math.min(1,t);
-    const quiere=COMPACTA.activa&&d.lej>(d.cmp&&d.cmp.on?COMPACTA.cerca:COMPACTA.lejos);
+    const quiere=COMPACTA.activa&&(d.unida||d.lej>(d.cmp&&d.cmp.on?COMPACTA.cerca:COMPACTA.lejos));
     if(!quiere){ if(d.cmp&&d.cmp.on) expandir(d); return; } if(d.nocmp) return;
     if(d.cmp&&d.cmp.on){ if(firmaC(d,d.cmp.partes)===d.cmp.firma) return; expandir(d); }
     if(ultC===NF) return; ultC=NF; /* una por fotograma */
@@ -52,13 +58,13 @@
         let s=0; for(let q=0;q<4;q++) s+=lee(A.skinWeight,i,q); for(let q=0;q<4;q++){ const j=q===0?A.skinIndex.getX(i):q===1?A.skinIndex.getY(i):q===2?A.skinIndex.getZ(i):A.skinIndex.getW(i); SI[(ov+i)*4+q]=Math.max(0,rem[j]||0); SW[(ov+i)*4+q]=lee(A.skinWeight,i,q)/(s||1); } }
       if(g.index) for(let i=0;i<g.index.count;i++) I[oi+i]=g.index.getX(i)+ov; else for(let i=0;i<n;i++) I[oi+i]=i+ov; oi+=g.index?g.index.count:n; ov+=n; });
     return GEOC[k]={P:new THREE.BufferAttribute(P,3),N:new THREE.BufferAttribute(N,3),SI:new THREE.BufferAttribute(SI,4),SW:new THREE.BufferAttribute(SW,4),I:new THREE.BufferAttribute(I,1),tramos,nv}; }
-  function compactar(d){ const L=piezasC(d); if(L.length<3){ d.nocmp=!L.length; return; } const Q=geometriaC(L), C=new Float32Array(Q.nv*3);
-    L.forEach((o,q)=>{ const [a,n]=Q.tramos[q], c=o.material.color, vc=o.material.vertexColors&&o.geometry.attributes.color; for(let i=0;i<n;i++){ C[(a+i)*3]=c.r*(vc?lee(vc,i,0):1); C[(a+i)*3+1]=c.g*(vc?lee(vc,i,1):1); C[(a+i)*3+2]=c.b*(vc?lee(vc,i,2):1); } });
-    const g=new THREE.BufferGeometry(); g.setAttribute('position',Q.P); g.setAttribute('normal',Q.N); g.setAttribute('skinIndex',Q.SI); g.setAttribute('skinWeight',Q.SW); g.setAttribute('color',new THREE.BufferAttribute(C,3)); g.setIndex(Q.I);
+  function compactar(d){ const L=piezasC(d); if(L.length<3){ d.nocmp=!L.length; return; } const Q=geometriaC(L), C=new Float32Array(Q.nv*3), R=new Float32Array(Q.nv*2);
+    L.forEach((o,q)=>{ const [a,n]=Q.tramos[q], c=o.material.color, ru=o.material.roughness==null?0.72:o.material.roughness, mt=o.material.metalness||0, vc=o.material.vertexColors&&o.geometry.attributes.color; for(let i=0;i<n;i++){ R[(a+i)*2]=ru; R[(a+i)*2+1]=mt; C[(a+i)*3]=c.r*(vc?lee(vc,i,0):1); C[(a+i)*3+1]=c.g*(vc?lee(vc,i,1):1); C[(a+i)*3+2]=c.b*(vc?lee(vc,i,2):1); } });
+    const g=new THREE.BufferGeometry(); g.setAttribute('position',Q.P); g.setAttribute('normal',Q.N); g.setAttribute('skinIndex',Q.SI); g.setAttribute('skinWeight',Q.SW); g.setAttribute('color',new THREE.BufferAttribute(C,3)); g.setAttribute('acabado',new THREE.BufferAttribute(R,2)); g.setIndex(Q.I);
     const piv=d.m.parent, alto=(piv.parent&&piv.parent.userData.alto)||2; g.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,alto*0.5,0),alto*0.9);
-    if(!MATC) MATC=new THREE.MeshStandardMaterial({vertexColors:true,skinning:true,roughness:0.72,metalness:0,side:L[0].material.side});
+    const mat=materialC(L.some(o=>o.material.side===THREE.DoubleSide)?THREE.DoubleSide:L[0].material.side);
     if(d.cmp){ d.cmp.malla.geometry.dispose(); piv.remove(d.cmp.malla); }
-    const s=new THREE.SkinnedMesh(g,MATC); s.userData.compacta=true; s.userData.sinColision=true; s.castShadow=L.some(o=>o.castShadow); s.receiveShadow=L.some(o=>o.receiveShadow); piv.add(s); s.updateMatrixWorld(true); s.bind(new THREE.Skeleton(L[0].skeleton.bones,L[0].skeleton.boneInverses),new THREE.Matrix4());
+    const s=new THREE.SkinnedMesh(g,mat); s.userData.compacta=true; s.userData.sinColision=true; s.castShadow=L.some(o=>o.castShadow); s.receiveShadow=L.some(o=>o.receiveShadow); piv.add(s); s.updateMatrixWorld(true); s.bind(new THREE.Skeleton(L[0].skeleton.bones,L[0].skeleton.boneInverses),new THREE.Matrix4());
     L.forEach(o=>{ o.userData.capas=o.layers.mask; o.layers.mask=0; }); d.cmp={on:true,malla:s,partes:L,firma:firmaC(d)}; }
   function bucle(){ if(reloj) return; reloj=new THREE.Clock(); const f=()=>{ const dt=Math.min(0.05,reloj.getDelta()); NF++; const cam=camara(); vivos.forEach((v,iv)=>{ let o=v.m; while(o){ if(!o.visible) return; o=o.parent; } /* oculto (en su casa, tras una puerta, otra cubierta): no se anima; su lógica sigue en la página (D11) */ if(cam&&(NF+iv)%12===0) lejania(v,cam); v.ac=(v.ac||0)+dt; const cada=v.lej>55?3:v.lej>30?2:1; if((NF+iv)%cada) return; const du=v.ac; v.ac=0; v.mixer.update(du); if(v.bst) anclajesPaso(v,du); if(v.mira) mirarPaso(v,du); }); requestAnimationFrame(f); }; requestAnimationFrame(f); }
   /* mirar(G, objetivo|null, {max, vel}): la cabeza (y algo el cuello) se vuelve hacia un Object3D, un Vector3 o una función que lo da; se suma a la animación
@@ -185,5 +191,5 @@
       const ac=d&&d.acc[clip]; if(ac) ac.timeScale=vel/nat; /* las piernas al ritmo del avance */
       if(s>=tot){ fin=true; if(ac) ac.timeScale=1; anim(G,o.alFinal||'Idle_Loop'); } return fin; } };
     return R; }
-  window.SENDA_MODELO={compacta:COMPACTA,fondo,cola:()=>COLA.length,poner,estado,anclajes:ANCLAJES,anim,ojos:verOjos,paneles,cargar,tinte,skin,biblioteca,ruta,mirar,colisiones,PASO};
+  window.SENDA_MODELO={compacta:COMPACTA,fondo,cola:()=>COLA.length,poner,estado,anclajes:ANCLAJES,anim,ojos:verOjos,paneles,cargar,tinte,unir,skin,biblioteca,ruta,mirar,colisiones,PASO};
 })();
