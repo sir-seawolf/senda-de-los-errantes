@@ -56,6 +56,36 @@
       "nota": "invitado de gala; vestido largo con mangas y moño; mismos materiales"
     },
     {
+      "archivo": "gente_hombre_1.glb",
+      "altura": 1.77,
+      "nota": "gente de calle y oficios; chaqueta; accesorios acc_* y peinados pelo0/pelo1 intercambiables (SENDA_MODELO.piezas); JUEGO_QS/tools/build_gente.mjs"
+    },
+    {
+      "archivo": "gente_hombre_2.glb",
+      "altura": 1.73,
+      "nota": "gente de calle y oficios; abrigo; accesorios acc_* y peinados pelo0/pelo1 intercambiables (SENDA_MODELO.piezas); JUEGO_QS/tools/build_gente.mjs"
+    },
+    {
+      "archivo": "gente_hombre_3.glb",
+      "altura": 1.75,
+      "nota": "gente de calle y oficios; mono de trabajo; accesorios acc_* y peinados pelo0/pelo1 intercambiables (SENDA_MODELO.piezas); JUEGO_QS/tools/build_gente.mjs"
+    },
+    {
+      "archivo": "gente_mujer_1.glb",
+      "altura": 1.66,
+      "nota": "gente de calle y oficios; abrigo; accesorios acc_* y peinados pelo0/pelo1 intercambiables (SENDA_MODELO.piezas); JUEGO_QS/tools/build_gente.mjs"
+    },
+    {
+      "archivo": "gente_mujer_2.glb",
+      "altura": 1.62,
+      "nota": "gente de calle y oficios; chaqueta; accesorios acc_* y peinados pelo0/pelo1 intercambiables (SENDA_MODELO.piezas); JUEGO_QS/tools/build_gente.mjs"
+    },
+    {
+      "archivo": "gente_mujer_3.glb",
+      "altura": 1.69,
+      "nota": "gente de calle y oficios; mono de trabajo; accesorios acc_* y peinados pelo0/pelo1 intercambiables (SENDA_MODELO.piezas); JUEGO_QS/tools/build_gente.mjs"
+    },
+    {
       "archivo": "hacedor_oasis.glb",
       "altura": 1.874,
       "nota": "el Hacedor de Oasis; 1,87 m, complexión fuerte (~96 kg); animaciones idle, walk, sit, Idle_Talking_Loop; cojera izquierda: Walk_Limp_Loop de anim_teseo.glb; nodos cabeza (piel + capa barba), abrigo (capa, correa_L, correa_R, cuello_abrigo, puno_L, puno_R), brazal_runico, baston, katana_oculta (oculta); pelo y barba de tres días con textura (materiales pelo y barba: no teñir)",

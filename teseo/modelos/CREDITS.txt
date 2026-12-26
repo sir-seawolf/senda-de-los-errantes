@@ -7,8 +7,8 @@ soldado_prueba.glb — Cuerpo: Quaternius, "Universal Base Characters" (Standard
   Esqueleto y animaciones: Quaternius, "Universal Animation Library" 1 y 2 (Standard). CC0 1.0.
 civil_*.glb — Cuerpos y peinados: Quaternius, "Universal Base Characters" (Standard). CC0 1.0.
   Reparto en materiales recoloreables y montaje: JUEGO_QS/tools/build_civiles.mjs.
-gala_*.glb — Cuerpos y peinados: Quaternius, "Universal Base Characters" (Standard). CC0 1.0.
-  Anatomía, prendas y montaje: JUEGO_QS/tools/build_gala.mjs.
+gala_*.glb y gente_*.glb — Cuerpos y peinados: Quaternius, "Universal Base Characters" (Standard). CC0 1.0.
+  Anatomía, prendas y montaje: JUEGO_QS/tools/build_gente.mjs.
 crix.glb — Crix, camarero del bar de Oasis: generado por JUEGO_QS/tools/build_crix_glb.mjs (La Senda de los Errantes).
   Esqueleto y animaciones: Quaternius, "Universal Animation Library" 1 y 2 (Standard). CC0 1.0.
 totovia.glb — Totovía. Cuerpo, pelo y barba: Quaternius, Universal Base Characters (Standard). CC0 1.0.

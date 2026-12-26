@@ -35,6 +35,8 @@
   function materialC(side){ if(MATC[side]) return MATC[side]; const m=MATC[side]=new THREE.MeshStandardMaterial({vertexColors:true,skinning:true,roughness:1,metalness:1,side});
     m.onBeforeCompile=sh=>{ sh.vertexShader='attribute vec2 acabado; varying vec2 vAcabado;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vAcabado=acabado;');
       sh.fragmentShader='varying vec2 vAcabado;\n'+sh.fragmentShader.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n roughnessFactor*=vAcabado.x;').replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\n metalnessFactor*=vAcabado.y;'); }; return m; }
+  /* piezas(G,{acc:['gorra','mochila'], pelo:1}): enciende los accesorios (nodos acc_<nombre>…) y el peinado (peloN…) de esta persona */
+  function piezas(G,p){ const d=G&&G.userData.modelo; if(!d||!p) return; d.m.traverse(c=>{ let k=/^acc_([a-z]+)/.exec(c.name); if(k){ c.visible=(p.acc||[]).includes(k[1]); return; } k=/^pelo(\d)/.exec(c.name); if(k) c.visible=+k[1]===(p.pelo||0); }); }
   function unir(G){ const d=G&&G.userData.modelo; if(d) d.unida=true; }
   const camara=()=>{ const S=window.SENDA; return S&&S.cam?S.cam():null; };
   function lejania(d,cam){ cam.getWorldPosition(_pc); d.m.getWorldPosition(_pg); const t=cam.isPerspectiveCamera?Math.tan((cam.fov||60)*Math.PI/360)/0.7:1; d.lej=_pc.distanceTo(_pg)*Math.min(1,t);
@@ -124,6 +126,7 @@
       if(o.altura){ const b=new THREE.Box3().setFromObject(m), h=b.max.y-b.min.y; if(h>0&&Math.abs(h/o.altura-1)>0.15) m.scale.multiplyScalar(o.altura/h); }
       let ojos=[], paneles=null; m.traverse(c=>{ const n=(c.name||'').toLowerCase(); if(n==='paneles') paneles=c; else if(!paneles&&n.indexOf('paneles')===0) paneles=c; /* el grupo, no la última pieza suelta (p. ej. paneles_espalda) */
         if(c.isMesh){ const arr=Array.isArray(c.material), ms=arr?c.material:[c.material]; const nm=ms.map(mt=>{ if(n.indexOf('ojos')===0||((mt&&mt.name)||'').toLowerCase().indexOf('ojos')===0){ const k=mt.clone(); ojos.push(k); return k; } return mt; }); c.material=arr?nm:nm[0]; } });
+      m.traverse(c=>{ if(/^acc_|^pelo[1-9]/.test(c.name)) c.visible=false; }); /* accesorios y peinados intercambiables: apagados hasta que piezas() los elija */
       G.children.forEach(c=>{ if(!(o.conservar&&o.conservar.includes(c))) c.visible=false; }); /* conservar: piezas propias que siguen (linterna, luces) */ const piv=new THREE.Group(); piv.rotation.y=o.frente==='-z'?0:Math.PI; if(o.dy) piv.position.y=o.dy; if(o.dz) piv.position.z=o.dz; piv.add(m); G.add(piv);
       const mixer=new THREE.AnimationMixer(m), acc={}; (g.animations||[]).forEach(cl=>acc[cl.name]=mixer.clipAction(cl));
       const d={m,mixer,acc,ojos,paneles,actual:null}; G.userData.modelo=d; d.bst=anclajes(m); vivos.push(d); bucle();
@@ -225,5 +228,5 @@
       const ac=d&&d.acc[clip]; if(ac) ac.timeScale=vel/nat; /* las piernas al ritmo del avance */
       if(s>=tot){ fin=true; if(ac) ac.timeScale=1; anim(G,o.alFinal||'Idle_Loop'); } return fin; } };
     return R; }
-  window.SENDA_MODELO={compacta:COMPACTA,postura:POSTURA,relajar,fondo,cola:()=>COLA.length,poner,estado,anclajes:ANCLAJES,anim,ojos:verOjos,paneles,cargar,tinte,unir,skin,biblioteca,ruta,mirar,colisiones,PASO};
+  window.SENDA_MODELO={compacta:COMPACTA,postura:POSTURA,relajar,fondo,cola:()=>COLA.length,poner,estado,anclajes:ANCLAJES,anim,ojos:verOjos,paneles,cargar,tinte,piezas,unir,skin,biblioteca,ruta,mirar,colisiones,PASO};
 })();
