@@ -100,7 +100,7 @@ const M={ conc:S(0xb0aca4,0,0.95,{map:tx('concrete_wall_008_diff',[1,1]),normalM
 const inArea=(x,z)=>x>3&&x<131&&z>3&&z<93;
 { const N=700, tr=new THREE.InstancedMesh(C(0.35,0.55,1,7),cm(0x2e2418),N), cp=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),cm(0x1f3a1a),N), o=new THREE.Object3D(); let n=0; SEED=17;
   for(let i=0;i<6000&&n<N;i++){ const x=-70+rnd()*270, z=-60+rnd()*220; if(x>1&&x<133&&z>1&&z<95) continue; if(x>120&&Math.abs(z-44)<3) continue; const h=9+rnd()*14, s=0.8+rnd()*0.7;
-    const dr=Math.max(1-x,x-133,1-z,z-95,0); const ry=rnd()*6, k=3+rnd()*4; if(dr<30&&VSIM.length<260){ VSIM.push([x,z,h,s,ry,k]); vr(['arbol_comun_2','pino_2','arbol_comun_1','arbol_seco_1','arbol_comun_3'][VSIM.length%5],x,0,z,VSIM.length%5===1?(h+2)/10.2:VSIM.length%5===3?(h+1)/8:(h+2)/8.3); continue; } /* los de cerca, del catálogo */
+    const dr=Math.max(1-x,x-133,1-z,z-95,0); const ry=rnd()*6, k=3+rnd()*4; if(dr<30&&VSIM.length<700){ VSIM.push([x,z,h,s,ry,k]); vr(['arbol_comun_2','pino_2','arbol_comun_1','arbol_seco_1','arbol_comun_3'][VSIM.length%5],x,0,z,VSIM.length%5===1?(h+2)/10.2:VSIM.length%5===3?(h+1)/8:(h+2)/8.3); continue; } /* los de cerca, del catálogo */
     o.position.set(x,h/2,z); o.scale.set(s,h,s); o.rotation.set(0,ry,0); o.updateMatrix(); tr.setMatrixAt(n,o.matrix); o.position.set(x,h+1,z); o.scale.set(k,k*0.8,k); o.updateMatrix(); cp.setMatrixAt(n,o.matrix); n++; }
   tr.count=cp.count=n; scene.add(tr,cp);
   // árboles que ya crecen entre las ruinas
@@ -464,6 +464,7 @@ addEventListener('load',()=>{ if(!window.SENDA_MODELO) return; const FED={unifor
 window.SENDA={estetica:()=>({ // Antiguo Oasis de noche: luna fría, selva, focos cálidos del campamento federal
   entorno:{base:0x0a1018,mate:0.12,brillante:1.0,paneles:[[0x6a80b0,1.8,0,9,0,14,14],[0x2a4a2a,1.0,8,1,0,6,2],[0xffe8c0,2.2,-7,3,5,2,1]]},
   brillo:{fuerza:0.6,radio:0.45,umbral:0.86}, sombras:()=>GUARDS.map(G=>[G.g,0.45]) }),
+  fusion:{celda:16},
   ren:()=>ren,scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>false,keep:()=>[...GUARDS.map(G=>G.g),...HATCH.map(h=>h.lid),...BK.loot.map(l=>l.m),...FLICK,...(window.__FL||[]),...FLOOD],audio:()=>({AC,master}),audioInit:()=>audioInit()};
 window.SENDA.ruinas={ THREE, scene, grp, cam, M, obst, GUARDS, HOOKS, say, libre:(x,z)=>free(x,z), get UNDER(){ return UNDER; }, get p(){ return {px,pz,yaw,pitch}; }, setP(o){ if(o.px!=null) px=o.px; if(o.pz!=null) pz=o.pz; if(o.yaw!=null) yaw=o.yaw; }, lock(v){ LOCK=!!v; }, sigilo(v){ SIGILO=!!v; if(!v){ SUSP=0; alarm.style.opacity='0'; } }, huir };
 window.__R={set(x,z,y,p){ px=x; pz=z; if(y!=null) yaw=y; if(p!=null) pitch=p; }, get s(){ return {px,pz,yaw,UNDER,SUSP,BAG,DONE,CAUGHT,guards:GUARDS.map(G=>({x:G.g.position.x,z:G.g.position.z,down:G.down}))}; }, enter, leave, act:()=>ladAct&&ladAct(), get lad(){ return lad.style.display==='block'?lad.textContent:''; }, day:setDay, G:GUARDS};
@@ -473,7 +474,7 @@ window.__R={set(x,z,y,p){ px=x; pz=z; if(y!=null) yaw=y; if(p!=null) pitch=p; },
 <script src="sfx.js"></script>
 <script src="estetica.js"></script>
 <script src="modelos.js"></script>
-<script src="props.js"></script>
+<script src="props.js"></script><script>if(window.SENDA_PROPS) SENDA_PROPS.compacto=true;</script>
 <script src="perf.js"></script>
 <script src="reglas/reglas.js"></script>
 <script src="aventura.js"></script>
