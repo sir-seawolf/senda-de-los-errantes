@@ -63,7 +63,7 @@
   addEventListener('resize',()=>setTimeout(ajustar,0));
   // la página sigue llamando a ren.render(scene, cam) como siempre; si el resplandor está activo, se dibuja a través de él
   const orig=ren.render.bind(ren); let dentro=false;
-  ren.render=function(s,c){ if(s===scene&&!dentro){ seguir(); if(HZ.length||HL.length) volTick(); if(CI) CI.tick(); if(SR) SR.tick(); if(comp&&activo){ dentro=true; try{ comp.render(); } finally{ dentro=false; } return; } } return orig(s,c); };
+  ren.render=function(s,c){ if(s===scene&&!dentro&&!ren.getRenderTarget()){ /* con destino propio (monitores de seguridad) se dibuja directo: el compositor lo mandaría a la pantalla */ seguir(); if(HZ.length||HL.length) volTick(); if(CI) CI.tick(); if(SR) SR.tick(); if(comp&&activo){ dentro=true; try{ comp.render(); } finally{ dentro=false; } return; } } return orig(s,c); };
   let Qp=null; function decidir(e){ if(e&&e.detail) Qp=e.detail; activo=!!C.brillo&&!tactil&&(Qp||calidad())==='alta'; if(activo&&!comp) cargarBrillo(C.brillo); }
   addEventListener('teseo-calidad',decidir); addEventListener('storage',decidir);
 

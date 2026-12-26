@@ -21,7 +21,7 @@
   // así el móvil dibuja decenas de veces en vez de cientos. Lo que la página marca como vivo (puertas, Becky...) no se toca.
   function merge(root,keep){ root.updateMatrixWorld(true); const prot=new Set(); keep.forEach(o=>o&&o.traverse&&o.traverse(c=>prot.add(c)));
     const B=new Map(), cell=8, v=new THREE.Vector3();
-    root.traverse(o=>{ if(!o.isMesh||o.isInstancedMesh||prot.has(o)||!o.visible||o.renderOrder) return; /* las instancias no se funden: su geometría es una sola pieza repetida */ const m=o.material, g=o.geometry;
+    root.traverse(o=>{ if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||prot.has(o)||!o.visible||o.renderOrder||o.name||o.userData.vivo||o.onBeforeRender!==THREE.Object3D.prototype.onBeforeRender) return; /* con nombre (otro script la busca), con esqueleto, viva o con su propio dibujo: no se funde */ /* las instancias no se funden: su geometría es una sola pieza repetida */ const m=o.material, g=o.geometry;
       if(Array.isArray(m)||m.transparent||!g.index||!g.attributes.uv||!g.attributes.normal) return;
       let top=o, ok=true; while(top.parent&&top.parent!==root){ top=top.parent; if(!top.visible||prot.has(top)){ ok=false; break; } } if(!ok) return; if(top===o) top=root;
       if(!g.boundingSphere) g.computeBoundingSphere(); v.copy(g.boundingSphere.center).applyMatrix4(o.matrixWorld);

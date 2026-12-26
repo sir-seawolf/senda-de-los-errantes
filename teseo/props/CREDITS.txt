@@ -5,3 +5,5 @@ Geometría propia adicional de camas, almohadas, vajilla, bancos y otros objetos
   JUEGO_QS/tools/lib/propios.mjs; ensamblaje: JUEGO_QS/tools/build_props.mjs.
 
 templo.glb — Modular Temple Collection, by Keith at Fertile Soil Productions. CC0 1.0 (OpenGameArt.org). Converted from OBJ to glTF; only base colours kept.
+
+oasis_mercado.glb — 17 piezas de finca.glb (mismos autores y licencia), extraídas con JUEGO_QS/tools/extraer_catalogo.mjs.
