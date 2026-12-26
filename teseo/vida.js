@@ -83,8 +83,9 @@
             if(d<0.08) p.path.shift(); else if(!bloqueo){ const sp=Math.min(d,(p.miedo>0?3.2:p.vel||1.15)*dt); g.position.x+=dx/d*sp; g.position.z+=dz/d*sp; if(cfg.sueloEn) g.position.y=Y0+cfg.sueloEn(g.position.x,g.position.z); /* aceras y escalones: que no se les hundan los pies */ p.ph+=dt*(p.miedo>0?13:7.5); const a=Math.atan2(-dx,-dz); let da=a-g.rotation.y; da=Math.atan2(Math.sin(da),Math.cos(da)); g.rotation.y+=da*Math.min(1,dt*8); } } }
         else rutina(p,dt);
         // mirar al jugador cuando pasa cerca (y no está bebiendo)
-        const h=g.userData.rig.head; let ly=0; if(J){ const dx=J.x-g.position.x, dz=J.z-g.position.z, d=Math.hypot(dx,dz); if(d<3.2&&p.st!=='walk'){ let a=Math.atan2(-dx,-dz)-g.rotation.y; a=Math.atan2(Math.sin(a),Math.cos(a)); if(Math.abs(a)<1.6) ly=Math.max(-1,Math.min(1,a)); } }
+        const h=g.userData.rig.head; let ly=0, alJ=false; if(J){ const dx=J.x-g.position.x, dz=J.z-g.position.z, d=Math.hypot(dx,dz); if(d<3.2&&p.st!=='walk'){ let a=Math.atan2(-dx,-dz)-g.rotation.y; a=Math.atan2(Math.sin(a),Math.cos(a)); if(Math.abs(a)<1.6){ ly=Math.max(-1,Math.min(1,a)); alJ=true; } } }
         if(p.mira&&!ly){ const dx=p.mira.g.position.x-g.position.x, dz=p.mira.g.position.z-g.position.z; let a=Math.atan2(-dx,-dz)-g.rotation.y; a=Math.atan2(Math.sin(a),Math.cos(a)); if(Math.abs(a)<1.6) ly=Math.max(-1,Math.min(1,a)); }
+        if(g.userData.glb&&SENDA_MODELO.mirar){ /* la misma decisión, con la cabeza y el cuello del modelo */ const k=!ly?null:alJ?J0:p.mira; if(k!==(p._mk||null)){ p._mk=k; SENDA_MODELO.mirar(g,!k?null:k===J0?()=>{ const j=cfg.jugador(); return j?{x:j.x,y:g.position.y+1.6,z:j.z}:null; }:()=>({x:k.g.position.x,y:k.g.position.y+(k.g.userData.alto||1.72)*0.92-(/^sit/.test(k.st)?0.38:0),z:k.g.position.z}),{max:0.95}); } }
         h.rotation.y+=(ly-h.rotation.y)*Math.min(1,dt*4); g.userData.rig.bub.visible=p.habla>0&&Math.sin(T*6)>-0.6; if(p.habla>0) p.habla-=dt;
         if(g.userData.glb){ const st=p.st, sent=st==='sit'||st==='sittalk'||st==='sitdrink', pv=g.userData.modelo&&g.userData.modelo.m.parent;
           SENDA_MODELO.anim(g,st==='walk'?'walk':st==='talk'?'Idle_Talking_Loop':st==='sittalk'?'Sitting_Talking_Loop':sent?'sit':'idle');
@@ -118,7 +119,7 @@
       p.st=p.habla>0?(sit?'sittalk':'talk'):(sit?'sit':(q&&q.tipo==='ventana'?'look':'idle'));
       if(q&&q.efecto&&q.efecto.inq) p.need.inq=Math.max(0,p.need.inq-dt*0.03); }
     // el camarero al llegar a su punto
-    const llegar0=llegar; llegar=function(p){ if(p.rol==='camarero'&&p.want){ const w=p.want; p.want=null; p.g.rotation.y=w.ry; if(w.serv){ p.st='idle'; } else if(w.charla){ p.st='talk'; p.habla=3; p.mira=w.charla; p.t=4+R()*4; } else { p.st=w.tarea||'idle'; p.t=5+R()*6; } return; } llegar0(p); };
+    const J0={}; /* marca: mira al jugador */ const llegar0=llegar; llegar=function(p){ if(p.rol==='camarero'&&p.want){ const w=p.want; p.want=null; p.g.rotation.y=w.ry; if(w.serv){ p.st='idle'; } else if(w.charla){ p.st='talk'; p.habla=3; p.mira=w.charla; p.t=4+R()*4; } else { p.st=w.tarea||'idle'; p.t=5+R()*6; } return; } llegar0(p); };
     requestAnimationFrame(tick);
     // susto: una explosión cerca y salen corriendo hacia la salida que les aleja del estallido (los fijos se agachan y se tapan)
     function susto(x,z,r){ gente.forEach(p=>{ if(!p.g.visible) return; const d=Math.hypot(p.g.position.x-x,p.g.position.z-z); if(d>r) return; p.miedo=6+R()*3; p.habla=2.5; p.dr=0;

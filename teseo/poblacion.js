@@ -22,7 +22,7 @@
     puestero:{ peso:0, prendas:['chaqueta','mono'], acc:[['delantal',0.8],['gorra',0.35],['bufanda',0.2]] },
     tendero:{ peso:0, prendas:['chaqueta'], acc:[['delantal',1]] },
     policia:{ peso:0, prendas:['chaqueta'], acc:[['gorra',1],['chaleco',1],['cinturon',1]], tonos:{ ropa:[0x1c2634], ropa2:[0x161c26], acento:[0x141b26], camisa:[0x3a4452], calzado:[0x0e0e10] } } };
-  /* figuras propias de un ambiente (JUEGO_QS/tools/build_gala.mjs): trajes y vestidos largos con anatomía corriente, no los civiles teñidos */
+  /* figuras propias de un ambiente (JUEGO_QS/tools/build_gente.mjs): trajes y vestidos largos con anatomía corriente, no los civiles teñidos */
   const FIGA={ gala:{ h:[['gala_hombre_1',1.79],['gala_hombre_2',1.74]], m:[['gala_mujer_1',1.67],['gala_mujer_2',1.63]] } };
   const PIEL=[0xf3d6c0,0xe6c2a4,0xd8b090,0xc29070,0xa87454,0x8a5a3c,0x6a4028,0x4e2e1e];
   const PELO=[0x0e0c0a,0x1e1a16,0x2e2218,0x4a3020,0x6a4a2a,0x8a6a40,0xb89060,0xd0b080,0x8c8c8c,0xc8c8c8,0x4a1810];
@@ -66,5 +66,18 @@
     return {cuerpo:f.modelo,alto:f.altura,tinte:f.tinte,piezas:f.piezas,escala:[f.estatura*f.complexion,f.estatura],oficio:f.oficio}; }
   function poblar(cfg){ const par=cfg.par||(window.SENDA&&SENDA.scene&&SENDA.scene());
     return cfg.puestos.map((p,i)=>{ const [x,z,ry,o]=p, g=new THREE.Group(); g.position.set(x,(o&&o.y)||0,z); g.rotation.y=ry||0; par.add(g); vestir(g,cfg.semilla,i,cfg.ambiente,o); return g; }); }
-  window.SENDA_POBLACION={poblar,vestir,ficha,cuerpo,AMB,OFICIO};
+  /* corros(figuras, {radio, semilla}): quienes están juntos conversan por turnos. Uno habla y reparte la mirada; los demás le miran y a veces asienten; quien
+     tiene al jugador a menos de 1,8 m le echa un vistazo. Se decide cada 0,4 s, no por fotograma, y a más de `lejos` metros el corro queda en pausa.
+     Solo presentación: ni mueve a nadie ni toca la lógica de la página. */
+  function corros(lista,o){ o=o||{}; const M=window.SENDA_MODELO; if(!M||!M.mirar) return null; const radio=o.radio||1.9, lejos=o.lejos||16; let s=(o.semilla||7)>>>0; const R=()=>(s=(s*1664525+1013904223)>>>0)/4294967296;
+    const L=lista.slice(), G=[]; while(L.length){ const c=[L.pop()]; for(let i=0;i<c.length;i++) for(let j=L.length-1;j>=0;j--) if(Math.hypot(L[j].position.x-c[i].position.x,L[j].position.z-c[i].position.z)<radio) c.push(L.splice(j,1)[0]); if(c.length>1) G.push({c,h:-1,t:R()*2}); }
+    const cara=g=>()=>{ const m=g.userData.poblacion; return {x:g.position.x,y:g.position.y+(m?m.altura*m.estatura:1.7)*0.92,z:g.position.z}; }, ve=(g,t)=>{ if(g._mc!==t){ g._mc=t; M.mirar(g,t==null?null:t==='cam'?()=>{ const k=window.SENDA.cam(); return k.getWorldPosition(new THREE.Vector3()); }:cara(t),{max:0.8,vel:2.5}); } };
+    const reposo=g=>{ const a=g.userData.poblacion&&g.userData.poblacion.anim; return a&&!/Talking/.test(a)?a:'Idle_Loop'; }, p=new THREE.Vector3();
+    const paso=()=>{ const cam=window.SENDA&&SENDA.cam&&SENDA.cam(); if(!cam||document.hidden) return; cam.getWorldPosition(p);
+      G.forEach(k=>{ const c=k.c.filter(g=>g.visible&&g.userData.modelo), d=c.length?Math.hypot(c[0].position.x-p.x,c[0].position.z-p.z):1e9; if(c.length<2||d>lejos){ if(!k.pausa){ k.pausa=true; k.c.forEach(g=>ve(g,null)); } return; } k.pausa=false;
+        if((k.t-=0.4)<=0||!c.includes(k.quien)){ let q; do{ q=c[(R()*c.length)|0]; }while(q===k.quien); k.quien=q; k.t=3.5+R()*5; k.a=null; c.forEach(g=>M.anim(g,g===q?'Idle_Talking_Loop':reposo(g))); }
+        const otros=c.filter(g=>g!==k.quien); if(!k.a||!otros.includes(k.a)||R()<0.16) k.a=otros[(R()*otros.length)|0];
+        c.forEach(g=>{ const cerca=Math.hypot(g.position.x-p.x,g.position.z-p.z)<1.8; ve(g,cerca?'cam':g===k.quien?k.a:k.quien); if(g!==k.quien){ if(g._si>0){ g._si-=0.4; if(g._si<=0) M.anim(g,reposo(g)); } else if(R()<0.025){ g._si=2.4; M.anim(g,'Yes'); } } }); }); };
+    return {grupos:G,paso,para:(id=>()=>clearInterval(id))(setInterval(paso,400))}; }
+  window.SENDA_POBLACION={corros,poblar,vestir,ficha,cuerpo,AMB,OFICIO};
 })();
