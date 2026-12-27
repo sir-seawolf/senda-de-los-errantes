@@ -21,6 +21,11 @@
     slam(){ noise(0.6,0.9,'lowpass',500,50); osc('sine',70,28,0.7,0.7); osc('triangle',300,90,0.25,0.2); }, // la mecha contra el casco
     door(){ noise(0.45,0.22,'bandpass',600,1800,1.5); osc('sine',180,120,0.4,0.05); },     // puerta corredera neumática
     fluo(){ [0,0.07,0.16].forEach((d,i)=>{ noise(0.03,0.12,'highpass',4000,null,1,d); }); osc('sawtooth',100,100,0.5,0.025,0.2); }, // fluorescente que arranca
+    /* golpes de objetos: v de 0 a 1 */
+    loza(o){ const v=(o&&o.v)||0.4, f=1900+Math.random()*500; osc('sine',f,f*0.98,0.16,0.16*v); osc('sine',f*2.63,f*2.6,0.09,0.09*v); noise(0.025,0.22*v,'highpass',3500); },
+    lata(o){ const v=(o&&o.v)||0.4, f=720+Math.random()*180; osc('triangle',f,f*0.96,0.22,0.16*v); osc('triangle',f*2.31,f*2.25,0.13,0.09*v); noise(0.03,0.2*v,'bandpass',2600,1500,2); },
+    madera(o){ const v=(o&&o.v)||0.4; osc('triangle',260+Math.random()*60,170,0.07,0.28*v); noise(0.04,0.26*v,'bandpass',900,500,2); },
+    papel(o){ noise(0.07,0.2*((o&&o.v)||0.4),'lowpass',700,250); },
     step(){ noise(0.07,0.16,'bandpass',700+Math.random()*300,300,3); osc('sine',140,90,0.06,0.05); }, // paso en rejilla metálica
     mstep(){ noise(0.18,0.4,'lowpass',400,80); osc('sine',80,45,0.2,0.35); },              // paso de mecha
     hatch(){ noise(0.25,0.2,'bandpass',1200,400,2); osc('square',300,300,0.04,0.06,0.22); osc('square',420,420,0.04,0.06,0.3); }, // cúpula / cabina

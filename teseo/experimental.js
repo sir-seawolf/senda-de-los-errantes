@@ -2013,26 +2013,6 @@ function entradaUniversal(){
  return {axis,gain,tick,ready,readPad,display,get device(){return device},get brace(){return brace}}
 }
 
-function repararVajilla(items){
- for(const body of items||[]){
-  if(!body?.name.startsWith('taza_'))continue
-  let badge
-  body.traverse(o=>{if(o.isMesh&&o.material.map)badge=o.material})
-  body.clear()
- const enamel=new T.MeshStandardMaterial({color:0xaba395,roughness:.54,envMapIntensity:.22,side:T.DoubleSide})
- const profile=[[0,0],[.033,0],[.036,.003],[.044,.096],[.043,.099],[.041,.1],[.039,.098],[.031,.01],[0,.01]]
- body.add(new T.Mesh(new T.LatheGeometry(profile.map(([x,y])=>new T.Vector2(x,y)),40),enamel))
- const curve=new T.CatmullRomCurve3([[.039,.08],[.063,.081],[.072,.068],[.069,.046],[.054,.031],[.036,.026]].map(p=>new T.Vector3(...p,0)))
- body.add(new T.Mesh(new T.TubeGeometry(curve,24,.005,8,false),enamel))
- if(badge){
-  const logo=new T.Mesh(new T.CircleGeometry(.019,24),badge)
-  logo.position.set(0,.052,.043);logo.rotation.x=-.083
-  body.add(logo)
- }
-
- }
- return items
-}
 // Definiciones independientes de las instancias de Three y del guardado.
 const fichasA12={
  taza_teseo:{nombre:'Taza del Teseo',detalle:'Esmalte con el emblema de la nave.',contenidos:[
@@ -2107,7 +2087,7 @@ function conectarContexto(api,door,consoleModel){
  function cerrar(){focus=null;info='';pendiente=null;contextoXR=false;render();if(menuOpen)setMenu(false)}
  function choices(){
   if(!focus)return []
-  const f=fichasA12[focus]
+  const f=fichasA12[focus]||{nombre:api.nombre?.(focus)||focus,detalle:'Vajilla de la nave.'}
   const say=text=>{info=text;render()}
   const list=[['Examinar',()=>say(f.detalle)]]
   if(focus==='consola'){
@@ -2143,7 +2123,7 @@ function conectarContexto(api,door,consoleModel){
   else if(web)window.open(c.url,'_blank','noopener,noreferrer')
   else say(c.texto)
  }
- function title(){return focus==='consola'?'Puerta · '+port.modo:fichasA12[focus]?.nombre||''}
+ function title(){return focus==='consola'?'Puerta · '+port.modo:fichasA12[focus]?.nombre||api.nombre?.(focus)||''}
  function render(){
   panel.replaceChildren()
   if(!focus){panel.hidden=true;return}
@@ -2221,6 +2201,9 @@ function objetosA1(zone,bounds,surfaces){
  const [xmin,xmax,zmin,zmax,ceiling]=bounds
  const key='senda.a1.1.'+zone
  let active=null,owner=null,selected=null
+ // Fisicas compartidas (teseo/fisica.js): cuando la zona esta lista, ella decide apoyos, choques y caidas.
+ const fis=()=>{const z=window.SENDA_FISICA?.ZONAS.get(zone);return z?.estado===2?z:null}
+ const grip={rel:new T.Quaternion(),q:new T.Quaternion(),p:new T.Vector3(),v:new T.Vector3(),t:0},upright=new T.Euler()
  const label=document.createElement('output')
  const store=document.createElement('button')
  store.textContent='Guardar en su sitio'
@@ -2239,11 +2222,13 @@ function objetosA1(zone,bounds,surfaces){
   return y
  }
  function persist(){
+  if(fis())return
   try{localStorage.setItem(key,JSON.stringify(Object.fromEntries(items.map(i=>[i.id,i.object.position.toArray()]))))}
   catch{label.textContent='Sin guardado local'}
  }
  function place(i,p,drop){
-  const {radius:d,height:h,object}=i
+  const {radius:d,height:h,object}=i,z=fis()
+  if(z){if(z.enMano?.o!==object)return false;z.llevar(p);return true}
   if(!inside(p,d))return false
   const y=support(p,d,drop)
   if(y===null)return false
@@ -2267,7 +2252,7 @@ function objetosA1(zone,bounds,surfaces){
   if(!inside(a)||!inside(b))return false
   const line=new T.Line3(a,b)
   const probe=new T.Ray(a,b.clone().sub(a).normalize())
-  for(const box of fixed){
+  if(!fis())for(const box of fixed){
    const hit=probe.intersectBox(box,new T.Vector3())
    if(hit&&a.distanceTo(hit)<line.distance()-.005)return false
   }
@@ -2283,12 +2268,27 @@ function objetosA1(zone,bounds,surfaces){
      p.distanceTo(i.object.position)>.235)return false
   const center=i.object.position.clone();center.y+=i.height/2
   if(!clear(head(),center)||!clear(p,center))return false
+  const z=fis()
+  if(z){
+   if(!z.coger(i.object))return false
+   if(who.isObject3D){
+    upright.setFromQuaternion(i.object.quaternion,'YXZ');upright.x=upright.z=0
+    grip.rel.copy(who.getWorldQuaternion(grip.q)).invert().multiply(new T.Quaternion().setFromEuler(upright))
+    grip.v.set(0,0,0);grip.t=0
+   }
+  }
   active=i;owner=who;selectItem(i)
   notify(i,'agarrar')
   return true
  }
  function release(who,recover=false){
   if(!active||owner!==who)return false
+  if(fis()){
+   const i=active,launch=!recover&&who.isObject3D&&grip.v.length()>.5
+   active=owner=null
+   fis().soltar(launch?grip.v:undefined)
+   api.refresh?.();return true
+  }
   if(recover||!place(active,active.object.position,true))active.object.position.copy(active.home)
   const i=active
   active=owner=null;persist();notify(i,recover?'recuperar':'depositar');api.refresh?.();return true
@@ -2298,16 +2298,18 @@ function objetosA1(zone,bounds,surfaces){
  }
  function reset(){
   active=owner=null
-  for(const i of items)i.object.position.copy(i.home)
+  if(fis())fis().devolver()
+  else for(const i of items)i.object.position.copy(i.home)
   selectItem(null);persist()
  }
- store.onclick=()=>{if(selected&&!active){selected.object.position.copy(selected.home);persist()}}
+ store.onclick=()=>{if(selected&&!active){if(fis())return fis().devolver(selected.object);selected.object.position.copy(selected.home);persist()}}
  function register(object,config){
   const i={id:object.name,text:object.name,home:object.position.clone(),...config,object}
   items.push(i)
   return i
  }
  function restore(){
+  if(window.SENDA_FISICA&&zone==='comedor')return
   try{
    const data=JSON.parse(localStorage.getItem(key))
    for(const i of items){
@@ -2344,6 +2346,7 @@ function objetosA1(zone,bounds,surfaces){
  }
  canvas.addEventListener('pointerdown',e=>{
   if(owner==='carry'){release(owner);e.stopImmediatePropagation();return}
+  if(fis())return // raton y dedo: SENDA_FISICA.manos
   if(ruta.boarding.perfil!=='exploracion'||session||!e.isPrimary||e.button!==0||active||!inside(head()))return
   project(e)
   const hit=ray.intersectObjects(items.map(i=>i.object),true)[0]
@@ -2364,12 +2367,29 @@ function objetosA1(zone,bounds,surfaces){
  for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,e=>{
   if(release(e.pointerId,event!=='pointerup'))e.stopImmediatePropagation()
  },true)
+ let known=0,clock=0
+ function physics(now){
+  const z=window.SENDA_FISICA?.ZONAS.get(zone);if(!z)return
+  if(session)z.tic&&SENDA_FISICA.tic(Math.min(.1,Math.max(0,(now-clock)/1000)))
+  clock=now
+  if(z.estado===2&&known!==z.lista.length){
+   known=z.lista.length
+   for(const i of z.lista)if(!items.some(j=>j.object===i.o))register(i.o,{id:i.id,text:i.texto,home:i.casa.p,radius:Math.max(i.s.x,i.s.z)/2,height:i.s.y})
+  }
+ }
  function update(){
+  const now=performance.now(),step=Math.max(.001,(now-clock)/1000)
+  physics(now)
   if(active&&(!inside(head())||menuOpen||head().distanceTo(active.object.position)>2.5))recover()
   if(active&&typeof owner!=='number'&&owner!=='carry'){
    const p=owner.localToWorld(new T.Vector3(-.05,-.05,-.035))
    if(!owner.visible||!inside(p))recover()
-   else place(active,p,false)
+   else if(fis()){
+    // La velocidad de la mano, suavizada: es la que hereda el objeto al soltarlo.
+    if(grip.t)grip.v.lerp(p.clone().sub(grip.p).divideScalar(step),Math.min(1,step*22))
+    grip.p.copy(p);grip.t=now
+    fis().llevar(p,owner.getWorldQuaternion(grip.q).multiply(grip.rel))
+   }else place(active,p,false)
   }
   let focus=active
   if(!focus&&session)for(const g of hands)if(g.visible){
@@ -2397,7 +2417,12 @@ function objetosA1(zone,bounds,surfaces){
   const p=head().addScaledVector(cam.getWorldDirection(new T.Vector3()),1.2)
   place(active,p,false)
  }
- const api={register,restore,update,reset,reachable,pick,toggle,follow,cancelCarry:()=>release('carry',true),get active(){return active},block:o=>fixed.push(new T.Box3().setFromObject(o))}
+ if(window.SENDA_FISICA&&zone==='comedor'){
+  SENDA_FISICA.quien=()=>{const p=head();return [p.x,p.z,deck]}
+  r.xr.addEventListener('sessionstart',()=>SENDA_FISICA.externo(true))
+  r.xr.addEventListener('sessionend',()=>SENDA_FISICA.externo(false))
+ }
+ const api={nombre:id=>items.find(i=>i.id===id)?.text,register,restore,update,reset,reachable,pick,toggle,follow,cancelCarry:()=>release('carry',true),get active(){return active},block:o=>fixed.push(new T.Box3().setFromObject(o))}
  if(new URLSearchParams(location.search).has('test'))
   window.testA1={items,take,release,place,reset,head,cam,rig,nearest,update,hands,clear,get active(){return active}}
  return api
@@ -2993,7 +3018,7 @@ function drive(time){
 
 let comedorA1,contexto
 function conectarMesa(){window.vajillaA1?.then(async objects=>{
- comedorA1=iniciarComedor(repararVajilla(objects))
+ comedorA1=iniciarComedor(objects)
  const door=doorObjs.find(d=>d.lvl===0&&d.x===6&&d.z===3.65)
  if(!door)return
  const model=await SENDA_PROPS.poner('nave','consola',5.68,0,2.77,-Math.PI/2,{par:scene})
