@@ -229,7 +229,7 @@
       let r=s, i=0; while(i<seg.length-1&&r>seg[i]){ r-=seg[i]; i++; } const a=pts[i], b=pts[i+1], f=seg[i]?Math.min(1,r/seg[i]):1, x=a[0]+(b[0]-a[0])*f, z=a[1]+(b[1]-a[1])*f;
       G.position.x=x; G.position.z=z; if(o.y) G.position.y=o.y(x,z);
       let da=Math.atan2(-(b[0]-a[0]),-(b[1]-a[1]))-G.rotation.y; da=Math.atan2(Math.sin(da),Math.cos(da)); G.rotation.y+=(s<=vel*dt*1.01)?da:da*Math.min(1,dt*7); /* gira con suavidad en las esquinas */
-      const ac=d&&d.acc[clip]; if(ac) ac.timeScale=vel/nat; /* las piernas al ritmo del avance */
+      const ac=d&&d.acc[clip]; if(ac) ac.timeScale=vel/nat/(d.mixer.timeScale||1); /* las piernas al ritmo del avance */
       if(s>=tot){ fin=true; if(ac) ac.timeScale=1; anim(G,o.alFinal||'Idle_Loop'); } return fin; } };
     return R; }
   window.SENDA_MODELO={compacta:COMPACTA,postura:POSTURA,relajar,fondo,cola:()=>COLA.length,poner,estado,anclajes:ANCLAJES,anim,ojos:verOjos,paneles,cargar,tinte,porte,piezas,unir,skin,biblioteca,ruta,mirar,colisiones,PASO};

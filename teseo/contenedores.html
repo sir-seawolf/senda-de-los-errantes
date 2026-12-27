@@ -1050,7 +1050,9 @@ window.__C.plat=i=>{ PLAT=i==null?null:PASAS[i].plat; }; /* prueba: subir a la p
     // peatones en las pasarelas: van y vienen de una torre a otra
     if(window.SENDA_MODELO) PASAS.forEach((P,i)=>{ const g=new THREE.Group(); dyn.add(g); g.position.set(P.x+(i%2?0.45:-0.45),P.plat.y,30); if(!window.SENDA_POBLACION) return;
       SENDA_POBLACION.vestir(g,'oasis.pasarelas',i,'calle',{anim:'walk'}).then(ok=>{ if(!ok){ g.visible=false; return; } let d=1, z=28+i*3;
-        (function anda(){ requestAnimationFrame(anda); z+=d*1.2/60; if(z>40.2){ d=-1; } if(z<27.8){ d=1; } g.position.z=z; g.rotation.y=d>0?Math.PI:0; })(); }); });
+        const V=1.05, D=g.userData.modelo, ac=D&&D.acc&&D.acc.walk; let ry=Math.PI, gira=0, t0=performance.now(); if(ac) ac.timeScale=V/(1.05*(g.userData.alt||1.823)/1.823)/(D.mixer.timeScale||1); /* al paso de sus piernas y por tiempo, no por fotogramas */
+        (function anda(){ requestAnimationFrame(anda); const t=performance.now(), dt=Math.min(0.05,(t-t0)/1000); t0=t; const fin=d>0?z>40.2:z<27.8; if(fin) d=-d;
+          const dest=d>0?Math.PI:0; if(ry!==dest){ const p=2.6*dt; ry=Math.abs(dest-ry)<=p?dest:ry+Math.sign(dest-ry)*p; } gira=Math.max(0,-Math.cos(ry)*d); z+=d*V*gira*dt; g.position.z=z; g.rotation.y=ry; })(); }); });
   });
 })();
 }
