@@ -58,7 +58,7 @@ button:focus-visible{outline:3px solid #6fd3ff;outline-offset:2px}
 <audio id="mus" src="audio/senda_game_zone.mp3" loop preload="none"></audio>
 <script src="registro.js"></script>
 <script src="carga.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="nobles.js"></script><script src="accidentes.js"></script><script src="ruinas_arte.js"></script>
 <script>
 {
 // ===== base (como la finca) =====
@@ -96,7 +96,7 @@ const M={ conc:S(0xb0aca4,0,0.95,{map:tx('concrete_wall_008_diff',[1,1]),normalM
 { const g=new THREE.Mesh(new THREE.PlaneGeometry(320,280),S(0x9a9a80,0,1,{map:tx('forest_leaves_02_diff',[60,52]),normalMap:tx('forest_leaves_02_nor',[60,52],1)})); g.rotation.x=-Math.PI/2; g.position.set(65,0,48); scene.add(g);
   const av=new THREE.Mesh(new THREE.PlaneGeometry(108,8),M.asph); av.rotation.x=-Math.PI/2; av.position.set(64,0.03,44); scene.add(av); AVP=av;
   const ca=new THREE.Mesh(new THREE.PlaneGeometry(8,80),M.asphV); ca.rotation.x=-Math.PI/2; ca.position.set(62,0.045,48); scene.add(ca); CAP=ca;
-  const pl=new THREE.Mesh(new THREE.CircleGeometry(10,32),S(0x8a8478,0,0.95,{map:rep(tConc,4,4)})); pl.rotation.x=-Math.PI/2; pl.position.set(62,0.06,44); scene.add(pl);
+  const pl=new THREE.Mesh(new THREE.CircleGeometry(10,32),S(0x8a8478,0,0.95,{map:rep(tConc,4,4)})); pl.rotation.x=-Math.PI/2; pl.position.set(62,0.06,44); scene.add(pl); pl.name='plaza';
   const se=new THREE.Mesh(new THREE.PlaneGeometry(14,2.4),S(0x7a7264,0,1,{map:tx('concrete_wall_008_diff',[4,0.7]),normalMap:tx('concrete_wall_008_nor',[4,0.7],1)})); se.rotation.x=-Math.PI/2; se.position.set(125,0.03,44); scene.add(se); }
 const inArea=(x,z)=>x>3&&x<131&&z>3&&z<93;
 { const N=700, tr=new THREE.InstancedMesh(C(0.35,0.55,1,7),cm(0x2e2418),N), cp=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),cm(0x1f3a1a),N), o=new THREE.Object3D(); let n=0; SEED=17;
@@ -119,21 +119,21 @@ function ruin(x0,z0,x1,z1,fl,o){ o=o||{}; const H=3.2, th=0.3; SEED=(x0*13+z0*7)
     // forjado con huecos y varillas al aire
     if(f>0){ for(let gx=x0;gx<x1-0.01;gx+=3) for(let gz=z0;gz<z1-0.01;gz+=3){ if(rnd()<(o.collapse?0.45:0.2)){ for(let k=0;k<3;k++) add(C(0.015,0.015,0.8+rnd()*0.8,4),M.rebar,gx+rnd()*3,y0+0.2,gz+rnd()*3,rnd()-0.5,0,rnd()-0.5); continue; } box(gx,gz,Math.min(x1,gx+3),Math.min(z1,gz+3),y0-0.25,y0,M.conc2,false); } } }
   if(o.roof) box(x0,z0,x1,z1,fl*H,fl*H+0.25,M.conc2,false);
-  // cables colgando de los bordes, pantallas rotas y alguna que aún parpadea
+  // cables colgando de los bordes y pantallas rotas: a la intemperie ya no funciona nada (Miguel, 27-dic); solo el búnker conserva energía
   for(let i=0;i<(o.cables||6);i++){ const x=x0+rnd()*(x1-x0), z=rnd()<0.5?z1+0.2:z0-0.2, y=Math.min(fl*3.2-0.5,2.5+rnd()*fl*3.2), L=1+rnd()*2.5; add(C(0.02,0.02,L,4),M.cable,x,y-L/2,z,rnd()*0.3,0,rnd()*0.3); }
-  (o.screens||[]).forEach(([x,y,z,ry,w,h,live])=>{ add(B(w+0.12,h+0.12,0.08),M.dark,x,y,z,0,ry,0); const s=add(new THREE.PlaneGeometry(w,h),live?M.glow:M.screen,x+Math.sin(ry)*0.05,y,z+Math.cos(ry)*0.05,0,ry,0); if(live) FLICK.push(s); }); }
+  (o.screens||[]).forEach(([x,y,z,ry,w,h,live])=>{ add(B(w+0.12,h+0.12,0.08),M.dark,x,y,z,0,ry,0); const s=add(new THREE.PlaneGeometry(w,h),M.screen,x+Math.sin(ry)*0.05,y,z+Math.cos(ry)*0.05,0,ry,0); }); }
 const FLICK=[];
 ruin(14,12,32,34,3,{door:['s',22],collapse:true,cables:10,screens:[[20,1.6,34.2,0,2.4,1.4,false],[26,1.6,34.2,0,1.6,1.0,true]]});           // torre caída
 { SEED=3; for(let k=0;k<7;k++) box(33+k*1.6,16+k*0.6,34.6+k*1.6,24+k*0.4,0,0.9+rnd()*1.4,M.conc2,true); add(B(9,3,6),M.conc,38,1.2,26,0.2,0.4,-0.3); obst.push([33,23,43,29]); } // el trozo de torre que cayó
 ruin(36,14,52,30,1,{door:['s',44],roof:true,screens:[[37.2,1.6,20,Math.PI/2,1.8,1.1,true],[37.2,1.6,24,Math.PI/2,1.8,1.1,false],[50.8,1.6,22,-Math.PI/2,2.2,1.3,true],[44,1.7,14.2,Math.PI,3,1.6,false]]}); // tienda con interfaces
-{ for(let i=0;i<5;i++) box(39+i*2.4,24.5,40.6+i*2.4,25.3,0,1.0,M.dark,true); for(let i=0;i<5;i++) add(new THREE.PlaneGeometry(1.2,0.5),i%2?M.glow:M.screen,39.8+i*2.4,1.03,24.9,-Math.PI/2+0.4); } // mostradores con terminales
+{ for(let i=0;i<5;i++) box(39+i*2.4,24.5,40.6+i*2.4,25.3,0,1.0,M.dark,true); for(let i=0;i<5;i++) add(new THREE.PlaneGeometry(1.2,0.5),M.screen,39.8+i*2.4,1.03,24.9,-Math.PI/2+0.4); } // mostradores con terminales
 ruin(70,12,92,30,4,{door:['s',80],open:'s',cables:14,screens:[[75,4.8,30.2,0,1.4,0.9,false]]});  // bloque de viviendas con la fachada caída
 { SEED=29; for(let i=0;i<18;i++) add(B(1+rnd()*2,0.4+rnd()*0.8,0.8+rnd()*1.6),M.conc2,71+rnd()*20,0.3,31+rnd()*4,rnd()*0.4,rnd()*3,rnd()*0.4); obst.push([71,31,91,34.6]); }
 ruin(96,14,116,30,1,{door:['s',106],roof:true,screens:[[96.2,1.6,20,Math.PI/2,1.6,1,true]]}); // centro de datos
-{ for(let r=0;r<3;r++) for(let k=0;k<5;k++){ const x=98+k*3.4, z=17+r*4; box(x,z,x+0.8,z+2.6,0,2.2,M.dark,true); for(let l=0;l<6;l++) add(B(0.05,0.04,0.04),(l+k+r)%3?M.glowR:M.glow,x-0.03,0.4+l*0.3,z+0.4+((l*7)%5)*0.4); }
+{ for(let r=0;r<3;r++) for(let k=0;k<5;k++){ const x=98+k*3.4, z=17+r*4; box(x,z,x+0.8,z+2.6,0,2.2,M.dark,true); for(let l=0;l<6;l++) add(B(0.05,0.04,0.04),M.dark,x-0.03,0.4+l*0.3,z+0.4+((l*7)%5)*0.4); }
   // la antena: mástil de celosía partido, el trozo superior caído hacia el este
   const mast=(x,z,h,y0,rz)=>{ const g=new THREE.Group(); g.position.set(x,y0,z); g.rotation.z=rz||0; grp.add(g); for(let k=0;k<4;k++){ const m=new THREE.Mesh(C(0.08,0.08,h,6),M.metal); m.position.set((k%2?0.8:-0.8),h/2,(k<2?0.8:-0.8)); g.add(m); } for(let y=1;y<h;y+=1.5){ const m=new THREE.Mesh(B(1.7,0.06,0.06),M.metal); m.position.set(0,y,0.8); m.rotation.z=0.7; g.add(m); const m2=m.clone(); m2.position.z=-0.8; g.add(m2); } return g; };
-  mast(110,34,24,0); mast(117,36,14,0,-1.35); add(C(1.4,1.4,0.15,16),M.metal,112,23.5,34,0.5,0,0.3); add(new THREE.SphereGeometry(0.2,8,6),M.glowR,110,24.2,34); obst.push([108.8,32.8,111.2,35.2]); }
+  mast(110,34,24,0); mast(117,36,14,0,-1.35); add(C(1.4,1.4,0.15,16),M.metal,112,23.5,34,0.5,0,0.3); add(new THREE.SphereGeometry(0.2,8,6),M.dark,110,24.2,34); obst.push([108.8,32.8,111.2,35.2]); }
 // coches calcinados en la avenida
 const COCHES=[[24,42.3,0.2,'coche_1',[0.42,0.3,0.22]],[40,46,-0.4,'todoterreno',[0.3,0.28,0.26]],[78,42.5,3.0,'coche_2',[0.5,0.36,0.26]],[94,45.7,0.1,'taxi',[0.46,0.4,0.24]],[108,43,2.6,'coche_policia',[0.32,0.3,0.3]],
   [17,46.5,1.4,'coche_2',[0.38,0.33,0.28]],[50,41.2,-0.15,'coche_1',[0.4,0.32,0.27]],[86,47.6,1.9,'deportivo',[0.36,0.26,0.22]],[63,24,1.65,'coche_1',[0.34,0.3,0.27]],[61,70,1.4,'todoterreno',[0.44,0.34,0.25]],[64.5,79,0.4,'coche_2',[0.3,0.29,0.28],Math.PI/2],[101,40.6,0.3,'coche_1',[0.42,0.38,0.33]]];
@@ -151,6 +151,7 @@ function cochesSencillos(){ COCHES.forEach(([x,z,r])=>{ const g=new THREE.Group(
 // escombrera con la trampilla oculta A; garaje hundido con la B (bloqueada)
 { SEED=53; for(let i=0;i<36;i++){ const x=15+rnd()*18, z=53+rnd()*16; if(Math.hypot(x-24,z-62)<2.2) continue; const s=0.6+rnd()*1.6; add(B(s*1.6,s,s*1.2),M.conc2,x,s*0.35,z,rnd()*0.5,rnd()*3,rnd()*0.5); if(s>1.2) obst.push([x-s*0.6,z-s*0.5,x+s*0.6,z+s*0.5]); }
   ruin(38,54,54,68,1,{door:['n',46]}); box(39,55,53,67,0.0,0.03,M.dark); }
+const ARTE=window.SENDA_RUINAS?SENDA_RUINAS({scene,grp,obst,M,plaza:scene.getObjectByName('plaza')}):null; /* desgaste, hiedra, escombros e interiores (ruinas_arte.js) */
 const HATCH=[], FLOOD=[]; function hatch(x,z,kind){ const g=new THREE.Group(); g.position.set(x,0.07,z); grp.add(g); const fr=new THREE.Mesh(B(1.4,0.08,1.4),M.metal); g.add(fr); const lid=new THREE.Mesh(B(1.2,0.06,1.2),M.rust); lid.position.y=0.05; g.add(lid);
   for(let k=0;k<3;k++){ const r=new THREE.Mesh(B(1.1,0.02,0.05),M.dark); r.position.set(0,0.09,-0.4+k*0.4); g.add(r); } HATCH.push({x,z,kind,lid,open:false}); }
 hatch(24,62,'A'); hatch(46,61,'B'); hatch(86,66,'fed');
@@ -165,17 +166,22 @@ hatch(24,62,'A'); hatch(46,61,'B'); hatch(86,66,'fed');
     beam.position.set(x+dir*3.4,3.0,z); beam.rotation.z=dir*(Math.PI/2-0.55); grp.add(beam); FLOOD.push(beam);
     const fp=new THREE.Mesh(new THREE.CircleGeometry(4.2,28),new THREE.MeshBasicMaterial({color:0xffe8c0,alphaMap:SOFT,transparent:true,opacity:0.22,depthWrite:false,blending:THREE.AdditiveBlending})); fp.rotation.x=-Math.PI/2; fp.position.set(x+dir*7,0.05,z); grp.add(fp); FLOOD.push(fp);
     const pl=new THREE.PointLight(0xffe8c0,2.2,26,1.6); pl.position.set(x+(x<86?1:-1),4.8,z); grp.add(pl); window.__FL.push(pl); obst.push([x-0.3,z-0.3,x+0.3,z+0.3]); });
-  box(84.6,64.6,87.4,67.4,0.01,0.06,cm(0x3a3a30)); }
+  box(84.6,64.6,87.4,67.4,0.01,0.06,ARTE?M.conc2:cm(0x3a3a30));
+  /* maleza al pie de las torres de focos y alrededor de las trampillas: hace un siglo que nadie corta la hierba (Miguel, 27-dic) */
+  SEED=97; const mata=(cx,cz,r0,r1,n,e)=>{ for(let i=0;i<n;i++){ const a=rnd()*6.283, d=r0+rnd()*(r1-r0), q=rnd(); vr(q<0.62?'hierba_alta':q<0.8?'helecho':q<0.93?'planta_hojas':'arbusto',cx+Math.cos(a)*d,0,cz+Math.sin(a)*d,(e||1)*(q<0.62?0.45+rnd()*0.5:q<0.93?0.3+rnd()*0.35:0.3+rnd()*0.2)); } };
+  if(ARTE) ARTE.PIEDRAS.forEach(([x,z,q])=>{ if(Math.hypot(x-24,z-62)>2) mata(x,z,q*0.75,q*1.15+0.15,3,0.62); }); /* entre las piedras */
+  COCHES.forEach(([x,z,r])=>{ const c=Math.cos(r), n=Math.sin(r); for(let i=0;i<13;i++){ const bajo=i<5, a=bajo?(rnd()-0.5)*3.4:(rnd()-0.5)*4.6, b=bajo?(rnd()-0.5)*1.3:(rnd()<0.5?-1:1)*(0.85+rnd()*0.3), q=rnd(); vr(q<0.72?'hierba_alta':q<0.9?'helecho':'planta_hojas',x+a*c+b*n,0,z-a*n+b*c,bajo?0.22+rnd()*0.16:0.3+rnd()*0.4); } }); /* bajo los coches y contra las ruedas */
+  mata(73,65,0.15,1.15,16); mata(98,72,0.15,1.15,16); mata(24,62,0.95,1.9,20); mata(46,61,0.95,1.9,16); mata(86,66,1.55,2.4,24,0.9); if(ARTE) ARTE.trampillas([[24,62,0.7],[46,61,0.7],[86,66,1.4]]); }
 // parque infantil oxidado
 { [[106,82],[112,82]].forEach(([x,z])=>{ [[-1,0],[1,0]].forEach(([dx])=>add(C(0.06,0.06,2.6,6),M.rust,x+dx*1.2,1.2,z,0,0,dx*0.2)); add(C(0.06,0.06,2.6,6),M.rust,x,2.5,z,0,0,Math.PI/2); add(B(0.5,0.05,0.2),M.rust,x+0.3,0.6,z,0,0,0.2); add(C(0.01,0.01,1.9,4),M.cable,x+0.1,1.5,z); });
   add(B(0.6,0.05,3),M.rust,116,1.0,85,0.55); add(C(0.05,0.05,2,6),M.rust,116,1,83.4); }
 // el cráter de los explosivos de Miguel (cap. 7), junto al sendero
-{ const m=new THREE.Mesh(new THREE.CircleGeometry(3.2,24),cm(0x14120e)); m.rotation.x=-Math.PI/2; m.position.set(125,0.05,55); grp.add(m); const r=new THREE.Mesh(new THREE.TorusGeometry(3.2,0.45,6,24),cm(0x3a3020)); r.rotation.x=-Math.PI/2; r.position.set(125,0.1,55); grp.add(r); }
+if(!ARTE){ const m=new THREE.Mesh(new THREE.CircleGeometry(3.2,24),cm(0x14120e)); m.rotation.x=-Math.PI/2; m.position.set(125,0.05,55); grp.add(m); const r=new THREE.Mesh(new THREE.TorusGeometry(3.2,0.45,6,24),cm(0x3a3020)); r.rotation.x=-Math.PI/2; r.position.set(125,0.1,55); grp.add(r); }
 // vegetación devorando las ruinas
 { SEED=71; for(let i=0;i<120;i++){ const x=6+rnd()*120, z=6+rnd()*84; if(x>10&&x<118&&Math.abs(z-44)<4.5) continue; if(Math.abs(x-62)<4.5) continue; if(x>72&&x<98&&z>53&&z<78) continue; const k=0.4+rnd()*0.8; rnd(); vr(['arbusto','helecho','hierba_alta','arbusto_flores','helecho','roca_2'][i%6],x,0,z,i%6===5?k*0.6:k*1.1); } }
 // ===== el templo de las redes (cap. 4): «unas falsas ruinas griegas imitando lo que parecía ser un templo donde se veneraban las redes sociales, quizás un centro comercial».
 //       Aquí despierta Miguel al llegar a Oasis; las mismas ruinas del cap. 7 (Miguel, 7-dic). Columnas de imitación, frontón con el corazón de «me gusta», la selva comiéndoselo todo
-{ const mar=S(0xcdbda4,0,0.75), marS=S(0xae9c84,0,0.85), vin=cm(0x2a5a24), cx=38, cz=82;
+{ const mar=S(0xcdbda4,0,0.75), marS=S(0xae9c84,0,0.85), vin=cm(0x2a5a24), cx=38, cz=82; if(ARTE) [mar,marS].forEach(m=>{ m.userData.musgo=0.06; ARTE.desgaste(m); });
   box(cx-8,cz-6,cx+8,cz+5,0,0.35,marS,false); box(cx-7,cz-5,cx+7,cz+4,0.35,0.6,mar,false); for(let k=0;k<3;k++) box(cx-7.5+k*0.0,cz+4+k*0.35,cx+7.5,cz+4.35+k*0.35,0,0.35-k*0.1,marS,false);
   const TPR=new THREE.Group(); scene.add(TPR); const COLS=[]; /* columnas sencillas: se ocultan si llega el templo del catálogo */
   SEED=41; for(let k=0;k<7;k++){ const x=cx-6+k*2; [cz-4,cz+3].forEach((z,j)=>{ const roto=(k+j)%3===1, h=roto?1.4+rnd()*1.6:4.4; add(C(0.34,0.38,h,14),mar,x,0.6+h/2,z,0,0,0,TPR); obst.push([x-0.4,z-0.4,x+0.4,z+0.4]); const c={x,z,roto,h};
@@ -192,7 +198,7 @@ hatch(24,62,'A'); hatch(46,61,'B'); hatch(86,66,'fed');
     [[cx-7.6,1],[cx+7.6,-1]].forEach(([wx,sg])=>{ for(let z=cz-4;z<=cz+2;z+=2){ if(rnd()<0.25) continue; const t=mur[(rnd()*mur.length)|0]; L[t].push([wx-sg*1.0,0.6,z,sg*Math.PI/2,[2,2+rnd()*0.6,2]]); obst.push([wx-0.25,z-1,wx+0.25,z+1]); } });
     [[cx-5.2,cz-2.2,'vasija_4'],[cx+5.4,cz+1.6,'vasija_3'],[cx-6.3,cz+1.9,'vasija_1'],[cx+2.2,cz-2.6,'vasija_1']].forEach(([x,z,n])=>L[n].push([x,y0,z,rnd()*6,1.6]));
     const T=[0.96,0.94,0.9]; Promise.all(Object.entries(L).filter(([n,l])=>l.length).map(([n,l])=>P.instancias('templo',n,l.map(p=>{ const q=p.slice(); while(q.length<7) q.push(0); q[7]=T; return q; }),scene)))
-      .then(rs=>{ if(rs.some(r=>r&&r.length)) TPR.visible=false; }).catch(()=>{}); });
+      .then(rs=>{ if(rs.some(r=>r&&r.length)) TPR.visible=false; if(ARTE) rs.forEach(r=>(r||[]).forEach(m=>{ m.material.userData.musgo=0.06; ARTE.desgaste(m.material); })); }).catch(()=>{}); });
   box(cx-7,cz-4.5,cx+1,cz-3.6,5.0,5.45,mar); { const g=new THREE.CylinderGeometry(0.01,4,1.5,3,1); g.rotateZ(Math.PI/2); g.rotateY(Math.PI/2); const f=add(g,mar,cx-3,6.2,cz-4.05); f.scale.set(1,1,0.55); }
   // el corazón de «me gusta» en el frontón, desconchado; y un rótulo de galería comercial caído
   { const h=new THREE.Shape(); h.moveTo(0,-0.6); h.bezierCurveTo(-1.2,0.1,-0.6,0.9,0,0.35); h.bezierCurveTo(0.6,0.9,1.2,0.1,0,-0.6); const m=add(new THREE.ShapeGeometry(h),S(0xb05a5a,0,0.8),cx-3,6.15,cz-3.68); m.scale.set(0.6,0.6,1); }
@@ -209,7 +215,7 @@ const BK={x:300,z:0}; { const X=BK.x, Z=BK.z, W=24, D=30, h=3; box(X,Z,X+W,Z+D,-
   BK.loot=[]; SEED=81; for(let r=0;r<3;r++) for(let s=0;s<2;s++){ const x=X+2+r*7, z=Z+6+s*5; obst.push([x,z,x+5,z+0.8]); [x,x+4.9].forEach(xx=>box(xx,z,xx+0.1,z+0.8,0,2.4,M.metal)); for(let l=0;l<3;l++) box(x+0.1,z,x+4.9,z+0.8,0.4+l*0.7,0.45+l*0.7,M.metal);
     for(let k=0;k<4;k++){ const it=rnd()<0.5?'energía':'comunicaciones', m=add(it==='energía'?C(0.1,0.1,0.35,8):B(0.4,0.25,0.3),it==='energía'?M.glow:M.fed,x+0.6+k*1.2,0.65+((k+r)%3)*0.7,z+0.4); BK.loot.push({m,x:x+0.6+k*1.2,z:z+0.4+(s?1:-1)*0.8,it,taken:false}); } }
   // sala de comunicaciones: consolas que aún parpadean
-  for(let k=0;k<3;k++){ box(X+1,Z+19+k*3,X+3,Z+20.6+k*3,0,1,M.dark,true); const s=add(new THREE.PlaneGeometry(1.4,0.8),M.glow,X+3.02,1.4,Z+19.8+k*3,0,Math.PI/2,0); FLICK.push(s); }
+  for(let k=0;k<3;k++){ box(X+1,Z+19+k*3,X+3,Z+20.6+k*3,0,1,M.dark,true); const s=add(new THREE.PlaneGeometry(1.4,0.8),M.pant||M.glow,X+3.02,1.4,Z+19.8+k*3,0,Math.PI/2,0); FLICK.push(s); }
   // dormitorio de refugiados: literas vacías
   for(let k=0;k<4;k++){ box(X+13+k*2.6,Z+25,X+15+k*2.6,Z+29.6,0,0.5,M.khaki,true); box(X+13+k*2.6,Z+25,X+15+k*2.6,Z+29.6,1.5,1.7,M.khaki); }
   [[X+6,Z+10],[X+18,Z+10],[X+6,Z+24],[X+18,Z+24]].forEach(([x,z])=>{ add(B(0.8,0.1,0.8),M.lamp,x,h-0.06,z); const p=new THREE.PointLight(0xcfe8ff,0.9,14,1.8); p.position.set(x,h-0.5,z); grp.add(p); }); }
@@ -389,7 +395,7 @@ addEventListener('load',()=>{ if(!window.SENDA_MODELO) return; if(SENDA_MODELO.b
     salir(){ window.__peliCam=false; P4=null; FIG4.visible=LAP4.visible=RAIN4.visible=false; GUARDS.forEach(G=>{ G.g.visible=true; }); setDay(dia0===null?DAY:dia0); dia0=null; }
   }; }
 { /* ===== capítulo 7 (Ruinas y sombras), la parte de las ruinas: los tramos de la finca y de la ciudad se ruedan en sus páginas ===== */
-  const CR={x:125.5,z:52.5}; { const dk=cm(0x2a2218), ash=cm(0x34322e); const r=new THREE.Mesh(new THREE.TorusGeometry(2.6,0.6,8,24),dk); r.rotation.x=Math.PI/2; r.scale.z=0.3; r.position.set(CR.x,0.08,CR.z); grp.add(r); const f=new THREE.Mesh(new THREE.CircleGeometry(2.7,24),ash); f.rotation.x=-Math.PI/2; f.position.set(CR.x,0.03,CR.z); grp.add(f); } /* el cráter del gorila (cap. 7) */
+  const CR={x:125.5,z:52.5}; if(ARTE) ARTE.crater(CR.x,CR.z,2.7); else { const dk=cm(0x2a2218), ash=cm(0x34322e); const r=new THREE.Mesh(new THREE.TorusGeometry(2.6,0.6,8,24),dk); r.rotation.x=Math.PI/2; r.scale.z=0.3; r.position.set(CR.x,0.08,CR.z); grp.add(r); const f=new THREE.Mesh(new THREE.CircleGeometry(2.7,24),ash); f.rotation.x=-Math.PI/2; f.position.set(CR.x,0.03,CR.z); grp.add(f); } /* el cráter del gorila (cap. 7) */
   const HUMO=[]; for(let i=0;i<10;i++){ const p=new THREE.Mesh(new THREE.SphereGeometry(0.4,8,6),new THREE.MeshBasicMaterial({color:0x5a5652,transparent:true,opacity:0.3,depthWrite:false})); p.userData.f=i/10; p.visible=false; scene.add(p); HUMO.push(p); }
   const MJ7=new THREE.Group(); MJ7.visible=false; scene.add(MJ7); let mj7ok=false; addEventListener('load',()=>{ if(window.SENDA_MODELO) SENDA_MODELO.poner('modelos/miguel_jr.glb',[MJ7],{altura:1.79}).then(ok=>{ mj7ok=!!ok; }); });
   const an7=(g,n,o)=>{ const d=g.userData.modelo; if(window.SENDA_MODELO&&d){ d.mixer.stopAllAction(); d.actual=null; SENDA_MODELO.anim(g,n,o); } };
@@ -434,7 +440,7 @@ function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt;
   if(f||s){ const fx=-Math.sin(yaw), fz=-Math.cos(yaw), rx=Math.cos(yaw), rz=-Math.sin(yaw); tryMove((fx*f+rx*s)*sp,(fz*f+rz*s)*sp); stepT+=sp; if(stepT>(crouch?1.4:0.8)){ stepT=0; window.SFX&&SFX('step'); } }
   if(!window.__peliCam){ cam.position.set(px,crouch?1.05:1.62,pz); cam.rotation.set(pitch,yaw,0); }
   if((flT+=dt)>0.09){ flT=0; FLICK.forEach(m=>{ m.visible=Math.random()>0.12; }); }
-  skyDome.position.copy(cam.position); skyDome.visible=!UNDER&&!!(window.SENDA_ESTETICA&&SENDA_ESTETICA.cielo); holdT-=dt; if(SIGILO&&!window.__peliCam) updGuards(dt); if(window.__peli4) __peli4(dt); HOOKS.forEach(h=>h(dt)); night(dt); ui(); if((mapT+=dt)>0.15){ mapT=0; drawMap(); } ren.render(scene,cam); requestAnimationFrame(loop); }
+  skyDome.position.copy(cam.position); skyDome.visible=!UNDER&&!!(window.SENDA_ESTETICA&&SENDA_ESTETICA.cielo); holdT-=dt; if(SIGILO&&!window.__peliCam) updGuards(dt); if(window.__peli4) __peli4(dt); HOOKS.forEach(h=>h(dt)); if(ARTE) ARTE.tick(cam); night(dt); ui(); if((mapT+=dt)>0.15){ mapT=0; drawMap(); } ren.render(scene,cam); requestAnimationFrame(loop); }
 document.getElementById('load').remove(); setDay(false); reset(); addEventListener('load',()=>{ const M=window.SENDA_MUNDO; if(M) M.pronto.then(()=>{ if(!window.__peliCam&&M.ambiente({dia:'dia',noche:'noche'})==='dia') setDay(true); }); }); /* exploración libre: se llega a la hora de la partida */ requestAnimationFrame(loop); if(window.llegada) llegada();
 // los federales con el soldado GLB de la línea QS: negro con ribetes y visor ámbar (canon); la linterna y su luz siguen siendo suyas
 addEventListener('load',()=>{ if(!window.SENDA_PROPS){ cochesSencillos(); return; } const P=SENDA_PROPS, T=[0.78,0.76,0.72];
@@ -452,11 +458,11 @@ addEventListener('load',()=>{ if(!window.SENDA_PROPS){ cochesSencillos(); return
     for(let x=37;x<52;x+=2) put(x===45?'puerta_metal':(x%4===1?'escaparate_verde':'cristalera'),x,0,30.4); for(let x=37;x<52;x+=2) put('cornisa_metal',x,3.0,30.4,0.4); /* la tienda: escaparates */
     for(let x=97;x<116;x+=2) put(x===107?'puerta_metal':(x%6===1?'cristalera':'metal_liso'),x,0,30.4,x%6===1?1.067:3.2); for(let x=97;x<116;x+=2) put('cornisa_metal',x,3.0,30.4,0.4); /* el centro de datos: chapa ciega y alguna cristalera */
     for(let f=0;f<3;f++) for(let x=15;x<32;x+=2){ if(f===0&&(x===19||x===21||x===25||x===27)) continue; if(f>0&&rnd()<0.45) continue; put(f===0?(x===23?'puerta_metal':'escaparate_metal'):(rnd()<0.5?'ladrillo_ventana':'moldura_ventana'),x,f*3.2,34.4); } /* la torre caída */
-    Object.entries(F).forEach(([n,L])=>P.instancias('fachadas',n,L,scene)); }
+    Object.entries(F).forEach(([n,L])=>P.instancias('fachadas',n,L,scene).then(ms=>{ if(ARTE) (ms||[]).forEach(m=>ARTE.desgaste(m.material)); }).catch(()=>{})); }
   /* coches abandonados (Quaternius, CC0), teñidos de óxido y hollín */
   const porTipo={}; COCHES.forEach(([x,z,r,t,c,rz])=>(porTipo[t]=porTipo[t]||[]).push([x,rz?0.9:0,z,r,1,rz||0,0,c]));
   const ent=Object.entries(porTipo); Promise.all(ent.map(([t,L])=>P.instancias('vehiculos',t,L,scene))).then(rs=>{ if(!rs.every(r=>r&&r.length)){ cochesSencillos(); return; }
-    rs.forEach((ms,i)=>{ const c=ent[i][1][0][7]; ms.forEach(m=>{ m.material=m.material.clone(); m.material.color.multiply(new THREE.Color(c[0]*1.15,c[1]*1.15,c[2]*1.15)); m.material.roughness=0.95; m.material.metalness=0.15; }); }); }).catch(cochesSencillos); }); /* óxido y hollín: el tono va en el material (three r128 no aplica bien el color por instancia aquí) */
+    rs.forEach((ms,i)=>{ const c=ent[i][1][0][7]; ms.forEach(m=>{ m.material=m.material.clone(); m.material.color.multiply(new THREE.Color(c[0]*1.15,c[1]*1.15,c[2]*1.15)); m.material.roughness=0.95; m.material.metalness=0.15; if(ARTE&&!/glass|window|cristal|tire|wheel|rueda|black/i.test(m.material.name||'')){ m.material.userData.oxido=0.9; m.material.userData.musgo=0.17; ARTE.desgaste(m.material); } }); }); }).catch(cochesSencillos); }); /* óxido y hollín: el tono va en el material (three r128 no aplica bien el color por instancia aquí) */
 addEventListener('load',()=>{ const sim=()=>{ const tr=new THREE.InstancedMesh(C(0.35,0.55,1,7),cm(0x2e2418),VSIM.length), cp=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),cm(0x1f3a1a),VSIM.length), o=new THREE.Object3D();
     VSIM.forEach(([x,z,h,s,ry,k],i)=>{ o.position.set(x,h/2,z); o.scale.set(s,h,s); o.rotation.set(0,ry,0); o.updateMatrix(); tr.setMatrixAt(i,o.matrix); o.position.set(x,h+1,z); o.scale.set(k,k*0.8,k); o.updateMatrix(); cp.setMatrixAt(i,o.matrix); }); scene.add(tr,cp); };
   if(!window.SENDA_PROPS){ sim(); return; } Promise.all(Object.entries(VEGR).map(([n,L])=>SENDA_PROPS.instancias('naturaleza',n,L,scene))).then(rs=>{ if(!rs.every(r=>r&&r.length)) sim(); }).catch(sim); }); /* si no llega el catálogo, los árboles cercanos sencillos */

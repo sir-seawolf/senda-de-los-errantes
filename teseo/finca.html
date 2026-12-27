@@ -57,7 +57,7 @@ button:focus-visible{outline:3px solid #6fd3ff;outline-offset:2px}
 <script src="registro.js"></script>
 <script src="carga.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="vida.js"></script><script src="poblacion.js"></script>
+<script src="nobles.js"></script><script src="mansion.js"></script><script src="accidentes.js"></script><script src="vida.js"></script><script src="poblacion.js"></script>
 <script>
 {
 // ===== base =====
@@ -132,7 +132,7 @@ function door(hx,hz,w,h,axis,dir,mat,y0){ const piv=new THREE.Group(); piv.posit
   const cx=axis==='x'?hx+w/2*Math.sign(dir.w):hx, cz=axis==='x'?hz:hz+w/2*Math.sign(dir.w); DOORS.push({piv,cx,cz,y:y0||0,o:0,sw:dir.s,near:false}); }
 // ===== terreno: claro, caminos y la jungla alrededor =====
 const PATHS0=[[[55,45],[0,30]],[[113,62],[150,55]],[[68,56],[68,69]],[[81,62],[92,62]],[[68,69],[68,80]],[[75,32],[75,35]]]; 
-{ const g=new THREE.Mesh(uvM(new THREE.PlaneGeometry(320,280),320,280,3.2),M.prado); g.rotation.x=-Math.PI/2; g.position.set(75,0,55); scene.add(g);
+{ const g=new THREE.Mesh(uvM(new THREE.PlaneGeometry(320,280),320,280,3.2),M.prado); g.rotation.x=-Math.PI/2; g.position.set(75,0,55); g.name='prado'; scene.add(g);
   /* manchas de campo seco y tierra pisada encima (mascara grande, sin repetir): rompe la cuadricula del cesped */
   SEED=77; const mask=ctex(512,448,(c,w,h)=>{ c.fillStyle='#000'; c.fillRect(0,0,w,h); for(let i=0;i<140;i++){ const x=rnd()*w, y=rnd()*h, r=8+rnd()*46, a=0.25+rnd()*0.55, gr=c.createRadialGradient(x,y,0,x,y,r); gr.addColorStop(0,`rgba(255,255,255,${a})`); gr.addColorStop(1,'rgba(255,255,255,0)'); c.fillStyle=gr; c.fillRect(x-r,y-r,2*r,2*r); }
     PATHS0.forEach(([a,b])=>{ c.strokeStyle='rgba(255,255,255,0.5)'; c.lineWidth=10; c.lineCap='round'; c.beginPath(); c.moveTo((a[0]+85)/320*w,(a[1]+85)/280*h); c.lineTo((b[0]+85)/320*w,(b[1]+85)/280*h); c.stroke(); }); });
@@ -380,6 +380,7 @@ function person(x,z,ry,o){ const g=new THREE.Group(); g.position.set(x,0.35,z); 
   obst.push([x-0.35,z-0.35,x+0.35,z+0.35]); return g; }
 // la casa vive (vida.js): Totovía prepara el té en la cocina y lo sirve en el salón, lee en la biblioteca, se asoma a la ventana;
 // el desayuno es en la isla de la cocina; Kais, aún convaleciente, prefiere su sillón junto al fuego; Isthar y Miguel van y vienen
+const MANS=SENDA_MANSION({grp,obst,M,X0,X1,Z0,Z1,H1,ST}); /* mansion.js: de lejos no se dibuja */
 window.__CASA=null; const CASA=(()=>{ const s=0.35, P=[], st=k=>({id:'i'+k,tipo:'taburete',sit:true,alto:0.8,x:60.2+k*1.15,z:40.32,ry:0,ax:60.2+k*1.15,az:40.95,efecto:{sed:0.9,social:0.8},dur:[25,60],vecino:['i'+(k-1),'i'+(k+1)]});
   for(let k=0;k<6;k++) P.push(st(k));
   P.push({id:'stt',rol:'totovia',sit:true,alto:0.45,x:60.8,z:47.5,ry:Math.PI/2,ax:60.4,az:46.2,efecto:{social:0.6,inq:0.3},dur:[40,80],vecino:['stk']},
@@ -697,7 +698,7 @@ function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt;
   if(RAIN){ rainM.position.set(px,0,pz); const a=rainG2.attributes.position.array; for(let i=0;i<rainN;i++){ let y=a[i*6+1]-dt*22; if(y<0) y+=25; a[i*6+1]=y; a[i*6+4]=y-0.6; } rainG2.attributes.position.needsUpdate=true;
     if(Math.random()<dt*0.08){ hemi.intensity=2.2; setTimeout(()=>hemi.intensity=0.45*(inHouse(px,pz)?0.28:1),90); } }
   DOORS.forEach(d=>{ const near=Math.hypot(px-d.cx,pz-d.cz)<1.8&&Math.abs(py-d.y)<1.6; if(near&&!d.near&&d.o<0.2) window.SFX&&SFX('door'); d.near=near; d.o+=((near?1:0)-d.o)*Math.min(1,dt*5); d.piv.rotation.y=d.sw*d.o*1.45; });
-  if(window.__nocheTick) __nocheTick(); skyDome.position.copy(cam.position); birds(dt); FANS.forEach(f=>f.rotation.y+=dt*2.2); ui(); if((mapT+=dt)>0.15){ mapT=0; drawMap(); } ren.render(scene,cam); requestAnimationFrame(loop); }
+  { const c=cam.position; MANS.visible=c.x>X0-9&&c.x<X1+3&&c.z>Z0-9&&c.z<Z1+12&&c.y<7.5; } if(window.__nocheTick) __nocheTick(); skyDome.position.copy(cam.position); birds(dt); FANS.forEach(f=>f.rotation.y+=dt*2.2); ui(); if((mapT+=dt)>0.15){ mapT=0; drawMap(); } ren.render(scene,cam); requestAnimationFrame(loop); }
 document.getElementById('load').remove(); requestAnimationFrame(loop);
 // figura GLB opcional de Kais, sentada y convaleciente (caps. 10–11); sin el archivo se queda la sencilla
 // muebles y objetos victorianos del catálogo QS (finca.glb): completan lo que ya hay, sin quitar nada
@@ -740,10 +741,10 @@ const RAY=new THREE.Raycaster(); function ocluido(p,m,fuera){ if(window.SENDA_PR
   if(!ocluido.L){ ocluido.L=[]; scene.traverse(n=>{ if(n.isMesh&&!n.isSkinnedMesh) ocluido.L.push(n); }); } /* solo mallas fijas: las figuras con esqueleto y las líneas no tapan */
   let hs=[]; try{ hs=RAY.intersectObjects(ocluido.L,false); }catch(e){ return false; } return hs.some(h=>{ let n=h.object; if(n.isLine||n.isPoints||n.isSprite||!n.visible||(n.material&&n.material.transparent&&n.material.opacity<0.6)) return false; while(n){ if(fuera.includes(n)) return false; n=n.parent; } return true; }); }
 const CAP5=(()=>{ const G=new THREE.Group(); scene.add(G); const dk=cm(0x2a2218), ash=cm(0x3a3a36), me=new THREE.MeshStandardMaterial({color:0x9aa2aa,metalness:0.7,roughness:0.35});
-  { const r=new THREE.Mesh(new THREE.TorusGeometry(5.2,1.1,8,28),dk); r.rotation.x=Math.PI/2; r.scale.z=0.35; r.position.set(150,0.1,118); G.add(r); const fl=new THREE.Mesh(new THREE.CircleGeometry(5.4,28),ash); fl.rotation.x=-Math.PI/2; fl.position.set(150,0.03,118); G.add(fl); }
-  const cap=new THREE.Group(); cap.position.set(150,0.9,118); cap.rotation.set(0.5,0.6,0.25); G.add(cap); { const b=new THREE.Mesh(new THREE.CylinderGeometry(0.85,0.95,2.8,14),me); b.rotation.z=Math.PI/2; cap.add(b); const n=new THREE.Mesh(new THREE.ConeGeometry(0.85,1.1,14),me); n.rotation.z=-Math.PI/2; n.position.x=1.95; cap.add(n);
-    const w=new THREE.Mesh(new THREE.PlaneGeometry(1.2,0.5),new THREE.MeshBasicMaterial({color:0x7fd0ff})); w.position.set(0.2,0.6,0.62); w.rotation.x=-0.8; cap.add(w); const sc=new THREE.Mesh(new THREE.CylinderGeometry(0.96,0.9,0.4,14),cm(0x1a1a1a)); sc.rotation.z=Math.PI/2; sc.position.x=-1.5; cap.add(sc); }
-  const humo=[]; for(let i=0;i<14;i++){ const p=new THREE.Mesh(new THREE.SphereGeometry(0.5,8,6),new THREE.MeshBasicMaterial({color:0x8a8a86,transparent:true,opacity:0.35,depthWrite:false})); p.userData.f=i/14; G.add(p); humo.push(p); }
+  const ACC=SENDA_ACCIDENTES({suelo:scene.getObjectByName('prado'),tierra:[2.6,1.05,2.0]}); /* cápsula, caza y casco: accidentes.js */
+  ACC.crater(150,118,4.6,G,{surco:[0.75,0.66],largo:1.9,alto:0.42}); ACC.destrozo(150,118,4.6,G,{surco:[0.75,0.66],troncos:[[155.6,120.4,1.7,2.4],[153.2,124.4,1.1,0.4],[158.6,125.2,2.3,3.4]]});
+  { const c=ACC.capsula(), q=c.G; q.position.set(150.2,0.62,118.1); q.rotation.set(0,0.86,-0.24,'YXZ'); G.add(q); c.puerta.position.set(146.2,-0.78,120.4); c.puerta.rotation.set(1.62,0.12,0.5); G.add(c.puerta); obst.push([149.3,117.3,151.2,119.2]); }
+  const humo=ACC.humo(14,0x9a9a94,0.35); humo.forEach(p=>G.add(p));
   // el meteoro: una estela que cruza el cielo hacia la jungla
   const met=new THREE.Group(); { const h=new THREE.Mesh(new THREE.SphereGeometry(0.9,10,8),new THREE.MeshBasicMaterial({color:0xfff0c0,fog:false})); met.add(h); const tr=new THREE.Mesh(new THREE.ConeGeometry(0.9,26,10,1,true),new THREE.MeshBasicMaterial({color:0xffb050,transparent:true,opacity:0.55,depthWrite:false,fog:false})); tr.rotation.z=Math.PI/2; tr.position.x=-13; met.add(tr); } met.visible=false; scene.add(met);
   // Totovía: túnica, barba blanca (figura sencilla hasta que haya modelo)
@@ -757,10 +758,7 @@ const CAP5=(()=>{ const G=new THREE.Group(); scene.add(G); const dk=cm(0x2a2218)
     SENDA_MODELO.poner('modelos/miguel_jr.glb',[MJ],{altura:1.79}).then(ok=>{ okM=!!ok; if(ok) cascoMJ(); }); });
   /* (la figura mira a −z dentro de su grupo) el casco cerrado del piloto (cap. 6): hasta que el Hacedor se lo quita en la mansión no se le ve la cara; va pegado al hueso de la cabeza */
   function cascoMJ(){ const d=MJ.userData.modelo, hd=d&&d.m.getObjectByName('Head'); if(!hd) return; MJ.updateMatrixWorld(true);
-    const c=new THREE.Group(), S=(col,r,mt)=>new THREE.MeshStandardMaterial({color:col,roughness:r,metalness:mt}); const cuerpo=S(0x3a4250,0.45,0.6), vis=S(0x0a0c10,0.08,0.9); vis.emissive=new THREE.Color(0x10202c);
-    const sh=new THREE.Mesh(new THREE.SphereGeometry(0.152,20,14),cuerpo); sh.scale.set(1,1.1,1.12); c.add(sh);
-    const v=new THREE.Mesh(new THREE.SphereGeometry(0.156,20,10,-Math.PI*0.86,Math.PI*0.72,Math.PI*0.32,Math.PI*0.3),vis); v.scale.set(1,1.1,1.14); c.add(v);
-    const bar=new THREE.Mesh(new THREE.BoxGeometry(0.16,0.07,0.05),cuerpo); bar.position.set(0,-0.12,-0.14); c.add(bar); const cr=new THREE.Mesh(new THREE.BoxGeometry(0.03,0.04,0.24),S(0xd08a2a,0.5,0.4)); cr.position.set(0,0.16,-0.02); c.add(cr);
+    const c=ACC.casco();
     const w=new THREE.Vector3(); hd.getWorldPosition(w); const f=new THREE.Vector3(0,0,-1).applyQuaternion(MJ.getWorldQuaternion(new THREE.Quaternion())); c.position.copy(w).add(new THREE.Vector3(0,0.1,0)).addScaledVector(f,0.02); c.quaternion.copy(MJ.getWorldQuaternion(new THREE.Quaternion())); scene.add(c); hd.attach(c); c.visible=false; MJ.userData.casco=c; } /* si no carga, sigue la figura sencilla */
   const an=(g,n,o)=>{ n=(typeof ALIAS!=='undefined'&&ALIAS[n])||n; const d=g.userData.modelo; if(window.SENDA_MODELO&&d){ d.mixer.stopAllAction(); d.actual=null; SENDA_MODELO.anim(g,n,o); } }; /* sin mezclar con la pose anterior */
   const L=(a,b,k)=>a+(b-a)*Math.max(0,Math.min(1,k));
@@ -798,11 +796,10 @@ const CAP5=(()=>{ const G=new THREE.Group(); scene.add(G); const dk=cm(0x2a2218)
   // parihuelas: dos varas y una lona; el Hacedor las lleva delante
   const PARI=new THREE.Group(); [-0.28,0.28].forEach(d=>{ const v=new THREE.Mesh(new THREE.CylinderGeometry(0.025,0.025,2.4,6),RAMA); v.rotation.x=Math.PI/2; v.position.set(d,0,-1.1); PARI.add(v); }); { const l=new THREE.Mesh(new THREE.BoxGeometry(0.56,0.02,1.6),LONA); l.position.set(0,-0.03,-1.3); PARI.add(l); } PARI.position.y=0.82; PARI.visible=false; HAC.add(PARI);
   // la nave estrellada en su claro (x 121, z 128): casco partido, ala arrancada, tierra quemada, fuegos y humo
-  c6(new THREE.CircleGeometry(7,24),QUEM,121,0.04,128,-Math.PI/2); { const x=125,z=124.2; /* el casco cayó al borde del claro; el piloto, entre los restos */ const f=c6(new THREE.CylinderGeometry(0.9,1.2,6,10),CASCO,x+0.5,0.8,z-1.2,0.15,0.4,Math.PI/2-0.12); f.scale.z=0.7;
-    c6(new THREE.ConeGeometry(0.9,2.2,10),CASCO,x+3.9,1.1,z-2.6,0,0.4,-Math.PI/2+0.3); c6(new THREE.BoxGeometry(3.2,0.08,1.4),CASCO,x-2.6,0.5,z+1.6,0.2,0.9,0.35); c6(new THREE.BoxGeometry(0.9,0.5,0.7),new THREE.MeshBasicMaterial({color:0x7fd0ff}),x+2.2,1.45,z-2.2,0,0.4,0);
-    for(let i=0;i<14;i++){ const a=i*2.4, r=2.5+(i%5)*0.9; c6(new THREE.BoxGeometry(0.2+(i%3)*0.25,0.08,0.3+(i%4)*0.2),i%2?CASCO:QUEM,x+Math.cos(a)*r,0.06,z+Math.sin(a)*r,0.2,a,0.1); }
-    [[x-0.8,z+0.6],[x+2.6,z-1.0],[121.2,129.6],[118.8,126.4]].forEach(([fx,fz],i)=>c6(new THREE.ConeGeometry(0.3,0.8+i*0.2,6),FUEGO,fx,0.45,fz)); }
-  const humo6=[]; for(let i=0;i<16;i++){ const p=new THREE.Mesh(new THREE.SphereGeometry(0.6,8,6),new THREE.MeshBasicMaterial({color:0x2a2826,transparent:true,opacity:0.5,depthWrite:false})); p.userData.f=i/16; C6.add(p); humo6.push(p); }
+  { const A=ACC; A.crater(125.6,123.4,3.4,C6,{surco:[-0.35,0.94],largo:1.3}); A.destrozo(125.6,123.4,3.4,C6,{troncos:[[130.6,119.2,1.9,0.6],[121.6,119.4,1.2,2.8]]}); const c=A.caza();
+    c.popa.position.set(125.2,0.85,122.6); c.popa.rotation.set(0.16,-0.55,0.2,'YXZ'); C6.add(c.popa); c.proa.position.set(128.6,0.62,126.6); c.proa.rotation.set(0.1,0.95,-0.28,'YXZ'); C6.add(c.proa); c.ala.position.set(118.6,-0.8,123.4); c.ala.rotation.set(-0.16,0.5,1.12,'YXZ'); C6.add(c.ala);
+    A.chatarra([[122.6,124.2,0.5],[120.2,128.8,0.4],[123.8,128.6,0.6],[126.4,129.4,0.35],[119.4,126.2,0.3],[122.2,121.8,0.7],[128.8,123.4,0.5],[124.6,126.2,0.35],[130.2,124.8,0.4],[121.2,130.6,0.3],[117.6,125.8,0.5],[126.8,121.0,0.6]],C6); A.fuego([[124.2,0.5,120.9,1.5],[126.9,0.1,124.2,1.1],[127.6,0.1,122.2,0.8],[121.2,0,129.8,0.6],[118.9,0,125.2,0.7]],C6); }
+  const humo6=ACC.humo(16,0x262422,0.5); humo6.forEach(p=>C6.add(p));
   // tres naves en el cielo: dos persiguen a una tercera, con disparos láser
   const NAVES=[0,1,2].map(i=>{ const g=new THREE.Group(); const b=new THREE.Mesh(new THREE.ConeGeometry(0.7,3.6,8),new THREE.MeshStandardMaterial({color:i?0x3a3a44:0xb8c0c8,metalness:0.7,roughness:0.3,fog:false})); b.rotation.x=-Math.PI/2; g.add(b); const w=new THREE.Mesh(new THREE.BoxGeometry(4.2,0.12,1.2),b.material); w.position.z=0.6; g.add(w); const e=new THREE.Mesh(new THREE.SphereGeometry(0.35,8,6),new THREE.MeshBasicMaterial({color:0x8ad0ff,fog:false})); e.position.z=1.9; g.add(e); g.scale.setScalar(1.8); g.visible=false; scene.add(g); return g; });
   const LASER=[0,1].map(()=>{ const m=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,1,5),new THREE.MeshBasicMaterial({color:0xff3a3a,fog:false})); m.visible=false; scene.add(m); return m; });
