@@ -597,14 +597,14 @@ window.SENDA={estetica:()=>({
     const CORP={uniforme:0x2e3236,blindaje:0x45494e,mecanica:0x1a1c20,correaje:0x22201c,ojos:{color:0xff3040,emissive:0xff2030}}, SOLD=['modelos/soldado_prueba.glb',1.85,{tinte:CORP}];
     const ladoCams=(L,sg)=>[[[sg*11.2+(L.x-sg*11.2)*0.72,L.y+4,L.z*0.72],[L.x,L.y+1.2,L.z]],[[L.x-sg*7,L.y+1.6,L.z-2.5],[L.x,L.y+1.1,L.z]],[[L.x-sg*4.2,L.y+0.9,L.z+3.2],[L.x,L.y+1.3,L.z]]]; /* la cornisa está en la cara de la torre vecina que mira a la azotea: los planos cercanos, por fuera de esa cara */
     S=SENDA_ESCENA_CAP({ids:/^cap1[23]_/,scene,cam,PRE,suelo:(x,z)=>{ const h=heightAt(x,z,0); return h==null?0:h; },
-      figs:{hacedor:['modelos/hacedor_oasis.glb',1.87,{cojea:true,ocultar:['katana_oculta']}],luis:['modelos/robogato.glb',1.15],miguel_jr:['modelos/miguel_jr.glb',1.79],isthar:['modelos/isthar.glb',1.67],nadine:['modelos/nadine.glb',1.724,{ocultar:['arma']}],s1:SOLD,s2:SOLD,s3:SOLD,s4:SOLD},
+      figs:{hacedor:['modelos/hacedor_asedio.glb',1.87,{cojea:true,ocultar:['katana_oculta']}],luis:['modelos/robogato.glb',1.15],miguel_jr:['modelos/miguel_jr.glb',1.79],isthar:['modelos/isthar.glb',1.67],nadine:['modelos/nadine.glb',1.724,{ocultar:['arma']}],s1:SOLD,s2:SOLD,s3:SOLD,s4:SOLD},
       jugar:p=>{ px=p.jug[0]; pz=p.jug[1]; py=p.jug[3]||0; yaw=p.jug[2]; pitch=-0.03; },
       otraPagina:tr=>/^cap13_/.test(tr.id)?((tr.lugar&&tr.lugar.recorrido)==='finca'?'finca.html':null):undefined,
       extra:{preparar(p){ note.style.display='none'; tender(); if(!gente0){ gente0=Object.values(PEOPLE).map(o=>[o,o.visible]); Object.values(PEOPLE).forEach(o=>o.visible=false); }
           if(noche0===null) noche0=NIGHT; if(!!p.noche!==NIGHT) setNight(!!p.noche); if(TL.v) TL.v.visible=false; G.visible=true;
           TES.position.copy(T0); TES.rotation.set(0,0,0); TES.visible=!!p.teseo; BK.visible=false; LLU.visible=p.lluvia===0; ESC.visible=!!p.esc; ESC.position.set(14.4,Y-0.1,8.7); ESC.rotation.set(0,0,0); ESC.userData.v=0;
           G.children.forEach(o=>{ if(o.isLine&&o!==LLU&&!o.userData.v) o.visible=!!p.cables; }); VELO.style.opacity=0; p._e={}; DEB.splice(0).forEach(d=>G.remove(d));
-          const k=S&&S.FIGS.hacedor&&S.FIGS.hacedor.getObjectByName('katana_oculta'); if(k) k.visible=!!p.katana;
+          const k=S&&S.FIGS.hacedor&&S.FIGS.hacedor.getObjectByName('katana_oculta'); if(k) k.visible=!!p.katana; const cs=S&&S.FIGS.hacedor&&S.FIGS.hacedor.getObjectByName('casco'); if(cs) cs.visible=p!==PRE.cap12_cinco_arriba&&p!==PRE.cap12_quince_minutos&&p!==PRE.cap13_un_piloto; /* cap. 12: chaleco blindado y casco */
           if(p.lado){ const L=p.lado==='E'?LE:LW, sg=p.lado==='E'?1:-1; p.cams=ladoCams(L,sg); Object.values(p.f).forEach(m=>{ m.de=[L.x,L.z]; m.y=L.y; m.ry=R(L.x,L.z,L.x-sg*10,L.z+4); }); }
           if(p.nadine&&CE){ const A=CE.getPoint(0.12), Bn=CE.getPoint(0.62), d=Bn.clone().sub(A).setY(0).normalize(); /* los planos siguen al cable, vaya hacia donde vaya la cornisa */
             p.cams=[[[A.x-d.z*3.5,A.y+1.0,A.z+d.x*3.5],[Bn.x,Bn.y-1,Bn.z]],[[Bn.x-d.x*7+d.z*4.5,Bn.y+0.6,Bn.z-d.z*7-d.x*4.5],[Bn.x,Bn.y-1.2,Bn.z]]];

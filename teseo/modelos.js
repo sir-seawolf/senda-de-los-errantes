@@ -191,15 +191,19 @@
       nodos.forEach(N=>N.children.slice().forEach(s=>{ if(!s.isMesh) return; if(s.skeleton) s.skeleton.update(); const pa=s.geometry.attributes.position, out3=new Float32Array(pa.count*3);
         for(let i=0;i<pa.count;i++){ v.fromBufferAttribute(pa,i); if(s.isSkinnedMesh) s.boneTransform(i,v); v.applyMatrix4(s.matrixWorld).applyMatrix4(inv); out3.set([v.x,v.y,v.z],i*3); if(N===B){ y0=Math.min(y0,v.y); y1=Math.max(y1,v.y); cx+=v.x; cz+=v.z; n++; } }
         const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(out3,3)); if(s.geometry.index) g.setIndex(s.geometry.index); g.computeVertexNormals();
-        const r=new THREE.Mesh(g,s.material); r.name=s.name; r.castShadow=s.castShadow; r.frustumCulled=false; N.add(r); N.remove(s); }));
+        const mr=s.material.clone(); mr.skinning=false; /* material propio: si una pieza rígida comparte material con la ropa, three r128 dibuja la ropa sin esqueleto y se queda atrás */ const r=new THREE.Mesh(g,mr); r.name=s.name; r.castShadow=s.castShadow; r.frustumCulled=false; N.add(r); N.remove(s); }));
       if(!n) return; nodos.forEach(N=>{ N.position.copy(B.position); N.quaternion.copy(B.quaternion); N.scale.copy(B.scale); }); /* los que siguen se hornearon en el marco del principal */
-      out.push({A,B,nodos,H,P:B.parent,top:new THREE.Vector3(cx/n,y1,cz/n),L:y1-y0,base:y0,q:new THREE.Quaternion(),p:new THREE.Vector3(),ok:false}); });
+      out.push({A,B,raiz:m,nodos,H,P:B.parent,top:new THREE.Vector3(cx/n,y1,cz/n),L:y1-y0,base:y0,q:new THREE.Quaternion(),p:new THREE.Vector3(),ok:false}); });
     return out.length?out:null; }
   const _Y=new THREE.Vector3(0,1,0), _h=new THREE.Vector3(), _a=new THREE.Vector3(), _o=new THREE.Vector3(), _t=new THREE.Vector3(), _q2=new THREE.Quaternion(), _p2=new THREE.Vector3(), _k=new THREE.Vector3();
+  /* el hueso de la mano está en la muñeca: el objeto se empuña en el hueco de la palma, entre los nudillos y el pulgar */
+  function palma(b){ if(b.pal===undefined){ const s=b.A.hueso.slice(-2), h=n=>b.B.parent&&b.raiz.getObjectByName(n+s); b.pal=/^hand_/.test(b.A.hueso)&&h('middle_01')&&h('index_01')&&h('pinky_01')&&h('thumb_02')?['middle_01','index_01','pinky_01','thumb_02'].map(h):null; }
+    if(!b.pal) return; const [m,i,p,t]=b.pal.map((o,k)=>o.getWorldPosition(_v4[k])), n=_v4[4].copy(i).sub(p).cross(_v4[5].copy(m).sub(_h)).normalize(), esc=m.distanceTo(_h); if(t.sub(i).dot(n)<0) n.negate(); _h.lerp(m,0.8).addScaledVector(n,esc*0.3); }
+  const _v4=[0,1,2,3,4,5].map(()=>new THREE.Vector3());
   function anclajesPaso(d,dt){ const e=estadoDe(d); d.bst.forEach(b=>{ const R=b.A.estados[e]||b.A.estados.reposo||{modo:'apoyo'}, sc=b.B.scale.y, L=b.L*sc;
       const N0=b.nodos[0]; if(R.modo==='oculto'){ if(N0.visible){ N0.visible=false; b.oc=true; } return; } if(b.oc){ N0.visible=true; b.oc=false; } /* la visibilidad sigue siendo de la página: solo se devuelve lo que ocultó la regla */
       if(!N0.visible) return;
-      b.H.getWorldPosition(_h); b.P.worldToLocal(_h);
+      b.H.getWorldPosition(_h); palma(b); b.P.worldToLocal(_h);
       if(R.modo==='dejar'){ _a.fromArray(R.dir).normalize(); _t.fromArray(R.pos).addScaledVector(_a,L); }
       else if(R.modo==='empunar'){ _a.fromArray(R.dir).normalize().negate(); _t.copy(_h); }
       else { const hy=_h.y-b.base*sc; _o.set(_h.x,0,_h.z); if(_o.lengthSq()<1e-4) _o.set(-1,0,0); _o.normalize();

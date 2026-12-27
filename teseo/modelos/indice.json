@@ -86,9 +86,69 @@
       "nota": "gente de calle y oficios; mono de trabajo; accesorios acc_* y peinados pelo0/pelo1 intercambiables (SENDA_MODELO.piezas); JUEGO_QS/tools/build_gente.mjs"
     },
     {
+      "archivo": "hacedor_tierra.glb",
+      "altura": 1.874,
+      "nota": "el Hacedor, caps. 1-4 (Tierra): sobrecamisa, camiseta y vaqueros; propuesta visual; 1,87 m, complexión fuerte (~96 kg); idle, walk, sit, Idle_Talking_Loop; cojera: Walk_Limp_Loop de anim_teseo.glb; ropa en el nodo abrigo; build_hacedor_glb.mjs --traje tierra",
+      "velocidad_m_s": {
+        "Walk_Loop": 1.12,
+        "Walk_Limp_Loop": 1.03,
+        "Jog_Fwd_Loop": 6.11,
+        "Walk_Carry_Loop": 0.7,
+        "Crouch_Fwd_Loop": 0.77
+      }
+    },
+    {
+      "archivo": "hacedor_finca.glb",
+      "altura": 1.874,
+      "nota": "el Hacedor, caps. 5-9 en la finca: camisa de campo y tirantes; brazal_runico (la página lo muestra desde la primera runa); propuesta visual; 1,87 m, complexión fuerte (~96 kg); idle, walk, sit, Idle_Talking_Loop; cojera: Walk_Limp_Loop de anim_teseo.glb; ropa en el nodo abrigo; build_hacedor_glb.mjs --traje finca",
+      "velocidad_m_s": {
+        "Walk_Loop": 1.12,
+        "Walk_Limp_Loop": 1.03,
+        "Jog_Fwd_Loop": 6.11,
+        "Walk_Carry_Loop": 0.7,
+        "Crouch_Fwd_Loop": 0.77
+      }
+    },
+    {
       "archivo": "hacedor_oasis.glb",
       "altura": 1.874,
-      "nota": "el Hacedor de Oasis; 1,87 m, complexión fuerte (~96 kg); animaciones idle, walk, sit, Idle_Talking_Loop; cojera izquierda: Walk_Limp_Loop de anim_teseo.glb; nodos cabeza (piel + capa barba), abrigo (capa, correa_L, correa_R, cuello_abrigo, puno_L, puno_R), brazal_runico, baston, katana_oculta (oculta); pelo y barba de tres días con textura (materiales pelo y barba: no teñir)",
+      "nota": "el Hacedor de Oasis, caps. 7-13: chaqueta de campo oliva, jersey y pantalón de bolsillos (referencias del autor, 27/12/2026), brazal_runico, baston y katana_oculta (oculta); 1,87 m, complexión fuerte (~96 kg); idle, walk, sit, Idle_Talking_Loop; cojera: Walk_Limp_Loop de anim_teseo.glb; ropa en el nodo abrigo; build_hacedor_glb.mjs --traje oasis",
+      "velocidad_m_s": {
+        "Walk_Loop": 1.12,
+        "Walk_Limp_Loop": 1.03,
+        "Jog_Fwd_Loop": 6.11,
+        "Walk_Carry_Loop": 0.7,
+        "Crouch_Fwd_Loop": 0.77
+      }
+    },
+    {
+      "archivo": "hacedor_gala.glb",
+      "altura": 1.874,
+      "nota": "el Hacedor, cap. 14: traje oscuro sin corbata, baston y katana_oculta; propuesta visual; 1,87 m, complexión fuerte (~96 kg); idle, walk, sit, Idle_Talking_Loop; cojera: Walk_Limp_Loop de anim_teseo.glb; ropa en el nodo abrigo; build_hacedor_glb.mjs --traje gala",
+      "velocidad_m_s": {
+        "Walk_Loop": 1.12,
+        "Walk_Limp_Loop": 1.03,
+        "Jog_Fwd_Loop": 6.11,
+        "Walk_Carry_Loop": 0.7,
+        "Crouch_Fwd_Loop": 0.77
+      }
+    },
+    {
+      "archivo": "hacedor_asedio.glb",
+      "altura": 1.874,
+      "nota": "el Hacedor, caps. 12-13: chaqueta de campo, chaleco blindado con hombreras (blog, cap. 12), casco (nodo casco), brazal_runico, baston y katana_oculta; 1,87 m; clips y cojera como hacedor_oasis; build_hacedor_glb.mjs --traje asedio",
+      "velocidad_m_s": {
+        "Walk_Loop": 1.12,
+        "Walk_Limp_Loop": 1.03,
+        "Jog_Fwd_Loop": 6.11,
+        "Walk_Carry_Loop": 0.7,
+        "Crouch_Fwd_Loop": 0.77
+      }
+    },
+    {
+      "archivo": "hacedor_armadura.glb",
+      "altura": 1.874,
+      "nota": "el Hacedor, cap. 6 (mi propia armadura) y desiertos posteriores: placas gastadas sobre mono; nodo casco; 1,87 m; clips y cojera como hacedor_oasis; build_hacedor_glb.mjs --traje armadura",
       "velocidad_m_s": {
         "Walk_Loop": 1.12,
         "Walk_Limp_Loop": 1.03,

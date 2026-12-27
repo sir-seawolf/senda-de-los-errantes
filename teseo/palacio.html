@@ -339,7 +339,7 @@ window.SENDA_CAPITULOS=window.SENDA_REGISTRO?SENDA_REGISTRO.capitulos:[]; /* cap
     const GUARD={uniforme:0x22252b,blindaje:0x30343b,mecanica:0x15171a,correaje:0x9e8055,ojos:{color:0x9fd8ff,emissive:0x5aa0ff}}, SOLD=['modelos/soldado_prueba.glb',1.85,{tinte:GUARD}];
     let FASE=-1;
     const S=SENDA_ESCENA_CAP({ids:/^cap14_/,scene,cam,PRE,suelo:(x,z)=>(x>=1&&x<=5&&z>=1.2&&z<=5)?H1*(5-z)/3.8:0,
-      figs:{hacedor:['modelos/hacedor_oasis.glb',1.87,{cojea:true,ocultar:['katana_oculta']}],nadine:['modelos/nadine.glb',1.724,{ocultar:['arma']}],miguel_jr:['modelos/miguel_jr.glb',1.79],luis:['modelos/robogato.glb',1.15],
+      figs:{hacedor:['modelos/hacedor_gala.glb',1.87,{cojea:true,ocultar:['katana_oculta']}],nadine:['modelos/nadine.glb',1.724,{ocultar:['arma']}],miguel_jr:['modelos/miguel_jr.glb',1.79],luis:['modelos/robogato.glb',1.15],
         guardia:SOLD,guardia2:SOLD,guardia3:SOLD,guardia4:SOLD,prisionero:SENDA_POBLACION.reparto('prisionero'),prisionero2:SENDA_POBLACION.reparto('prisionero2'),prisionero3:SENDA_POBLACION.reparto('prisionero3'),
         resistente:SENDA_POBLACION.reparto('resistente'),resistente2:SENDA_POBLACION.reparto('resistente2')},
       jugar:p=>{ PL.setP({px:p.jug[0],pz:p.jug[1],py:p.jug[3]||0,yaw:p.jug[2],pitch:-0.05}); },
