@@ -6,7 +6,8 @@
      brillo: {fuerza, radio, umbral, gamma}   (gamma:false en páginas que no usan salida sRGB: Teseo y EP-7)
         → resplandor solo en lo muy luminoso (neones, pantallas, motores). Solo en calidad alta y sin pantalla táctil;
           se dibuja a media resolución. Si las librerías no cargan, no pasa nada.
-     cielo: {malla, estado:() => ({arriba, medio, horizonte, niebla, nubes, luzNubes, estrellas, luna:[x,y,z]|null, clave})}
+     cielo: {malla, estado:() => ({arriba, medio, horizonte, niebla, nubes, luzNubes, estrellas, luna:[x,y,z]|null, momento, lluvia, clave})}
+          Con mundos/<mundo>.json (horizonte.js) y «momento», las lunas del mundo sustituyen a «luna», con su fase, y aparecen los hitos lejanos.
         → cielo generado: degradado, nubes que se mueven (iluminadas por debajo por la ciudad), estrellas y luna con halo.
           Sustituye el material de la cúpula que ya tiene la página; estado() se consulta en cada fotograma y, si cambia
           su «clave» (la hora, el día), se actualizan los colores sin rehacer nada.
@@ -71,11 +72,13 @@
 
   // ---------- 4. cielo generado ----------
   const VS='varying vec3 vD; void main(){ vD=(modelMatrix*vec4(position,0.0)).xyz; gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.0); gl_Position.z=gl_Position.w*0.99999; }';
-  const FS=['uniform vec3 uA,uM,uH,uN,uLN,uLu; uniform float uNub,uEst,uT,uLuOn; varying vec3 vD;',
+  const FS=['uniform vec3 uA,uM,uH,uN,uLN,uLu; uniform float uNub,uEst,uT,uLuOn; uniform vec4 uL2[2]; uniform vec3 uLc[2]; uniform vec3 uSol; varying vec3 vD;',
     'float h2(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }',
     'float h3(vec3 p){ return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453); }',
     'float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y); }',
     'float fbm(vec2 p){ float a=0.5, s=0.0; for(int k=0;k<5;k++){ s+=a*vn(p); p=p*2.03+vec2(1.7,9.2); a*=0.5; } return s; }',
+    /* luna del mundo: disco con mares y fase (la ilumina el sol del mundo) y un halo; uL2 = dirección y radio angular */
+    'vec3 luna(vec3 d,vec4 L,vec3 C,float cov){ if(L.w<=0.0||L.y<-0.05) return vec3(0.0); float m=dot(d,L.xyz); vec3 h=C*(pow(max(m,0.0),900.0)*0.22+pow(max(m,0.0),24.0)*0.05)*(1.0-cov*0.5)*min(1.0,L.w/0.0052); vec3 q=(d-L.xyz*m)/L.w; float r2=dot(q,q); if(m<0.0||r2>1.0) return h; vec3 n=q-L.xyz*sqrt(1.0-r2); float s=smoothstep(-0.06,0.22,dot(n,uSol)); float mar=0.78+0.3*fbm(n.xy*2.6+n.z*1.7+L.w*900.0); return h+C*(0.035+1.25*s*mar)*(1.0-cov*0.85)*smoothstep(1.0,0.86,r2); }',
     'void main(){ vec3 d=normalize(vD); float e=d.y;',
     ' vec3 c=mix(uH,uM,smoothstep(0.0,0.2,e)); c=mix(c,uA,smoothstep(0.2,0.75,e));',
     ' float cov=0.0; if(e>0.0){ vec2 q=d.xz/(e+0.15); vec2 w=vec2(uT*0.012,uT*0.004);',
@@ -84,17 +87,18 @@
     '  if(uLuOn>0.5){ float ml=max(dot(d,normalize(uLu)),0.0); cc+=vec3(0.55,0.6,0.7)*pow(ml,8.0)*0.5; }',
     '  c=mix(c,cc,cov*0.92); }',
     ' if(uEst>0.0&&e>0.02){ vec3 g=floor(d*220.0); float st=smoothstep(0.9968,1.0,h3(g)); st*=0.6+0.4*sin(uT*1.7+h3(g+3.1)*40.0); c+=vec3(0.85,0.9,1.0)*st*uEst*(1.0-cov)*smoothstep(0.02,0.25,e); }',
+    ' c+=luna(d,uL2[0],uLc[0],cov)+luna(d,uL2[1],uLc[1],cov);',
     ' if(uLuOn>0.5){ float m=dot(d,normalize(uLu)); c+=vec3(1.0,0.97,0.9)*smoothstep(0.99955,0.99975,m)*(1.0-cov*0.85)*1.6; c+=vec3(0.6,0.66,0.8)*(pow(max(m,0.0),220.0)*0.35+pow(max(m,0.0),16.0)*0.06)*(1.0-cov*0.5); }',
     ' c=mix(uN,c,smoothstep(-0.02,0.2,e));',
     ' gl_FragColor=vec4(c,1.0); }'].join('\n');
   let CI=null;
   function cielo(Q){ try{ if(!Q||!Q.malla) return;
-    const col=v=>new THREE.Color(v==null?0:v), U={uA:{value:col()},uM:{value:col()},uH:{value:col()},uN:{value:col()},uLN:{value:col()},uLu:{value:new THREE.Vector3(0,1,0)},uNub:{value:0.5},uEst:{value:0},uT:{value:0},uLuOn:{value:0}};
+    const col=v=>new THREE.Color(v==null?0:v), U={uA:{value:col()},uM:{value:col()},uH:{value:col()},uN:{value:col()},uLN:{value:col()},uLu:{value:new THREE.Vector3(0,1,0)},uNub:{value:0.5},uEst:{value:0},uT:{value:0},uLuOn:{value:0},uL2:{value:[new THREE.Vector4(),new THREE.Vector4()]},uLc:{value:[col(),col()]},uSol:{value:new THREE.Vector3(0,-1,0)}};
     Q.malla.material=new THREE.ShaderMaterial({uniforms:U,vertexShader:VS,fragmentShader:FS,side:THREE.BackSide,depthWrite:false,fog:false});
     let clave=null; const t0=performance.now();
-    CI={tick(){ U.uT.value=(performance.now()-t0)/1000; const E=Q.estado(); if(!E||E.clave===clave) return; clave=E.clave;
+    CI={tick(){ U.uT.value=(performance.now()-t0)/1000; const E=Q.estado(), W=window.SENDA_MUNDO&&SENDA_MUNDO.listo?SENDA_MUNDO:null; if(W&&E&&E.momento) W.horizonte({scene,cam,malla:Q.malla,E}); const cl=E&&E.clave+(W?'·m':''); if(!E||cl===clave) return; clave=cl;
       U.uA.value.set(E.arriba); U.uM.value.set(E.medio); U.uH.value.set(E.horizonte); U.uN.value.set(E.niebla!=null?E.niebla:E.horizonte); U.uLN.value.set(E.luzNubes!=null?E.luzNubes:E.horizonte);
-      U.uNub.value=E.nubes!=null?E.nubes:0.5; U.uEst.value=E.estrellas||0; U.uLuOn.value=E.luna?1:0; if(E.luna) U.uLu.value.set(E.luna[0],E.luna[1],E.luna[2]); }};
+      U.uNub.value=E.nubes!=null?E.nubes:0.5; U.uEst.value=E.estrellas||0; const LL=W&&E.momento?W.lunas(E.momento):null; U.uLuOn.value=E.luna&&!LL?1:0; if(LL){ const s=W.sol(E.momento); U.uSol.value.set(s[0],s[1],s[2]); LL.slice(0,2).forEach((l,i)=>{ U.uL2.value[i].set(l.dir[0],l.dir[1],l.dir[2],l.radio); U.uLc.value[i].set(l.color).multiplyScalar(0.55+0.45*Math.sqrt(l.luz)); }); } if(E.luna) U.uLu.value.set(E.luna[0],E.luna[1],E.luna[2]); }};
     CI.tick();
   }catch(e){ console.warn('cielo',e); } }
 
@@ -107,7 +111,7 @@
     const marcar=()=>scene.traverse(o=>{ if(!o.isMesh||o.userData.sr) return; o.userData.sr=1; const ms=Array.isArray(o.material)?o.material:[o.material], m=ms[0];
       if(!m||m.isShaderMaterial||m.transparent||m.side===THREE.BackSide) return; const lit=!m.isMeshBasicMaterial; o.receiveShadow=lit; o.castShadow=lit; if(lit) ms.forEach(x=>{ x.needsUpdate=true; }); });
     ren.shadowMap.autoUpdate=false; let par=0; /* el mapa se redibuja un fotograma sí y otro no: en Oasis era un tercio de las llamadas. Su matriz solo cambia al redibujarlo, así que no se desalinea */
-    SR={tick(){ if(par++%2===0) ren.shadowMap.needsUpdate=true; cam.getWorldPosition(v); const k=r*2/n; v.x=Math.round(v.x/k)*k; v.z=Math.round(v.z/k)*k; /* sin parpadeo al andar */
+    SR={tick(){ if(L.userData.dir) dir.copy(L.userData.dir); /* la página puede cambiar de astro con la hora */ if(par++%2===0) ren.shadowMap.needsUpdate=true; cam.getWorldPosition(v); const k=r*2/n; v.x=Math.round(v.x/k)*k; v.z=Math.round(v.z/k)*k; /* sin parpadeo al andar */
       L.target.position.set(v.x,0,v.z); L.position.copy(L.target.position).addScaledVector(dir,200); const t=performance.now(); if(t-tm>2000){ tm=t; marcar(); } }};
   }catch(e){ console.warn('sombras',e); } }
 
