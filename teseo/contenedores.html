@@ -59,7 +59,7 @@ button:focus-visible{outline:3px solid #6fd3ff;outline-offset:2px}
 <audio id="mus" src="audio/senda_game_zone.mp3" loop preload="none"></audio>
 <script src="registro.js"></script>
 <script src="carga.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="puestos.js"></script>
 <script src="luces.js"></script>
 <script src="vida.js"></script><script src="poblacion.js"></script><script src="charlas.js"></script>
 <script>
@@ -155,9 +155,9 @@ const LAMPS=[]; [[18,27.6],[52,40.4],[74,27.6],[92,40.4]].forEach(([x,z])=>{ add
 // cables colgando entre fachadas, toldos de puestos y aerodeslizadores en los niveles altos (referencia: la calle de mercado de Oasis)
 { const lm=new THREE.LineBasicMaterial({color:0x0e0c12}); SEED=101; for(let i=0;i<22;i++){ const x0=2+rnd()*96, x1=x0+(rnd()-0.5)*14, y0=6+rnd()*9, y1=y0+(rnd()-0.5)*3, sag=0.8+rnd()*2;
     const c=new THREE.QuadraticBezierCurve3(new THREE.Vector3(x0,y0,27),new THREE.Vector3((x0+x1)/2,Math.min(y0,y1)-sag,34),new THREE.Vector3(x1,y1,41)); grp.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(c.getPoints(14)),lm)); } }
-[[58,40.2,0xc86a2a],[63,40.2,0x2a6a8a],[84,27.8,0xc89a2a],[88.5,27.8,0x8a2a3a]].forEach(([x,z,c])=>{ const n=z>34?1:-1; box(x-1.8,z-0.5,x+1.8,z+0.5,0,0.9,cm(0x4a3a2a),true);
-  add(B(4,0.05,2),cm(c),x,2.4,z-n*0.6,n*0.25,0,0); [-1.7,1.7].forEach(dx=>add(C(0.03,0.03,2.4,6),M.metal,x+dx,1.2,z+n*0.2));
-  for(let k=0;k<5;k++) add(B(0.4,0.25,0.35),cm([0x6a8a3a,0xb84a2a,0xd8c060,0x8a6a4a][k%4]),x-1.4+k*0.7,1.03,z); const b=add(new THREE.SphereGeometry(0.06,8,6),bm(0xffd9a0),x,2.2,z-n*0.4); b.material.toneMapped=false; });
+{ const PU=SENDA_PUESTOS(THREE); [[58,40.2,0xc86a2a,'fruta'],[63,40.2,0x2a6a8a,'piezas'],[84,27.8,0xc89a2a,'especias'],[88.5,27.8,0x8a2a3a,'telas']].forEach(([x,z,c,tipo])=>{ const n=z>34?1:-1; obst.push([x-1.8,z-0.5,x+1.8,z+0.5]);
+  PU.puesto({x,z,ry:n>0?Math.PI:0,ancho:3.5,fondo:0.85,color:c,tipo,alto:2.42,vuelo:2.1,toldoZ:0.35}); [-1.7,1.7].forEach(dx=>{ add(C(0.03,0.03,2.55,6),M.metal,x+dx,1.27,z+n*0.62); add(C(0.03,0.03,2.2,6),M.metal,x+dx,1.1,z-n*1.3); }); /* mostrador, género y toldo: puestos.js */
+  const b=add(new THREE.SphereGeometry(0.06,8,6),bm(0xffd9a0),x,2.0,z-n*0.4); b.material.toneMapped=false; }); PU.montar(grp); }
 const HOVER=[0,1,2].map(i=>{ const g=new THREE.Group(); dyn.add(g); const q=(ge,m,x,y,z)=>{ const k=new THREE.Mesh(ge,m); k.position.set(x,y,z); g.add(k); return k; };
   q(B(3.2,0.6,1.6),cm([0x3a3a44,0x5a3a2a,0x2a3a4a][i]),0,0,0); q(B(1.4,0.45,1.3),M.dark,0.3,0.45,0); const L=new THREE.MeshBasicMaterial({color:i===1?0xffb648:0xff5ab4}); L.toneMapped=false;
   q(B(3.0,0.06,0.06),L,0,-0.32,0.8); q(B(3.0,0.06,0.06),L,0,-0.32,-0.8); const W=new THREE.MeshBasicMaterial({color:0xfff0d0}); W.toneMapped=false; q(B(0.05,0.12,0.5),W,1.62,0,0);
@@ -215,7 +215,7 @@ const RUNES=[[10,29.4],[38,38.6],[46,29.4],[61,38.6],[78,29.4]].map( /* ninguno 
   const lid=new THREE.Mesh(B(1.85,0.08,1.15),cm(0x1a3a2a)); lid.position.y=1.24; g.add(lid); const gl=new THREE.Mesh(new THREE.RingGeometry(0.1,0.2,6),new THREE.MeshBasicMaterial({color:0xffb648,transparent:true,opacity:0})); gl.position.set(0,1.3,0); gl.rotation.x=-Math.PI/2; g.add(gl);
   obst.push([x-0.95,z-0.6,x+0.95,z+0.6]); return {x,z,g,lid,gl,set:false,boom:false,lv:null}; });
 // cajas de embalaje abandonadas y bolsas
-{ SEED=37; for(let i=0;i<14;i++){ const x=4+rnd()*92, z=rnd()<0.5?27.8+rnd()*1:39.2+rnd()*1.2; if(RUNES.some(r=>Math.abs(r.x-x)<2.5)||Math.abs(x-27)<2||Math.abs(x-31)<3.5||Math.abs(x-49.7)<1.5) continue; add(B(0.7,0.5,0.6),cm(0x5a4a34),x,0.4,z,0,rnd()*2); } }
+{ const PU=SENDA_PUESTOS(THREE); SEED=37; for(let i=0;i<14;i++){ const x=4+rnd()*92, z=rnd()<0.5?27.8+rnd()*1:39.2+rnd()*1.2; if(RUNES.some(r=>Math.abs(r.x-x)<2.5)||Math.abs(x-27)<2||Math.abs(x-31)<3.5||Math.abs(x-49.7)<1.5) continue; const a=rnd()*2; PU.bulto(x,0.15,z,0.7,0.48,0.55,a,i%3===0); if(i%2) PU.bulto(x+0.04,0.63,z-0.03,0.46,0.34,0.4,a+0.5); } PU.montar(grp); } /* bultos de los comercios en la acera */
 // ===== el callejón amplio y el patio de contenedores apilados (cap. 9) =====
 const YARD={x0:28,z0:48,x1:72,z1:78};
 { box(28,41,34,48,0,0.03,cm(0x2a2830)); box(26,41,28,78,0,10,M.wall,true); /* acera norte x 34–72: edificio con soportales (columnas, techo a 4,6 m, tiendas al fondo) y torre encima; la pasarela de x=45 llega a su puerta */
@@ -726,7 +726,7 @@ window.SENDA={reparto:{MIGUEL,ILLU,ISTHAR,LUIS,NAD2,KAISF,VAN,GUARD,MIGV,AGENTS}
   // Oasis (DLC Oasis §12–13): neón difuminado por niebla y lluvia fina; niveles bajos con niebla, humedad y generadores
   entorno:{base:0x0a0812,mate:0.25,brillante:1.4,paneles:[[0xff5ab4,3,-8,3,-6,6,1.2],[0x5fe0ff,3,8,4,5,5,1],[0xffb648,2.2,0,2,9,8,2],[0x6a4ac8,1.2,0,9,0,14,14],[0x7dff9a,1.5,-9,1.5,6,3,0.8]]},
   brillo:{fuerza:0.85,radio:0.45,umbral:0.86},
-  cielo:{malla:skyDome,estado:()=>{ const H=HORAS[HORA], d=sky.position.clone().normalize(), W=window.SENDA_MUNDO; if(W&&W.listo){ sky.userData.dir=sky.userData.dir||new THREE.Vector3(); if(H.luna) sky.userData.dir.fromArray(W.lunas(HORA)[0].dir); else sky.userData.dir.set(-20,60,30).normalize(); } /* de noche las sombras las da la luna mayor */ return {clave:HORA,momento:HORA,lluvia:rainM.visible,arriba:H.cielo[2],medio:H.cielo[1],horizonte:H.cielo[0],niebla:H.fog,nubes:H.nubes,luzNubes:H.luzN,estrellas:H.est,luna:H.luna?[d.x,d.y,d.z]:null}; }},
+  cielo:{malla:skyDome,luz:()=>sky,hemi:()=>hemi,estado:()=>{ const H=HORAS[HORA], d=sky.position.clone().normalize(); return {clave:HORA,momento:HORA,lluvia:rainM.visible,arriba:H.cielo[2],medio:H.cielo[1],horizonte:H.cielo[0],niebla:H.fog,nubes:H.nubes,luzNubes:H.luzN,estrellas:H.est,luna:H.luna?[d.x,d.y,d.z]:null}; }},
   luzSombras:{luz:()=>sky,radio:34}, /* la luna (o el sol bajo del anochecer) proyecta sombras de verdad */
   sombras:()=>[...RUNES.map(r=>[r.g,1.3]),[VAN,3.2],...AGENTS.map(a=>[a,0.45]),[MIGUEL,0.45],[NAD2,0.45],[ISTHAR,0.42],[LUIS,0.35],[KAISF,0.38],[CRIX,0.45,0.075],[NADINE,0.5,0.075],[KAIS,0.4],[LUISU,0.35],[CAP,0.7],[ILLU,0.45]] }),
   fusion:{celda:16}, materialesVivos:()=>window.COLMADO?[COLMADO.cAb.material,COLMADO.pa]:[], /* el rótulo y la persiana del colmado cambian al abrir */

@@ -68,6 +68,7 @@ const scene=new THREE.Scene(), cam=new THREE.PerspectiveCamera(72,1,0.1,420); ca
 scene.background=new THREE.Color(0x0b1424); scene.fog=new THREE.FogExp2(0x0d1828,0.028);
 const hemi=new THREE.HemisphereLight(0x5a6e98,0x141a10,0.32); scene.add(hemi);
 const moon=new THREE.DirectionalLight(0xa8c0ff,0.45); moon.position.set(30,60,-40); scene.add(moon);
+const skyDome=new THREE.Mesh(new THREE.SphereGeometry(400,24,16),new THREE.MeshBasicMaterial({color:0x000000,side:THREE.BackSide,fog:false})); skyDome.name='cupula'; skyDome.visible=false; scene.add(skyDome); /* cielo generado (estetica.js): toma los colores del ambiente de cada momento */
 let SEED=7; const rnd=()=>{ SEED=(SEED*16807)%2147483647; return SEED/2147483647; };
 function ctex(w,h,draw,rep){ const c=document.createElement('canvas'); c.width=w; c.height=h; draw(c.getContext('2d'),w,h); const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; if(rep){ t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(rep[0],rep[1]); } t.anisotropy=8; return t; }
 const FADE=(()=>{ const c=document.createElement('canvas'); c.width=4; c.height=64; const g=c.getContext('2d'); for(let y=0;y<64;y++){ const v=Math.round(255*Math.pow(1-y/63,1.6)); g.fillStyle=`rgb(${v},${v},${v})`; g.fillRect(0,y,4,1); } return new THREE.CanvasTexture(c); })(), SOFT=(()=>{ const c=document.createElement('canvas'); c.width=c.height=64; const g=c.getContext('2d'), r=g.createRadialGradient(32,32,2,32,32,32); r.addColorStop(0,'#fff'); r.addColorStop(0.55,'#999'); r.addColorStop(1,'#000'); g.fillStyle=r; g.fillRect(0,0,64,64); return new THREE.CanvasTexture(c); })(); /* conos de luz sin borde duro: se desvanecen desde la fuente; manchas del suelo con borde difuminado */
@@ -275,7 +276,7 @@ bamb.addEventListener('click',()=>{ audioInit(); const on=bamb.getAttribute('ari
 vol.addEventListener('input',()=>{ audioInit(); if(master) master.gain.value=+vol.value; try{ localStorage.setItem('teseoVol',vol.value); }catch(e){} });
 // ===== día / noche =====
 let DAY=false; const bday=document.getElementById('bday');
-function setDay(on){ DAY=on; bday.setAttribute('aria-pressed',String(on)); bday.textContent=on?'De noche':'De día'; scene.background.set(on?0x9fb4b8:0x0b1424); scene.fog.color.set(on?0x8fa4a4:0x0d1828); scene.fog.density=on?0.016:0.028;
+let MOM='noche'; function setDay(on){ DAY=on; MOM=on?'dia':'noche'; bday.setAttribute('aria-pressed',String(on)); bday.textContent=on?'De noche':'De día'; scene.background.set(on?0x9fb4b8:0x0b1424); scene.fog.color.set(on?0x8fa4a4:0x0d1828); scene.fog.density=on?0.016:0.028;
   hemi.intensity=on?0.8:0.32; moon.intensity=on?1.1:0.45; moon.color.set(on?0xfff2d8:0xa8c0ff); GUARDS.forEach(G=>{ G.lamp.visible=G.pool.visible=!on&&!G.down; G.sp.intensity=on?0:2.4; }); FLOOD.forEach(m=>m.visible=!on); }
 bday.addEventListener('click',()=>setDay(!DAY));
 // ===== sigilo: conos de visión, sospecha, alarma; derribo por la espalda =====
@@ -356,7 +357,7 @@ addEventListener('load',()=>{ if(!window.SENDA_MODELO) return; if(SENDA_MODELO.b
   const an=(n,o)=>{ if(window.SENDA_MODELO&&fig4ok) SENDA_MODELO.anim(FIG4,n,o); };
   function sentar(seat){ FIG4.children.forEach(c=>{ if(c.isGroup&&c.children.length){ c.position.y=seat!=null?seat-0.39:0; c.position.z=seat!=null?-0.24:0; } }); }
   function amb(k){ if(dia0===null) dia0=DAY; setDay(k!=='noche'); FLOOD.forEach(m=>m.visible=false); GUARDS.forEach(G=>{ G.g.visible=false; G.lamp.visible=G.pool.visible=false; G.sp.intensity=0; });
-    if(k==='amanecer'){ scene.background.set(0xe6b48a); scene.fog.color.set(0xd2a684); scene.fog.density=0.02; hemi.intensity=0.7; moon.color.set(0xffc48a); moon.intensity=1.05; }
+    if(k==='amanecer'){ MOM='amanecer'; scene.background.set(0xe6b48a); scene.fog.color.set(0xd2a684); scene.fog.density=0.02; hemi.intensity=0.7; moon.color.set(0xffc48a); moon.intensity=1.05; }
     if(k==='selva'){ scene.background.set(0x9fb8a0); scene.fog.color.set(0x8fa89a); scene.fog.density=0.022; }
     if(k==='noche'){ scene.fog.density=0.035; hemi.intensity=0.16; } RAIN4.visible=k==='noche'; }
   const RAY=new THREE.Raycaster(); let OCL=null; function ocluido(p,m){ const o=new THREE.Vector3(...p), t=new THREE.Vector3(...m), dir=t.clone().sub(o), L=dir.length(); RAY.set(o,dir.normalize()); RAY.far=L-0.3;
@@ -433,8 +434,8 @@ function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt;
   if(f||s){ const fx=-Math.sin(yaw), fz=-Math.cos(yaw), rx=Math.cos(yaw), rz=-Math.sin(yaw); tryMove((fx*f+rx*s)*sp,(fz*f+rz*s)*sp); stepT+=sp; if(stepT>(crouch?1.4:0.8)){ stepT=0; window.SFX&&SFX('step'); } }
   if(!window.__peliCam){ cam.position.set(px,crouch?1.05:1.62,pz); cam.rotation.set(pitch,yaw,0); }
   if((flT+=dt)>0.09){ flT=0; FLICK.forEach(m=>{ m.visible=Math.random()>0.12; }); }
-  holdT-=dt; if(SIGILO&&!window.__peliCam) updGuards(dt); if(window.__peli4) __peli4(dt); HOOKS.forEach(h=>h(dt)); night(dt); ui(); if((mapT+=dt)>0.15){ mapT=0; drawMap(); } ren.render(scene,cam); requestAnimationFrame(loop); }
-document.getElementById('load').remove(); setDay(false); reset(); requestAnimationFrame(loop); if(window.llegada) llegada();
+  skyDome.position.copy(cam.position); skyDome.visible=!UNDER&&!!(window.SENDA_ESTETICA&&SENDA_ESTETICA.cielo); holdT-=dt; if(SIGILO&&!window.__peliCam) updGuards(dt); if(window.__peli4) __peli4(dt); HOOKS.forEach(h=>h(dt)); night(dt); ui(); if((mapT+=dt)>0.15){ mapT=0; drawMap(); } ren.render(scene,cam); requestAnimationFrame(loop); }
+document.getElementById('load').remove(); setDay(false); reset(); addEventListener('load',()=>{ const M=window.SENDA_MUNDO; if(M) M.pronto.then(()=>{ if(!window.__peliCam&&M.ambiente({dia:'dia',noche:'noche'})==='dia') setDay(true); }); }); /* exploración libre: se llega a la hora de la partida */ requestAnimationFrame(loop); if(window.llegada) llegada();
 // los federales con el soldado GLB de la línea QS: negro con ribetes y visor ámbar (canon); la linterna y su luz siguen siendo suyas
 addEventListener('load',()=>{ if(!window.SENDA_PROPS){ cochesSencillos(); return; } const P=SENDA_PROPS, T=[0.78,0.76,0.72];
   /* calles de la ciudad (Downtown City MegaKit, CC0): tramos de 6 m con acera y bordillo; la calzada queda a ras del suelo */
@@ -462,6 +463,7 @@ addEventListener('load',()=>{ const sim=()=>{ const tr=new THREE.InstancedMesh(C
 addEventListener('load',()=>{ if(!window.SENDA_MODELO) return; const FED={uniforme:0x1c1e22,blindaje:0x26282c,mecanica:0x141518,correaje:0x5a3a14,ojos:{color:0xffb648,emissive:0xffa020}};
   GUARDS.forEach(G=>SENDA_MODELO.poner('modelos/soldado_prueba.glb',[G.g],{altura:1.85,anim:'walk',conservar:[G.lamp,G.pool,G.sp]}).then(ok=>{ if(ok) SENDA_MODELO.tinte(G.g,FED); })); });
 window.SENDA={estetica:()=>({ // Antiguo Oasis de noche: luna fría, selva, focos cálidos del campamento federal
+  cielo:{malla:skyDome,luz:()=>moon,hemi:()=>hemi,estado:()=>{ if(UNDER) return null; const f=scene.fog.color, n=MOM==='noche', am=MOM==='amanecer', ll=!!(typeof RAIN4!=='undefined'&&RAIN4.visible); return {clave:MOM+ll+f.getHexString(),momento:MOM,lluvia:ll,niebla:f,horizonte:am?0xf2bc8c:n?0x182438:f,medio:am?0xc09a90:n?0x0c1424:0x8caab0,arriba:am?0x6880a0:n?0x050912:0x5080a2,nubes:ll?0.9:n?0.34:0.46,luzNubes:am?0xffc69a:n?0x243048:0xe6ece4,estrellas:n&&!ll?0.75:0}; }},
   entorno:{base:0x0a1018,mate:0.12,brillante:1.0,paneles:[[0x6a80b0,1.8,0,9,0,14,14],[0x2a4a2a,1.0,8,1,0,6,2],[0xffe8c0,2.2,-7,3,5,2,1]]},
   brillo:{fuerza:0.6,radio:0.45,umbral:0.86}, sombras:()=>GUARDS.map(G=>[G.g,0.45]) }),
   fusion:{celda:16},
@@ -472,7 +474,7 @@ window.__R={set(x,z,y,p){ px=x; pz=z; if(y!=null) yaw=y; if(p!=null) pitch=p; },
 </script>
 <script src="viaje.js"></script>
 <script src="sfx.js"></script>
-<script src="estetica.js"></script>
+<script src="horizonte.js"></script><script src="estetica.js"></script>
 <script src="modelos.js"></script>
 <script src="props.js"></script><script>if(window.SENDA_PROPS) SENDA_PROPS.compacto=true;</script>
 <script src="perf.js"></script>
