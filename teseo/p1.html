@@ -88,7 +88,7 @@ body.min #tog,body.min #room span{display:none}
 <button id="lad" type="button" class="pri">Acción</button>
 <div id="joy"><div id="knob"></div></div>
 <audio id="mus" src="audio/senda_game_zone.mp3" loop preload="none"></audio>
-<script src="p1/three.min.js"></script>
+<script src="colision.js"></script><script src="p1/three.min.js"></script>
 
     <style>
     .roll-overlay{position:fixed;inset:0;display:grid;place-items:center;z-index:100;background:#08121bdd;padding:12px}
@@ -153,7 +153,7 @@ const R=0.28; let CALLE=false;
 function libre(x,z){ 
   if(z<0.35){ if(!CALLE) return false; if(x<-24||x>24||z<-11.6) return false; if(z>-0.05&&(x<-3+R||x>3-R)) return false; }
   else { if(x<-3+R||x>3-R||z>23.7) return false; }
-  return !OB.some(([a,b,c,d])=>x>a-R&&x<c+R&&z>b-R&&z<d+R); }
+  return !OB.some(([a,b,c,d])=>x>a-R&&x<c+R&&z>b-R&&z<d+R)&&!(window.SENDA_COL&&SENDA_COL.choca(x,z,0)); }
 let empuje=0;
 function mover(dx,dz){ let ok=false; if(libre(px+dx,pz)){ px+=dx; ok=true; } if(libre(px,pz+dz)){ pz+=dz; ok=true; }
   if(!ok||(Math.abs(dx)+Math.abs(dz)>1e-4&&pz<0.6&&!CALLE)){ empuje+=Math.hypot(dx,dz); if(empuje>0.6){ empuje=0; if(pz<1.2&&!CALLE&&FASE==='explorar') say('Antes de salir, mejor asomarse a la calle (acción en la boca del callejón).'); } } else empuje=Math.max(0,empuje-0.02); }
@@ -321,7 +321,7 @@ function loop(){ const now=performance.now(), dt=Math.max(0,Math.min(0.05,(now-l
 requestAnimationFrame(loop); if(window.llegada) llegada();
 window.SENDA={estetica:()=>({ entorno:{base:0x3a3e44,mate:0.35,brillante:1.0,paneles:[[0xc8d0dc,2.2,0,10,0,14,14],[0xffe2b8,1.6,-7,5,-6,4,3],[0x8a96a6,1.2,8,3,6,6,4]]},
   brillo:{fuerza:0.5,radio:0.4,umbral:0.9}, sombras:()=>[...ENE.filter(g=>g.visible).map(g=>[g,0.45]),...[...FIG.values()].map(F=>[F.g,0.42]),[MUERTO,0.5]] }),
-  ren:()=>ren,scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>false,keep:()=>LUCES,audio:()=>({AC,master}),audioInit:()=>audioInit()};
+  ren:()=>ren,paso:(x,z)=>libre(x,z)?0:null,yo:()=>[px,pz,0],scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>false,keep:()=>LUCES,audio:()=>({AC,master}),audioInit:()=>audioInit()};
 
     }
     </script>

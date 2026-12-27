@@ -53,7 +53,7 @@ button:focus-visible{outline:3px solid #6fd3ff;outline-offset:2px}
 <button id="lad" type="button">Acción</button>
 <div id="joy"><div id="knob"></div></div>
 <audio id="mus" src="audio/senda_game_zone.mp3" loop preload="none"></audio>
-<script src="registro.js"></script>
+<script src="registro.js"></script><script src="colision.js"></script>
 <script src="carga.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="nobles.js"></script><script src="gala.js"></script>
@@ -196,7 +196,7 @@ const zoneAt=(x,z,y)=>ZONES.find(q=>(y>2.1?1:0)===q[5]&&x>=q[1]&&x<=q[3]&&z>=q[2
 // ===== jugador =====
 let px=13, pz=2.4, py=0, yaw=Math.PI, pitch=0; window.SENDA_IR=(x,y,z)=>{ px=x; pz=z; const h=heightAt(x,z,y||0); py=h!=null?h:(y||0); }; const R=0.3;
 const OBX=[]; // obstáculos que pone la escena (campos activos ya están en obst)
-function free(x,z,y){ if(x<0.2||x>XS-0.2||z<0.2||z>ZS-0.2) return false; return !obst.concat(OBX).some(o=>x>o[0]-R&&x<o[2]+R&&z>o[1]-R&&z<o[3]+R&&y+1.6>o[4]&&y+0.35<o[5]); }
+function free(x,z,y){ if(x<0.2||x>XS-0.2||z<0.2||z>ZS-0.2) return false; return !obst.concat(OBX).some(o=>x>o[0]-R&&x<o[2]+R&&z>o[1]-R&&z<o[3]+R&&y+1.6>o[4]&&y+0.35<o[5])&&!(window.SENDA_COL&&SENDA_COL.choca(x,z,y)); }
 function tryMove(dx,dz){ let h=heightAt(px+dx,pz,py); if(h!=null&&free(px+dx,pz,h)){ px+=dx; py=h; } h=heightAt(px,pz+dz,py); if(h!=null&&free(px,pz+dz,h)){ pz+=dz; py=h; } }
 // ===== controles =====
 let ladAct=null; const keys={}; addEventListener('keydown',e=>{ keys[e.code]=true; if(e.code==='KeyE'&&ladAct) ladAct(); }); addEventListener('keyup',e=>{ keys[e.code]=false; });
@@ -277,7 +277,7 @@ window.SENDA={estetica:()=>({ // la gala: luz cálida dentro, azul fuera; el ser
   brillo:{fuerza:0.55,radio:0.4,umbral:0.86}, sombras:()=>[],
   ao:{niveles:[0,[H1,5,-0.5,27,4.8],[H1,27.1,-0.5,40.5,24.5],H2],alto:1.1,techo:0.7,fuerza:0.55}, /* zócalos y rincones; la planta +1 solo cuenta sobre el balcón, los aseos y el servicio */
     cielo:{malla:skyDome,estado:()=>{ const H=HORAS[HORA]; return {clave:HORA,momento:HORA,arriba:H.cielo[0],medio:H.cielo[1],horizonte:H.cielo[2],niebla:H.nieblaCielo,nubes:H.nubes,luzNubes:H.luzN,estrellas:H.est,luna:H.luna}; }} }),
-  ren:()=>ren,scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>false,fusion:{celda:16},keep:()=>[...OJOS.map(o=>o.b),...VENT,...CAMPOS.map(c=>c.f),ASCL,...GENTE.map(p=>p.g)],audio:()=>({AC,master}),audioInit:()=>audioInit()};
+  ren:()=>ren,paso:(x,z,y)=>{ const h=heightAt(x,z,y); return h!=null&&free(x,z,h)?h:null; },yo:()=>[px,pz,py],scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>false,fusion:{celda:16},keep:()=>[...OJOS.map(o=>o.b),...VENT,...CAMPOS.map(c=>c.f),ASCL,...GENTE.map(p=>p.g)],audio:()=>({AC,master}),audioInit:()=>audioInit()};
 window.SENDA.palacio={ THREE, get gala(){ return GALAM; }, reflejar:()=>GALAM&&GALAM.reflejar(ren), scene, grp, cam, M, H1, H2, XS, ZS, XS1, obst, OBX, CAMPOS, VENT, OJOS, CIST, GENTE, LUCES, HOOKS, say, alarma, heightAt, set fuegos(v){ FWon=!!v; }, set contrasena(v){ CONTRA=!!v; if(!v) CAMPOS.forEach(c=>{ c.f.visible=true; c.o[5]=H2; }); }, get fuegos(){ return FWon; },
   get p(){ return {px,pz,py,yaw,pitch}; }, setP(o){ if(o.px!=null) px=o.px; if(o.pz!=null) pz=o.pz; if(o.py!=null) py=o.py; if(o.yaw!=null) yaw=o.yaw; if(o.pitch!=null) pitch=o.pitch; }, lock(v){ LOCK=!!v; }, hora(h){ LIBRE=h!=='noche'; setHora(h); } };
 window.SENDA_CAPITULOS=window.SENDA_REGISTRO?SENDA_REGISTRO.capitulos:[]; /* capítulos 1–14 desde registro.js (fuente única) */

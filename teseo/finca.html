@@ -54,7 +54,7 @@ button:focus-visible{outline:3px solid #6fd3ff;outline-offset:2px}
 <button id="lad" type="button">Viajar</button>
 <div id="joy"><div id="knob"></div></div>
 <audio id="mus" src="audio/senda_game_zone.mp3" loop preload="none"></audio>
-<script src="registro.js"></script>
+<script src="registro.js"></script><script src="colision.js"></script>
 <script src="carga.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="nobles.js"></script><script src="mansion.js"></script><script src="accidentes.js"></script><script src="vida.js"></script><script src="poblacion.js"></script>
@@ -624,7 +624,7 @@ const groundY=(x,z)=>inHouse(x,z)?0.35:(x>92&&x<104&&z>58&&z<66)?0.15:0;
 const XSURF=[], XOBS=[]; /* superficies [x0,z0,x1,z1,h(x,z)] y obstáculos [x0,z0,x1,z1,y0,y1] que añade una escena mientras dura (el transporte federal del cap. 14) */
 const inUp=(x,z)=>inHouse(x,z)&&(x<73.05?!inSt(x,z):GAL.some(([a,b,c,d])=>x>a&&x<c&&z>b&&z<d));
 function hAt(x,z,cy){ if(inSt(x,z)){ const h=stH(z); return Math.abs(h-cy)<0.6?h:null; } let b=null; const xs=XSURF.filter(s=>x>s[0]&&x<s[2]&&z>s[1]&&z<s[3]).map(s=>s[4](x,z)); /* una superficie añadida manda sobre el suelo de debajo */ (xs.length?xs:[groundY(x,z)].concat(inUp(x,z)?[UF]:[])).forEach(h=>{ if(Math.abs(h-cy)<0.6&&(b==null||Math.abs(h-cy)<Math.abs(b-cy))) b=h; }); return b; }
-function free(x,z,y){ y=y||0; if(!inClear(x,z,1.02)&&!nearPath(x,z,1.6)) return false; if(x<-2||x>152||z<-2||z>112) return false; const L=y<2.2?obst:y>3.5?obst1:null; if(XOBS.some(o=>x>o[0]-R&&x<o[2]+R&&z>o[1]-R&&z<o[3]+R&&y+1.6>o[4]&&y+0.35<o[5])) return false; return !L||!L.some(([a,b,c,d])=>x>a-R&&x<c+R&&z>b-R&&z<d+R); }
+function free(x,z,y){ y=y||0; if(!inClear(x,z,1.02)&&!nearPath(x,z,1.6)) return false; if(x<-2||x>152||z<-2||z>112) return false; const L=y<2.2?obst:y>3.5?obst1:null; if(XOBS.some(o=>x>o[0]-R&&x<o[2]+R&&z>o[1]-R&&z<o[3]+R&&y+1.6>o[4]&&y+0.35<o[5])) return false; return (!L||!L.some(([a,b,c,d])=>x>a-R&&x<c+R&&z>b-R&&z<d+R))&&!(window.SENDA_COL&&SENDA_COL.choca(x,z,y)); }
 function tryMove(dx,dz){ let h=hAt(px+dx,pz,py); if(h!=null&&free(px+dx,pz,h)){ px+=dx; py=h; } h=hAt(px,pz+dz,py); if(h!=null&&free(px,pz+dz,h)){ pz+=dz; py=h; } }
 window.__T5={h:(x,z,c)=>hAt(x,z,c), f:(x,z,y)=>free(x,z,y), set(x,z,y,yw){ px=x; pz=z; py=y||0; if(yw!=null) yaw=yw; }, move(dx,dz){ tryMove(dx,dz); return [px,pz,py]; }, get s(){ return [px,pz,py,yaw]; }}; /* pruebas (como __T2 en la torre) */
 let camY=1.62;
@@ -735,7 +735,7 @@ plantar(); window.SENDA={estetica:()=>({ // la finca: claro en la selva de Oasis
   ao:{niveles:[[0,X0-2,Z0-2,X1+2,Z1+2],[UF,X0,Z0,X1,Z1],[H2,X0,Z0,X1,Z1]],alto:1.0,techo:0.6,fuerza:0.5} }), /* rincones y zócalos de la mansión (fuera, el terreno no es llano) */
   halos:()=>FAROLES.map(([w,h,x,y,z])=>({en:[x,y,z],color:0xffb868,tam:2.4,op:0.42,vis:()=>window.__momento==='noche'})),
   fusion:{celda:16},
-  ren:()=>ren,scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>false,keep:()=>[...FANS /* ventiladores de techo: giran */,LIBG,...SALON,...SALON.te,...BEDS.flatMap(b=>b.ms),...DOORS.map(d=>d.piv),...CASA.gente.map(p=>p.g),...TALLER.gente.map(p=>p.g),LUISP,...(window.__AVES||[])] /* las aves se mueven: no se funden con lo estático */.filter(Boolean),audio:()=>({AC,master}),audioInit:()=>audioInit()};
+  ren:()=>ren,paso:(x,z,y)=>{ const h=hAt(x,z,y); return h!=null&&free(x,z,h)?h:null; },yo:()=>[px,pz,py],scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>false,keep:()=>[...FANS /* ventiladores de techo: giran */,LIBG,...SALON,...SALON.te,...BEDS.flatMap(b=>b.ms),...DOORS.map(d=>d.piv),...CASA.gente.map(p=>p.g),...TALLER.gente.map(p=>p.g),LUISP,...(window.__AVES||[])] /* las aves se mueven: no se funden con lo estático */.filter(Boolean),audio:()=>({AC,master}),audioInit:()=>audioInit()};
 // ===== capítulo 5 (capitulos/cap_05.json, pelicula.js): el cráter de la cápsula en la jungla, el meteoro, Totovía y el Hacedor =====
 // ¿algo tapa la vista de p a m? (para los planos de las películas; no cuentan los personajes ni lo transparente)
 const RAY=new THREE.Raycaster(); function ocluido(p,m,fuera){ if(window.SENDA_PROPS&&SENDA_PROPS.completas) SENDA_PROPS.completas(); const o=new THREE.Vector3(...p), t=new THREE.Vector3(...m), dir=t.clone().sub(o), L=dir.length(); RAY.set(o,dir.normalize()); RAY.far=L-0.3;

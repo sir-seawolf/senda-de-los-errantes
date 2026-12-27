@@ -105,7 +105,7 @@ body.cb #map{display:none}body.cb #hud{top:76px}body.cb #tog{z-index:30}
 <div id="hud" class="card" hidden></div><div id="radar" class="card" hidden><canvas id="rdc" width="300" height="300" aria-label="Radar: drones en rojo, arcanitas en dorado"></canvas><span id="rdt"></span></div><div id="ret" hidden></div><button id="bout" type="button" hidden>✕ Volver a la cabina</button><div id="dmg"></div>
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <div id="bp" role="dialog" aria-label="Plano tipo blueprint de las dos cubiertas"><canvas id="bpc"></canvas><button id="bpx" type="button">Volver al recorrido</button><button id="bpdl" type="button">Descargar imagen</button></div>
-<script src="registro.js"></script>
+<script src="registro.js"></script><script src="colision.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
@@ -915,6 +915,7 @@ function walkRects(l){ const out=ROOMS.filter(r=>r[3]===l).map(r=>[r[4]+R0,r[5]+
 const WR={0:walkRects(0),1:walkRects(1)};
 function inStair(x,z){ return inR(x,z,STAIR); }
 function free(x,z,l){ if(inStair(x,z)) return true; if(!WR[l].some(r=>inR(x,z,r))) return false; if(doorObjs.some(d=>d.man&&d.lvl===l&&d.open<0.85&&Math.abs(x-d.x)<0.6&&Math.abs(z-d.z)<0.36)) return false;
+  if(FURN&&window.SENDA_COL&&SENDA_COL.choca(x,z,FL[l])) return false;
   return !(FURN?obst[l]:obst[l].slice(0,obst[l].nS)).some(o=>x>o[0]-R0&&x<o[2]+R0&&z>o[1]-R0&&z<o[3]+R0); }
 function tryMove(dx,dz){ const go=(nx,nz)=>{ const was=inStair(px,pz), now=inStair(nx,nz);
     if(now&&!was&&!((lvl===0&&px>=25.7)||(lvl===1&&px<=20.3))) return false;
@@ -1316,7 +1317,7 @@ window.ship={ren,scene,cam,ROOMS,FL,free,doorObjs,lights,inStair,MECHEYE,M,camar
 window.SENDA={particulas:()=>({polvo:{color:0xffe0b0},vapor:[[31.2,0.05,1.6],[33.4,0.05,6.6]],chispas:[[15.5,3.95,6.6]]}),estetica:()=>({ // el Teseo: luz ámbar cálida de nave habitada (sin gramática canónica todavía; suposición)
   entorno:{base:0x14100c,mate:0.2,brillante:1.0,paneles:[[0xffb060,2.0,0,7,0,10,3],[0xfff0d8,1.4,-8,3,0,3,2],[0x4fc8d8,1.0,8,2,4,2,1]]},
   brillo:{fuerza:0.6,radio:0.4,umbral:0.85,gamma:false} }),
-  audio:()=>({AC,master}),audioInit:()=>audioInit(),ren:()=>ren,scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>EXT,FLY:()=>FLY,TURM:()=>TURM,
+  audio:()=>({AC,master}),audioInit:()=>audioInit(),ren:()=>ren,paso:(x,z,y)=>{ if(inStair(x,z)) return FL[1]*Math.max(0,Math.min(1,(26-x)/6)); const l=y>1.45?1:0; return free(x,z,l)?FL[l]:null; },yo:()=>[px,pz,py],scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>EXT,FLY:()=>FLY,TURM:()=>TURM,
   fusion:{celda:16},keep:()=>[...doorObjs.map(d=>d.leaf),...hover,...spinners,...camObjs,...camScr.flatMap(e=>e&&e.sc?[e.sc,e.lb]:[e]),MECHEYE&&MECHEYE.parent,TUR&&TUR.H,TUR&&TUR.G,TUR&&TUR.beam,...HBK,...ALMS.map(a=>a.m),...MANDO.crt,...MANDO.pil,...MANDO.aux].filter(Boolean)}; /* perf.js funde lo estático por celdas; esto se mueve, cambia, se usa o lo sustituye el catálogo (catNave) y no se toca */ // para perf.js (calidad, distancia de dibujo y caché)
 }
 </script>

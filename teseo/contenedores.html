@@ -57,7 +57,7 @@ button:focus-visible{outline:3px solid #6fd3ff;outline-offset:2px}
 <button id="lad" type="button">Acción</button>
 <div id="joy"><div id="knob"></div></div>
 <audio id="mus" src="audio/senda_game_zone.mp3" loop preload="none"></audio>
-<script src="registro.js"></script>
+<script src="registro.js"></script><script src="colision.js"></script>
 <script src="carga.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="puestos.js"></script>
 <script src="luces.js"></script><script src="nobles.js"></script><script src="arrabales.js"></script>
@@ -522,7 +522,7 @@ const zoneAt=(x,z)=>{ if(ROOFED) return ZONES[2]; if(PLAT) return ['La pasarela'
 // ===== jugador =====
 const luces=window.SENDA_LUCES?SENDA_LUCES(scene,cam,12):()=>{}; let pasoY=0, px=6, pz=33, yaw=-Math.PI/2, pitch=0, ROOFED=false, UNDER=false, PLAT=null; const LOCALES=[], enLocal=(x,z)=>LOCALES.some(L=>x>L.x0&&x<L.x1&&z>L.z0&&z<L.z1); let BUSO=null; const enBus=(x,z)=>!!BUSO&&x>BUSO[0]-R&&x<BUSO[2]+R&&z>BUSO[1]-R&&z<BUSO[3]+R; window.SENDA_IR=(x,y,z)=>{ px=x; pz=z; }; /* «ir a donde está» de jugar juntos */ const R=0.28;
 let LIMIT=false; // true si el último paso chocó con el borde del mapa (no con un objeto)
-function free(x,z){ LIMIT=false; if(PLAT) return x>PLAT.x0&&x<PLAT.x1&&z>PLAT.z0&&z<PLAT.z1; if(!UNDER&&!ROOFED&&enLocal(x,z)) return !obst.some(([a,b,c,d])=>x>a-R&&x<c+R&&z>b-R&&z<d+R)&&!enBus(x,z); if(ROOFED) return x>ROOF.x0+0.6&&x<ROOF.x1-0.6&&z>ROOF.z0+0.6&&z<ROOF.z1-0.6&&!(Math.abs(x-55)<0.9&&Math.abs(z-19)<0.9)&&Math.hypot(x-59,z-18)>0.7;
+function free(x,z){ LIMIT=false; if(!PLAT&&!UNDER&&!ROOFED&&window.SENDA_COL&&SENDA_COL.choca(x,z,ACERA(x,z))) return false; if(PLAT) return x>PLAT.x0&&x<PLAT.x1&&z>PLAT.z0&&z<PLAT.z1; if(!UNDER&&!ROOFED&&enLocal(x,z)) return !obst.some(([a,b,c,d])=>x>a-R&&x<c+R&&z>b-R&&z<d+R)&&!enBus(x,z); if(ROOFED) return x>ROOF.x0+0.6&&x<ROOF.x1-0.6&&z>ROOF.z0+0.6&&z<ROOF.z1-0.6&&!(Math.abs(x-55)<0.9&&Math.abs(z-19)<0.9)&&Math.hypot(x-59,z-18)>0.7;
   if(UNDER){ const X=UG.x, Z=UG.z; const inT=x>X+R&&x<X+3-R&&z>Z+R&&z<Z+16.2, inC=x>X-3.5+R&&x<X+6.5-R&&z>Z+16&&z<Z+24-R; if(!(inT||inC)) return false; }
   else { if(x<0.5||x>99.5||z<27.5||z>79) { if(!(x>BAR.x0&&x<36&&z>14&&z<=28)&&!(x>48&&x<50&&z>22&&z<=28)) return !(LIMIT=true); } if(z>41&&z<48&&!(x>28&&x<34)&&!(x>34&&x<72&&z<44)) return !(LIMIT=true); /* x 34–72, z < 44: los soportales */ if(z>=48&&!(x>YARD.x0&&x<YARD.x1&&z<YARD.z1)) return !(LIMIT=true); }
   return !obst.some(([a,b,c,d])=>x>a-R&&x<c+R&&z>b-R&&z<d+R)&&!enBus(x,z); }
@@ -728,7 +728,7 @@ window.SENDA={reparto:{MIGUEL,ILLU,ISTHAR,LUIS,NAD2,KAISF,VAN,GUARD,MIGV,AGENTS}
   luzSombras:{luz:()=>sky,radio:34}, /* la luna (o el sol bajo del anochecer) proyecta sombras de verdad */
   sombras:()=>[...RUNES.map(r=>[r.g,1.3]),[VAN,3.2],...AGENTS.map(a=>[a,0.45]),[MIGUEL,0.45],[NAD2,0.45],[ISTHAR,0.42],[LUIS,0.35],[KAISF,0.38],[CRIX,0.45,0.075],[NADINE,0.5,0.075],[KAIS,0.4],[LUISU,0.35],[CAP,0.7],[ILLU,0.45]] }),
   fusion:{celda:16}, materialesVivos:()=>window.COLMADO?[COLMADO.cAb.material,COLMADO.pa]:[], /* el rótulo y la persiana del colmado cambian al abrir */
-  ren:()=>ren,scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>false,keep:()=>[...NEON,...LAMPS,...YLIGHTS,...FLICKR,...(window.COLMADO?[COLMADO.tira]:[])],audio:()=>({AC,master}),audioInit:()=>audioInit()};
+  ren:()=>ren,paso:(x,z)=>free(x,z)?(UNDER||ROOFED||PLAT?(ROOFED?ROOF.y:PLAT?PLAT.y:0):ACERA(x,z)):null,yo:()=>[px,pz,pasoY],scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>false,keep:()=>[...NEON,...LAMPS,...YLIGHTS,...FLICKR,...(window.COLMADO?[COLMADO.tira]:[])],audio:()=>({AC,master}),audioInit:()=>audioInit()};
 { /* ===== capítulo 7 (Ruinas y sombras), el final en Oasis, la capital: llegada, el vendedor, el arresto de Miguel, la cafetería frente a la comisaría. Puesta en escena propuesta sobre la calle de los caps. 8-9 ===== */
   const fig=(url,alt,anim)=>{ const g=new THREE.Group(); g.visible=false; scene.add(g); g.userData.ok=false; g.userData.alt=alt; addEventListener('load',()=>{ if(window.SENDA_MODELO) SENDA_MODELO.poner(url,[g],{altura:alt,anim:anim||'idle'}).then(ok=>{ g.userData.ok=!!ok; }); }); return g; };
   const HAC=fig('modelos/hacedor_oasis.glb',1.87), MJ=fig('modelos/miguel_jr.glb',1.79), IST=fig('modelos/isthar.glb',1.67), LUIS=fig('modelos/robogato.glb',1.15), VEN=new THREE.Group(), AGE=fig('modelos/soldado_prueba.glb',1.85); HAC.userData.cojea=true;

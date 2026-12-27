@@ -57,7 +57,7 @@ button:focus-visible{outline:3px solid #6fd3ff;outline-offset:2px}
 <button id="lad" type="button">Acción</button>
 <div id="joy"><div id="knob"></div></div>
 <audio id="mus" src="audio/senda_game_zone.mp3" loop preload="none"></audio>
-<script src="registro.js"></script>
+<script src="registro.js"></script><script src="colision.js"></script>
 <script src="carga.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="puestos.js"></script>
 <script src="vida.js"></script><script src="poblacion.js"></script><script src="charlas.js"></script>
@@ -100,7 +100,7 @@ function hAt(w,x,z){ if(w.y0===w.y1) return w.y0; const t=w.ax==='x'?(x-w.x0)/(w
 function heightAt(x,z,cur){ let best=null, bd=0.56; for(const w of W){ if(x<w.x0||x>w.x1||z<w.z0||z>w.z1) continue; const h=hAt(w,x,z), d=Math.abs(h-cur); if(d<bd){ bd=d; best=h; } } return best; }
 function solid(x0,z0,x1,z1,y0,y1){ OB.push([x0,z0,x1,z1,y0,y1]); }
 const R=0.25;
-function free(x,z){ const h=heightAt(x,z,py); if(h==null) return null; for(const [dx,dz] of [[R,0],[-R,0],[0,R],[0,-R]]) if(heightAt(x+dx,z+dz,h)==null) return null;
+function free(x,z){ const h=heightAt(x,z,py); if(h==null||(window.SENDA_COL&&SENDA_COL.choca(x,z,h))) return null; for(const [dx,dz] of [[R,0],[-R,0],[0,R],[0,-R]]) if(heightAt(x+dx,z+dz,h)==null) return null;
   for(const o of OB) if(x>o[0]-R&&x<o[2]+R&&z>o[1]-R&&z<o[3]+R&&h+1.6>o[4]&&h<o[5]-0.05) return null; return h; }
 // ===== la plataforma de los niveles altos (y = 0) con barandilla al vacío =====
 const PL={x0:-32,x1:36,z0:-16,z1:32};
@@ -508,7 +508,7 @@ window.SENDA={estetica:()=>({
   brillo:{fuerza:0.7,radio:0.5,umbral:0.88},
   cielo:{malla:skyDome,luz:()=>sun,hemi:()=>hemi,estado:()=>NIGHT?{clave:'n',momento:'noche',arriba:SKY.noche[2],medio:SKY.noche[1],horizonte:SKY.noche[0],niebla:0x1a1424,nubes:0.45,luzNubes:0x6a3060,estrellas:0.5}:{clave:'d',momento:'atardecer',arriba:SKY.dia[2],medio:SKY.dia[1],horizonte:SKY.dia[0],niebla:0xb07a70,nubes:0.42,luzNubes:0xffb080,estrellas:0.05}}, /* mismos colores que su cielo pintado, ahora con nubes y lunas */
   sombras:()=>[...Object.values(PEOPLE).map(o=>[o,0.45,o.position.y+0.025])] }),
-  ren:()=>ren,scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>false,fusion:{celda:16},keep:()=>[...FIRES.map(f=>f.f),...NEON,TL.v,...MAST.lights,...TOPF,BECKY.halo&&BECKY.halo.parent],audio:()=>({AC,master}),audioInit:()=>audioInit()};
+  ren:()=>ren,paso:(x,z,y)=>{ const a=py; py=y; const h=free(x,z); py=a; return h; },yo:()=>[px,pz,py],scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>false,fusion:{celda:16},keep:()=>[...FIRES.map(f=>f.f),...NEON,TL.v,...MAST.lights,...TOPF,BECKY.halo&&BECKY.halo.parent],audio:()=>({AC,master}),audioInit:()=>audioInit()};
 { /* ===== capítulo 11 (Raíces en Oasis II): las antenas, la caseta, el mercado de la plataforma, el taller (el Teseo bajo la lona) y la noche en que rodean la torre (escena_cap.js) ===== */
   const montar=()=>{ const R=SENDA_ESCENA_CAP.R, Y=YR; let noche0=null, gente0=null;
     const PRE={
