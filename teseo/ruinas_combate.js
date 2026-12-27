@@ -9,6 +9,7 @@
 (function(){
   const T=window.SENDA&&window.SENDA.ruinas, SC=window.SENDA_COMBATE; if(!T||!SC||!window.SENDA_REGLAS||location.hash==='#sigilo') return;
   const THREE=T.THREE, get=u=>fetch('combate/'+u).then(r=>{ if(!r.ok) throw new Error(u+' ('+r.status+')'); return r.json(); });
+  const DET=window.SENDA_DETERIORO&&T.scene?SENDA_DETERIORO.crear({escena:T.scene,max:96,clave:'ruinas'}):null; if(DET) T.HOOKS.push(dt=>DET.tic(dt)); // huellas de los disparos: se quedan de una visita a otra
   let D=null, CB=null; const VEL=Math.min(20,Math.max(1,+new URLSearchParams(location.search).get('vel')||1));
   const listo=Promise.all([get('fichas/hacedor.json'),get('fichas/federal.json'),get('perfiles/federal.json'),get('coberturas/ruinas.json')])
     .then(([hac,fed,pf,cob])=>{ D={hac,fed,pf,cob}; }).catch(e=>{ console.warn('ruinas_combate: sin datos de combate, sigue el sigilo de siempre',e); });
@@ -47,7 +48,7 @@
     const E={ THREE, scene:T.scene, camara:T.cam, cajas, libre:(x,z)=>T.libre(x,z)&&x>zona[0]&&x<zona[2]&&z>zona[1]&&z<zona[3], sueloEn:()=>0,
       posJugador:()=>{ const p=T.p; return {x:p.px,y:0,z:p.pz}; }, colocarJugador:p=>T.setP({px:p.x,pz:p.z}), bloquearJugador:v=>T.lock(v), decir:x=>T.say(x),
       enfocar:c=>CAM.enfocar(c),
-      disparo(a,b,r,tipo){ if(tipo==='cc'){ window.SFX&&SFX(r.impacto?'hit':'clang'); return; } const pa=c3(a,a.jugador?1.3:1.35), pb=c3(b,1.1); if(CAM.c===a) CAM.mira=pb.clone(); if(!r.exito){ pb.x+=(Math.random()-0.5)*2.4; pb.y+=(Math.random()-0.5); pb.z+=(Math.random()-0.5)*2.4; } beam(pa,pb,a.bando==='enemigo'?0xffb648:0x9fe8ff); window.SFX&&SFX('laser'); },
+      disparo(a,b,r,tipo){ if(tipo==='cc'){ window.SFX&&SFX(r.impacto?'hit':'clang'); return; } const pa=c3(a,a.jugador?1.3:1.35), pb=c3(b,1.1); if(CAM.c===a) CAM.mira=pb.clone(); if(!r.exito){ pb.x+=(Math.random()-0.5)*2.4; pb.y+=(Math.random()-0.5); pb.z+=(Math.random()-0.5)*2.4; } if(DET&&!r.impacto){ const h=DET.tiro(pa,pb,{tipo:'agujero',r:0.16,sigue:r.exito?0:40}); if(h) pb.copy(h.punto); } beam(pa,pb,a.bando==='enemigo'?0xffb648:0x9fe8ff); window.SFX&&SFX('laser'); },
       agachar(c,v){ if(c.jugador) AGR=!!v; },
       anim:AN.animar, mover:AN.mover,
       mirar(c){ const G=c.obj&&porObj.get(c.obj); if(G){ const p=T.p; GIRO.set(G.g,Math.atan2(-(p.px-G.g.position.x),-(p.pz-G.g.position.z))); } }, // se encara contigo girando, no de golpe

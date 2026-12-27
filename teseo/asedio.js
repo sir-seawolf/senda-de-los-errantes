@@ -187,7 +187,11 @@
   const BASE=[]; for(let i=0;i<12;i++){ const x=-8+R()*30, z=i<6?14+R()*12:10+R()*6; const g=soldier(x>12&&z<12?x+6:x,0,z); g.rotation.y=Math.PI+(R()-0.5); BASE.push(g); }
   // ---------- efectos ----------
   const BEAMS=[]; function beam(a,b,c,life){ const d=b.clone().sub(a), L=d.length(); const m=new THREE.Mesh(T.B(0.05,0.05,L),bm(c,{transparent:true,opacity:0.95,blending:THREE.AdditiveBlending,depthWrite:false})); m.position.copy(a).add(b).multiplyScalar(0.5); m.lookAt(b); dyn.add(m); BEAMS.push([m,life||0.12]); }
-  const FL=[]; function flash(p,c,i,life){ const l=new THREE.PointLight(c,i,40,1.6); l.position.copy(p); dyn.add(l); const s=addD(new THREE.SphereGeometry(0.6,10,8),bm(c,{transparent:true,opacity:0.9,depthWrite:false}),p.x,p.y,p.z); FL.push([l,s,life,life,i]); }
+  /* huellas de los disparos en la azotea, el Teseo y las torres vecinas (deterioro.js). Solo aspecto: ninguna cobertura se pierde por recibirlos (CAP03). */
+  const DET=window.SENDA_DETERIORO?SENDA_DETERIORO.crear({escena:scene,max:96}):null; SH.userData.soporteImpactos=true;
+  if(DET){ let n=0; SH.traverse(o=>{ const m=o.isMesh&&o.material; if(m&&m.transparent&&m.opacity===0.32) DET.pieza('teseo.cristal'+(n++),o,{tipo:'vidrio',golpes:[1,1e9]}); }); } // el parabrisas se agrieta, pero no se rompe: el Teseo despega
+  const huella=(a,b,sigue)=>{ const h=DET&&DET.tiro(a,b,{sigue:sigue||0}); return h?h.punto:null; };
+  const FL=[]; function flash(p,c,i,life){ const l=new THREE.PointLight(c,i,40,1.6); l.position.copy(p); dyn.add(l); const s=addD(new THREE.SphereGeometry(0.6,10,8),bm(c,{transparent:true,opacity:0.9,depthWrite:false}),p.x,p.y,p.z); s.userData.sinImpacto=true; FL.push([l,s,life,life,i]); }
   const ov=document.createElement('div'); ov.style.cssText='position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:40;transition:none'; document.body.appendChild(ov);
   const vg=document.createElement('div'); vg.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:39;opacity:0;box-shadow:inset 0 0 160px 40px rgba(95,224,255,.55)'; document.body.appendChild(vg);
   const hurt=document.createElement('div'); hurt.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:39;opacity:0;box-shadow:inset 0 0 180px 60px rgba(200,20,20,.7)'; document.body.appendChild(hurt);
@@ -266,7 +270,7 @@
     btns.forEach(([l,f])=>{ const b=document.createElement('button'); b.type='button'; b.textContent=l; b.style.cssText='font:700 15px Inter,sans-serif;min-height:44px;padding:8px 16px;border-radius:8px;border:0;background:var(--amb);color:#1a1205;cursor:pointer'; b.addEventListener('click',f); r.appendChild(b); }); c.appendChild(r); document.body.appendChild(c); r.firstChild.focus(); }
   // ---------- bucle ----------
   const tmp=new V3();
-  T.HOOKS.push(dt=>{ if(OBRA) OBRA.tick(dt,Math.min(1,prog/100)); }); // la obra del Teseo sigue el avance (antes del bucle principal: MAINH debe ser el último)
+  T.HOOKS.push(dt=>{ if(OBRA) OBRA.tick(dt,Math.min(1,prog/100)); if(DET) DET.tic(dt); }); // la obra del Teseo sigue el avance (antes del bucle principal: MAINH debe ser el último)
   T.HOOKS.push(dt=>{ t+=dt; const {px,pz,py,yaw}=T.p; if(slow>0) slow-=dt; if(slowCd>0) slowCd-=dt; if(swingCd>0) swingCd-=dt; vg.style.opacity=slow>0?Math.min(1,slow):0;
     while(TL2.length&&TL2[0][0]<=t){ TL2.shift()[1](); }
     ov.style.opacity=Math.max(0,(+ov.style.opacity||0)-dt*0.5);
@@ -275,7 +279,7 @@
     if(!TURNOS&&t>10&&!done&&!ZIP.some(z=>z.o===AL.nadine)){ const u=AL.nadine.userData.u||0.55; zip(AL.nadine,CE,u,u>0.5?0.15+R()*0.2:0.6+R()*0.3,2+R()*1.5,0); }
     // tiradores aliados y soldados de abajo
     if(!TURNOS&&t>12&&!done&&R()<dt*0.9){ const g=BASE[(R()*BASE.length)|0], who=R()<0.5?AL.isthar:AL.miguel; if(who.visible&&!(who===AL.miguel&&t>72)){ const a=who.position.clone().add(new V3(0,1.3,0)), b=g.position.clone().add(new V3(0,1,0)); beam(a,b,who===AL.isthar?0x5fe0ff:0xffb648); window.SFX&&R()<0.3&&SFX('laser'); } }
-    if(t>8&&!done&&R()<dt*(TURNOS?0.35:1.2)){ /* los de abajo disparan a ciegas: ambiente, en el combate por actuaciones no cuentan */ const g=BASE[(R()*BASE.length)|0], tg=[AL.nadine,AL.isthar,AL.miguel][(R()*3)|0]; beam(g.position.clone().add(new V3(0,1.3,0)),tg.position.clone().add(new V3((R()-0.5)*3,1+R()*2,(R()-0.5)*3)),0xff3040); }
+    if(t>8&&!done&&R()<dt*(TURNOS?0.35:1.2)){ /* los de abajo disparan a ciegas: ambiente, en el combate por actuaciones no cuentan */ const g=BASE[(R()*BASE.length)|0], tg=[AL.nadine,AL.isthar,AL.miguel][(R()*3)|0]; const a=g.position.clone().add(new V3(0,1.3,0)), b=tg.position.clone().add(new V3((R()-0.5)*3,1+R()*2,(R()-0.5)*3)), fin=huella(a,b,12); beam(a,fin||b,0xff3040); }
     // Miguel cae; Becky va por él y vuelve al final
     if(AL.miguel.userData.fall!=null&&AL.miguel.userData.fall<1){ const f=AL.miguel.userData.fall=Math.min(1,AL.miguel.userData.fall+dt/1.4); AL.miguel.position.lerpVectors(AL.miguel.userData.p0||LE,LE.low,f*f); AL.miguel.rotation.z=f*1.4; }
     if(BG&&BG.userData.fly!=null&&BG.userData.back==null){ const f=BG.userData.fly+=dt; const P0=new V3(8.6,YR+0.7,1.6), P1=new V3(16,YR+4,0), P2=LE.low.clone().add(new V3(0,0.8,0)), HV=new V3(30,YR+3,-8);
@@ -295,7 +299,7 @@
         if(want){ const sp=1.5*k*want, nx=p.x+dx/d*sp, nz=p.z+dz/d*sp; if(roofFree(nx,nz)) p.set(nx,YR,nz); else { const sx=p.x-dz/d*sp, sz=p.z+dx/d*sp; if(roofFree(sx,sz)) p.set(sx,YR,sz); } }
         const L=s.g.userData.lg; L[0].rotation.x=want?Math.sin(t*9)*0.5:0; L[1].rotation.x=-L[0].rotation.x;
         s.cd-=k; if(s.cd<=0&&d<24&&!gone&&!lost){ s.cd=2.8+R()*1.8; const a=p.clone().add(new V3(0,1.3,0)); if(los(p.x,p.z,px,pz)){ const mv=keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD, ph=Math.max(0.1,Math.min(0.4,0.42-d/50-(mv?0.15:0)))*(slow>0?0.5:1), hit=R()<ph;
-            const b=new V3(px+(hit?0:(R()-0.5)*2.5),py+1.4+(hit?0:(R()-0.5)*1.2),pz+(hit?0:(R()-0.5)*2.5)); beam(a,b,0xff3040); window.SFX&&SFX('laser');
+            const b=new V3(px+(hit?0:(R()-0.5)*2.5),py+1.4+(hit?0:(R()-0.5)*1.2),pz+(hit?0:(R()-0.5)*2.5)); if(!hit){ const fin=huella(a,b,40); if(fin) b.copy(fin); } beam(a,b,0xff3040); window.SFX&&SFX('laser');
             if(hit){ hp-=7; lastHit=t; hurt.style.opacity=0.9; window.SFX&&SFX('impact'); if(!firstHit){ firstHit=true; rain.visible=true; say('Un martillazo en el hombro: el chaleco absorbe el disparo y huele a plástico fundido. Empieza a llover. Sigues vivo.'); } else if(!tipQ&&hp<70){ tipQ=true; say('Pulsa Q (o ⚡) para la aceleración nerviosa: todo se ralentiza unos segundos. F (o ⚔) para la vibroespada.'); } if(hp<=0) lose(); } } } }
       else if(s.st==='down'){ s.t+=dt; if(s.t<0.4){ p.x+=s.kx*dt; p.z+=s.kz*dt; } if(!g.userData.modelo) g.rotation.x=Math.max(-Math.PI/2,g.rotation.x-dt*6); // con el GLB, ya cae él (Death01)
         if(!s.vec&&(p.x>11.9||p.x<-11.7||p.z<-9.9||p.z>9.2)){ s.st='fall'; s.vy=1; } else if(s.t>10){ g.visible=false; SOL.splice(i,1); } }
@@ -346,7 +350,8 @@
       posJugador:()=>{ const q=T.p; return {x:q.px,y:q.py,z:q.pz}; }, colocarJugador:q=>T.setP({px:q.x,pz:q.z}), bloquearJugador:v=>T.lock(v), decir:x=>say(x),
       disparo(a,b,r,tipo){ const pa=c3(a,a.jugador?1.25:1.3), pb=c3(b,(b.ficha.alto||1.75)*0.62); if(CAMF.c===a) CAMF.mira=pb.clone();
         if(a.jugador&&tipo!=='cc') RETRO=1; if(tipo==='cc'){ if(a.jugador) swingT=0.3; window.SFX&&SFX(r.impacto?'hit':'clang'); if(r.impacto) flash(pb,0xffffff,4,0.2); return; }
-        if(!r.impacto&&!r.exito){ pb.x+=(R()-0.5)*2.4; pb.y+=(R()-0.5)*1.2; pb.z+=(R()-0.5)*2.4; }
+        if(!r.impacto&&!r.exito){ pb.x+=(R()-0.5)*2.4; pb.y+=(R()-0.5)*1.2; pb.z+=(R()-0.5)*2.4; const fin=huella(pa,pb,40); if(fin) pb.copy(fin); } // el que falla sigue hasta lo primero sólido
+        else if(!r.impacto){ const fin=huella(pa,pb); if(fin) pb.copy(fin); } // parado por la cobertura o la armadura: marca lo que haya en medio
         beam(pa,pb,colorDe(a)); window.SFX&&SFX('laser'); if(r.impacto&&!b.jugador) flash(pb,0xffa060,3,0.25); },
       anim:AN.animar, mover:AN.mover,
       mirar(c){ if(c.bando==='enemigo'&&c.obj){ const q=T.p; girar(c.obj,Math.atan2(-(q.px-c.obj.position.x),-(q.pz-c.obj.position.z))); } },
@@ -434,7 +439,7 @@
         if(pz.tipo==='deposito'){ addD(T.C(Math.min(W2,D2)/2,Math.min(W2,D2)/2,H2-0.6,16),mat.deposito,mx,b[4]+0.6+(H2-0.6)/2,mz); [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([i,j])=>addD(T.B(0.1,0.6,0.1),mat.antena,mx+i*W2*0.3,b[4]+0.3,mz+j*D2*0.3)); }
         else if(pz.tipo==='antena'){ addD(T.C(0.06,0.1,H2,6),mat.antena,mx,b[4]+H2/2,mz); const pl=addD(new THREE.SphereGeometry(0.5,10,6,0,Math.PI*2,0,Math.PI/2),S(0x8a8e92,0.4,0.6),mx,b[4]+H2*0.7,mz); pl.rotation.x=Math.PI/2.4; addD(new THREE.SphereGeometry(0.09,6,4),bm(0xff3040),mx,b[5]+0.05,mz); }
         else { addD(T.B(W2,H2,D2),mat[pz.tipo]||mat.caseta,mx,b[4]+H2/2,mz); if(pz.tipo==='chimenea') addD(T.B(W2+0.15,0.12,D2+0.15),mat.antena,mx,b[5]+0.06,mz);
-          if(pz.tipo==='caseta'){ const ex=cx+v.entrada.x, ez=cz+v.entrada.z, lmp=new THREE.PointLight(0xffb070,1.4,16,1.6); lmp.position.set(ex,y+2.3,ez); dyn.add(lmp); addD(new THREE.SphereGeometry(0.12,8,6),bm(0xffc080),ex,y+2.3,ez); } }
+          if(pz.tipo==='caseta'){ const ex=cx+v.entrada.x, ez=cz+v.entrada.z, lmp=new THREE.PointLight(0xffb070,1.4,16,1.6); lmp.position.set(ex,y+2.3,ez); dyn.add(lmp); const fa=addD(new THREE.SphereGeometry(0.12,8,6),bm(0xffc080),ex,y+2.3,ez); if(DET) DET.pieza('farol.'+(v.id||cx.toFixed(0)),fa,{tipo:'luz',golpes:[1,1],luces:[lmp]}); } }
         pon(b,pz.solidez||'solida',pz.nombre); obs.push(b); });
       const cajasZ=SC.espacio.marcarCajas(boxes,piezas,'solida'); out.cajas.push(...cajasZ);
       const L=new V3(cx+v.cable.x,y,cz+v.cable.z); L.cen=new V3(cx,y,cz);
@@ -469,5 +474,5 @@
   function botonCam(){ const b=mk('🎥','Cámara: seguir las actuaciones (C)',16,200,()=>alterna()); b.setAttribute('aria-pressed',String(CAMF.on)); const pinta=()=>{ b.style.opacity=CAMF.on?1:0.45; b.setAttribute('aria-pressed',String(CAMF.on)); b.title=CAMF.on?'La cámara sigue las actuaciones (C para quitarlo)':'Cámara fija en tus ojos (C para seguir las actuaciones)'; }; pinta();
     function alterna(){ CAMF.alternar(); pinta(); }
     addEventListener('keydown',ev=>{ if(ev.code==='KeyC'&&!ev.repeat) alterna(); }); }
-  const MAINH=T.HOOKS[T.HOOKS.length-1]; window.__ASsol=()=>SOL; window.__AS={ff(sec){ const H=MAINH; for(let i=0;i<sec*20;i++) H(0.05); },get s(){ return {t,hp,prog,cut,done,gone,lost,sol:SOL.map(s=>s.st)}; }, prog(v){ prog=v; }, cut:()=>cutStair(), go:()=>takeoff(), aterriza:()=>aterrizaNadine(), get SH(){ return SH; }, AL, hp(v){ hp=v; }, get cam(){ return CAMF; }};
+  const MAINH=T.HOOKS[T.HOOKS.length-1]; window.__ASsol=()=>SOL; window.__AS={DET,huella,ff(sec){ const H=MAINH; for(let i=0;i<sec*20;i++) H(0.05); },get s(){ return {t,hp,prog,cut,done,gone,lost,sol:SOL.map(s=>s.st)}; }, prog(v){ prog=v; }, cut:()=>cutStair(), go:()=>takeoff(), aterriza:()=>aterrizaNadine(), get SH(){ return SH; }, AL, hp(v){ hp=v; }, get cam(){ return CAMF; }};
 })();
