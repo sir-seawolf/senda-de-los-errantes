@@ -72,7 +72,7 @@
     if(d.cmp){ d.cmp.malla.geometry.dispose(); piv.remove(d.cmp.malla); }
     const s=new THREE.SkinnedMesh(g,mat); s.userData.compacta=true; s.userData.sinColision=true; s.castShadow=L.some(o=>o.castShadow); s.receiveShadow=L.some(o=>o.receiveShadow); piv.add(s); s.updateMatrixWorld(true); s.bind(new THREE.Skeleton(L[0].skeleton.bones,L[0].skeleton.boneInverses),new THREE.Matrix4());
     L.forEach(o=>{ o.userData.capas=o.layers.mask; o.layers.mask=0; }); d.cmp={on:true,malla:s,partes:L,firma:firmaC(d)}; }
-  function bucle(){ if(reloj) return; reloj=new THREE.Clock(); const f=()=>{ const dt=Math.min(0.05,reloj.getDelta()); NF++; const cam=camara(); vivos.forEach((v,iv)=>{ let o=v.m; while(o){ if(!o.visible) return; o=o.parent; } /* oculto (en su casa, tras una puerta, otra cubierta): no se anima; su lógica sigue en la página (D11) */ if(cam&&(NF+iv)%12===0) lejania(v,cam); v.ac=(v.ac||0)+dt; const cada=v.lej>55?3:v.lej>30?2:1; if((NF+iv)%cada) return; const du=v.ac; v.ac=0; v.mixer.update(du); if(v.bst) anclajesPaso(v,du); if(v.porte&&!(v.lej>25)) portePaso(v); if(v.mira) mirarPaso(v,du); }); requestAnimationFrame(f); }; requestAnimationFrame(f); }
+  function bucle(){ if(reloj) return; reloj=new THREE.Clock(); const f=()=>{ const dt=Math.min(0.05,reloj.getDelta()); NF++; const cam=camara(); vivos.forEach((v,iv)=>{ let o=v.m; while(o){ if(!o.visible) return; o=o.parent; } /* oculto (en su casa, tras una puerta, otra cubierta): no se anima; su lógica sigue en la página (D11) */ if(cam&&(NF+iv)%12===0) lejania(v,cam); v.ac=(v.ac||0)+dt; const cada=v.lej>55?3:v.lej>30?2:1; if((NF+iv)%cada) return; const du=v.ac; v.ac=0; v.mixer.update(du); if(v.bst) anclajesPaso(v,du); if(v.porte&&!(v.lej>25)) portePaso(v); if(v.mira) mirarPaso(v,du); if(v.mano&&!(v.lej>25)) manoPaso(v,du); }); requestAnimationFrame(f); }; requestAnimationFrame(f); }
   /* mirar(G, objetivo|null, {max, vel}): la cabeza (y algo el cuello) se vuelve hacia un Object3D, un Vector3 o una función que lo da; se suma a la animación
      después del mezclador, con límite de giro y entrada/salida suaves. Solo presentación: no mueve la figura ni toca la lógica. null = deja de mirar. */
   const _v=new THREE.Vector3(), _w=new THREE.Vector3(), _f=new THREE.Vector3(), _q=new THREE.Quaternion(), _qp=new THREE.Quaternion(), _qd=new THREE.Quaternion(), _id=new THREE.Quaternion();
@@ -81,6 +81,29 @@
     d._hh=h?{h,n,qh:h.quaternion.clone(),qn:n?n.quaternion.clone():null,uh:new THREE.Quaternion(),un:new THREE.Quaternion()}:null; return d._hh; }
   function girar(b,frac,qd,base,ult){ if(b.quaternion.equals(ult)) b.quaternion.copy(base); else base.copy(b.quaternion); /* si el mezclador no anima este hueso, se parte de su pose y no se acumula */
     _q.copy(_id).slerp(qd,frac); b.parent.getWorldQuaternion(_qp); const qw=b.getWorldQuaternion(new THREE.Quaternion()); qw.premultiply(_q); b.quaternion.copy(_qp.invert().multiply(qw)); ult.copy(b.quaternion); }
+  /* MANOS: sostener(G, {obj, en, gesto, sorbo}) — la mano derecha lleva un objeto de verdad: el brazo se resuelve con dos huesos hasta el punto pedido, después del
+     mezclador, los dedos se cierran y el objeto va en la palma, nivelado (una copa no se vuelca al gesticular). Vale para cualquier animación, andando o sentado.
+     en: punto de la mano en el espacio de la figura (m; +x a su derecha, −z al frente), para 1,80 m; se escala con su estatura.
+     gesto: 'copa' (puño vertical, el pulgar arriba), 'bandeja' (palma hacia arriba) o 'tocar' (palma hacia abajo: mostrador, mesa, panel).
+     sorbo:{cada} bebe de vez en cuando. obj puede faltar. SENDA_MODELO.sostener(G,null) suelta. */
+  const GESTO={ copa:{q:[[1,0,0],[0,0.12,-1],[0,1,0.12]],dedos:0.72,sube:0.0,sale:0.03}, bandeja:{q:[[0,-1,0],[0.25,0,-1],[1,0,0.25]],dedos:0.12,sube:0.035,sale:0.0}, tocar:{q:[[0,1,0],[0,0,-1],[-1,0,0]],dedos:0.2,sube:-0.02,sale:0.0} };
+  const _ma=new THREE.Vector3(), _mb=new THREE.Vector3(), _mc=new THREE.Vector3(), _mt=new THREE.Vector3(), _md=new THREE.Vector3(), _mp=new THREE.Vector3(), _my=new THREE.Vector3(), _mq=new THREE.Quaternion(), _mg=new THREE.Quaternion(), _mr=new THREE.Quaternion(), _ms=new THREE.Vector3(), _mm=new THREE.Matrix4();
+  function sostener(G,o){ const d=G&&G.userData.modelo; if(!d) return null; if(d.mano&&d.mano.obj&&d.mano.obj.parent===G) G.remove(d.mano.obj); if(!o){ d.mano=null; return null; } const n=s=>d.m.getObjectByName(s), u=n('upperarm_r'), l=n('lowerarm_r'), h=n('hand_r'); if(!u||!l||!h) return null;
+    const g=GESTO[o.gesto||'copa'], X=new THREE.Vector3(...g.q[0]).normalize(), Y=new THREE.Vector3(...g.q[1]).normalize(), Z=new THREE.Vector3(...g.q[2]).normalize(); _mm.makeBasis(X,Y,Z);
+    const e=(G.userData.poblacion&&G.userData.poblacion.altura||G.userData.alto||G.userData.alt||1.75)/1.8; if(o.obj) G.add(o.obj);
+    d.mano={G,u,l,h,g,e,obj:o.obj||null,en:o.en||[0.2,1.12,-0.32],q:new THREE.Quaternion().setFromRotationMatrix(_mm),dedos:['index','middle','ring','pinky'].map(f=>[1,2,3].map(k=>n(f+'_0'+k+'_r'))),w:o.ya?1:0,sorbo:o.sorbo?Object.assign({cada:14},o.sorbo):null,t:o.sorbo?3+Math.random()*(o.sorbo.cada||14):0,b:0}; return d.mano; }
+  const alzar=(b,qw)=>{ b.parent.getWorldQuaternion(_mr).invert(); b.quaternion.copy(_mr.multiply(qw)); b.updateMatrixWorld(true); };
+  function manoPaso(d,dt){ const M=d.mano, S=M.sorbo; M.w=Math.min(1,M.w+dt*2.5); if(S){ M.t-=dt; if(M.t<-3.2) M.t=S.cada*(0.6+Math.random()*0.8); const q=M.t<0?Math.min(1,Math.min(-M.t,3.2+M.t)/1.1):0; M.b=q*q*(3-2*q); }
+    M.u.parent.updateWorldMatrix(true,false); M.u.updateMatrixWorld(true); _ma.setFromMatrixPosition(M.u.matrixWorld); _mb.setFromMatrixPosition(M.l.matrixWorld); _mc.setFromMatrixPosition(M.h.matrixWorld);
+    const b=M.b, e=M.e, A=_ma.distanceTo(_mb), B=_mb.distanceTo(_mc); _mt.set((M.en[0]*(1-b)+0.07*b)*e,(M.en[1]*(1-b)+1.5*b)*e,(M.en[2]*(1-b)-0.2*b)*e); M.G.localToWorld(_mt); _mt.lerpVectors(_mc,_mt,M.w);
+    M.G.getWorldQuaternion(_mg); _md.subVectors(_mt,_ma); let D=_md.length(); _md.normalize(); D=Math.min(D,(A+B)*0.985); D=Math.max(D,Math.abs(A-B)+0.02); const c=Math.max(-1,Math.min(1,(A*A+D*D-B*B)/(2*A*D))), s=Math.sqrt(1-c*c);
+    _mp.set(0.42+0.5*b,-1,0.35).applyQuaternion(_mg); _mp.addScaledVector(_md,-_mp.dot(_md)).normalize(); /* el codo cae hacia fuera y atrás */
+    _mb.copy(_ma).addScaledVector(_md,A*c).addScaledVector(_mp,A*s); /* codo */
+    M.u.getWorldQuaternion(_mq); _my.set(0,1,0).applyQuaternion(_mq); _mp.subVectors(_mb,_ma).normalize(); alzar(M.u,_mq.premultiply(_qd.setFromUnitVectors(_my,_mp)));
+    M.l.getWorldQuaternion(_mq); _my.set(0,1,0).applyQuaternion(_mq); _mp.copy(_ma).addScaledVector(_md,D).sub(_mb).normalize(); alzar(M.l,_mq.premultiply(_qd.setFromUnitVectors(_my,_mp)));
+    M.h.getWorldQuaternion(_mq); _qp.copy(_mg).multiply(M.q); if(b>0) _qp.multiply(_qd.setFromAxisAngle(_X,0.5*b)); alzar(M.h,_mq.slerp(_qp,M.w));
+    const k=M.g.dedos*M.w; M.dedos.forEach((f,i)=>f.forEach((q,j)=>{ if(!q) return; _qd.setFromAxisAngle(_X,k*(1+i*0.06)); if(j===0){ _mq.set(0,-0.70711,0,0.70711).multiply(_qd); q.quaternion.slerp(_mq,M.w); } else q.quaternion.slerp(_qd,M.w); }));
+    if(M.obj){ M.h.updateMatrixWorld(true); _mt.set(-0.035-M.g.sale,0.085,0.012).applyMatrix4(M.h.matrixWorld); M.G.worldToLocal(_mt); M.obj.position.set(_mt.x,_mt.y+M.g.sube,_mt.z); M.obj.rotation.set(b*0.75,0,0); } }
   function mirarPaso(d,dt){ const M=d.mira, H=huesos(d); if(!H) return; const quiere=!!M.obj&&M.activa; M.w+=((quiere?1:0)-M.w)*Math.min(1,dt*(M.vel||3)); if(M.w<0.01&&!quiere){ d.mira=null; return; }
     const o=M.obj; let t=null; if(quiere){ t=typeof o==='function'?o():o; if(t&&t.isObject3D) t=t.getWorldPosition(_w); if(t&&t.x==null&&Array.isArray(t)) t=_w.set(t[0],t[1],t[2]); } if(quiere&&!t) return; if(t) M.ult=(M.ult||new THREE.Vector3()).copy(t); else if(!M.ult) return;
     d.m.updateMatrixWorld(true); H.h.getWorldPosition(_v); const dir=_w.copy(M.ult).sub(_v); if(dir.lengthSq()<1e-4) return; dir.normalize(); const G=d.g||d.m; G.getWorldQuaternion(_qp); _f.set(0,0,-1).applyQuaternion(_qp); /* las figuras de teseo/ miran a −Z */
@@ -232,5 +255,5 @@
       const ac=d&&d.acc[clip]; if(ac) ac.timeScale=vel/nat/(d.mixer.timeScale||1); /* las piernas al ritmo del avance */
       if(s>=tot){ fin=true; if(ac) ac.timeScale=1; anim(G,o.alFinal||'Idle_Loop'); } return fin; } };
     return R; }
-  window.SENDA_MODELO={compacta:COMPACTA,postura:POSTURA,relajar,fondo,cola:()=>COLA.length,poner,estado,anclajes:ANCLAJES,anim,ojos:verOjos,paneles,cargar,tinte,porte,piezas,unir,skin,biblioteca,ruta,mirar,colisiones,PASO};
+  window.SENDA_MODELO={compacta:COMPACTA,postura:POSTURA,relajar,fondo,cola:()=>COLA.length,poner,estado,anclajes:ANCLAJES,anim,ojos:verOjos,paneles,cargar,tinte,porte,piezas,unir,skin,biblioteca,ruta,mirar,sostener,colisiones,PASO};
 })();

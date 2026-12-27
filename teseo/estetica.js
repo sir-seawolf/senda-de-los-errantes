@@ -78,8 +78,8 @@
     'float h3(vec3 p){ return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453); }',
     'float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y); }',
     'float fbm(vec2 p){ float a=0.5, s=0.0; for(int k=0;k<5;k++){ s+=a*vn(p); p=p*2.03+vec2(1.7,9.2); a*=0.5; } return s; }',
-    /* luna del mundo: disco con mares y fase (la ilumina el sol del mundo) y un halo; uL2 = dirección y radio angular */
-    'vec3 luna(vec3 d,vec4 L,vec3 C,float cov){ if(L.w<=0.0||L.y<-0.05) return vec3(0.0); float m=dot(d,L.xyz); vec3 h=C*(pow(max(m,0.0),900.0)*0.22+pow(max(m,0.0),24.0)*0.05)*(1.0-cov*0.5)*min(1.0,L.w/0.0052); vec3 q=(d-L.xyz*m)/L.w; float r2=dot(q,q); if(m<0.0||r2>1.0) return h; vec3 n=q-L.xyz*sqrt(1.0-r2); float s=smoothstep(-0.06,0.22,dot(n,uSol)); float mar=mix(0.42,1.0,smoothstep(0.36,0.58,fbm(n.xy*2.6+n.z*1.7+L.w*900.0))); return h*0.25+C*(0.03+0.6*s*mar)*(1.0-cov*0.85)*smoothstep(1.0,0.86,r2); }',
+    /* luna del mundo: disco con mares y fase (la ilumina el sol del mundo) y un halo proporcional a su tamaño y a la parte iluminada; uL2 = dirección y radio angular */
+    'vec3 luna(vec3 d,vec4 L,vec3 C,float cov){ if(L.w<=0.0||L.y<-0.05) return vec3(0.0); float m=dot(d,L.xyz); vec3 h=C*(pow(max(m,0.0),0.4/(L.w*L.w))*0.22+pow(max(m,0.0),24.0)*0.05)*(1.0-cov*0.5)*min(1.0,L.w/0.0209)*(0.35+0.65*(0.5-0.5*dot(L.xyz,uSol))); vec3 q=(d-L.xyz*m)/L.w; float r2=dot(q,q); if(m<0.0||r2>1.0) return h; vec3 n=q-L.xyz*sqrt(1.0-r2); float s=smoothstep(-0.06,0.22,dot(n,uSol)); float mar=mix(0.42,1.0,smoothstep(0.36,0.58,fbm(n.xy*2.6+n.z*1.7+L.w*900.0))); float bo=smoothstep(1.0,0.9,r2); return h*(1.0-0.45*bo)+C*(0.02+0.74*s*mar)*(1.0-cov*0.85)*bo; }',
     'void main(){ vec3 d=normalize(vD); float e=d.y;',
     ' vec3 c=mix(uH,uM,smoothstep(0.0,0.2,e)); c=mix(c,uA,smoothstep(0.2,0.75,e));',
     ' float cov=0.0; if(e>0.0){ vec2 q=d.xz/(e+0.15); vec2 w=vec2(uT*0.012,uT*0.004);',
@@ -100,7 +100,7 @@
     let clave=null; const t0=performance.now();
     CI={tick(){ U.uT.value=(performance.now()-t0)/1000; const E=Q.estado(), W=window.SENDA_MUNDO&&SENDA_MUNDO.listo?SENDA_MUNDO:null; if(W&&E&&E.momento) W.horizonte({scene,cam,malla:Q.malla,E}); const cl=E&&E.clave+(W?'·m'+W.dia:''); if(!E||cl===clave) return; clave=cl;
       U.uA.value.set(E.arriba); U.uM.value.set(E.medio); U.uH.value.set(E.horizonte); U.uN.value.set(E.niebla!=null?E.niebla:E.horizonte); U.uLN.value.set(E.luzNubes!=null?E.luzNubes:E.horizonte);
-      U.uNub.value=E.nubes!=null?E.nubes:0.5; U.uEst.value=E.estrellas||0; const LL=W&&E.momento?W.lunas(E.momento):null; U.uLuOn.value=E.luna&&!LL?1:0; if(LL){ if(Q.luz) W.iluminar(Q.luz(),Q.hemi&&Q.hemi(),E.momento); U.uRe.value.fromArray(W.resplandor(E.momento)); const s=W.sol(E.momento); U.uSol.value.set(s[0],s[1],s[2]); LL.slice(0,2).forEach((l,i)=>{ U.uL2.value[i].set(l.dir[0],l.dir[1],l.dir[2],l.radio); U.uLc.value[i].set(l.color).multiplyScalar(0.55+0.45*Math.sqrt(l.luz)); }); } if(E.luna) U.uLu.value.set(E.luna[0],E.luna[1],E.luna[2]); }};
+      U.uNub.value=E.nubes!=null?E.nubes:0.5; U.uEst.value=E.estrellas||0; const LL=W&&E.momento?W.lunas(E.momento):null; U.uLuOn.value=E.luna&&!LL?1:0; if(LL){ if(Q.luz) W.iluminar(Q.luz(),Q.hemi&&Q.hemi(),E.momento); U.uRe.value.fromArray(W.resplandor(E.momento)); const s=W.sol(E.momento); U.uSol.value.set(s[0],s[1],s[2]); LL.slice(0,2).forEach((l,i)=>{ U.uL2.value[i].set(l.dir[0],l.dir[1],l.dir[2],l.radio); U.uLc.value[i].set(l.color).multiplyScalar(0.86+0.14*Math.sqrt(l.luz)); }); } if(E.luna) U.uLu.value.set(E.luna[0],E.luna[1],E.luna[2]); }};
     CI.tick();
   }catch(e){ console.warn('cielo',e); } }
 

@@ -47,6 +47,22 @@
     r.shr.rotation.z+=(-A.shrz-r.shr.rotation.z)*k; r.hips.position.y+=(A.hy-r.hips.position.y)*k; r.torso.scale.y=1+Math.sin(t*1.6)*0.008;
     r.cup.visible=(st==='drink'||st==='sitdrink'); if(r.tail) r.tail.rotation.z=Math.sin(t*1.3)*0.35; }
   // ---------- el mundo: red de paso y sitios ----------
+  /* lo que lleva la gente en la mano (modelos.js, sostener): geometrías únicas, un material para lo opaco y otro para el vidrio */
+  const OBJ={}; function objeto(k){ const T=THREE; if(!OBJ.mat){ OBJ.mat=new T.MeshStandardMaterial({vertexColors:true,roughness:0.7}); OBJ.vid=new T.MeshStandardMaterial({vertexColors:true,roughness:0.08,metalness:0.1,transparent:true,opacity:0.62,depthWrite:false}); }
+    if(!OBJ[k]){ const L=[], c=(g,h,x,y,z)=>{ g=g.index?g.toNonIndexed():g; g.translate(x||0,y||0,z||0); L.push([g,new T.Color(h).convertSRGBToLinear()]); }, torno=(P,n)=>new T.LatheGeometry(P.map(q=>new T.Vector2(q[0],q[1])),n||16);
+      if(k==='vaso'){ c(torno([[0,0.004],[0.029,0.004],[0.034,0.12]]),0xd8902c); c(torno([[0.0345,0.118],[0.0345,0.136],[0,0.142]]),0xfff4dc); c(torno([[0,0],[0.032,0],[0.0385,0.155]]),0xcfe0e4); }
+      if(k==='taza'){ c(torno([[0,0],[0.026,0],[0.037,0.03],[0.039,0.082],[0.035,0.082],[0.034,0.07],[0,0.07]]),0xe8e2d4); c(new T.CylinderGeometry(0.034,0.034,0.002,16),0x2c1a10,0,0.071,0); const a=new T.TorusGeometry(0.02,0.005,5,12); c(a,0xe8e2d4,0,0.042,-0.05); }
+      if(k==='bolsa'){ const b=new T.BoxGeometry(0.13,0.27,0.24); { const q=b.attributes.position; for(let i=0;i<q.count;i++) if(q.getY(i)>0) q.setX(i,q.getX(i)*0.55); } c(b,0xa98556,0,-0.33,0); c(new T.BoxGeometry(0.075,0.012,0.242),0x7e6038,0,-0.2,0); [-0.028,0.028].forEach(x=>{ const t=new T.TorusGeometry(0.06,0.005,5,12,Math.PI); t.rotateY(Math.PI/2); t.scale(1,3.1,1); c(t,0x5e4626,x,-0.195,0); }); c(new T.SphereGeometry(0.045,8,6),0xb8402c,0.0,-0.18,0.05); c(new T.SphereGeometry(0.045,8,6),0x6f8f3a,0.0,-0.175,-0.05); }
+      if(k==='pano'){ const g=new T.PlaneGeometry(0.2,0.17,6,5); g.rotateX(-Math.PI/2); const q=g.attributes.position; for(let i=0;i<q.count;i++) q.setY(i,0.006+0.008*Math.sin(q.getX(i)*50)*Math.cos(q.getZ(i)*43)); c(g,0xc8c2b0,0,-0.045,-0.02); }
+      const n=L.reduce((a,l)=>a+l[0].attributes.position.count,0), P=new Float32Array(n*3), N=new Float32Array(n*3), C=new Float32Array(n*3); let i=0; L.forEach(([g,h])=>{ P.set(g.attributes.position.array,i*3); N.set(g.attributes.normal.array,i*3); for(let j=0;j<g.attributes.position.count;j++) C.set([h.r,h.g,h.b],(i+j)*3); i+=g.attributes.position.count; });
+      const g=OBJ[k]=new T.BufferGeometry(), baja=k==='vaso'?0.075:k==='taza'?0.04:0; for(let j=1;j<P.length;j+=3) P[j]-=baja; /* se agarra por el cuerpo */ g.setAttribute('position',new T.BufferAttribute(P,3)); g.setAttribute('normal',new T.BufferAttribute(N,3)); g.setAttribute('color',new T.BufferAttribute(C,3)); OBJ.mat.side=T.DoubleSide; }
+    const m=new T.Mesh(OBJ[k],k==='vaso'?OBJ.vid:OBJ.mat); m.name='mano_'+k; m.userData.vivo=true; return m; }
+  /* qué toca llevar ahora: la copa que le han servido, el paño del camarero, la bolsa de la compra */
+  function manos(p,T){ const S=window.SENDA_MODELO, g=p.g, q=p.poi; if(!S||!S.sostener||p.sinMano) return; let k=null; const sent=/^sit/.test(p.st);
+    if(p.rol==='camarero'){ k=p.st==='wipe'?'pano':p.st==='serve'||p.st==='polish'?'vaso':null; }
+    else if(sent&&(p.servido&&p.cup>0||q&&q.bebe&&!p.want)) k=p.bebida||'vaso'; else if(!sent&&p.bolsa&&!(p.miedo>0)) k='bolsa';
+    if(k!==(p.lleva||null)){ p.lleva=k; if(!k){ S.sostener(g,null); return; } const y=sent?Math.max(0,(g.userData.seat||0.5)-0.56):0, m=S.sostener(g,{obj:objeto(k),gesto:k==='pano'?'tocar':'copa',en:k==='bolsa'?[0.27,0.8,0.0]:k==='pano'?[0.1,1.21,-0.52]:sent?[0.16,0.99+y,-0.6]:p.st==='serve'?[0.08,1.27,-0.5]:[0.1,1.18,-0.34],sorbo:sent?{cada:15}:null}); if(!m) p.sinMano=true; p.mano=m; if(m&&sent) m.u&&(p.cup=p.cup||1); }
+    if(k==='pano'&&p.mano){ p.mano.en[0]=0.12+Math.sin(T*3.1)*0.15; p.mano.en[2]=-0.52+Math.cos(T*3.1)*0.05; } }
   function mundo(cfg){ const Y0=cfg.suelo||0; /* altura del suelo (p. ej. la planta baja de la mansión) */ const P=cfg.pois.map((p,i)=>Object.assign({id:p.id||('p'+i),occ:null},p)), N=cfg.nodos.map(([x,z])=>({x,z})), OB=cfg.obst||[], gente=[];
     const libre=(ax,az,bx,bz)=>{ const L=Math.hypot(bx-ax,bz-az), n=Math.max(2,Math.ceil(L/0.25)); for(let i=1;i<n;i++){ const x=ax+(bx-ax)*i/n, z=az+(bz-az)*i/n; if(OB.some(([a,b,c,d])=>x>a-0.28&&x<c+0.28&&z>b-0.28&&z<d+0.28)) return false; } return true; };
     const ME=cfg.maxArista||1e9; N.forEach((a,i)=>{ a.v=[]; N.forEach((b,j)=>{ if(i!==j&&Math.hypot(a.x-b.x,a.z-b.z)<ME&&libre(a.x,a.z,b.x,b.z)) a.v.push(j); }); });
@@ -56,7 +72,7 @@
       let best=-1, bd=1e9; e.forEach(i=>{ const t=d[i]+Math.hypot(bx-N[i].x,bz-N[i].z); if(t<bd){ bd=t; best=i; } }); if(best<0) return [[bx,bz]];
       const out=[[bx,bz]]; for(let i=best;i>=0;i=pr[i]) out.unshift([N[i].x,N[i].z]); return out; }
     const camarero=()=>gente.find(p=>p.rol==='camarero'&&p.g.visible);
-    function persona(o,b){ b=b||{}; const g=figura(o,cfg.par); const p={g,oficio:b.oficio||null,edad:b.edad||null,gestos:b.gestos||null,vel:(b.vel||(0.95+R()*0.4))*(b.ritmo||1),rol:b.rol||'cliente',anclas:b.anclas||[],fija:!!b.fija,solo:!!b.solo,need:{sed:R()*0.6,social:R()*0.6,inq:R()*0.4},st:'idle',t:R()*3,ph:0,path:[],poi:null,want:null,cup:0,pedido:false,habla:0,fuera:false,zona:b.zona};
+    function persona(o,b){ b=b||{}; const g=figura(o,cfg.par); const p={g,oficio:b.oficio||null,edad:b.edad||null,gestos:b.gestos||null,vel:(b.vel||(0.95+R()*0.4))*(b.ritmo||1),rol:b.rol||'cliente',anclas:b.anclas||[],bebida:b.bebida||null,fija:!!b.fija,solo:!!b.solo,need:{sed:R()*0.6,social:R()*0.6,inq:R()*0.4},st:'idle',t:R()*3,ph:0,path:[],poi:null,want:null,cup:0,pedido:false,habla:0,fuera:false,zona:b.zona};
       const rng=a=>a[0]+R()*(a[1]-a[0]); if(b.turno){ const tu=p.turno=Object.assign({trabajo:[240,360],libre:[90,150]},b.turno,{puesto:b.en,fin:1e9}); tu.rng=rng;
         tu.volver=()=>{ p.fuera=false; const c=P.find(o=>o.id===tu.casa), w=P.find(o=>o.id===tu.puesto); if(c){ g.position.set(c.x,Y0+(cfg.sueloEn?cfg.sueloEn(c.x,c.z):0),c.z); } g.visible=true; tu.fin=T+rng(tu.trabajo); if(w&&(!w.occ||w.occ===p)) ir(p,w); else { p.st='idle'; p.t=0.1; } };
         if(tu.fuera) setTimeout(()=>{ g.visible=false; p.fuera=true; if(p.poi){ p.poi.occ=null; p.poi=null; } setTimeout(tu.volver,rng(tu.libre)*1000/(window.VIDA.vel||1)); },0); else setTimeout(()=>{ tu.fin=T+rng(tu.trabajo); },0); }
@@ -88,14 +104,14 @@
         if(g.userData.glb&&SENDA_MODELO.mirar){ /* la misma decisión, con la cabeza y el cuello del modelo */ const k=!ly?null:alJ?J0:p.mira; if(k!==(p._mk||null)){ p._mk=k; SENDA_MODELO.mirar(g,!k?null:k===J0?()=>{ const j=cfg.jugador(); return j?{x:j.x,y:g.position.y+1.6,z:j.z}:null; }:()=>({x:k.g.position.x,y:k.g.position.y+(k.g.userData.alto||1.72)*0.92-(/^sit/.test(k.st)?0.38:0),z:k.g.position.z}),{max:0.95}); } }
         h.rotation.y+=(ly-h.rotation.y)*Math.min(1,dt*4); if(!(p.habla>0)) p.charla=false; /* con texto propio no hace falta el bocadillo de puntos */ g.userData.rig.bub.visible=!p.charla&&p.habla>0&&Math.sin(T*6)>-0.6; if(p.habla>0) p.habla-=dt;
         if(g.userData.glb){ const st=p.st, sent=st==='sit'||st==='sittalk'||st==='sitdrink', pv=g.userData.modelo&&g.userData.modelo.m.parent;
-          SENDA_MODELO.anim(g,st==='walk'?(p.espera>0.25?'idle':'walk'):gira?'walk':st==='talk'?'Idle_Talking_Loop':st==='sittalk'?'Sitting_Talking_Loop':sent?'sit':st==='drink'?'Consume':p.gesto||'idle');
+          SENDA_MODELO.anim(g,st==='walk'?(p.espera>0.25?'idle':'walk'):gira?'walk':st==='talk'?'Idle_Talking_Loop':st==='sittalk'?'Sitting_Talking_Loop':sent?'sit':st==='drink'?'Consume':p.lleva?'idle':p.gesto||'idle'); manos(p,T);
           { const d=g.userData.modelo, w=d&&d.acc.walk; if(w) w.timeScale=Math.max(gira?0.8:0.25,Math.min(2.2,(p.av||0)/(1.05*(g.userData.alto||1.72)/1.823)))/(d.mixer.timeScale||1); } /* pasos al ritmo del avance; se descuenta el ritmo propio de la figura (poblacion.js), que hacía patinar los pies */
           if(pv){ const k=(g.userData.alto||1.72)/1.72, ty=sent?Math.max(0,(g.userData.seat||0.5)-0.08-0.48*k):0, tz=sent?-0.30*k:0; /* k: figuras más bajas (Robogato) */ pv.position.y+=(ty-pv.position.y)*Math.min(1,dt*6); pv.position.z+=(tz-pv.position.z)*Math.min(1,dt*6); } } // asiento: con la animación «sit» actual el apoyo queda 0,48 m sobre la raíz del modelo y algo adelantado (medido en finca.html el 24/12: antes flotaban sobre el taburete)
         else if(!lejos) pose(g,p.miedo>0&&p.st==='walk'?'run':p.st,T+(p.seed||(p.seed=R()*9)),dt,p.ph); }
       requestAnimationFrame(tick); }
     function llegar(p){ const q=p.want; p.want=null; if(!q) { p.st='idle'; p.t=2; return; }
-      if(q.tipo==='salir'&&p.turno){ p.g.visible=false; q.occ=null; p.miedo=0; p.fuera=true; p.aCasa=false; setTimeout(p.turno.volver,p.turno.rng(p.turno.libre)*1000/(window.VIDA.vel||1)); return; } /* en casa: descansa y vuelve a su puesto */
-      if(q.tipo==='salir'){ p.g.visible=false; q.occ=null; p.miedo=0; p.fuera=true; setTimeout(()=>{ if(!p.fuera) return; p.fuera=false; const ex=P.filter(o=>o.tipo==='salir'), e=ex[(R()*ex.length)|0]; p.g.position.set(e.x,Y0,e.z); p.g.visible=true; p.need={sed:0.7+R()*0.3,social:R(),inq:0}; p.st='idle'; p.t=0.1; },20000+R()*30000); return; }
+      if(q.tipo==='salir'&&p.turno){ p.g.visible=false; q.occ=null; p.miedo=0; p.fuera=true; p.bolsa=false; p.aCasa=false; setTimeout(p.turno.volver,p.turno.rng(p.turno.libre)*1000/(window.VIDA.vel||1)); return; } /* en casa: descansa y vuelve a su puesto */
+      if(q.tipo==='salir'){ p.g.visible=false; q.occ=null; p.miedo=0; p.fuera=true; p.bolsa=false; setTimeout(()=>{ if(!p.fuera) return; p.fuera=false; const ex=P.filter(o=>o.tipo==='salir'), e=ex[(R()*ex.length)|0]; p.g.position.set(e.x,Y0,e.z); p.g.visible=true; p.need={sed:0.7+R()*0.3,social:R(),inq:0}; p.st='idle'; p.t=0.1; },20000+R()*30000); return; }
       p.poi=q; p.g.position.set(q.x,Y0+(cfg.sueloEn?cfg.sueloEn(q.x,q.z):0),q.z); p.giro=q.ry; p.g.userData.seat=q.alto!=null?q.alto+0.08:0.92; p.st=q.sit?'sit':'idle'; p.t=q.dur?q.dur[0]+R()*(q.dur[1]-q.dur[0]):20; p.pedido=false; }
     function rutina(p,dt){ const q=p.poi, sit=q&&q.sit;
       if(p.rol==='camarero'){ const pend=gente.find(o=>o.pedido&&o.poi&&o.poi.barra!=null&&!o.servido);
@@ -109,10 +125,10 @@
       // clientes
       if(q&&q.efecto) for(const k in q.efecto) if(p.need[k]!=null&&q.efecto[k]>0) p.need[k]=Math.max(0,p.need[k]-q.efecto[k]*dt*0.02); /* el sitio calma lo que calma */
       if(p.t<=0&&p.solo){ p.t=60; return; } /* solo: se queda en su sitio (el Hacedor con su café) */
-      if(p.t<=0){ if(q) q.occ=null; p.ultimo=q; p.poi=null; p.mira=null; const nq=elegir(p); if(nq) ir(p,nq); else { p.t=4; } return; }
+      if(p.t<=0){ if(q&&q.tipo==='puesto'&&p.rol==='cliente'&&R()<0.6) p.bolsa=true; /* se va con la compra */ if(q) q.occ=null; p.ultimo=q; p.poi=null; p.mira=null; const nq=elegir(p); if(nq) ir(p,nq); else { p.t=4; } return; }
       if(q&&q.barra!=null&&!p.pedido&&!p.servido&&p.need.sed>0.35){ p.pedido=true; p.habla=1.5; }
       if(p.servido&&p.cup>0&&R()<dt*0.12){ p.st=sit?'sitdrink':'drink'; p.dr=1.4; p.need.sed=Math.max(0,p.need.sed-0.15); p.cup-=0.2; }
-      if(p.dr>0){ p.dr-=dt; if(p.dr<=0) p.st=sit?'sit':'idle'; return; }
+      if(p.lleva&&p.mano&&p.dr>1.3&&p.dr<=1.4) p.mano.t=Math.min(p.mano.t,-0.01); /* el trago lo da la mano */ if(p.dr>0){ p.dr-=dt; if(p.dr<=0) p.st=sit?'sit':'idle'; return; }
       /* gestos de quien espera: brazos cruzados, una llamada, ordenar el género…; se cortan al hablar o al echar a andar */
       if(p.gestos&&!sit){ if(p.habla>0) p.gesto=null; else if((p.gt=(p.gt==null?R()*8:p.gt)-dt)<=0){ const s=p.gestos[(R()*p.gestos.length)|0], solo=!gente.some(o=>o!==p&&o.g.visible&&Math.hypot(o.g.position.x-p.g.position.x,o.g.position.z-p.g.position.z)<2.1); p.gesto=s==='Idle_TalkingPhone_Loop'&&!solo?null:p.gesto===s?null:s; p.gt=p.gesto==='Interact'?2.2:p.gesto?7+R()*9:3+R()*7; } }
       // charla con quien tenga al lado (o con el camarero si está enfrente)

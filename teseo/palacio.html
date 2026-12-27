@@ -56,6 +56,7 @@ button:focus-visible{outline:3px solid #6fd3ff;outline-offset:2px}
 <script src="registro.js"></script>
 <script src="carga.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="nobles.js"></script><script src="gala.js"></script>
 <script>
 {
 // ===== base (como las ruinas) =====
@@ -63,7 +64,7 @@ const cv=document.getElementById('c'), ren=new THREE.WebGLRenderer({canvas:cv,an
 ren.toneMapping=THREE.ACESFilmicToneMapping; ren.toneMappingExposure=1.05;
 const scene=new THREE.Scene(), cam=new THREE.PerspectiveCamera(70,1,0.1,3000); cam.rotation.order='YXZ';
 scene.background=new THREE.Color(0x080c18); scene.fog=new THREE.FogExp2(0x0a1020,0.0011);
-const hemi=new THREE.HemisphereLight(0xffe2c0,0x1a1820,0.42); scene.add(hemi);
+const hemi=new THREE.HemisphereLight(0xffd8ac,0x2e2620,0.24); scene.add(hemi);
 let SEED=11; const rnd=()=>{ SEED=(SEED*16807)%2147483647; return SEED/2147483647; };
 function ctex(w,h,draw,rep){ const c=document.createElement('canvas'); c.width=w; c.height=h; draw(c.getContext('2d'),w,h); const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; if(rep){ t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(rep[0],rep[1]); } t.anisotropy=8; return t; }
 const S=(c,m,r,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,metalness:m,roughness:r},o||{}));
@@ -81,20 +82,19 @@ const SURF=[[0,0,XS,ZS,()=>0],[1,0,5,1.2,()=>H1],[1,1.2,5,ZP,(x,z)=>H1*(ZP-z)/(Z
   [XS1,0,33.8,ZS,()=>H1],[37.8,0,XS,ZS,()=>H1],[33.8,0,37.8,1.2,()=>H1],[33.8,6,37.8,ZS,()=>H1],[33.8,1.2,37.8,6,(x,z)=>H1*(6-z)/4.8]];
 function heightAt(x,z,cur){ let b=null, bd=0.75; for(const s of SURF){ if(x<s[0]||x>s[2]||z<s[1]||z>s[3]) continue; const h=s[4](x,z); if(h-cur<0.5&&cur-h<bd&&(b==null||h>b)) b=h; } return b; } /* la superficie más alta a la que se llega de un paso: con «la más cercana» se pasaba por debajo de las rampas y las escaleras no se podían subir andando */
 // ===== materiales (paleta de la ficha: piedra, grafito, bronce, vidrio azul, luz cálida; servicio frío; campo de fuerza; alarma) =====
-const tMarmol=ctex(512,512,(g,w,h)=>{ g.fillStyle='#d8cdb8'; g.fillRect(0,0,w,h); for(let i=0;i<30;i++){ g.strokeStyle=`rgba(${120+rnd()*40|0},${110+rnd()*30|0},${95},${0.08+rnd()*0.12})`; g.lineWidth=1+rnd()*2.5; g.beginPath(); let x=rnd()*w, y=rnd()*h; g.moveTo(x,y); for(let k=0;k<8;k++){ x+=rnd()*90-45; y+=rnd()*90-45; g.lineTo(x,y); } g.stroke(); }
+const tMarmol=ctex(512,512,(g,w,h)=>{ g.fillStyle='#75695a'; g.fillRect(0,0,w,h); for(let i=0;i<30;i++){ g.strokeStyle=`rgba(${120+rnd()*40|0},${110+rnd()*30|0},${95},${0.08+rnd()*0.12})`; g.lineWidth=1+rnd()*2.5; g.beginPath(); let x=rnd()*w, y=rnd()*h; g.moveTo(x,y); for(let k=0;k<8;k++){ x+=rnd()*90-45; y+=rnd()*90-45; g.lineTo(x,y); } g.stroke(); }
   g.strokeStyle='rgba(90,80,64,.35)'; g.lineWidth=2; for(let k=0;k<=2;k++){ g.beginPath(); g.moveTo(k*w/2,0); g.lineTo(k*w/2,h); g.stroke(); g.beginPath(); g.moveTo(0,k*h/2); g.lineTo(w,k*h/2); g.stroke(); } },[10,6]);
 const tAlfombra=ctex(256,256,(g,w,h)=>{ g.fillStyle='#4a1820'; g.fillRect(0,0,w,h); for(let i=0;i<5000;i++){ const v=rnd(); g.fillStyle=`rgba(${90+v*40|0},${24+v*14|0},${30+v*14|0},.5)`; g.fillRect(rnd()*w,rnd()*h,1.4,1.4); } g.strokeStyle='#9e8055'; g.lineWidth=5; g.strokeRect(12,12,w-24,h-24); g.lineWidth=1.5; g.strokeRect(24,24,w-48,h-48); });
 const tServ=ctex(256,256,(g,w,h)=>{ g.fillStyle='#4a545c'; g.fillRect(0,0,w,h); g.strokeStyle='rgba(20,24,28,.6)'; g.lineWidth=2; for(let k=0;k<=4;k++){ g.beginPath(); g.moveTo(k*w/4,0); g.lineTo(k*w/4,h); g.stroke(); g.beginPath(); g.moveTo(0,k*h/4); g.lineTo(w,k*h/4); g.stroke(); } for(let i=0;i<1500;i++){ g.fillStyle=`rgba(${60+rnd()*40|0},${70+rnd()*40|0},${80+rnd()*30|0},.35)`; g.fillRect(rnd()*w,rnd()*h,2,2); } },[8,12]);
 const tPiedra=ctex(256,256,(g,w,h)=>{ g.fillStyle='#c8bba5'; g.fillRect(0,0,w,h); for(let i=0;i<2500;i++){ g.fillStyle=`rgba(${150+rnd()*60|0},${140+rnd()*50|0},${120+rnd()*40|0},.25)`; g.fillRect(rnd()*w,rnd()*h,2,2); } g.strokeStyle='rgba(110,100,84,.35)'; g.lineWidth=1.5; for(let y=0;y<=h;y+=64){ g.beginPath(); g.moveTo(0,y); g.lineTo(w,y); g.stroke(); } },[1,1]);
 const rep=(t,a,b)=>{ const c=t.clone(); c.needsUpdate=true; c.wrapS=c.wrapT=THREE.RepeatWrapping; c.repeat.set(a,b); return c; };
-const M={ piedra:S(0xffffff,0,0.6,{map:rep(tPiedra,6,3)}), piedraOsc:S(0xb0a490,0,0.7,{map:rep(tPiedra,4,2)}), grafito:S(0x30343b,0.55,0.45), bronce:S(0x9e8055,0.85,0.35),
-  vidrio:new THREE.MeshBasicMaterial({color:0x6a8ea8,transparent:true,opacity:0.09,depthWrite:false}), marmol:S(0xffffff,0.05,0.25,{map:tMarmol}), alfombra:S(0xffffff,0,0.95,{map:rep(tAlfombra,1,1)}),
+const M={ piedra:S(0xffffff,0,0.6,{map:rep(tPiedra,6,3)}), piedraOsc:S(0x6a6050,0,0.5,{map:rep(tPiedra,4,2)}), grafito:S(0x30343b,0.55,0.45), bronce:S(0x9e8055,0.85,0.35),
+  vidrio:new THREE.MeshBasicMaterial({color:0x0c1a26,transparent:true,opacity:0.16,depthWrite:false}), marmol:S(0xffffff,0.05,0.25,{map:tMarmol}), alfombra:S(0xffffff,0,0.95,{map:rep(tAlfombra,1,1)}),
   serv:S(0x596873,0.5,0.55), servSuelo:S(0xffffff,0.4,0.6,{map:tServ}), techo:S(0xe8dcc6,0,0.8), mantel:S(0xf2ece0,0,0.85), blanco:S(0xe8eaec,0.1,0.3), oscuro:S(0x15171a,0.4,0.6),
   luz:MB(0xffd6a0), campo:new THREE.MeshBasicMaterial({color:0x69d8f4,transparent:true,opacity:0.32,side:THREE.DoubleSide,depthWrite:false}), alarma:MB(0xb72d32), ojoB:S(0xf0ece4,0.2,0.3), ojoN:MB(0x0a0a0a), ojoR:MB(0xd02020) };
 M.campo.toneMapped=false;
 // ===== suelos, techos y forjados =====
 add(B(XS1,0.3,ZS),M.marmol,XS1/2,-0.15,ZS/2); add(B(XS-XS1,0.3,ZS),M.servSuelo,(XS+XS1)/2,-0.15,ZS/2);
-add(B(14,0.02,10),M.alfombra,13.5,0.012,14.5);
 add(B(XS,0.3,ZS),M.techo,XS/2,H2+0.15,ZS/2); // techo común a H2: salón a doble altura
 add(B(XS1-5,0.3,5),M.marmol,(XS1+5)/2,H1-0.15,2.5); add(B(4,0.3,1.2),M.marmol,3,H1-0.15,0.6); // balconada, aseos y rellano de S1
 [[XS1,0,33.8,ZS],[37.8,0,XS,ZS],[33.8,0,37.8,1.2],[33.8,6,37.8,ZS]].forEach(([a,b,c,d])=>add(B(c-a,0.3,d-b),M.servSuelo,(a+c)/2,H1-0.15,(b+d)/2)); // forjado del servicio
@@ -117,11 +117,11 @@ muro(XS1,0,XS1+0.2,7,0,H2,M.piedra); muro(XS1,9,XS1+0.2,ZS,0,H2,M.piedra); muro(
 muro(28,1,32,5,0,H2,M.grafito); // el ascensor
 const ASCL=add(B(1.6,0.12,0.06),M.alarma,30,2.5,5.04); ASCL.visible=false;
 muro(33.6,1,33.8,6,0,H1,M.serv); muro(37.8,1,38,6,0,H1,M.serv); // caja de S2
-muro(32.6,6,32.8,7.2,0,H1,M.serv); muro(32.6,8.6,32.8,10,0,H1,M.serv); muro(32.6,7.2,32.8,8.6,2.4,H1,M.serv); // puerta a la caja de S2 muro(32.6,11.4,32.8,16,0,H1,M.serv); muro(32.6,17.4,32.8,ZS,0,H1,M.serv); // pasillo de servicio, con nicho y puerta al apoyo técnico
+muro(32.6,6,32.8,7.2,0,H1,M.serv); muro(32.6,8.6,32.8,10,0,H1,M.serv); muro(32.6,7.2,32.8,8.6,2.4,H1,M.serv); /* puerta a la caja de S2 */ muro(32.6,11.4,32.8,16,0,H1,M.serv); muro(32.6,17.4,32.8,ZS,0,H1,M.serv); // pasillo de servicio, con nicho y puerta al apoyo técnico
 muro(33.4,10,33.6,11.4,0,H1,M.serv); muro(32.8,9.85,33.4,10,0,H1,M.serv); muro(32.8,11.4,33.4,11.55,0,H1,M.serv); // el nicho
 muro(32.8,12.8,XS,13,0,H1,M.serv);
 // ===== nivel +1: balconada, aseos y custodia =====
-for(let x=5.2;x<19;x+=0.6) add(C(0.02,0.02,1.0,6),M.bronce,x,H1+0.5,4.95); add(B(13.8,0.06,0.08),M.bronce,12.1,H1+1.03,4.95); add(B(13.8,0.9,0.02),M.vidrio,12.1,H1+0.5,4.92); obst.push([5,4.85,19,5.05,H1,H1+1.05]);
+for(let x=5.2;x<19.1;x+=1.72) add(B(0.05,1.0,0.05),M.bronce,x,H1+0.5,4.95); add(B(13.8,0.06,0.08),M.bronce,12.1,H1+1.03,4.95); add(B(13.8,0.9,0.02),M.vidrio,12.1,H1+0.5,4.92); obst.push([5,4.85,19,5.05,H1,H1+1.05]);
 muro(19,0,19.15,2,H1,H2,M.piedra); muro(19,3.2,19.15,4.85,H1,H2,M.piedra); muro(19,2,19.15,3.2,H1+2.5,H2,M.piedra); muro(19,4.85,XS1,5,H1,H2,M.piedra);
 [1.35,2.85].forEach(zb=>muro(25.3,zb-0.03,XS1,zb+0.03,H1,H1+2.1,M.grafito)); add(B(0.06,0.4,4.6),M.bronce,25.3,H1+2.1,2.3); // mamparas entre cabinas
 const CIST=[]; for(let k=0;k<3;k++){ const z=0.6+k*1.5; const c=add(B(0.45,0.7,0.35),M.blanco,26.6,H1+0.75,z); CIST.push(c); add(B(0.5,0.4,0.6),M.blanco,26.4,H1+0.2,z); }
@@ -138,31 +138,29 @@ const OJOS=[]; function ojo(x,y,z,ry){ const g=new THREE.Group(); g.position.set
 ojo(27.4,3.6,10,Math.PI/2); ojo(27.4,3.6,16,Math.PI/2); ojo(32.4,3.6,20,-Math.PI/2); ojo(31,3.7,5.6,Math.PI); [9,13,17,21].forEach(z=>ojo(27.4,H1+3.6,z,Math.PI/2)); ojo(32.5,H1+3.6,7.4,-Math.PI/2);
 // ===== el salón: mesas redondas con mantel, barra, sofás; arañas (catálogo) y luz cálida indirecta =====
 const MESAS=[[4,9.9],[10.9,9.9],[17.9,9.9],[4,19.9],[10.9,19.9],[17.9,19.9]];
-MESAS.forEach(([x,z])=>{ add(C(0.85,0.85,0.06,24),M.mantel,x,0.76,z); add(C(0.88,0.95,0.5,24,1,true),M.mantel,x,0.52,z); add(C(0.06,0.25,0.74,10),M.bronce,x,0.37,z); obst.push([x-0.9,z-0.9,x+0.9,z+0.9,0,1]); });
-muro(0.4,8,1.6,18,0,1.1,M.grafito); add(B(1.3,0.06,10.1),M.bronce,1.0,1.13,13); for(let i=0;i<12;i++) add(C(0.05,0.05,0.32,8),MB([0x6a2a40,0x2a4a6a,0x9e8055][i%3]),0.7,1.32,8.6+i*0.8);
+MESAS.forEach(([x,z])=>obst.push([x-0.9,z-0.9,x+0.9,z+0.9,0,1])); /* las viste gala.js, igual que la barra */
 [[XS1-0.6,12],[XS1-0.6,16]].forEach(([x,z])=>obst.push([x-0.5,z-0.9,x+0.5,z+0.9,0,0.9])); // los sofás (catálogo)
-const LUCES=[]; [[7.4,12],[14.4,12],[7.4,18.5],[14.4,18.5],[21,15]].forEach(([x,z])=>{ const l=new THREE.PointLight(0xffd6a0,1.15,16,1.8); l.position.set(x,H2-1.6,z); scene.add(l); LUCES.push(l); });
-for(let x=1;x<XS1;x+=3) add(B(1.6,0.08,0.3),M.luz,x+0.5,H2-0.25,ZS-0.6); // luz baja indirecta junto al ventanal
-add(B(XS1,0.12,0.4),M.bronce,XS1/2,H1-0.06,5.2); // canto de la balconada
+const LUCES=[]; [[7.4,12],[14.4,12],[7.4,18.5],[14.4,18.5],[21,15]].forEach(([x,z])=>{ const l=new THREE.PointLight(0xffc888,0.95,17,1.7); l.position.set(x,H2-2.4,z); scene.add(l); LUCES.push(l); });
+add(B(XS1,0.12,0.4),M.bronce,XS1/2,H1-0.075,5.2); // canto de la balconada
 // pilastras de piedra con capitel de bronce y una moldura corrida: el salón no es una caja
 for(let z=7;z<ZS-1;z+=3.4){ [[0.18,0.36],[XS1-0.18,0.36]].forEach(([x,w])=>{ add(B(w,H2-0.6,0.7),M.piedraOsc,x,(H2-0.6)/2,z); add(B(w+0.08,0.25,0.8),M.bronce,x,H2-0.6,z); add(B(w+0.06,0.3,0.78),M.grafito,x,0.15,z); }); }
 [[0.05,ZS/2,0.1,ZS-5],[XS1-0.05,ZS/2,0.1,ZS-5]].forEach(([x,z,w,d])=>{ add(B(w+0.1,0.12,d),M.bronce,x,H1,z+2.5); add(B(w+0.1,0.18,d),M.bronce,x,H2-0.4,z+2.5); });
-for(let z=8.7;z<ZS-1;z+=3.4) [0.4,XS1-0.4].forEach(x=>{ add(B(0.12,0.5,0.22),M.luz,x,2.6,z); });
 const LSERV=[[29.8,2.5,8],[29.8,2.5,18],[36,2.5,9],[30,H1+3,12],[30,H1+3,20]].map(([x,y,z])=>{ const l=new THREE.PointLight(0xdce7e5,0.6,10,2); l.position.set(x,y,z); scene.add(l); return l; });
 const LAL=[[29.8,3.2,12],[30,H1+3.4,15]].map(([x,y,z])=>{ const l=new THREE.PointLight(0xb72d32,0,14,1.6); l.position.set(x,y,z); scene.add(l); return l; });
 // ===== el palacio por fuera: masa estratificada de piedra clara y metal oscuro, terrazas, sin motores a la vista; Oasis debajo como un cielo invertido =====
-{ const P=M.piedra, G=M.grafito, F=MB(0xffd6a0,{transparent:true,opacity:0.8});
-  add(B(110,H2+10,40),P,20,(H2+10)/2-4,-20.3); add(B(36,H2+6,30),P,-18.3,(H2+6)/2-3,10); add(B(36,H2+6,30),P,58.3,(H2+6)/2-3,10); // el resto del edificio
-  add(B(30,H2+2,4),P,-15,(H2+2)/2-1,26); add(B(30,H2+2,4),P,55,(H2+2)/2-1,26); add(B(XS1+2,0.4,6),G,XS1/2,-0.5,ZS+3); for(let x=0;x<XS1;x+=1) add(C(0.02,0.02,1,6),M.bronce,x,0.2,ZS+5.9); add(B(XS1,0.06,0.06),M.bronce,XS1/2,0.7,ZS+5.9); // terraza bajo el ventanal
-  for(let k=0;k<4;k++){ const w=110-k*22, d=60-k*12; add(B(w,4,d),k%2?G:P,20,-6-k*4,4-k*2); } // la base escalonada
-  for(let k=0;k<3;k++){ const w=80-k*20, d=40-k*10; add(B(w,4,d),k%2?P:G,20,H2+8+k*4,-6); }
-  for(let i=0;i<14;i++){ add(B(6,1.4,0.1),F,-24+i*7,H2+4.4,-0.15); add(B(6,1.4,0.1),F,-24+i*7,H2+8.4,-0.15); } // ventanas encendidas
-  [[-18.3,25.1],[58.3,25.1]].forEach(([x,z])=>{ for(let i=0;i<5;i++) add(B(4,H2-2,0.1),F,x-12+i*6,H2/2,z); }); }
+{ const G=M.grafito; add(B(XS1+2,0.4,6),G,XS1/2,-0.5,ZS+3); for(let x=0;x<XS1;x+=1) add(C(0.02,0.02,1,6),M.bronce,x,0.2,ZS+5.9); add(B(XS1,0.06,0.06),M.bronce,XS1/2,0.7,ZS+5.9); } // la terraza bajo el ventanal; el resto del edificio lo levanta gala.js (sección 10)
 const CIUDAD=(()=>{ const t=ctex(1024,1024,(g,w,h)=>{ g.fillStyle='#04060c'; g.fillRect(0,0,w,h); for(let i=0;i<26000;i++){ const c=['#ffd6a0','#9fd8ff','#ff9a5a','#ffffff','#e070ff'][(rnd()*5)|0]; g.fillStyle=c; g.globalAlpha=0.3+rnd()*0.7; const x=rnd()*w, y=rnd()*h, s=rnd()<0.9?1.2:2.6; g.fillRect(x,y,s,s); }
     g.globalAlpha=0.16; g.strokeStyle='#ffb060'; g.lineWidth=1.2; for(let k=0;k<26;k++){ g.beginPath(); const y=rnd()*h; g.moveTo(0,y); g.lineTo(w,y+rnd()*80-40); g.stroke(); g.beginPath(); const x=rnd()*w; g.moveTo(x,0); g.lineTo(x+rnd()*80-40,h); g.stroke(); } g.globalAlpha=1; },[9,9]);
-  const m=new THREE.Mesh(new THREE.PlaneGeometry(4000,4000),new THREE.MeshBasicMaterial({map:t})); m.material.toneMapped=false; m.rotation.x=-Math.PI/2; m.position.set(20,-320,0); scene.add(m); return m; })();
+  const d=ctex(1024,1024,(g,w,h)=>{ g.fillStyle='#3c4146'; g.fillRect(0,0,w,h); for(let i=0;i<5200;i++){ const v=60+rnd()*95|0, x=rnd()*w, y=rnd()*h, a=6+rnd()*22, b=6+rnd()*22; g.fillStyle='rgba(20,24,28,.55)'; g.fillRect(x+3,y+3,a,b); g.fillStyle=`rgb(${v+6},${v+5},${v+2})`; g.fillRect(x,y,a,b); } g.globalAlpha=0.5; g.strokeStyle='#2a2e32'; g.lineWidth=3; for(let k=0;k<26;k++){ g.beginPath(); const y=rnd()*h; g.moveTo(0,y); g.lineTo(w,y+rnd()*80-40); g.stroke(); g.beginPath(); const x=rnd()*w; g.moveTo(x,0); g.lineTo(x+rnd()*80-40,h); g.stroke(); } g.globalAlpha=1; },[9,9]); /* las mismas azoteas, de día */
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(4000,4000),new THREE.MeshBasicMaterial({map:t})); m.userData={noche:t,dia:d}; m.material.toneMapped=false; m.rotation.x=-Math.PI/2; m.position.set(20,-320,0); scene.add(m); return m; })();
 // el cielo de Oasis de noche (violeta oscuro canónico); estetica.js lo genera con nubes encendidas por la ciudad, estrellas y luna
 const skyDome=new THREE.Mesh(new THREE.SphereGeometry(2600,24,16),new THREE.MeshBasicMaterial({color:0x08060f,side:THREE.BackSide,fog:false})); scene.add(skyDome);
+// ===== hora: la gala (capítulo 14) es siempre de noche; en exploración libre manda el reloj de la partida =====
+const HORAS={noche:{cielo:['#08060f','#140e26','#241a34'],niebla:0x0a1020,nieblaCielo:0x1a1428,hemi:[0xffd8ac,0.24],dia:0,suelo:[1,1,1],nubes:0.42,luzN:'#7a3a78',est:0.45,luna:[0.33,0.42,0.84]},
+  atardecer:{cielo:['#2c3048','#7a5a66','#d08a5c'],niebla:0x6a5058,nieblaCielo:0x8a6460,hemi:[0xffd0a0,0.34],dia:0.5,suelo:[0.95,0.62,0.45],nubes:0.6,luzN:'#e09a6a',est:0.05,luna:null},
+  dia:{cielo:['#5f6c78','#8b979e','#b4bbbc'],niebla:0x98a2a8,nieblaCielo:0xa6aeb2,hemi:[0xe6ebee,0.46],dia:1,suelo:[1,1.02,1.05],nubes:0.85,luzN:'#c4c9ca',est:0,luna:null}};
+let HORA='noche', LIBRE=false; function setHora(h){ HORA=h; const H=HORAS[h]; scene.background.set(H.nieblaCielo); scene.fog.color.set(H.niebla); hemi.color.set(H.hemi[0]); hemi.intensity=H.hemi[1]; const m=CIUDAD.material, u=CIUDAD.userData; m.map=H.dia?u.dia:u.noche; m.color.setRGB(...H.suelo);
+  if(h==='noche'){ scene.background.set(0x080c18); } else for(const f of FW) f.t=9; if(GALAM&&GALAM.hora) GALAM.hora(H.dia); setTimeout(()=>{ try{ GALAM&&GALAM.reflejar(ren); }catch(e){} },400); }
 // ===== fuegos artificiales a la altura del ventanal =====
 const CHISPA=ctex(32,32,(g,w,h)=>{ const r=g.createRadialGradient(16,16,0,16,16,16); r.addColorStop(0,'rgba(255,255,255,1)'); r.addColorStop(0.35,'rgba(255,255,255,.6)'); r.addColorStop(1,'rgba(255,255,255,0)'); g.fillStyle=r; g.fillRect(0,0,w,h); });
 const FW=[]; let FWon=true, fwT=1; const FWG=new THREE.BufferGeometry();
@@ -170,7 +168,7 @@ function fuego(){ const n=140, pos=new Float32Array(n*3), vel=[], cx=-10+rnd()*5
   for(let i=0;i<n;i++){ pos.set([cx,cy,cz],i*3); const a=rnd()*Math.PI*2, b=Math.acos(2*rnd()-1), v=6+rnd()*5; vel.push([Math.sin(b)*Math.cos(a)*v,Math.cos(b)*v,Math.sin(b)*Math.sin(a)*v]); }
   const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(pos,3)); const m=new THREE.PointsMaterial({color:c,size:1.7,map:CHISPA,transparent:true,opacity:1,depthWrite:false,blending:THREE.AdditiveBlending}); m.toneMapped=false;
   const p=new THREE.Points(g,m); p.frustumCulled=false; scene.add(p); FW.push({p,vel,t:0}); if(window.SFX&&AC&&Math.random()<0.3) try{ SFX('boom'); }catch(e){} }
-function fuegos(dt){ if(FWon&&(fwT-=dt)<0){ fwT=1+rnd()*2.6; fuego(); } for(let i=FW.length-1;i>=0;i--){ const f=FW[i]; f.t+=dt; const a=f.p.geometry.attributes.position; for(let k=0;k<f.vel.length;k++){ const v=f.vel[k]; v[1]-=4*dt; a.array[k*3]+=v[0]*dt; a.array[k*3+1]+=v[1]*dt; a.array[k*3+2]+=v[2]*dt; v[0]*=0.985; v[2]*=0.985; } a.needsUpdate=true; f.p.material.opacity=Math.max(0,1-f.t/2.6); if(f.t>2.6){ scene.remove(f.p); f.p.geometry.dispose(); FW.splice(i,1); } } }
+function fuegos(dt){ if(FWon&&HORA==='noche'&&(fwT-=dt)<0){ fwT=1+rnd()*2.6; fuego(); } for(let i=FW.length-1;i>=0;i--){ const f=FW[i]; f.t+=dt; const a=f.p.geometry.attributes.position; for(let k=0;k<f.vel.length;k++){ const v=f.vel[k]; v[1]-=4*dt; a.array[k*3]+=v[0]*dt; a.array[k*3+1]+=v[1]*dt; a.array[k*3+2]+=v[2]*dt; v[0]*=0.985; v[2]*=0.985; } a.needsUpdate=true; f.p.material.opacity=Math.max(0,1-f.t/2.6); if(f.t>2.6){ scene.remove(f.p); f.p.geometry.dispose(); FW.splice(i,1); } } }
 // ===== la gente de la gala (civiles de la línea QS con ropa de gala), guardias de seguridad y federales de gala =====
 const GENTE=[]; function persona(url,alt,x,z,ry,an,tinte){ const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=ry; scene.add(g); GENTE.push({g,url,alt,an,tinte}); return g; }
 const GALA=[{piel:0xd8b898,ropa:0x14161c,ropa2:0x2a2c34,pelo:0x2a2420,calzado:0x0a0a0a},{piel:0xc8a080,ropa:0x5a1a2a,ropa2:0x3a1420,pelo:0x1a1410,calzado:0x111111},{piel:0xe0c0a8,ropa:0x1e3a4a,ropa2:0xd8d0c0,pelo:0x8a6a40,calzado:0x111111},{piel:0xb89070,ropa:0xd8c8a0,ropa2:0x30343b,pelo:0x101010,calzado:0x222222}];
@@ -178,6 +176,10 @@ const GUARD={uniforme:0x22252b,blindaje:0x30343b,mecanica:0x15171a,correaje:0x9e
 const R2=(x,z,tx,tz)=>Math.atan2(-(tx-x),-(tz-z));
 [[3.2,9.2,4,9.9,'civil_hombre_1',1.8,0],[4.8,10.6,4,9.9,'civil_mujer_2',1.66,1],[17.2,9.2,17.9,9.9,'civil_mujer_1',1.64,2],[18.7,10.5,17.9,9.9,'civil_hombre_2',1.76,3],[3.2,18.9,4,19.9,'civil_mujer_1',1.64,1],[17.1,20.5,17.9,19.9,'civil_hombre_1',1.8,2],[8.2,15,9,15.8,'civil_hombre_2',1.76,0],[9,15.8,8.2,15,'civil_mujer_2',1.66,3],[21.4,13.8,22.2,13.2,'civil_hombre_1',1.8,3],[22.2,13.2,21.4,13.8,'civil_mujer_1',1.64,0]]
   .forEach(([x,z,tx,tz,m,h,k],i)=>{ persona('modelos/'+m+'.glb',h,x,z,R2(x,z,tx,tz),k%2?'Idle_Talking_Loop':'Idle_Loop',GALA[k]); GENTE[GENTE.length-1].pob={i,sexo:/mujer/.test(m)?'m':'h'}; });
+/* sentados a las mesas y en el descanso, y el servicio: barra y dos camareros con bandeja. [x, z, hacia x, hacia z, sexo, gesto] */
+[[4,19.9,0],[4,19.9,1],[10.9,9.9,3],[10.9,9.9,4],[17.9,19.9,3]].forEach(([mx,mz,k],j)=>{ const a=k/5*Math.PI*2+0.3, x=mx+Math.cos(a)*1.25, z=mz+Math.sin(a)*1.25; persona(null,0,x,z,R2(x,z,mx,mz),j%2?'Sitting_Idle_Loop':'Sitting_Talking_Loop',null); Object.assign(GENTE[GENTE.length-1],{pob:{i:30+j,sexo:j%2?'m':'h',extra:j>2},sent:true,copa:j!==1}); });
+[[26.05,15.5,25,15.5,'m','Sitting_Talking_Loop'],[26.05,16.5,25,16.3,'h','Sitting_Idle_Loop']].forEach(([x,z,tx,tz,sx,an],j)=>{ persona(null,0,x,z,R2(x,z,tx,tz),an,null); Object.assign(GENTE[GENTE.length-1],{pob:{i:36+j,sexo:sx,extra:true},sent:true,copa:j===1}); });
+[[0.62,12.3,3,12.3,'barra','h'],[6.6,12,6.6,17,'sala','h'],[19.95,7.6,19.95,12,'sala','m']].forEach(([x,z,tx,tz,sv,sx],j)=>{ persona(null,0,x,z,R2(x,z,tx,tz),'Idle_Loop',null); Object.assign(GENTE[GENTE.length-1],{pob:{i:40+j,sexo:'h',extra:j===2},serv:sv}); });
 /* más invitados en corros por el salón (entre las filas de mesas, junto a la barra y al ventanal); en dispositivos flojos solo los diez de arriba.
    Cada puesto se viste con poblacion.js (semilla fija): figura, piel, pelo, traje de gala, estatura y complexión distintos */
 [[13,14,13.6,14.6],[14.2,14.2,13.6,14.6],[13.6,15.3,13.6,14.6],[2.3,11.6,1,11.8],[2.5,12.9,1,12.8],[16.4,16.9,16.9,16.5],[17.4,16.2,16.9,16.5],
@@ -185,8 +187,8 @@ const R2=(x,z,tx,tz)=>Math.atan2(-(tx-x),-(tz-z));
   .forEach(([x,z,tx,tz],j)=>{ persona(null,0,x,z,R2(x,z,tx,tz),null,null); GENTE[GENTE.length-1].pob={i:10+j,extra:true}; });
 [[0.6,7.8,0.6],[XS1-0.8,6.2,-1.2],[XS1-0.8,22.8,-2.4],[1.2,22.4,2.4]].forEach(([x,z,ry])=>persona('modelos/soldado_prueba.glb',1.85,x,z,ry,'Idle_Loop',GUARD));
 [[20,21.6,Math.PI],[23.6,18.2,-2.2]].forEach(([x,z,ry])=>persona('modelos/soldado_prueba.glb',1.85,x,z,ry,'Idle_FoldArms_Loop',FEDG));
-addEventListener('load',()=>{ if(!window.SENDA_MODELO) return; SENDA_MODELO.biblioteca('modelos/anim_teseo.glb'); GENTE.forEach(p=>p.pob&&window.SENDA_POBLACION?SENDA_POBLACION.vestir(p.g,'palacio.gala',p.pob.i,'gala',{sexo:p.pob.sexo,anim:p.an||undefined,extra:p.pob.extra}):p.url&&SENDA_MODELO.poner(p.url,[p.g],{altura:p.alt,anim:'idle',ms:30000}).then(ok=>{ if(!ok) return; if(p.tinte) SENDA_MODELO.tinte(p.g,p.tinte); setTimeout(()=>SENDA_MODELO.anim(p.g,p.an),400+Math.random()*1500); }));
-  if(window.SENDA_POBLACION) window.__CORROS=SENDA_POBLACION.corros(GENTE.filter(p=>p.pob).map(p=>p.g),{semilla:14}); if(window.__CORROS&&window.SENDA_CHARLAS) window.__CHARLA=SENDA_CHARLAS.corros(__CORROS,'gala'); });
+addEventListener('load',()=>{ if(!window.SENDA_MODELO) return; SENDA_MODELO.biblioteca('modelos/anim_teseo.glb'); if(SENDA_MODELO.colisiones&&window.SENDA_NOBLES){ const g=SENDA_NOBLES(THREE).fundir(obst.filter(o=>o[5]>o[4]).map(o=>[B(o[2]-o[0],o[5]-o[4],o[3]-o[1]),{x:(o[0]+o[2])/2,y:(o[4]+o[5])/2,z:(o[1]+o[3])/2}])), q=new THREE.Group(); q.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial())); q.updateMatrixWorld(true); SENDA_MODELO.colisiones(q); } /* las rutas de las escenas y los camareros rodean mesas, barra y jardineras: malla de choque propia, fuera de la escena */ GENTE.forEach(p=>p.pob&&window.SENDA_POBLACION?SENDA_POBLACION.vestir(p.g,'palacio.gala',p.pob.i,'gala',{sexo:p.pob.sexo,anim:p.an||undefined,extra:p.pob.extra}).then(ok=>{ if(ok&&p.serv) SENDA_MODELO.tinte(p.g,{ropa:0xe6dfd0,ropa2:0x15161a,camisa:0xf4f0e6,solapa:0xd6cdb8,corbata:0x101010,calzado:0x0a0a0a},{propio:true}); }):p.url&&SENDA_MODELO.poner(p.url,[p.g],{altura:p.alt,anim:'idle',ms:30000}).then(ok=>{ if(!ok) return; if(p.tinte) SENDA_MODELO.tinte(p.g,p.tinte); setTimeout(()=>SENDA_MODELO.anim(p.g,p.an),400+Math.random()*1500); }));
+  if(window.SENDA_POBLACION) window.__CORROS=SENDA_POBLACION.corros(GENTE.filter(p=>p.pob&&!p.sent&&!p.serv).map(p=>p.g),{semilla:14}); if(window.__CORROS&&window.SENDA_CHARLAS) window.__CHARLA=SENDA_CHARLAS.corros(__CORROS,'gala'); });
 // ===== zonas =====
 const ZONES=[['El vestíbulo',5,0,27,5,0,'El paso público de la gala; la escalera S1 sube a la balconada'],['El salón de gala',0,5,27,24,0,'Doble altura, luz cálida, el ventanal y Oasis a varios cientos de metros por debajo'],['El paso de servicio',27,5,32.6,24,0,'Pasillo estrecho, aire metálico, cámaras con forma de ojo'],['El apoyo técnico',32.8,13,40,24,0,''],['La escalera de servicio',32.8,0,40,13,0,'S2 sube a la custodia. Los ascensores, con luces de alarma, mejor no'],
   ['La balconada',5,0,19,5,1,'Sobre el salón: desde aquí se ve toda la gala'],['Los aseos',19,0,27,5,1,'Perfume floral caro intentando tapar lo obvio'],['El control',27,0,40,6,1,''],['La custodia',27,6,40,24,1,'Sin muros: campos de fuerza azules en el marco de cada celda'],['La escalera pública',0,0,5,5,1,'']];
@@ -241,7 +243,7 @@ const go=url=>{ if(window.viajar) viajar(url); else location.href=url; };
 function ui(){ const z=zoneAt(px,pz,py), name=z?z[0]:'El palacio'; if(name!==lastZ){ lastZ=name; rn.textContent=name; ra.textContent='El palacio flotante · cap. 14'; if(holdT<=0){ if(z&&z[6]) say(z[6],1); else note.style.display='none'; } window.dispatchEvent(new CustomEvent('senda:evento',{detail:{lugar:'palacio',tipo:'zona',id:name}})); }
   let act=null, txt=''; const up=py>2.1;
   if(!up&&pz>22.4&&px<XS1){ txt='Mirar Oasis desde arriba'; act=()=>say('Varios cientos de metros más abajo, la ciudad brilla como un cielo invertido. Los fuegos estallan a la altura del cristal.'); }
-  else if(!up&&px<2.4&&pz>8&&pz<18){ txt='Pedir una copa'; act=()=>{ window.SFX&&SFX('beep'); say('Vino de bayas azuladas, ácido con un toque dulce; o un licor anisado, rojo carmesí, que mancha los labios.'); }; }
+  else if(!up&&px<2.7&&pz>8&&pz<18){ txt='Pedir una copa'; act=()=>{ window.SFX&&SFX('beep'); say('Vino de bayas azuladas, ácido con un toque dulce; o un licor anisado, rojo carmesí, que mancha los labios.'); }; }
   else if(!up&&px>28&&px<32&&pz>5&&pz<6.6){ txt='Llamar al ascensor'; act=()=>say(ALARMA?'Luces rojas de alarma: mejor la escalera.':'El ascensor pide una tarjeta de personal.'); }
   else if(up&&px>31.6&&pz>7&&pz<23){ const c=CAMPOS.find(c=>pz>c.z&&pz<c.z+4); if(c&&c.f.visible){ if(CONTRA){ txt='Decir la contraseña'; act=()=>{ c.f.visible=false; c.o[5]=-1; window.SFX&&SFX('door'); say('—El amanecer llega desde el oeste. Las caras cambian del terror a la esperanza; el campo se apaga con un zumbido que se disipa.'); }; } else { txt='Hablar con quien está en la celda'; act=()=>say('Al otro lado del campo de fuerza, alguien de Oasis te mira con desconfianza. Sin la contraseña, no dirá nada.'); } } }
   else if(up&&px>25.6&&pz<5){ txt='Mirar las cisternas'; act=()=>say('Porcelana cara, tuberías gruesas. Un buen sitio para esconder algo pequeño.'); }
@@ -253,32 +255,31 @@ let last=performance.now(), t0=0, stepT=0, mapT=0; let LOCK=false; const HOOKS=[
 function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt;
   let f=0,s=0; if(keys.KeyW||keys.ArrowUp)f+=1; if(keys.KeyS||keys.ArrowDown)f-=1; if(keys.KeyA)s-=1; if(keys.KeyD)s+=1; if(keys.ArrowLeft)yaw+=1.8*dt; if(keys.ArrowRight)yaw-=1.8*dt;
   f-=jv[1]; s+=jv[0]; const sp=(keys.ShiftLeft?4.0:2.0)*dt, L=Math.hypot(f,s); if(L>1){f/=L;s/=L;}
-  if(LOCK||window.__peliCam){ f=0; s=0; }
+  if(LOCK||window.__peliCam){ f=0; s=0; } if(window.__peliCam&&LIBRE){ LIBRE=false; setHora('noche'); } /* los capítulos conservan su hora */
   if(f||s){ const fx=-Math.sin(yaw), fz=-Math.cos(yaw), rx=Math.cos(yaw), rz=-Math.sin(yaw); tryMove((fx*f+rx*s)*sp,(fz*f+rz*s)*sp); stepT+=sp; if(stepT>0.8){ stepT=0; window.SFX&&SFX('step'); } }
   if(!window.__peliCam){ cam.position.set(px,py+1.62,pz); cam.rotation.set(pitch,yaw,0); }
+  if(window.__peliCam) GENTE.forEach(q=>{ if(!q.pob) return; const g=q.g, c=cam.position, cerca=Math.hypot(g.position.x-c.x,g.position.z-c.z)<1.5&&Math.abs(g.position.y+1.2-c.y)<1.6; if(cerca&&g.visible){ g.visible=false; q.tapa=true; } else if(!cerca&&q.tapa){ g.visible=true; q.tapa=false; } }); else GENTE.forEach(q=>{ if(q.tapa){ q.tapa=false; q.g.visible=true; } }); /* ningún invitado tapa la cámara de una escena */
   OJOS.forEach(o=>{ o.f+=dt; if(o.no>0){ o.no-=dt; o.b.rotation.set(0,Math.sin(o.f*9)*0.5,0); } else o.b.rotation.set(Math.sin(o.f*0.9)*0.35,Math.sin(o.f*0.4)*0.6,0); });
   if(ALARMA) LAL.forEach((l,i)=>l.intensity=Math.sin(t0*6+i)>0?2.2:0.2);
   fuegos(dt); holdT-=dt; HOOKS.forEach(h=>h(dt)); ambiente(dt); ui(); if((mapT+=dt)>0.15){ mapT=0; drawMap(); } ren.render(scene,cam); requestAnimationFrame(loop); }
 document.getElementById('load').remove(); requestAnimationFrame(loop); if(window.llegada) llegada();
 // ===== muebles del catálogo: sillas alrededor de las mesas, copas y botellas, arañas sobre el salón; camas de celda y equipo de servicio =====
-addEventListener('load',()=>{ const P=window.SENDA_PROPS; if(!P) return; const sillas=[], vasos=[], bot=[];
-  MESAS.forEach(([x,z])=>{ for(let k=0;k<5;k++){ const a=k/5*Math.PI*2+0.3; if(GENTE.some(q=>Math.hypot(q.g.position.x-x-Math.cos(a)*1.25,q.g.position.z-z-Math.sin(a)*1.25)<0.55)){} /* ahí hay un invitado de pie: sin silla */ else sillas.push([x+Math.cos(a)*1.25,0,z+Math.sin(a)*1.25,-a-Math.PI/2,1,0,0,[0.35,0.3,0.28]]); vasos.push([x+Math.cos(a)*0.55,0.79,z+Math.sin(a)*0.55,0,1]); } bot.push([x,0.79,z,0,1]); });
-  P.instancias('finca','silla',sillas,scene); P.instancias('finca','vaso_vino',vasos,scene); P.instancias('finca','botella',bot,scene);
-  P.instancias('finca','lampara_arana',[[7.4,H2-0.2,12,0,1.4],[14.4,H2-0.2,12,0,1.4],[7.4,H2-0.2,18.5,0,1.4],[14.4,H2-0.2,18.5,0,1.4],[21,H2-0.2,15,0,1.4]],scene);
-  P.instancias('finca','sofa',[[XS1-0.6,0,12,-Math.PI/2,1,0,0,[0.5,0.18,0.22]],[XS1-0.6,0,16,-Math.PI/2,1,0,0,[0.5,0.18,0.22]]],scene);
+addEventListener('load',()=>{ const P=window.SENDA_PROPS; if(!P) return; 
+  P.instancias('finca','botella',(CTXG.botellas||[]).map(([x,z],i)=>[x,1.11,z,i,1]),scene);
   P.instancias('nave','cama_nave',[7,11,15,19].map(z=>[39.2,H1,z+1.4,0,1]),scene);
   P.instancias('nave','luz_pared',[[27.25,2.6,8,Math.PI/2,1],[27.25,2.6,14,Math.PI/2,1],[27.25,2.6,20,Math.PI/2,1],[27.25,H1+2.6,10,Math.PI/2,1],[27.25,H1+2.6,18,Math.PI/2,1]],scene);
   P.instancias('nave','columna_tuberias',[[32.35,0,8,0,1],[32.35,0,20,0,1],[36,0,22.6,0,1]],scene);
   P.instancias('nave','panel_acceso',[[28.3,H1+1.3,6.25,0,1],[31.9,1.3,5.1,0,1]],scene); P.instancias('nave','consola',[[38.6,0,16,-Math.PI/2,1],[38.6,0,19,-Math.PI/2,1]],scene); });
+const CTXG={fuegos:()=>FW.map(f=>f.p),scene,M,H1,H2,XS1,ZS,ZP,obst,GENTE,MESAS,persona,HOOKS}; let GALAM=null; try{ GENTE.forEach((q,i)=>{ if(q.pob&&!q.serv&&!q.sent&&[1,3,5,7,8].includes(i%10)) q.copa=true; }); GALAM=SENDA_GALA(CTXG); }catch(e){ console.error('gala',e); }
+addEventListener('load',()=>{ [3500,9000].forEach(t=>setTimeout(()=>{ try{ GALAM&&GALAM.reflejar(ren); }catch(e){ console.warn('reflejo',e); } },t)); const W=window.SENDA_MUNDO; if(W) W.pronto.then(()=>{ if(window.__peliCam) return; const h=W.ambiente({dia:'dia',atardecer:'atardecer',noche:'noche'}); if(h&&h!==HORA){ LIBRE=true; setHora(h); } }); }); /* el suelo pulido refleja la sala ya montada; en exploración libre se llega a la hora de la partida */
 window.SENDA={estetica:()=>({ // la gala: luz cálida dentro, azul fuera; el servicio, frío
-  entorno:{base:0x14100c,mate:0.18,brillante:1.0,paneles:[[0xffd6a0,1.8,0,9,0,14,14],[0x35556b,1.2,0,3,12,8,2],[0xdce7e5,0.8,8,4,-6,4,2]]},
+  entorno:{base:0x14100c,mate:0.16,brillante:1.0,paneles:[[0xffd6a0,1.8,0,9,0,14,14],[0x35556b,1.2,0,3,12,8,2],[0xdce7e5,0.8,8,4,-6,4,2]]},
   brillo:{fuerza:0.55,radio:0.4,umbral:0.86}, sombras:()=>[],
   ao:{niveles:[0,[H1,5,-0.5,27,4.8],[H1,27.1,-0.5,40.5,24.5],H2],alto:1.1,techo:0.7,fuerza:0.55}, /* zócalos y rincones; la planta +1 solo cuenta sobre el balcón, los aseos y el servicio */
-  halos:()=>LUCES.map(l=>({en:l,tam:1.5,color:0xffd6a0,op:0.32,vis:()=>l.visible&&l.intensity>0.05})),
-  cielo:{malla:skyDome,estado:()=>({clave:'noche',momento:'noche',arriba:'#08060f',medio:'#140e26',horizonte:'#2a1a34',niebla:0x1a1428,nubes:0.45,luzNubes:'#9a3f86',estrellas:0.45,luna:[0.33,0.42,0.84]})} }),
+    cielo:{malla:skyDome,estado:()=>{ const H=HORAS[HORA]; return {clave:HORA,momento:HORA,arriba:H.cielo[0],medio:H.cielo[1],horizonte:H.cielo[2],niebla:H.nieblaCielo,nubes:H.nubes,luzNubes:H.luzN,estrellas:H.est,luna:H.luna}; }} }),
   ren:()=>ren,scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>false,fusion:{celda:16},keep:()=>[...OJOS.map(o=>o.b),...VENT,...CAMPOS.map(c=>c.f),ASCL,...GENTE.map(p=>p.g)],audio:()=>({AC,master}),audioInit:()=>audioInit()};
-window.SENDA.palacio={ THREE, scene, grp, cam, M, H1, H2, XS, ZS, XS1, obst, OBX, CAMPOS, VENT, OJOS, CIST, GENTE, LUCES, HOOKS, say, alarma, heightAt, set fuegos(v){ FWon=!!v; }, set contrasena(v){ CONTRA=!!v; if(!v) CAMPOS.forEach(c=>{ c.f.visible=true; c.o[5]=H2; }); }, get fuegos(){ return FWon; },
-  get p(){ return {px,pz,py,yaw,pitch}; }, setP(o){ if(o.px!=null) px=o.px; if(o.pz!=null) pz=o.pz; if(o.py!=null) py=o.py; if(o.yaw!=null) yaw=o.yaw; if(o.pitch!=null) pitch=o.pitch; }, lock(v){ LOCK=!!v; } };
+window.SENDA.palacio={ THREE, get gala(){ return GALAM; }, reflejar:()=>GALAM&&GALAM.reflejar(ren), scene, grp, cam, M, H1, H2, XS, ZS, XS1, obst, OBX, CAMPOS, VENT, OJOS, CIST, GENTE, LUCES, HOOKS, say, alarma, heightAt, set fuegos(v){ FWon=!!v; }, set contrasena(v){ CONTRA=!!v; if(!v) CAMPOS.forEach(c=>{ c.f.visible=true; c.o[5]=H2; }); }, get fuegos(){ return FWon; },
+  get p(){ return {px,pz,py,yaw,pitch}; }, setP(o){ if(o.px!=null) px=o.px; if(o.pz!=null) pz=o.pz; if(o.py!=null) py=o.py; if(o.yaw!=null) yaw=o.yaw; if(o.pitch!=null) pitch=o.pitch; }, lock(v){ LOCK=!!v; }, hora(h){ LIBRE=h!=='noche'; setHora(h); } };
 window.SENDA_CAPITULOS=window.SENDA_REGISTRO?SENDA_REGISTRO.capitulos:[]; /* capítulos 1–14 desde registro.js (fuente única) */
 { /* ===== capítulo 14 (La fiesta orbital), la parte del palacio: la gala, las runas en los aseos, el croquis, la explosión, los túneles de servicio,
      la custodia y las celdas, la resistencia y la extracción por el ventanal (escena_cap.js). Lo de la finca y la nave federal se rueda en finca.html ===== */

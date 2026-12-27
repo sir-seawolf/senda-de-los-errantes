@@ -60,7 +60,7 @@ button:focus-visible{outline:3px solid #6fd3ff;outline-offset:2px}
 <script src="registro.js"></script>
 <script src="carga.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="puestos.js"></script>
-<script src="luces.js"></script>
+<script src="luces.js"></script><script src="nobles.js"></script><script src="arrabales.js"></script>
 <script src="vida.js"></script><script src="poblacion.js"></script><script src="charlas.js"></script>
 <script>
 {
@@ -73,7 +73,8 @@ const hemi=new THREE.HemisphereLight(0x6a5aa8,0x2a2028,0.6); scene.add(hemi);
 const sky=new THREE.DirectionalLight(0xc8a0ff,0.25); sky.position.set(-20,60,30); scene.add(sky);
 // dos horas: anochecer (último sol entre las torres, bruma rosada) y noche cerrada
 const HORAS={anochecer:{cielo:['#c8a088','#7a6670','#2e2c3a'],fog:0x5a5560,dens:0.016,hemi:[0xe8ccb4,0.8],sol:[0xffb070,0.7],win:0.55,nubes:0.5,luzN:'#c89080',est:0.12},
-  noche:{cielo:['#2a1a34','#140e26','#08060f'],fog:0x1a1428,dens:0.022,hemi:[0x6a5aa8,0.6],sol:[0xc8a0ff,0.42],win:0.8,nubes:0.6,luzN:'#9a3f86',est:0.45,luna:true}}; /* noche: violeta oscuro canónico (ESTILO.md), escena por defecto; anochecer: gris de lluvia apagado (ficha de Oasis), sin el rosa que lo inundaba todo */
+  noche:{cielo:['#2a1a34','#140e26','#08060f'],fog:0x1a1428,dens:0.022,hemi:[0x6a5aa8,0.6],sol:[0xc8a0ff,0.42],win:0.8,nubes:0.6,luzN:'#9a3f86',est:0.45,luna:true},
+  dia:{cielo:['#a4a9ab','#7c848a','#555c64'],fog:0x7c8489,dens:0.013,hemi:[0xd4dce2,0.95],sol:[0xeef0ec,0.75],win:0.12,nubes:0.95,luzN:'#b4b9bb',est:0,far:0.12}}; /* dia: encapotado, con la misma lluvia fina; las farolas casi no cuentan */ /* noche: violeta oscuro canónico (ESTILO.md), escena por defecto; anochecer: gris de lluvia apagado (ficha de Oasis), sin el rosa que lo inundaba todo */
 const skyM=new THREE.MeshBasicMaterial({side:THREE.BackSide,fog:false}), skyDome=new THREE.Mesh(new THREE.SphereGeometry(380,24,16),skyM); scene.add(skyDome);
 let HORA='noche';
 let SEED=11; const rnd=()=>{ SEED=(SEED*16807)%2147483647; return SEED/2147483647; };
@@ -97,11 +98,9 @@ const tWin=ctex(128,128,(g,w,h)=>{ g.fillStyle='#34323a'; g.fillRect(0,0,w,h); g
 const tWinE=ctex(128,128,(g,w,h)=>{ g.fillStyle='#000'; g.fillRect(0,0,w,h); WIN.forEach(([x,y,ww,hh,c,k,bl])=>{ if(!c) return; g.fillStyle=c; g.globalAlpha=k; g.fillRect(x,y+hh*bl,ww,hh*(1-bl)); }); g.globalAlpha=1; });
 const tWinRM=(()=>{ const c=document.createElement('canvas'); c.width=c.height=128; const g=c.getContext('2d'); g.fillStyle='rgb(0,215,15)'; g.fillRect(0,0,128,128); g.fillStyle='rgb(0,28,150)'; WIN.forEach(([x,y,ww,hh])=>g.fillRect(x,y,ww,hh)); const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; return t; })();
 // bajos comerciales: persianas, escaparates iluminados y rótulos pequeños (las ventanas empiezan en la primera planta)
-const tShop=ctex(256,64,(g,w,h)=>{ g.fillStyle='#24222a'; g.fillRect(0,0,w,h); SEED=13; for(let k=0;k<4;k++){ const x=k*64+4, r=rnd();
-  if(r<0.45){ g.fillStyle='#5a5660'; g.fillRect(x,18,56,46); g.fillStyle='rgba(20,20,24,.5)'; for(let y=20;y<64;y+=4) g.fillRect(x,y,56,1); }
-  else { g.fillStyle=['#e8c890','#d8e8f0','#f0b878'][k%3]; g.globalAlpha=0.8; g.fillRect(x,20,56,44); g.globalAlpha=1; g.fillStyle='rgba(30,26,30,.6)'; g.fillRect(x+27,20,2,44); }
-  g.fillStyle=['#c83a5a','#2a8ab8','#d8a030','#3aa060'][(k+(r*10|0))%4]; g.fillRect(x+6,4,44,11); } });
-const tShopE=ctex(256,64,(g,w,h)=>{ g.fillStyle='#000'; g.fillRect(0,0,w,h); SEED=13; for(let k=0;k<4;k++){ const x=k*64+4, r=rnd(); if(r>=0.45){ g.fillStyle=['#e8c890','#d8e8f0','#f0b878'][k%3]; g.globalAlpha=0.7; g.fillRect(x,20,56,44); g.globalAlpha=1; } g.fillStyle=['#c83a5a','#2a8ab8','#d8a030','#3aa060'][(k+(r*10|0))%4]; g.fillRect(x+6,4,44,11); } });
+const ESC=SENDA_ARRABALES.escaparates(), [tShop,tShopE]=[ESC.color,ESC.luz].map(c=>{ const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; t.wrapS=t.wrapT=THREE.RepeatWrapping; t.anisotropy=8; return t; });
+const SHOPM=new THREE.MeshStandardMaterial({color:0xffffff,metalness:0.1,roughness:0.62,map:tShop,emissive:0xffffff,emissiveMap:tShopE,emissiveIntensity:0.75}); let NSH=0; /* un solo material y una sola textura para todos los bajos: cada edificio empieza por un local distinto */
+function bajo(x0,z0,x1,z1){ const m=box(x0,z0,x1,z1,0,7.5,SHOPM,true), u=m.geometry.attributes.uv, k=(NSH++*3%4)/4, w=[z1-z0,z1-z0,1,1,x1-x0,x1-x0]; for(let i=0;i<24;i++){ const f=i>>2; if(f===2||f===3) u.setXY(i,0.995,0.995); else u.setX(i,k+u.getX(i)*Math.max(1,Math.round(w[f]/4))/4); } return m; }
 const tWall=ctex(256,256,(g,w,h)=>{ g.fillStyle='#3a3640'; g.fillRect(0,0,w,h); for(let i=0;i<2200;i++){ const v=40+rnd()*40|0; g.fillStyle=`rgba(${v},${v-4},${v+8},.35)`; g.fillRect(rnd()*w,rnd()*h,2,2); } for(let i=0;i<16;i++){ g.fillStyle='rgba(10,10,14,.25)'; g.fillRect(rnd()*w,0,2+rnd()*4,h); } });
 const tWet=ctex(256,256,(g,w,h)=>{ g.fillStyle='#1c1b22'; g.fillRect(0,0,w,h); for(let i=0;i<3000;i++){ const v=26+rnd()*30|0; g.fillStyle=`rgb(${v},${v},${v+6})`; g.fillRect(rnd()*w,rnd()*h,1,1); } g.fillStyle='rgba(120,90,200,.12)'; for(let i=0;i<14;i++){ g.beginPath(); g.ellipse(rnd()*w,rnd()*h,10+rnd()*30,4+rnd()*10,0,0,7); g.fill(); } });
 const tPost=ctex(512,256,(g,w,h)=>{ g.fillStyle='#5a4a3a'; g.fillRect(0,0,w,h); SEED=23; const cols=['#d8cfb8','#e8d090','#b8c8d8','#e0a8a0','#c8e0b0','#f0f0e0'];
@@ -117,7 +116,7 @@ const M={ wall:S(0xffffff,0.1,0.9,{map:rep(tWall,3,3)}), wet:S(0x8a8a96,0.25,0.5
 function ACERA(x,z){ return (x>-5&&x<105&&((z>26.9&&z<30)||(z>38&&z<41)))||(x>34&&x<72&&z>=41&&z<47.9)||(z>=41&&z<50.4&&(Math.abs(x-14)<11||Math.abs(x-86)<11))?0.15:0; } /* altura de las aceras (15 cm) y de los dos locales a ras de ellas, para todos los que andan por la calle, también quien juega */
 // ===== torres de Oasis: fachadas con ventanas, neones, pasarelas =====
 const TOWERS=[], TOWERM=[]; function tower(x0,z0,x1,z1,h,o){ o=o||{}; const w=Math.max(x1-x0,z1-z0), y0=o.y0||0, yb=y0?y0:(o.bajo||7.5); /* bajos comerciales a doble altura (7,5 m): caben locales de verdad */
-  if(!y0){ const ts=rep(tShop,Math.max(1,Math.round(w/16)),1), te=rep(tShopE,Math.max(1,Math.round(w/16)),1); box(x0,o.local?z0+o.local:z0,x1,z1,0,yb,S(0xffffff,0.2,0.7,{map:ts,emissive:0xffffff,emissiveMap:te,emissiveIntensity:0.6}),true); /* o.local: fondo del local que ocupa el frente */ box(x0-0.05,z0-0.05,x1+0.05,z1+0.05,yb,yb+0.35,cm(0x1c1a20)); }
+  if(!y0){ const b0=bajo(x0,o.local?z0+o.local:z0,x1,z1); b0.scale.y*=yb/7.5; b0.position.y*=yb/7.5; /* o.local: fondo del local que ocupa el frente */ box(x0-0.05,z0-0.05,x1+0.05,z1+0.05,yb,yb+0.35,cm(0x1c1a20)); }
   const t=rep(tWin,Math.max(1,Math.round(w/8)),Math.max(1,Math.round((h-yb)/6))), e=rep(tWinE,Math.max(1,Math.round(w/8)),Math.max(1,Math.round((h-yb)/6)));
   const rm=rep(tWinRM,Math.max(1,Math.round(w/8)),Math.max(1,Math.round((h-yb)/6))), fm=S(0xffffff,1,1,{map:t,roughnessMap:rm,metalnessMap:rm,emissive:0xffffff,emissiveMap:e,emissiveIntensity:0.8,envMapIntensity:0.7}); fm.userData.envK=1; TOWERM.push(fm); box(x0,z0,x1,z1,yb+(y0?0:0.35),h,fm,false); TOWERS.push([x0,z0,x1,z1,h]); }
 tower(2,4,18,27,46); tower(36,6,48,27,58); tower(64,4,80,27,40); tower(82,6,98,27,66); tower(2,41,26,78,52,{local:19}); tower(74,41,98,78,44,{local:19}); tower(20,6,34,14,34); tower(20,14,34,26.8,34,{y0:3.6}); /* 20 cm detrás de los módulos de fachada de z=27: en el mismo plano parpadeaban */
@@ -150,8 +149,8 @@ vneon('BAR','#ffb648',33.6,27.4,6.5,0); { const nb=NEON[NEON.length-1]; (functio
 // derrame de color de los neones sobre la calle mojada (dos luces, no una por cartel)
 [[8,29.5,0xff5ab4],[90,29.5,0x7dff9a]].forEach(([x,z,c])=>{ const l=new THREE.PointLight(c,1.1,12,1.8); l.position.set(x,4,z); grp.add(l); });
 // farolas
-const LAMPS=[]; [[18,27.6],[52,40.4],[74,27.6],[92,40.4]].forEach(([x,z])=>{ add(C(0.08,0.12,6,8),M.metal,x,3,z); add(B(1.2,0.15,0.3),M.dark,x+(z<34?0:0)-0.0,6,z+(z<34?0.5:-0.5)); add(P(1,0.25),lz(0xfff0d0),x,5.92,z+(z<34?0.5:-0.5),Math.PI/2);
-  const l=new THREE.PointLight(0xffe0c0,1.4,18,1.6); l.position.set(x,5.6,z+(z<34?0.8:-0.8)); grp.add(l); LAMPS.push(l); { const k=new THREE.Mesh(new THREE.ConeGeometry(2.4,5.8,24,1,true),new THREE.MeshBasicMaterial({color:0xffd8a8,alphaMap:FADE,transparent:true,opacity:0.07,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false})); k.position.set(x,2.95,z+(z<34?0.5:-0.5)); grp.add(k); } /* el cono de luz en la lluvia */ obst.push([x-0.2,z-0.2,x+0.2,z+0.2]); });
+const LAMPS=[], CONOS=[]; [[18,27.6],[52,40.4],[74,27.6],[92,40.4]].forEach(([x,z])=>{ add(C(0.08,0.12,6,8),M.metal,x,3,z); add(B(1.2,0.15,0.3),M.dark,x+(z<34?0:0)-0.0,6,z+(z<34?0.5:-0.5)); add(P(1,0.25),lz(0xfff0d0),x,5.92,z+(z<34?0.5:-0.5),Math.PI/2);
+  const l=new THREE.PointLight(0xffe0c0,1.4,18,1.6); l.position.set(x,5.6,z+(z<34?0.8:-0.8)); grp.add(l); LAMPS.push(l); { const k=new THREE.Mesh(new THREE.ConeGeometry(2.4,5.8,24,1,true),new THREE.MeshBasicMaterial({color:0xffd8a8,alphaMap:FADE,transparent:true,opacity:0.07,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false})); k.position.set(x,2.95,z+(z<34?0.5:-0.5)); grp.add(k); CONOS.push(k.material); } /* el cono de luz en la lluvia */ obst.push([x-0.2,z-0.2,x+0.2,z+0.2]); });
 // cables colgando entre fachadas, toldos de puestos y aerodeslizadores en los niveles altos (referencia: la calle de mercado de Oasis)
 { const lm=new THREE.LineBasicMaterial({color:0x0e0c12}); SEED=101; for(let i=0;i<22;i++){ const x0=2+rnd()*96, x1=x0+(rnd()-0.5)*14, y0=6+rnd()*9, y1=y0+(rnd()-0.5)*3, sag=0.8+rnd()*2;
     const c=new THREE.QuadraticBezierCurve3(new THREE.Vector3(x0,y0,27),new THREE.Vector3((x0+x1)/2,Math.min(y0,y1)-sag,34),new THREE.Vector3(x1,y1,41)); grp.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(c.getPoints(14)),lm)); } }
@@ -171,11 +170,8 @@ const BAR={x0:20,z0:14,x1:34,z1:27};
   box(26.2,z1-th,27.8,z1,2.5,H,M.dark); box(x0,z0,x1,z1,H-0.06,H-0.01,cm(0x2a2224));
   // barra, taburetes, cafetera, botellas
   box(21,16.6,31,17.4,0,1.1,M.wood,true); box(21,16.5,31,17.5,1.1,1.16,cm(0x2a2420)); box(20.3,14.3,33.7,14.8,1.0,2.6,M.wood); box(20.4,14.8,33.6,15.12,1.62,1.66,M.wood); box(20.4,14.8,33.6,15.12,2.22,2.26,M.wood); /* baldas para las botellas */
-  for(let i=0;i<5;i++){ add(C(0.2,0.2,0.06,10),M.dark,22.5+i*2,0.8,18.1); add(C(0.04,0.04,0.8,6),M.metal,22.5+i*2,0.4,18.1); }
-  add(B(0.6,0.5,0.4),M.metal,29.5,1.45,16.9);
   // mesas metálicas abolladas y sillas desparejadas, junto al ventanal
-  [[22.5,25],[25,25],[30,25],[32.4,25],[23.5,21.5],[30.5,21.5]].forEach(([x,z],i)=>{ add(C(0.5,0.5,0.05,12),M.metal,x,0.75,z); add(C(0.05,0.05,0.75,6),M.metal,x,0.37,z); obst.push([x-0.45,z-0.45,x+0.45,z+0.45]);
-    [[-0.75,0],[0.75,0]].forEach(([dx])=>{ add(B(0.42,0.05,0.42),cm([0x6a3a2a,0x2a4a6a,0x4a4a4a][(i+dx>0)%3]),x+dx,0.45,z); add(B(0.42,0.5,0.05),cm(0x3a3a3a),x+dx+(dx>0?0.2:-0.2),0.7,z,0,Math.PI/2); }); });
+  [[22.5,25],[25,25],[30,25],[32.4,25],[23.5,21.5],[30.5,21.5]].forEach(([x,z],i)=>{ obst.push([x-0.45,z-0.45,x+0.45,z+0.45]); });
   add(C(0.07,0.06,0.1,10),cm(0xe8e0d0),30,0.82,25.1); // la taza de café
   { const pato=new THREE.Group(); pato.position.set(30.15,0.78,24.75); grp.add(pato); const Y=cm(0xf2c81e); const q=(ge,m,x,y,z)=>{ const k=new THREE.Mesh(ge,m); k.position.set(x,y,z); pato.add(k); return k; };
     q(new THREE.SphereGeometry(0.07,12,8),Y,0,0.03,0).scale.set(1.2,0.6,1); q(new THREE.SphereGeometry(0.035,10,8),Y,0.05,0.08,0); q(new THREE.ConeGeometry(0.012,0.03,6),cm(0xe86a1a),0.09,0.08,0).rotation.z=-Math.PI/2; q(C(0.004,0.004,0.07,4),cm(0xf0ece0),-0.03,0.07,0.02).rotation.z=1.1; } // el cenicero de patito
@@ -183,7 +179,7 @@ const BAR={x0:20,z0:14,x1:34,z1:27};
   [22.5,26,29.5].forEach(x=>{ add(new THREE.ConeGeometry(0.28,0.22,16,1,true),cm(0x2a2a2a),x,2.85,17.6); const b=add(new THREE.SphereGeometry(0.07,8,6),bm(0xffd9a0),x,2.78,17.6); b.material.toneMapped=false; add(C(0.006,0.006,0.65,4),M.dark,x,3.25,17.6); });
   { const n=add(B(10,0.04,0.04),bm(0x1f6a78),27,2.65,14.85); n.material.toneMapped=false; NEON.push(n); } /* tira de neón tras las botellas, baja: no ilumina como un plató */
   [[24,16],[30,16],[27,22]].forEach(([x,z])=>{ add(P(0.6,0.15),bm(0xffe0b0),x,3.52,z,Math.PI/2); });
-  [[24,19.5],[30,22.5]].forEach(([x,z])=>{ const l=new THREE.PointLight(0xffb070,0.8,9,1.8); l.position.set(x,3.1,z); grp.add(l); }); }
+  [[24,19.5],[30,22.5]].forEach(([x,z])=>{ const l=new THREE.PointLight(0xffb070,0.8,9,1.8); l.position.set(x,3.1,z); grp.add(l); }); const BA=SENDA_ARRABALES.bar({grp,BAR}); setInterval(()=>{ const c=cam.position; BA.visible=c.x>-4&&c.x<58&&c.z>8&&c.z<52&&c.y<12&&!UNDER; },400); } /* arrabales.js: lo que no se ve desde lejos no se dibuja */
 // el bar, vestido con el catálogo: botellas en las baldas, vasos y tazas en la barra y las mesas, barriles y cajas detrás, carteles en capas
 addEventListener('load',()=>{ if(!window.SENDA_PROPS){ for(let i=0;i<12;i++) add(C(0.05,0.06,0.3,6),bm([0x3a8a4a,0x8a5a2a,0x5a7aaa][i%3]),21.5+i*0.9,1.81+(i%2)*0.6,14.96); return; } const P=SENDA_PROPS; SEED=57;
   const BT=[[0.35,0.6,0.35],[0.55,0.35,0.18],[0.3,0.4,0.6],[0.7,0.65,0.5],[0.5,0.2,0.2],[0.2,0.25,0.22]], bot=[]; for(let r=0;r<2;r++) for(let x=20.7;x<33.4;x+=0.32+rnd()*0.25){ if(rnd()<0.12) continue; bot.push([x,r?2.26:1.66,14.96+rnd()*0.08,rnd()*6,0.9+rnd()*0.25,0,0,BT[(rnd()*6)|0]]); }
@@ -192,7 +188,7 @@ addEventListener('load',()=>{ if(!window.SENDA_PROPS){ for(let i=0;i<12;i++) add
   P.instancias('nave','taza_desconchada',[[24.2,1.16,17.0,1.2,1],[26.7,1.16,17.2,0.3,1],[25.2,0.775,25.15,2,1],[30.6,0.775,21.6,0.5,1]],scene);
   P.poner('nave','jarra_metal',27.6,1.16,16.95,0.4,{par:scene}); P.poner('nave','bandeja',23.2,1.16,17.05,0.1,{par:scene}); P.poner('nave','termo',29.9,1.16,17.15,0,{par:scene});
   P.instancias('oasis_mercado','barril',[[20.9,0,15.45,0.3,1],[21.65,0,15.5,1.1,1],[33.05,0,15.4,2.2,1]],scene); P.instancias('oasis_mercado','caja_madera',[[32.3,0,15.45,0.2,1],[32.35,0.6,15.45,0.9,0.95]],scene);
-  P.instancias('oasis','caja',[[33.2,0,26.1,0.4,0.8]],scene); P.poner('oasis_mercado','cubo',20.8,0,26.3,0.6,{par:scene}); });
+  P.poner('oasis_mercado','cubo',20.8,0,26.3,0.6,{par:scene}); });
 { const tl=new THREE.TextureLoader(), cart=new THREE.MeshStandardMaterial({transparent:true,alphaTest:0.05,roughness:0.95}); tl.load('img/decals/carteles_mort.png',t=>{ t.encoding=THREE.sRGBEncoding; cart.map=t; cart.needsUpdate=true; });
   [[20.33,1.9,19.5,Math.PI/2,2.2,1.6],[20.33,1.6,23.8,Math.PI/2,1.6,1.2],[33.67,1.7,18.6,-Math.PI/2,1.8,1.4],[25,2.2,14.3,0,1.5,0.9]].forEach(([x,y,z,ry,w,h])=>add(P(w,h),cart,x+Math.sin(ry)*0.02,y,z+Math.cos(ry)*0.02,0,ry)); }
 // grafitis de Oasis en los bajos y los callejones (los mismos estilos que en el casco del Teseo): hasta donde llega un brazo
@@ -219,10 +215,10 @@ const RUNES=[[10,29.4],[38,38.6],[46,29.4],[61,38.6],[78,29.4]].map( /* ninguno 
 // ===== el callejón amplio y el patio de contenedores apilados (cap. 9) =====
 const YARD={x0:28,z0:48,x1:72,z1:78};
 { box(28,41,34,48,0,0.03,cm(0x2a2830)); box(26,41,28,78,0,10,M.wall,true); /* acera norte x 34–72: edificio con soportales (columnas, techo a 4,6 m, tiendas al fondo) y torre encima; la pasarela de x=45 llega a su puerta */
-  { const shopM=S(0xffffff,0.2,0.7,{map:rep(tShop,5,1),emissive:0xffffff,emissiveMap:rep(tShopE,5,1),emissiveIntensity:0.6}), colM=S(0x8a8478,0.1,0.85,{map:tx('concrete_wall_008_diff',[1,3]),normalMap:tx('concrete_wall_008_nor',[1,3],1)});
+  { const shopM=SHOPM, colM=S(0x8a8478,0.1,0.85,{map:tx('concrete_wall_008_diff',[1,3]),normalMap:tx('concrete_wall_008_nor',[1,3],1)});
     tower(34,41,72,48,26,{y0:7.5});
     /* dos escaparates hondos entre columnas (el resto del bajo sigue pintado): un colmado abierto, cálido, y un local cerrado con persiana */
-    const BAY=i=>[34.45+i*4.122+0.35,34.45+(i+1)*4.122-0.35], ABI=BAY(2), CER=BAY(6), seg=(a,b)=>{ const w=(b-a)/7.6; box(a,44,b,48,0,7.5,S(0xffffff,0.2,0.7,{map:rep(tShop,w,1),emissive:0xffffff,emissiveMap:rep(tShopE,w,1),emissiveIntensity:0.6}),true); };
+    const BAY=i=>[34.45+i*4.122+0.35,34.45+(i+1)*4.122-0.35], ABI=BAY(2), CER=BAY(6), seg=(a,b)=>{ bajo(a,44,b,48); };
     seg(34,ABI[0]); seg(ABI[1],CER[0]); seg(CER[1],72); [ABI,CER].forEach(([a,b])=>box(a,44,b,48,4.0,7.5,cm(0x24222a)));
     { const [a,b]=ABI, cx=(a+b)/2, fr=S(0x3a3e44,0.6,0.45);
       const pa=S(0x4a3628,0,0.9,{emissive:0xff8a40,emissiveIntensity:0.05}); box(a,47.6,b,48,0,4,pa); box(a,44.1,a+0.04,47.6,0.16,3.9,pa); box(b-0.04,44.1,b,47.6,0.16,3.9,pa); /* las paredes del colmado tapan el rayado del bajo pintado */ box(a,44,b,47.6,0,0.16,S(0x8a7a62,0.05,0.6,{map:tx('concrete_wall_008_diff',[2,2])})); box(a,44,b,48,3.9,4.0,cm(0x3a3430));
@@ -430,11 +426,11 @@ function robogato(x,y,z,ry,par,o){ o=o||{}; const g=new THREE.Group(); g.positio
 // el bar vive: cada parroquiano tiene sed, ganas de hablar e inquietud, y elige taburete, mesa, ventanal o salir a la calle;
 // Crix atiende los pedidos, limpia la barra y da conversación. Nadine está en la barra, charlando, cuando llegas (vida.js)
 const BARV=(()=>{ const P=[]; [22.5,24.5,26.5,28.5,30.5].forEach((x,i)=>P.push({id:'b'+i,tipo:'taburete',barra:i,sit:true,alto:0.83,x,z:18.1,ry:0,ax:x,az:18.9,efecto:{sed:1,social:0.4},dur:[35,80],vecino:['b'+(i-1),'b'+(i+1)]}));
-  [[22.5,25],[25,25],[30,25],[32.4,25],[23.5,21.5],[30.5,21.5]].forEach(([x,z],i)=>[[-0.75,-Math.PI/2,'l'],[0.75,Math.PI/2,'r']].forEach(([dx,ry,k])=>P.push({id:'t'+i+k,tipo:'silla',sit:true,alto:0.475,x:x+dx,z,ry,ax:x+dx,az:z>23?z-0.8:z+0.8,efecto:{social:0.9,sed:0.15},dur:[40,90],vecino:['t'+i+(k==='l'?'r':'l')]})));
+  [[22.5,25],[25,25],[30,25],[32.4,25],[23.5,21.5],[30.5,21.5]].forEach(([x,z],i)=>[[-0.75,-Math.PI/2,'l'],[0.75,Math.PI/2,'r']].forEach(([dx,ry,k])=>P.push({id:'t'+i+k,tipo:'silla',bebe:true,sit:true,alto:0.475,x:x+dx,z,ry,ax:x+dx,az:z>23?z-0.8:z+0.8,efecto:{social:0.9,sed:0.15},dur:[40,90],vecino:['t'+i+(k==='l'?'r':'l')]})));
   P.push({id:'v1',tipo:'ventana',x:23.6,z:26.35,ry:Math.PI,efecto:{inq:1},dur:[8,18]},{id:'v2',tipo:'ventana',x:31.6,z:26.35,ry:Math.PI,efecto:{inq:1},dur:[8,18]},{id:'salir',tipo:'salir',x:27,z:28.8,ry:0,efecto:{inq:0.8,sed:-0.3}});
   const OB=[[21,16.6,31,17.4],[20,14,20.3,27],[33.7,14,34,27],[20,26.7,26.2,27],[27.8,26.7,34,27],...[[22.5,25],[25,25],[30,25],[32.4,25],[23.5,21.5],[30.5,21.5]].map(([x,z])=>[x-0.45,z-0.45,x+0.45,z+0.45])];
   return VIDA.mundo({par:dyn,obst:OB,pois:P,nodos:[[27,28.6],[27,26.2],[27,23.3],[21.2,23.3],[33,23.3],[27,19.4],[21.2,19.4],[33,19.4],[32.4,17.0],[32.4,15.7],[26,15.7],[21.6,15.7],[28.3,26.2],[20.8,26.2],[33.2,26.2]],
-    camarero:{x0:21.6,x1:30.4,z:15.75,ry:Math.PI},jugador:()=>({x:px,z:pz})}); })();
+    camarero:{x0:21.6,x1:30.4,z:16.05,ry:Math.PI},jugador:()=>({x:px,z:pz})}); })();
 addEventListener('load',()=>setTimeout(()=>{ const rc=new THREE.Raycaster(), V=THREE.Vector3, ms=[]; grp.traverse(o=>{ if(o.isMesh&&!o.isSkinnedMesh) ms.push(o); });
   const hit=(o,d)=>{ rc.set(o,d); rc.far=7; const h=rc.intersectObjects(ms,false).find(h=>h.distance>0.2); return h&&h.point; };
   const tira=(a,b)=>{ const d=b.clone().sub(a), L=d.length(), m=new THREE.Mesh(new THREE.CylinderGeometry(0.008,0.008,L,4),M.dark); m.position.copy(a).add(b).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(new V(0,1,0),d.normalize()); grp.add(m); };
@@ -444,8 +440,8 @@ addEventListener('load',()=>setTimeout(()=>{ const rc=new THREE.Raycaster(), V=T
     let near=null; [[1,0],[0,1],[-1,0],[0,-1]].forEach(([dx,dz])=>{ const p=hit(o,new V(dx,0,dz)); if(p&&(!near||p.distanceTo(o)<near.distanceTo(o))) near=p; });
     if(near){ tira(near,top); return; } /* un solo muro: brazo desde la fachada */
     add(C(0.04,0.05,3.6,6),M.metal,x+0.6,1.8,z); tira(new V(x+0.6,3.6,z),top); }); /* sin fachadas cerca: farola */ },1500));
-window.__BAR=BARV; const CRIX=BARV.persona({body:0x3a4a32,skin:0xc8a088,eyes:0x333333,bionic:true},{rol:'camarero',x:28.4,z:15.75,ry:Math.PI,cuerpo:'modelos/crix.glb',alto:1.78}); // calvo, camisa verde, ojo biónico cian (referencia del bar)
-const HACEDOR=BARV.persona({body:0x3a3430,skin:0xc8a088,hair:0xb8b0a8,coat:0x2a2420},{fija:true,solo:true,en:'t2r',cuerpo:'modelos/hacedor_oasis.glb',alto:1.87,listo:(ok,g)=>{ if(!ok) return; ['baston','katana_oculta'].forEach(n=>{ const k=g.getObjectByName(n); if(k) k.visible=false; }); }}); /* su bastón ya está apoyado en la mesa; la katana, oculta */ /* el Hacedor de Oasis, sentado con su café y el bastón apoyado al lado */
+window.__BAR=BARV; const CRIX=BARV.persona({body:0x3a4a32,skin:0xc8a088,eyes:0x333333,bionic:true},{rol:'camarero',x:28.4,z:16.05,ry:Math.PI,cuerpo:'modelos/crix.glb',alto:1.78}); // calvo, camisa verde, ojo biónico cian (referencia del bar)
+const HACEDOR=BARV.persona({body:0x3a3430,skin:0xc8a088,hair:0xb8b0a8,coat:0x2a2420},{fija:true,solo:true,en:'t2r',bebida:'taza',cuerpo:'modelos/hacedor_oasis.glb',alto:1.87,listo:(ok,g)=>{ if(!ok) return; ['baston','katana_oculta'].forEach(n=>{ const k=g.getObjectByName(n); if(k) k.visible=false; }); }}); /* su bastón ya está apoyado en la mesa; la katana, oculta */ /* el Hacedor de Oasis, sentado con su café y el bastón apoyado al lado */
 const NADINE=BARV.persona({body:0x6a2e22,legs:0x1a1a1e,skin:0xd8b898,hair:0x1e1a1a,long:true,ears:true,tail:true,eyes:0xffd23a,glow:true},{fija:true,anclas:['b3','t2l'],en:'b3',cuerpo:'modelos/nadine.glb',alto:1.724,listo:(ok,g)=>{ const k=ok&&g.getObjectByName('arma'); if(k) k.visible=false; }}); /* en el bar, sin el arma a la vista */
 // cuerpos civiles de la línea QS (si cargan); en calidad baja se quedan las figuras sencillas
 const CIV=(i,o)=>window.SENDA_POBLACION?SENDA_POBLACION.cuerpo('oasis.calle',i,'calle',o):{}; /* quién es cada cual sale de su semilla: siempre la misma persona en el mismo puesto */
@@ -579,10 +575,12 @@ bmus.addEventListener('click',()=>{ audioInit(); if(mus.paused){ mus.play().catc
 bamb.addEventListener('click',()=>{ audioInit(); const on=bamb.getAttribute('aria-pressed')!=='true'; bamb.setAttribute('aria-pressed',String(on)); if(ambG) ambG.gain.value=on?1:0; });
 vol.addEventListener('input',()=>{ audioInit(); if(master) master.gain.value=+vol.value; try{ localStorage.setItem('teseoVol',vol.value); }catch(e){} });
 const inBar=()=>px>BAR.x0&&px<BAR.x1&&pz>BAR.z0&&pz<BAR.z1;
-function setHora(h){ HORA=h; const H=HORAS[h]; skyM.map=ctex(16,256,(g,w,hh)=>{ const gr=g.createLinearGradient(0,0,0,hh); gr.addColorStop(0,H.cielo[2]); gr.addColorStop(0.55,H.cielo[1]); gr.addColorStop(0.82,H.cielo[0]); gr.addColorStop(1,H.cielo[0]); g.fillStyle=gr; g.fillRect(0,0,w,hh); }); skyM.needsUpdate=true;
+const SIGUE={noche:['dia','De día'],dia:['anochecer','Al anochecer'],anochecer:['noche','De noche']}; let LIBRE=false; /* LIBRE: la hora la eligió el reloj de la partida o el botón, no un capítulo */
+function setHora(h){ HORA=h; const H=HORAS[h], fa=H.far!=null?H.far:1; LAMPS.forEach(l=>l.intensity=1.4*fa); CONOS.forEach(m=>m.opacity=0.07*fa); REFL.forEach(r=>r.g.children[0].material.opacity=0.35+0.65*fa); skyM.map=ctex(16,256,(g,w,hh)=>{ const gr=g.createLinearGradient(0,0,0,hh); gr.addColorStop(0,H.cielo[2]); gr.addColorStop(0.55,H.cielo[1]); gr.addColorStop(0.82,H.cielo[0]); gr.addColorStop(1,H.cielo[0]); g.fillStyle=gr; g.fillRect(0,0,w,hh); }); skyM.needsUpdate=true;
   skyDome.visible=!UNDER; scene.fog.color.set(H.fog); scene.fog.density=H.dens; scene.background.set(H.fog); hemi.color.set(H.hemi[0]); hemi.intensity=H.hemi[1]; sky.color.set(H.sol[0]); sky.intensity=H.sol[1];
-  TOWERM.forEach(m=>m.emissiveIntensity=H.win); const b=document.getElementById('bhora'); if(b){ b.textContent=h==='noche'?'Al anochecer':'De noche'; b.setAttribute('aria-pressed',String(h==='anochecer')); } }
-{ const seg=document.createElement('div'); seg.className='seg'; const b=document.createElement('button'); b.type='button'; b.id='bhora'; b.setAttribute('aria-pressed','false'); seg.appendChild(b); document.getElementById('tog').appendChild(seg); b.addEventListener('click',()=>setHora(HORA==='noche'?'anochecer':'noche')); }
+  TOWERM.forEach(m=>m.emissiveIntensity=H.win); const b=document.getElementById('bhora'); if(b){ b.textContent=SIGUE[h][1]; b.setAttribute('aria-label','Cambiar la hora: '+SIGUE[h][1].toLowerCase()); } }
+{ const seg=document.createElement('div'); seg.className='seg'; const b=document.createElement('button'); b.type='button'; b.id='bhora'; seg.appendChild(b); document.getElementById('tog').appendChild(seg); b.addEventListener('click',()=>{ LIBRE=true; setHora(SIGUE[HORA][0]); }); }
+addEventListener('load',()=>{ const M=window.SENDA_MUNDO; if(M) M.pronto.then(()=>{ if(window.__peliCam||UNDER) return; const h=M.ambiente({dia:'dia',anochecer:'anochecer',noche:'noche'}); if(h&&h!==HORA){ LIBRE=true; setHora(h); } }); }); /* exploración libre: se llega a la hora de la partida */
 // ===== interfaz =====
 const rn=document.getElementById('rn'), ra=document.getElementById('ra'), note=document.getElementById('note'), lad=document.getElementById('lad'), bag=document.getElementById('bag'), fade=document.getElementById('fade'), alarm=document.getElementById('alarm');
 let lastZ='', holdT=0; const say=(t,keep)=>{ note.style.display='block'; note.textContent=t; if(!keep) holdT=7; };
@@ -608,7 +606,7 @@ function startEp(n){ TRAIL.length=0; EP=n; ST=0; UNDER=false; setHora(HORA); ROO
   else { px=31; pz=45; yaw=Math.PI; say('A la mañana siguiente. Nadine os guía hasta los niveles bajos: «Un tipo que vende componentes. No hace preguntas». Algo va mal: la puerta de la autocaravana se mueve sin brisa.');
     MIGUEL.visible=NAD2.visible=ISTHAR.visible=LUIS.visible=true; MIGUEL.position.set(30,0,43); NAD2.position.set(32.5,0,43.5); ISTHAR.position.set(29.5,0,42); LUIS.position.set(30.5,0,42.4); }
   setObj(); emit('episodio',n===1?'rescate':'taller'); }
-document.getElementById('bep1').addEventListener('click',()=>{ audioInit(); startEp(1); }); document.getElementById('bep2').addEventListener('click',()=>{ audioInit(); startEp(2); });
+document.getElementById('bep1').addEventListener('click',()=>{ audioInit(); HORA='noche'; LIBRE=false; startEp(1); }); document.getElementById('bep2').addEventListener('click',()=>{ audioInit(); HORA='noche'; LIBRE=false; startEp(2); });
 // la cápsula hotpoi: un armario metálico que se despliega
 const CAP=new THREE.Group(); dyn.add(CAP); CAP.position.set(35,0,19.5); CAP.visible=false; { const q=new THREE.Mesh(B(0.9,2.0,0.6),S(0x8a9098,0.8,0.3)); q.position.y=1; CAP.add(q); const l=new THREE.Mesh(B(0.02,1.9,0.58),M.dark); l.position.set(0.451,1,0); l.rotation.y=Math.PI/2; CAP.add(l); const r=new THREE.Mesh(new THREE.TorusGeometry(0.12,0.015,6,20),M.cyan); r.position.set(0.46,1.5,0); r.rotation.y=Math.PI/2; CAP.add(r); }
 function runeNear(){ return RUNES.find(r=>!r.set&&Math.hypot(px-r.x,pz-r.z)<1.9); }
@@ -682,11 +680,11 @@ function follow(f,i,dt){ if(!TRAIL.length) return; const k=Math.max(0,TRAIL.leng
 function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt; if(giro>0){ const d=Math.min(giro,dt*5); yaw+=d; giro-=d; }
   let f=0,s=0; if(keys.KeyW||keys.ArrowUp)f+=1; if(keys.KeyS||keys.ArrowDown)f-=1; if(keys.KeyA)s-=1; if(keys.KeyD)s+=1; if(keys.ArrowLeft)yaw+=1.8*dt; if(keys.ArrowRight)yaw-=1.8*dt;
   f-=jv[1]; s+=jv[0]; const tired=EP===1&&VIT<40, sp=(keys.ShiftLeft&&!tired?4.0:tired?1.6:2.2)*dt, L=Math.hypot(f,s); if(L>1){f/=L;s/=L;}
-  if(window.__peliCam){ f=0; s=0; }
+  if(window.__peliCam){ f=0; s=0; if(LIBRE){ LIBRE=false; if(UNDER) HORA='noche'; else setHora('noche'); } } /* los capítulos conservan su hora */
   if(f||s){ const fx=-Math.sin(yaw), fz=-Math.cos(yaw), rx=Math.cos(yaw), rz=-Math.sin(yaw); tryMove((fx*f+rx*s)*sp,(fz*f+rz*s)*sp); stepT+=sp; if(stepT>0.8){ stepT=0; window.SFX&&SFX('step'); } }
   if(!window.__peliCam) { const s=!UNDER&&!ROOFED&&!PLAT?ACERA(px,pz):0; pasoY+=(s-pasoY)*Math.min(1,dt*12); } /* sube y baja el bordillo como los peatones */ if(!window.__peliCam) cam.position.set(px,(ROOFED?ROOF.y:PLAT?PLAT.y:0)+pasoY+1.62+(tired?Math.sin(t0*1.3)*0.03:0),pz); { if(!window.__peliCam) cam.rotation.set(pitch,yaw,0); }
   // lluvia (no dentro del bar ni bajo tierra)
-  const wet=!UNDER&&!inBar()&&!(!PLAT&&enLocal(px,pz))&&!(!PLAT&&px>34&&px<72&&pz>41&&pz<44); /* bajo los soportales no llueve */ rainM.visible=wet; REFL.forEach(r=>{ r.g.rotation.y=Math.atan2(px-r.x,pz-r.z); }); salpicar(dt,wet&&!ROOFED&&!PLAT); if(wet){ rainM.position.set(px,ROOFED?ROOF.y:PLAT?PLAT.y:0,pz); const a=rainG.attributes.position.array; for(let i=0;i<rainN;i++){ let y=a[i*6+1]-dt*18; if(y<0) y+=22; a[i*6+1]=y; a[i*6+4]=y-0.55; } rainG.attributes.position.needsUpdate=true; }
+  const CP=cam.position, dentro=window.__peliCam&&(CP.x>BAR.x0&&CP.x<BAR.x1&&CP.z>BAR.z0&&CP.z<BAR.z1&&CP.y<3.6||enLocal(CP.x,CP.z)), wet=!UNDER&&!dentro&&!inBar()&&!(!PLAT&&enLocal(px,pz))&&!(!PLAT&&px>34&&px<72&&pz>41&&pz<44); /* bajo los soportales no llueve */ rainM.visible=wet; REFL.forEach(r=>{ r.g.rotation.y=Math.atan2(px-r.x,pz-r.z); }); salpicar(dt,wet&&!ROOFED&&!PLAT); if(wet){ rainM.position.set(px,ROOFED?ROOF.y:PLAT?PLAT.y:0,pz); const a=rainG.attributes.position.array; for(let i=0;i<rainN;i++){ let y=a[i*6+1]-dt*18; if(y<0) y+=22; a[i*6+1]=y; a[i*6+4]=y-0.55; } rainG.attributes.position.needsUpdate=true; }
   // neones que parpadean, nevera, foco del patio
   if((flT+=dt)>0.08){ flT=0; NEON.forEach((n,i)=>{ n.visible=Math.random()>(i===3?0.25:0.03); }); FLICKR.forEach(m=>m.visible=Math.sin(t0*5)>0); YLIGHTS[0].intensity=Math.random()<0.15?0.2:1.3; if(window.__FUEGO){ __FUEGO.intensity=1.1+Math.random()*0.6; (window.__LLAMAS||[]).forEach(c=>{ c.scale.set(0.7+Math.random()*0.5,0.6+Math.random()*0.9,0.7+Math.random()*0.5); c.position.y=0.95+c.scale.y*0.12; }); } }
   // el furgón: llega por la calle y frena junto a la azotea
@@ -964,7 +962,7 @@ window.__C.plat=i=>{ PLAT=i==null?null:PASAS[i].plat; }; /* prueba: subir a la p
     LOCALES.push({x0:X-10.2,z0:Z-0.6,x1:X+10.9,z1:Z+9.3});
     ZONES.unshift([nombre,X-10.2,Z+0.2,X+10.9,Z+9.3,rotulo==='REPUESTOS'?'Piezas de segunda mano en baldas que nadie ordena: no preguntes de dónde salen':'Neveras zumbando, baldas a rebosar y lotería junto a la caja']);
     [[-4,4.5],[4,4.5],[0,1.5]].forEach(([dx,dz],i)=>{ const l=new THREE.PointLight(i===2?0xfff4e0:0xf0f6ff,i===2?0.7:1.15,14,1.6); l.position.set(X+dx,5.6,Z+dz); grp.add(l); });
-    const fb=add(P(23.2,7.5),S(0xffffff,0.2,0.7,{map:rep(tShop,2,1),emissive:0xffffff,emissiveMap:rep(tShopE,2,1),emissiveIntensity:0.6}),X,3.75,Z+0.06,0,Math.PI); /* respaldo: si no carga el catálogo, escaparate en vez de un hueco oscuro */
+    const fb=add(P(23.2,7.5),SHOPM,X,3.75,Z+0.06,0,Math.PI); /* respaldo: si no carga el catálogo, escaparate en vez de un hueco oscuro */
     box(X-11.4,Z-0.01,X+11.4,Z+0.9,0,0.155,M.walk); /* la acera sigue hasta el umbral: tapa el hormigon hundido del modelo */
     if(!window.SENDA_PROPS){ obst.push([X-11.6,Z-0.15,X+11.6,Z+0.2]); return; } SENDA_PROPS.poner('comercios','tienda_24h',X,-0.665,Z,Math.PI,{par:grp}) /* el suelo del local está a 0,83 en el modelo (0,31 es solo el pie de la rampa): queda a ras de la acera (0,15) + 1,5 cm, y el mostrador a 1,11 de alto */.then(o=>{ if(o) fb.visible=false; else obst.push([X-11.6,Z-0.15,X+11.6,Z+0.2]); if(!o||!rotulo) return;
       const t=neonTex(rotulo,'#5fe0ff',512,128); t.flipY=false; /* como las texturas del glTF: las UV del rótulo ya vienen orientadas */
