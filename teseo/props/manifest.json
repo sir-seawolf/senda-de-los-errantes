@@ -252,7 +252,7 @@
           "nombre": "plato_nave",
           "medidas": [
             0.26,
-            0.018,
+            0.019,
             0.26
           ],
           "triangulos": 96,
@@ -275,9 +275,9 @@
         {
           "nombre": "jarra_metal",
           "medidas": [
-            0.16,
+            0.205,
             0.222,
-            0.16
+            0.158
           ],
           "triangulos": 400,
           "primitivas": 2,
@@ -299,9 +299,9 @@
         {
           "nombre": "cubiertos",
           "medidas": [
-            0.018,
-            0.22,
-            0.108
+            0.114,
+            0.007,
+            0.211
           ],
           "triangulos": 36,
           "primitivas": 3,
@@ -311,9 +311,9 @@
         {
           "nombre": "taza_teseo",
           "medidas": [
-            0.142,
-            0.11,
-            0.091
+            0.121,
+            0.091,
+            0.09
           ],
           "triangulos": 304,
           "primitivas": 3,
@@ -323,9 +323,9 @@
         {
           "nombre": "taza_hestia",
           "medidas": [
-            0.142,
-            0.11,
-            0.091
+            0.121,
+            0.091,
+            0.09
           ],
           "triangulos": 304,
           "primitivas": 3,
@@ -335,8 +335,8 @@
         {
           "nombre": "taza_lisa",
           "medidas": [
-            0.142,
-            0.11,
+            0.121,
+            0.091,
             0.09
           ],
           "triangulos": 288,
@@ -347,8 +347,8 @@
         {
           "nombre": "taza_desconchada",
           "medidas": [
-            0.142,
-            0.11,
+            0.121,
+            0.091,
             0.09
           ],
           "triangulos": 288,
@@ -812,7 +812,8 @@
           "origen": "Column_Round",
           "nota": "Columna redonda de suelo a techo (2,7 m)."
         }
-      ]
+      ],
+      "version": 2
     },
     "clinica": {
       "titulo": "EP-7, clínica",
@@ -1173,8 +1174,8 @@
         {
           "nombre": "taza_loza",
           "medidas": [
-            0.142,
-            0.11,
+            0.121,
+            0.091,
             0.09
           ],
           "triangulos": 288,
@@ -1494,7 +1495,8 @@
           "origen": "Crate_Wooden",
           "nota": "Caja de madera."
         }
-      ]
+      ],
+      "version": 2
     },
     "armas": {
       "titulo": "Armas en mano",
@@ -2107,38 +2109,86 @@
       "objetos": [
         {
           "nombre": "coche_1",
-          "medidas": [1.85, 1.44, 4.56],
-          "ajuste": [1.02, 1.22, 1.08],
+          "medidas": [
+            1.85,
+            1.44,
+            4.56
+          ],
+          "ajuste": [
+            1.02,
+            1.22,
+            1.08
+          ],
           "nota": "Berlina corriente (azul)."
         },
         {
           "nombre": "coche_2",
-          "medidas": [1.72, 1.44, 3.91],
-          "ajuste": [1.05, 1.25, 1.18],
+          "medidas": [
+            1.72,
+            1.44,
+            3.91
+          ],
+          "ajuste": [
+            1.05,
+            1.25,
+            1.18
+          ],
           "nota": "Utilitario pequeño."
         },
         {
           "nombre": "todoterreno",
-          "medidas": [1.96, 1.74, 4.55],
-          "ajuste": [0.93, 1.14, 1.08],
+          "medidas": [
+            1.96,
+            1.74,
+            4.55
+          ],
+          "ajuste": [
+            0.93,
+            1.14,
+            1.08
+          ],
           "nota": "Todoterreno."
         },
         {
           "nombre": "taxi",
-          "medidas": [1.85, 1.48, 4.56],
-          "ajuste": [1.02, 1.13, 1.08],
+          "medidas": [
+            1.85,
+            1.48,
+            4.56
+          ],
+          "ajuste": [
+            1.02,
+            1.13,
+            1.08
+          ],
           "nota": "Taxi amarillo."
         },
         {
           "nombre": "coche_policia",
-          "medidas": [1.83, 1.46, 4.48],
-          "ajuste": [1.03, 1.18, 1.2],
+          "medidas": [
+            1.83,
+            1.46,
+            4.48
+          ],
+          "ajuste": [
+            1.03,
+            1.18,
+            1.2
+          ],
           "nota": "Coche patrulla."
         },
         {
           "nombre": "deportivo",
-          "medidas": [1.85, 1.26, 4.45],
-          "ajuste": [1.03, 1.09, 1.12],
+          "medidas": [
+            1.85,
+            1.26,
+            4.45
+          ],
+          "ajuste": [
+            1.03,
+            1.09,
+            1.12
+          ],
           "nota": "Deportivo."
         }
       ]
@@ -3187,8 +3237,8 @@
         {
           "nombre": "taza_loza",
           "medidas": [
-            0.142,
-            0.11,
+            0.121,
+            0.091,
             0.09
           ],
           "triangulos": 288,
@@ -3316,7 +3366,8 @@
           "origen": "Crate_Wooden",
           "nota": "Caja de madera."
         }
-      ]
+      ],
+      "version": 2
     }
   }
 }

@@ -711,7 +711,7 @@ function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt; i
 // objetos del catálogo QS (oasis.glb): cajas apiladas que tapan los huecos entre fachadas y bidones junto a los puestos y el control
 addEventListener('load',()=>{ if(!window.SENDA_PROPS) return; const put=(n,x,y,z,ry)=>SENDA_PROPS.poner('oasis',n,x,y+ACERA(x,z),z,ry,{par:grp,solido:y<0.1?obst:null}); /* y: sobre lo que pisa (calzada o acera) */
   [['caja_lona_larga',19,0,27.55,0],['caja',18.95,0.95,27.6,0.1],['caja_larga',37.6,0,27.55,0],['caja_lona',37.9,0.9,27.6,-0.1],['caja_lona_larga',81,0,27.55,0],['bidon_cerrado',80.6,0.95,27.6,0],
-   ['bidon',60.6,0,40.7,0.4],['bidon_abierto',86.4,0,27.45,0],['bidon',91,0,27.5,-0.3],['caja',2.6,0,29.0,0.2],['bidon',2.5,0,30.4,0],['caja_lona',97.3,0,39.2,-0.2],['bidon_cerrado',97.4,0,38.4,0],['caja_municion',97.3,1.0,39.2,0.5]].forEach(a=>put(...a)); });
+   ['bidon',60.6,0,40.7,0.4],['bidon_abierto',86.4,0,27.45,0],['bidon',91,0,27.5,-0.3],['caja',2.6,0,29.0,0.2],['bidon',2.5,0,30.4,0],['caja_lona',97.3,0,39.2,-0.2],['bidon_cerrado',97.4,0,38.4,0],['caja_municion',97.3,0.94,39.2,0.5]].forEach(a=>put(...a)); });
 addEventListener('load',()=>{ if(!window.SENDA_MODELO) return; SENDA_MODELO.poner('modelos/kais.glb',[KAIS],{altura:1.38,paneles:true,ojos:false,anim:'idle'}); SENDA_MODELO.poner('modelos/kais.glb',[KAISF],{altura:1.38,paneles:true,ojos:true,anim:'idle'});
   /* los personajes con nombre y los agentes llevan su modelo, el mismo de las escenas; la figura de piezas queda solo si el archivo falla */
   const M=SENDA_MODELO, pon=(url,L,o)=>M.poner(url,L,o).then(ok=>ok&&L), une=L=>L&&L.forEach(M.unir);
@@ -804,8 +804,7 @@ window.SENDA={reparto:{MIGUEL,ILLU,ISTHAR,LUIS,NAD2,KAISF,VAN,GUARD,MIGV,AGENTS}
     const lamp=new THREE.PointLight(0xffb070,1.2,8,1.6); lamp.position.set(AX+0.6,2.2,0.6); APT.add(lamp); APT.userData.lamp=lamp;
     const neon=new THREE.PointLight(0xff5ab4,0.5,5,2); neon.position.set(AX,1.6,-2.1); APT.add(neon);
     addEventListener('load',()=>{ if(!window.SENDA_PROPS) return; const pp=(c,n,x,y,z,ry)=>SENDA_PROPS.poner(c,n,AX+x,y,z,ry,{par:APT});
-      pp('oasis_mercado','sofa',0,0,1.85,Math.PI); pp('oasis_mercado','sillon',2.3,0,0.4,-Math.PI/2); pp('oasis_mercado','mesa_te',0,0,0.45,0); pp('oasis_mercado','silla',0,0,-0.9,0);
-      pp('oasis_mercado','taza_loza',-0.2,0.8,0.4,0); pp('oasis_mercado','taza_loza',0.25,0.8,0.55,1); pp('oasis_mercado','cafetera_italiana',0.05,0.8,0.25,0);
+      pp('oasis_mercado','sofa',0,0,1.85,Math.PI); pp('oasis_mercado','sillon',2.3,0,0.4,-Math.PI/2); pp('oasis_mercado','mesa_te',0,0,0.45,0).then(m=>SENDA_PROPS.apoyar(m,[{amb:'oasis_mercado',n:'taza_loza',u:-0.55,v:0.3,ry:2.6},{amb:'oasis_mercado',n:'taza_loza',u:0.6,v:0.35,ry:-0.6},{amb:'oasis_mercado',n:'cafetera_italiana',u:0.05,v:-0.35}])); pp('oasis_mercado','silla',0,0,-0.9,0);
       pp('ep7','estanteria',-2.85,0,-0.4,Math.PI/2); pp('oasis_mercado','libros',-2.85,1.05,-0.4,Math.PI/2); pp('ep7','planta_grande',2.6,0,-2.0,0); pp('ep7','helecho',-2.6,0,2.1,0);
       pp('oasis_mercado','farol_pared',-3.1,1.9,1.2,Math.PI/2); pp('oasis_mercado','almohada_lino',-0.5,0.5,1.8,0.2); pp('oasis_mercado','colcha',0.5,0.52,1.8,0); pp('ep7','chaqueta_silla',0,0,-0.95,0); }); }
   // --- el camión de carga antiguo (cap. 9): caja abierta por detrás, cajas de mercancía ---

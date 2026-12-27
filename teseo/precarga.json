@@ -1,7 +1,7 @@
 {
 "tierra.html": [
 "props/naturaleza.glb",
-"props/finca.glb",
+"props/finca.glb?v=2",
 "modelos/anim_teseo.glb",
 "props/vehiculos.glb",
 "modelos/hacedor_tierra.glb",
@@ -14,7 +14,7 @@
 ],
 "finca.html": [
 "props/naturaleza.glb",
-"props/finca.glb",
+"props/finca.glb?v=2",
 "modelos/anim_teseo.glb",
 "modelos/nadine.glb",
 "modelos/hacedor_finca.glb",
@@ -44,14 +44,14 @@
 "img/tex/concrete_wall_008_nor.jpg"
 ],
 "contenedores.html": [
-"props/nave.glb",
+"props/nave.glb?v=2",
 "props/oasis.glb",
 "modelos/anim_teseo.glb",
 "props/comercios.glb?v=2",
 "props/ep7.glb",
 "modelos/nadine.glb",
 "props/predator.glb",
-"props/oasis_mercado.glb",
+"props/oasis_mercado.glb?v=2",
 "props/vehiculos.glb",
 "props/ciudad.glb",
 "modelos/hacedor_oasis.glb",
@@ -94,7 +94,7 @@
 ],
 "torre.html": [
 "props/oasis.glb",
-"props/finca.glb",
+"props/finca.glb?v=2",
 "modelos/anim_teseo.glb",
 "modelos/nadine.glb",
 "props/predator.glb",
@@ -121,8 +121,8 @@
 "img/tex/container_side_nor.jpg"
 ],
 "palacio.html": [
-"props/nave.glb",
-"props/finca.glb",
+"props/nave.glb?v=2",
+"props/finca.glb?v=2",
 "modelos/anim_teseo.glb",
 "modelos/nadine.glb",
 "modelos/hacedor_gala.glb",

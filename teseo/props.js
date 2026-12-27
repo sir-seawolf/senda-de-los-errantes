@@ -7,7 +7,7 @@
   if(!window.THREE) return; const T=THREE, cache={}, base=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'')+'props/';
   /* los catálogos van con EXT_meshopt_compression (geometría sin pérdida): el decodificador está en vendor/, el mismo que usa modelos.js */
   let meshopt=null; const cargarMeshopt=()=>meshopt||(meshopt=import(base.replace(/props\/$/,'')+'vendor/meshopt_decoder.module.js').then(m=>m.MeshoptDecoder.ready.then(()=>m.MeshoptDecoder)).catch(()=>null));
-  let man=null; const manP=fetch(base+'manifest.json?v=4') /* subir v al añadir un catálogo: quien ya visitó el juego tiene el anterior en la caché del service worker */.then(r=>r.ok?r.json():null).then(j=>man=j).catch(()=>null);
+  let man=null; const manP=fetch(base+'manifest.json?v=5') /* subir v al añadir un catálogo: quien ya visitó el juego tiene el anterior en la caché del service worker */.then(r=>r.ok?r.json():null).then(j=>man=j).catch(()=>null);
   const GL=()=>new Promise(res=>{ if(T.GLTFLoader) return res(true); const s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js'; s.onload=()=>res(!!T.GLTFLoader); s.onerror=()=>res(false); document.head.appendChild(s); });
   /* el paquete urbano trae en el color de vértice una máscara de suciedad (blanco limpio, rojo sucio), no un color: pintada tal cual, las aceras salían rojas. Se pasa a gris y oscurece bordillos y zócalos */
   function suciedad(r){ const vis=new Set(); r.traverse(o=>{ const g=o.isMesh&&o.geometry, c=g&&g.attributes.color; if(!c||vis.has(g)) return; vis.add(g); const a=new Uint8Array(c.count*3), z=c.data?c.data.array:c.array, mx=z instanceof Uint8Array?255:z instanceof Uint16Array?65535:1; /* r128 devuelve el entero sin normalizar */ for(let i=0;i<c.count;i++){ const v=Math.round(255*(0.5+0.5*c.getY(i)/mx)); a[i*3]=v; a[i*3+1]=v*0.985; a[i*3+2]=v*0.96; } g.setAttribute('color',new T.BufferAttribute(a,3,true)); }); }
@@ -100,5 +100,30 @@
     const engancha=()=>{ const sc=window.SENDA&&SENDA.scene&&SENDA.scene(); if(!sc){ setTimeout(engancha,100); return; } const ant=sc.onBeforeRender; sc.onBeforeRender=function(r,s,c){ ant.apply(this,arguments); todas=c===SENDA.cam()?0:1; f(); todas=0; }; }; engancha(); }
   /* para quien lance rayos contra la vegetación (planos de película: ¿hay un árbol delante?): repone lo que está a la espalda de la cámara hasta el fotograma siguiente */
   let lodYa=null; function completas(){ if(!lodYa) return; todas=1; lodYa(); todas=0; }
-  const API=window.SENDA_PROPS={compacto:false,cargar,poner,puerta,enMano,instancias,completas,get manifest(){ return man; }};
+  /* ANCLAJES Y SUPERFICIES DE APOYO. Un objeto se coloca respecto a su mueble, no con coordenadas sueltas: si el mueble cambia de forma o de sitio, lo de encima va con él.
+     superficie(obj) → {y,cx,cz,hx,hz,redonda}: el tablero real del mueble, en su propio espacio, medido en la malla (la mayor cara horizontal alta). null si no tiene.
+     apoyar(mueble,[{n,amb,u,v,ry,escala,obj,encima:[…]}…]) → Promise<objetos>: u,v de −1 a 1 sobre el tablero (0,0 el centro; en mesa redonda el límite es el círculo). Resta el
+       radio del objeto, así nada sobresale, y asienta su base real (aunque el origen de la malla no esté en la base). obj: un Object3D ya hecho; encima: lo que va sobre ese objeto.
+     cambiarMueble(viejo,nuevo): pasa lo apoyado al mueble nuevo con las mismas u,v.
+     SUPERFICIES: tableros del mundo ya medidos, para quien los necesite (agarrar, físicas). */
+  const SUP=new Map(), SUPERFICIES=[];
+  function cajaPropia(o){ const p=o.parent, i=o.matrixAutoUpdate; if(p) p.remove(o); const a=o.position.clone(), r=o.quaternion.clone(); o.position.set(0,0,0); o.quaternion.identity(); o.updateMatrixWorld(true); const b=new T.Box3().setFromObject(o); o.position.copy(a); o.quaternion.copy(r); if(p) p.add(o); o.updateMatrixWorld(true); return b; }
+  function superficie(o){ if(!o) return null; if(o.userData.superficie) return o.userData.superficie; const k=o.name&&info2(o.name)?o.name+'|'+o.scale.x:null; if(k&&SUP.has(k)) return SUP.get(k);
+    o.updateMatrixWorld(true); const inv=o.matrixWorld.clone().invert(), M=new T.Matrix4(), S=new T.Matrix4().makeScale(o.scale.x,o.scale.y,o.scale.z), A=new T.Vector3(), B=new T.Vector3(), C=new T.Vector3(), t=[]; let y0=1e9,y1=-1e9;
+    o.traverse(m=>{ if(!m.isMesh||!m.visible) return; const q=m.geometry, p=q.attributes.position, ix=q.index, n=ix?ix.count:p.count; M.multiplyMatrices(inv,m.matrixWorld).premultiply(S); const L=(v,i)=>v.set(leeN(p,i,0),leeN(p,i,1),leeN(p,i,2)).applyMatrix4(M);
+      for(let i=0;i<n;i+=3){ L(A,ix?ix.getX(i):i); L(B,ix?ix.getX(i+1):i+1); L(C,ix?ix.getX(i+2):i+2); y0=Math.min(y0,A.y,B.y,C.y); y1=Math.max(y1,A.y,B.y,C.y); const ny=(B.z-A.z)*(C.x-A.x)-(B.x-A.x)*(C.z-A.z), nx=(B.y-A.y)*(C.z-A.z)-(B.z-A.z)*(C.y-A.y), nz=(B.x-A.x)*(C.y-A.y)-(B.y-A.y)*(C.x-A.x), l=Math.hypot(nx,ny,nz);
+        if(l>1e-9&&ny/l>0.97) t.push([(A.y+B.y+C.y)/3,ny/2,Math.min(A.x,B.x,C.x),Math.min(A.z,B.z,C.z),Math.max(A.x,B.x,C.x),Math.max(A.z,B.z,C.z)]); } });
+    const N={}; t.forEach(f=>{ const h=Math.round(f[0]/0.006); (N[h]=N[h]||{a:0,y:0,b:[1e9,1e9,-1e9,-1e9]}); const q=N[h]; q.a+=f[1]; q.y+=f[0]*f[1]; q.b=[Math.min(q.b[0],f[2]),Math.min(q.b[1],f[3]),Math.max(q.b[2],f[4]),Math.max(q.b[3],f[5])]; });
+    const L=Object.values(N).map(q=>({a:q.a,y:q.y/q.a,b:q.b})), mx=Math.max(0,...L.map(q=>q.a)), s=L.filter(q=>q.a>mx*0.6&&q.y>y0+(y1-y0)*0.15).sort((a,b)=>b.y-a.y)[0]||L.sort((a,b)=>b.a-a.a)[0]; let r=null;
+    if(s){ const w=s.b[2]-s.b[0], d=s.b[3]-s.b[1], f=s.a/(w*d); r={y:s.y,cx:(s.b[0]+s.b[2])/2,cz:(s.b[1]+s.b[3])/2,hx:w/2,hz:d/2,redonda:Math.abs(w-d)<0.06*w&&f>0.66&&f<0.86}; }
+    if(k) SUP.set(k,r); return r; }
+  const info2=n=>man&&Object.values(man.ambientaciones).some(a=>a.objetos.some(o=>o.nombre===n));
+  function asentar(mueble,s,o,a){ const b=o.userData.cajaPropia||(o.userData.cajaPropia=cajaPropia(o)), rx=(b.max.x-b.min.x)/2, rz=(b.max.z-b.min.z)/2, rad=a.radio==null?Math.max(rx,rz):a.radio; let u=a.u||0, v=a.v||0; if(s.redonda){ const l=Math.hypot(u,v); if(l>1){ u/=l; v/=l; } }
+    const lx=s.cx+u*Math.max(0,s.hx-rad), lz=s.cz+v*Math.max(0,s.hz-rad), c=Math.cos(mueble.rotation.y), n=Math.sin(mueble.rotation.y); o.position.set(mueble.position.x+lx*c+lz*n,mueble.position.y+s.y-b.min.y,mueble.position.z-lx*n+lz*c); o.rotation.y=mueble.rotation.y+(a.ry||0); o.userData.apoyo={mueble,u,v}; o.updateMatrixWorld(true); }
+  function apoyar(mueble,L){ const s=superficie(mueble), par=mueble&&mueble.parent; if(!s||!par) return Promise.resolve([]); if(!SUPERFICIES.some(q=>q.obj===mueble)) SUPERFICIES.push({obj:mueble,s}); const AP=mueble.userData.apoyados||(mueble.userData.apoyados=[]);
+    return Promise.all(L.map(a=>(a.obj?Promise.resolve(a.obj):poner(a.amb||'nave',a.n,0,0,0,0,{par,escala:a.escala})).then(o=>{ if(!o) return null; if(o.parent!==par) par.add(o); asentar(mueble,s,o,a); AP.push([o,a]); return a.encima?apoyar(o,a.encima).then(()=>o):o; }))); }
+  function cambiarMueble(viejo,nuevo){ const s=superficie(nuevo), L=viejo&&viejo.userData.apoyados||[]; if(!s) return false; const mv=(m,q,X)=>X.forEach(([o,a])=>{ asentar(m,q,o,a); if(o.userData.apoyados) mv(o,superficie(o),o.userData.apoyados); }); mv(nuevo,s,L); nuevo.userData.apoyados=L; viejo.userData.apoyados=[]; const i=SUPERFICIES.findIndex(q=>q.obj===viejo); if(i>=0) SUPERFICIES.splice(i,1); SUPERFICIES.push({obj:nuevo,s}); return true; }
+  /* mueble hecho en la página (cajas): da su tablero en coordenadas de mundo y sirve igual que uno del catálogo */
+  function tablero(par,x0,z0,x1,z1,y){ const g=new T.Group(); g.name='tablero'; g.position.set((x0+x1)/2,0,(z0+z1)/2); g.userData.superficie={y,cx:0,cz:0,hx:(x1-x0)/2,hz:(z1-z0)/2,redonda:false}; par.add(g); return g; }
+  const API=window.SENDA_PROPS={compacto:false,cargar,poner,puerta,enMano,instancias,completas,superficie,apoyar,cambiarMueble,tablero,SUPERFICIES,get manifest(){ return man; }};
 })();

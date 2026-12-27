@@ -148,7 +148,10 @@ const LADDER=[3.6,6.75]; // escalera de mano comedor ↔ mando
 const STAIR=[20,0.3,26,0.9];
 // ===== three =====
 const cv=document.getElementById('c');
-const ren=new THREE.WebGLRenderer({canvas:cv,antialias:true,logarithmicDepthBuffer:true}); ren.setPixelRatio(Math.min(devicePixelRatio,2));
+/* hombro suave en las luces altas: hasta 0,5 el color no cambia; por encima se comprime sin perder el tono, y las chapas junto a una lámpara conservan juntas y remaches. Lo que emite (MeshBasic) no se toca */
+THREE.ShaderChunk.tonemapping_pars_fragment=THREE.ShaderChunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }','vec3 CustomToneMapping( vec3 color ) { float m=max(color.r,max(color.g,color.b)); if(m<=0.5) return color; return color*((0.5+0.4*(1.0-exp(-(m-0.5)/0.55)))/m); }');
+THREE.ShaderLib.basic.fragmentShader=THREE.ShaderLib.basic.fragmentShader.replace('#include <tonemapping_fragment>','');
+const ren=new THREE.WebGLRenderer({canvas:cv,antialias:true,logarithmicDepthBuffer:true}); ren.setPixelRatio(Math.min(devicePixelRatio,2)); ren.toneMapping=THREE.CustomToneMapping;
 let SKYM=null, PLNM=null; const scene=new THREE.Scene(); const cam=new THREE.PerspectiveCamera(72,1,0.05,400); cam.rotation.order='YXZ';
 const TS=1.6;
 function ctex(w,h,draw,rep){ const c=document.createElement('canvas'); c.width=w; c.height=h; draw(c.getContext('2d'),w,h); const t=new THREE.CanvasTexture(c); if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;} t.anisotropy=8; return t; }
@@ -201,13 +204,28 @@ const texFab=ctex(128,128,(g,w,h)=>{ g.fillStyle='#d0d0d0'; g.fillRect(0,0,w,h);
 const texHaz=ctex(128,32,(g,w,h)=>{ g.fillStyle='#f0b232'; g.fillRect(0,0,w,h); g.fillStyle='#1b1b1b'; for(let x=-32;x<w;x+=32){g.beginPath();g.moveTo(x,h);g.lineTo(x+16,h);g.lineTo(x+32,0);g.lineTo(x+16,0);g.fill();} SEED=3; speckle(g,w,h,40); },true);
 const texScreen=ctex(256,160,(g,w,h)=>{ g.fillStyle='#04141c'; g.fillRect(0,0,w,h); g.strokeStyle='#3fd0ff'; g.globalAlpha=.8; for(let i=0;i<6;i++){g.beginPath();g.moveTo(10,20+i*22);for(let x=10;x<w-10;x+=8)g.lineTo(x,20+i*22+Math.sin(x*0.07+i)*6*(i%3));g.stroke();} g.globalAlpha=1; g.fillStyle='#ffb648'; g.fillRect(w-60,10,50,10); g.strokeStyle='#3fd0ff'; g.strokeRect(4,4,w-8,h-8); for(let y=0;y<h;y+=3){ g.fillStyle='rgba(0,0,0,.18)'; g.fillRect(0,y,w,1);} });
 const texStars=ctex(2048,1024,(g,w,h)=>{ g.fillStyle='#02040a'; g.fillRect(0,0,w,h); for(let i=0;i<2600;i++){const b=Math.random(); g.fillStyle=`rgba(255,${230+Math.random()*25|0},${200+Math.random()*55|0},${.25+b*.75})`; g.fillRect(Math.random()*w,Math.random()*h,b>.97?2.4:1.2,b>.97?2.4:1.2);} const neb=g.createRadialGradient(w*.7,h*.4,10,w*.7,h*.4,380); neb.addColorStop(0,'rgba(80,120,200,.28)'); neb.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=neb; g.fillRect(0,0,w,h); });
+// perfil estructural (marcos, costillas, repisas): chapa plegada con juntas cada 40 cm, cantos pelados, tornillos y grasa en los rincones; sustituye a biseles y pernos de geometría
+function trimDraw(bump){ return (g,w,h)=>{ SEED=43; g.fillStyle=bump?'#909090':'#b9bec2'; g.fillRect(0,0,w,h); if(!bump) speckle(g,w,h,20); const c=w/4;
+  for(let j=0;j<4;j++) for(let i=0;i<4;i++){ const x=i*c, y=j*c; if(!bump){ const v=rnd(); g.fillStyle=v<0.3?'rgba(20,24,30,.16)':v<0.5?'rgba(255,240,210,.10)':'rgba(0,0,0,.04)'; g.fillRect(x,y,c,c); [[x,y,c,18,0,1],[x,y+c-18,c,18,0,-1],[x,y,18,c,1,0],[x+c-18,y,18,c,-1,0]].forEach(([a,b,ww,hh,dx,dy])=>{ const q=g.createLinearGradient(dx<0?a+ww:a,dy<0?b+hh:b,dx<0?a:dx?a+ww:a,dy<0?b:dy?b+hh:b); q.addColorStop(0,'rgba(18,14,10,.55)'); q.addColorStop(1,'rgba(18,14,10,0)'); g.fillStyle=q; g.fillRect(a,b,ww,hh); }); }
+    if((i+j)%3===0){ g.fillStyle=bump?'#686868':'rgba(12,14,16,.35)'; g.fillRect(x+34,y+28,c-68,c-56); g.fillStyle=bump?'#b0b0b0':'rgba(255,255,255,.16)'; g.fillRect(x+34,y+c-30,c-68,3); }
+    [[16,16],[c-16,16],[16,c-16],[c-16,c-16]].forEach(([a,b])=>{ g.fillStyle=bump?'#e8e8e8':'#6c7278'; g.beginPath(); g.arc(x+a,y+b,5.5,0,7); g.fill(); if(!bump){ g.strokeStyle='rgba(10,10,12,.8)'; g.lineWidth=1.6; g.beginPath(); const t=rnd()*3; g.moveTo(x+a-Math.cos(t)*4,y+b-Math.sin(t)*4); g.lineTo(x+a+Math.cos(t)*4,y+b+Math.sin(t)*4); g.stroke(); } }); }
+  for(let k=0;k<4;k++){ g.fillStyle=bump?'#181818':'rgba(8,9,11,.9)'; g.fillRect(0,k*c-2,w,4); g.fillRect(k*c-2,0,4,h); g.fillStyle=bump?'#c8c8c8':'rgba(255,255,255,.30)'; g.fillRect(0,k*c+2,w,2); g.fillRect(k*c+2,0,2,h); }
+  if(!bump){ for(let i=0;i<70;i++){ const k=(rnd()*4|0)*c, o=rnd()*w, l=4+rnd()*20; g.fillStyle=`rgba(236,238,240,${0.25+rnd()*0.4})`; if(i%2) g.fillRect(o,k+3,l,1+rnd()*3); else g.fillRect(k+3,o,1+rnd()*3,l); } for(let i=0;i<16;i++){ const x=rnd()*w, y=rnd()*h, l=30+rnd()*90, q=g.createLinearGradient(0,y,0,y+l); q.addColorStop(0,'rgba(120,62,26,.40)'); q.addColorStop(1,'rgba(120,62,26,0)'); g.fillStyle=q; g.fillRect(x,y,2+rnd()*4,l); } } }; }
+const texTrim=ctex(512,512,trimDraw(false),true), nTrim=nmap(ctex(512,512,trimDraw(true),true),2.6), rTrim=rmap(texTrim,0.34,0.85);
+// tapicería: cojín acolchado con costuras
+function acolDraw(bump){ return (g,w,h)=>{ SEED=47; g.fillStyle=bump?'#000':'#d6d2ca'; g.fillRect(0,0,w,h); const n=3, c=w/n; for(let j=0;j<n;j++) for(let i=0;i<n;i++){ const q=g.createRadialGradient(i*c+c/2,j*c+c/2,2,i*c+c/2,j*c+c/2,c*0.72); if(bump){ q.addColorStop(0,'#fff'); q.addColorStop(0.6,'#b0b0b0'); q.addColorStop(1,'#101010'); } else { q.addColorStop(0,'rgba(255,255,255,.16)'); q.addColorStop(1,'rgba(20,12,6,.55)'); } g.fillStyle=q; g.fillRect(i*c,j*c,c,c); }
+  if(!bump){ speckle(g,w,h,22); for(let i=0;i<14;i++){ const x=rnd()*w, y=rnd()*h, r=6+rnd()*26, q=g.createRadialGradient(x,y,0,x,y,r); q.addColorStop(0,'rgba(50,34,20,.28)'); q.addColorStop(1,'rgba(50,34,20,0)'); g.fillStyle=q; g.fillRect(x-r,y-r,2*r,2*r); } g.strokeStyle='rgba(240,230,210,.45)'; g.lineWidth=1.4; g.setLineDash([5,4]); for(let k=1;k<n;k++){ [-3,3].forEach(o=>{ g.beginPath(); g.moveTo(k*c+o,0); g.lineTo(k*c+o,h); g.moveTo(0,k*c+o); g.lineTo(w,k*c+o); g.stroke(); }); } g.setLineDash([]); } }; }
+const texAcol=ctex(256,256,acolDraw(false),true), nAcol=nmap(ctex(256,256,acolDraw(true),true),5), ACOL={};
+const acol=c=>ACOL[c]||(ACOL[c]=new THREE.MeshStandardMaterial({color:new THREE.Color(c).multiplyScalar(1.2),map:texAcol,normalMap:nAcol,roughness:0.72,metalness:0.02}));
+// coordenadas de textura en metros para piezas extruidas (marcos, repisas): por la cara dominante, como en box()
+function uvCaja(g){ const p=g.attributes.position, n=g.attributes.normal, u=g.attributes.uv; g.computeBoundingBox(); const b=g.boundingBox.min; for(let i=0;i<p.count;i++){ const x=p.getX(i)-b.x, y=p.getY(i)-b.y, z=p.getZ(i)-b.z, ax=Math.abs(n.getX(i)), ay=Math.abs(n.getY(i)), az=Math.abs(n.getZ(i)); if(az>=ax&&az>=ay) u.setXY(i,x/TS,y/TS); else if(ax>=ay) u.setXY(i,z/TS,y/TS); else u.setXY(i,x/TS,z/TS); } u.needsUpdate=true; return g; }
 // materiales físicos (metal con reflejos del entorno)
 const S=(c,m,r,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,metalness:m,roughness:r},o||{}));
 const L=(c,o)=>S(c,0.25,0.7,o);
 const E=(c,i)=>new THREE.MeshBasicMaterial({color:c});
 const nWorn=nmap(texWorn,0.5), W={map:texWorn,normalMap:nWorn,normalScale:new THREE.Vector2(0.35,0.35)};
-const M={wall:S(0x9c948a,0.45,0.95,{map:texPlate,normalMap:nPlate,roughnessMap:rPlate}),wallW:S(0xbdb19b,0.3,1,{map:texPlate,normalMap:nPlate,roughnessMap:rPlate}),floor:S(0xffffff,0.75,1,{map:texGrate,normalMap:nGrate,roughnessMap:rGrate}),ceil:S(0xffffff,0.3,0.7,{map:texCeil,emissive:0x3a3326,emissiveMap:texCeil}),
- metal:S(0x6a727a,0.7,0.42,W),dark:S(0x2a2f35,0.55,0.5,W),frame:S(0x3d444b,0.75,0.38,W),steel:S(0xaab2b9,0.9,0.28,W),white:S(0xe4e7e8,0.15,0.35,W),amb:E(0xffb648),cyan:E(0x6fd3ff),red:E(0xff3b30),green:E(0x6dff8a),
+const M={hoja:S(0x7c868f,0.55,1,{map:texTrim,normalMap:nTrim,roughnessMap:rTrim}),wall:S(0x9c948a,0.45,0.95,{map:texPlate,normalMap:nPlate,roughnessMap:rPlate}),wallW:S(0xbdb19b,0.3,1,{map:texPlate,normalMap:nPlate,roughnessMap:rPlate}),floor:S(0xffffff,0.75,1,{map:texGrate,normalMap:nGrate,roughnessMap:rGrate}),ceil:S(0xffffff,0.3,0.7,{map:texCeil,emissive:0x3a3326,emissiveMap:texCeil}),
+ metal:S(0x6a727a,0.7,0.42,W),dark:S(0x2a2f35,0.55,0.5,W),frame:S(0x59626b,0.6,1,{map:texTrim,normalMap:nTrim,roughnessMap:rTrim}),steel:S(0xaab2b9,0.9,0.28,W),white:S(0xe4e7e8,0.15,0.35,W),amb:E(0xffb648),cyan:E(0x6fd3ff),red:E(0xff3b30),green:E(0x6dff8a),
  glass:S(0x9fd8ff,0.1,0.05,{transparent:true,opacity:.2,depthWrite:false}),fab:S(0x7d6a52,0,0.95,{map:texFab}),olive:S(0x5f6b45,0.15,0.8,W),blanket:S(0x8a5438,0,0.95,{map:texFab}),cream:S(0xdcd3c1,0,0.9,{map:texFab}),screen:S(0xffffff,0,0.25,{map:texScreen,emissive:0xffffff,emissiveMap:texScreen}),
  haz:S(0xffffff,0.3,0.6,{map:texHaz}),rust:S(0xffffff,0.35,0.8,{map:texRust}),bronze:S(0x9c7a46,0.85,0.32),frost:S(0xd6ecf5,0.2,0.35,{emissive:0x22343c}),rubble:S(0x4a4540,0.1,0.95,W),hull:S(0x3a3f44,0.6,0.5,W)};
 // reflejos: un entorno de taller con luces cálidas y frías
@@ -241,9 +259,9 @@ function wall(axis,at,a0,a1,y0,y1,holes,mat,side){ const T=0.1, o=side*0.05; hol
       if(a!=null){ const yb=y0+0.45+hs(h0*33)*Math.max(0,y1-y0-1.3-ph), m=PATCH[Math.floor(hs(h0*7)*3)], p=new THREE.Mesh(new THREE.BoxGeometry(axis==='x'?0.014:pw,ph,axis==='x'?pw:0.014),m);
         p.position.set(axis==='x'?face+side*0.007:a+pw/2, yb+ph/2, axis==='x'?a+pw/2:face+side*0.007); (cur||grp).add(p); } } } }
 function door(lvl,axis,at,c,pecio){ const y=FL[lvl]; const fr=new THREE.Shape(); fr.moveTo(-0.68,-0.02); fr.lineTo(0.68,-0.02); fr.lineTo(0.68,2.24); fr.lineTo(-0.68,2.24); fr.lineTo(-0.68,-0.02); /* el marco entra 3-4 cm en la pared y sobresale 2 cm por cada cara: sin caras coplanarias que parpadeen */
-  const hole=rrect(1.0,2.0,0.16); fr.holes.push(new THREE.Path(hole.getPoints(12)));
-  const fg=new THREE.ExtrudeGeometry(fr,{depth:0.24,bevelEnabled:false}); fg.translate(0,0,-0.12); const f=new THREE.Mesh(fg,M.frame);
-  const lg=new THREE.ExtrudeGeometry(rrect(1.0,2.0,0.16),{depth:0.04,bevelEnabled:false}); lg.translate(0,0,-0.02); const leaf=new THREE.Mesh(lg,M.metal);
+  const hole=rrect(0.97,1.985,0.16); /* 1,5 cm más estrecho que el hueco de la pared: sus cantos coincidían y parpadeaban en rayas */ fr.holes.push(new THREE.Path(hole.getPoints(12)));
+  const fg=new THREE.ExtrudeGeometry(fr,{depth:0.24,bevelEnabled:false}); fg.translate(0,0,-0.12); uvCaja(fg); const f=new THREE.Mesh(fg,M.frame);
+  const lg=new THREE.ExtrudeGeometry(rrect(1.0,2.0,0.16),{depth:0.04,bevelEnabled:false}); lg.translate(0,0,-0.02); uvCaja(lg); const leaf=new THREE.Mesh(lg,M.hoja);
   const strip=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.05,0.28),pecio?M.red:M.amb); strip.position.set(0,2.12,0);
   const gg=new THREE.Group(); gg.add(f,leaf,strip); const hz=new THREE.Mesh(new THREE.BoxGeometry(1.0,0.02,0.2),M.haz); hz.position.set(0,0.011,0); gg.add(hz);
   if(axis==='x'){ gg.rotation.y=Math.PI/2; gg.position.set(at,y,c); } else gg.position.set(c,y,at); grp.add(gg);
@@ -404,13 +422,10 @@ function rail(pts,y){ for(let i=0;i<pts.length-1;i++){ const [a,b]=pts[i],[c,d]=
 // ===== estilo retrofuturista parcheado para toda la nave (curvas, piezas de otras naves, continuidad) =====
 function rrc(w,d,r){ r=Math.min(r,w/2-0.001,d/2-0.001); const s=new THREE.Shape(), a=w/2, b=d/2; s.moveTo(-a+r,-b); s.lineTo(a-r,-b); s.quadraticCurveTo(a,-b,a,-b+r); s.lineTo(a,b-r); s.quadraticCurveTo(a,b,a-r,b); s.lineTo(-a+r,b); s.quadraticCurveTo(-a,b,-a,b-r); s.lineTo(-a,-b+r); s.quadraticCurveTo(-a,-b,-a+r,-b); return s; }
 // caja de cantos redondeados (en planta): muebles que no parecen cajas
-function rbox(x0,z0,x1,z1,y0,y1,mat,r,lvl){ const m=new THREE.Mesh(new THREE.ExtrudeGeometry(rrc(x1-x0,z1-z0,r||0.08),{depth:y1-y0,bevelEnabled:false,curveSegments:6}),mat); m.rotation.x=-Math.PI/2; m.position.set((x0+x1)/2,y0,(z0+z1)/2); (cur||grp).add(m); if(lvl!=null) obst[lvl].push([x0,z0,x1,z1]); return m; }
+function rbox(x0,z0,x1,z1,y0,y1,mat,r,lvl){ const m=new THREE.Mesh(uvCaja(new THREE.ExtrudeGeometry(rrc(x1-x0,z1-z0,r||0.08),{depth:y1-y0,bevelEnabled:false,curveSegments:6})),mat); m.rotation.x=-Math.PI/2; m.position.set((x0+x1)/2,y0,(z0+z1)/2); (cur||grp).add(m); if(lvl!=null) obst[lvl].push([x0,z0,x1,z1]); return m; }
 function rod(x,y,z,r,len,axis,mat){ const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,14),mat); m.position.set(x,y,z); if(axis==='x') m.rotation.z=Math.PI/2; if(axis==='z') m.rotation.x=Math.PI/2; (cur||grp).add(m); return m; }
 // chapa de otra nave atornillada encima (n = hacia dónde mira: 'x+','x-','z+','z-')
-function patch(x,z,y,w,h,n,col){ const t=0.012, m=cm(col), bolt=(a,b,c)=>{ const k=new THREE.Mesh(new THREE.SphereGeometry(0.012,6,4),M.steel); k.position.set(a,b,c); (cur||grp).add(k); };
-  const s=n[1]==='+'?1:-1, dx=w/2-0.035, dy=h/2-0.035;
-  if(n[0]==='z'){ box(x-w/2,z,x+w/2,z+t*s,y-h/2,y+h/2,m); [[-dx,-dy],[dx,-dy],[-dx,dy],[dx,dy]].forEach(([a,b])=>bolt(x+a,y+b,z+t*s*1.3)); }
-  else { box(x,z-w/2,x+t*s,z+w/2,y-h/2,y+h/2,m); [[-dx,-dy],[dx,-dy],[-dx,dy],[dx,dy]].forEach(([a,b])=>bolt(x+t*s*1.3,y+b,z+a)); } }
+function patch(x,z,y,w,h,n,col){ const t=0.012, k=n[1]==='+'?t/2:-t/2, m=PATCH[col===0x8a6a2a?1:col===0x3f5f6f?0:2], X=n[0]==='x', o=new THREE.Mesh(new THREE.BoxGeometry(X?t:w,h,X?w:t),m); o.position.set(X?x+k:x,y,X?z:z+k); (cur||grp).add(o); } /* pernos, soldadura y desgaste van en la textura */
 // cinta americana: tiras sobre una junta
 function tape(x,z,y,len,n,ang){ const p=new THREE.Mesh(new THREE.PlaneGeometry(len,0.05),cm(0x8f8b78)); p.position.set(x,y,z); if(n[0]==='z'){ p.rotation.y=n[1]==='+'?0:Math.PI; } else p.rotation.y=n[1]==='+'?Math.PI/2:-Math.PI/2; p.rotateZ(ang||0); (cur||grp).add(p); }
 // marco redondeado con hueco (bisel de pantallas, nichos de cama)
@@ -563,8 +578,11 @@ function retro(P){
  [[0,9],[0,15],[1,7.25],[1,14.25]].forEach(([l,x],i)=>cable([[x+0.75,FL[l]+2.25,3.2],[x+0.9,CH[l]-0.45,3.3],[x+1.2,CH[l]-0.36,3.3]],0.02,CAB[(i+1)%4]));
 }
 // ===== mobiliario =====
-function seat(x,z,y,ry,mat){ const g=new THREE.Group(); const s=(a,b,c,d,e,f,m)=>{ const o=new THREE.Mesh(new THREE.BoxGeometry(c-a,f-e,d-b),m); o.position.set((a+c)/2,(e+f)/2,(b+d)/2); g.add(o); };
-  s(-0.28,-0.28,0.28,0.28,0.42,0.55,mat||M.fab); s(-0.28,0.22,0.28,0.34,0.55,1.25,mat||M.fab); s(-0.05,-0.05,0.05,0.05,0,0.42,M.dark); s(-0.3,-0.3,0.3,0.3,0,0.04,M.dark);
+const cojin=(w,h,d)=>{ const g=new THREE.ExtrudeGeometry(rrc(w-0.05,h-0.05,0.07),{depth:d-0.05,bevelEnabled:true,bevelSize:0.025,bevelThickness:0.025,bevelSegments:2,curveSegments:4}); g.translate(0,0,-(d-0.05)/2); const p=g.attributes.position, u=g.attributes.uv; for(let i=0;i<p.count;i++) u.setXY(i,p.getX(i)/w+0.5,p.getY(i)/h+0.5); return g; };
+function seat(x,z,y,ry,mat){ const g=new THREE.Group(), t=acol((mat||M.fab).color.getHex()); const a=(ge,m,px,py,pz,rx)=>{ const o=new THREE.Mesh(ge,m); o.position.set(px,py,pz); o.rotation.x=rx||0; g.add(o); };
+  a(cojin(0.56,0.56,0.14),t,0,0.49,0,Math.PI/2); a(cojin(0.54,0.62,0.13),t,0,0.9,0.27,0.14); a(cojin(0.34,0.17,0.11),t,0,1.31,0.33,0.14); a(new THREE.BoxGeometry(0.44,0.7,0.03),M.dark,0,0.88,0.35,0.14);
+  [-0.32,0.32].forEach(k=>{ a(new THREE.BoxGeometry(0.06,0.04,0.36),M.dark,k,0.7,0.02); a(new THREE.BoxGeometry(0.035,0.24,0.05),M.metal,k,0.58,0.14); });
+  a(new THREE.CylinderGeometry(0.045,0.06,0.4,12),M.metal,0,0.23,0); a(new THREE.CylinderGeometry(0.24,0.28,0.05,18),M.dark,0,0.025,0);
   g.position.set(x,y,z); g.rotation.y=ry; cur.add(g); }
 function screenOn(x,z,y,w,h,ry,mat){ plane(x,z,y,w,h,mat||M.screen,ry); }
 function bunks(x0,z0,lvl){ const y=FL[lvl]; [[0.15,0.55],[1.2,1.6]].forEach(([a,b])=>{ box(x0,z0,x0+2.0,z0+0.9,y+a,y+a+0.12,M.metal); box(x0+0.05,z0+0.05,x0+1.95,z0+0.85,y+a+0.12,y+a+0.25,M.cream); box(x0+0.5,z0+0.05,x0+1.95,z0+0.85,y+a+0.25,y+a+0.32,M.blanket); ALMS.push({m:box(x0+0.05,z0+0.15,x0+0.45,z0+0.75,y+a+0.25,y+a+0.36,M.white),l:lvl,x:x0+0.25,y:a+0.25,z:z0+0.45}); });
@@ -806,6 +824,11 @@ function wreck(){ cur=grp; for(let i=0;i<40;i++){ const lvl=i%3===0?1:0, rs=ROOM
  [[4.5,1],[12,0],[16,1]].forEach(([x,l])=>{ const p=box(x,3.1,x+1.1,3.14,CH[l]-0.9,CH[l],M.metal); p.rotation.x=0.6; }); cur=null; }
 // ===== casco exterior (bloque de contenedores con chapas parcheadas) =====
 let hull=null;
+// habitación vista desde fuera: luz de techo, fondo con mobiliario en sombra, montantes y reflejo frío del cristal
+function ventana(w,h,n,tipo){ const H=160, W=Math.min(1024,Math.round(H*w/h)), m=tipo==='mando'; return new THREE.MeshBasicMaterial({map:ctex(W,H,(g)=>{ SEED=61; const d=g.createLinearGradient(0,0,0,H); (m?[[0,'#8a5a2a'],[0.3,'#4a3420'],[1,'#120d0a']]:[[0,'#e0a560'],[0.45,'#93622f'],[1,'#33200f']]).forEach(([a,c])=>d.addColorStop(a,c)); g.fillStyle=d; g.fillRect(0,0,W,H);
+  for(let k=0;k<n+1;k++){ const x=W*(k+0.5)/(n+1), q=g.createRadialGradient(x,10,2,x,10,H*0.8); q.addColorStop(0,m?'rgba(255,190,110,.55)':'rgba(255,226,170,.75)'); q.addColorStop(1,'rgba(255,200,120,0)'); g.fillStyle=q; g.fillRect(0,0,W,H); }
+  g.fillStyle='rgba(24,15,9,.85)'; if(m){ [0.24,0.62].forEach(u=>{ g.fillRect(W*u,H*0.36,H*0.3,H); g.fillRect(W*u+H*0.06,H*0.22,H*0.18,H*0.2); }); for(let k=0;k<26;k++){ g.fillStyle=['#ffb648','#6fd3ff','#6dff8a','#ff5a40'][k%4]; g.fillRect(rnd()*W,H*(0.82+rnd()*0.12),4,3); } } else for(let x=0;x<W;){ const b=20+rnd()*60, a=H*(0.15+rnd()*0.45); g.fillStyle=`rgba(${30+rnd()*24|0},${19+rnd()*14|0},12,.8)`; g.fillRect(x,H-a,b,a); x+=b+rnd()*40; }
+  const r=g.createLinearGradient(0,0,W,H); r.addColorStop(0,'rgba(120,170,220,.20)'); r.addColorStop(0.3,'rgba(120,170,220,0)'); r.addColorStop(0.55,'rgba(120,170,220,.10)'); r.addColorStop(0.6,'rgba(120,170,220,0)'); g.fillStyle=r; g.fillRect(0,0,W,H); g.fillStyle='#15181b'; for(let k=0;k<=n;k++) g.fillRect(W*k/n-4,0,8,H); g.fillRect(0,0,W,6); g.fillRect(0,H-6,W,6); })}); }
 function buildHull(){ hull=new THREE.Group(); cur=hull; SEED=99; const X0=-1.8,X1=35.6,Z0=-1.9,Z1=9.2,Y0=-1.6,Y1=7.4;
   const PAL=[0x5a3e2c,0x3f4d55,0x48513f,0x55534e,0x6a5442,0x343b40,0x5a3322,0x4a5458,0x6b4a30];
   const PM=PAL.map(c=>S(c,0.5,0.6,{map:texPlate,bumpMap:bumpPlate,bumpScale:0.02})), VM=S(0x8a9096,0.7,0.45,{map:texGrate,bumpMap:bumpGrate,bumpScale:0.03});
@@ -819,7 +842,9 @@ function buildHull(){ hull=new THREE.Group(); cur=hull; SEED=99; const X0=-1.8,X
     const r=new THREE.Mesh(new THREE.TorusGeometry(0.95,0.12,8,24),M.steel); r.rotation.y=Math.PI/2; r.position.set(X0-1.21,1.2,z); hull.add(r);
     const d=new THREE.Mesh(new THREE.CircleGeometry(0.85,24),M.dark); d.rotation.y=-Math.PI/2; d.position.set(X0-1.22,1.2,z); hull.add(d);
     for(let k=0;k<6;k++){ const v=new THREE.Mesh(new THREE.BoxGeometry(0.05,0.08,1.6),M.steel); v.position.set(X0-1.23,0.65+k*0.22,z); hull.add(v); } });
-  box(X0-0.35,0.7,X0-0.05,6.6,FL[1]+0.9,FL[1]+2.3,M.frame); box(X0-0.37,0.8,X0-0.34,6.5,FL[1]+1.0,FL[1]+2.2,S(0x6fd3ff,0.2,0.1,{emissive:0x1d5f7a}));
+  box(X0-0.35,0.7,X0-0.05,6.6,FL[1]+0.9,FL[1]+2.3,M.frame); plane(X0-0.375,3.65,FL[1]+1.6,5.7,1.2,ventana(5.7,1.2,4,'mando'),-Math.PI/2);
+  // las ventanas que hay de verdad por dentro (WINS): marco y habitación encendida
+  [[9.1,12.4,0.85,2.3,3,'sala'],[4.6,6.2,1.25,1.8,2,'cama']].forEach(([a,b,y0,y1,n,t])=>{ box(a-0.14,Z1,b+0.14,Z1+0.44,y0-0.14,y1+0.14,M.frame); plane((a+b)/2,Z1+0.446,(y0+y1)/2,b-a,y1-y0,ventana(b-a,y1-y0,n,t),0); }); box(X0-0.4,2.95,X0,4.35,1.1,1.85,M.frame); plane(X0-0.406,3.65,1.475,1.2,0.55,ventana(1.2,0.55,2,'sala'),-Math.PI/2);
   // superestructura con antenas y parabólica
   box(18.5,0.6,28.5,6.7,Y1,Y1+2.2,PM[1]); box(20.5,1.6,26.5,5.7,Y1+2.2,Y1+3.6,PM[5]); box(19,6.2,22,7.2,Y1+2.2,Y1+3.0,PM[0]);
   face('y',1,Y1+2.2,18.5,28.5,0.6,6.7,14); face('z',-1,0.6,18.5,28.5,Y1,Y1+2.2,10); face('z',1,6.7,18.5,28.5,Y1,Y1+2.2,10);
@@ -842,7 +867,7 @@ function buildHull(){ hull=new THREE.Group(); cur=hull; SEED=99; const X0=-1.8,X
 // estilos de los mundos visitados (Oasis, Kawalapiti, el Vertedero, EP-7 y EP-9), runas de los errantes y símbolos de las corporaciones; algunos tapados por chapas nuevas o desconchados
 const GROUND=-2.75;
 function grafitis(X0,X1,Z0,Z1,PM){ const tl=new THREE.TextureLoader(), mats={};
-  const gm=k=>mats[k]||(mats[k]=(()=>{ const m=S(0xffffff,0,0.85,{transparent:true,alphaTest:0.04,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}); tl.load('img/grafitis/'+k+'.png',t=>{ t.anisotropy=8; m.map=t; m.needsUpdate=true; }); m.visible=true; return m; })());
+  const gm=k=>mats[k]||(mats[k]=(()=>{ const m=S(0xffffff,0,0.85,{transparent:true,alphaTest:0.04,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}); m.visible=false; tl.load('img/grafitis/'+k+'.png',t=>{ t.anisotropy=8; m.map=t; m.visible=true; m.needsUpdate=true; }); /* hasta que llega la pintura no se dibuja nada: antes asomaba un rectángulo blanco */ return m; })());
   const yb=-1.55, H=1.3, T=0.42; // banda pintable: del bajo del casco a unos 2,5 m del suelo
   const side=(sg,list)=>{ const z=sg<0?Z0:Z1;
     list.forEach(([k,x0,x1,cov])=>{ const pl=PM[(Math.abs(x0*7)|0)%PM.length];
@@ -1063,8 +1088,8 @@ function catNave(g){ const P=(n,l,x,y,z,ry,sol)=>SENDA_PROPS.poner('nave',n,x,FL
   { const y=FL[1]+1.78, L=[], T=[[1,1,1],[1.8,0.85,0.65],[0.9,1.4,0.9],[1.9,1.55,1]]; let i=0; [[6.35,7.05],[7.5,8.3]].forEach(([a,b])=>{ for(let x=a;x+0.17<=b;x+=0.176,i++) L.push(i%4===2?[x+0.11,y,7.1,Math.PI+0.1,1,0,0,T[i%4]]:[x+0.085,y+0.114,7.1,Math.PI,1,Math.PI/2,0,T[i%4]]); });
     SENDA_PROPS.instancias('nave','libros_pila',L,g).then(r=>{ if(r&&r.length) HBK.forEach(m=>m.visible=false); });
     P('libro_cuero',1,6.85,0.76,6.9,0.35); P('libro_cuero',1,6.87,0.815,6.92,-0.15); }
-  const sueltos=[['cofre_metal',0,30.6,0,4.85,0,1],['caja_metal',0,33.5,0,2.55,0.2,1],['caja_municion',0,33.5,0.6,2.55,0.6],['botiquin',0,12.44,1.4,5.2,-Math.PI/2],['caja_municion',1,17.4,0,2.6,0.3,1],
-   ['caja_metal',0,29.4,0,0.5,0,1],['caja_metal',0,29.4,0.6,0.5,0.4],['bidon_grande',0,29.5,0,6.8,0,1],['taza',0,4.6,0.95,3.6,0],
+  const sueltos=[['cofre_metal',0,30.6,0,4.85,0,1],['caja_metal',0,33.5,0,2.55,0.2,1],['caja_municion',0,33.5,0.56,2.55,0.6],['botiquin',0,12.44,1.4,5.2,-Math.PI/2],['caja_municion',1,17.4,0,2.6,0.3,1],
+   ['caja_metal',0,29.4,0,0.5,0,1],['caja_metal',0,29.4,0.6,0.5,0.4],['bidon_grande',0,29.5,0,6.8,0,1],['taza',0,2.66,0.94,0.38,0],
    ['emblema_teseo',1,0.12,2.1,3.65,Math.PI/2],['panel_mandos',1,0.6,1.07,3.65,Math.PI/2],['pantalla_navegacion',1,2.75,1.05,7.22,Math.PI],['pantalla_terminal',1,7.2,1.1,0.08,0]].map(a=>P(...a)); const wait=Promise.all(sueltos);
   // cabina de mando del catálogo: monitores en lugar de las cuatro cajas, asientos de piloto y copiloto, traspuestos con arnés (si no cargan, siguen los de antes)
   const swap=(old,list)=>Promise.all(list.map(a=>P(...a))).then(r=>{ if(r.every(Boolean)) old.forEach(m=>m.visible=false); });
@@ -1072,8 +1097,8 @@ function catNave(g){ const P=(n,l,x,y,z,ry,sol)=>SENDA_PROPS.poner('nave',n,x,FL
   // almohadas del catálogo en literas y cápsulas (si no cargan, siguen las de caja)
   ALMS.forEach(a=>P('almohada',a.l,a.x,a.y,a.z,Math.PI/2).then(o=>{ if(o) a.m.visible=false; }));
   // la mesa del comedor, con su vajilla: cada taza con su dueño
-  [['taza_teseo',0,2.0,0.78,3.0,0.4],['taza_hestia',0,3.6,0.78,4.3,2.6],['taza_desconchada',0,3.45,0.78,2.95,-0.7],['taza_lisa',0,2.15,0.78,4.25,1.9],['plato_nave',0,2.45,0.78,4.2,0],['plato_nave',0,3.2,0.78,3.05,0],
-   ['jarra_metal',0,2.85,0.78,3.6,0],['termo',0,3.1,0.78,3.8,0],['vaso',0,2.55,0.78,3.35,0],['cubiertos',0,2.75,0.78,4.2,0]].forEach(a=>P(...a));
+  { const mesa=SENDA_PROPS.tablero(g,1.6,2.7,4.0,4.6,FL[0]+0.78); /* puestas sobre el tablero, no con coordenadas sueltas: SENDA_PROPS.apoyar */
+    SENDA_PROPS.apoyar(mesa,[{n:'taza_teseo',u:-0.71,v:-0.74,ry:0.4},{n:'taza_hestia',u:0.71,v:0.74,ry:2.6},{n:'taza_desconchada',u:0.58,v:-0.80,ry:-0.7},{n:'taza_lisa',u:-0.58,v:0.68,ry:1.9},{n:'plato_nave',u:-0.33,v:0.67},{n:'plato_nave',u:0.37,v:-0.73},{n:'jarra_metal',u:0.04,v:-0.06},{n:'termo',u:0.26,v:0.17},{n:'vaso',u:-0.22,v:-0.33},{n:'cubiertos',u:-0.05,v:0.65}]); }
   swap(MANDO.pil,[['asiento_piloto',1,2.0,0,2.6,-Math.PI/2],['asiento_piloto',1,2.0,0,4.7,-Math.PI/2]]);
   const sa=swap(MANDO.aux,[['asiento_auxiliar',1,3.1,0,2.0,-Math.PI/2],['asiento_auxiliar',1,3.1,0,5.3,-Math.PI/2]]);
   Promise.all([wait,sa,mon]).then(()=>PANT.vestir(g)); } // los cuatro monitores del mando también llevan pantalla viva
@@ -1291,7 +1316,8 @@ window.ship={ren,scene,cam,ROOMS,FL,free,doorObjs,lights,inStair,MECHEYE,M,camar
 window.SENDA={particulas:()=>({polvo:{color:0xffe0b0},vapor:[[31.2,0.05,1.6],[33.4,0.05,6.6]],chispas:[[15.5,3.95,6.6]]}),estetica:()=>({ // el Teseo: luz ámbar cálida de nave habitada (sin gramática canónica todavía; suposición)
   entorno:{base:0x14100c,mate:0.2,brillante:1.0,paneles:[[0xffb060,2.0,0,7,0,10,3],[0xfff0d8,1.4,-8,3,0,3,2],[0x4fc8d8,1.0,8,2,4,2,1]]},
   brillo:{fuerza:0.6,radio:0.4,umbral:0.85,gamma:false} }),
-  audio:()=>({AC,master}),audioInit:()=>audioInit(),ren:()=>ren,scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>EXT,FLY:()=>FLY,TURM:()=>TURM}; // para perf.js (calidad, distancia de dibujo y caché)
+  audio:()=>({AC,master}),audioInit:()=>audioInit(),ren:()=>ren,scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>EXT,FLY:()=>FLY,TURM:()=>TURM,
+  fusion:{celda:16},keep:()=>[...doorObjs.map(d=>d.leaf),...hover,...spinners,...camObjs,...camScr.flatMap(e=>e&&e.sc?[e.sc,e.lb]:[e]),MECHEYE&&MECHEYE.parent,TUR&&TUR.H,TUR&&TUR.G,TUR&&TUR.beam,...HBK,...ALMS.map(a=>a.m),...MANDO.crt,...MANDO.pil,...MANDO.aux].filter(Boolean)}; /* perf.js funde lo estático por celdas; esto se mueve, cambia, se usa o lo sustituye el catálogo (catNave) y no se toca */ // para perf.js (calidad, distancia de dibujo y caché)
 }
 </script>
 
