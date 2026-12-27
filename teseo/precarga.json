@@ -32,6 +32,7 @@
 "modelos/nave_canonera.glb",
 "modelos/nave_corbeta.glb",
 "img/runas_senda.png",
+"img/tex/concrete_wall_008_diff.jpg",
 "img/tex/campo_diff.jpg",
 "img/tex/cesped_diff.jpg",
 "img/oasis/torre_familia.jpg",
@@ -39,7 +40,8 @@
 "img/oasis/federales_isthar_miguel.jpg",
 "img/oasis/kais_camilla.jpg",
 "img/tex/brown_planks_09_diff.jpg",
-"img/tex/brown_planks_09_nor.jpg"
+"img/tex/brown_planks_09_nor.jpg",
+"img/tex/concrete_wall_008_nor.jpg"
 ],
 "contenedores.html": [
 "props/nave.glb",
