@@ -66,9 +66,17 @@
   function mundo(cfg){ const Y0=cfg.suelo||0; /* altura del suelo (p. ej. la planta baja de la mansión) */ const P=cfg.pois.map((p,i)=>Object.assign({id:p.id||('p'+i),occ:null},p)), N=cfg.nodos.map(([x,z])=>({x,z})), OB=cfg.obst||[], gente=[];
     const libre=(ax,az,bx,bz)=>{ const L=Math.hypot(bx-ax,bz-az), n=Math.max(2,Math.ceil(L/0.25)); for(let i=1;i<n;i++){ const x=ax+(bx-ax)*i/n, z=az+(bz-az)*i/n; if(OB.some(([a,b,c,d])=>x>a-0.28&&x<c+0.28&&z>b-0.28&&z<d+0.28)) return false; } return true; };
     const ME=cfg.maxArista||1e9; N.forEach((a,i)=>{ a.v=[]; N.forEach((b,j)=>{ if(i!==j&&Math.hypot(a.x-b.x,a.z-b.z)<ME&&libre(a.x,a.z,b.x,b.z)) a.v.push(j); }); });
-    function ruta(ax,az,bx,bz){ if(libre(ax,az,bx,bz)) return [[bx,bz]]; const near=(x,z)=>N.map((n,i)=>i).filter(i=>Math.hypot(N[i].x-x,N[i].z-z)<ME), s=near(ax,az).filter(i=>libre(ax,az,N[i].x,N[i].z)), e=new Set(near(bx,bz).filter(i=>libre(N[i].x,N[i].z,bx,bz)));
+    /* colisiones/<página>.json (colision.js): lo que la escena no declaró. Un tramo que lo toca cuesta más y, si no hay otro, se rodea; a menos de 0,9 m del origen y del destino se admite (la barra, la silla) */
+    const lejos=(x,z,E)=>E.every(e=>Math.hypot(x-e[0],z-e[1])>0.9);
+    const toca=(ax,az,bx,bz,E)=>{ const C=window.SENDA_COL; if(!C||!C.cajas.length) return -1; const L=Math.hypot(bx-ax,bz-az), n=Math.max(1,Math.ceil(L/0.2)); for(let i=0;i<=n;i++){ const x=ax+(bx-ax)*i/n, z=az+(bz-az)*i/n; if(C.dentro(x,z,Y0+(cfg.sueloEn?cfg.sueloEn(x,z):0))&&(!E||lejos(x,z,E))) return i/n; } return -1; };
+    let nCol=-1; function pesos(){ const C=window.SENDA_COL, k=C?C.cajas.length:0; if(k===nCol) return; nCol=k; N.forEach(a=>{ a.c=a.v.map(j=>toca(a.x,a.z,N[j].x,N[j].z)<0?1:4); }); }
+    function rodeo(a,b,E,n){ const h=toca(a[0],a[1],b[0],b[1],E); if(h<0||n>4) return [b]; const L=Math.hypot(b[0]-a[0],b[1]-a[1])||1, ux=(b[0]-a[0])/L, uz=(b[1]-a[1])/L; let alt=null;
+      for(const av of [0.3,1,-0.5]) for(const s of [0.6,1,1.5,2.2,3]) for(const l of [1,-1]){ const d=Math.min(L,Math.max(0,h*L+av)), w=[a[0]+ux*d-uz*s*l,a[1]+uz*d+ux*s*l]; if(!libre(a[0],a[1],w[0],w[1])||toca(a[0],a[1],w[0],w[1],E)>=0||!libre(w[0],w[1],b[0],b[1])) continue; if(toca(w[0],w[1],b[0],b[1],E)<0) return [w,b]; if(!alt) alt=w; }
+      return alt?[alt,...rodeo(alt,b,E,n+1)]:[b]; }
+    function ruta(ax,az,bx,bz){ const E=[[ax,az],[bx,bz]]; pesos(); if(libre(ax,az,bx,bz)&&toca(ax,az,bx,bz,E)<0) return [[bx,bz]]; let q=[ax,az]; return base(ax,az,bx,bz).reduce((o,p)=>{ o.push(...rodeo(q,p,E,0)); q=p; return o; },[]); }
+    function base(ax,az,bx,bz){ if(libre(ax,az,bx,bz)) return [[bx,bz]]; const near=(x,z)=>N.map((n,i)=>i).filter(i=>Math.hypot(N[i].x-x,N[i].z-z)<ME), s=near(ax,az).filter(i=>libre(ax,az,N[i].x,N[i].z)), e=new Set(near(bx,bz).filter(i=>libre(N[i].x,N[i].z,bx,bz)));
       const d=N.map(()=>1e9), pr=N.map(()=>-1), Q=[]; s.forEach(i=>{ d[i]=Math.hypot(N[i].x-ax,N[i].z-az); Q.push(i); });
-      while(Q.length){ Q.sort((a,b)=>d[a]-d[b]); const u=Q.shift(); for(const v of N[u].v){ const nd=d[u]+Math.hypot(N[v].x-N[u].x,N[v].z-N[u].z); if(nd<d[v]){ d[v]=nd; pr[v]=u; Q.push(v); } } }
+      while(Q.length){ Q.sort((a,b)=>d[a]-d[b]); const u=Q.shift(); for(let k=0;k<N[u].v.length;k++){ const v=N[u].v[k], nd=d[u]+Math.hypot(N[v].x-N[u].x,N[v].z-N[u].z)*(N[u].c?N[u].c[k]:1); if(nd<d[v]){ d[v]=nd; pr[v]=u; Q.push(v); } } }
       let best=-1, bd=1e9; e.forEach(i=>{ const t=d[i]+Math.hypot(bx-N[i].x,bz-N[i].z); if(t<bd){ bd=t; best=i; } }); if(best<0) return [[bx,bz]];
       const out=[[bx,bz]]; for(let i=best;i>=0;i=pr[i]) out.unshift([N[i].x,N[i].z]); return out; }
     const camarero=()=>gente.find(p=>p.rol==='camarero'&&p.g.visible);
