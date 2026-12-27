@@ -186,7 +186,7 @@ const R2=(x,z,tx,tz)=>Math.atan2(-(tx-x),-(tz-z));
 [[0.6,7.8,0.6],[XS1-0.8,6.2,-1.2],[XS1-0.8,22.8,-2.4],[1.2,22.4,2.4]].forEach(([x,z,ry])=>persona('modelos/soldado_prueba.glb',1.85,x,z,ry,'Idle_Loop',GUARD));
 [[20,21.6,Math.PI],[23.6,18.2,-2.2]].forEach(([x,z,ry])=>persona('modelos/soldado_prueba.glb',1.85,x,z,ry,'Idle_FoldArms_Loop',FEDG));
 addEventListener('load',()=>{ if(!window.SENDA_MODELO) return; SENDA_MODELO.biblioteca('modelos/anim_teseo.glb'); GENTE.forEach(p=>p.pob&&window.SENDA_POBLACION?SENDA_POBLACION.vestir(p.g,'palacio.gala',p.pob.i,'gala',{sexo:p.pob.sexo,anim:p.an||undefined,extra:p.pob.extra}):p.url&&SENDA_MODELO.poner(p.url,[p.g],{altura:p.alt,anim:'idle',ms:30000}).then(ok=>{ if(!ok) return; if(p.tinte) SENDA_MODELO.tinte(p.g,p.tinte); setTimeout(()=>SENDA_MODELO.anim(p.g,p.an),400+Math.random()*1500); }));
-  if(window.SENDA_POBLACION) window.__CORROS=SENDA_POBLACION.corros(GENTE.filter(p=>p.pob).map(p=>p.g),{semilla:14}); });
+  if(window.SENDA_POBLACION) window.__CORROS=SENDA_POBLACION.corros(GENTE.filter(p=>p.pob).map(p=>p.g),{semilla:14}); if(window.__CORROS&&window.SENDA_CHARLAS) window.__CHARLA=SENDA_CHARLAS.corros(__CORROS,'gala'); });
 // ===== zonas =====
 const ZONES=[['El vestíbulo',5,0,27,5,0,'El paso público de la gala; la escalera S1 sube a la balconada'],['El salón de gala',0,5,27,24,0,'Doble altura, luz cálida, el ventanal y Oasis a varios cientos de metros por debajo'],['El paso de servicio',27,5,32.6,24,0,'Pasillo estrecho, aire metálico, cámaras con forma de ojo'],['El apoyo técnico',32.8,13,40,24,0,''],['La escalera de servicio',32.8,0,40,13,0,'S2 sube a la custodia. Los ascensores, con luces de alarma, mejor no'],
   ['La balconada',5,0,19,5,1,'Sobre el salón: desde aquí se ve toda la gala'],['Los aseos',19,0,27,5,1,'Perfume floral caro intentando tapar lo obvio'],['El control',27,0,40,6,1,''],['La custodia',27,6,40,24,1,'Sin muros: campos de fuerza azules en el marco de cada celda'],['La escalera pública',0,0,5,5,1,'']];
@@ -336,12 +336,11 @@ window.SENDA_CAPITULOS=window.SENDA_REGISTRO?SENDA_REGISTRO.capitulos:[]; /* cap
       cap14_la_proclama:{corte:9,exterior:1,cams:[[[60,10,70],[20,4,20]],[[-30,8,56],[14,4,24]],[[13.5,3,46],[13.5,2,26]]]}
     };
     const GUARD={uniforme:0x22252b,blindaje:0x30343b,mecanica:0x15171a,correaje:0x9e8055,ojos:{color:0x9fd8ff,emissive:0x5aa0ff}}, SOLD=['modelos/soldado_prueba.glb',1.85,{tinte:GUARD}];
-    const PRES={piel:0xc8a888,ropa:0x5a5e60,ropa2:0x46494c,pelo:0x2a2420,calzado:0x222222}, RES={piel:0xb89070,ropa:0x3a4a2c,ropa2:0x2a2a22,pelo:0x101010,calzado:0x1a1a1a};
     let FASE=-1;
     const S=SENDA_ESCENA_CAP({ids:/^cap14_/,scene,cam,PRE,suelo:(x,z)=>(x>=1&&x<=5&&z>=1.2&&z<=5)?H1*(5-z)/3.8:0,
       figs:{hacedor:['modelos/hacedor_oasis.glb',1.87,{cojea:true,ocultar:['katana_oculta']}],nadine:['modelos/nadine.glb',1.724,{ocultar:['arma']}],miguel_jr:['modelos/miguel_jr.glb',1.79],luis:['modelos/robogato.glb',1.15],
-        guardia:SOLD,guardia2:SOLD,guardia3:SOLD,guardia4:SOLD,prisionero:['modelos/civil_hombre_1.glb',1.8,{tinte:PRES}],prisionero2:['modelos/civil_mujer_1.glb',1.64,{tinte:PRES}],prisionero3:['modelos/civil_hombre_2.glb',1.76,{tinte:PRES}],
-        resistente:['modelos/civil_hombre_2.glb',1.76,{tinte:RES}],resistente2:['modelos/civil_mujer_2.glb',1.66,{tinte:RES}]},
+        guardia:SOLD,guardia2:SOLD,guardia3:SOLD,guardia4:SOLD,prisionero:SENDA_POBLACION.reparto('prisionero'),prisionero2:SENDA_POBLACION.reparto('prisionero2'),prisionero3:SENDA_POBLACION.reparto('prisionero3'),
+        resistente:SENDA_POBLACION.reparto('resistente'),resistente2:SENDA_POBLACION.reparto('resistente2')},
       jugar:p=>{ PL.setP({px:p.jug[0],pz:p.jug[1],py:p.jug[3]||0,yaw:p.jug[2],pitch:-0.05}); },
       otraPagina:tr=>/^cap14_/.test(tr.id)?((tr.lugar&&tr.lugar.recorrido)==='finca'?'finca.html':null):undefined,
       extra:{preparar(p){ G.visible=true; p._e={}; FASE=-1; const F=S.FIGS;
@@ -399,7 +398,7 @@ window.SENDA_CAPITULOS=window.SENDA_REGISTRO?SENDA_REGISTRO.capitulos:[]; /* cap
       if(ph!==FASE){ FASE=ph; }
       cam.position.set(c[1][0],c[1][1],c[1][2]); const L=c[2]?new V(...c[2]):(ph===8?BK.position.clone():TES.position.clone()); cam.lookAt(L); }
     window.SENDA_ESCENA14=S; };
-  const esp=setInterval(()=>{ if(!window.SENDA_ESCENA_CAP||!window.SENDA||!SENDA.palacio) return; clearInterval(esp); try{ montar(); }catch(e){ console.error("escena_cap",e); } },40);
+  const esp=setInterval(()=>{ if(!window.SENDA_ESCENA_CAP||!window.SENDA_POBLACION||!window.SENDA||!SENDA.palacio) return; clearInterval(esp); try{ montar(); }catch(e){ console.error("escena_cap",e); } },40);
 }
 
 }
@@ -410,7 +409,7 @@ addEventListener('load',()=>{ const m=/^#cap(\d+)$/.exec(location.hash), c=m&&SE
 <script src="sfx.js"></script>
 <script src="estetica.js"></script>
 <script src="modelos.js"></script>
-<script src="poblacion.js"></script>
+<script src="poblacion.js"></script><script src="charlas.js"></script>
 <script src="props.js"></script><script>if(window.SENDA_PROPS) SENDA_PROPS.compacto=true;</script>
 <script src="perf.js"></script>
 <script src="reglas/reglas.js"></script>

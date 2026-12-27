@@ -57,7 +57,7 @@ button:focus-visible{outline:3px solid #6fd3ff;outline-offset:2px}
 <script src="registro.js"></script>
 <script src="carga.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="vida.js"></script>
+<script src="vida.js"></script><script src="poblacion.js"></script>
 <script>
 {
 // ===== base =====
@@ -1013,16 +1013,15 @@ const CAP5=(()=>{ const G=new THREE.Group(); scene.add(G); const dk=cm(0x2a2218)
         cap13_el_casco_de_piloto:{cams:[[[75.4,1.3,16.4],[78.6,0.9,13.2]],[[80.6,1.2,15.6],[77.4,1.1,14.4]],[[77.2,1.2,11.6],[76.4,1.0,15.0]]],f:{miguel_jr:{de:[78.8,13.0],ry:R(78.8,13,76,15.2),an:'Sitting_Talking_Loop'},isthar:{de:[77.2,16.6],ry:R(77.2,16.6,76.2,15.2),an:'Idle_Talking_Loop'},hacedor:{de:[76,15.2],ry:R(76,15.2,78.8,13),an:'Sitting_Idle_Loop'}}},
         cap13_comandante:{cams:[[[74.2,1.6,17.6],[80.4,1.5,12.4]],[[78.6,1.6,18.6],[77.4,1.5,15.4]],[[80.2,1.5,15.2],[76.4,1.3,15.6]]],f:{totovia:{de:[85,9.6],a:[78.6,15.6],dur:0.25,an:'Idle_Talking_Loop'},hacedor:{de:[76.4,15.6],ry:R(76.4,15.6,78.6,15.6),an:'Idle_Loop'},miguel_jr:{de:[78.8,13.0],ry:R(78.8,13,78.6,15.6),an:'Sitting_Idle_Loop'},isthar:{de:[76.8,17.2],ry:R(76.8,17.2,78.6,15.6),an:'Idle_Loop'}}},
         cap13_la_nave_militar:{nave:1,corte:8,cams:[[[73.6,1.5,16.2],[75,4,25]],[[71.4,1.6,21.4],[75,1.8,24.6]],[[78.6,1.4,20.6],[74.6,1.4,23.4]]],f:{totovia:{de:[76.6,17.4],a:[75,23.8],dur:0.6,tras:0.3,an:'Idle_Loop'},sara:{de:[75.4,25.4],a:[74.2,22.8],tras:0.42,dur:0.12,an:'Idle_Loop'},samuel:{de:[74.6,25.4],a:[75.8,22.6],tras:0.42,dur:0.12,an:'Idle_Loop'},hacedor:{de:[72.8,16.6],ry:R(72.8,16.6,75,24),an:'Crouch_Idle_Loop'},isthar:{de:[71.8,16.2],ry:R(71.8,16.2,75,24),an:'Crouch_Idle_Loop'}}},
-        cap13_escondidos:{noche:1,fuego:0.4,jug:[74.6,18.4,R(74.6,18.4,69,14.4)+Math.PI],f:{nadine:{de:[76.8,14.4],ry:R(76.8,14.4,75.6,15.4),an:'Sitting_Idle_Loop'},luis:{de:[71.6,16.2],ry:R(71.6,16.2,68.6,14.2),an:'idle'},kais:{de:[73.2,15.8],ry:R(73.2,15.8,74.6,18.4),an:'idle'},miguel_jr:{de:[78.8,13.0],ry:R(78.8,13,75.6,15.4),an:'Sitting_Idle_Loop'}}},
+        cap13_escondidos:{noche:1,fuego:0.4,jug:[74.6,18.4,R(74.6,18.4,69,14.4)],f:{nadine:{de:[76.8,14.4],ry:R(76.8,14.4,75.6,15.4),an:'Sitting_Idle_Loop'},luis:{de:[71.6,16.2],ry:R(71.6,16.2,68.6,14.2),an:'idle'},kais:{de:[73.2,15.8],ry:R(73.2,15.8,74.6,18.4),an:'idle'},miguel_jr:{de:[78.8,13.0],ry:R(78.8,13,75.6,15.4),an:'Sitting_Idle_Loop'}}},
         cap13_el_mensaje:{cams:[[[73.4,1.5,18.4],[72.4,0.9,15.6]],[[70.2,1.3,17.8],[73.2,1.3,16.2]],[[74.6,1.3,14.2],[72.2,1.1,16.6]]],f:{luis:{de:[72.4,15.8],ry:R(72.4,15.8,73.6,17),an:'idle'},hacedor:{de:[73.6,17.0],ry:R(73.6,17,72.4,15.8),an:'Idle_Loop'},nadine:{de:[71.2,17.2],ry:R(71.2,17.2,72.4,15.8),an:'Idle_FoldArms_Loop'},isthar:{de:[74.6,16.0],ry:R(74.6,16,72.4,15.8),an:'Idle_Loop'}}},
         cap13_no_es_venganza:{cams:[[[76.8,1.6,19.6],[74.4,1.3,16.4]],[[71.6,1.5,18.4],[74.4,1.4,16.6]],[[75.6,1.5,13.6],[74.2,1.4,17.2]]],f:{hacedor:{de:[74.4,16.6],ry:R(74.4,16.6,75.6,18.2),an:'Idle_Talking_Loop'},miguel_jr:{de:[75.8,18.2],ry:R(75.8,18.2,74.4,16.6),an:'Idle_Talking_Loop'},isthar:{de:[73,18],ry:R(73,18,74.4,16.6),an:'Idle_Loop'},nadine:{de:[76.2,16.2],ry:R(76.2,16.2,74.4,16.6),an:'Idle_FoldArms_Loop'},luis:{de:[73.2,15.8],ry:R(73.2,15.8,74.4,16.6),an:'idle'}}},
-        cap13_fantasmas:{jug:[73.8,18.6,R(73.8,18.6,69,14.4)+Math.PI],f:{miguel_jr:{de:[71.6,15.2],ry:R(71.6,15.2,69.2,14.4),an:'Fixing_Kneeling'},luis:{de:[73.4,15.6],ry:R(73.4,15.6,72,17),an:'idle'}}},
+        cap13_fantasmas:{jug:[73.8,18.6,R(73.8,18.6,69,14.4)],f:{miguel_jr:{de:[71.6,15.2],ry:R(71.6,15.2,69.2,14.4),an:'Fixing_Kneeling'},luis:{de:[73.4,15.6],ry:R(73.4,15.6,72,17),an:'idle'}}},
         cap13_la_hoguera:{noche:1,fuego:1,cams:[[[73.2,1.2,17.8],[75.6,0.6,15.4]],[[78.2,1.1,17.4],[75.6,0.7,15.4]],[[75.6,1.6,12.2],[75.6,0.6,15.6]]],f:{isthar:{de:[74.2,16.6],ry:R(74.2,16.6,75.6,15.4),an:'Sitting_Talking_Loop'},miguel_jr:{de:[77,16.6],ry:R(77,16.6,75.6,15.4),an:'Sitting_Talking_Loop'},hacedor:{de:[75.6,17.2],ry:R(75.6,17.2,75.6,15.4),an:'Sitting_Idle_Loop'},nadine:{de:[77.2,14.4],ry:R(77.2,14.4,75.6,15.4),an:'Sitting_Idle_Loop'},luis:{de:[74,14.2],ry:R(74,14.2,75.6,15.4),an:'idle'},kais:{de:[75.6,13.6],ry:R(75.6,13.6,75.6,15.4),an:'idle'}}}
       };
-      const FED={piel:0xd8b898,ropa:0x1e2a44,ropa2:0x18223a,pelo:0x6a4a2a,calzado:0x111111};
       const S=SENDA_ESCENA_CAP({ids:/^cap13_/,scene,cam,PRE,suelo:(x,z)=>groundY(x,z),
         figs:{hacedor:['modelos/hacedor_oasis.glb',1.87,{cojea:true,ocultar:['katana_oculta']}],luis:['modelos/robogato.glb',1.15],kais:['modelos/kais.glb',1.38,{ojos:true}],miguel_jr:['modelos/miguel_jr.glb',1.79],isthar:['modelos/isthar.glb',1.67],nadine:['modelos/nadine.glb',1.724,{ocultar:['arma']}],totovia:['modelos/totovia.glb',1.8,{tinte:{tunica:0x1e2a44,bordado:0xc8a050,calzas:0x18223a,botas:0x111111,faja:0x2a3550}}],
-          sara:['modelos/civil_mujer_2.glb',1.66,{tinte:FED}],samuel:['modelos/civil_hombre_2.glb',1.76,{tinte:FED}]},
+          sara:SENDA_POBLACION.reparto('sara',{uniforme:1}),samuel:SENDA_POBLACION.reparto('samuel',{uniforme:1})},
         jugar:p=>{ px=p.jug[0]; pz=p.jug[1]; py=groundY(px,pz); yaw=p.jug[2]; pitch=-0.05; },
         otraPagina:tr=>/^cap13_/.test(tr.id)?((tr.lugar&&tr.lugar.recorrido)==='torre'?'torre.html':null):undefined,
         extra:{preparar(p){ dobles(true); G.visible=true; NAVE.visible=!!p.nave; p._e={}; FUEGO.visible=p.fuego!=null; FUEGO.userData.luz.intensity=0; if(typeof noche7==='function') noche7(!!p.noche);
@@ -1127,7 +1126,7 @@ const CAP5=(()=>{ const G=new THREE.Group(); scene.add(G); const dk=cm(0x2a2218)
       const FEDT={uniforme:0x1e2a44,blindaje:0x253745,mecanica:0x141a24,correaje:0xc8a050,ojos:{color:0xffd080,emissive:0xffa020}}, SF=['modelos/soldado_prueba.glb',1.85,{tinte:FEDT}];
       const S=SENDA_ESCENA_CAP({ids:/^cap14_/,scene,cam,PRE,suelo:sueloN,
         figs:{hacedor:['modelos/hacedor_oasis.glb',1.87,{cojea:true,ocultar:['katana_oculta']}],nadine:['modelos/nadine.glb',1.724,{ocultar:['arma']}],isthar:['modelos/isthar.glb',1.67],luis:['modelos/robogato.glb',1.15],miguel_jr:['modelos/miguel_jr.glb',1.79],
-          totovia:['modelos/totovia.glb',1.8,{tinte:{tunica:0x1e2a44,bordado:0xc8a050,calzas:0x18223a,botas:0x111111,faja:0x2a3550}}],oficial:['modelos/civil_hombre_2.glb',1.76,{tinte:{piel:0xd8b898,ropa:0x1e2a44,ropa2:0x18223a,pelo:0x3a2a1a,calzado:0x111111}}],fed1:SF,fed2:SF,fed3:SF,fed4:SF,fed5:SF,fed6:SF},
+          totovia:['modelos/totovia.glb',1.8,{tinte:{tunica:0x1e2a44,bordado:0xc8a050,calzas:0x18223a,botas:0x111111,faja:0x2a3550}}],oficial:SENDA_POBLACION.reparto('oficial'),fed1:SF,fed2:SF,fed3:SF,fed4:SF,fed5:SF,fed6:SF},
         jugar:p=>{ px=p.jug[0]; pz=p.jug[1]; py=0; yaw=p.jug[2]; pitch=-0.05; },
         otraPagina:tr=>/^cap14_/.test(tr.id)?((tr.lugar&&tr.lugar.recorrido)==='palacio'?'palacio.html':null):undefined,
         extra:{preparar(p){ dobles(true); G.visible=true; p._e={}; cerrada=false; BAL.forEach(o=>o.visible=false); rampa(p.rampa||0); enChap(true); if(typeof noche7==='function') noche7(!!p.noche); LUZN.intensity=0.6;

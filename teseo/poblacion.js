@@ -3,7 +3,7 @@
    de modelos.js. Cada puesto sale de una semilla fija: la misma persona en el mismo sitio en cada visita, y personas distintas entre sí
    (figura, piel, pelo, ropa por ambiente, estatura y complexión dentro de lo humano, gesto y desfase de animación).
    No crea gente nueva en la lógica: solo viste y varía los puestos que la página ya decide.
-   Oficios (civil, puestero, tendero, obrero, tecnico, sanitario, policia): un oficio es una combinación de cuerpos posibles, accesorios y colores;
+   Oficios (civil, puestero, tendero, obrero, tecnico, sanitario, seguridad, policia): un oficio es una combinación de cuerpos posibles, accesorios y colores;
    sin oficio pedido, la calle reparte los suyos. Las mismas figuras (gente_*) sirven para todos.
    Uso: SENDA_POBLACION.cuerpo(semilla, i, ambiente, {oficio, sexo, sin:['mochila']}) → {cuerpo, alto, tinte, piezas, escala} para VIDA.persona
         SENDA_POBLACION.poblar({semilla:'palacio.gala', ambiente:'gala', puestos:[[x,z,ry,{sexo,anim,mira}],…], par:scene}) → [Group]
@@ -15,17 +15,29 @@
   const FIG={ h:[['gente_hombre_1',1.77,1,'chaqueta'],['gente_hombre_2',1.73,0,'abrigo'],['gente_hombre_3',1.75,0,'mono']], m:[['gente_mujer_1',1.66,1,'abrigo'],['gente_mujer_2',1.62,0,'chaqueta'],['gente_mujer_3',1.69,1,'mono']] };
   /* acc: probabilidad de cada pieza; una lista [a,b] elige como mucho una de las dos. tonos: colores propios del oficio (si faltan, los del ambiente) */
   const OFICIO={
-    civil:{ peso:0.66, prendas:['chaqueta','abrigo','chaqueta','abrigo','mono'], acc:[[['mochila','bandolera'],0.42],['bufanda',0.22],['gorra',0.16],['gafas',0.08],['mascarilla',0.06]] },
-    obrero:{ peso:0.15, prendas:['mono','mono','chaqueta'], acc:[[['casco','gorra'],0.85],['cinturon',0.9],['chaleco',0.5]], tonos:{ ropa:[0x6a7276,0x4c6076,0x80704f,0x62704f], acento:[0xb8722a,0xb09a32,0xa8492a] } },
-    tecnico:{ peso:0.12, prendas:['mono'], acc:[['cinturon',1],['gafas',0.5],['gorra',0.35]], tonos:{ ropa:[0x546a80,0x787f86,0x466070,0x7e7058], acento:[0x2e5a70,0x3a3f44,0x7a5a2a] } },
+    /* gestos: lo que hace a ratos quien está parado (null = reposo). Los usa vida.js */
+    civil:{ gestos:[null,null,'Idle_FoldArms_Loop','Idle_TalkingPhone_Loop'], peso:0.66, prendas:['chaqueta','abrigo','chaqueta','abrigo','mono'], acc:[[['mochila','bandolera'],0.42],['bufanda',0.22],['gorra',0.16],['gafas',0.08],['mascarilla',0.06]] },
+    obrero:{ gestos:[null,'Idle_FoldArms_Loop'], peso:0.15, prendas:['mono','mono','chaqueta'], acc:[[['casco','gorra'],0.85],['cinturon',0.9],['chaleco',0.5]], tonos:{ ropa:[0x6a7276,0x4c6076,0x80704f,0x62704f], acento:[0xb8722a,0xb09a32,0xa8492a] } },
+    tecnico:{ gestos:[null,'Idle_FoldArms_Loop','Idle_TalkingPhone_Loop'], peso:0.12, prendas:['mono'], acc:[['cinturon',1],['gafas',0.5],['gorra',0.35]], tonos:{ ropa:[0x546a80,0x787f86,0x466070,0x7e7058], acento:[0x2e5a70,0x3a3f44,0x7a5a2a] } },
     sanitario:{ peso:0.07, prendas:['abrigo'], acc:[['bandolera',0.8],['mascarilla',0.6]], tonos:{ ropa:[0xb8bdb8,0xa9b6b8,0xc2bcae], ropa2:[0x3a5a5c,0x2f4a58], acento:[0x2f7a74], camisa:[0x5f8f8c,0x7a9a98] } },
-    puestero:{ peso:0, prendas:['chaqueta','mono'], acc:[['delantal',0.8],['gorra',0.35],['bufanda',0.2]] },
-    tendero:{ peso:0, prendas:['chaqueta'], acc:[['delantal',1]] },
-    policia:{ peso:0, prendas:['chaqueta'], acc:[['gorra',1],['chaleco',1],['cinturon',1]], tonos:{ ropa:[0x1c2634], ropa2:[0x161c26], acento:[0x141b26], camisa:[0x3a4452], calzado:[0x0e0e10] } } };
+    puestero:{ gestos:['Interact','Interact',null,'Idle_FoldArms_Loop'], peso:0, prendas:['chaqueta','mono'], acc:[['delantal',0.8],['gorra',0.35],['bufanda',0.2]] },
+    tendero:{ gestos:['Interact',null,'Idle_FoldArms_Loop'], peso:0, prendas:['chaqueta'], acc:[['delantal',1]] },
+    seguridad:{ peso:0, prendas:['chaqueta'], acc:[['gafas',0.7],['cinturon',1]], gestos:['Idle_FoldArms_Loop','Idle_FoldArms_Loop',null], tonos:{ ropa:[0x17181b,0x1e2126,0x24201e], ropa2:[0x141518,0x1c1e22], camisa:[0x2a2c30], calzado:[0x0c0c0e], cuero:[0x15130f] } },
+    policia:{ peso:0, prendas:['chaqueta'], acc:[['gorra',1],['chaleco',1],['cinturon',1]], gestos:['Idle_FoldArms_Loop',null,null], tonos:{ ropa:[0x1c2634], ropa2:[0x161c26], acento:[0x141b26], camisa:[0x3a4452], calzado:[0x0e0e10] } } };
   /* figuras propias de un ambiente (JUEGO_QS/tools/build_gente.mjs): trajes y vestidos largos con anatomía corriente, no los civiles teñidos */
   const FIGA={ gala:{ h:[['gala_hombre_1',1.79],['gala_hombre_2',1.74]], m:[['gala_mujer_1',1.67],['gala_mujer_2',1.63]] } };
   const PIEL=[0xf3d6c0,0xe6c2a4,0xd8b090,0xc29070,0xa87454,0x8a5a3c,0x6a4028,0x4e2e1e];
   const PELO=[0x0e0c0a,0x1e1a16,0x2e2218,0x4a3020,0x6a4a2a,0x8a6a40,0xb89060,0xd0b080,0x8c8c8c,0xc8c8c8,0x4a1810];
+  const CANAS=[0x8c8c8c,0xc8c8c8,0xb4b0a8,0x6e6a66,0xe0dcd4], TENIDO=[0x1f5a68,0x6e2450,0x43286e,0x8e3426];
+  /* EDAD: joven, adulto o mayor. Sale de su propia semilla (no cambia quién es cada cual). El pelo cano, las entradas, la espalda algo vencida y el paso
+     más lento hacen la edad; los jóvenes llevan a veces el pelo teñido. En la gala no hay tintes. */
+  function edad(f,semilla,i,sexo,corto,o,gala){ const r=rng(semilla+'#edad'+i), u=r(), e=f.edad=o.edad||(u<0.3?'joven':u<0.75?'adulto':'mayor'), t=f.tinte, P=f.piezas, cub=P&&(P.acc.includes('gorra')||P.acc.includes('casco')), v=r(), w=r();
+    if(e==='mayor'){ t.pelo=de(r,CANAS); f.porte=0.09+w*0.13; f.estatura*=0.985; f.ritmo=0.72+w*0.12; }
+    else { if(CANAS.includes(t.pelo)) t.pelo=de(r,PELO.slice(0,8)); if(e==='joven'){ f.ritmo=1.08; if(!gala&&w<0.16) t.pelo=de(r,TENIDO); } }
+    if(!P) return f; /* pelo: h → 0/1 cortes, 2 entradas, 9 rapado; m → larga o moños, corta, corta + moño (2), corta + coleta (3) */
+    if(sexo==='h'){ if(cub) P.pelo=e==='mayor'?2:corto; else if(e==='mayor') P.pelo=v<0.5?2:v<0.68?9:corto; else if(e==='adulto'&&v<0.14) P.pelo=v<0.07?9:2; }
+    else { const largo=1-corto; if(cub) P.pelo=v<0.5?[corto,3]:corto; else if(e==='mayor') P.pelo=v<0.45?[corto,2]:v<0.8?corto:largo; else P.pelo=v<0.34?largo:v<0.56?corto:v<0.74?[corto,2]:[corto,3]; }
+    return f; }
   const AMB={
     gala:{ h:{ ropa:[0x14161c,0x14161c,0x101a2c,0x2c2e34,0x3a1420,0x23302c,0x4a4238], ropa2:null, calzado:[0x0a0a0a,0x111111,0x2a1a10], camisa:[0xeeeae0,0xeeeae0,0xd8dce4,0x1a1a1e], solapa:[0x08090c,0x0c0e14], corbata:[0x5a1420,0x14243e,0x8a6a2a,0x101010,0x3a4a3a] },
       m:{ ropa:[0x5a1a2a,0x10243e,0x14161c,0x1e4a42,0x4a2a56,0xb89a5a,0xc8b8a0,0x7c828e,0x2a5a78], ropa2:null, calzado:[0x0a0a0a,0x2a1a10,0x6a5a3a], solapa:[0x0c0c10,0x8a7038,0xa8a8b0], corbata:[0xd8b860,0xd8dce4] },
@@ -49,8 +61,8 @@
     r(); const TR=tono('ropa'), T2=tono('ropa2'), B=baraja(semilla,TR,sexo+(oficio||'')), ropa=TR[B[i%B.length]]; let ropa2=T2?de(r,T2):ropa; if(T2&&ropa2===ropa) ropa2=de(r,T2); /* sin ropa2: el traje entero del mismo paño */
     const mas={}; ['camisa','solapa','corbata','acento','cuero'].forEach(k=>{ const t=tono(k); if(t) mas[k]=de(r,t); });
     if(O){ const acc=[]; O.acc.forEach(([n,p])=>{ const u=r(), v=r(); if(u<p){ const k=Array.isArray(n)?n[v<0.5?0:1]:n; if(!(o.sin||[]).includes(k)) acc.push(k); } }); if(sexo==='h'&&r()<0.5) acc.push('barba'); piezas={acc,pelo:acc.includes('gorra')||acc.includes('casco')?corto:r()<0.6?0:1}; }
-    return { modelo:'modelos/'+mod+'.glb', altura:alt, estatura, complexion, anim:o.anim||de(r,A.anim), fase:r(), oficio, piezas,
-      tinte:Object.assign({ piel:de(r,PIEL), pelo:de(r,PELO), ropa, ropa2, calzado:de(r,tono('calzado')) },mas) }; }
+    return edad({ modelo:'modelos/'+mod+'.glb', altura:alt, estatura, complexion, anim:o.anim||de(r,A.anim), fase:r(), oficio, piezas,
+      tinte:Object.assign({ piel:de(r,PIEL), pelo:de(r,PELO), ropa, ropa2, calzado:de(r,tono('calzado')) },mas) },semilla,i,sexo,corto||0,o,!!FIGA[ambiente]); }
   // perfil: en dispositivos flojos o en calidad baja, los puestos marcados como extra no se visten (la escena sigue con los esenciales)
   const flojo=()=>{ let q=null; try{ q=localStorage.getItem('teseoCalidad'); }catch(e){} if(q) return q==='baja';
     return matchMedia('(pointer:coarse)').matches&&((navigator.deviceMemory||4)<=4||(navigator.hardwareConcurrency||4)<=4); };
@@ -58,12 +70,30 @@
   function vestir(g,semilla,i,ambiente,o){ o=o||{}; const f=ficha(semilla,i,ambiente,o); g.userData.poblacion=f;
     if(o.extra&&flojo()){ g.visible=false; return Promise.resolve(false); }
     const M=window.SENDA_MODELO; if(!M) return Promise.resolve(false);
-    return M.poner(f.modelo,[g],{altura:f.altura,anim:'idle',ms:o.ms||30000}).then(ok=>{ if(!ok) return false; M.tinte(g,f.tinte,{propio:true}); if(f.piezas&&M.piezas) M.piezas(g,f.piezas); if(M.unir) M.unir(g); if(g.userData.modelo) g.userData.modelo.mixer.timeScale=0.92+0.16*((f.fase*7.3)%1); /* ritmo propio: dos con el mismo gesto se separan enseguida */
+    return M.poner(f.modelo,[g],{altura:f.altura,anim:'idle',ms:o.ms||30000}).then(ok=>{ if(!ok) return false; M.tinte(g,f.tinte,{propio:true}); if(f.piezas&&M.piezas) M.piezas(g,f.piezas); if(M.unir) M.unir(g); if(f.porte) M.porte(g,f.porte); if(g.userData.modelo) g.userData.modelo.mixer.timeScale=(0.92+0.16*((f.fase*7.3)%1))*(f.edad==='mayor'?0.88:1); /* ritmo propio: dos con el mismo gesto se separan enseguida */
       g.scale.set(f.estatura*f.complexion,f.estatura,f.estatura*f.complexion); /* complexión: más o menos ancho, misma estatura */
       setTimeout(()=>M.anim(g,f.anim),200+f.fase*1800); if(o.mira&&M.mirar) M.mirar(g,o.mira,{max:0.8}); return true; }); }
+  /* REPARTO SECUNDARIO: gente con nombre o papel en los capítulos que no tiene modelo propio. Cada cual es la misma persona en todas las páginas; `uniforme`
+     le cambia la ropa, no la cara. Aspecto propuesto: el blog apenas los describe (Marcus lleva chaqueta; Sara y Samuel son hermanos). */
+  const FEDERAL={ropa:0x1e2a44,ropa2:0x18223a,calzado:0x111111,camisa:0x2a3550,solapa:0x10182a,acento:0x1a2540,cuero:0x15130f};
+  const REPARTO={
+    marcus:['gente_hombre_1',1.8,{pelo:1,acc:['cinturon']},{piel:0xb88a66,pelo:0x1e1a16,ropa:0x2f3238,ropa2:0x24262c,camisa:0x4a4e52,solapa:0x1a1b1e,calzado:0x1a1a1a,cuero:0x1c1814}],
+    sara:['gente_mujer_2',1.66,{pelo:1,acc:['cinturon']},{piel:0xd8b898,pelo:0x5a3a22,ropa:0x3c464e,ropa2:0x24303a,camisa:0x7c8a90,solapa:0x1e2226,calzado:0x1a1a1a,cuero:0x241c16}],
+    samuel:['gente_hombre_3',1.76,{pelo:1,acc:['cinturon','barba']},{piel:0xd8b898,pelo:0x5a3a22,ropa:0x4a4c42,ropa2:0x2e2f2c,camisa:0x6a6a60,solapa:0x22231f,calzado:0x1a1a1a,cuero:0x241c16}],
+    oficial:['gente_hombre_1',1.78,{pelo:1,acc:['gorra','cinturon']},{piel:0xd0a888,pelo:0x3a2a1a},1],
+    yara:['gente_mujer_1',1.68,{pelo:[1,3],acc:['cinturon']},{piel:0xc89a70,pelo:0x1a1410,ropa:0x33443a,ropa2:0x26282c,camisa:0x5a6258,solapa:0x1c1e1c,acento:0x7a4a2a,calzado:0x1a1a1a,cuero:0x2a221c}],
+    vendedor:['gente_hombre_2',1.75,{pelo:9,acc:['gafas','bandolera']},{piel:0xb89878,pelo:0x2a2420,ropa:0x4a3e34,ropa2:0x2a2a2c,camisa:0x5a5048,solapa:0x201c18,calzado:0x1a1612,cuero:0x2a221c}],
+    prisionero:['gente_hombre_3',1.77,{pelo:0,acc:['barba']},{piel:0xc8a888,pelo:0x2a2420,ropa:0x6a6e70,ropa2:0x50545a,camisa:0x7a7c7c,solapa:0x3a3c40,calzado:0x2a2a2a}],
+    prisionero2:['gente_mujer_3',1.67,{pelo:1,acc:[]},{piel:0xa87454,pelo:0x1a1410,ropa:0x6a6e70,ropa2:0x50545a,camisa:0x7a7c7c,solapa:0x3a3c40,calzado:0x2a2a2a}],
+    prisionero3:['gente_hombre_2',1.74,{pelo:2,acc:[]},{piel:0xd8b090,pelo:0x8c8c8c,ropa:0x5c5a50,ropa2:0x46494c,camisa:0x8a8880,solapa:0x2c2c2a,calzado:0x222222},0,0.14],
+    resistente:['gente_hombre_1',1.76,{pelo:0,acc:['bufanda','cinturon','barba']},{piel:0xa87454,pelo:0x0e0c0a,ropa:0x46553a,ropa2:0x2e2e26,camisa:0x5a5a50,solapa:0x1e201a,acento:0x7a3226,calzado:0x1a1a1a,cuero:0x2a221c}],
+    resistente2:['gente_mujer_2',1.64,{pelo:[0,3],acc:['mochila','mascarilla']},{piel:0xc29070,pelo:0x2e2218,ropa:0x4e4a38,ropa2:0x2e2e26,camisa:0x8a9488,solapa:0x1e201a,acento:0x5a5a3a,calzado:0x1a1a1a,cuero:0x2a221c}] };
+  /* reparto(nombre, {uniforme}) → [url, altura, {tinte, piezas, porte}], el formato de `figs` en escena_cap.js. ponerReparto(grupo, nombre, {anim}) lo monta suelto */
+  function reparto(n,o){ const [m,alt,piezas,tinte,uni,porte]=REPARTO[n]; return ['modelos/'+m+'.glb',alt,{tinte:Object.assign({},tinte,uni||(o&&o.uniforme)?FEDERAL:{}),piezas,porte}]; }
+  function ponerReparto(g,n,o){ const M=window.SENDA_MODELO, [u,alt,k]=reparto(n,o); if(!M) return Promise.resolve(false); return M.poner(u,[g],{altura:alt,anim:(o&&o.anim)||'idle'}).then(ok=>{ if(!ok) return false; M.tinte(g,k.tinte,{propio:true}); M.piezas(g,k.piezas); M.unir(g); if(k.porte) M.porte(g,k.porte); return true; }); }
   /* cuerpo(): la misma elección, en el formato de VIDA.persona. En calidad baja, nada: se quedan las figuras sencillas */
   function cuerpo(semilla,i,ambiente,o){ let baja=false; try{ baja=localStorage.getItem('teseoCalidad')==='baja'; }catch(e){} if(baja) return {}; const f=ficha(semilla,i,ambiente,o);
-    return {cuerpo:f.modelo,alto:f.altura,tinte:f.tinte,piezas:f.piezas,escala:[f.estatura*f.complexion,f.estatura],oficio:f.oficio}; }
+    return {cuerpo:f.modelo,alto:f.altura,tinte:f.tinte,piezas:f.piezas,escala:[f.estatura*f.complexion,f.estatura],oficio:f.oficio,edad:f.edad,porte:f.porte,ritmo:f.ritmo,gestos:(OFICIO[f.oficio]||{}).gestos}; }
   function poblar(cfg){ const par=cfg.par||(window.SENDA&&SENDA.scene&&SENDA.scene());
     return cfg.puestos.map((p,i)=>{ const [x,z,ry,o]=p, g=new THREE.Group(); g.position.set(x,(o&&o.y)||0,z); g.rotation.y=ry||0; par.add(g); vestir(g,cfg.semilla,i,cfg.ambiente,o); return g; }); }
   /* corros(figuras, {radio, semilla}): quienes están juntos conversan por turnos. Uno habla y reparte la mirada; los demás le miran y a veces asienten; quien
@@ -78,6 +108,7 @@
         if((k.t-=0.4)<=0||!c.includes(k.quien)){ let q; do{ q=c[(R()*c.length)|0]; }while(q===k.quien); k.quien=q; k.t=3.5+R()*5; k.a=null; c.forEach(g=>M.anim(g,g===q?'Idle_Talking_Loop':reposo(g))); }
         const otros=c.filter(g=>g!==k.quien); if(!k.a||!otros.includes(k.a)||R()<0.16) k.a=otros[(R()*otros.length)|0];
         c.forEach(g=>{ const cerca=Math.hypot(g.position.x-p.x,g.position.z-p.z)<1.8; ve(g,cerca?'cam':g===k.quien?k.a:k.quien); if(g!==k.quien){ if(g._si>0){ g._si-=0.4; if(g._si<=0) M.anim(g,reposo(g)); } else if(R()<0.025){ g._si=2.4; M.anim(g,'Yes'); } } }); }); };
-    return {grupos:G,paso,para:(id=>()=>clearInterval(id))(setInterval(paso,400))}; }
-  window.SENDA_POBLACION={corros,poblar,vestir,ficha,cuerpo,AMB,OFICIO};
+    const turno=(k,g,a,seg)=>{ if(k.quien!==g){ k.quien=g; k.c.forEach(q=>{ if(q.userData.modelo){ q._si=0; M.anim(q,q===g?'Idle_Talking_Loop':reposo(q)); } }); } k.a=a; k.t=seg; }; /* charlas.js fija quién habla */
+    return {grupos:G,paso,turno,para:(id=>()=>clearInterval(id))(setInterval(paso,400))}; }
+  window.SENDA_POBLACION={reparto,ponerReparto,corros,poblar,vestir,ficha,cuerpo,AMB,OFICIO};
 })();

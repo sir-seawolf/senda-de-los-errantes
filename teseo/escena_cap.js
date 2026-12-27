@@ -20,7 +20,7 @@
     const FIGS={};
     Object.entries(cfg.figs||{}).forEach(([k,[url,alt,o]])=>{ o=o||{}; const g=new T.Group(); g.visible=false; scene.add(g); g.userData.ok=false; g.userData.alt=alt; if(o.cojea) g.userData.cojea=true; FIGS[k]=g;
       const pon=(ms,otra)=>SENDA_MODELO.poner(url,[g],{altura:alt,anim:'idle',ms}).then(ok=>{ g.userData.ok=!!ok; if(!ok){ if(otra) setTimeout(()=>pon(90000,false),2000); return; } /* un reintento, con más margen, si la red va lenta */
-        (o.ocultar||[]).forEach(n=>{ const q=g.getObjectByName(n); if(q) q.visible=false; }); if(o.tinte&&SENDA_MODELO.tinte) SENDA_MODELO.tinte(g,o.tinte); if(o.ojos&&SENDA_MODELO.ojos) SENDA_MODELO.ojos(g,true); if(o.listo) o.listo(g); }); alCargar(()=>{ if(window.SENDA_MODELO) pon(30000,true); }); });
+        (o.ocultar||[]).forEach(n=>{ const q=g.getObjectByName(n); if(q) q.visible=false; }); if(o.tinte&&SENDA_MODELO.tinte) SENDA_MODELO.tinte(g,o.tinte,o.piezas?{propio:true}:undefined); /* piezas: figura de gente_* con sus accesorios y peinado, en una sola malla */ if(o.piezas){ SENDA_MODELO.piezas(g,o.piezas); SENDA_MODELO.unir(g); if(o.porte) SENDA_MODELO.porte(g,o.porte); } if(o.ojos&&SENDA_MODELO.ojos) SENDA_MODELO.ojos(g,true); if(o.listo) o.listo(g); }); alCargar(()=>{ if(window.SENDA_MODELO) pon(30000,true); }); });
     const an=(g,n,o)=>{ const d=g.userData.modelo; if(window.SENDA_MODELO&&d){ d.mixer.stopAllAction(); d.actual=null; SENDA_MODELO.anim(g,n,o); } };
     let P=null, camK=-1;
     function ponerCam(k,off){ const c=P.cams[k]; cam.position.set(c[0][0]+off[0],c[0][1],c[0][2]+off[1]); cam.lookAt(c[1][0]+off[0],c[1][1],c[1][2]+off[1]); }

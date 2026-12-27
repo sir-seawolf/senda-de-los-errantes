@@ -61,7 +61,7 @@ button:focus-visible{outline:3px solid #6fd3ff;outline-offset:2px}
 <script src="carga.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="luces.js"></script>
-<script src="vida.js"></script><script src="poblacion.js"></script>
+<script src="vida.js"></script><script src="poblacion.js"></script><script src="charlas.js"></script>
 <script>
 {
 // ===== base =====
@@ -721,6 +721,7 @@ addEventListener('load',()=>{ if(!window.SENDA_MODELO) return; SENDA_MODELO.pone
   pon('modelos/isthar.glb',[ISTHAR],{altura:1.67}).then(une); pon('modelos/robogato.glb',[LUIS,LUISU],{altura:1.15});
   pon('modelos/nadine.glb',[NAD2],{altura:1.724}).then(L=>{ if(!L) return; const a=NAD2.getObjectByName('arma'); if(a) a.visible=false; une(L); });
   M.biblioteca('modelos/anim_teseo.glb').then(()=>Promise.all([pon('modelos/soldado_prueba.glb',AGENTS,{altura:1.85}),pon('modelos/soldado_prueba.glb',[GUARD],{altura:1.85,anim:'Sitting_Idle_Loop',dy:-0.17,dz:0.1})])).then(R=>{ const L=R.filter(Boolean).flat(); L.forEach(g=>M.tinte(g,{uniforme:0x1c1e22,blindaje:0x26282c,ojos:{color:0xffb648,emissive:0xffa020}})); une(L); }); }); requestAnimationFrame(loop); if(window.llegada) llegada();
+if(window.SENDA_CHARLAS){ window.__CHARLA=SENDA_CHARLAS.vida(CALLE,'mercado',()=>({lluvia:rainM.visible})); window.__CHARLAB=SENDA_CHARLAS.vida(BARV,'bar'); }
 window.SENDA={reparto:{MIGUEL,ILLU,ISTHAR,LUIS,NAD2,KAISF,VAN,GUARD,MIGV,AGENTS},estetica:()=>({
   // Oasis (DLC Oasis §12–13): neón difuminado por niebla y lluvia fina; niveles bajos con niebla, humedad y generadores
   entorno:{base:0x0a0812,mate:0.25,brillante:1.4,paneles:[[0xff5ab4,3,-8,3,-6,6,1.2],[0x5fe0ff,3,8,4,5,5,1],[0xffb648,2.2,0,2,9,8,2],[0x6a4ac8,1.2,0,9,0,14,14],[0x7dff9a,1.5,-9,1.5,6,3,0.8]]},
@@ -732,12 +733,13 @@ window.SENDA={reparto:{MIGUEL,ILLU,ISTHAR,LUIS,NAD2,KAISF,VAN,GUARD,MIGV,AGENTS}
   ren:()=>ren,scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>false,keep:()=>[...NEON,...LAMPS,...YLIGHTS,...FLICKR,...(window.COLMADO?[COLMADO.tira]:[])],audio:()=>({AC,master}),audioInit:()=>audioInit()};
 { /* ===== capítulo 7 (Ruinas y sombras), el final en Oasis, la capital: llegada, el vendedor, el arresto de Miguel, la cafetería frente a la comisaría. Puesta en escena propuesta sobre la calle de los caps. 8-9 ===== */
   const fig=(url,alt,anim)=>{ const g=new THREE.Group(); g.visible=false; scene.add(g); g.userData.ok=false; g.userData.alt=alt; addEventListener('load',()=>{ if(window.SENDA_MODELO) SENDA_MODELO.poner(url,[g],{altura:alt,anim:anim||'idle'}).then(ok=>{ g.userData.ok=!!ok; }); }); return g; };
-  const HAC=fig('modelos/hacedor_oasis.glb',1.87), MJ=fig('modelos/miguel_jr.glb',1.79), IST=fig('modelos/isthar.glb',1.67), LUIS=fig('modelos/robogato.glb',1.15), VEN=fig('modelos/civil_hombre_2.glb',1.76), AGE=fig('modelos/soldado_prueba.glb',1.85); HAC.userData.cojea=true;
+  const HAC=fig('modelos/hacedor_oasis.glb',1.87), MJ=fig('modelos/miguel_jr.glb',1.79), IST=fig('modelos/isthar.glb',1.67), LUIS=fig('modelos/robogato.glb',1.15), VEN=new THREE.Group(), AGE=fig('modelos/soldado_prueba.glb',1.85); HAC.userData.cojea=true;
   addEventListener('load',()=>{ setTimeout(()=>{ if(AGE.userData.ok&&SENDA_MODELO.tinte) SENDA_MODELO.tinte(AGE,{uniforme:0x1c1e22,blindaje:0x26282c,ojos:{color:0xffb648,emissive:0xffa020}}); },4000); });
+  VEN.visible=false; VEN.userData.ok=false; VEN.userData.alt=1.75; scene.add(VEN); addEventListener('load',()=>{ if(window.SENDA_POBLACION) SENDA_POBLACION.ponerReparto(VEN,'vendedor').then(ok=>{ VEN.userData.ok=ok; }); });
   const FIGS={hacedor:HAC,miguel_jr:MJ,isthar:IST,luis:LUIS,vendedor:VEN,agente:AGE};
   addEventListener('load',()=>setTimeout(()=>['baston','katana_oculta'].forEach(k=>{ const o=HAC.getObjectByName(k); if(o) o.visible=false; }),4000)); /* sin bastón ni katana en la ciudad */
   const an=(g,n,o)=>{ const d=g.userData.modelo; if(window.SENDA_MODELO&&d){ d.mixer.stopAllAction(); d.actual=null; SENDA_MODELO.anim(g,n,o); } };
-  const COMI=new THREE.Group(); COMI.visible=false; scene.add(COMI); window.__COMI=COMI; { const t=document.createElement('canvas'); t.width=256; t.height=64; const g=t.getContext('2d'); g.fillStyle='#0a1830'; g.fillRect(0,0,256,64); g.fillStyle='#6fd3ff'; g.font='700 34px "Barlow Condensed",Inter,sans-serif'; g.textAlign='center'; g.fillText('COMISARÍA · DISTRITO 4',128,44);
+  const COMI=new THREE.Group(); COMI.visible=false; scene.add(COMI); window.__COMI=COMI; /* dos agentes de guardia a la puerta, solo en el cap. 7: en el 10 la salida tiene que estar libre */ const GUA=new THREE.Group(); COMI.add(GUA); COMI.userData.guardias=GUA; addEventListener('load',()=>{ if(window.SENDA_POBLACION) [[22.6,40.2,0.25,'h'],[25.5,40.1,-0.2,'m']].forEach(([x,z,ry,sexo],i)=>{ const g=new THREE.Group(); g.position.set(x,ACERA(x,z),z); g.rotation.y=ry; GUA.add(g); SENDA_POBLACION.vestir(g,'oasis.comisaria',i,'calle',{oficio:'policia',sexo,anim:i?'Idle_Loop':'Idle_FoldArms_Loop'}); }); }); { const t=document.createElement('canvas'); t.width=256; t.height=64; const g=t.getContext('2d'); g.fillStyle='#0a1830'; g.fillRect(0,0,256,64); g.fillStyle='#6fd3ff'; g.font='700 34px "Barlow Condensed",Inter,sans-serif'; g.textAlign='center'; g.fillText('COMISARÍA · DISTRITO 4',128,44);
     const m=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(t)}); m.toneMapped=false; const s=new THREE.Mesh(new THREE.PlaneGeometry(3.2,0.8),m); s.position.set(24,3.4,40.95); s.rotation.y=Math.PI; COMI.add(s); const l=new THREE.PointLight(0x6fd3ff,0.9,7,2); l.position.set(24,3,40.2); COMI.add(l);
     const fr=new THREE.MeshBasicMaterial({color:0x3a6aff}); fr.toneMapped=false; const b=new THREE.Mesh(new THREE.BoxGeometry(0.4,0.12,0.12),fr); b.position.set(24,2.7,40.9); COMI.add(b); COMI.userData.baliza=b; } /* propuesta: la comisaría de barrio, al otro lado de la calle del bar */
   const COM=new THREE.Mesh(new THREE.BoxGeometry(0.07,0.12,0.015),new THREE.MeshBasicMaterial({color:0x7fe3ff})); COM.visible=false; scene.add(COM); /* el comunicador */
@@ -753,7 +755,7 @@ window.SENDA={reparto:{MIGUEL,ILLU,ISTHAR,LUIS,NAD2,KAISF,VAN,GUARD,MIGV,AGENTS}
   window.SENDA_ESCENA={
     otraPagina(tr){ const r=tr.lugar&&tr.lugar.recorrido; return /^cap07_/.test(tr.id)&&r&&r!=='contenedores'?(r==='ruinas'?'ruinas.html':'finca.html'):null; },
     preparar(tr,cap,o){ let p=PRE[tr.id]; if(p&&o&&o.comoPelicula&&p.peli) p=p.peli; P=p; if(p) note.style.display='none'; Object.values(FIGS).forEach(g=>g.visible=false); COMI.visible=COM.visible=ESP.visible=false; if(!p) return;
-      COMI.visible=!!p.comi; ROOFED=false; UNDER=false;
+      COMI.visible=!!p.comi; COMI.userData.guardias.visible=true; ROOFED=false; UNDER=false;
       Object.entries(p.f||{}).forEach(([k,m])=>{ const g=FIGS[k]; g.visible=g.userData.ok; delete m._r; g.position.set(m.de[0],m.y!=null?m.y:ACERA(m.de[0],m.de[1]),m.de[1]); if(m.ry!=null) g.rotation.y=m.ry; if(!m.a||m.tras) an(g,m.an||'Idle_Loop'); });
       if(p.jug){ window.__peliCam=false; px=p.jug[0]; pz=p.jug[1]; yaw=p.jug[2]; pitch=-0.03; return; }
       window.__peliCam=true; cam.position.set(...p.cam); cam.lookAt(...p.mira); },
@@ -933,12 +935,12 @@ window.SENDA={reparto:{MIGUEL,ILLU,ISTHAR,LUIS,NAD2,KAISF,VAN,GUARD,MIGV,AGENTS}
     };
     SENDA_ESCENA_CAP({ids:/^cap10_/,scene,cam,PRE,suelo:(x,z)=>ACERA(x,z),
       figs:{hacedor:['modelos/hacedor_oasis.glb',1.87,{cojea:true,ocultar:['katana_oculta']}],nadine:['modelos/nadine.glb',1.724,{ocultar:['arma']}],crix:['modelos/crix.glb',1.78],miguel_jr:['modelos/miguel_jr.glb',1.79],isthar:['modelos/isthar.glb',1.67],luis:['modelos/robogato.glb',1.15],
-        yara:['modelos/civil_mujer_1.glb',1.68,{tinte:{piel:0xc89a70,ropa:0x2a3a2a,ropa2:0x1e1e24,pelo:0x1a1410,calzado:0x1a1a1a}}]},
+        yara:SENDA_POBLACION.reparto('yara')},
       jugar:p=>{ px=p.jug[0]; pz=p.jug[1]; yaw=p.jug[2]; pitch=-0.03; },
       otraPagina:tr=>/^cap10_/.test(tr.id)?((tr.lugar&&tr.lugar.recorrido)==='finca'?'finca.html':null):undefined,
       extra:{preparar(p){ note.style.display='none'; ROOFED=false; if(!doblesBar) doblesBar=[HACEDOR.visible,NADINE.visible]; HACEDOR.visible=false; NADINE.visible=false;
           if(C.APT){ C.APT.visible=!!p.apt; if(p.apt){ C.APT.userData.lamp.intensity=p.oscuro?0.35:1.2; C.APT.userData.lamp.color.set(0xffb070); } }
-          ROTA.visible=!!p.rota; MOTO.visible=!!p.moto; if(window.__COMI) __COMI.visible=!!p.comi; },
+          ROTA.visible=!!p.rota; MOTO.visible=!!p.moto; if(window.__COMI){ __COMI.visible=!!p.comi; __COMI.userData.guardias.visible=false; } },
         tick(p,dt,t){ if(p.comi&&window.__COMI) __COMI.userData.baliza.material.color.setHex(Math.sin(t*6)>0?0x3a6aff:0xff3a4a); },
         limpiar(){ if(doblesBar){ HACEDOR.visible=doblesBar[0]; NADINE.visible=doblesBar[1]; doblesBar=null; } if(C.APT) C.APT.visible=false; ROTA.visible=MOTO.visible=false; if(window.__COMI) __COMI.visible=false; }},
       alTerminar:c=>{ if(c&&c.capitulo===10&&window.SENDA_AVENTURA){ SENDA_AVENTURA.aviso('Las antenas: el capítulo 11 sigue en la torre'); return true; } return false; }});
@@ -967,7 +969,7 @@ window.__C.plat=i=>{ PLAT=i==null?null:PASAS[i].plat; }; /* prueba: subir a la p
     if(!window.SENDA_PROPS){ obst.push([X-11.6,Z-0.15,X+11.6,Z+0.2]); return; } SENDA_PROPS.poner('comercios','tienda_24h',X,-0.665,Z,Math.PI,{par:grp}) /* el suelo del local está a 0,83 en el modelo (0,31 es solo el pie de la rampa): queda a ras de la acera (0,15) + 1,5 cm, y el mostrador a 1,11 de alto */.then(o=>{ if(o) fb.visible=false; else obst.push([X-11.6,Z-0.15,X+11.6,Z+0.2]); if(!o||!rotulo) return;
       const t=neonTex(rotulo,'#5fe0ff',512,128); t.flipY=false; /* como las texturas del glTF: las UV del rótulo ya vienen orientadas */
       o.traverse(m=>{ if(m.isMesh&&/rotulo/.test(m.material&&m.material.name||'')){ m.material=m.material.clone(); m.material.map=t; m.material.emissiveMap=t; m.material.needsUpdate=true; } }); });
-    if(window.SENDA_MODELO){ const g=new THREE.Group(); g.position.set(X+9.3,0.16,Z+4.1); g.rotation.y=Math.PI/2; grp.add(g); SENDA_MODELO.poner(rotulo?'modelos/civil_hombre_1.glb':'modelos/civil_mujer_1.glb',[g],{altura:rotulo?1.76:1.66,anim:'idle'}); } /* quien atiende, tras el mostrador */
+    if(window.SENDA_MODELO){ const g=new THREE.Group(); g.position.set(X+9.3,0.16,Z+4.1); g.rotation.y=Math.PI/2; grp.add(g); if(window.SENDA_POBLACION) SENDA_POBLACION.vestir(g,'oasis.locales',rotulo?1:0,'calle',{oficio:'tendero',sexo:rotulo?'h':'m',anim:'Idle_Loop'}); if(!rotulo&&window.SENDA_POBLACION){ const v=new THREE.Group(); v.position.set(X+6.2,0.16,Z+1.5); v.rotation.y=Math.PI*0.75; grp.add(v); SENDA_POBLACION.vestir(v,'oasis.locales',2,'calle',{oficio:'seguridad',sexo:'h',anim:'Idle_FoldArms_Loop'}); window.__VIG=v; } /* vigilante de la tienda, junto a la caja */ } /* quien atiende, tras el mostrador */
   }
   addEventListener('load',()=>{
     local(14,41,'El 24 H',null); local(86,41,'Repuestos','REPUESTOS');
@@ -1046,8 +1048,8 @@ window.__C.plat=i=>{ PLAT=i==null?null:PASAS[i].plat; }; /* prueba: subir a la p
       const base=new THREE.Mesh(new THREE.CylinderGeometry(0.35,0.45,0.2,16),M.dark); base.position.y=-2.8; G.add(base); HOLO.push({G,mt,k:i*1.9}); });
     (function holo(){ requestAnimationFrame(holo); const t=performance.now()/1000; HOLO.forEach(h=>{ h.G.rotation.y=t*0.5+h.k; const f=Math.sin(t*23+h.k*7)>0.96?0.35:1; h.mt.opacity=(0.7+0.15*Math.sin(t*3+h.k))*f; h.G.children[0].position.y=h.G.children[1].position.y=Math.sin(t*1.3+h.k)*0.08; }); })();
     // peatones en las pasarelas: van y vienen de una torre a otra
-    if(window.SENDA_MODELO) PASAS.forEach((P,i)=>{ const g=new THREE.Group(); dyn.add(g); g.position.set(P.x+(i%2?0.45:-0.45),P.plat.y,30); const M=['civil_mujer_2','civil_hombre_2','civil_mujer_1'][i];
-      SENDA_MODELO.poner('modelos/'+M+'.glb',[g],{altura:1.7,anim:'walk'}).then(ok=>{ if(!ok){ g.visible=false; return; } let d=1, z=28+i*3;
+    if(window.SENDA_MODELO) PASAS.forEach((P,i)=>{ const g=new THREE.Group(); dyn.add(g); g.position.set(P.x+(i%2?0.45:-0.45),P.plat.y,30); if(!window.SENDA_POBLACION) return;
+      SENDA_POBLACION.vestir(g,'oasis.pasarelas',i,'calle',{anim:'walk'}).then(ok=>{ if(!ok){ g.visible=false; return; } let d=1, z=28+i*3;
         (function anda(){ requestAnimationFrame(anda); z+=d*1.2/60; if(z>40.2){ d=-1; } if(z<27.8){ d=1; } g.position.z=z; g.rotation.y=d>0?Math.PI:0; })(); }); });
   });
 })();

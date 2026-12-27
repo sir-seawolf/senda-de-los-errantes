@@ -36,7 +36,11 @@
     m.onBeforeCompile=sh=>{ sh.vertexShader='attribute vec2 acabado; varying vec2 vAcabado;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vAcabado=acabado;');
       sh.fragmentShader='varying vec2 vAcabado;\n'+sh.fragmentShader.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n roughnessFactor*=vAcabado.x;').replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\n metalnessFactor*=vAcabado.y;'); }; return m; }
   /* piezas(G,{acc:['gorra','mochila'], pelo:1}): enciende los accesorios (nodos acc_<nombre>…) y el peinado (peloN…) de esta persona */
-  function piezas(G,p){ const d=G&&G.userData.modelo; if(!d||!p) return; d.m.traverse(c=>{ let k=/^acc_([a-z]+)/.exec(c.name); if(k){ c.visible=(p.acc||[]).includes(k[1]); return; } k=/^pelo(\d)/.exec(c.name); if(k) c.visible=+k[1]===(p.pelo||0); }); }
+  function piezas(G,p){ const d=G&&G.userData.modelo; if(!d||!p) return; d.m.traverse(c=>{ let k=/^acc_([a-z]+)/.exec(c.name); if(k){ c.visible=(p.acc||[]).includes(k[1]); return; } k=/^pelo(\d)/.exec(c.name); if(k) c.visible=[].concat(p.pelo||0).includes(+k[1]); }); } /* pelo puede ser una lista (corto + coleta); un número que no existe es cabeza rapada */
+  /* porte(G, rad): espalda más o menos vencida hacia delante (gente mayor, quien carga peso), sumada a cualquier animación. 0 la quita. */
+  const _X=new THREE.Vector3(1,0,0), _pq=new THREE.Quaternion(), _pr=new THREE.Quaternion();
+  function porte(G,a){ const d=G&&G.userData.modelo; if(!d) return; if(!a){ d.porte=null; return; } d.porte={a,g:G,h:['spine_01','spine_02'].map(n=>d.m.getObjectByName(n)).filter(Boolean).map(b=>({b,q:b.quaternion.clone(),u:new THREE.Quaternion()}))}; }
+  function portePaso(d){ const P=d.porte; P.g.getWorldQuaternion(_pq); _pr.copy(_pq).multiply(_qd.setFromAxisAngle(_X,-P.a)).multiply(_pq.invert()); _qd.copy(_pr); P.h.forEach(e=>girar(e.b,0.5,_qd,e.q,e.u)); }
   function unir(G){ const d=G&&G.userData.modelo; if(d) d.unida=true; }
   const camara=()=>{ const S=window.SENDA; return S&&S.cam?S.cam():null; };
   function lejania(d,cam){ cam.getWorldPosition(_pc); d.m.getWorldPosition(_pg); const t=cam.isPerspectiveCamera?Math.tan((cam.fov||60)*Math.PI/360)/0.7:1; d.lej=_pc.distanceTo(_pg)*Math.min(1,t);
@@ -68,7 +72,7 @@
     if(d.cmp){ d.cmp.malla.geometry.dispose(); piv.remove(d.cmp.malla); }
     const s=new THREE.SkinnedMesh(g,mat); s.userData.compacta=true; s.userData.sinColision=true; s.castShadow=L.some(o=>o.castShadow); s.receiveShadow=L.some(o=>o.receiveShadow); piv.add(s); s.updateMatrixWorld(true); s.bind(new THREE.Skeleton(L[0].skeleton.bones,L[0].skeleton.boneInverses),new THREE.Matrix4());
     L.forEach(o=>{ o.userData.capas=o.layers.mask; o.layers.mask=0; }); d.cmp={on:true,malla:s,partes:L,firma:firmaC(d)}; }
-  function bucle(){ if(reloj) return; reloj=new THREE.Clock(); const f=()=>{ const dt=Math.min(0.05,reloj.getDelta()); NF++; const cam=camara(); vivos.forEach((v,iv)=>{ let o=v.m; while(o){ if(!o.visible) return; o=o.parent; } /* oculto (en su casa, tras una puerta, otra cubierta): no se anima; su lógica sigue en la página (D11) */ if(cam&&(NF+iv)%12===0) lejania(v,cam); v.ac=(v.ac||0)+dt; const cada=v.lej>55?3:v.lej>30?2:1; if((NF+iv)%cada) return; const du=v.ac; v.ac=0; v.mixer.update(du); if(v.bst) anclajesPaso(v,du); if(v.mira) mirarPaso(v,du); }); requestAnimationFrame(f); }; requestAnimationFrame(f); }
+  function bucle(){ if(reloj) return; reloj=new THREE.Clock(); const f=()=>{ const dt=Math.min(0.05,reloj.getDelta()); NF++; const cam=camara(); vivos.forEach((v,iv)=>{ let o=v.m; while(o){ if(!o.visible) return; o=o.parent; } /* oculto (en su casa, tras una puerta, otra cubierta): no se anima; su lógica sigue en la página (D11) */ if(cam&&(NF+iv)%12===0) lejania(v,cam); v.ac=(v.ac||0)+dt; const cada=v.lej>55?3:v.lej>30?2:1; if((NF+iv)%cada) return; const du=v.ac; v.ac=0; v.mixer.update(du); if(v.bst) anclajesPaso(v,du); if(v.porte&&!(v.lej>25)) portePaso(v); if(v.mira) mirarPaso(v,du); }); requestAnimationFrame(f); }; requestAnimationFrame(f); }
   /* mirar(G, objetivo|null, {max, vel}): la cabeza (y algo el cuello) se vuelve hacia un Object3D, un Vector3 o una función que lo da; se suma a la animación
      después del mezclador, con límite de giro y entrada/salida suaves. Solo presentación: no mueve la figura ni toca la lógica. null = deja de mirar. */
   const _v=new THREE.Vector3(), _w=new THREE.Vector3(), _f=new THREE.Vector3(), _q=new THREE.Quaternion(), _qp=new THREE.Quaternion(), _qd=new THREE.Quaternion(), _id=new THREE.Quaternion();
@@ -228,5 +232,5 @@
       const ac=d&&d.acc[clip]; if(ac) ac.timeScale=vel/nat; /* las piernas al ritmo del avance */
       if(s>=tot){ fin=true; if(ac) ac.timeScale=1; anim(G,o.alFinal||'Idle_Loop'); } return fin; } };
     return R; }
-  window.SENDA_MODELO={compacta:COMPACTA,postura:POSTURA,relajar,fondo,cola:()=>COLA.length,poner,estado,anclajes:ANCLAJES,anim,ojos:verOjos,paneles,cargar,tinte,piezas,unir,skin,biblioteca,ruta,mirar,colisiones,PASO};
+  window.SENDA_MODELO={compacta:COMPACTA,postura:POSTURA,relajar,fondo,cola:()=>COLA.length,poner,estado,anclajes:ANCLAJES,anim,ojos:verOjos,paneles,cargar,tinte,porte,piezas,unir,skin,biblioteca,ruta,mirar,colisiones,PASO};
 })();
