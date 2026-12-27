@@ -10,7 +10,7 @@
    SENDA_FISICA.manos(Z,{cam,lienzo,alcance}) — interacción de escritorio y táctil: mirar/tocar, coger, colocar, soltar, lanzar.
    Gravedad por mundo o sector: SENDA_FISICA.GRAVEDAD, o {gravedad:n} en la zona. Son m/s² reales; un valor distinto de 9,81 lo decide el autor. */
 (function(){
-  const T=window.THREE; if(!T) return; const base=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+  const T=window.THREE; if(!T||window.__sinFisica) return; /* __sinFisica: pruebas de la manipulación sin motor */ const base=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
   const GRAVEDAD={defecto:9.81}, PASO=1/60, V=()=>new T.Vector3(), Q=()=>new T.Quaternion();
   /* rozamiento, rebote y sonido por material */
   const MATERIAL={loza:{f:0.45,r:0.16,s:'loza'},metal:{f:0.35,r:0.2,s:'lata'},vidrio:{f:0.3,r:0.12,s:'loza'},madera:{f:0.5,r:0.14,s:'madera'},papel:{f:0.6,r:0.02,s:'papel'},tela:{f:0.8,r:0,s:'papel'},plastico:{f:0.4,r:0.25,s:'madera'}};

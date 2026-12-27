@@ -844,7 +844,7 @@ function buildHull(){ hull=new THREE.Group(); cur=hull; SEED=99; const X0=-1.8,X
     for(let k=0;k<6;k++){ const v=new THREE.Mesh(new THREE.BoxGeometry(0.05,0.08,1.6),M.steel); v.position.set(X0-1.23,0.65+k*0.22,z); hull.add(v); } });
   box(X0-0.35,0.7,X0-0.05,6.6,FL[1]+0.9,FL[1]+2.3,M.frame); plane(X0-0.375,3.65,FL[1]+1.6,5.7,1.2,ventana(5.7,1.2,4,'mando'),-Math.PI/2);
   // las ventanas que hay de verdad por dentro (WINS): marco y habitación encendida
-  [[9.1,12.4,0.85,2.3,3,'sala'],[4.6,6.2,1.25,1.8,2,'cama']].forEach(([a,b,y0,y1,n,t])=>{ box(a-0.14,Z1,b+0.14,Z1+0.44,y0-0.14,y1+0.14,M.frame); plane((a+b)/2,Z1+0.446,(y0+y1)/2,b-a,y1-y0,ventana(b-a,y1-y0,n,t),0); }); box(X0-0.4,2.95,X0,4.35,1.1,1.85,M.frame); plane(X0-0.406,3.65,1.475,1.2,0.55,ventana(1.2,0.55,2,'sala'),-Math.PI/2);
+  [[9.1,12.4,0.85,2.3,3,'sala'],[4.6,6.2,1.25,1.8,2,'cama']].forEach(([a,b,y0,y1,n,t])=>{ y0+=FL[1]; y1+=FL[1]; /* están en la cubierta superior */ box(a-0.14,Z1,b+0.14,Z1+0.44,y0-0.14,y1+0.14,M.frame); plane((a+b)/2,Z1+0.446,(y0+y1)/2,b-a,y1-y0,ventana(b-a,y1-y0,n,t),0); }); box(X0-0.4,2.95,X0,4.35,1.1,1.85,M.frame); plane(X0-0.406,3.65,1.475,1.2,0.55,ventana(1.2,0.55,2,'sala'),-Math.PI/2);
   // superestructura con antenas y parabólica
   box(18.5,0.6,28.5,6.7,Y1,Y1+2.2,PM[1]); box(20.5,1.6,26.5,5.7,Y1+2.2,Y1+3.6,PM[5]); box(19,6.2,22,7.2,Y1+2.2,Y1+3.0,PM[0]);
   face('y',1,Y1+2.2,18.5,28.5,0.6,6.7,14); face('z',-1,0.6,18.5,28.5,Y1,Y1+2.2,10); face('z',1,6.7,18.5,28.5,Y1,Y1+2.2,10);
@@ -877,9 +877,9 @@ function grafitis(X0,X1,Z0,Z1,PM){ const tl=new THREE.TextureLoader(), mats={};
         for(let u=x0+(x1-x0)*a+0.12;u<x0+(x1-x0)*b-0.05;u+=0.35) [c,d].forEach(v=>{ const r=new THREE.Mesh(new THREE.CylinderGeometry(0.025,0.025,0.03,6),M.steel); r.rotation.x=Math.PI/2; r.position.set(u,yb+H*v+(v===c?0.06:-0.06),z+sg*(T+0.075)); hull.add(r); }); } }); };
   side(-1,[['kaw1',-1.2,4.4],['oas1',5.0,10.2,[0.66,1.0,0.0,0.82]],['run1',10.8,14.0],['tec',14.8,19.8,[0.0,0.22,0.15,1.0]],['sta',20.6,26.0],['chaf',26.6,29.6],['run3',30.2,34.8,[0.55,0.8,0.3,1.0]]]);
   side(1,[['mort',-1.0,2.6,[0.62,1.0,0.5,1.05]],['kaw2',3.2,7.4,[0.38,0.6,0.0,1.05]],['prim',8.0,10.6],['oas2',11.2,15.8,[0.0,0.3,0.0,0.7]],['run2',16.4,19.6],['run1',24.2,27.4],['kaw1',28.6,34.2,[0.7,1.0,0.2,1.0]]]);
-  // el nombre, pintado como en un barco, a los dos lados junto a la proa
-  [-1,1].forEach(sg=>{ const z=sg<0?Z0:Z1; box(1.4,sg<0?z-T:z,14.6,sg<0?z:z+T,2.58,5.32,PM[5]);
-    const p=new THREE.Mesh(new THREE.PlaneGeometry(11,2.6),gm('nom')); p.position.set(8,3.95,z+sg*(T+0.012)); if(sg<0) p.rotation.y=Math.PI; p.renderOrder=2; hull.add(p); }); }
+  // el nombre, pintado como en un barco, a los dos lados junto a la proa (babor) y a media nave (estribor)
+  [-1,1].forEach(sg=>{ const z=sg<0?Z0:Z1, x=sg<0?8:20.4; /* a estribor, detrás de las ventanas del camarote y de Observación */ box(x-6.6,sg<0?z-T:z,x+6.6,sg<0?z:z+T,2.58,5.32,PM[5]);
+    const p=new THREE.Mesh(new THREE.PlaneGeometry(11,2.6),gm('nom')); p.position.set(x,3.95,z+sg*(T+0.012)); if(sg<0) p.rotation.y=Math.PI; p.renderOrder=2; hull.add(p); }); }
 // suelo donde está posada (solo en la vista de fuera)
 let ground=null;
 function ensureGround(){ if(ground) return ground; const t=ctex(512,512,(g,w,h)=>{ SEED=404; const gr=g.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2); gr.addColorStop(0,'rgba(78,68,56,1)'); gr.addColorStop(0.55,'rgba(66,58,48,1)'); gr.addColorStop(1,'rgba(40,36,32,0)'); g.fillStyle=gr; g.fillRect(0,0,w,h);
