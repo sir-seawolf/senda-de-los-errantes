@@ -966,7 +966,9 @@
       revisa = 0.25;
       if (S.hueco >= 0 && libre(cajas, ojo, sitio(A, d, sd, HUECOS[S.hueco]))) return sitio(A, d, sd, HUECOS[S.hueco]);
       for (var i = 0; i < HUECOS.length; i++) { var P = sitio(A, d, sd, HUECOS[i]); if (libre(cajas, ojo, P)) { S.hueco = i; return P; } }
-      S.hueco = HUECOS.length - 1; return sitio(A, d, sd, HUECOS[S.hueco]); }
+      S.hueco = -1; // todo tapado (rincón, pasillo): sobre el hombro, cada vez más cerca; nunca dentro del muro
+      for (var k = 0.8; k > 0.2; k -= 0.2) { var W = sitio(A, d, sd, [1.6 * k, 0.4 * k, 1.5 + 0.2 * k]); if (libre(cajas, ojo, W)) return W; }
+      return sitio(A, d, sd, [0.25, 0, 1.6]); }
     S.alternar = function () { S.on = !S.on; try { G.localStorage.setItem('senda_cam_sigue', S.on ? '1' : '0'); } catch (e) { } return S.on; };
     S.tick = function (dt) {
       var api = o.api(), c = S.c, quiere = api && S.on && c && c.obj && c.obj.visible !== false && !S.fin ? 1 : 0;

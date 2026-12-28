@@ -11,6 +11,21 @@
    Acabado el turno deja lo que esté haciendo, camina hasta su portal y desaparece; pasado el descanso vuelve por el mismo portal a su puesto (b.en). */
 (function(){
   const R=Math.random, TAU=Math.PI*2;
+  /* las ~16 piezas de una figura pasan a una sola malla con huesos: los huesos son sus propias articulaciones, así que pose() no cambia y se ve igual. Antes, una llamada de dibujo por pieza.
+     Mate para todas las figuras; lo que brilla (visor, ojo biónico, ojos con luz) va en una segunda malla. fuera: lo que se enciende y se apaga aparte */
+  const MATE={};
+  function articular(g,fuera){ const T=THREE; g.updateMatrixWorld(true); const inv=new T.Matrix4().copy(g.matrixWorld).invert(), H=[], X=[[],[]], M=new T.Matrix4(), NM=new T.Matrix3(), v=new T.Vector3();
+    g.traverse(o=>{ if(o.isMesh&&o!==fuera) X[o.material.isMeshBasicMaterial&&o.material.toneMapped===false?1:0].push(o); });
+    X.forEach((L,luz)=>{ if(!L.length) return; let nv=0, ni=0; L.forEach(o=>{ nv+=o.geometry.attributes.position.count; ni+=o.geometry.index.count*(o.material.side===T.DoubleSide?2:1); });
+      const P=new Float32Array(nv*3), N=new Float32Array(nv*3), C=new Float32Array(nv*3), SI=new Uint8Array(nv*4), SW=new Float32Array(nv*4), I=new Uint16Array(ni); let ov=0, oi=0;
+      L.forEach(o=>{ const q=o.geometry, pa=q.attributes.position, na=q.attributes.normal, c=o.material.color; let h=H.indexOf(o.parent); if(h<0) h=H.push(o.parent)-1; M.multiplyMatrices(inv,o.matrixWorld); NM.getNormalMatrix(M);
+        for(let i=0;i<pa.count;i++){ const k=ov+i; v.fromBufferAttribute(pa,i).applyMatrix4(M).toArray(P,k*3); v.fromBufferAttribute(na,i).applyMatrix3(NM).normalize().toArray(N,k*3); c.toArray(C,k*3); SI[k*4]=h; SW[k*4]=1; }
+        const ix=q.index; for(let i=0;i<ix.count;i++) I[oi++]=ix.getX(i)+ov; if(o.material.side===T.DoubleSide) for(let i=0;i<ix.count;i++) I[oi++]=ix.getX(ix.count-1-i)+ov; ov+=pa.count; });
+      const ge=new T.BufferGeometry(); ge.setAttribute('position',new T.BufferAttribute(P,3)); ge.setAttribute('normal',new T.BufferAttribute(N,3)); ge.setAttribute('color',new T.BufferAttribute(C,3)); ge.setAttribute('skinIndex',new T.BufferAttribute(SI,4)); ge.setAttribute('skinWeight',new T.BufferAttribute(SW,4)); ge.setIndex(new T.BufferAttribute(I,1)); ge.boundingSphere=new T.Sphere(new T.Vector3(0,0.95,0),1.5);
+      const mt=MATE[luz]||(MATE[luz]=luz?new T.MeshBasicMaterial({vertexColors:true,skinning:true,toneMapped:false}):new T.MeshStandardMaterial({vertexColors:true,skinning:true,metalness:0.1,roughness:0.85}));
+      const me=new T.SkinnedMesh(ge,mt); g.add(me); X[luz]=me; });
+    X.forEach(me=>{ if(me.isSkinnedMesh) me.bind(new T.Skeleton(H),new T.Matrix4()); });
+    const Q=[]; g.traverse(o=>{ if(o.isMesh&&!o.isSkinnedMesh&&o!==fuera) Q.push(o); }); Q.forEach(o=>{ o.parent.remove(o); o.geometry.dispose(); }); }
   function figura(o,par){ const T=THREE, s=o.s||1, g=new T.Group(), M=c=>new T.MeshStandardMaterial({color:c,metalness:0.1,roughness:0.85});
     const body=M(o.body||0x4a4a4a), legs=M(o.legs||0x2a2a30), skin=M(o.skin||0xd8b494), add=(p,ge,m,x,y,z)=>{ const q=new T.Mesh(ge,m); q.position.set(x,y,z); p.add(q); return q; }, piv=(p,x,y,z)=>{ const q=new T.Group(); q.position.set(x,y,z); p.add(q); return q; }, B=(a,b,c)=>new T.BoxGeometry(a*s,b*s,c*s);
     const hips=piv(g,0,0.92*s,0), L={};
@@ -30,7 +45,7 @@
     const cup=add(L.elr,new T.CylinderGeometry(0.04*s,0.035*s,0.1*s,10),M(0xe8e0d0),0,-0.34*s,-0.04*s); cup.visible=false;
     const bub=(()=>{ const c=document.createElement('canvas'); c.width=64; c.height=32; const x=c.getContext('2d'); x.fillStyle='rgba(20,20,26,.8)'; x.beginPath(); x.ellipse(32,14,28,12,0,0,TAU); x.fill(); x.fillStyle='#ffd9a0'; [20,32,44].forEach(px=>{ x.beginPath(); x.arc(px,14,3.5,0,TAU); x.fill(); });
       const sp=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false})); sp.scale.set(0.36,0.18,1); sp.position.set(0,0.42*s,0); sp.visible=false; head.add(sp); return sp; })();
-    Object.assign(g.userData,{rig:{hips,torso,head,cup,bub,...L},s}); (par||null)&&par.add(g); return g; }
+    articular(g,cup); Object.assign(g.userData,{rig:{hips,torso,head,cup,bub,...L},s}); (par||null)&&par.add(g); return g; }
   // pose: mezcla suave hacia los ángulos objetivo de cada articulación
   function pose(g,st,t,dt,ph){ const r=g.userData.rig, s=g.userData.s, k=Math.min(1,dt*8), A={thl:0,thr:0,knl:0,knr:0,shl:0,shr:0,ell:0,elr:0,shlz:0,shrz:0,hy:0.92*s,tor:0,hd:0,hdx:0};
     if(st==='run'){ const w=Math.sin(ph); A.thl=w*0.8; A.thr=-w*0.8; A.knl=-Math.max(0,-Math.sin(ph-0.6))*1.1; A.knr=-Math.max(0,Math.sin(ph-0.6))*1.1; A.shl=2.6; A.shr=2.6; A.ell=1.3; A.elr=1.3; A.tor=0.25; A.hy=0.9*s+Math.abs(Math.cos(ph))*0.05*s; } // huye cubriéndose la cabeza
@@ -70,11 +85,15 @@
     const lejos=(x,z,E)=>E.every(e=>Math.hypot(x-e[0],z-e[1])>0.9);
     const toca=(ax,az,bx,bz,E)=>{ const C=window.SENDA_COL; if(!C||!C.cajas.length) return -1; const L=Math.hypot(bx-ax,bz-az), n=Math.max(1,Math.ceil(L/0.2)); for(let i=0;i<=n;i++){ const x=ax+(bx-ax)*i/n, z=az+(bz-az)*i/n; if(C.dentro(x,z,Y0+(cfg.sueloEn?cfg.sueloEn(x,z):0))&&(!E||lejos(x,z,E))) return i/n; } return -1; };
     let nCol=-1; function pesos(){ const C=window.SENDA_COL, k=C?C.cajas.length:0; if(k===nCol) return; nCol=k; N.forEach(a=>{ a.c=a.v.map(j=>toca(a.x,a.z,N[j].x,N[j].z)<0?1:4); }); }
-    function rodeo(a,b,E,n){ const h=toca(a[0],a[1],b[0],b[1],E); if(h<0||n>4) return [b]; const L=Math.hypot(b[0]-a[0],b[1]-a[1])||1, ux=(b[0]-a[0])/L, uz=(b[1]-a[1])/L; let alt=null;
-      for(const av of [0.3,1,-0.5]) for(const s of [0.6,1,1.5,2.2,3]) for(const l of [1,-1]){ const d=Math.min(L,Math.max(0,h*L+av)), w=[a[0]+ux*d-uz*s*l,a[1]+uz*d+ux*s*l]; if(!libre(a[0],a[1],w[0],w[1])||toca(a[0],a[1],w[0],w[1],E)>=0||!libre(w[0],w[1],b[0],b[1])) continue; if(toca(w[0],w[1],b[0],b[1],E)<0) return [w,b]; if(!alt) alt=w; }
-      return alt?[alt,...rodeo(alt,b,E,n+1)]:[b]; }
-    function ruta(ax,az,bx,bz){ const E=[[ax,az],[bx,bz]]; pesos(); if(libre(ax,az,bx,bz)&&toca(ax,az,bx,bz,E)<0) return [[bx,bz]]; let q=[ax,az]; return base(ax,az,bx,bz).reduce((o,p)=>{ o.push(...rodeo(q,p,E,0)); q=p; return o; },[]); }
-    function base(ax,az,bx,bz){ if(libre(ax,az,bx,bz)) return [[bx,bz]]; const near=(x,z)=>N.map((n,i)=>i).filter(i=>Math.hypot(N[i].x-x,N[i].z-z)<ME), s=near(ax,az).filter(i=>libre(ax,az,N[i].x,N[i].z)), e=new Set(near(bx,bz).filter(i=>libre(N[i].x,N[i].z,bx,bz)));
+    /* rodeo: camino más corto en una rejilla de 0,3 m alrededor del tramo, enderezado después; sin hueco, el tramo recto */
+    function rodeo(a,b,E){ if(toca(a[0],a[1],b[0],b[1],E)<0) return [b]; const C=window.SENDA_COL, c=0.3, M=4.5, x0=Math.min(a[0],b[0])-M, z0=Math.min(a[1],b[1])-M, nx=Math.ceil((Math.max(a[0],b[0])+M-x0)/c), nz=Math.ceil((Math.max(a[1],b[1])+M-z0)/c); if(nx*nz>12000) return [b];
+      const cel=p=>Math.round((p[0]-x0)/c)*nz+Math.round((p[1]-z0)/c), pt=k=>[x0+Math.floor(k/nz)*c,z0+(k%nz)*c], S=cel(a), F=cel(b), [fx,fz]=pt(F), est=new Uint8Array(nx*nz), g=new Float32Array(nx*nz).fill(1e9), de=new Int32Array(nx*nz).fill(-1), Q=[S];
+      const vale=k=>{ if(!est[k]){ const [x,z]=pt(k); est[k]=k===S||k===F||(!OB.some(o=>x>o[0]-0.3&&x<o[2]+0.3&&z>o[1]-0.3&&z<o[3]+0.3)&&(!lejos(x,z,E)||!C.dentro(x,z,Y0+(cfg.sueloEn?cfg.sueloEn(x,z):0))))?1:2; } return est[k]===1; }, h=k=>{ const [x,z]=pt(k); return g[k]+Math.hypot(x-fx,z-fz); }; g[S]=0;
+      while(Q.length){ let m=0; for(let i=1;i<Q.length;i++) if(h(Q[i])<h(Q[m])) m=i; const u=Q.splice(m,1)[0]; if(u===F) break; if(est[u]===3) continue; est[u]=3; const ux=Math.floor(u/nz), uz=u%nz;
+        for(let i=-1;i<2;i++) for(let j=-1;j<2;j++){ const X=ux+i, Z=uz+j, v=X*nz+Z; if((!i&&!j)||X<0||Z<0||X>=nx||Z>=nz||est[v]===3||!vale(v)) continue; const n=g[u]+Math.hypot(i,j)*c; if(n<g[v]-1e-4){ g[v]=n; de[v]=u; Q.push(v); } } }
+      if(de[F]<0) return [b]; const L=[b]; for(let k=de[F];k>=0&&k!==S;k=de[k]) L.unshift(pt(k)); const o=[]; let q=a; for(let i=0;i<L.length;){ let j=L.length-1; while(j>i&&!(libre(q[0],q[1],L[j][0],L[j][1])&&toca(q[0],q[1],L[j][0],L[j][1],E)<0)) j--; o.push(q=L[j]); i=j+1; } return o; }
+    function ruta(ax,az,bx,bz){ const E=[[ax,az],[bx,bz]]; pesos(); if(libre(ax,az,bx,bz)&&toca(ax,az,bx,bz,E)<0) return [[bx,bz]]; let q=[ax,az]; return base(ax,az,bx,bz,toca(ax,az,bx,bz,E)>=0&&Math.hypot(bx-ax,bz-az)>9).filter((p,i,l)=>i===l.length-1||toca(p[0],p[1],p[0],p[1],E)<0).reduce((o,p)=>{ o.push(...rodeo(q,p,E)); q=p; return o; },[]); }
+    function base(ax,az,bx,bz,red){ /* red: la recta larga toca algo; se va por los nodos */ if(!red&&libre(ax,az,bx,bz)) return [[bx,bz]]; const near=(x,z)=>N.map((n,i)=>i).filter(i=>Math.hypot(N[i].x-x,N[i].z-z)<ME), s=near(ax,az).filter(i=>libre(ax,az,N[i].x,N[i].z)), e=new Set(near(bx,bz).filter(i=>libre(N[i].x,N[i].z,bx,bz)));
       const d=N.map(()=>1e9), pr=N.map(()=>-1), Q=[]; s.forEach(i=>{ d[i]=Math.hypot(N[i].x-ax,N[i].z-az); Q.push(i); });
       while(Q.length){ Q.sort((a,b)=>d[a]-d[b]); const u=Q.shift(); for(let k=0;k<N[u].v.length;k++){ const v=N[u].v[k], nd=d[u]+Math.hypot(N[v].x-N[u].x,N[v].z-N[u].z)*(N[u].c?N[u].c[k]:1); if(nd<d[v]){ d[v]=nd; pr[v]=u; Q.push(v); } } }
       let best=-1, bd=1e9; e.forEach(i=>{ const t=d[i]+Math.hypot(bx-N[i].x,bz-N[i].z); if(t<bd){ bd=t; best=i; } }); if(best<0) return [[bx,bz]];

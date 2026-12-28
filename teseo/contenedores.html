@@ -175,7 +175,7 @@ const BAR={x0:20,z0:14,x1:34,z1:27};
   add(C(0.07,0.06,0.1,10),cm(0xe8e0d0),30,0.82,25.1); // la taza de café
   { const pato=new THREE.Group(); pato.position.set(30.15,0.78,24.75); grp.add(pato); const Y=cm(0xf2c81e); const q=(ge,m,x,y,z)=>{ const k=new THREE.Mesh(ge,m); k.position.set(x,y,z); pato.add(k); return k; };
     q(new THREE.SphereGeometry(0.07,12,8),Y,0,0.03,0).scale.set(1.2,0.6,1); q(new THREE.SphereGeometry(0.035,10,8),Y,0.05,0.08,0); q(new THREE.ConeGeometry(0.012,0.03,6),cm(0xe86a1a),0.09,0.08,0).rotation.z=-Math.PI/2; q(C(0.004,0.004,0.07,4),cm(0xf0ece0),-0.03,0.07,0.02).rotation.z=1.1; } // el cenicero de patito
-  { const bas=add(C(0.022,0.022,0.92,8),cm(0x5a3220),30.6,0.46,25.62,0.12,0,0); add(new THREE.TorusGeometry(0.06,0.02,6,10,Math.PI),cm(0x5a3220),30.6,0.93,25.62+0.06,0,Math.PI/2,0); } // el bastón del Hacedor, apoyado
+  { const bas=add(C(0.022,0.022,0.92,8),cm(0x5a3220),30.6,0.46,25.62,0.12,0,0); add(new THREE.TorusGeometry(0.06,0.02,6,10,Math.PI),cm(0x5a3220),30.6,0.912,25.675+0.06,0,Math.PI/2,0); } // el bastón del Hacedor, apoyado
   [22.5,26,29.5].forEach(x=>{ add(new THREE.ConeGeometry(0.28,0.22,16,1,true),cm(0x2a2a2a),x,2.85,17.6); const b=add(new THREE.SphereGeometry(0.07,8,6),bm(0xffd9a0),x,2.78,17.6); b.material.toneMapped=false; add(C(0.006,0.006,0.65,4),M.dark,x,3.25,17.6); });
   { const n=add(B(10,0.04,0.04),bm(0x1f6a78),27,2.65,14.85); n.material.toneMapped=false; NEON.push(n); } /* tira de neón tras las botellas, baja: no ilumina como un plató */
   [[24,16],[30,16],[27,22]].forEach(([x,z])=>{ add(P(0.6,0.15),bm(0xffe0b0),x,3.52,z,Math.PI/2); });
@@ -238,7 +238,7 @@ const YARD={x0:28,z0:48,x1:72,z1:78};
       const tAb=cartel(128,64,(g,W,H)=>{ g.fillStyle='#1a5a2a'; g.fillRect(0,0,W,H); g.fillStyle='#fff'; g.font='bold 26px sans-serif'; g.textAlign='center'; g.fillText('ABIERTO',W/2,42); }), tCe=cartel(128,64,(g,W,H)=>{ g.fillStyle='#7a1a1a'; g.fillRect(0,0,W,H); g.fillStyle='#fff'; g.font='bold 26px sans-serif'; g.textAlign='center'; g.fillText('CERRADO',W/2,42); });
       const cAb=new THREE.Mesh(P(0.36,0.18),new THREE.MeshBasicMaterial({map:tAb})); cAb.position.set(-0.45,1.75,-0.02); cAb.rotation.y=Math.PI; PU.add(cAb);
       { const pz=new THREE.Group(); pz.position.set(43.4,0,41.95); pz.rotation.y=0.25; grp.add(pz); const wd=S(0x5a3a24,0.05,0.8), pt=ctex(128,160,(g,W,H)=>{ g.fillStyle='#1e2420'; g.fillRect(0,0,W,H); g.fillStyle='#f0ece0'; g.font='bold 18px sans-serif'; g.textAlign='center'; g.fillText('COLMADO',W/2,26); g.font='15px sans-serif'; ['Tomate de hidro','2 PC / kg','Huevos frescos','de verdad','Pilas · Velas'].forEach((t,i)=>g.fillText(t,W/2,54+i*20)); g.fillStyle='#ffb648'; g.fillText('→ pase',W/2,152); });
-        [-1,1].forEach(sd=>{ const f=new THREE.Mesh(B(0.56,0.86,0.03),wd); f.position.set(0,0.46,sd*0.14); f.rotation.x=sd*0.16; pz.add(f); const c=new THREE.Mesh(P(0.48,0.72),new THREE.MeshStandardMaterial({map:pt,roughness:0.9})); c.position.set(0,0.47,sd*0.16); c.rotation.set(sd*0.16,sd>0?0:Math.PI,0); pz.add(c); }); obst.push([43.05,41.75,43.75,42.15]); } /* pizarra del colmado en el soportal, pegada a la columna */
+        [-1,1].forEach(sd=>{ const f=new THREE.Mesh(B(0.56,0.86,0.03),wd); f.position.set(0,0.428,sd*0.086); f.rotation.x=-sd*0.16; pz.add(f); const c=new THREE.Mesh(P(0.48,0.72),new THREE.MeshStandardMaterial({map:pt,roughness:0.9})); c.position.set(0,0.436,sd*0.104); c.rotation.set(-sd*0.16,sd>0?0:Math.PI,0); pz.add(c); }); { const b=new THREE.Mesh(B(0.5,0.03,0.05),wd); b.position.set(0,0.848,0); pz.add(b); } obst.push([43.05,41.75,43.75,42.15]); } /* pizarra del colmado en el soportal, pegada a la columna */
       window.COLMADO={a,b,cx,dx0,dx1,PU,cAb,tAb,tCe,pa,tira};
       const r=add(P(3.0,0.5),new THREE.MeshBasicMaterial({map:neonTex('COLMADO','#ffb648',256,48),toneMapped:false}),cx,3.62,43.97,0,Math.PI); NEON.push(r);
       addEventListener('load',()=>{ if(!window.SENDA_PROPS) return; const Q=(n,x,y,z,ry)=>SENDA_PROPS.poner('oasis_mercado',n,x,y,z,ry,{par:grp}); /* 17 piezas extraídas de finca.glb (tools/extraer_catalogo.mjs): 0,61 MB menos de descarga */
@@ -767,7 +767,7 @@ window.SENDA={reparto:{MIGUEL,ILLU,ISTHAR,LUIS,NAD2,KAISF,VAN,GUARD,MIGV,AGENTS}
       if(O) return {x:O[0],y:O[1],z:O[2],r:0.3};
       const L={'Plataforma de llegada':[3,1.6,33,[13.5,2.6,36.6]],'Niveles comerciales':[60,2.4,34,[48,4.5,31]],'Puesto del vendedor':[84,1.4,27.6,[87.6,2.2,32]],'Cafetería':[27,1.4,22,[31.5,2.2,17]],'Comisaría de barrio':[24,2.8,40.9,[27,1.6,25.2]]}[v.lugar];
       return L?{x:L[0],y:L[1],z:L[2],cam:L[3]}:null; },
-    ocluye(){ return false; },
+    ocluye(p,m){ return !!window.SENDA_ESCENA_CAP&&SENDA_ESCENA_CAP.ocluido(scene,p,m,Object.values(FIGS)); },
     camara(p,m){ window.__peliCam=true; cam.position.set(p[0],p[1],p[2]); cam.lookAt(m[0],m[1],m[2]); },
     posCamara(){ return cam.position.toArray(); },
     anim(q,n){ const g=FIGS[q]; if(!g||!g.visible||/Walk|Jog|Sprint/.test(n)) return; const m=P&&P.f&&P.f[q]; if(m&&m._r&&!m._fin) return; an(g,n); },
@@ -829,7 +829,7 @@ window.SENDA={reparto:{MIGUEL,ILLU,ISTHAR,LUIS,NAD2,KAISF,VAN,GUARD,MIGV,AGENTS}
     cap08_la_ruta:{jug:[11.6,31.4,0.6]},
     cap08_el_espectaculo:{van:[60,34],runas:[0.16,0.36,0.5,0.7,0.73],agentes:0.86,cams:[[[53.2,6.5,23.8],[60,1.2,34]],[[66,1.7,31],[60,1.2,35.5]],[[56.2,6.2,24.6],[54.6,5.9,25.8]]],
       f:{hacedor:{de:[54.6,25.9],y:ROOFY,ry:Math.PI,an:'Crouch_Idle_Loop'}}},
-    cap08_la_mascara:{van:[60,34],abierto:0,cams:[[[56,6.6,24.2],[78,1.2,29]],[[84,1.7,23],[80.6,1.3,28]]],
+    cap08_la_mascara:{van:[60,34],abierto:0,cams:[[[55.6,6.6,27.1],[78,1.2,29]],[[84,1.7,23],[80.6,1.3,28]]],
       f:{miguel_jr:{de:[80.8,30],a:[81,12],ra:'Jog_Fwd_Loop',dur:0.5,an:'Idle_Loop'},agente:{de:[63,32.2],a:[80.6,14],tras:0.15,ra:'Jog_Fwd_Loop',dur:0.6,an:'Idle_Loop'},agente2:{de:[63,35.8],a:[81.4,14.4],tras:0.2,ra:'Jog_Fwd_Loop',dur:0.6,an:'Idle_Loop'}}},
     cap08_el_furgon:{van:[60,34],abierto:1,jug:[55.4,34,-Math.PI/2]},
     cap08_la_huida:{cams:[[[31,1.7,37.6],[31.5,1.3,50]],[[33,1.6,60],[31,1.3,48]]],f:{hacedor:{de:[30.6,40.5],a:[32.4,58],an:'Idle_Loop',dur:0.85},miguel_jr:{de:[31.6,41],a:[33.4,58.6],an:'Idle_Loop',dur:0.8}}},
@@ -842,7 +842,7 @@ window.SENDA={reparto:{MIGUEL,ILLU,ISTHAR,LUIS,NAD2,KAISF,VAN,GUARD,MIGV,AGENTS}
     cap08_casi:{apt:1,oscuro:1,cams:[[[AX,1.6,-2.2],[AX-0.1,0.9,1.7]],[[AX+0.6,1.15,0.6],[AX-0.2,0.95,1.75]]],f:{hacedor:{de:[AX-0.4,1.75],y:S8,ry:0,an:'Sitting_Idle_Loop'},nadine:{de:[AX+0.3,1.75],y:S8,ry:-0.4,an:'Sitting_Idle_Loop'}}},
     cap09_despertar:{apt:1,dia:1,cams:[[[AX+2.2,1.7,-1.9],[AX-0.2,1,1.5]],[[AX-0.4,1.5,0.2],[AX+0.4,1.4,1.0]]],f:{hacedor:{de:[AX-0.35,1.75],y:S8,ry:0,an:'Sitting_Idle_Loop'},nadine:{de:[AX+0.5,0.9],ry:R(AX+0.5,0.9,AX-0.35,1.75),an:'Idle_Talking_Loop'},miguel_jr:{de:[AX+2.3,0.4],y:S8,ry:Math.PI/2,an:'Sitting_Idle_Loop'},isthar:{de:[AX,-0.9],y:S8,ry:Math.PI,an:'Sitting_Idle_Loop'}}},
     cap09_turbio:{apt:1,dia:1,cams:[[[AX-0.6,1.25,-0.3],[AX,1,1.7]],[[AX-0.4,1.3,1.0],[AX,1.1,-0.9]],[[AX+2.2,1.7,-1.9],[AX,1,0.8]]],f:{hacedor:{de:[AX-0.35,1.75],y:S8,ry:0,an:'Sitting_Talking_Loop'},nadine:{de:[AX,-0.9],y:S8,ry:Math.PI,an:'Sitting_Talking_Loop'},miguel_jr:{de:[AX+2.3,0.4],y:S8,ry:Math.PI/2,an:'Sitting_Idle_Loop'},isthar:{de:[AX+0.9,1.85],y:S8,ry:-0.2,an:'Sitting_Idle_Loop'}}},
-    cap09_bajar:{cams:[[[31,1.8,40],[38,1.3,56]],[[45,1.7,60.5],[38,1.2,52]]],f:{nadine:{de:[31.2,44],a:[46.6,61.2],an:'Idle_Loop',dur:0.9},hacedor:{de:[30.6,42.6],a:[45.8,60.2],an:'Idle_Loop',dur:0.95},miguel_jr:{de:[31.8,41.8],a:[46.4,59.4],an:'Idle_Loop',dur:0.95},isthar:{de:[30.4,41],a:[44.8,59.6],an:'Idle_Loop',dur:1},luis:{de:[31.4,40.6],a:[45.2,58.8],an:'idle',ra:'walk',dur:1}}},
+    cap09_bajar:{cams:[[[28.4,3.4,39],[34,0.8,48]],[[45,1.7,60.5],[38,1.2,52]]],f:{nadine:{de:[31.2,44],a:[46.6,61.2],an:'Idle_Loop',dur:0.9},hacedor:{de:[30.6,42.6],a:[45.8,60.2],an:'Idle_Loop',dur:0.95},miguel_jr:{de:[31.8,41.8],a:[46.4,59.4],an:'Idle_Loop',dur:0.95},isthar:{de:[30.4,41],a:[44.8,59.6],an:'Idle_Loop',dur:1},luis:{de:[31.4,40.6],a:[45.2,58.8],an:'idle',ra:'walk',dur:1}}},
     cap09_la_autocaravana:{jug:[52,63.4,Math.PI]},
     cap09_bajar_o_no:{cams:[[[55.6,1.7,59.4],[51.8,1.2,63.2]],[[50.6,1.5,62],[52.6,1.4,63.6]],[[53.8,1.4,61.4],[51.4,1.3,62.6]]],f:{hacedor:{de:[52.2,63.4],ry:R(52.2,63.4,51.4,61.6),an:'Idle_Talking_Loop'},nadine:{de:[51.2,61.8],ry:R(51.2,61.8,52.2,63.4),an:'Idle_Loop'},miguel_jr:{de:[52.9,62.2],ry:R(52.9,62.2,52.2,63.4),an:'Idle_Loop'},isthar:{de:[50.4,60.6],ry:0.4,an:'Idle_Loop'},luis:{de:[49.8,61.2],ry:0.6,an:'idle'}}},
     cap09_el_tunel:{under:1,jug:[UX+1.5,UZ+1.6,Math.PI],f:{miguel_jr:{de:[UX+1.1,UZ+0.6],ry:Math.PI,an:'Idle_Loop'},nadine:{de:[UX+2.0,UZ+0.4],ry:Math.PI,an:'Idle_Loop'}}},
@@ -902,7 +902,7 @@ window.SENDA={reparto:{MIGUEL,ILLU,ISTHAR,LUIS,NAD2,KAISF,VAN,GUARD,MIGV,AGENTS}
     preparar(tr,cap,o){ if(mio(tr)) return preparar(tr,cap,o); if(P){ P=null; limpiar(); bajo(false); } return E7.preparar(tr,cap,o); },
     tick(dt,t,tr){ return mio(tr)?tick(dt,t,tr):E7.tick(dt,t,tr); },
     diana(v){ if(!P) return E7.diana(v); if(v.personaje){ const g=FIGS[v.personaje]; if(!g||!g.visible) return null; return {x:g.position.x,y:g.position.y,z:g.position.z,ry:g.rotation.y,alto:g.userData.alt*0.9}; } return null; },
-    ocluye(){ return false; },
+    ocluye(p,m){ return !!window.SENDA_ESCENA_CAP&&SENDA_ESCENA_CAP.ocluido(scene,p,m,Object.values(FIGS)); },
     camara(p,m){ window.__peliCam=true; cam.position.set(p[0],p[1],p[2]); cam.lookAt(m[0],m[1],m[2]); },
     posCamara(){ return cam.position.toArray(); },
     anim(q,n){ if(!P) return E7.anim(q,n); const g=FIGS[q]; if(!g||!g.visible||/Walk|Jog|Sprint/.test(n)) return; const m=P.f&&P.f[q]; if(m&&(m.a||m.mv)&&!m._fin) return; an(g,n); },

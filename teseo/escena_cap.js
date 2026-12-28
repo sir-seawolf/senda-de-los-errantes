@@ -45,7 +45,7 @@
       preparar(tr,cap,o){ if(mio(tr)) return preparar(tr,cap,o); if(P){ P=null; limpiar(); } return E0.preparar&&E0.preparar(tr,cap,o); },
       tick(dt,t,tr){ return mio(tr)?tick(dt,t,tr):(E0.tick&&E0.tick(dt,t,tr)); },
       diana(v){ if(!P) return E0.diana?E0.diana(v):null; if(v.personaje){ const g=FIGS[v.personaje]; if(!g||!g.visible) return null; return {x:g.position.x,y:g.position.y,z:g.position.z,ry:g.rotation.y,alto:g.userData.alt*0.9}; } return null; },
-      ocluye(){ return false; },
+      ocluye(p,m){ return ocluido(scene,p,m,[...Object.values(FIGS),P&&P.movil&&P.movil.obj]); },
       camara(p,m){ window.__peliCam=true; cam.position.set(p[0],p[1],p[2]); cam.lookAt(m[0],m[1],m[2]); },
       posCamara(){ return cam.position.toArray(); },
       anim(q,n){ if(!P) return E0.anim&&E0.anim(q,n); const g=FIGS[q]; if(!g||!g.visible||/Walk|Jog|Sprint/.test(n)) return; const m=P.f&&P.f[q]; if(m&&(m.a||m.mv)&&!m._fin) return; an(g,n); },
@@ -53,6 +53,12 @@
       salir(){ if(P){ P=null; limpiar(); } window.__peliCam=false; E0.salir&&E0.salir(); }
     };
     S.FIGS=FIGS; S.PRE=cfg.PRE; window.SENDA_ESCENA=S; return S; };
+  /* ¿algo fijo tapa a m visto desde p, o la cámara queda pegada a ello? Solo mallas sin esqueleto; lo casi transparente no cuenta. fuera: grupos que no tapan (el reparto). Compartido por las páginas */
+  const RAY=new T.Raycaster(), OCL=new WeakMap();
+  function ocluido(scene,p,m,fuera){ if(window.SENDA_PROPS&&SENDA_PROPS.completas) SENDA_PROPS.completas(); const o=new T.Vector3(...p), d=new T.Vector3(...m).sub(o), L=d.length(), ya=performance.now(); let c=OCL.get(scene); if(!c||ya-c.t>4000){ c={t:ya,L:[]}; scene.traverse(n=>{ if(n.isMesh&&!n.isSkinnedMesh) c.L.push(n); }); OCL.set(scene,c); } /* se relee cada 4 s: las escenas ponen y quitan decorado */
+    if(L<0.35) return false; RAY.set(o,d.normalize()); RAY.far=L-0.3; let hs=[]; try{ hs=RAY.intersectObjects(c.L,false); }catch(e){ return false; }
+    return hs.some(h=>{ let n=h.object; const q=Array.isArray(n.material)?n.material[0]:n.material; if(!q||q.visible===false||(q.transparent&&q.opacity<0.6)||q.isShaderMaterial||q.blending===T.AdditiveBlending) return false; while(n){ if(!n.visible||(fuera||[]).includes(n)) return false; n=n.parent; } return true; }); }
+  window.SENDA_ESCENA_CAP.ocluido=ocluido;
   /* mirar desde (x,z) hacia (tx,tz): rotation.y de una figura (miran a −Z con ry=0) */
   function R(x,z,tx,tz){ return Math.atan2(-(tx-x),-(tz-z)); }
   window.SENDA_ESCENA_CAP.R=R;

@@ -105,7 +105,7 @@ body.cb #map{display:none}body.cb #hud{top:76px}body.cb #tog{z-index:30}
 <div id="hud" class="card" hidden></div><div id="radar" class="card" hidden><canvas id="rdc" width="300" height="300" aria-label="Radar: drones en rojo, arcanitas en dorado"></canvas><span id="rdt"></span></div><div id="ret" hidden></div><button id="bout" type="button" hidden>✕ Volver a la cabina</button><div id="dmg"></div>
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <div id="bp" role="dialog" aria-label="Plano tipo blueprint de las dos cubiertas"><canvas id="bpc"></canvas><button id="bpx" type="button">Volver al recorrido</button><button id="bpdl" type="button">Descargar imagen</button></div>
-<script src="registro.js"></script><script src="colision.js"></script>
+<script src="registro.js"></script><script src="colision.js"></script><script src="teseo_comun.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
@@ -268,17 +268,17 @@ function door(lvl,axis,at,c,pecio){ const y=FL[lvl]; const fr=new THREE.Shape();
   doorObjs.push({leaf,lvl,x:axis==='x'?at:c,z:axis==='x'?c:at,open:0,man:axis==='z',want:false}); } /* man: puerta de sala, se abre con el pulsador; las de paso (comedor, mando, hangar) son automáticas */
 function room(r,ver){ const [id,n,nm,lvl,x0,z0,x1,z1]=r, y=FL[lvl], top=CH[lvl], mat=(lvl===0&&!['nev','med','ban','dro','gen','tun','mot'].includes(id))?M.wallW:M.wall;
   const dh=(axis,at)=>DOORS.filter(d=>d[0]===lvl&&d[1]===axis&&Math.abs(d[2]-at)<1e-6).map(d=>[d[3]-0.65,d[3]+0.65,0,2.2]);
-  const win=WINS.filter(w=>w[0]===id).map(w=>w.slice(2)).concat(OPEN.filter(o=>o[0]===id).map(o=>o.slice(1)));
+  const win=WINS.filter(w=>w[0]===id).map(w=>w.slice(2,8)).concat(OPEN.filter(o=>o[0]===id).map(o=>o.slice(1)));
   const wh=(axis,at)=>win.filter(w=>w[0]===axis&&Math.abs(w[1]-at)<1e-6).map(w=>[w[2],w[3],w[4],w[5]]);
   wall('x',x0,z0,z1,y,top,dh('x',x0).concat(wh('x',x0)),mat,1); wall('x',x1,z0,z1,y,top,dh('x',x1).concat(wh('x',x1)),mat,-1);
   wall('z',z0,x0,x1,y,top,dh('z',z0).concat(wh('z',z0)),mat,1); wall('z',z1,x0,x1,y,top,dh('z',z1).concat(wh('z',z1)),mat,-1);
   box(x0,z0,x1,z1,top-0.03,top,M.ceil); }
 // ventanas: [sala, -, eje, pos, a, b, yLo, yHi]
 const OPEN=[['tun','x',30,2.2,5.1,0,2.66],['tun','x',34,2.2,5.1,0,2.66]];
-const WINS=[['mando',0,'x',0,0.8,6.5,0.95,2.25],['obs',0,'z',7.3,9.1,12.4,0.85,2.3],['com',0,'x',0,2.2,5.1,1.2,1.75],['cap',0,'z',7.3,4.6,6.2,1.25,1.8]];
-function windows(){ WINS.forEach(([id,,axis,at,a,b,yl,yh])=>{ const r=ROOMS.find(q=>q[0]===id), y=FL[r[3]];
+const WINS=TESEO.VENTANAS; // compartidas con el casco (teseo_comun.js)
+function windows(){ WINS.forEach(([id,,axis,at,a,b,yl,yh,n])=>{ const r=ROOMS.find(q=>q[0]===id), y=FL[r[3]];
   axis==='x'?box(at-0.01,a,at+0.01,b,y+yl,y+yh,M.glass):box(a,at-0.01,b,at+0.01,y+yl,y+yh,M.glass);
-  const k=axis==='x'; [[a,a+0.06],[b-0.06,b]].forEach(([p,q])=>k?box(at-0.08,p,at+0.08,q,y+yl,y+yh,M.frame):box(p,at-0.08,q,at+0.08,y+yl,y+yh,M.frame)); }); }
+  const k=axis==='x'; [[a,a+0.06],[b-0.06,b],...Array.from({length:n-1},(_,i)=>{ const u=a+(b-a)*(i+1)/n; return [u-0.02,u+0.02]; })].forEach(([p,q])=>k?box(at-0.08,p,at+0.08,q,y+yl,y+yh,M.frame):box(p,at-0.08,q,at+0.08,y+yl,y+yh,M.frame)); }); }
 function pointL(x,y,z,c,i,d){ const l=new THREE.PointLight(c,i,d||9,2); l.position.set(x,y,z); grp.add(l); lights.push(l); return l; }
 const sfx=(n,o)=>window.SFX&&window.SFX(n,o); // efectos de sonido (sfx.js)
 let MECHEYE=null, SEAT=false; // cabina de la mecha de Juanda
@@ -791,13 +791,15 @@ function furniture(P){
    const can=add(new THREE.Mesh(new THREE.SphereGeometry(0.45,18,10,0,Math.PI*2,0,Math.PI/2),M.glass),-0.7,1.42,0); can.scale.set(1.5,0.8,0.95);
    add(new THREE.Mesh(new THREE.BoxGeometry(0.5,0.05,0.4),M.dark),-0.7,1.45,0);
    const ws=new THREE.Shape(); ws.moveTo(-0.6,0); ws.lineTo(0.9,0); ws.lineTo(0.9,1.05); ws.lineTo(0.45,1.05); ws.lineTo(-0.6,0.12); const wg=new THREE.ExtrudeGeometry(ws,{depth:0.07,bevelEnabled:false});
-   [1,-1].forEach(sg=>{ const w=add(new THREE.Mesh(wg,PA),0.3,0.85,0.5*sg); w.rotation.x=sg>0?Math.PI/2:-Math.PI/2; add(new THREE.Mesh(new THREE.BoxGeometry(0.5,0.08,0.06),RU),1.0,0.88,1.45*sg); });
+   /* aparcado lleva las alas plegadas hacia arriba: abiertas mide 3,10 m y el túnel de carga 2,90; plegadas, 1,40. En vuelo (mkCaza) van abiertas; el tamaño del caza es el mismo */
+   [1,-1].forEach(sg=>{ const A=new THREE.Group(); A.position.set(0,0.85,0.5*sg); g.add(A); const w=new THREE.Mesh(wg,PA); w.position.x=0.3; w.rotation.x=sg>0?Math.PI/2:-Math.PI/2; A.add(w); const t=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.08,0.06),RU); t.position.set(1.0,0.03,0.95*sg); A.add(t); A.rotation.x=-sg*1.4;
+     [0,0.95].forEach(x=>{ const b=add(new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,0.22,8),M.dark),x,0.85,0.55*sg); b.rotation.z=Math.PI/2; }); });
    [0.3,-0.3].forEach(z=>{ const e=add(new THREE.Mesh(new THREE.CylinderGeometry(0.24,0.3,0.9,14),M.dark),1.6,1.0,z); e.rotation.z=Math.PI/2; const glow=add(new THREE.Mesh(new THREE.CircleGeometry(0.2,14),M.amb),2.06,1.0,z); glow.rotation.y=Math.PI/2; });
    const fin=new THREE.Shape(); fin.moveTo(0,0); fin.lineTo(0.8,0); fin.lineTo(0.8,0.6); fin.lineTo(0.5,0.6); const fg=new THREE.ExtrudeGeometry(fin,{depth:0.05,bevelEnabled:false}); add(new THREE.Mesh(fg,RU),0.5,1.42,-0.025);
    add(new THREE.Mesh(new THREE.BoxGeometry(1.2,0.12,0.06),RU),-0.2,1.1,0.56); add(new THREE.Mesh(new THREE.BoxGeometry(1.2,0.12,0.06),RU),-0.2,1.1,-0.56);
    [[-1.4,0.4],[-1.4,-0.4],[0.9,0.45],[0.9,-0.45]].forEach(([x,z])=>add(new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.04,0.6,8),M.dark),x,0.3,z));
    [0.4,-0.4].forEach(z=>add(new THREE.Mesh(new THREE.BoxGeometry(2.8,0.06,0.12),M.dark),-0.25,0.03,z));
-   g.position.set(22.6,0,4.95); g.rotation.y=0; if(P){ g.rotation.z=0.08; g.position.y=-0.12; } cur.add(g); obst[0].push([20.1,3.3,25.0,6.6]); decal('sombra_suelo',22.6,4.95,0.01,5.4,3.8,0,true); }
+   g.position.set(22.6,0,4.95); g.rotation.y=0; if(P){ g.rotation.z=0.08; g.position.y=-0.12; } cur.add(g); obst[0].push([20.1,4.2,25.0,5.7]); decal('sombra_suelo',22.6,4.95,0.01,5.4,2.2,0,true); }
  box(27.6,0.1,29.3,1.0,0,0.9,M.steel,{lvl:0}); box(27.6,0.1,29.3,1.0,0.9,0.95,M.dark);
  crate(27.8,0.25,0.95,0.6,0.45,0.35,0x8a2f25); // caja de herramientas en el banco
  // cajas de carga: la misma pieza con otros tamaños y colores
@@ -838,13 +840,12 @@ function buildHull(){ hull=new THREE.Group(); cur=hull; SEED=99; const X0=-1.8,X
       if(ax==='z') box(u,a,u+w,b,v,v+hh,m); else if(ax==='y') box(u,v,u+w,v+hh,a,b,m); else box(a,u,b,u+w,v,v+hh,m); } };
   face('z',-1,Z0,X0,X1,Y0,Y1,150); face('z',1,Z1,X0,X1,Y0,Y1,150); face('y',1,Y1,X0,X1,Z0,Z1,110); face('y',-1,Y0,X0,X1,Z0,Z1,90); face('x',-1,X0,Z0,Z1,Y0,Y1,40); face('x',1,X1,Z0,Z1,Y0,Y1,30);
   // proa: dos toberas redondas y la cristalera del mando
-  [1.9,5.4].forEach(z=>{ const t=new THREE.Mesh(new THREE.CylinderGeometry(1.05,1.15,1.2,24),M.frame); t.rotation.z=Math.PI/2; t.position.set(X0-0.6,1.2,z); hull.add(t);
+  TESEO.TOBERAS.forEach(z=>{ const t=new THREE.Mesh(new THREE.CylinderGeometry(1.05,1.15,1.2,24),M.frame); t.rotation.z=Math.PI/2; t.position.set(X0-0.6,1.2,z); hull.add(t);
     const r=new THREE.Mesh(new THREE.TorusGeometry(0.95,0.12,8,24),M.steel); r.rotation.y=Math.PI/2; r.position.set(X0-1.21,1.2,z); hull.add(r);
     const d=new THREE.Mesh(new THREE.CircleGeometry(0.85,24),M.dark); d.rotation.y=-Math.PI/2; d.position.set(X0-1.22,1.2,z); hull.add(d);
     for(let k=0;k<6;k++){ const v=new THREE.Mesh(new THREE.BoxGeometry(0.05,0.08,1.6),M.steel); v.position.set(X0-1.23,0.65+k*0.22,z); hull.add(v); } });
-  box(X0-0.35,0.7,X0-0.05,6.6,FL[1]+0.9,FL[1]+2.3,M.frame); plane(X0-0.375,3.65,FL[1]+1.6,5.7,1.2,ventana(5.7,1.2,4,'mando'),-Math.PI/2);
-  // las ventanas que hay de verdad por dentro (WINS): marco y habitación encendida
-  [[9.1,12.4,0.85,2.3,3,'sala'],[4.6,6.2,1.25,1.8,2,'cama']].forEach(([a,b,y0,y1,n,t])=>{ y0+=FL[1]; y1+=FL[1]; /* están en la cubierta superior */ box(a-0.14,Z1,b+0.14,Z1+0.44,y0-0.14,y1+0.14,M.frame); plane((a+b)/2,Z1+0.446,(y0+y1)/2,b-a,y1-y0,ventana(b-a,y1-y0,n,t),0); }); box(X0-0.4,2.95,X0,4.35,1.1,1.85,M.frame); plane(X0-0.406,3.65,1.475,1.2,0.55,ventana(1.2,0.55,2,'sala'),-Math.PI/2);
+  // las ventanas de dentro, vistas desde fuera: mismo sitio, tamaño y paños
+  TESEO.fuera().forEach(([e,a,b,y0,y1,n,l])=>{ const q=e==='x', w=q?X0:Z1; if(q) box(w-0.4,a-0.14,w,b+0.14,y0-0.14,y1+0.14,M.frame); else box(a-0.14,w,b+0.14,w+0.44,y0-0.14,y1+0.14,M.frame); const v=ventana(b-a,y1-y0,n,l), c=(a+b)/2, h=(y0+y1)/2; if(q) plane(w-0.406,c,h,b-a,y1-y0,v,-Math.PI/2); else plane(c,w+0.446,h,b-a,y1-y0,v,0); });
   // superestructura con antenas y parabólica
   box(18.5,0.6,28.5,6.7,Y1,Y1+2.2,PM[1]); box(20.5,1.6,26.5,5.7,Y1+2.2,Y1+3.6,PM[5]); box(19,6.2,22,7.2,Y1+2.2,Y1+3.0,PM[0]);
   face('y',1,Y1+2.2,18.5,28.5,0.6,6.7,14); face('z',-1,0.6,18.5,28.5,Y1,Y1+2.2,10); face('z',1,6.7,18.5,28.5,Y1,Y1+2.2,10);
@@ -878,7 +879,7 @@ function grafitis(X0,X1,Z0,Z1,PM){ const tl=new THREE.TextureLoader(), mats={};
   side(-1,[['kaw1',-1.2,4.4],['oas1',5.0,10.2,[0.66,1.0,0.0,0.82]],['run1',10.8,14.0],['tec',14.8,19.8,[0.0,0.22,0.15,1.0]],['sta',20.6,26.0],['chaf',26.6,29.6],['run3',30.2,34.8,[0.55,0.8,0.3,1.0]]]);
   side(1,[['mort',-1.0,2.6,[0.62,1.0,0.5,1.05]],['kaw2',3.2,7.4,[0.38,0.6,0.0,1.05]],['prim',8.0,10.6],['oas2',11.2,15.8,[0.0,0.3,0.0,0.7]],['run2',16.4,19.6],['run1',24.2,27.4],['kaw1',28.6,34.2,[0.7,1.0,0.2,1.0]]]);
   // el nombre, pintado como en un barco, a los dos lados junto a la proa (babor) y a media nave (estribor)
-  [-1,1].forEach(sg=>{ const z=sg<0?Z0:Z1, x=sg<0?8:20.4; /* a estribor, detrás de las ventanas del camarote y de Observación */ box(x-6.6,sg<0?z-T:z,x+6.6,sg<0?z:z+T,2.58,5.32,PM[5]);
+  [-1,1].forEach(sg=>{ const z=sg<0?Z0:Z1, x=TESEO.ROTULO[sg<0?0:1]; box(x-6.6,sg<0?z-T:z,x+6.6,sg<0?z:z+T,2.58,5.32,PM[5]);
     const p=new THREE.Mesh(new THREE.PlaneGeometry(11,2.6),gm('nom')); p.position.set(x,3.95,z+sg*(T+0.012)); if(sg<0) p.rotation.y=Math.PI; p.renderOrder=2; hull.add(p); }); }
 // suelo donde está posada (solo en la vista de fuera)
 let ground=null;
@@ -1040,7 +1041,7 @@ function drawBP(){ const W=bpc.clientWidth, H=bpc.clientHeight, dpr=Math.min(dev
     { const [a,b]=map(d,0,0),[c,e]=map(d,34,7.3), x=Math.min(a,c),y=Math.min(b,e),w=Math.abs(c-a),h=Math.abs(e-b),k=Math.max(4,0.22*S); g.save(); g.beginPath(); g.rect(x-k,y-k,w+2*k,h+2*k); g.rect(x,y,w,h); g.clip('evenodd'); g.fillStyle='#e8f3ff'; g.globalAlpha=.85; g.fillRect(x-k,y-k,w+2*k,h+2*k); g.globalAlpha=1; g.strokeStyle='#0d3b66'; g.lineWidth=1.2; for(let s=-h-2*k;s<w+2*k;s+=6){ g.beginPath(); g.moveTo(x-k+s,y-k); g.lineTo(x-k+s+h+2*k,y+h+k); g.stroke(); } g.restore(); } // casco: sección rayada
     ROOMS.filter(r=>r[3]===L).forEach(r=>{ R(d,r[4],r[5],r[6],r[7]); label(d,r[4],r[5],r[6],r[7],r[1],r[1]?r[2]:'',r[1]?fmt(r[6]-r[4])+' × '+fmt(r[7]-r[5])+' m':''); });
     if(L===0){ R(d,18,0,30,7.3); label(d,18,0.3,30,1.9,14,'Hangar · doble altura','12 × 7,3 m · 5,6 m de alto');
-      R(d,20.2,3.3,25.0,6.6,[4,4],1); label(d,20.2,3.3,25.0,6.6,'','caza',''); R(d,26.5,1.75,29.45,5.65,[4,4],1); label(d,26.5,1.75,29.45,5.65,'','mecha de Juanda','');
+      R(d,20.2,4.2,25.0,5.7,[4,4],1); label(d,20.2,4.2,25.0,5.7,'','caza',''); R(d,26.5,1.75,29.45,5.65,[4,4],1); label(d,26.5,1.75,29.45,5.65,'','mecha de Juanda','');
       [[6.15,'cápsulas'],[9.85,'cápsulas'],[12.15,'cápsulas']].forEach(([x,t])=>{ R(d,x,0.1,x+2,1.05,[3,3],1); }); R(d,15.1,0.12,17.85,0.8,[3,3],1); R(d,8.2,0.1,9.8,0.7,[3,3],1); }
     else { R(d,15.0,0.1,17.2,1.6,[3,3],1); label(d,15.0,0.1,17.2,1.6,'','celda',''); R(d,17.4,1.75,17.95,2.95,null,1); { const [a,b]=map(d,12.45,5.0); g.strokeStyle='#ffb648'; g.lineWidth=2; g.beginPath(); g.arc(a,b,Math.max(5,0.42*S),0,7); g.stroke(); g.fillStyle='#ffb648'; g.font='600 10px Inter,sans-serif'; g.textAlign='center'; g.textBaseline='top'; g.fillText('torreta',a,b+Math.max(6,0.45*S)); } R(d,18,0,20,4.25); R(d,20,0,30,7.3,[8,6],1.5); label(d,18,0,20,4.25,'','Plataforma',''); label(d,20,1.2,30,7.3,'','Vacío del hangar',''); }
     // escalera del hangar
@@ -1101,7 +1102,7 @@ let MANOS=null; function catNave(g){ const P=(n,l,x,y,z,ry,sol)=>SENDA_PROPS.pon
   { const mesa=SENDA_PROPS.tablero(g,1.6,2.7,4.0,4.6,FL[0]+0.78); /* puestas sobre el tablero, no con coordenadas sueltas: SENDA_PROPS.apoyar */
     const vajilla=SENDA_PROPS.apoyar(mesa,[{n:'taza_teseo',u:-0.71,v:-0.74,ry:0.4},{n:'taza_hestia',u:0.71,v:0.74,ry:2.6},{n:'taza_desconchada',u:0.58,v:-0.80,ry:-0.7},{n:'taza_lisa',u:-0.58,v:0.68,ry:1.9},{n:'plato_nave',u:-0.33,v:0.67},{n:'plato_nave',u:0.37,v:-0.73},{n:'jarra_metal',u:0.04,v:-0.06},{n:'termo',u:0.26,v:0.17},{n:'vaso',u:-0.22,v:-0.33},{n:'cubiertos',u:-0.05,v:0.65}]);
     /* todo lo de la mesa y la taza del fregadero se puede coger, colocar, soltar y lanzar (fisica.js); en un capítulo se queda en su sitio */
-    if(window.SENDA_FISICA&&!/^#cap/.test(location.hash)) Promise.all([vajilla,sueltos[8]]).then(([L,t])=>{ if(grp!==g) return; const Z=SENDA_FISICA.zona('comedor',{caja:[0.1,-0.02,0.1,5.9,2.8,7.2],objetos:[...L,t].filter(Boolean)}); if(!MANOS) MANOS={}; const nueva=!MANOS.z; MANOS.z=Z; if(nueva) MANOS.ui=SENDA_FISICA.manos({get estado(){ return MANOS.z.estado; },get lista(){ return MANOS.z.lista; },get enMano(){ return MANOS.z.enMano; },coger:i=>MANOS.z.coger(i),llevar:(p,q)=>MANOS.z.llevar(p,q),soltar:v=>MANOS.z.soltar(v),lanzar:(d,f)=>MANOS.z.lanzar(d,f),colocar:p=>MANOS.z.colocar(p),rayo:(o,d,m)=>MANOS.z.rayo(o,d,m)},{cam,lienzo:cv,escena:scene,libre:()=>!EXT&&!FLY&&!TURM&&!SEAT&&!window.__peliCam&&lvl===0}); }); }
+    if(window.SENDA_FISICA&&!/^#cap/.test(location.hash)) Promise.all([vajilla,sueltos[8]]).then(([L,t])=>{ if(grp!==g) return; const Z=SENDA_FISICA.zona('comedor',{lugar:['nave:teseo','sector:comedor'],caja:[0.1,-0.02,0.1,5.9,2.8,7.2],suelo:0,objetos:[...L,t].filter(Boolean)}); if(!MANOS) MANOS={}; const nueva=!MANOS.z; MANOS.z=Z; if(nueva) MANOS.ui=SENDA_FISICA.manos({get estado(){ return MANOS.z.estado; },get lista(){ return MANOS.z.lista; },get enMano(){ return MANOS.z.enMano; },coger:i=>MANOS.z.coger(i),llevar:(p,q)=>MANOS.z.llevar(p,q),soltar:v=>MANOS.z.soltar(v),lanzar:(d,f)=>MANOS.z.lanzar(d,f),colocar:p=>MANOS.z.colocar(p),rayo:(o,d,m)=>MANOS.z.rayo(o,d,m)},{cam,lienzo:cv,escena:scene,libre:()=>!EXT&&!FLY&&!TURM&&!SEAT&&!window.__peliCam&&lvl===0}); }); }
   swap(MANDO.pil,[['asiento_piloto',1,2.0,0,2.6,-Math.PI/2],['asiento_piloto',1,2.0,0,4.7,-Math.PI/2]]);
   const sa=swap(MANDO.aux,[['asiento_auxiliar',1,3.1,0,2.0,-Math.PI/2],['asiento_auxiliar',1,3.1,0,5.3,-Math.PI/2]]);
   Promise.all([wait,sa,mon]).then(()=>PANT.vestir(g)); } // los cuatro monitores del mando también llevan pantalla viva

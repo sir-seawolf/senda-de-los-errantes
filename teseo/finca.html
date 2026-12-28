@@ -738,9 +738,7 @@ plantar(); window.SENDA={estetica:()=>({ // la finca: claro en la selva de Oasis
   ren:()=>ren,paso:(x,z,y)=>{ const h=hAt(x,z,y); return h!=null&&free(x,z,h)?h:null; },yo:()=>[px,pz,py],scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>false,keep:()=>[...FANS /* ventiladores de techo: giran */,LIBG,...SALON,...SALON.te,...BEDS.flatMap(b=>b.ms),...DOORS.map(d=>d.piv),...CASA.gente.map(p=>p.g),...TALLER.gente.map(p=>p.g),LUISP,...(window.__AVES||[])] /* las aves se mueven: no se funden con lo estático */.filter(Boolean),audio:()=>({AC,master}),audioInit:()=>audioInit()};
 // ===== capítulo 5 (capitulos/cap_05.json, pelicula.js): el cráter de la cápsula en la jungla, el meteoro, Totovía y el Hacedor =====
 // ¿algo tapa la vista de p a m? (para los planos de las películas; no cuentan los personajes ni lo transparente)
-const RAY=new THREE.Raycaster(); function ocluido(p,m,fuera){ if(window.SENDA_PROPS&&SENDA_PROPS.completas) SENDA_PROPS.completas(); const o=new THREE.Vector3(...p), t=new THREE.Vector3(...m), dir=t.clone().sub(o), L=dir.length(); RAY.set(o,dir.normalize()); RAY.far=L-0.3;
-  if(!ocluido.L){ ocluido.L=[]; scene.traverse(n=>{ if(n.isMesh&&!n.isSkinnedMesh) ocluido.L.push(n); }); } /* solo mallas fijas: las figuras con esqueleto y las líneas no tapan */
-  let hs=[]; try{ hs=RAY.intersectObjects(ocluido.L,false); }catch(e){ return false; } return hs.some(h=>{ let n=h.object; if(n.isLine||n.isPoints||n.isSprite||!n.visible||(n.material&&n.material.transparent&&n.material.opacity<0.6)) return false; while(n){ if(fuera.includes(n)) return false; n=n.parent; } return true; }); }
+function ocluido(p,m,fuera){ return SENDA_ESCENA_CAP.ocluido(scene,p,m,fuera); } // compartida (escena_cap.js)
 const CAP5=(()=>{ const G=new THREE.Group(); scene.add(G); const dk=cm(0x2a2218), ash=cm(0x3a3a36), me=new THREE.MeshStandardMaterial({color:0x9aa2aa,metalness:0.7,roughness:0.35});
   const ACC=SENDA_ACCIDENTES({suelo:scene.getObjectByName('prado'),tierra:[2.6,1.05,2.0]}); /* cápsula, caza y casco: accidentes.js */
   ACC.crater(150,118,4.6,G,{surco:[0.75,0.66],largo:1.9,alto:0.42}); ACC.destrozo(150,118,4.6,G,{surco:[0.75,0.66],troncos:[[155.6,120.4,1.7,2.4],[153.2,124.4,1.1,0.4],[158.6,125.2,2.3,3.4]]});
@@ -852,7 +850,7 @@ const CAP5=(()=>{ const G=new THREE.Group(); scene.add(G); const dk=cm(0x2a2218)
   bn.addEventListener('click',()=>__noche(!NOCHE)); brain.addEventListener('click',()=>{ if(XX.libre) nocheLibre(true); });
   window.__nocheTick=()=>{ if(!NOCHE) return; if(window.__peliCam){ if(XX.libre) nocheLibre(false); } else if(!XX.libre&&!XX.dia&&!window.__momento) nocheLibre(true); };
   Object.assign(PRE,{
-    cap07_dias_lentos:{c7:1,cam:[66.2,UF+1.7,47.6],mira:[58.6,UF+1.0,39.6],mj:{de:[57.6,38.4],a:[61.4,45.2],y:UF,an:'Walk_Loop'},tot:{de:[62.2,43.2],y:UF,an:'Idle_Loop',ry:2.4}},
+    cap07_dias_lentos:{c7:1,cam:[67.2,UF+1.7,46.4],mira:[62.2,UF+1.0,43.2],mj:{de:[57.6,38.4],a:[61.4,45.2],y:UF,an:'Walk_Loop'},tot:{de:[62.2,43.2],y:UF,an:'Idle_Loop',ry:2.4}},
     cap07_la_pergola:{c7:1,perg:1,cam:[100.6,1.55,71.6],mira:[96,1.3,76],hac:{de:[95.0,75.1],an:'Fixing_Kneeling',ry:0.6},ist:{de:[96.7,76.5],an:'Idle_Loop',ry:2.2}},
     cap07_miguel_observa:{c7:1,cam:[105.3,1.8,65.9],mira:[108.4,1.0,60.4],mj:{de:[106.3,64.4],an:'Idle_FoldArms_Loop',ry:-0.3},hac:{de:[108.4,60.5],an:'Fixing_Kneeling',ry:0}},
     cap07_las_noches:{c7:1,mesa:1,noche:1,cam:[79.8,1.95,49.4],mira:[77,1.0,46],hac:{de:[77,46.78],y:0.45,ry:0,an:'Sitting_Idle_Loop'}},
@@ -1003,11 +1001,11 @@ const CAP5=(()=>{ const G=new THREE.Group(); scene.add(G); const dk=cm(0x2a2218)
         cap10_el_regreso:{cams:[[[68,2.6,38.6],[75,1.5,27]],[[78.6,1.7,31.6],[74.6,1.4,28.4]]],f:{hacedor:{de:[71.6,36.4],a:[74.4,29.6],dur:0.8,an:'Idle_Loop'},totovia:{de:[75.4,27.8],ry:R(75.4,27.8,73,34),an:'Idle_Loop'}}},
         cap10_esquemas:{taller:1,jug:[106.8,64.8,-0.6]},
         cap10_luis_observa:{taller:1,cams:[[[105.4,1.6,64.6],[109.8,0.8,62.4]],[[111.8,1.2,63.8],[109.6,0.9,62.6]],[[108.6,1.3,61.2],[107.4,1.0,63.4]]],f:{hacedor:{de:[109.6,62.8],ry:R(109.6,62.8,110.6,62.4),an:'Fixing_Kneeling'},luis:{de:[107.4,63.6],ry:R(107.4,63.6,109.6,62.8),an:'idle'}}},
-        cap10_los_viajes:{cams:[[[70,2.2,40],[76,1.2,30]],[[80,1.8,26],[74,1.3,32]]],f:{hacedor:{de:[75,29],a:[70,40],dur:0.9,an:'Idle_Loop'}}},
+        cap10_los_viajes:{cams:[[[71,2.2,25],[75,1.2,30.5]],[[80,1.8,26],[74,1.3,32]]],f:{hacedor:{de:[75,29],a:[70,40],dur:0.9,an:'Idle_Loop'}}},
         cap10_una_ia:{taller:1,moto:1,cams:[[[104.2,1.7,64.2],[106,0.9,61]],[[107.8,1.3,62.4],[105.8,1.4,62.6]],[[105.2,1.3,61.2],[107.4,0.9,62.8]]],f:{hacedor:{de:[105.6,62.4],ry:R(105.6,62.4,105.6,60.6),an:'Idle_Talking_Loop'},luis:{de:[107.4,62.4],ry:R(107.4,62.4,105.6,62.4),an:'idle'}}},
         cap10_kais:{cams:[[[65.4,1.3,60.6],[68,0.9,58.6]],[[69.6,1.1,57.2],[68,1.0,59.2]],[[67,0.95,57.0],[68.2,1.2,58.4]]],f:{kais:{de:[68,58.4],ry:R(68,58.4,68,59.4),an:'idle'},hacedor:{de:[68,59.3],ry:R(68,59.3,68,58.4),an:'Fixing_Kneeling'},luis:{de:[70.2,60.4],ry:R(70.2,60.4,68,58.8),an:'idle'}}},
         cap10_beky:{taller:1,moto:1,beky:1,jug:[104.6,64.0,-0.8],f:{luis:{de:[106.8,61.4],ry:R(106.8,61.4,105.6,60.6),an:'idle'},kais:{de:[104.4,61.2],ry:R(104.4,61.2,105.6,60.6),an:'idle'}}},
-        cap10_el_sidecar:{taller:1,moto:1,beky:1,cams:[[[103.8,1.7,64.4],[106,1,61.4]],[[107.6,1.5,63.2],[105.2,1.5,62.2]],[[104.6,1.4,61.2],[106.6,1.5,63]]],f:{miguel_jr:{de:[105.2,62.4],ry:R(105.2,62.4,106.6,63),an:'Idle_Talking_Loop'},hacedor:{de:[106.6,63],ry:R(106.6,63,105.2,62.4),an:'Idle_Loop'},isthar:{de:[108.2,63.6],ry:R(108.2,63.6,105.6,60.6),an:'Idle_Loop'}}}
+        cap10_el_sidecar:{taller:1,moto:1,beky:1,cams:[[[104.7,1.7,64.75],[106,1.1,61.6]],[[107.6,1.5,63.2],[105.2,1.5,62.2]],[[104.6,1.4,61.2],[106.6,1.5,63]]],f:{miguel_jr:{de:[105.2,62.4],ry:R(105.2,62.4,106.6,63),an:'Idle_Talking_Loop'},hacedor:{de:[106.6,63],ry:R(106.6,63,105.2,62.4),an:'Idle_Loop'},isthar:{de:[108.2,63.6],ry:R(108.2,63.6,105.6,60.6),an:'Idle_Loop'}}}
       };
       SENDA_ESCENA_CAP({ids:/^cap10_/,scene,cam,PRE,suelo:(x,z)=>groundY(x,z),
         figs:{hacedor:['modelos/hacedor_oasis.glb',1.87,{cojea:true,ocultar:['katana_oculta']}],luis:['modelos/robogato.glb',1.15],kais:['modelos/kais.glb',1.38,{ojos:true}],miguel_jr:['modelos/miguel_jr.glb',1.79],isthar:['modelos/isthar.glb',1.67],totovia:['modelos/totovia.glb',1.8]},
@@ -1144,7 +1142,7 @@ const CAP5=(()=>{ const G=new THREE.Group(); scene.add(G); const dk=cm(0x2a2218)
       const GR=[[66.4,23.4],[67.4,23.8],[68.4,24.0],[65.6,24.4],[69.2,23.2]], FD=[[71.8,21.2],[72.6,23.6],[72.4,30.4],[71.2,32.0],[69.2,32.6],[73.6,27.0]];
       const fed=(i,an)=>({de:FD[i],ry:R(FD[i][0],FD[i][1],67.6,24.6),an:an||'Pistol_Idle_Loop'});
       const PRE={
-        cap14_luces_en_el_claro:{noche:1,corte:9,rampa:0,teseo:'baja',focos:1,cams:[[[58,9,12],[76,1.5,26]],[[61.4,2.2,40.6],[76,2,25]],[[71,6.5,31],[66,1.5,20.6]],[[63.6,3.0,33.2],[76,1.2,25]]],
+        cap14_luces_en_el_claro:{noche:1,corte:9,rampa:0,teseo:'baja',focos:1,cams:[[[58,9,12],[76,1.5,26]],[[55.6,2.2,31.3],[76,2,25]],[[71,6.5,31],[66,1.5,20.6]],[[63.6,3.0,33.2],[76,1.2,25]]],
           f:{fed1:fed(0),fed2:fed(1),fed3:fed(2),fed4:fed(3),oficial:{de:[69.8,26],ry:R(69.8,26,66,21),an:'Idle_FoldArms_Loop'}}},
         cap14_armas_en_el_suelo:{noche:1,corte:8,rampa:0,teseo:'en',focos:1,suelo:0.4,cams:[[[63.2,1.6,27.6],[68.6,1.3,24.4]],[[71.4,1.6,25.2],[66.8,1.2,23.8]],[[66,1.4,28.8],[67.4,0.4,25.8]],[[64,2.2,31.5],[68.6,1.2,24.4]]],
           f:{hacedor:{de:GR[0],ry:R(...GR[0],69.8,26),an:'Idle_Loop'},nadine:{de:GR[1],ry:R(...GR[1],69.8,26),an:'Idle_Loop'},isthar:{de:GR[2],ry:R(...GR[2],69.8,26),an:'Idle_Loop'},luis:{de:GR[3],ry:R(...GR[3],69.8,26),an:'idle'},miguel_jr:{de:GR[4],ry:R(...GR[4],69.8,26),an:'Idle_Loop'},

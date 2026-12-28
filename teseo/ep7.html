@@ -86,7 +86,7 @@ body.cbt #lad,body.cbt #cab,body.cbt #cgo,body.cbt #lift,body.cbt #help,body.cbt
 <div id="help" class="card">W A S D o flechas para andar · arrastra para mirar · E o el botón abre las puertas de las salas · en los ascensores eliges nivel (del 6 al 9, sin energía) · toca el minimapa para saltar · distribución supuesta a partir del blog · música: La Senda de los Errantes</div>
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <div id="bp" role="dialog" aria-label="Plano tipo blueprint de los tres niveles de EP-7"><canvas id="bpc"></canvas><button id="bpx" type="button">Volver al recorrido</button></div>
-<script src="colision.js"></script><script src="carga.js"></script>
+<script src="colision.js"></script><script src="carga.js"></script><script src="teseo_comun.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
@@ -198,7 +198,7 @@ const SEALED=d=>OFF(d[0])&&d[2]===ZR&&d[3]!==30.5;
 const WINS=[]; [1,2,3,4].forEach(l=>[[2,11],[17,27],[34,41],[45,54]].forEach(([a,b])=>WINS.push([l,'z',ZC,a,b,0.9,2.5])));
 WINS.push([4,'z',ZB,1.5,10.5,0.8,2.6],[4,'x',0,29.5,35,0.8,2.6],[4,'z',ZB,35,45,0.8,2.6],[2,'z',ZB,1.5,6,1.1,2.2],[2,'z',ZB,42,48,0.9,2.4],[8,'z',ZB,3,25,1.0,2.2]);
 const LIFT=[30.5,34.6]; // delante de los ascensores, en cada nivel
-const TESEO={ox:8,oz:9,oy:2.8}; // dónde está atracado el Teseo
+const ATRACADO={ox:8,oz:9,oy:2.8}; // dónde está atracado el Teseo
 const BOARD=[48.6,12.65], ARR=[53.6,12.9];
 
 // ===== construcción =====
@@ -348,8 +348,8 @@ function grafitis(X0,X1,Z0,Z1,PM){ const tl=new THREE.TextureLoader(), mats={};
   side(-1,[['kaw1',-1.2,4.4],['oas1',5.0,10.2,[0.66,1.0,0.0,0.82]],['run1',10.8,14.0],['tec',14.8,19.8,[0.0,0.22,0.15,1.0]],['sta',20.6,26.0],['chaf',26.6,29.6],['run3',30.2,34.8,[0.55,0.8,0.3,1.0]]]);
   side(1,[['mort',-1.0,2.6,[0.62,1.0,0.5,1.05]],['kaw2',3.2,7.4,[0.38,0.6,0.0,1.05]],['prim',8.0,10.6],['oas2',11.2,15.8,[0.0,0.3,0.0,0.7]],['run2',16.4,19.6],['run1',24.2,27.4],['kaw1',28.6,34.2,[0.7,1.0,0.2,1.0]]]);
   // el nombre, pintado como en un barco, a los dos lados junto a la proa
-  [-1,1].forEach(sg=>{ const z=sg<0?Z0:Z1; box(1.4,sg<0?z-T:z,14.6,sg<0?z:z+T,2.58,5.32,PM[5]);
-    const p=new THREE.Mesh(new THREE.PlaneGeometry(11,2.6),gm('nom')); p.position.set(8,3.95,z+sg*(T+0.012)); if(sg<0) p.rotation.y=Math.PI; p.renderOrder=2; cur.add(p); }); }
+  [-1,1].forEach(sg=>{ const z=sg<0?Z0:Z1, x=TESEO.ROTULO[sg<0?0:1]; box(x-6.6,sg<0?z-T:z,x+6.6,sg<0?z:z+T,2.58,5.32,PM[5]);
+    const p=new THREE.Mesh(new THREE.PlaneGeometry(11,2.6),gm('nom')); p.position.set(x,3.95,z+sg*(T+0.012)); if(sg<0) p.rotation.y=Math.PI; p.renderOrder=2; cur.add(p); }); }
 // ===== el Teseo atracado (su casco, sin el interior) =====
 function buildTeseo(){ const hull=new THREE.Group(), prev=cur; cur=hull; SEED=99; const X0=-1.8,X1=35.6,Z0=-1.9,Z1=9.2,Y0=-1.6,Y1=7.4;
   const PAL=[0x5a3e2c,0x3f4d55,0x48513f,0x55534e,0x6a5442,0x343b40,0x5a3322,0x4a5458,0x6b4a30];
@@ -360,11 +360,13 @@ function buildTeseo(){ const hull=new THREE.Group(), prev=cur; cur=hull; SEED=99
       if(ax==='z') box(u,a,u+w,b,v,v+hh,m); else if(ax==='y') box(u,v,u+w,v+hh,a,b,m); else box(a,u,b,u+w,v,v+hh,m); } };
   face('z',-1,Z0,X0,X1,Y0,Y1,150); face('z',1,Z1,X0,X1,Y0,Y1,150); face('y',1,Y1,X0,X1,Z0,Z1,110); face('y',-1,Y0,X0,X1,Z0,Z1,90); face('x',-1,X0,Z0,Z1,Y0,Y1,40); face('x',1,X1,Z0,Z1,Y0,Y1,30);
   // proa: dos toberas redondas y la cristalera del mando
-  [1.9,5.4].forEach(z=>{ const t=new THREE.Mesh(new THREE.CylinderGeometry(1.05,1.15,1.2,24),M.frame); t.rotation.z=Math.PI/2; t.position.set(X0-0.6,1.2,z); hull.add(t);
+  TESEO.TOBERAS.forEach(z=>{ const t=new THREE.Mesh(new THREE.CylinderGeometry(1.05,1.15,1.2,24),M.frame); t.rotation.z=Math.PI/2; t.position.set(X0-0.6,1.2,z); hull.add(t);
     const r=new THREE.Mesh(new THREE.TorusGeometry(0.95,0.12,8,24),M.steel); r.rotation.y=Math.PI/2; r.position.set(X0-1.21,1.2,z); hull.add(r);
     const d=new THREE.Mesh(new THREE.CircleGeometry(0.85,24),M.dark); d.rotation.y=-Math.PI/2; d.position.set(X0-1.22,1.2,z); hull.add(d);
     for(let k=0;k<6;k++){ const v=new THREE.Mesh(new THREE.BoxGeometry(0.05,0.08,1.6),M.steel); v.position.set(X0-1.23,0.65+k*0.22,z); hull.add(v); } });
-  box(X0-0.35,0.7,X0-0.05,6.6,2.9+0.9,2.9+2.3,M.frame); box(X0-0.37,0.8,X0-0.34,6.5,2.9+1.0,2.9+2.2,S(0x6fd3ff,0.2,0.1,{emissive:0x1d5f7a}));
+  // las mismas ventanas que por dentro (teseo_comun.js); el mando, a oscuras con sus instrumentos; las demás, con luz de vida
+  const LUZ={mando:S(0x6fd3ff,0.2,0.1,{emissive:0x1d5f7a}),sala:S(0xe0a560,0.1,0.3,{emissive:0x7a4a1c})}; LUZ.cama=LUZ.sala;
+  TESEO.fuera().forEach(([e,a,b,y0,y1,n,l])=>{ const q=e==='x', w=q?X0:Z1; if(q) box(w-0.4,a-0.14,w,b+0.14,y0-0.14,y1+0.14,M.frame); else box(a-0.14,w,b+0.14,w+0.44,y0-0.14,y1+0.14,M.frame); for(let k=0;k<n;k++){ const u=a+(b-a)*k/n+0.03, v=a+(b-a)*(k+1)/n-0.03; if(q) box(w-0.42,u,w-0.39,v,y0,y1,LUZ[l]); else box(u,w+0.43,v,w+0.46,y0,y1,LUZ[l]); } });
   // superestructura con antenas y parabólica
   box(18.5,0.6,28.5,6.7,Y1,Y1+2.2,PM[1]); box(20.5,1.6,26.5,5.7,Y1+2.2,Y1+3.6,PM[5]); box(19,6.2,22,7.2,Y1+2.2,Y1+3.0,PM[0]);
   face('y',1,Y1+2.2,18.5,28.5,0.6,6.7,14); face('z',-1,0.6,18.5,28.5,Y1,Y1+2.2,10); face('z',1,6.7,18.5,28.5,Y1,Y1+2.2,10);
@@ -577,8 +579,8 @@ function build(){ if(grp) scene.remove(grp); grp=new THREE.Group(); scene.add(gr
   pipe(0.5,XL-0.5,0.4,6,0.14,M.steel); pipe(0.5,XL-0.5,0.4,5.6,0.08,M.bronze); pipe(0.5,XL-0.5,25.6,3.2,0.1,M.dark);
   box(1,2.4,XL-1,2.55,0.002,0.008,M.haz); box(1,23.45,XL-1,23.6,0.002,0.008,M.haz); { const r=new THREE.Mesh(new THREE.RingGeometry(9.5,9.8,48),M.amb); r.rotation.x=-Math.PI/2; r.position.set(26,0.01,13); grp.add(r); }
   // el Teseo atracado
-  { const T=buildTeseo(); T.position.set(TESEO.ox,TESEO.oy,TESEO.oz); grp.add(T); obst[0].push([5.6,4.3,45.4,21.7]);
-    [[10,8],[10,17.5],[36,8],[36,17.5]].forEach(([x,z])=>{ box(x-0.15,z-0.15,x+0.15,z+0.15,0,TESEO.oy-1.6,M.frame); box(x-0.45,z-0.45,x+0.45,z+0.45,0,0.12,M.dark); });
+  { const T=buildTeseo(); T.position.set(ATRACADO.ox,ATRACADO.oy,ATRACADO.oz); grp.add(T); obst[0].push([5.6,4.3,45.4,21.7]);
+    [[10,8],[10,17.5],[36,8],[36,17.5]].forEach(([x,z])=>{ box(x-0.15,z-0.15,x+0.15,z+0.15,0,ATRACADO.oy-1.6,M.frame); box(x-0.45,z-0.45,x+0.45,z+0.45,0,0.12,M.dark); });
     box(43.62,10.3,43.66,15.0,2.8,7.0,M.dark); box(43.66,10.3,43.7,15.0,6.9,7.0,M.amb); lt(44.4,4.2,12.65,0xffd9a0,0.9,7,0); }
   { const L=Math.hypot(4.6,2.6); const g=new THREE.Mesh(new THREE.BoxGeometry(L,0.1,5.1),(()=>{ const m=M.metal.clone(); m.color.multiplyScalar(0.72); m.roughness=Math.max(m.roughness,0.55); return m; })()) /* rampa: algo más mate para que el foco no la queme */; g.position.set(43.6+2.3,1.3,12.65); g.rotation.z=-Math.atan2(2.6,4.6); grp.add(g);
     for(let k=0;k<6;k++){ const s=new THREE.Mesh(new THREE.BoxGeometry(0.08,0.04,5.0),M.haz); s.position.set(44.2+k*0.7,2.32-k*0.4+0.05,12.65); s.rotation.z=-Math.atan2(2.6,4.6); grp.add(s); }

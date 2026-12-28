@@ -134,7 +134,7 @@ body.pelij .card,body.pelij #avP{display:none!important}
     if(P.per){ const d=e.diana(P.ve); if(d){ const tg=[d.x-P.d0[0],d.y-P.d0[1],d.z-P.d0[2]], f=1-Math.exp(-dt*2.5), g=1-Math.exp(-dt*8); P.sh=P.sh.map((v,j)=>v+(tg[j]-v)*f); P.mh=P.mh.map((v,j)=>v+(tg[j]-v)*g); } }
     const c=P.de.map((v,j)=>v+(P.a[j]-v)*k+P.sh[j]), m=P.mira.map((v,j)=>v+P.mh[j]); e.camara(c,m);
     // si al moverse el personaje algo lo tapa (se mete en otra sala), se vuelve a encuadrar
-    if(P.per&&P.p&&e.ocluye){ P.oc=(e.ocluye(c,m)?(P.oc||0)+dt:0); if(P.oc>0.6&&t-ultCorte>1.5) encuadre(P.p,null,true); } }
+    if(P.per&&P.p&&e.ocluye&&(P.od=(P.od||0)+dt)>0.2){ /* cinco veces por segundo: es un rayo contra todo el decorado */ const q=P.od; P.od=0; P.oc=(e.ocluye(c,m)?(P.oc||0)+q:0); if(P.oc>0.6&&t-ultCorte>1.5) encuadre(P.p,null,true); } }
   function cargar(url){ return fetch(url,{cache:'no-cache'}).then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); }); }
   function montar(){ document.body.appendChild(O); }
   // llegada desde otra página a mitad de capítulo: pagina.html#capN@tramo (el resto lo guarda sessionStorage). Empieza cuando la escena ha cargado
