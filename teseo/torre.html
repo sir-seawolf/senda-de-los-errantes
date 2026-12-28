@@ -57,7 +57,7 @@ button:focus-visible{outline:3px solid #6fd3ff;outline-offset:2px}
 <button id="lad" type="button">Acción</button>
 <div id="joy"><div id="knob"></div></div>
 <audio id="mus" src="audio/senda_game_zone.mp3" loop preload="none"></audio>
-<script src="registro.js"></script><script src="colision.js"></script>
+<script src="registro.js"></script><script src="colision.js"></script><script src="percepcion.js"></script>
 <script src="carga.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="puestos.js"></script>
 <script src="vida.js"></script><script src="poblacion.js"></script><script src="charlas.js"></script>
@@ -349,7 +349,7 @@ const MERCADO=window.VIDA?(()=>{ const P=[], O=PUESTOS.map(([x,z])=>[x-2.0,z-1.2
   [[-17,13.1,0],[6.6,20.8,0.64],[-15.9,25.6,Math.PI/2]].forEach(([x,z,ry],i)=>P.push({id:'f'+i,tipo:'escaparate',x,z,ry,efecto:{inq:0.6,social:0.4},dur:[10,25]}));
   [[-31,12],[-31,30],[4,31],[11.5,10.2]].forEach(([x,z],i)=>P.push({id:'s'+i,tipo:'salir',x,z,ry:0,efecto:{inq:0.5,sed:0.3}}));
   const N=[]; for(let x=-31;x<=5;x+=3) for(let z=10.5;z<=31.5;z+=3) if(!O.some(o=>x>o[0]-0.3&&x<o[2]+0.3&&z>o[1]-0.3&&z<o[3]+0.3)) N.push([x,z]); N.push([8,12],[11.5,10.2]);
-  return VIDA.mundo({par:MKT,obst:O,pois:P,nodos:N,maxArista:4.5,lejos:60,jugador:()=>({x:px,z:pz})}); })():null;
+  return VIDA.mundo({lugar:'torre',par:MKT,obst:O,pois:P,nodos:N,maxArista:4.5,lejos:60,jugador:()=>({x:px,z:pz})}); })():null;
 if(MERCADO){ const CIV=(i,o)=>window.SENDA_POBLACION?SENDA_POBLACION.cuerpo('oasis.torre',i,'calle',o):{}; /* quién es cada cual sale de su semilla: siempre la misma persona en el mismo puesto */
   const F=[[0x5a4a3a,0xc8a080,0x2a2a2a],[0x3a5a5a,0x8a6040,0x1a1a1a],[0x6a3a5a,0xe0c0a8,0x6a3a20],[0x4a4a2a,0xd8b494,0xa0a0a0],[0x7a5a3a,0xb88a60,0x3a2a1a],[0x2a3a5a,0xe8c8b0,0x5a3a20]];
   PUESTOS.forEach((p,i)=>{ const f=F[i%F.length]; MERCADO.persona({body:f[0],skin:f[1],hair:f[2],coat:i%2?0x2a2a30:null},{rol:'puestero',fija:true,en:'v'+i,...CIV(i,{oficio:'puestero'})}); });
@@ -508,7 +508,7 @@ window.SENDA={estetica:()=>({
   brillo:{fuerza:0.7,radio:0.5,umbral:0.88},
   cielo:{malla:skyDome,luz:()=>sun,hemi:()=>hemi,estado:()=>NIGHT?{clave:'n',momento:'noche',arriba:SKY.noche[2],medio:SKY.noche[1],horizonte:SKY.noche[0],niebla:0x1a1424,nubes:0.45,luzNubes:0x6a3060,estrellas:0.5}:{clave:'d',momento:'atardecer',arriba:SKY.dia[2],medio:SKY.dia[1],horizonte:SKY.dia[0],niebla:0xb07a70,nubes:0.42,luzNubes:0xffb080,estrellas:0.05}}, /* mismos colores que su cielo pintado, ahora con nubes y lunas */
   sombras:()=>[...Object.values(PEOPLE).map(o=>[o,0.45,o.position.y+0.025])] }),
-  ren:()=>ren,paso:(x,z,y)=>{ const a=py; py=y; const h=free(x,z); py=a; return h; },yo:()=>[px,pz,py],scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>false,fusion:{celda:16},keep:()=>[...FIRES.map(f=>f.f),...NEON,TL.v,...MAST.lights,...TOPF,BECKY.halo&&BECKY.halo.parent],audio:()=>({AC,master}),audioInit:()=>audioInit()};
+  ren:()=>ren,paso:(x,z,y)=>{ const a=py; py=y; const h=free(x,z); py=a; return h; },yo:()=>[px,pz,py],scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>false,fusion:{celda:16},keep:()=>[...FIRES.map(f=>f.f),...NEON,TL.v,...MAST.lights,...TOPF,BECKY.halo&&BECKY.halo.parent],audio:()=>({AC,master,amb:ambG}),audioInit:()=>audioInit()};
 { /* ===== capítulo 11 (Raíces en Oasis II): las antenas, la caseta, el mercado de la plataforma, el taller (el Teseo bajo la lona) y la noche en que rodean la torre (escena_cap.js) ===== */
   const montar=()=>{ const R=SENDA_ESCENA_CAP.R, Y=YR; let noche0=null, gente0=null;
     const PRE={
@@ -653,7 +653,7 @@ window.SENDA={estetica:()=>({
 window.SENDA_CAPITULOS=window.SENDA_REGISTRO?SENDA_REGISTRO.capitulos:[]; /* capítulos 1–14 desde registro.js (fuente única) */
 window.SENDA.torre={ THREE, scene, grp, dyn, cam, ren, YR, H, LV, SX0, SXM, SX1, SZ0, SZ1, W, OB, solid, walk, PEOPLE, BECKY, TL, TOWERS, CAS, MAST, PL, M, S, cm, bm, B, C, P, box, add, person, robogato, ctex, say, note, lad, setNight, sendaEv, keys, TOPF, get TOPW(){ return TOPW; }, HOOKS,
   get p(){ return {px,pz,py,yaw,pitch}; }, setP(o){ if(o.px!=null) px=o.px; if(o.pz!=null) pz=o.pz; if(o.py!=null) py=o.py; if(o.yaw!=null) yaw=o.yaw; if(o.pitch!=null) pitch=o.pitch; },
-  lock(v){ LOCK=v; }, ui(fn){ UIO=fn; }, act(fn,txt){ ladAct=fn; lad.style.display=fn?'block':'none'; if(fn) lad.textContent=txt; }, audio:()=>({AC,master}), audioInit:()=>audioInit() };
+  lock(v){ LOCK=v; }, ui(fn){ UIO=fn; }, act(fn,txt){ ladAct=fn; lad.style.display=fn?'block':'none'; if(fn) lad.textContent=txt; }, audio:()=>({AC,master,amb:ambG}), audioInit:()=>audioInit() };
 window.__T2={h:(x,z,c)=>heightAt(x,z,c), f:(x,z)=>free(x,z), W, OB, set(x,z,y,yw,p){ px=x; pz=z; py=y||0; if(yw!=null) yaw=yw; if(p!=null) pitch=p; }, get s(){ return {px,pz,py,yaw,zona:lastZ}; }, move(dx,dz){ tryMove(dx,dz); return [px,pz,py]; }, act:()=>ladAct&&ladAct(), get lad(){ return lad.style.display==='block'?lad.textContent:''; }, night:setNight};
 }
 </script>

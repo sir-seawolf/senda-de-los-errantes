@@ -105,10 +105,11 @@ body.cb #map{display:none}body.cb #hud{top:76px}body.cb #tog{z-index:30}
 <div id="hud" class="card" hidden></div><div id="radar" class="card" hidden><canvas id="rdc" width="300" height="300" aria-label="Radar: drones en rojo, arcanitas en dorado"></canvas><span id="rdt"></span></div><div id="ret" hidden></div><button id="bout" type="button" hidden>✕ Volver a la cabina</button><div id="dmg"></div>
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <div id="bp" role="dialog" aria-label="Plano tipo blueprint de las dos cubiertas"><canvas id="bpc"></canvas><button id="bpx" type="button">Volver al recorrido</button><button id="bpdl" type="button">Descargar imagen</button></div>
-<script src="registro.js"></script><script src="colision.js"></script><script src="teseo_comun.js"></script>
+<script src="registro.js"></script><script src="colision.js"></script><script src="percepcion.js"></script><script src="teseo_comun.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
+let BANCO_G=null, BANCO=null;
 {
 // pantalla de carga: progreso real de imágenes, texturas y modelos
 const ST={l:0,t:0,ok:false}; { const bar=document.getElementById('stbar'), pb=document.getElementById('stpb'), msg=document.getElementById('stmsg');
@@ -771,7 +772,7 @@ function furniture(P){
  box(14.1,4.35,14.95,5.3,0,0.06,M.white); box(14.1,5.3,14.95,5.32,0.06,2.1,M.glass); obst[0].push([14.1,4.35,14.95,5.3]);
  // 13 carga de droides
  [15.1,16.05,17.0].forEach(x=>{ box(x,6.7,x+0.85,7.25,0,2.2,M.frame,{lvl:0}); box(x+0.1,6.72,x+0.75,6.74,0.2,2.0,P?M.red:M.cyan); box(x,6.4,x+0.85,6.7,0,0.04,M.amb); });
- box(17.45,4.5,17.95,6.4,0,1.4,M.metal,{lvl:0}); glb('blaster-repeater.json',13.0,U+0.82,0.45,0.2,0.55,Math.PI/2);
+ box(17.45,4.5,17.95,6.4,0,1.4,M.metal,{lvl:0});
 
  // placas con nombres
  const plate=(x,z,y,ry,l1,l2)=>{ const t=ctex(320,96,(g,w,h)=>{ g.fillStyle='#16191c'; g.fillRect(0,0,w,h); g.strokeStyle='#ffb648'; g.lineWidth=4; g.strokeRect(3,3,w-6,h-6); g.fillStyle='#ffb648'; g.font='700 26px Inter,sans-serif'; g.textAlign='center'; g.fillText(l1,w/2,38); g.fillStyle='#e8eef2'; let fz=22; do{ g.font='600 '+fz+'px Inter,sans-serif'; fz--; }while(g.measureText(l2).width>w-16&&fz>12); g.fillText(l2,w/2,74); }); plane(x,z,y,0.55,0.16,new THREE.MeshBasicMaterial({map:t}),ry); };
@@ -807,7 +808,7 @@ function furniture(P){
  crate(6.6,6.55,0,0.7,0.65,0.55,0x46586b,0); crate(6.65,6.6,0.55,0.6,0.55,0.45,0xb07a2a); crate(11.0,2.3,U,0.8,0.6,0.5,0x46586b,1); crate(17.0,4.4,U,0.8,0.7,0.6,0x8a5a32,1);
  crate(5.0,6.5,0,0.8,0.6,0.5,0x5f6b45,0);
  box(21.5,7.0,23.2,7.25,0.9,2.2,M.frame); for(let k=0;k<4;k++) box(21.65+k*0.4,7.0,21.71+k*0.4,7.2,1.2,1.7,M.steel); box(21.5,6.65,23.2,7.25,0,0.9,M.steel,{lvl:0}); box(21.5,6.65,23.2,7.25,0.9,0.94,M.dark);
- glb('blaster.json',22.0,0.97,6.95,0.4,0.55,Math.PI/2); glb('blaster-repeater.json',22.7,0.97,6.9,-0.3,0.6,Math.PI/2);
+ { const g=BANCO_G=P?null:new THREE.Group(); if(g){ g.position.set(22.0,0.941,6.95); (cur||grp).add(g); } } /* el arma averiada del banco: taller.js; los modelos, en catNave */
  // generador de escudo robado en EP-9: colgado del techo del hangar, atornillado con lo que había a mano
  { const X=24.6,Z=1.75,Y=4.3, core=new THREE.Mesh(new THREE.SphereGeometry(0.34,18,12),S(0x9fe8ff,0,0.2,{emissive:0x39c6ff,emissiveIntensity:P?0.25:1.1})); core.position.set(X,Y,Z); cur.add(core);
    [[-0.5,-0.5],[0.5,-0.5],[0,0.6]].forEach(([a,b])=>cyl(X+a,Z+b,0.05,Y+0.35,HH-0.05,M.steel)); box(X-0.75,Z-0.75,X+0.75,Z+0.85,Y+0.3,Y+0.42,M.frame);
@@ -937,13 +938,17 @@ function whereAmI(){ if(TURM) return [5,'Torreta dorsal','Cañón láser ligero,
   if(px>=18&&px<30&&lvl===0) return [14,HANG.name,HANG.note]; if(px>=18&&lvl===1) return [0,'Plataforma del hangar','Pasarela a 2,9 m sobre el hangar'];
   const r=ROOMS.find(r=>r[3]===lvl&&px>=r[4]&&px<=r[6]&&pz>=r[5]&&pz<=r[7]); return r?[r[1],r[2],r[8]]:[0,'',''] }
 // bus opcional del contrato (CONTRATO.md §4): si nadie escucha, no pasa nada
+/* por dónde pasan el sonido y la vista a bordo: las salas y sus puertas de verdad, con lo abierta que esté cada hoja. Lo usan sfx.js, el motor, Luis (visita) y quien pregunte */
+const SALA=(x,y,z)=>{ const l=y>2.7?1:0, r=ROOMS.find(r=>r[3]===l&&x>=r[4]&&x<=r[6]&&z>=r[5]&&z<=r[7]); return r?r[0]:x>=18&&x<30?'han':l+'fuera'; };
+if(window.SENDA_SUCESOS) SENDA_SUCESOS.mapa({lugar:'teseo',sector:SALA,ruido:()=>0.05,habito:{},puertas:DOORS.map(([l,e,at,c])=>{ const x=e==='x'?at:c, z=e==='x'?c:at, y=FL[l]+1.1; return {a:e==='x'?SALA(x-0.3,y,z):SALA(x,y,z-0.3),b:e==='x'?SALA(x+0.3,y,z):SALA(x,y,z+0.3),x,y,z,paso:()=>{ const d=doorObjs.find(d=>d.lvl===l&&Math.abs(d.x-x)<0.1&&Math.abs(d.z-z)<0.1); return d?Math.min(1,d.open):1; }}; }).concat([{a:'com',b:'mando',x:LADDER[0],y:2.8,z:LADDER[1],paso:()=>0.5}])});
+const oye=(x,y,z)=>window.SENDA_SUCESOS?SENDA_SUCESOS.camino([x,y,z],[px,py+1.6,pz]):{trans:1,ruta:0,corte:20000};
 function sendaEv(tipo,id,extra){ try{ window.dispatchEvent(new CustomEvent('senda:evento',{detail:Object.assign({lugar:'teseo',tipo,id},extra||{})})); }catch(e){} }
 let lastRoom='', tsZona='';
 function ui(){ let [n,nm,note]=whereAmI(); const arm=lvl===1&&Math.hypot(px-17.2,pz-2.35)<1.3; if(arm) note='Armero blindado: cerrado con llave · la llave la guarda Isthar'; const key=n+nm+lvl+arm; if(key!==lastRoom){ if(nm&&nm!==tsZona){ tsZona=nm; sendaEv('zona',nm,{cubierta:lvl}); } lastRoom=key; rn.innerHTML=''; const i=document.createElement('i'); i.textContent=n||'·'; rn.append(i,document.createTextNode(nm)); ra.textContent=(lvl?'Cubierta superior':'Cubierta de vida')+(px>=18&&px<30&&lvl===0?' · hangar':'')+' · '+note; drawMap(); }
   if(TURM&&TFLY){ lad.style.display='block'; lad.textContent='✈ Volver a pilotar'; return; }
-  const nl=!TURM&&nearLadder(), nt=TURM||nearTurret(), nc=!nl&&!nt&&nearCockpit(), nz=!nl&&!nt&&!nc&&nearCaza(); const nmc=SEAT||(!nl&&!nt&&!nc&&!nz&&nearMech()); const nd=!nl&&!nt&&!nc&&!nz&&!nmc?nearDoor():null; lad.style.display=(nl||nc||nt||nz||nmc||nd)?'block':'none'; if(nd) lad.textContent=nd.want?'🚪 Cerrar puerta':'🚪 Abrir puerta'; if(nmc) lad.textContent=SEAT?'Bajar de la mecha':'🤖 Subir a la mecha de Juanda'; if(nz) lad.textContent='✈ Pilotar el caza'; if(nl) lad.textContent=lvl?'Bajar al comedor':'Subir al mando'; else if(nt) lad.textContent=TURM?'Bajar de la torreta':'Subir a la torreta'; else if(nc) lad.textContent='✈ Pilotar el Teseo';
+  const nl=!TURM&&nearLadder(), nt=TURM||nearTurret(), nc=!nl&&!nt&&nearCockpit(), nz=!nl&&!nt&&!nc&&nearCaza(); const nmc=SEAT||(!nl&&!nt&&!nc&&!nz&&nearMech()); const nd=!nl&&!nt&&!nc&&!nz&&!nmc?nearDoor():null, nb=!SEAT&&!TURM&&BANCO&&BANCO.texto(); lad.style.display=(nl||nc||nt||nz||nmc||nd||nb)?'block':'none'; if(nb){ lad.textContent=nb; return; } if(nd) lad.textContent=nd.want?'🚪 Cerrar puerta':'🚪 Abrir puerta'; if(nmc) lad.textContent=SEAT?'Bajar de la mecha':'🤖 Subir a la mecha de Juanda'; if(nz) lad.textContent='✈ Pilotar el caza'; if(nl) lad.textContent=lvl?'Bajar al comedor':'Subir al mando'; else if(nt) lad.textContent=TURM?'Bajar de la torreta':'Subir a la torreta'; else if(nc) lad.textContent='✈ Pilotar el Teseo';
   document.querySelectorAll('[data-deck]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.deck===(px>=18&&lvl===0?'h':String(lvl))))); }
-lad.addEventListener('click',()=>{ if(SEAT||nearMech()){ mechSeat(!SEAT); return; } if(FLY){ if(!CZ) toTurret(); return; } if(nearCaza()){ enterFly('caza'); return; } if(TURM||nearTurret()){ turret(); return; } if(nearLadder()){ climb(); lastRoom=''; } else if(nearCockpit()) enterFly(); else useDoor(); });
+lad.addEventListener('click',()=>{ if(!SEAT&&!TURM&&!FLY&&BANCO&&BANCO.usar()) return; if(SEAT||nearMech()){ mechSeat(!SEAT); return; } if(FLY){ if(!CZ) toTurret(); return; } if(nearCaza()){ enterFly('caza'); return; } if(TURM||nearTurret()){ turret(); return; } if(nearLadder()){ climb(); lastRoom=''; } else if(nearCockpit()) enterFly(); else useDoor(); });
 // ===== viaje rápido a EP-7: desde la cabina o con el botón =====
 // sentarse en la cabina de la mecha de Juanda: se mira por el parabrisas hacia la proa del hangar
 function mechSeat(on){ SEAT=on; sfx('hatch'); sendaEv('personaje','mecha-juanda',{estado:on?'a-bordo':'fuera'}); if(on){ yaw=Math.PI/2; pitch=-0.1; } m47.hidden=!on; }
@@ -998,7 +1003,7 @@ function audioInit(){ if(AC) return; const C=window.AudioContext||window.webkitA
   const nz=(type,fr,q,dest)=>{ const n=AC.createBufferSource(); n.buffer=noise; n.loop=true; const f=AC.createBiquadFilter(); f.type=type; f.frequency.value=fr; f.Q.value=q; n.connect(f); f.connect(dest); n.start(); };
   // zumbido de la nave (siempre, flojo), motor, generador, ventilación, hangar y comedor
   Z.hum=src(g=>{ const lp=AC.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=160; lp.connect(g); osc('sawtooth',46,lp,0.5); osc('sawtooth',92.5,lp,0.25); });
-  Z.motor=src(g=>{ const lp=AC.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=260; lp.connect(g); osc('sawtooth',38,lp,0.7); osc('square',57,lp,0.2); nz('lowpass',180,0.7,g); const lfo=osc('sine',3.2,g.gain,0.15); });
+  Z.motor=src(g0=>{ const g=Z.motorLP=AC.createBiquadFilter(); g.type='lowpass'; g.frequency.value=2000; g.gain0=g0.gain; g.connect(g0); const lp=AC.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=260; lp.connect(g); osc('sawtooth',38,lp,0.7); osc('square',57,lp,0.2); nz('lowpass',180,0.7,g); osc('sine',3.2,g0.gain,0.15); });
   Z.gen=src(g=>{ osc('sine',240,g,0.25); osc('sine',481,g,0.08); const lfo=AC.createOscillator(); lfo.frequency.value=0.7; const lg=AC.createGain(); lg.gain.value=0.1; lfo.connect(lg); lg.connect(g.gain); lfo.start(); });
   Z.vent=src(g=>nz('bandpass',900,0.6,g));
   Z.hang=src(g=>nz('lowpass',320,0.5,g));
@@ -1009,7 +1014,8 @@ let ambOn=false, nextBeep=0;
 function ambUpdate(){ if(!AC||!ambOn) return; const t=AC.currentTime, set=(k,v)=>Z[k].gain.setTargetAtTime(v,t,0.4);
   const id=(ROOMS.find(r=>r[3]===lvl&&px>=r[4]&&px<=r[6]&&pz>=r[5]&&pz<=r[7])||[''])[0], hang=lvl===0&&px>=18&&px<30;
   const dm=lvl===0?Math.hypot(Math.max(0,30-px),Math.max(0,pz-7.3)):99, near=Math.max(0,1-dm/14);
-  set('hum',0.05); set('motor',id==='mot'?0.55:id==='tun'?0.35:id==='gen'?0.3:hang?0.12+near*0.2:0.02); set('gen',id==='gen'?0.35:id==='tun'?0.12:0);
+  const cm=lvl===0||window.SENDA_SUCESOS?oye(32,1,6):null, km=cm?0.6*Math.pow(cm.trans,0.8)/(1+Math.max(0,cm.ruta-1)*0.16):0; /* el motor llega por el camino más corto de puertas: se abre una y entra más */
+  set('hum',0.05); set('motor',window.SENDA_SUCESOS?Math.max(0.012,km):id==='mot'?0.55:0.02); if(Z.motorLP&&cm) Z.motorLP.frequency.setTargetAtTime(Math.min(2200,cm.corte),t,0.15); set('gen',id==='gen'?0.35:id==='tun'?0.12:0);
   set('vent',(id==='pasU'||id==='pasL')?0.05:0.012); set('hang',hang?0.06:0); set('rep',id==='com'?0.06:0);
   Z.beep.gain.setTargetAtTime((id==='mando'||id==='seg'||id==='comms')?0.5:0,t,0.3); if(t>nextBeep){ nextBeep=t+1.5+Math.random()*3; if(id==='mando'||id==='seg'||id==='comms') beep(); } }
 bmus.addEventListener('click',()=>{ audioInit(); if(AC&&AC.state==='suspended') AC.resume();
@@ -1071,7 +1077,7 @@ bbp.addEventListener('click',()=>{ bp.style.display='block'; bbp.setAttribute('a
 document.getElementById('bpdl').addEventListener('click',()=>{ try{ bpc.toBlob(bl=>{ if(!bl) return; const a=document.createElement('a'); a.href=URL.createObjectURL(bl); a.download='Plano_Teseo.png'; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1500); },'image/png'); }catch(e){} });
 document.getElementById('bpx').addEventListener('click',()=>{ bp.style.display='none'; bbp.setAttribute('aria-pressed','false'); });
 // ===== controles =====
-const keys={}; addEventListener('keydown',e=>{ keys[e.code]=true; if(e.code==='Space'&&(TURM||FLY)){ e.preventDefault(); fire(); } if(e.code==='KeyE'&&(SEAT||nearMech())){ mechSeat(!SEAT); return; } if(e.code==='KeyE'){ if(FLY){ if(!CZ) toTurret(); return; } if(nearCaza()){ enterFly('caza'); return; } if(TURM||nearTurret()){ turret(); return; } if(nearLadder()){ climb(); lastRoom=''; } else if(nearCockpit()) enterFly(); else useDoor(); } if(e.code==='Escape'&&bp.style.display==='block') document.getElementById('bpx').click(); }); addEventListener('keyup',e=>keys[e.code]=false);
+const keys={}; addEventListener('keydown',e=>{ keys[e.code]=true; if(e.code==='Space'&&(TURM||FLY)){ e.preventDefault(); fire(); } if(e.code==='KeyE'&&!e.repeat&&!SEAT&&!TURM&&!FLY&&BANCO&&BANCO.usar()) return; if(e.code==='KeyE'&&(SEAT||nearMech())){ mechSeat(!SEAT); return; } if(e.code==='KeyE'){ if(FLY){ if(!CZ) toTurret(); return; } if(nearCaza()){ enterFly('caza'); return; } if(TURM||nearTurret()){ turret(); return; } if(nearLadder()){ climb(); lastRoom=''; } else if(nearCockpit()) enterFly(); else useDoor(); } if(e.code==='Escape'&&bp.style.display==='block') document.getElementById('bpx').click(); }); addEventListener('keyup',e=>keys[e.code]=false);
 const ptrs=new Map(); let pinch=0; cv.addEventListener('pointerdown',e=>{ ptrs.set(e.pointerId,[e.clientX,e.clientY]); }); cv.addEventListener('pointerup',e=>{ ptrs.delete(e.pointerId); pinch=0; }); cv.addEventListener('pointercancel',e=>{ ptrs.delete(e.pointerId); pinch=0; });
 let drag=null; cv.addEventListener('pointerdown',e=>{ drag={x:e.clientX,y:e.clientY,id:e.pointerId}; cv.setPointerCapture(e.pointerId); cv.style.cursor='grabbing'; });
 cv.addEventListener('pointermove',e=>{ if(ptrs.has(e.pointerId)) ptrs.set(e.pointerId,[e.clientX,e.clientY]); if(EXT&&ptrs.size===2){ const [a,b]=[...ptrs.values()], dd=Math.hypot(a[0]-b[0],a[1]-b[1]); if(pinch) er=Math.max(18,Math.min(110,er*pinch/dd)); pinch=dd; return; } if(!drag||drag.id!==e.pointerId) return; if(EXT){ eth-=(e.clientX-drag.x)*0.006; eph=Math.max(-1.2,Math.min(1.3,eph+(e.clientY-drag.y)*0.004)); drag.x=e.clientX; drag.y=e.clientY; return; } if(FLY){ fdrag[0]+=e.clientX-drag.x; fdrag[1]+=e.clientY-drag.y; drag.x=e.clientX; drag.y=e.clientY; return; } yaw-=(e.clientX-drag.x)*0.005; pitch=Math.max(-1.2,Math.min(1.2,pitch-(e.clientY-drag.y)*0.004)); drag.x=e.clientX; drag.y=e.clientY; });
@@ -1085,7 +1091,9 @@ function resize(){ const w=innerWidth,h=innerHeight; ren.setSize(w,h,false); cam
 addEventListener('resize',resize); resize();
 // objetos del catálogo QS (nave.glb): se vuelven a poner cada vez que se reconstruye la nave (versión, entrar y salir)
 const _build=build; build=function(v){ _build(v); const g=grp; if(window.SENDA_PROPS) catNave(g); else addEventListener('load',()=>{ if(grp===g&&window.SENDA_PROPS) catNave(g); },{once:true}); };
-let MANOS=null; function catNave(g){ const P=(n,l,x,y,z,ry,sol)=>SENDA_PROPS.poner('nave',n,x,FL[l]+y,z,ry,{par:g,solido:sol?obst[l]:null});
+/* un arma tumbada de lado sobre una superficie: el eje mas fino queda vertical y la cara de abajo, a la altura y */
+function tumbada(g,n,x,y,z,ry){ return SENDA_PROPS.poner('armas',n,0,0,0,0,{par:g}).then(o=>{ if(!o) return null; const e=new THREE.Group(); e.add(o); const s=new THREE.Box3().setFromObject(e).getSize(new THREE.Vector3()); if(s.x<=s.y&&s.x<=s.z) o.rotation.z=Math.PI/2; else if(s.z<=s.y) o.rotation.x=Math.PI/2; e.updateMatrixWorld(true); const b=new THREE.Box3().setFromObject(e), c=b.getCenter(new THREE.Vector3()); o.position.set(-c.x,-b.min.y,-c.z); e.position.set(x,y,z); e.rotation.y=ry; g.add(e); return e; }); }
+let MANOS=null; function catNave(g){ tumbada(g,'pistola',22.0,0.941,6.95,1.9); tumbada(g,'rifle',23.0,0.941,6.95,1.5); tumbada(g,'rifle',13.0,FL[1]+0.801,0.45,1.67); const P=(n,l,x,y,z,ry,sol)=>SENDA_PROPS.poner('nave',n,x,FL[l]+y,z,ry,{par:g,solido:sol?obst[l]:null});
   // camarote del Hacedor: libros de cuero de verdad en la balda (pilas de canto, una tumbada) y dos sobre la mesa, junto a la maqueta
   { const y=FL[1]+1.78, L=[], T=[[1,1,1],[1.8,0.85,0.65],[0.9,1.4,0.9],[1.9,1.55,1]]; let i=0; [[6.35,7.05],[7.5,8.3]].forEach(([a,b])=>{ for(let x=a;x+0.17<=b;x+=0.176,i++) L.push(i%4===2?[x+0.11,y,7.1,Math.PI+0.1,1,0,0,T[i%4]]:[x+0.085,y+0.114,7.1,Math.PI,1,Math.PI/2,0,T[i%4]]); });
     SENDA_PROPS.instancias('nave','libros_pila',L,g).then(r=>{ if(r&&r.length) HBK.forEach(m=>m.visible=false); });
@@ -1308,7 +1316,7 @@ function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt;
   if(SEAT){ f=0; s=0; }
   if(f||s){ const fx=-Math.sin(yaw), fz=-Math.cos(yaw), rx=Math.cos(yaw), rz=-Math.sin(yaw); tryMove((fx*f+rx*s)*sp,(fz*f+rz*s)*sp); stepT+=sp; if(stepT>0.75){ stepT=0; sfx('step'); } }
   if(SEAT&&MECHEYE) MECHEYE.getWorldPosition(cam.position); else cam.position.set(px,py+1.62,pz); cam.rotation.set(pitch,yaw,0);
-  doorObjs.forEach(d=>{ const dist=d.lvl===lvl?Math.hypot(px-d.x,pz-d.z):99; if(d.man){ if(dist>2.6) d.want=false; d.open+=((d.want?1:0)-d.open)*Math.min(1,dt*4); } else { const near=dist<1.7; if(near&&!d.sn&&d.open<0.2) sfx('door'); d.sn=near; d.open+=((near?1:0)-d.open)*Math.min(1,dt*6); } d.leaf.position.x=d.open*1.02; d.leaf.visible=d.open<0.97; });
+  doorObjs.forEach(d=>{ const dist=d.lvl===lvl?Math.hypot(px-d.x,pz-d.z):99; if(d.man){ if(dist>2.6) d.want=false; d.open+=((d.want?1:0)-d.open)*Math.min(1,dt*4); } else { const near=dist<1.7; if(near&&!d.sn&&d.open<0.2) sfx('door',{pos:[d.x,FL[d.lvl]+1.1,d.z]}); d.sn=near; d.open+=((near?1:0)-d.open)*Math.min(1,dt*6); } d.leaf.position.x=d.open*1.02; d.leaf.visible=d.open<0.97; });
   hover.forEach((o,i)=>{ if(o.parent){ o.position.y=1.7+Math.sin(t0*1.6+i)*0.06; o.rotation.y+=dt*0.2; } });
   flick.forEach((l,i)=>{ l.intensity=Math.sin(t0*13+i*7)>0.6?0.05:0.55; });
   spinners.forEach(o=>o.rotation.x+=dt*6);
@@ -1319,8 +1327,9 @@ requestAnimationFrame(loop);
 window.SENDA={particulas:()=>({polvo:{color:0xffe0b0},vapor:[[31.2,0.05,1.6],[33.4,0.05,6.6]],chispas:[[15.5,3.95,6.6]]}),estetica:()=>({ // el Teseo: luz ámbar cálida de nave habitada (sin gramática canónica todavía; suposición)
   entorno:{base:0x14100c,mate:0.2,brillante:1.0,paneles:[[0xffb060,2.0,0,7,0,10,3],[0xfff0d8,1.4,-8,3,0,3,2],[0x4fc8d8,1.0,8,2,4,2,1]]},
   brillo:{fuerza:0.6,radio:0.4,umbral:0.85,gamma:false} }),
-  audio:()=>({AC,master}),audioInit:()=>audioInit(),ren:()=>ren,paso:(x,z,y)=>{ if(inStair(x,z)) return FL[1]*Math.max(0,Math.min(1,(26-x)/6)); const l=y>1.45?1:0; return free(x,z,l)?FL[l]:null; },yo:()=>[px,pz,py],scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>EXT,FLY:()=>FLY,TURM:()=>TURM,
+  audio:()=>({AC,master,amb:ambG}),audioInit:()=>audioInit(),ren:()=>ren,paso:(x,z,y)=>{ if(inStair(x,z)) return FL[1]*Math.max(0,Math.min(1,(26-x)/6)); const l=y>1.45?1:0; return free(x,z,l)?FL[l]:null; },yo:()=>[px,pz,py],scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>EXT,FLY:()=>FLY,TURM:()=>TURM,
   fusion:{celda:16},keep:()=>[...(window.SENDA_FISICA?SENDA_FISICA.moviles():[]),...doorObjs.map(d=>d.leaf),...hover,...spinners,...camObjs,...camScr.flatMap(e=>e&&e.sc?[e.sc,e.lb]:[e]),MECHEYE&&MECHEYE.parent,TUR&&TUR.H,TUR&&TUR.G,TUR&&TUR.beam,...HBK,...ALMS.map(a=>a.m),...MANDO.crt,...MANDO.pil,...MANDO.aux].filter(Boolean)}; /* perf.js funde lo estático por celdas; esto se mueve, cambia, se usa o lo sustituye el catálogo (catNave) y no se toca */ // para perf.js (calidad, distancia de dibujo y caché)
+addEventListener('DOMContentLoaded',()=>{ if(window.SENDA_BANCO) BANCO=SENDA_BANCO.crear({grupo:()=>BANCO_G,yo:()=>[px,pz,lvl],libre:()=>!!BANCO_G&&!EXT&&!FLY&&!window.__peliCam&&!/^#cap/.test(location.hash)}); }); /* taller.js se carga despues de este bloque */
 }
 </script>
 <script src="viaje.js"></script>
@@ -1330,7 +1339,7 @@ window.SENDA={particulas:()=>({polvo:{color:0xffe0b0},vapor:[[31.2,0.05,1.6],[33
 <script src="perf.js"></script>
 <script src="particulas.js"></script>
 <script src="modelos.js"></script>
-<script src="reglas/reglas.js"></script>
+<script src="reglas/reglas.js"></script><script src="reglas/taller.js"></script><script src="taller.js"></script>
 <script src="aventura.js"></script>
 <script src="pelicula.js"></script>
 <script src="movil.js"></script>

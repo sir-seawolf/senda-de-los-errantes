@@ -451,10 +451,25 @@ function colmenaVisita({datos,eye,habitat=null}){
   ojos.forEach(m=>m.emissive.setHex(color));brillo=segundos
  }
  if(luis){
+  // La avería es un suceso: el panel chisporrotea donde está y Hestia lo avisa con un pitido en la consola del comedor.
+  // Luis solo toma la iniciativa si percibe alguno de los dos; si no, lo sabrá en su siguiente consulta.
+  const S=window.SENDA_SUCESOS
   vistas.push(ev=>{
    if(ev.tipo!=='sistema'||ev.accion!=='averia')return
-   aviso=luis.aviso(ev.id)
+   if(!S){aviso=luis.aviso(ev.id);return}
+   S.emitir({tipo:'averia',pos:[pp.x,pp.y,pp.z],sistema:ev.id,sonido:['fluo']})
+   S.emitir({tipo:'averia',pos:[5.55,1.1,2.77],sistema:ev.id,sonido:['beep'],fuerza:1.4})
   })
+  S?.poblacion({id:'teseo',
+   gente:()=>{const m=habitat?.robot;return m&&habitat.routine?[{id:'luis',x:m.position.x,y:m.position.y,z:m.position.z,ry:m.rotation.y+Math.PI,oficio:'tecnico',edad:'adulto',solo:['mirar','observar','investigar'],atento:1,ref:m}]:[]},
+   reaccionar:(m,d,s)=>{
+    if(s.sistema){aviso??=luis.aviso(s.sistema);return}
+    const f=d.foco;habitat.routine.atender(f[0],f[2],d.r==='mirar'?.9:Math.min(3,d.dura),d.r!=='mirar'&&s.tipo!=='alarma')
+    if(s.tipo==='alarma')habitat.routine.encargo('consulta')
+    if(d.r!=='mirar'&&!pendiente)mirar(0x39ff8a,Math.min(4,d.dura+1))
+   }})
+  S?.probar([['☕ Cae una taza',()=>{const z=window.SENDA_FISICA?.ZONAS.get('comedor'),i=z?.lista.find(i=>i.n==='taza_desconchada');z?.activar().then(ok=>{if(!ok||z.enMano||!i)return;z.devolver(i.o);z.empujar(i.o,{x:.75,y:.12,z:-.1})})}],
+   ['⚠️ Avería',()=>colmena.averia('panel_pasillo')],['🚨 Alarma',()=>{habitat.choose(2);setTimeout(()=>habitat.choose(0),14000)}]])
   addEventListener('senda:evento',e=>{
    const d=e.detail;if(d.tipo!=='habitante'||d.id!=='luis')return
    if(d.accion==='saludo'){const r=luis.saludo();if(!pendiente)mirar(r.ojos,r.segundos)}
@@ -1380,7 +1395,7 @@ function rutaHangar(){
 // Un agente recorre un grafo de puntos transitables. La ficha aporta clips, límites y reacciones.
 function habitante({model,mixer,clips,points,valid,speed=.66,react,animation}){
  const actions=new Map(clips.map(c=>[c.name,mixer.clipAction(c)]))
- let state='',current,remaining=0,next=1,follow=false,step=0,noticed=false,face=null,urgent=null
+ let state='',current,remaining=0,next=1,follow=false,step=0,noticed=false,face=null,urgent=null,foco=null
  const p=model.position
  function play(key,seconds=Infinity,once=false){
   if(state===key)return
@@ -1414,10 +1429,16 @@ function habitante({model,mixer,clips,points,valid,speed=.66,react,animation}){
    return
   }
   if(state==='sit'){
-   if(near||follow||urgent||remaining<=0)play('exit',0,true)
+   if(near||follow||urgent||foco||remaining<=0)play('exit',0,true)
    return
   }
-  if(near){play('look',1);turn(eye.x,eye.z,dt);return}
+  // Un suceso (percepcion.js): se para, se vuelve hacia él y, si procede, se acerca. Después sigue la ruta donde la dejó.
+  if(foco&&!urgent){
+   play('look',Infinity);turn(foco.x,foco.z,dt)
+   if((foco.t-=dt)<=0){if(foco.ir)urgent={...foco.ir,face:{x:foco.x,z:foco.z},wait:2.6};foco=null;remaining=0}
+   return
+  }
+  if(near&&!urgent?.suceso){play('look',1);turn(eye.x,eye.z,dt);return}
   if(state!=='walk'&&state!=='turn'&&remaining>0&&!follow&&!urgent){
    if(face)turn(face.x,face.z,dt)
    return
@@ -1460,7 +1481,12 @@ function habitante({model,mixer,clips,points,valid,speed=.66,react,animation}){
   if(step>.31){react('paso',p);step=0}
  }
  play('idle',2)
- return {tick,encargo(accion){const q=points.find(q=>q.action===accion);if(q){urgent=q;remaining=0}return !!q},get urgent(){return urgent},get state(){return state},get follow(){return follow},toggle(){
+ return {tick,encargo(accion){const q=points.find(q=>q.action===accion);if(q){urgent=q;remaining=0}return !!q},atender(x,z,t,acercarse){
+  let ir=null
+  if(acercarse){const d=Math.hypot(p.x-x,p.z-z),a=Math.atan2(p.x-x,p.z-z)
+   if(d>.95)for(const k of [0,.6,-.6,1.2,-1.2,2,-2]){const q={x:x+Math.sin(a+k)*.62,z:z+Math.cos(a+k)*.62,suceso:true};if(valid(q.x,q.z)&&clear(q.x,q.z)){ir=q;break}}}
+  foco={x,z,t,ir}
+ },get foco(){return foco},get urgent(){return urgent},get state(){return state},get follow(){return follow},toggle(){
   follow=!follow;remaining=0
   if(!follow){next=points.findIndex(q=>clear(q.x,q.z));if(next<0)next=0}
  }}
@@ -1572,17 +1598,27 @@ function ambienteNave(){
   controls.push(b);l.append(name,b);field.append(document.createElement('br'),l)
  })
  const pos=(n,p)=>{n.positionX.value=p[0];n.positionY.value=p[1];n.positionZ.value=p[2]}
- function source(i,p){
-  const node=ac.createPanner()
+ // Cada fuente pasa por un paso bajo y una ganancia: lo que le quitan las puertas y paredes del camino (percepcion.js, el mismo que usa Luis para oír).
+ const FIJAS=[];let oir=0
+ const camino=p=>{const S=window.SENDA_SUCESOS,h=head();return S&&ruta.boarding.perfil!=='ep7'?S.camino(p,[h.x,h.y,h.z]):null}
+ function filtrar(f,g,p,k=.12){
+  const c=camino(p),t=ac.currentTime
+  g.gain.setTargetAtTime(c?Math.pow(c.trans,.8):1,t,k);f.frequency.setTargetAtTime(c?Math.min(c.corte,18000):18000,t,k)
+ }
+ function source(i,p,fija){
+  const node=ac.createPanner(),f=ac.createBiquadFilter(),g=ac.createGain()
   node.panningModel='equalpower';node.refDistance=1.1;node.rolloffFactor=1.45
-  pos(node,p);node.connect(flows[i]);return node
+  pos(node,p);f.frequency.value=18000;node.connect(f);f.connect(g);g.connect(flows[i])
+  const c=camino(p);if(c){g.gain.value=Math.pow(c.trans,.8);f.frequency.value=Math.min(c.corte,18000)}
+  if(fija)FIJAS.push([f,g,p]);node.fin=()=>{node.disconnect();f.disconnect();g.disconnect()}
+  return node
  }
  function tone(i,p,f,to,duration,volume=.11,type='sine'){
   if(!ac||muted||!levels[i]||ac.state!=='running')return
   const pan=source(i,p),o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime
   o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+duration)
   v.gain.setValueAtTime(.0001,t);v.gain.linearRampToValueAtTime(volume,t+.009);v.gain.exponentialRampToValueAtTime(.0001,t+duration)
-  o.connect(v);v.connect(pan);o.onended=()=>{pan.disconnect();o.disconnect();v.disconnect()}
+  o.connect(v);v.connect(pan);o.onended=()=>{pan.fin();o.disconnect();v.disconnect()}
   o.start();o.stop(t+duration+.01)
  }
  function start(){
@@ -1596,7 +1632,7 @@ function ambienteNave(){
   const data=noise.getChannelData(0)
   for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1
   for(const [x,y,z,hz,gain] of [[32,1,6,46,.42],[32,1,1,92,.21],[24,2,4,58,.21],[3,2.4,.4,125,.065],[9,2.4,3.6,0,.24],[13,5.2,3.6,0,.24],[2,2.3,5,0,.29],[19,5,2,0,.24],[25,2,.6,87,.09],[22,1,4,113,.12]]){
-   const v=ac.createGain();v.gain.value=gain;v.connect(source(0,[x,y,z]))
+   const v=ac.createGain();v.gain.value=gain;v.connect(source(0,[x,y,z],true))
    if(hz){const o=ac.createOscillator();o.frequency.value=hz;o.connect(v);o.start()}
    else{const n=ac.createBufferSource(),f=ac.createBiquadFilter();n.buffer=noise;n.loop=true;f.frequency.value=580;n.connect(f);f.connect(v);n.start()}
   }
@@ -1604,9 +1640,14 @@ function ambienteNave(){
  for(const evt of ['pointerdown','keydown','touchend'])window.addEventListener(evt,start,{passive:true})
  document.addEventListener('visibilitychange',()=>{if(ac)(document.hidden?ac.suspend():ac.resume()).catch(()=>{})})
  const oldDoors=new Map()
+ let aviso=habitat.profile
  function update(time){
+  // La alarma se oye por megafonía en toda la nave: Luis va a la consola aunque el jugador tenga el sonido apagado.
+  if(aviso!==habitat.profile){aviso=habitat.profile
+   if(aviso>=2)window.SENDA_SUCESOS?.emitir({tipo:'alarma',pos:[5.55,2.3,2.77],megafonia:true})}
   if(!ac)return
   const p=head(),dir=cam.getWorldDirection(new T.Vector3()),l=ac.listener
+  if(time>oir){oir=time+200;FIJAS.forEach(([f,g,q])=>filtrar(f,g,q))}
   if(l.positionX){
    pos(l,p.toArray());l.forwardX.value=dir.x;l.forwardY.value=dir.y;l.forwardZ.value=dir.z
   }

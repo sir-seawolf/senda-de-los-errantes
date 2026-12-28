@@ -54,7 +54,7 @@ button:focus-visible{outline:3px solid #6fd3ff;outline-offset:2px}
 <button id="lad" type="button">Viajar</button>
 <div id="joy"><div id="knob"></div></div>
 <audio id="mus" src="audio/senda_game_zone.mp3" loop preload="none"></audio>
-<script src="registro.js"></script><script src="colision.js"></script>
+<script src="registro.js"></script><script src="colision.js"></script><script src="percepcion.js"></script>
 <script src="carga.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="nobles.js"></script><script src="mansion.js"></script><script src="accidentes.js"></script><script src="vida.js"></script><script src="poblacion.js"></script>
@@ -735,7 +735,7 @@ plantar(); window.SENDA={estetica:()=>({ // la finca: claro en la selva de Oasis
   ao:{niveles:[[0,X0-2,Z0-2,X1+2,Z1+2],[UF,X0,Z0,X1,Z1],[H2,X0,Z0,X1,Z1]],alto:1.0,techo:0.6,fuerza:0.5} }), /* rincones y zócalos de la mansión (fuera, el terreno no es llano) */
   halos:()=>FAROLES.map(([w,h,x,y,z])=>({en:[x,y,z],color:0xffb868,tam:2.4,op:0.42,vis:()=>window.__momento==='noche'})),
   fusion:{celda:16},
-  ren:()=>ren,paso:(x,z,y)=>{ const h=hAt(x,z,y); return h!=null&&free(x,z,h)?h:null; },yo:()=>[px,pz,py],scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>false,keep:()=>[...FANS /* ventiladores de techo: giran */,LIBG,...SALON,...SALON.te,...BEDS.flatMap(b=>b.ms),...DOORS.map(d=>d.piv),...CASA.gente.map(p=>p.g),...TALLER.gente.map(p=>p.g),LUISP,...(window.__AVES||[])] /* las aves se mueven: no se funden con lo estático */.filter(Boolean),audio:()=>({AC,master}),audioInit:()=>audioInit()};
+  ren:()=>ren,paso:(x,z,y)=>{ const h=hAt(x,z,y); return h!=null&&free(x,z,h)?h:null; },yo:()=>[px,pz,py],scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>false,keep:()=>[...FANS /* ventiladores de techo: giran */,LIBG,...SALON,...SALON.te,...BEDS.flatMap(b=>b.ms),...DOORS.map(d=>d.piv),...CASA.gente.map(p=>p.g),...TALLER.gente.map(p=>p.g),LUISP,...(window.__AVES||[])] /* las aves se mueven: no se funden con lo estático */.filter(Boolean),audio:()=>({AC,master,amb:ambG}),audioInit:()=>audioInit()};
 // ===== capítulo 5 (capitulos/cap_05.json, pelicula.js): el cráter de la cápsula en la jungla, el meteoro, Totovía y el Hacedor =====
 // ¿algo tapa la vista de p a m? (para los planos de las películas; no cuentan los personajes ni lo transparente)
 function ocluido(p,m,fuera){ return SENDA_ESCENA_CAP.ocluido(scene,p,m,fuera); } // compartida (escena_cap.js)

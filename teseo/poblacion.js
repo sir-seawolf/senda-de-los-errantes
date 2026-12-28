@@ -92,8 +92,8 @@
   function reparto(n,o){ const [m,alt,piezas,tinte,uni,porte]=REPARTO[n]; return ['modelos/'+m+'.glb',alt,{tinte:Object.assign({},tinte,uni||(o&&o.uniforme)?FEDERAL:{}),piezas,porte}]; }
   function ponerReparto(g,n,o){ const M=window.SENDA_MODELO, [u,alt,k]=reparto(n,o); if(!M) return Promise.resolve(false); return M.poner(u,[g],{altura:alt,anim:(o&&o.anim)||'idle'}).then(ok=>{ if(!ok) return false; M.tinte(g,k.tinte,{propio:true}); M.piezas(g,k.piezas); M.unir(g); if(k.porte) M.porte(g,k.porte); return true; }); }
   /* cuerpo(): la misma elección, en el formato de VIDA.persona. En calidad baja, nada: se quedan las figuras sencillas */
-  function cuerpo(semilla,i,ambiente,o){ let baja=false; try{ baja=localStorage.getItem('teseoCalidad')==='baja'; }catch(e){} if(baja) return {}; const f=ficha(semilla,i,ambiente,o);
-    return {cuerpo:f.modelo,alto:f.altura,tinte:f.tinte,piezas:f.piezas,escala:[f.estatura*f.complexion,f.estatura],oficio:f.oficio,edad:f.edad,porte:f.porte,ritmo:f.ritmo,gestos:(OFICIO[f.oficio]||{}).gestos}; }
+  function cuerpo(semilla,i,ambiente,o){ let baja=false; try{ baja=localStorage.getItem('teseoCalidad')==='baja'; }catch(e){} if(baja) return {id:semilla+'#'+i}; const f=ficha(semilla,i,ambiente,o);
+    return {id:semilla+'#'+i,cuerpo:f.modelo,alto:f.altura,tinte:f.tinte,piezas:f.piezas,escala:[f.estatura*f.complexion,f.estatura],oficio:f.oficio,edad:f.edad,porte:f.porte,ritmo:f.ritmo,gestos:(OFICIO[f.oficio]||{}).gestos}; }
   function poblar(cfg){ const par=cfg.par||(window.SENDA&&SENDA.scene&&SENDA.scene());
     return cfg.puestos.map((p,i)=>{ const [x,z,ry,o]=p, g=new THREE.Group(); g.position.set(x,(o&&o.y)||0,z); g.rotation.y=ry||0; par.add(g); vestir(g,cfg.semilla,i,cfg.ambiente,o); return g; }); }
   /* corros(figuras, {radio, semilla}): quienes están juntos conversan por turnos. Uno habla y reparte la mirada; los demás le miran y a veces asienten; quien
@@ -104,11 +104,28 @@
     const cara=g=>()=>{ const m=g.userData.poblacion; return {x:g.position.x,y:g.position.y+(m?m.altura*m.estatura:1.7)*0.92,z:g.position.z}; }, ve=(g,t)=>{ if(g._mc!==t){ g._mc=t; M.mirar(g,t==null?null:t==='cam'?()=>{ const k=window.SENDA.cam(); return k.getWorldPosition(new THREE.Vector3()); }:cara(t),{max:0.8,vel:2.5}); } };
     const reposo=g=>{ const a=g.userData.poblacion&&g.userData.poblacion.anim; return a&&!/Talking/.test(a)?a:'Idle_Loop'; }, p=new THREE.Vector3();
     const paso=()=>{ const cam=window.SENDA&&SENDA.cam&&SENDA.cam(); if(!cam||document.hidden) return; cam.getWorldPosition(p);
-      G.forEach(k=>{ const c=k.c.filter(g=>g.visible&&g.userData.modelo), d=c.length?Math.hypot(c[0].position.x-p.x,c[0].position.z-p.z):1e9; if(c.length<2||d>lejos){ if(!k.pausa){ k.pausa=true; k.c.forEach(g=>ve(g,null)); } return; } k.pausa=false;
+      G.forEach(k=>{ const c=k.c.filter(g=>g.visible&&g.userData.modelo&&!g._re), d=c.length?Math.hypot(c[0].position.x-p.x,c[0].position.z-p.z):1e9; if(c.length<2||d>lejos){ if(!k.pausa){ k.pausa=true; k.c.forEach(g=>ve(g,null)); } return; } k.pausa=false;
         if((k.t-=0.4)<=0||!c.includes(k.quien)){ let q; do{ q=c[(R()*c.length)|0]; }while(q===k.quien); k.quien=q; k.t=3.5+R()*5; k.a=null; c.forEach(g=>M.anim(g,g===q?'Idle_Talking_Loop':reposo(g))); }
         const otros=c.filter(g=>g!==k.quien); if(!k.a||!otros.includes(k.a)||R()<0.16) k.a=otros[(R()*otros.length)|0];
         c.forEach(g=>{ const cerca=Math.hypot(g.position.x-p.x,g.position.z-p.z)<1.8; ve(g,cerca?'cam':g===k.quien?k.a:k.quien); if(g!==k.quien){ if(g._si>0){ g._si-=0.4; if(g._si<=0) M.anim(g,reposo(g)); } else if(R()<0.025){ g._si=2.4; M.anim(g,'Yes'); } } }); }); };
     const turno=(k,g,a,seg)=>{ if(k.quien!==g){ k.quien=g; k.c.forEach(q=>{ if(q.userData.modelo){ q._si=0; M.anim(q,q===g?'Idle_Talking_Loop':reposo(q)); } }); } k.a=a; k.t=seg; }; /* charlas.js fija quién habla */
     return {grupos:G,paso,turno,para:(id=>()=>clearInterval(id))(setInterval(paso,400))}; }
-  window.SENDA_POBLACION={reparto,ponerReparto,corros,poblar,vestir,ficha,cuerpo,AMB,OFICIO};
+  /* reacciones(figuras, {lugar, semilla, corros}): gente de puesto fijo (la gala) ante un suceso (percepcion.js). Se vuelve, se sobresalta, se cubre, se aparta un par de pasos o avisa;
+     después recupera sitio, postura, gesto y mirada. figuras: [{g, i, oficio, sent, serv, reac}]. Un g._re activo saca a esa persona de su corro mientras dura */
+  function reacciones(L,o){ const S=window.SENDA_SUCESOS, M=window.SENDA_MODELO; if(!S||!M) return null; const V=new Map(); let id=0;
+    const reposo=e=>{ const a=e.g.userData.poblacion&&e.g.userData.poblacion.anim; return e.sent?'Sitting_Idle_Loop':a&&!/Talking/.test(a)?a:'Idle_Loop'; };
+    function acaba(e,v){ if(v.fase!=='volver'&&v.casa&&Math.hypot(e.g.position.x-v.casa.x,e.g.position.z-v.casa.z)>0.15){ v.fase='volver'; v.r=M.ruta(e.g,[[e.g.position.x,e.g.position.z],[v.casa.x,v.casa.z]],{alFinal:'Idle_Loop',altura:1.7}); return; } V.delete(e); e.g._re=null; M.mirar(e.g,null); e.g._mc=null; if(v.casa) e.g.position.set(v.casa.x,v.casa.y,v.casa.z); v.gira=v.ry; e.g._ry=v.ry; M.anim(e.g,reposo(e)); }
+    const hacia=(g,ry,dt)=>{ let a=ry-g.rotation.y; a=Math.atan2(Math.sin(a),Math.cos(a)); g.rotation.y+=Math.sign(a)*Math.min(Math.abs(a)*Math.min(1,dt*6)+0.002,3*dt,Math.abs(a)); return Math.abs(a); };
+    let u=performance.now(); function paso(){ const n=performance.now(), dt=Math.min(0.1,(n-u)/1000); u=n; V.forEach((v,e)=>{ const g=e.g; if(!g.visible||window.__peliCam){ if(v.casa) g.position.set(v.casa.x,v.casa.y,v.casa.z); if(!e.serv) g.rotation.y=v.ry; V.delete(e); g._re=null; M.mirar(g,null); g._mc=null; M.anim(g,reposo(e)); return; }
+        if(v.r){ if(v.r.paso(dt)){ v.r=null; if(v.fase==='volver'){ acaba(e,v); return; } } return; } if(v.golpe>0){ v.golpe-=dt; if(v.golpe<=0) M.anim(g,v.an); } if(v.giro!=null) hacia(g,v.giro,dt); if((v.t-=dt)<=0) acaba(e,v); });
+      L.forEach(e=>{ if(e.g._ry!=null&&!e.g._re&&hacia(e.g,e.g._ry,dt)<0.01) e.g._ry=null; }); if(V.size||L.some(e=>e.g._ry!=null)) id=requestAnimationFrame(paso); else id=0; }
+    function reaccionar(e,d){ const g=e.g, f=d.foco, ya=V.get(e); if(!g.visible||!g.userData.modelo) return; const P={x:f[0],y:Math.max(0.2,f[1]),z:f[2]}; if(ya&&(ya.r||ya.fuerza>=d.alerta)) return;
+      if(d.r==='mirar'){ if(ya) return; g._re=g._re||null; M.mirar(g,()=>P,{max:1,vel:4}); setTimeout(()=>{ if(!V.has(e)){ M.mirar(g,null); g._mc=null; } },d.dura*1000); return; }
+      const v=ya||{ry:g._ry!=null?g._ry:g.rotation.y,casa:e.serv?null:g.position.clone()}; Object.assign(v,{t:d.dura,fuerza:d.alerta,r:null,golpe:d.susto&&!e.sent&&!e.serv&&d.r!=='protegerse'?0.55:0,giro:null}); g._re=d.r; V.set(e,v); g._ry=null; M.mirar(g,()=>P,{max:1,vel:6});
+      const lado=Math.atan2(g.position.x-f[0],g.position.z-f[2]); if(e.sent||e.serv) v.an=e.sent?'Sitting_Idle_Loop':'Idle_Loop'; else if(d.r==='protegerse') v.an='Crouch_Idle_Loop'; else if(d.r==='pedir_ayuda') v.an='Idle_TalkingPhone_Loop'; else { v.an='Idle_Loop'; v.giro=lado;
+        if(d.r==='huir'||d.r==='investigar'||d.r==='intervenir'){ const s=d.r==='huir'?1:-1, k=s>0?1.6+Math.random()*1.4:Math.max(0,Math.min(3.5,Math.hypot(g.position.x-f[0],g.position.z-f[2])-2.2)); if(k>0.6){ v.fase='ir'; v.r=M.ruta(g,[[g.position.x,g.position.z],[g.position.x+Math.sin(lado)*k*s,g.position.z+Math.cos(lado)*k*s]],{alFinal:'Idle_Loop',altura:1.7,vel:s>0?1.9:1.2}); if(v.r.total>k*2.2) v.r=null; /* sin hueco: no da un rodeo por medio salón */ } } }
+      if(!v.r) M.anim(g,v.golpe>0?'Hit_Chest':v.an); if(!id){ u=performance.now(); id=requestAnimationFrame(paso); } }
+    S.poblacion({id:o.lugar,reaccionar,activa:o.activa,gente:()=>L.filter(e=>e.g.visible).map(e=>{ const f=e.g.userData.poblacion||{}; return {id:o.semilla+'#'+e.i,x:e.g.position.x,y:e.g.position.y,z:e.g.position.z,ry:e.g.rotation.y,oficio:e.oficio||'civil',edad:f.edad,fijo:!!(e.sent||e.serv),solo:e.reac||null,atento:/Talking/.test(f.anim||'')?0.75:0.9,ref:e}; })});
+    return {get activas(){ return [...V].map(([e,v])=>({i:e.i,r:e.g._re,fase:v.fase||null})); }}; }
+  window.SENDA_POBLACION={reacciones,reparto,ponerReparto,corros,poblar,vestir,ficha,cuerpo,AMB,OFICIO};
 })();

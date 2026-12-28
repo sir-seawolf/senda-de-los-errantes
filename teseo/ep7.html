@@ -86,7 +86,7 @@ body.cbt #lad,body.cbt #cab,body.cbt #cgo,body.cbt #lift,body.cbt #help,body.cbt
 <div id="help" class="card">W A S D o flechas para andar · arrastra para mirar · E o el botón abre las puertas de las salas · en los ascensores eliges nivel (del 6 al 9, sin energía) · toca el minimapa para saltar · distribución supuesta a partir del blog · música: La Senda de los Errantes</div>
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <div id="bp" role="dialog" aria-label="Plano tipo blueprint de los tres niveles de EP-7"><canvas id="bpc"></canvas><button id="bpx" type="button">Volver al recorrido</button></div>
-<script src="colision.js"></script><script src="carga.js"></script><script src="teseo_comun.js"></script>
+<script src="colision.js"></script><script src="percepcion.js"></script><script src="carga.js"></script><script src="teseo_comun.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
@@ -1148,7 +1148,7 @@ window.__T={get s(){return {lvl,px,pz,py,yaw}}, get bk(){return BK&&{mode:BK.mod
 window.SENDA={particulas:()=>({polvo:{color:0xd8e4ec},chispas:[[0.6,1.0,31.0]]}),estetica:()=>({ // EP-7: estación médica centenaria reconvertida en hangar; acero frío y blanco clínico envejecido (ESTILO.md)
   entorno:{base:0x0c1016,mate:0.2,brillante:1.0,paneles:[[0xd8e8f0,2.0,0,8,0,10,2],[0x5fd3ff,1.6,-8,3,4,3,1],[0xffb060,1.2,8,2,-5,2,1]]},
   brillo:{fuerza:0.6,radio:0.4,umbral:0.85,gamma:false} }),
-  ren:()=>ren,paso:(x,z,y)=>{ let l=0; FL.forEach((h,i)=>{ if(Math.abs(h-y)<Math.abs(FL[l]-y)) l=i; }); return free(x,z,l)?FL[l]:null; },yo:()=>[px,pz,py],scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>EXT,relight:()=>setLevelLights(),audio:()=>({AC,master}),audioInit:()=>audioInit(),fusion:{celda:16},materialesVivos:()=>breath.map(b=>b.m),keep:()=>[...doorObjs.map(d=>d.leaf),...spin.map(q=>q[0]),...hover,...BKBOB,...PDS.map(p=>p.g) /* los PD: el GLB sustituye a la figura de cajas */,BK&&BK.bk,BK&&BK.mk]}; // para perf.js (calidad, distancia de dibujo y caché)
+  ren:()=>ren,paso:(x,z,y)=>{ let l=0; FL.forEach((h,i)=>{ if(Math.abs(h-y)<Math.abs(FL[l]-y)) l=i; }); return free(x,z,l)?FL[l]:null; },yo:()=>[px,pz,py],scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>EXT,relight:()=>setLevelLights(),audio:()=>({AC,master,amb:ambG}),audioInit:()=>audioInit(),fusion:{celda:16},materialesVivos:()=>breath.map(b=>b.m),keep:()=>[...doorObjs.map(d=>d.leaf),...spin.map(q=>q[0]),...hover,...BKBOB,...PDS.map(p=>p.g) /* los PD: el GLB sustituye a la figura de cajas */,BK&&BK.bk,BK&&BK.mk]}; // para perf.js (calidad, distancia de dibujo y caché)
 }
 </script>
 <script src="viaje.js"></script>

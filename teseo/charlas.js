@@ -62,8 +62,8 @@
     function dice(){ const s=act.c.t[act.k], p=act.par[act.k%2], q=act.par[(act.k+1)%2]; act.t=1.5+s.length*0.055; S.userData.pon(s); pos(p); S.position.set(_p.x,_p.y+(p.alto||1.72)*(p.st==="sit"||p.poi&&p.poi.sit?0.74:1)+0.12,_p.z); S.visible=true; o.habla&&o.habla(p,q,act.t); }
     const id=setInterval(()=>paso(0.25),250); return {paso,calla,get activa(){ return act&&{texto:act.c.t[act.k],k:act.k,rotulo:S}; },para:()=>{ clearInterval(id); calla(); }}; }
   /* parejas de un VIDA.mundo: quietos, sin miedo, a menos de 2,1 m y con papel (los personajes de la historia no tienen oficio y no entran) */
-  const vecinos=W=>()=>{ const G=W.gente.filter(p=>p.g.visible&&p.oficio&&p.st!=='walk'&&!(p.miedo>0)), R=[]; G.forEach((a,i)=>G.slice(i+1).forEach(b=>{ if(Math.hypot(a.g.position.x-b.g.position.x,a.g.position.z-b.g.position.z)<2.1) R.push([a,b]); })); return R; };
-  const vida=(W,lugar,ctx)=>iniciar({lugar,ctx,parejas:vecinos(W),sigue:P=>P.every(p=>p.st!=='walk'&&!(p.miedo>0)),habla:(p,q,s)=>{ q.habla=0; p.habla=s; p.charla=true; p.mira=q; q.mira=p; p.t=Math.max(p.t,s+1.5); q.t=Math.max(q.t,s+1.5); }});
+  const vecinos=W=>()=>{ const G=W.gente.filter(p=>p.g.visible&&p.oficio&&p.st!=='walk'&&!p.re&&!(p.miedo>0)), R=[]; G.forEach((a,i)=>G.slice(i+1).forEach(b=>{ if(Math.hypot(a.g.position.x-b.g.position.x,a.g.position.z-b.g.position.z)<2.1) R.push([a,b]); })); return R; };
+  const vida=(W,lugar,ctx)=>iniciar({lugar,ctx,parejas:vecinos(W),sigue:P=>P.every(p=>p.st!=='walk'&&!p.re&&!(p.miedo>0)),habla:(p,q,s)=>{ q.habla=0; p.habla=s; p.charla=true; p.mira=q; q.mira=p; p.t=Math.max(p.t,s+1.5); q.t=Math.max(q.t,s+1.5); }});
   const corros=(C,lugar)=>{ const de=g=>{ const f=g.userData.poblacion||{}; return g._ch||(g._ch={g,oficio:f.oficio,edad:f.edad,alto:(f.altura||1.7)*(f.estatura||1)}); }; return iniciar({lugar,parejas:()=>{ const R=[]; C.grupos.forEach(k=>k.c.forEach((a,i)=>k.c.slice(i+1).forEach(b=>R.push([de(a),de(b)])))); return R; },habla:(p,q,s)=>{ const k=C.grupos.find(k=>k.c.includes(p.g)); if(k) C.turno(k,p.g,q.g,s+0.5); }}); };
   window.SENDA_CHARLAS={LUGARES,iniciar,vida,corros};
 })();

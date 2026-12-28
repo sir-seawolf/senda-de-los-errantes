@@ -25,8 +25,9 @@ body.pelij .card,body.pelij #avP{display:none!important}
   // lectura en voz alta (como un audiolibro): la voz del navegador en español; mientras habla, la escena espera
   const SY=window.speechSynthesis||null; let VOZ=false, hablando=false; try{ VOZ=localStorage.getItem('sendaVoz')==='1'; }catch(e){}
   function vozEs(){ const v=SY?SY.getVoices():[]; return v.find(x=>/^es[-_]ES/i.test(x.lang))||v.find(x=>/^es/i.test(x.lang))||null; }
-  function decir(tx){ if(!SY||!VOZ) return; SY.cancel(); const u=new SpeechSynthesisUtterance(tx); u.lang='es-ES'; const v=vozEs(); if(v) u.voice=v; u.rate=0.98; hablando=true; clearTimeout(decir.to); decir.to=setTimeout(()=>{ hablando=false; },(tx.length*0.085+4)*1000); /* por si el navegador no avisa al acabar */ u.onend=u.onerror=()=>{ hablando=false; clearTimeout(decir.to); }; SY.speak(u); }
-  function callar(){ if(SY) SY.cancel(); hablando=false; }
+  function decir(tx){ if(!SY||!VOZ) return; SY.cancel(); const u=new SpeechSynthesisUtterance(tx); u.lang='es-ES'; const v=vozEs(); if(v) u.voice=v; u.rate=0.98; hablando=true; baja(true); clearTimeout(decir.to); decir.to=setTimeout(()=>{ hablando=false; baja(false); },(tx.length*0.085+4)*1000); /* por si el navegador no avisa al acabar */ u.onend=u.onerror=()=>{ if(decir.u!==u) return; /* la frase anterior, cortada por esta */ hablando=false; baja(false); clearTimeout(decir.to); }; decir.u=u; SY.speak(u); }
+  function callar(){ if(SY) SY.cancel(); hablando=false; baja(false); }
+  const baja=on=>{ if(window.SFX&&SFX.narrar) SFX.narrar(on); }; /* mientras se lee, el ambiente baja */
   function pintarVoz(){ const b=O.querySelector('[data-a=voz]'); if(!b) return; b.hidden=!SY; b.setAttribute('aria-pressed',String(VOZ)); b.textContent=VOZ?'🔊 Leyendo':'🔈 Leer en voz alta'; }
   // nombres de hoy sobre el texto publicado (p. ej. «Pixel» → Robogato), decidido por Miguel; el dato guarda el texto literal
   const nombrar=tx=>NOMBRES.reduce((a,[de,a2])=>a.split(de).join(a2),tx);
