@@ -191,6 +191,8 @@
   /* huellas de los disparos en la azotea, el Teseo y las torres vecinas (deterioro.js). Solo aspecto: ninguna cobertura se pierde por recibirlos (CAP03). */
   const DET=window.SENDA_DETERIORO?SENDA_DETERIORO.crear({escena:scene,max:96}):null; SH.userData.soporteImpactos=true;
   if(DET){ let n=0; SH.traverse(o=>{ const m=o.isMesh&&o.material; if(m&&m.transparent&&m.opacity===0.32) DET.pieza('teseo.cristal'+(n++),o,{tipo:'vidrio',golpes:[1,1e9]}); }); } // el parabrisas se agrieta, pero no se rompe: el Teseo despega
+  /* la ventana de la caseta: se agrieta; con las coberturas experimentales, al tercer impacto cae y el hueco deja ver y disparar */
+  if(DET&&T.CRISTAL.m) DET.pieza('caseta.ventana',T.CRISTAL.m,{tipo:'vidrio',golpes:[1,COBX?3:1e9],alCambiar:e=>{ if(e==='destruido'&&COBR) COBR.abrir('caseta.ventana'); }});
   const huella=(a,b,sigue)=>{ const h=DET&&DET.tiro(a,b,{sigue:sigue||0}); return h?h.punto:null; };
   const FL=[]; function flash(p,c,i,life){ const l=new THREE.PointLight(c,i,40,1.6); l.position.copy(p); dyn.add(l); const s=addD(new THREE.SphereGeometry(0.6,10,8),bm(c,{transparent:true,opacity:0.9,depthWrite:false}),p.x,p.y,p.z); s.userData.sinImpacto=true; FL.push([l,s,life,life,i]); }
   const ov=document.createElement('div'); ov.style.cssText='position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:40;transition:none'; document.body.appendChild(ov);
@@ -342,7 +344,7 @@
     // coberturas: las cajas OB de torre.html (las que llegan a la altura de la azotea) con la solidez marcada a mano
     FT.f=F.soldado_tirador; FT.p=P.tirador; const VEC=montarVecinas(COB.azoteasVecinas);
     const cajas=SC.espacio.marcarCajas(OB.filter(o=>o[5]>YR-6),COB.piezas,COB.solidezPorDefecto).concat(VEC.cajas);
-    if(COBX) try{ await guion('reglas/taller.js'); await guion('coberturas.js'); const Y1=YR+3, pz=COB.piezas.filter(p=>p.material&&p.caja).map(p=>Object.assign({},p)); VEC.piezas.forEach(p=>pz.push(p)); COBR=SENDA_COBERTURAS.crear({THREE,cajas,solidos:[OB].concat(ZON.map(z=>z.obs)),reglas:window.SENDA_TALLER,DET,mallas:T.rompibles().concat(VEC.mallas),piezas:pz}); }
+    if(COBX) try{ await guion('reglas/taller.js'); await guion('coberturas.js'); const Y1=YR+3, pz=COB.piezas.filter(p=>p.material&&p.caja).map(p=>Object.assign({},p)); VEC.piezas.forEach(p=>pz.push(p)); COBR=SENDA_COBERTURAS.crear({THREE,cajas,solidos:[OB].concat(ZON.map(z=>z.obs)),reglas:window.SENDA_TALLER,DET,mallas:T.rompibles().concat(VEC.mallas),piezas:pz,ventanas:[{id:'caseta.ventana',caja:T.CRISTAL.caja}]}); }
       catch(e){ console.warn('coberturas',e); COBR=null; }
     let primerImpacto=false, fallos=0, nS=0, avisoDespegue=false, ajustes=false; const META=15, RONDA_TESEO=6; // meta y ronda mínima: decisión de Miguel (09/12/26)
     const c3=(c,h)=>{ const q=CB.api.pos(c); return new V3(q.x,q.y+h,q.z); };

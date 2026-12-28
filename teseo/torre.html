@@ -75,6 +75,9 @@ const S=(c,m,r,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,metalne
 const CM={}; const cm=c=>CM[c]||(CM[c]=S(c,0.1,0.85)); const bm=(c,glow)=>{ const m=new THREE.MeshBasicMaterial({color:c}); if(glow) m.toneMapped=false; return m; };
 const grp=new THREE.Group(); scene.add(grp); const dyn=new THREE.Group(); scene.add(dyn);
 function box(x0,z0,x1,z1,y0,y1,mat,par){ const m=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0),mat); m.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2); (par||grp).add(m); return m; }
+/* pared de una pieza con un hueco [x0,x1,alto0,alto1] y la misma textura que box */
+const CRISTAL={}; function T_HUECO(x0,z0,x1,z1,y0,y1,mat,h){ const L=x1-x0, H=y1-y0, P=[], N=[], U=[], I=[]; [[x0,h[0],y0,y1],[h[1],x1,y0,y1],[h[0],h[1],y0,y0+h[2]],[h[0],h[1],y0+h[3],y1]].forEach(([a,b,c,d])=>{ const g=new THREE.BoxGeometry(b-a,d-c,z1-z0), p=g.attributes.position, n=P.length/3; g.translate((a+b)/2-(x0+x1)/2,(c+d)/2-(y0+y1)/2,0); for(let i=0;i<p.count;i++){ P.push(p.getX(i),p.getY(i),p.getZ(i)); U.push(p.getX(i)/L+.5,p.getY(i)/H+.5); } N.push(...g.attributes.normal.array); for(const i of g.index.array) I.push(n+i); g.dispose(); });
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(P,3)); g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3)); g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2)); g.setIndex(I); const m=new THREE.Mesh(g,mat); m.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2); grp.add(m); return m; }
 function add(geo,mat,x,y,z,rx,ry,rz,par){ const m=new THREE.Mesh(geo,mat); m.position.set(x,y,z); m.rotation.set(rx||0,ry||0,rz||0); (par||grp).add(m); return m; }
 const B=(a,b,c)=>new THREE.BoxGeometry(a,b,c), C=(r1,r2,h,n)=>new THREE.CylinderGeometry(r1,r2,h,n||12), P=(w,h)=>new THREE.PlaneGeometry(w,h);
 const rep=(t,a,b)=>{ const c=t.clone(); c.needsUpdate=true; c.wrapS=c.wrapT=THREE.RepeatWrapping; c.repeat.set(a,b); return c; };
@@ -168,8 +171,10 @@ const CAS={x0:-5,x1:2,z0:-7.6,z1:-2.6};
   box(-12.1,-10.5,12.3,-10.3,y,y+1.1,M.rail); box(-12.3,-10.5,-12.1,9.4,y,y+1.1,M.rail); box(12.2,-10.5,12.35,7.9,y,y+1.1,M.rail); box(-12.1,9.3,12.2,9.45,y+1.0,y+1.1,M.rail); for(let x=-12;x<12.2;x+=2) add(C(0.04,0.04,1.1,6),M.rail,x,y+0.55,9.37);
   // caseta (puerta al sur), por dentro la consola de comunicaciones de Isthar
   const {x0,x1,z0,z1}=CAS; box(x0,z0,x1,z1,y+2.7,y+2.8,m); box(x0,z0,x0+0.1,z1,y,y+2.7,m); box(x1-0.1,z0,x1,z1,y,y+2.7,m); box(x0,z0,x1,z0+0.1,y,y+2.7,m);
-  box(x0,z1-0.1,-2.2,z1,y,y+2.7,m); box(-1.2,z1-0.1,x1,z1,y,y+2.7,m); box(-2.2,z1-0.1,-1.2,z1,y+2.1,y+2.7,m);
-  add(P(1.0,0.6),M.win,0.5,y+1.6,z1+0.02); // paredes de la caseta (la puerta, al sur, entre x −2,2 y −1,2)
+  box(x0,z1-0.1,-2.2,z1,y,y+2.7,m); T_HUECO(-1.2,z1-0.1,x1,z1,y,y+2.7,m,[0,0.8,1.42,2.02]); box(-2.2,z1-0.1,-1.2,z1,y+2.1,y+2.7,m);
+  /* la ventana de la caseta: hueco de verdad en la chapa, marco y cristal tintado por la luz de dentro */
+  CRISTAL.m=box(0,z1-0.056,0.8,z1-0.044,y+1.42,y+2.02,new THREE.MeshLambertMaterial({color:0xffd9a0,emissive:0x6a4a20,transparent:true,opacity:0.34,depthWrite:false})); CRISTAL.m.name='cristal_caseta'; CRISTAL.caja=[0,z1-0.12,0.8,z1,y+1.42,y+2.02];
+  [[-0.04,1.38,0.84,1.42],[-0.04,2.02,0.84,2.06],[-0.04,1.42,0,2.02],[0.8,1.42,0.84,2.02]].forEach(([a,b,c,d])=>box(a,z1-0.12,c,z1+0.025,y+b,y+d,M.dark)); // paredes de la caseta (la puerta, al sur, entre x −2,2 y −1,2)
   solid(x0,z0,x0+0.12,z1,y,y+2.7); solid(x1-0.12,z0,x1,z1,y,y+2.7); solid(x0,z0,x1,z0+0.12,y,y+2.7); solid(x0,z1-0.12,-2.2,z1,y,y+2.7); solid(-1.2,z1-0.12,x1,z1,y,y+2.7);
   solid(MAST.x-2.4,MAST.z-2.4,MAST.x+2.4,MAST.z+2.4,y,y+40);
   box(x0+0.3,z0+0.25,x1-0.3,z0+0.95,y,y+0.95,M.dark); solid(x0+0.3,z0+0.25,x1-0.3,z0+0.95,y,y+0.95);
@@ -514,7 +519,7 @@ window.SENDA={estetica:()=>({
   brillo:{fuerza:0.7,radio:0.5,umbral:0.88},
   cielo:{malla:skyDome,luz:()=>sun,hemi:()=>hemi,estado:()=>NIGHT?{clave:'n',momento:'noche',arriba:SKY.noche[2],medio:SKY.noche[1],horizonte:SKY.noche[0],niebla:0x1a1424,nubes:0.45,luzNubes:0x6a3060,estrellas:0.5}:{clave:'d',momento:'atardecer',arriba:SKY.dia[2],medio:SKY.dia[1],horizonte:SKY.dia[0],niebla:0xb07a70,nubes:0.42,luzNubes:0xffb080,estrellas:0.05}}, /* mismos colores que su cielo pintado, ahora con nubes y lunas */
   sombras:()=>[...Object.values(PEOPLE).map(o=>[o,0.45,o.position.y+0.025])] }),
-  ren:()=>ren,paso:(x,z,y)=>{ const a=py; py=y; const h=free(x,z); py=a; return h; },yo:()=>[px,pz,py],scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>false,fusion:{celda:16},keep:()=>[...rompibles(),...FIRES.map(f=>f.f),...NEON,TL.v,...MAST.lights,...TOPF,BECKY.halo&&BECKY.halo.parent],audio:()=>({AC,master,amb:ambG}),audioInit:()=>audioInit()};
+  ren:()=>ren,paso:(x,z,y)=>{ const a=py; py=y; const h=free(x,z); py=a; return h; },yo:()=>[px,pz,py],scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>false,fusion:{celda:16},keep:()=>[...rompibles(),CRISTAL.m,...FIRES.map(f=>f.f),...NEON,TL.v,...MAST.lights,...TOPF,BECKY.halo&&BECKY.halo.parent],audio:()=>({AC,master,amb:ambG}),audioInit:()=>audioInit()};
 { /* ===== capítulo 11 (Raíces en Oasis II): las antenas, la caseta, el mercado de la plataforma, el taller (el Teseo bajo la lona) y la noche en que rodean la torre (escena_cap.js) ===== */
   const montar=()=>{ const R=SENDA_ESCENA_CAP.R, Y=YR; let noche0=null, gente0=null;
     const PRE={
@@ -657,7 +662,7 @@ window.SENDA={estetica:()=>({
   const esp=setInterval(()=>{ if(!window.SENDA_ESCENA_CAP||!window.SENDA||!SENDA.torre) return; clearInterval(esp); try{ montar(); }catch(e){ console.error("escena_cap",e); } },40);
 }
 window.SENDA_CAPITULOS=window.SENDA_REGISTRO?SENDA_REGISTRO.capitulos:[]; /* capítulos 1–14 desde registro.js (fuente única) */
-window.SENDA.torre={ rompibles, THREE, scene, grp, dyn, cam, ren, YR, H, LV, SX0, SXM, SX1, SZ0, SZ1, W, OB, solid, walk, PEOPLE, BECKY, TL, TOWERS, CAS, MAST, PL, M, S, cm, bm, B, C, P, box, add, person, robogato, ctex, say, note, lad, setNight, sendaEv, keys, TOPF, get TOPW(){ return TOPW; }, HOOKS,
+window.SENDA.torre={ rompibles, CRISTAL, THREE, scene, grp, dyn, cam, ren, YR, H, LV, SX0, SXM, SX1, SZ0, SZ1, W, OB, solid, walk, PEOPLE, BECKY, TL, TOWERS, CAS, MAST, PL, M, S, cm, bm, B, C, P, box, add, person, robogato, ctex, say, note, lad, setNight, sendaEv, keys, TOPF, get TOPW(){ return TOPW; }, HOOKS,
   get p(){ return {px,pz,py,yaw,pitch}; }, setP(o){ if(o.px!=null) px=o.px; if(o.pz!=null) pz=o.pz; if(o.py!=null) py=o.py; if(o.yaw!=null) yaw=o.yaw; if(o.pitch!=null) pitch=o.pitch; },
   lock(v){ LOCK=v; }, ui(fn){ UIO=fn; }, act(fn,txt){ ladAct=fn; lad.style.display=fn?'block':'none'; if(fn) lad.textContent=txt; }, audio:()=>({AC,master,amb:ambG}), audioInit:()=>audioInit() };
 window.__T2={h:(x,z,c)=>heightAt(x,z,c), f:(x,z)=>free(x,z), W, OB, set(x,z,y,yw,p){ px=x; pz=z; py=y||0; if(yw!=null) yaw=yw; if(p!=null) pitch=p; }, get s(){ return {px,pz,py,yaw,zona:lastZ}; }, move(dx,dz){ tryMove(dx,dz); return [px,pz,py]; }, act:()=>ladAct&&ladAct(), get lad(){ return lad.style.display==='block'?lad.textContent:''; }, night:setNight};
