@@ -182,7 +182,7 @@
   function armaEnMano(g,arma){ cargarProps().then(()=>window.SENDA_PROPS&&SENDA_PROPS.enMano(g,arma)).catch(()=>{}); }
   // aliados con su modelo (las figuras sencillas se quedan si el GLB no carga) y la biblioteca de animaciones compartida
   if(window.SENDA_MODELO){ SENDA_MODELO.cargar('modelos/anim_teseo.glb',15000); SENDA_MODELO.biblioteca('modelos/anim_teseo.glb'); // la precarga con 15 s: biblioteca() reutiliza esa promesa (su límite propio es 4 s)
-    [['miguel_jr',AL.miguel,1.79,'pistola'],['isthar',AL.isthar,1.67,'rifle'],['nadine',AL.nadine,1.724,null],['robogato',AL.luis,1.2,null]].forEach(([m,G,h,arma])=>{ G.userData.alt=h;
+    [['miguel_jr',AL.miguel,1.76,'pistola'],['isthar',AL.isthar,1.70,'rifle'],['nadine',AL.nadine,1.80,null],['robogato',AL.luis,1.2,null]].forEach(([m,G,h,arma])=>{ G.userData.alt=h;
       SENDA_MODELO.poner('modelos/'+m+'.glb',[G],{altura:h,anim:'idle',ms:15000}).then(ok=>{ if(ok&&arma) armaEnMano(G,arma); }); }); }
   const ANI=(g,n)=>window.SENDA_MODELO&&g.userData.modelo&&SENDA_MODELO.anim(g,n);
   const BASE=[]; for(let i=0;i<12;i++){ const x=-8+R()*30, z=i<6?14+R()*12:10+R()*6; const g=soldier(x>12&&z<12?x+6:x,0,z); g.rotation.y=Math.PI+(R()-0.5); BASE.push(g); }
@@ -333,6 +333,10 @@
   const DANOS=(window.SENDA_CLAVE||String)('senda.danos.torre'); let danT=0; const guardaDanos=()=>{ if(danT||!COBR) return; danT=setTimeout(()=>{ danT=0; try{ if(!gone&&!lost) localStorage.setItem(DANOS,JSON.stringify(COBR.estado())); }catch(e){} },300); }, borraDanos=()=>{ clearTimeout(danT); danT=0; try{ localStorage.removeItem(DANOS); }catch(e){} };
   if(COBX) addEventListener('senda:cobertura',guardaDanos);
   let COBR=null; const guion=u=>new Promise((r,x)=>{ const s=document.createElement('script'); s.src=u; s.onload=r; s.onerror=()=>x(new Error(u)); document.head.appendChild(s); });
+  /* la obra del Teseo es una ficha de trabajo como las del banco (reglas/taller.js), en el mismo depósito. La meta, la ronda mínima y lo que cuesta fallar son de esta escena, decididos por Miguel; las piezas están a mano (pide 0).
+     Lo avanzado no se guarda a medias, igual que el combate: cada intento empieza de nuevo y al acabar queda la ficha cerrada, una sola */
+  let FICHA_T=null; const avisaObra=x=>{ if(window.SENDA_BANCO&&FICHA_T){ SENDA_BANCO.guardar(); SENDA_BANCO.avisa(FICHA_T,Object.assign({lugar:'torre'},x)); } };
+  function abrirObra(meta){ const W=window.SENDA_TALLER, D=window.SENDA_BANCO?SENDA_BANCO.deposito():{piezas:[],fichas:{}}; delete D.fichas.teseo_torre; FICHA_T=W.ficha(D,'teseo_torre',{id:'teseo_torre',objeto:'Teseo',tipo:'nave_combate',necesarios:meta,horas:0,piezas:0}); W.diagnosticar(FICHA_T); }
   let CB=null, NADC=null; // NADC: el cable por el que cruzó Nadine
   if(TURNOS) iniciarTurnos();
   async function iniciarTurnos(){
@@ -343,14 +347,18 @@
     // coberturas: las cajas OB de torre.html (las que llegan a la altura de la azotea) con la solidez marcada a mano
     FT.f=F.soldado_tirador; FT.p=P.tirador; const VEC=montarVecinas(COB.azoteasVecinas);
     const cajas=SC.espacio.marcarCajas(OB.filter(o=>o[5]>YR-6),COB.piezas,COB.solidezPorDefecto).concat(VEC.cajas);
-    if(COBX) try{ await guion('reglas/taller.js'); await guion('coberturas.js'); const Y1=YR+3, pz=COB.piezas.filter(p=>p.material&&p.caja).map(p=>Object.assign({},p)); VEC.piezas.forEach(p=>pz.push(p)); COBR=SENDA_COBERTURAS.crear({THREE,cajas,solidos:[OB].concat(ZON.map(z=>z.obs)),reglas:window.SENDA_TALLER,DET,mallas:T.rompibles().concat(VEC.mallas),piezas:pz,ventanas:[{id:'caseta.ventana',caja:T.CRISTAL.caja}]}); try{ const g=JSON.parse(localStorage.getItem(DANOS)||'null'); if(g){ COBR.aplicar(g); if(DET&&(g.v||[]).includes('caseta.ventana')) DET.estado('caseta.ventana','destruido'); } }catch(e){ borraDanos(); } }
+    try{ await guion('reglas/taller.js'); await guion('taller.js'); }catch(e){ card('No se pudo cargar el combate','Faltan las reglas de reparación. Puedes jugar el asedio en tiempo real.',[['Asedio en tiempo real',()=>{ location.hash='#asedio-accion'; location.reload(); }]]); return; }
+    if(COBX) try{ await guion('coberturas.js'); const Y1=YR+3, pz=COB.piezas.filter(p=>p.material&&p.caja).map(p=>Object.assign({},p)); VEC.piezas.forEach(p=>pz.push(p)); COBR=SENDA_COBERTURAS.crear({THREE,cajas,solidos:[OB].concat(ZON.map(z=>z.obs)),reglas:window.SENDA_TALLER,DET,mallas:T.rompibles().concat(VEC.mallas),piezas:pz,ventanas:[{id:'caseta.ventana',caja:T.CRISTAL.caja}]}); try{ const g=JSON.parse(localStorage.getItem(DANOS)||'null'); if(g){ COBR.aplicar(g); if(DET&&(g.v||[]).includes('caseta.ventana')) DET.estado('caseta.ventana','destruido'); } }catch(e){ borraDanos(); } }
       catch(e){ console.warn('coberturas',e); COBR=null; }
-    let primerImpacto=false, fallos=0, nS=0, avisoDespegue=false, ajustes=false; const META=15, RONDA_TESEO=6; // meta y ronda mínima: decisión de Miguel (09/12/26)
+    let primerImpacto=false, fallos=0, nS=0, avisoDespegue=false, ajustes=false; const META=15, RONDA_TESEO=6; abrirObra(META); // meta y ronda mínima: decisión de Miguel (09/12/26)
     const c3=(c,h)=>{ const q=CB.api.pos(c); return new V3(q.x,q.y+h,q.z); };
     const colorDe=c=>c.bando==='enemigo'?0xff3040:c.id==='isthar'?0x5fe0ff:c.id==='luis'?0xc89fff:0xffb648;
     // poses, pasos y reacciones: los de combate.js (SENDA_COMBATE.escena), los mismos que en las ruinas. Luis (robogato) solo trae idle/walk.
     const AN=SC.escena.animador({ velocidad:VEL, modelo:c=>{ const G=c.obj; return G&&G.userData.modelo&&G!==BG?G:null; }, simple:c=>c.id==='luis',
       pos:c=>CB.api.pos(c), girar, sinGiro:G=>GIRO.delete(G) }), poseQuieto=AN.poseQuieto;
+    let MIRA=null; const NOM_MAT={chapa:'el panel de chapa',metal:'la plancha',madera:'el tablero',ladrillo:'el murete',hormigon:'el muro',vidrio:'el cristal'};
+    /* un disparo que se queda en una cobertura, buscado o no: la misma cuenta. Si cae, quien se cubría con ella se queda al aire y lo sabe */
+    function muerde(c,r,arma,q){ const g=COBR.golpe(c,{exitos:r.exitos+(r.exitosCritico||0),dano:arma.danio,pen:arma.pen||0,punto:q}); if(!g) return null; if(g.estado===g.antes) return g; if(g.estado==='destruido'){ window.SFX&&SFX('impact'); g.expuestos=CB.sinCobertura(c); } const n=(g.nombre||NOM_MAT[g.material]||'la cobertura'); g.dice=n[0].toUpperCase()+n.slice(1)+({'dañado':' empieza a ceder.',averiado:' está a punto de romperse.',destruido:' se viene abajo: ya no cubre a nadie.'}[g.estado]||''); return g; }
     const E={ THREE, scene, camara:cam, cajas, libre:libreV, sueloEn:sueloV, enfocar(c){ CAMF.enfocar(c); if(c&&c._suelo&&!c.saltar) c._suelo=false; },
       posJugador:()=>{ const q=T.p; return {x:q.px,y:q.py,z:q.pz}; }, colocarJugador:q=>T.setP({px:q.x,pz:q.z}), bloquearJugador:v=>T.lock(v), decir:x=>say(x),
       disparo(a,b,r,tipo){ const pa=c3(a,a.jugador?1.25:1.3), pb=c3(b,(b.ficha.alto||1.75)*0.62); if(CAMF.c===a) CAMF.mira=pb.clone();
@@ -365,8 +373,13 @@
       herido(c,r,golpe){ if(!c.jugador){ AN.reaccion(c,r,golpe); return; }
         hurt.style.opacity=0.9; window.SFX&&SFX('impact');
         if(!primerImpacto){ primerImpacto=true; rain.visible=true; say('Un martillazo en el hombro: el chaleco absorbe el disparo y huele a plástico fundido. Empieza a llover. Sigues vivo.'); } },
-      cobertura:COBR?(a,b,r,arma,cb)=>{ const c=cb.pieza, A=CB.api.pos(a), q=new V3((c.x0+c.x1)/2,(c.y0+c.y1)/2,(c.z0+c.z1)/2); q.x=Math.min(c.x1,Math.max(c.x0,A.x)); q.z=Math.min(c.z1,Math.max(c.z0,A.z));
-        const g=COBR.golpe(c,{exitos:r.exitos+(r.exitosCritico||0),dano:arma.danio,pen:arma.pen||0,punto:q}); if(!g||g.estado===g.antes) return null; if(g.estado==='destruido') window.SFX&&SFX('impact'); const n=(g.nombre||'la cobertura'); return n[0].toUpperCase()+n.slice(1)+({'dañado':' empieza a ceder.',averiado:' está a punto de romperse.',destruido:' se viene abajo: ya no cubre a nadie.'}[g.estado]||''); }:null,
+      cobertura:COBR?(a,b,r,arma,cb)=>{ const c=cb.pieza, A=CB.api.pos(a), q=new V3((c.x0+c.x1)/2,(c.y0+c.y1)/2,(c.z0+c.z1)/2); q.x=Math.min(c.x1,Math.max(c.x0,A.x)); q.z=Math.min(c.z1,Math.max(c.z0,A.z)); const g=muerde(c,r,arma,q); return g?g.dice:null; }:null,
+      ...(COBR?{ /* apuntar a una cobertura: qué es cada caja, qué le pasa y cómo se ve */
+        seccion:c=>{ const s=COBR.de(c); if(!s||s.caido) return null; const M=SENDA_TALLER.EXPERIMENTAL; return {ref:s,id:s.id,nombre:(s.nombre||NOM_MAT[s.material]||'cobertura')+(s.muro&&s.muro.ny>1?s.j?', paño alto':', paño bajo':''),material:s.material,estado:M.NOMBRE_ESTADO[s.estado],pde:s.pde,total:s.total,resistencia:s.resistencia,bld:M.MATERIAL[s.material].bld}; },
+        secciones:()=>COBR.secciones.filter(s=>!s.caido).map(s=>s.caja), golpeCobertura:muerde,
+        disparoA(a,p,r){ const pa=c3(a,a.jugador?1.25:1.3), pb=new V3(p.x,p.y,p.z); if(CAMF.c===a) CAMF.mira=pb.clone(); if(a.jugador) MANO.disparo(); if(!r.exito){ pb.x+=(R()-0.5)*1.6; pb.y+=(R()-0.5)*1.6; pb.z+=(R()-0.5)*1.6; } const fin=huella(pa,pb,r.exito?1.5:40); if(fin) pb.copy(fin); beam(pa,pb,colorDe(a)); window.SFX&&SFX('laser'); },
+        senala(p){ if(!MIRA){ MIRA=new THREE.Mesh(new THREE.RingGeometry(0.13,0.17,28),new THREE.MeshBasicMaterial({color:0xffb648,transparent:true,opacity:0.95,depthTest:false,side:THREE.DoubleSide})); MIRA.renderOrder=20; MIRA.name='mira_cobertura'; MIRA.userData.sinImpacto=true; scene.add(MIRA); } MIRA.visible=!!p; if(p){ MIRA.position.set(p.x,p.y,p.z); MIRA.lookAt(cam.getWorldPosition(new V3())); } },
+        sobresalto(c,k){ const p=c.obj&&c.obj.position; if(p) AN.reaccion(c,{localizacion:'pecho',danio:0},null); } }:{}),
       iluminar(b,t){ beam(c3(b,0.1),c3(t,1.2),0x9fefff,0.7); },
       arma(c,a){ if(!c.jugador) return; MANO.arma(a?a.id:'puno',a&&a.tipo); mano(); },
       agachar(c,v){ if(c.jugador) AGACH=v?1:0; else if(c.obj&&c.obj.userData.modelo) ANI(c.obj,poseQuieto(c)); else if(c.obj) c.obj.scale.y=v?0.65:1; },
@@ -375,13 +388,14 @@
     function llegaSoldado(api){ return new Promise(res=>{ const s=spawn(); const k=++nS;
       s.llega=()=>{ s.llega=null; s.c=api.anadir({id:'s'+k,nombre:'Soldado '+k,corto:'S'+k,ficha:F.soldado_corporativo,perfil:P.soldado,bando:'enemigo',obj:s.g}); res(true); };
       s.nollega=()=>{ s.nollega=null; res(false); }; }); }
-    async function trabajar(api,yo){ if(OBRA) OBRA.foco=OBRA.sitioCerca(T.p.px,T.p.pz); const n=api.nivel(yo), t=api.tirar({habilidad:yo.ficha.habilidades.mecanica,herida:n==='muerto'?'tullido':n});
+    async function trabajar(api,yo){ if(OBRA) OBRA.foco=OBRA.sitioCerca(T.p.px,T.p.pz); const W=SENDA_TALLER, h=W.habilidadPara('nave_combate',yo.ficha.habilidades), n=api.nivel(yo), t=api.tirar({habilidad:h.valor,herida:n==='muerto'?'tullido':n});
       CON.sc.material.color.set(0x7dff9a); window.SFX&&SFX('clang');
-      if(t.exito){ let g=api.progreso(t.grados); // el Teseo no se completa antes de la ronda 6 (decisión de Miguel): siempre pasan los hechos de las rondas 4 y 5
-        if(g>=META&&api.ronda<RONDA_TESEO){ g=api.progreso(META-1-g); if(!ajustes){ ajustes=true; say('El Teseo arranca… y tose. Faltan los últimos ajustes: hasta la ronda '+RONDA_TESEO+' no estará listo. Aguantad.'); } }
+      const antes=FICHA_T.exitos; W.trabajar(FICHA_T,t,h.valor); if(FICHA_T.fase==='reparado'&&api.ronda<RONDA_TESEO){ FICHA_T.exitos=META-1; FICHA_T.fase='listo'; }
+      if(t.exito){ let g=antes+t.grados; api.progreso(FICHA_T.exitos-antes); // el Teseo no se completa antes de la ronda 6 (decisión de Miguel): siempre pasan los hechos de las rondas 4 y 5
+        if(g>=META&&api.ronda<RONDA_TESEO){ g=META-1; if(!ajustes){ ajustes=true; say('El Teseo arranca… y tose. Faltan los últimos ajustes: hasta la ronda '+RONDA_TESEO+' no estará listo. Aguantad.'); } }
         prog=Math.min(100,g/META*100); api.flotar(yo,'+'+t.grados,'impacto'); api.log('Trabajas en el Teseo (Mecánica '+t.tiradaTexto+' contra '+t.efectiva+'%): +'+t.grados+(t.grados===1?' grado':' grados')+' → '+Math.min(g,META)+'/'+META+(g===META-1&&api.ronda<RONDA_TESEO?' (faltan los últimos ajustes)':''),'impacto'); }
       else { fallos++; api.flotar(yo,'falla','fallo'); api.log('Trabajas en el Teseo (Mecánica '+t.tiradaTexto+' contra '+t.efectiva+'%): una pieza no encaja. Pierdes el tiempo y otro soldado aprovecha para subir.','fallo'); }
-      await api.esperar(1.1); CON.sc.material.color.set(0x5fe0ff); }
+      avisaObra({accion:FICHA_T.fase==='reparado'?'reparado':'intento',exitos:FICHA_T.exitos,necesarios:META}); await api.esperar(1.1); CON.sc.material.color.set(0x5fe0ff); }
     BG&&BG.position.set(8.6,YR+0.7,1.6);
     const cmb=[{ficha:F.hacedor,bando:'pj',jugador:true,canon:true,arma:'vibroespada'},
       {ficha:F.nadine,perfil:P.nadine,bando:'pj',canon:true,obj:AL.nadine},
@@ -415,12 +429,12 @@
         l.push({id:'trabajar',lugar:ir,icono:'🔧',corto:'Trabajar en el Teseo',texto:'Trabajar en el Teseo (Mecánica '+yo.ficha.habilidades.mecanica+'%)',nota:cerca?'Los grados de éxito suman progreso. Fallar cuesta tiempo y deja subir a otro soldado.':'Acércate al banco de trabajo o a un panel abierto del Teseo.',disponible:cerca,auto:true,fn:trabajar});
         if(!cut){ const ce=q.py>YR-0.4&&Math.hypot(q.px-14.4,q.pz-8.4)<2.6; l.push({id:'cortar',lugar:{x:14.4,y:YR+1.4,z:8.4},icono:'✂',corto:'Cortar la escalera',texto:'Cortar la escalera por la soldadura',nota:ce?'La vibroespada corta el último tramo: después solo subirán con ganchos.':'Ve al rellano de la escalera, al este de la azotea.',disponible:ce,fn:async api2=>{ MANO.golpe(); cutStair(); await api2.esperar(1.5); }}); }
         return l; },
-      alObjetivo:async api=>{ prog=100; api.hito('cap12_asedio','El asedio de la torre: terminaste el Teseo'); finale();
+      alObjetivo:async api=>{ prog=100; if(SENDA_TALLER.comprobar(FICHA_T)) avisaObra({accion:'comprobado'}); /* arranca: esa es la prueba */ api.hito('cap12_asedio','El asedio de la torre: terminaste el Teseo'); finale();
         api.combatientes.filter(c=>c.bando==='enemigo'&&c.activo&&!c.muerto).forEach(c=>api.derribar(c)); await api.esperar(4); },
       alTerminar:res=>{ CAMF.fin=true; CAMF.c=null; sendaEv('combate','asedio',{fase:'fin-combate',rondas:res.rondas,municion:res.municion}); T.lock(false); { const h=document.getElementById('help'); if(h) h.textContent='El Teseo está listo · W A S D para moverte · vuelve al banco y pulsa «¡Despegar!» (E o el botón naranja)'; }
         setTimeout(()=>{ if(!gone&&!avisoDespegue){ avisoDespegue=true; say('El Teseo está listo. Vuelve al banco: «¡Despegar!».'); } },8500); } });
     T.HOOKS.push(giros,camSigue); botonCam();
-    window.__AS.combate=CB; window.__AS.cob=COBR; window.__AS.cajas=cajas; window.__AS.zonas=ZON; window.__AS.cam=CAMF; }
+    window.__AS.combate=CB; window.__AS.obra=()=>FICHA_T; window.__AS.cob=COBR; window.__AS.cajas=cajas; window.__AS.zonas=ZON; window.__AS.cam=CAMF; }
   // ================= azoteas vecinas, cámara que sigue las actuaciones y el cruce de Nadine (solo por actuaciones) =================
   const ZON=[], RONDA_NADINE=3; let nT=0;
   const zonaDe=(x,z)=>ZON.find(r=>x>r.x0&&x<r.x1&&z>r.z0&&z<r.z1)||null;

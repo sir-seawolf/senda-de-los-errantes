@@ -63,10 +63,11 @@
   /** d: {id, objeto, tipo, trabajo:'arma_rota'} con fila propia, o {id, objeto, tipo, perdidos, total, precio, clase}. Datos simples: se guarda tal cual en JSON. */
   function encargo(d) {
     var F = d.trabajo ? CANON.TRABAJOS[d.trabajo] : null; if (d.trabajo && !F) throw new RangeError('trabajo desconocido: ' + d.trabajo);
-    return { v: 1, id: d.id, objeto: d.objeto, tipo: d.tipo, trabajo: d.trabajo || null, requisito: F ? F.requisito : 0, necesarios: F ? 1 : exitosNecesarios(d.perdidos, d.total), horas: F ? F.horas : d.perdidos / CANON.PDE_POR_HORA,
-      pide: { clase: F ? F.piezas : d.clase || 'basico', n: 1, familias: d.familias || null, nt: d.nt == null ? null : d.nt }, precio: F ? F.precio : null, fase: 'averiado', piezas: [], exitos: 0, intentos: 0, minutos: 0, historial: [] }; }
+    return { v: 1, id: d.id, objeto: d.objeto, tipo: d.tipo, trabajo: d.trabajo || null, requisito: F ? F.requisito : 0, necesarios: d.necesarios || (F ? 1 : exitosNecesarios(d.perdidos, d.total)), horas: d.horas != null ? d.horas : F ? F.horas : d.perdidos / CANON.PDE_POR_HORA,   // necesarios y horas propios: una obra con meta de escena (el asedio de la torre)
+     
+      pide: { clase: F ? F.piezas : d.clase || 'basico', n: d.piezas == null ? 1 : d.piezas, familias: d.familias || null, nt: d.nt == null ? null : d.nt }, precio: F ? F.precio : null, fase: 'averiado', piezas: [], exitos: 0, intentos: 0, minutos: 0, historial: [] }; }
   function anotar(e, x) { e.historial.push(x); if (e.historial.length > 30) e.historial.shift(); return e; }
-  function diagnosticar(e) { if (e.fase === 'averiado') { e.fase = 'diagnosticado'; anotar(e, { que: 'diagnostico' }); } return e; }
+  function diagnosticar(e) { if (e.fase === 'averiado') { e.fase = e.pide.n ? 'diagnosticado' : 'listo'; anotar(e, { que: 'diagnostico' }); } return e; }
   /** Mueve la pieza del inventario al trabajo: está en un sitio o en el otro, nunca en los dos. */
   function ponerPieza(e, inventario, id) {
     var i = inventario.findIndex(function (p) { return p.id === id; }); if (e.fase !== 'diagnosticado' || i < 0 || e.piezas.length >= e.pide.n || !sirve(inventario[i], e.pide)) return false;
@@ -76,12 +77,37 @@
   function trabajar(e, t, valor) {
     if (e.fase !== 'listo') return { ok: false, motivo: 'faltan piezas o diagnóstico' }; if (valor < e.requisito) return { ok: false, motivo: 'pide ' + e.requisito + ' en la habilidad' };
     e.intentos++; var antes = e.exitos, min;
-    if (t.pifia && !t.exito || t.resultado === 'pifia') { min = arriba(e.horas * 60); e.minutos += min; e.piezas = []; e.fase = 'diagnosticado'; anotar(e, { que: 'pifia' }); return { ok: true, hecho: false, pifia: true, minutos: min }; }
+    if (t.pifia && !t.exito || t.resultado === 'pifia') { min = arriba(e.horas * 60); e.minutos += min; e.piezas = []; e.fase = e.pide.n ? 'diagnosticado' : 'listo'; anotar(e, { que: 'pifia' }); return { ok: true, hecho: false, pifia: true, minutos: min }; }
     if (!t.exito) { min = arriba(e.horas * 60); e.minutos += min; anotar(e, { que: 'fallo' }); return { ok: true, hecho: false, minutos: min }; }
     e.exitos += Math.max(1, t.grados); var extra = Math.max(0, e.exitos - e.necesarios), hecho = e.exitos >= e.necesarios;
     min = hecho ? arriba(e.horas * 60 / (1 + DECIDIDO.VELOCIDAD_POR_EXITO * extra)) : 0; e.minutos += min; if (hecho) e.fase = 'reparado'; anotar(e, { que: 'exito', grados: e.exitos - antes });
     return { ok: true, hecho: hecho, adicionales: extra, minutos: min }; }
   function comprobar(e) { if (e.fase !== 'reparado') return false; e.fase = 'comprobado'; e.piezas.forEach(function (p) { p.usada = e.id; }); anotar(e, { que: 'comprobado' }); return true; }
+
+  // ---------- el depósito: piezas sueltas, fichas abiertas y objetos, en un solo dato que se guarda de una vez ----------
+  /** Una pieza está en `piezas` o dentro de una ficha, nunca en los dos sitios ni dos veces. No hay dinero: las piezas no tienen precio aquí. */
+  var RESERVA = 2;   // recambios de a bordo con los que se empieza. Dotación de presentación, no una regla
+  function deposito(g) {
+    if (g && g.v === 2 && Array.isArray(g.piezas) && g.fichas && g.objetos && g.sitios) return g;
+    var D = { v: 2, n: 0, piezas: [], fichas: {}, objetos: {}, sitios: {} }, i;
+    if (g && g.v === 1 && g.e && g.e.v === 1 && Array.isArray(g.piezas)) { D.n = g.n || 0; D.piezas = g.piezas; D.fichas[g.e.id] = g.e; D.sitios = g.sitios || {}; }   // guardado del banco anterior al 28/12/2026
+    for (i = 0; i < RESERVA; i++) guardarPieza(D, { clase: 'basico', nombre: 'recambio de a bordo', familia: 'varios', procedencia: 'dotación del Teseo', estado: 'nuevo', vol: 0.1 });
+    return D; }
+  function tienePieza(D, id) { return D.piezas.some(function (p) { return p.id === id; }) || Object.keys(D.fichas).some(function (k) { return D.fichas[k].piezas.some(function (p) { return p.id === id; }); }); }
+  /** Entra una pieza nueva. El depósito pone el número: no puede haber dos iguales. */
+  function guardarPieza(D, p) { do { D.n++; } while (tienePieza(D, 'p' + D.n)); var q = Object.assign({ nt: null }, p, { id: 'p' + D.n }); delete q.usada; D.piezas.push(q); return q; }
+  /** Lo que se puso en una ficha y no se llegó a gastar vuelve a estar suelto. Lo gastado, no. */
+  function soltar(D, e) { var L = e.fase === 'reparado' || e.fase === 'comprobado' ? [] : e.piezas.filter(function (p) { return !p.usada; }); e.piezas = e.piezas.filter(function (p) { return L.indexOf(p) < 0; }); L.forEach(function (p) { D.piezas.push(p); }); return L.length; }
+  /** La ficha de un trabajo: la abierta, o una nueva si es otra avería (`caso` distinto). */
+  function ficha(D, clave, d) { var e = D.fichas[clave], caso = d.caso || ''; if (e && (e.caso || '') === caso) return e; if (e) soltar(D, e); e = D.fichas[clave] = encargo(d); e.caso = caso; return e; }
+  function primera(D, e) { return D.piezas.filter(function (p) { return sirve(p, e.pide); }).sort(function (a, b) { return ORDEN[a.clase] - ORDEN[b.clase]; })[0] || null; }   // la peor que valga: no se gasta una rara donde basta una básica
+  /** Quien repara sin que nadie lo mire (Achates): mismo camino y mismas piezas. Sin pieza no hay reparación. */
+  function resolverSolo(D, e) { diagnosticar(e); while (e.fase === 'diagnosticado') { var p = primera(D, e); if (!p) return { ok: false, falta: e.pide.clase }; ponerPieza(e, D.piezas, p.id); }
+    if (e.fase === 'listo') trabajar(e, { exito: true, grados: Math.max(1, e.necesarios - e.exitos) }, 100); comprobar(e); return { ok: e.fase === 'comprobado' }; }
+  function objeto(D, d) { return D.objetos[d.id] || (D.objetos[d.id] = { id: d.id, pde: d.pde, total: d.total, familia: d.familia || 'varios', vol: d.vol || 0, precio: 0, serie: ++D.n }); }
+  function estadoObjeto(o) { return o.desmontado ? 'desmontado' : X.estado(o.pde, o.total); }
+  /** Desmontar un objeto del depósito (propuesta experimental): cierra su ficha, devuelve lo que no se había gastado y deja las piezas sueltas. Una vez. */
+  function desguazar(D, id, d10) { var o = D.objetos[id], e = D.fichas[id]; if (!o || o.desmontado) return []; if (e) { soltar(D, e); delete D.fichas[id]; } return X.desmontar(o, d10).map(function (p) { p.serie = o.serie; return guardarPieza(D, p); }); }
 
   /** Trabajo largo por semanas de interludio. La obra es un dato simple que se guarda: lo hecho no se pierde aunque se deje a medias. */
   function obra(min) { return { minutos: arriba(num(min, 'minutos')), hechos: 0, semanas: 0 }; }
@@ -96,6 +122,7 @@
     PDE: { fragil: 1, cristal: 2, electronica: 3, herramienta: 5, pistola: 8, arma_larga: 12, arma_pesada: 18, armadura_ligera: 10, armadura_media: 15, armadura_pesada: 25, puerta: 15, puerta_metalica: 30 },
     pde: function (familia, propio) { var v = propio != null ? propio : X.PDE[familia]; if (!(v > 0)) throw new RangeError('sin PDE: ' + familia); return v; },
     /* Estados: los tramos de CAP05b §9 llevados a los cuatro de deterioro.js. «Arma dañada: −1 o −2 éxitos» es CAP03; qué estado lleva cada uno, propuesta */
+    NOMBRE_ESTADO: { intacto: 'intacto', 'dañado': 'deteriorado', averiado: 'averiado', destruido: 'destruido' },   // como se le dice al jugador; las claves son las de deterioro.js
     estado: function (pde, total) { var k = pde / total; return k <= 0 ? 'destruido' : k <= 0.5 ? 'averiado' : k <= 0.75 ? 'dañado' : 'intacto'; },
     EXITOS_POR_ESTADO: { intacto: 0, 'dañado': -1, averiado: -2, destruido: null },
     /* Resistencia del material: lo que hay que restar al daño base de un arma antes de que muerda. pdeM2: PDE por sección de 1 m² */
@@ -128,5 +155,5 @@
     valorPieza: function (precio) { return Math.floor((precio || 0) * DECIDIDO.REPARTO.materiales * CANON.ORIGEN.chatarra.factor / 10); } };
 
   return { CANON: CANON, DECIDIDO: DECIDIDO, EXPERIMENTAL: X, HABILIDAD: HABILIDAD, habilidadPara: habilidadPara, exitosNecesarios: exitosNecesarios, minutos: minutos, coste: coste, chatarra: chatarra, sirve: sirve,
-    encargo: encargo, diagnosticar: diagnosticar, ponerPieza: ponerPieza, trabajar: trabajar, comprobar: comprobar, obra: obra, semana: semana, estadoVehiculo: estadoVehiculo };
+    encargo: encargo, diagnosticar: diagnosticar, ponerPieza: ponerPieza, trabajar: trabajar, comprobar: comprobar, deposito: deposito, guardarPieza: guardarPieza, tienePieza: tienePieza, soltar: soltar, ficha: ficha, primera: primera, resolverSolo: resolverSolo, objeto: objeto, estadoObjeto: estadoObjeto, desguazar: desguazar, obra: obra, semana: semana, estadoVehiculo: estadoVehiculo };
 });

@@ -22,16 +22,19 @@
       const pon=(ms,otra)=>SENDA_MODELO.poner(url,[g],{altura:alt,anim:'idle',ms}).then(ok=>{ g.userData.ok=!!ok; if(!ok){ if(otra) setTimeout(()=>pon(90000,false),2000); return; } /* un reintento, con más margen, si la red va lenta */
         (o.ocultar||[]).forEach(n=>{ const q=g.getObjectByName(n); if(q) q.visible=false; }); if(o.tinte&&SENDA_MODELO.tinte) SENDA_MODELO.tinte(g,o.tinte,o.piezas?{propio:true}:undefined); /* piezas: figura de gente_* con sus accesorios y peinado, en una sola malla */ if(o.piezas){ SENDA_MODELO.piezas(g,o.piezas); SENDA_MODELO.unir(g); if(o.porte) SENDA_MODELO.porte(g,o.porte); } if(o.ojos&&SENDA_MODELO.ojos) SENDA_MODELO.ojos(g,true); if(o.listo) o.listo(g); }); alCargar(()=>{ if(window.SENDA_MODELO) pon(30000,true); }); });
     const an=(g,n,o)=>{ const d=g.userData.modelo; if(window.SENDA_MODELO&&d){ d.mixer.stopAllAction(); d.actual=null; SENDA_MODELO.anim(g,n,o); } };
+    /* asiento improvisado (sobre:['naturaleza','roca_2',0.22]): se pone bajo la cadera de quien se sienta donde no hay mueble y se retira al cambiar de escena */
+    const SOBRE={}; function sobre(k,g,m){ if(!m.sobre||!window.SENDA_PROPS) return; const [amb,n,e]=m.sobre, c=k+n, s=SOBRE[c]||(SOBRE[c]=new T.Group()); if(!s.parent){ scene.add(s); SENDA_PROPS.poner(amb,n,0,0,0,0,{par:s,escala:e}).then(o=>{ if(!o) return; /* el pivote de las rocas no está en su centro */ const p=s.position.clone(), r=s.rotation.y; s.position.set(0,0,0); s.rotation.y=0; s.updateMatrixWorld(true); const b=new T.Box3().setFromObject(o); o.position.x-=(b.min.x+b.max.x)/2; o.position.z-=(b.min.z+b.max.z)/2; o.position.y+=0.42-b.max.y; s.position.copy(p); s.rotation.y=r; }); }
+      s.visible=true; s.position.set(g.position.x+Math.sin(g.rotation.y)*0.32,g.position.y-0.02,g.position.z+Math.cos(g.rotation.y)*0.32); s.rotation.y=m.ry+(amb==='naturaleza'?k.length*1.7:0); }
     let P=null, camK=-1;
     /* en primera persona con la espada fuera (p.katana y p.jug), se lleva en la mano como en los combates (en_mano.js). p.desenvaina: empieza siendo el bastón y la ilusión se deshace a los segundos que diga */
     let MN=null; const enMano=p=>{ const v=!!(p&&p.jug&&p.katana&&window.SENDA_EN_MANO&&cfg.figs.hacedor); if(!v){ MN&&MN.ver(false); return; } if(!MN){ if(!cam.parent) scene.add(cam); MN=SENDA_EN_MANO.crear({cam,modelo:cfg.figs.hacedor[0],arma:'vibroespada'}); } const c=MN.objeto.userData.catana; c.ocultar(); if(!p.desenvaina){ c.revelar(); c.paso(1); } MN.ver(true); };
     function ponerCam(k,off){ const c=P.cams[k]; cam.position.set(c[0][0]+off[0],c[0][1],c[0][2]+off[1]); cam.lookAt(c[1][0]+off[0],c[1][1],c[1][2]+off[1]); }
-    function limpiar(){ enMano(null); Object.values(FIGS).forEach(g=>g.visible=false); try{ X.limpiar&&X.limpiar(); }catch(e){ console.warn('escena',e); } }
+    function limpiar(){ enMano(null); Object.values(FIGS).forEach(g=>g.visible=false); Object.values(SOBRE).forEach(s=>s.visible=false); try{ X.limpiar&&X.limpiar(); }catch(e){ console.warn('escena',e); } }
     function preparar(tr,cap,o){ const p=cfg.PRE[tr.id]||null; if(E0.salir&&!P) try{ E0.salir(); }catch(e){} limpiar(); P=p; camK=-1; if(!p) return;
       p._re=0; try{ X.preparar&&X.preparar(p,tr,cap,o); }catch(e){ console.warn('escena',e); }
       if(p.movil){ p.movil.obj.visible=true; p.movil.obj.position.x=p.movil.de[0]; p.movil.obj.position.z=p.movil.de[1]; }
       Object.entries(p.f||{}).forEach(([k,m])=>{ const g=FIGS[k]; if(!g) return; g.visible=g.userData.ok; delete m._r; delete m._fin; g.position.set(m.de[0],m.y!=null?m.y:suelo(m.de[0],m.de[1]),m.de[1]);
-        g.rotation.y=m.ry!=null?m.ry:m.a?R(m.de[0],m.de[1],m.a[0],m.a[1]):0; an(g,m.a&&!m.tras?(m.ra||(m.an==='idle'?'walk':'Walk_Loop')):(m.an||'Idle_Loop')); });
+        g.rotation.y=m.ry!=null?m.ry:m.a?R(m.de[0],m.de[1],m.a[0],m.a[1]):0; if(m.av){ g.position.x-=Math.sin(m.ry)*m.av; g.position.z-=Math.cos(m.ry)*m.av; } /* av: metros que se adelanta en el asiento, para que la rodilla caiga en el borde (asientos.py) */ sobre(k,g,m); an(g,m.a&&!m.tras?(m.ra||(m.an==='idle'?'walk':'Walk_Loop')):(m.an||'Idle_Loop')); });
       if(p.jug){ window.__peliCam=false; cfg.jugar(p); try{ enMano(p); }catch(e){ console.warn('escena',e); } return; }
       window.__peliCam=true; if(p.cams) ponerCam(0,[0,0]); }
     function tick(dt,t,tr){ const p=P; if(!p) return; const D=tr.duracionS||30, mv=p.movil, off=mv?[mv.v[0]*t,mv.v[1]*t]:[0,0];
@@ -55,7 +58,7 @@
       alTerminar(c){ if(cfg.alTerminar&&cfg.alTerminar(c)) return; return E0.alTerminar&&E0.alTerminar(c); },
       salir(){ if(P){ P=null; limpiar(); } window.__peliCam=false; E0.salir&&E0.salir(); }
     };
-    S.FIGS=FIGS; S.PRE=cfg.PRE; window.SENDA_ESCENA=S; return S; };
+    S.FIGS=FIGS; S.PRE=cfg.PRE; S.REPARTOS=[...(E0.REPARTOS||[E0.FIGS||(window.__C89&&__C89.FIGS)]),FIGS].filter(Boolean); S.PRES=[...(E0.PRES||[E0.PRE||(window.__C89&&__C89.PRE)]),cfg.PRE].filter(Boolean); /* todas las escenas de la página, para las comprobaciones */ window.SENDA_ESCENA=S; return S; };
   /* ¿algo fijo tapa a m visto desde p, o la cámara queda pegada a ello? Solo mallas sin esqueleto; lo casi transparente no cuenta. fuera: grupos que no tapan (el reparto). Compartido por las páginas */
   const RAY=new T.Raycaster(), OCL=new WeakMap();
   function ocluido(scene,p,m,fuera){ if(window.SENDA_PROPS&&SENDA_PROPS.completas) SENDA_PROPS.completas(); const o=new T.Vector3(...p), d=new T.Vector3(...m).sub(o), L=d.length(), ya=performance.now(); let c=OCL.get(scene); if(!c||ya-c.t>4000){ c={t:ya,L:[]}; scene.traverse(n=>{ if(n.isMesh&&!n.isSkinnedMesh) c.L.push(n); }); OCL.set(scene,c); } /* se relee cada 4 s: las escenas ponen y quitan decorado */

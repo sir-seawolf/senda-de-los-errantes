@@ -399,7 +399,7 @@ addEventListener('load',()=>{ if(!window.SENDA_MODELO) return; if(SENDA_MODELO.b
 { /* ===== capítulo 7 (Ruinas y sombras), la parte de las ruinas: los tramos de la finca y de la ciudad se ruedan en sus páginas ===== */
   const CR={x:125.5,z:52.5}; if(ARTE) ARTE.crater(CR.x,CR.z,2.7); else { const dk=cm(0x2a2218), ash=cm(0x34322e); const r=new THREE.Mesh(new THREE.TorusGeometry(2.6,0.6,8,24),dk); r.rotation.x=Math.PI/2; r.scale.z=0.3; r.position.set(CR.x,0.08,CR.z); grp.add(r); const f=new THREE.Mesh(new THREE.CircleGeometry(2.7,24),ash); f.rotation.x=-Math.PI/2; f.position.set(CR.x,0.03,CR.z); grp.add(f); } /* el cráter del gorila (cap. 7) */
   const HUMO=[]; for(let i=0;i<10;i++){ const p=new THREE.Mesh(new THREE.SphereGeometry(0.4,8,6),new THREE.MeshBasicMaterial({color:0x5a5652,transparent:true,opacity:0.3,depthWrite:false})); p.userData.f=i/10; p.visible=false; scene.add(p); HUMO.push(p); }
-  const MJ7=new THREE.Group(); MJ7.visible=false; scene.add(MJ7); let mj7ok=false; addEventListener('load',()=>{ if(window.SENDA_MODELO) SENDA_MODELO.poner('modelos/miguel_jr.glb',[MJ7],{altura:1.79}).then(ok=>{ mj7ok=!!ok; }); });
+  const MJ7=new THREE.Group(); MJ7.visible=false; scene.add(MJ7); let mj7ok=false; addEventListener('load',()=>{ if(window.SENDA_MODELO) SENDA_MODELO.poner('modelos/miguel_jr.glb',[MJ7],{altura:1.76}).then(ok=>{ mj7ok=!!ok; }); });
   const an7=(g,n,o)=>{ const d=g.userData.modelo; if(window.SENDA_MODELO&&d){ d.mixer.stopAllAction(); d.actual=null; SENDA_MODELO.anim(g,n,o); } };
   const PRE7={
     cap07_encontrar_las_ruinas:{dia:1,cam:[130.6,1.75,51.8],mira:[112,3,45],hac:{de:[128.2,50.6],a:[119.5,46.2]}},

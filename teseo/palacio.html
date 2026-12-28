@@ -181,7 +181,7 @@ const R2=(x,z,tx,tz)=>Math.atan2(-(tx-x),-(tz-z));
   .forEach(([x,z,tx,tz,m,h,k],i)=>{ persona('modelos/'+m+'.glb',h,x,z,R2(x,z,tx,tz),k%2?'Idle_Talking_Loop':'Idle_Loop',GALA[k]); GENTE[GENTE.length-1].pob={i,sexo:/mujer/.test(m)?'m':'h'}; });
 /* sentados a las mesas y en el descanso, y el servicio: barra y dos camareros con bandeja. [x, z, hacia x, hacia z, sexo, gesto] */
 [[4,19.9,0],[4,19.9,1],[10.9,9.9,3],[10.9,9.9,4],[17.9,19.9,3]].forEach(([mx,mz,k],j)=>{ const a=k/5*Math.PI*2+0.3, x=mx+Math.cos(a)*1.25, z=mz+Math.sin(a)*1.25; persona(null,0,x,z,R2(x,z,mx,mz),j%2?'Sitting_Idle_Loop':'Sitting_Talking_Loop',null); Object.assign(GENTE[GENTE.length-1],{pob:{i:30+j,sexo:j%2?'m':'h',extra:j>2},sent:true,copa:j!==1}); });
-[[25.95,15.5,25,15.7,'h','Sitting_Talking_Loop',0.07],[25.95,16.5,25,16.3,'h','Sitting_Idle_Loop',0.07]].forEach(([x,z,tx,tz,sx,an,sy],j)=>{ persona(null,0,x,z,R2(x,z,tx,tz),an,null).position.y=sy; /* sobre el cojín, no dentro. Hombres: el vestido largo no se dobla al sentarse y aquí no hay mantel que lo tape */ Object.assign(GENTE[GENTE.length-1],{pob:{i:36+j,sexo:sx,extra:true},sent:true,copa:j===1}); });
+[[25.95,15.5,25,15.7,'h','Sitting_Talking_Loop',0.07],[25.95,16.5,25,16.3,'m','Sitting_Idle_Loop',0.07]].forEach(([x,z,tx,tz,sx,an,sy],j)=>{ persona(null,0,x,z,R2(x,z,tx,tz),an,null).position.y=sy; /* sobre el cojín, no dentro */ Object.assign(GENTE[GENTE.length-1],{pob:{i:36+j,sexo:sx,extra:true},sent:true,copa:j===1}); });
 [[0.62,12.3,3,12.3,'barra','h'],[6.6,12,6.6,17,'sala','h'],[19.95,7.6,19.95,12,'sala','m']].forEach(([x,z,tx,tz,sv,sx],j)=>{ persona(null,0,x,z,R2(x,z,tx,tz),'Idle_Loop',null); Object.assign(GENTE[GENTE.length-1],{pob:{i:40+j,sexo:'h',extra:j===2},serv:sv}); });
 /* más invitados en corros por el salón (entre las filas de mesas, junto a la barra y al ventanal); en dispositivos flojos solo los diez de arriba.
    Cada puesto se viste con poblacion.js (semilla fija): figura, piel, pelo, traje de gala, estatura y complexión distintos */
@@ -347,7 +347,7 @@ window.SENDA_CAPITULOS=window.SENDA_REGISTRO?SENDA_REGISTRO.capitulos:[]; /* cap
     const GUARD={uniforme:0x22252b,blindaje:0x30343b,mecanica:0x15171a,correaje:0x9e8055,ojos:{color:0x9fd8ff,emissive:0x5aa0ff}}, SOLD=['modelos/soldado_prueba.glb',1.85,{tinte:GUARD}];
     let FASE=-1;
     const S=SENDA_ESCENA_CAP({ids:/^cap14_/,scene,cam,PRE,suelo:(x,z)=>(x>=1&&x<=5&&z>=1.2&&z<=5)?H1*(5-z)/3.8:0,
-      figs:{hacedor:['modelos/hacedor_gala.glb',1.87,{cojea:true,ocultar:['katana_oculta']}],nadine:['modelos/nadine_gala.glb',1.724,{ocultar:['arma']}],miguel_jr:['modelos/miguel_jr.glb',1.79],luis:['modelos/robogato.glb',1.15],
+      figs:{hacedor:['modelos/hacedor_gala.glb',1.87,{cojea:true,ocultar:['katana_oculta']}],nadine:['modelos/nadine_gala.glb',1.80,{ocultar:['arma']}],miguel_jr:['modelos/miguel_jr.glb',1.76],luis:['modelos/robogato.glb',1.15],
         guardia:SOLD,guardia2:SOLD,guardia3:SOLD,guardia4:SOLD,prisionero:SENDA_POBLACION.reparto('prisionero'),prisionero2:SENDA_POBLACION.reparto('prisionero2'),prisionero3:SENDA_POBLACION.reparto('prisionero3'),
         resistente:SENDA_POBLACION.reparto('resistente'),resistente2:SENDA_POBLACION.reparto('resistente2')},
       jugar:p=>{ PL.setP({px:p.jug[0],pz:p.jug[1],py:p.jug[3]||0,yaw:p.jug[2],pitch:-0.05}); },

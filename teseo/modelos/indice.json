@@ -164,22 +164,22 @@
     },
     {
       "archivo": "miguel_jr.glb",
-      "altura": 1.79,
+      "altura": 1.76,
       "nota": "Miguel Jr.; animaciones idle, walk, sit, Driving_Loop, Pistol_Idle_Loop, Pistol_Aim_Neutral, Pistol_Shoot; nodos correaje, mochila, computadora de muñeca, pistola enfundada; ojos emisivos discretos"
     },
     {
       "archivo": "isthar.glb",
-      "altura": 1.67,
+      "altura": 1.70,
       "nota": "Isthar; animaciones idle, walk, sit, Sitting_Talking_Loop, Driving_Loop, Pistol_Idle_Loop, Pistol_Aim_Neutral, Pistol_Shoot; nodos ojos, gafas, equipo, arma"
     },
     {
       "archivo": "nadine.glb",
-      "altura": 1.724,
-      "nota": "Nadine; animaciones idle, walk, sit, Sitting_Talking_Loop, Idle_Talking_Loop; nodos cola, orejas, ojos (ámbar), equipo, arma"
+      "altura": 1.80,
+      "nota": "Nadine; animaciones idle, walk, sit, Sitting_Talking_Loop, Idle_Talking_Loop; cazadora roja de cuero gastado (cap. 8), sin arma; nodos cola, orejas, ojos (ámbar), equipo. 1,80 m a la coronilla"
     },
     {
       "archivo": "nadine_gala.glb",
-      "altura": 1.724,
+      "altura": 1.80,
       "nota": "Nadine, cap. 14: vestido de fiesta (canon) sin mangas y falda a media pierna; corte y color, propuesta visual; mismas animaciones y nodos, sin equipo ni arma; build_nadine_glb.mjs --traje gala"
     },
     {

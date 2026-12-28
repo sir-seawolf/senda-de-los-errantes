@@ -181,7 +181,12 @@ function ruta(grafo, desde, hasta) {
   return camino;
 }
 
-function crearColmena(datos, mundo, emitir = () => {}) {
+// Los tres grados de una avería, de menos a más. «intacto» es el estado "ok".
+const GRADOS = ["deteriorado", "averiado", "destruido"];
+
+// opciones.reparar(sistema, agente, estado): lo que de verdad cuesta arreglarlo (la ficha de reglas/taller.js y sus piezas).
+// Devuelve {ok:true} o {ok:false, falta}. Sin él, el agente repara siempre.
+function crearColmena(datos, mundo, emitir = () => {}, { reparar = null } = {}) {
   const { nodo, grafo } = datos;
   mundo.flags ??= {};
   const c = mundo.colmena ??= { segundos: 0, agentes: {}, sistemas: {}, atendidos: [] };
@@ -195,13 +200,20 @@ function crearColmena(datos, mundo, emitir = () => {}) {
   const definicion = id => datos.agentes.find(a => a.id === id);
 
   // Hestia percibe la avería por sus sensores y la encarga en silencio.
-  function averia(sistema) {
+  // Un daño mayor sobre algo ya estropeado lo agrava: es la misma incidencia, con más trabajo por delante.
+  function averia(sistema, grado = "averiado") {
     const s = c.sistemas[sistema];
-    if (!s || s.estado !== "ok") return false;
-    s.estado = "averiado";
+    if (!s) return false;
+    if (s.estado !== "ok") {
+      if (GRADOS.indexOf(grado) <= GRADOS.indexOf(s.grado ?? "averiado")) return false;
+      s.grado = grado;
+      emitir({ tipo: "sistema", id: sistema, accion: "agrava", grado });
+      return true;
+    }
+    s.estado = "averiado"; s.grado = grado; delete s.falta; delete s.por;
     s.incidencia = (s.incidencia ?? 0) + 1;
     aprender(mundo, nodo, { id: `${sistema}.averia`, via: "sensores", fuente: sistema, escena: null });
-    emitir({ tipo: "sistema", id: sistema, accion: "averia" });
+    emitir({ tipo: "sistema", id: sistema, accion: "averia", grado });
     asignar(sistema);
     return true;
   }
@@ -299,8 +311,15 @@ function crearColmena(datos, mundo, emitir = () => {}) {
       a.revisa = null;
       return volver(id, a);
     }
-    const sistema = a.tarea;
-    c.sistemas[sistema].estado = "ok";
+    const sistema = a.tarea, s = c.sistemas[sistema], r = reparar?.(sistema, id, s) ?? { ok: true };
+    if (!r.ok) {
+      s.estado = "espera"; s.falta = r.falta;
+      aprender(mundo, nodo, { id: `${sistema}.espera`, via: "colmena", fuente: id, escena: null });
+      emitir({ tipo: "sistema", id: sistema, accion: "espera", falta: r.falta, por: id });
+      a.tarea = null;
+      return volver(id, a);
+    }
+    arreglado(s, id);
     recordar(mundo, id, { id: `tarea.${sistema}`, con: nodo, escena: null });
     aprender(mundo, nodo, { id: `${sistema}.reparado`, via: "colmena", fuente: id, escena: null });
     emitir({ tipo: "sistema", id: sistema, accion: "resuelto", por: id });
@@ -309,9 +328,31 @@ function crearColmena(datos, mundo, emitir = () => {}) {
     volver(id, a);
   }
 
+  function arreglado(s, por) { s.estado = "ok"; s.por = por; delete s.grado; delete s.falta; }
+
+  // Lo ha arreglado otro (el visitante): los sensores lo notan y quien iba para allá se da la vuelta.
+  function resuelto(sistema, por) {
+    const s = c.sistemas[sistema];
+    if (!s || s.estado === "ok") return false;
+    arreglado(s, por);
+    aprender(mundo, nodo, { id: `${sistema}.reparado`, via: "sensores", fuente: sistema, escena: null });
+    emitir({ tipo: "sistema", id: sistema, accion: "resuelto", por });
+    for (const [id, a] of Object.entries(c.agentes)) if (a.tarea === sistema) { a.tarea = null; volver(id, a); }
+    return true;
+  }
+
+  // Han entrado piezas: lo que esperaba y ya se puede hacer vuelve a la cola. `puede` evita viajes en balde.
+  function suministro(puede = () => true) {
+    let n = 0;
+    for (const [sistema, s] of Object.entries(c.sistemas)) if (s.estado === "espera" && puede(sistema, s)) { s.estado = "averiado"; delete s.falta; n++; }
+    return n;
+  }
+
   function volver(id, a) {
+    const base = definicion(id).base, n = grafo.nodos[base];
     a.estado = "volviendo";
-    a.camino = ruta(grafo, a.nodo, definicion(id).base).slice(1);
+    a.camino = ruta(grafo, a.nodo, base).slice(1);
+    if (!a.camino.length && Math.hypot(n.x - a.x, n.z - a.z) > 0.01) a.camino = [base];
     if (!a.camino.length) a.estado = "reposo";
   }
 
@@ -335,7 +376,7 @@ function crearColmena(datos, mundo, emitir = () => {}) {
     }
   }
 
-  return { tick, averia, percibir, atender, get estado() { return c; } };
+  return { tick, averia, resuelto, suministro, percibir, atender, get estado() { return c; } };
 }
 
 // Luis (Robogato) en la visita: memoria del visitante, reconocimiento e
@@ -361,9 +402,12 @@ function crearLuis(mundo, perfil, colmena) {
   // Cada avería es una incidencia numerada: conocer la anterior no basta.
   const incidencia = sistema => `${sistema}.averia.${colmena.estado.sistemas[sistema]?.incidencia ?? 0}`;
 
+  const espera = n => n.replace(".averia.", ".espera.");
+
   // Ante una avería que aún no conoce, toma la iniciativa de ir a la consola.
   function aviso(sistema) {
-    if (sabe(mundo, id, incidencia(sistema))) return null;
+    const n = incidencia(sistema);
+    if (sabe(mundo, id, colmena.estado.sistemas[sistema]?.estado === "espera" ? espera(n) : n)) return null;
     return { ir: "consulta", ojos: OJOS.evalua };
   }
 
@@ -376,8 +420,12 @@ function crearLuis(mundo, perfil, colmena) {
         aprender(mundo, id, { id: averia, via: "consola", fuente: "hestia", escena: null });
         vistos.push(averia);
       }
+      if (s.estado === "espera" && !sabe(mundo, id, espera(averia))) {
+        aprender(mundo, id, { id: espera(averia), via: "consola", fuente: "hestia", escena: null });
+        vistos.push(espera(averia));
+      }
       if (s.estado === "ok" && sabe(mundo, id, averia) && !sabe(mundo, id, reparado)) {
-        const por = Object.entries(colmena.estado.agentes).find(([, a]) => a.ultima === sistema)?.[0] ?? null;
+        const por = s.por ?? Object.entries(colmena.estado.agentes).find(([, a]) => a.ultima === sistema)?.[0] ?? null; // guardados de antes del 28/12/2026: sin «por»
         aprender(mundo, id, { id: reparado, via: "consola", fuente: por, escena: null });
         vistos.push(reparado);
       }
@@ -407,17 +455,42 @@ function colmenaVisita({datos,eye,habitat=null}){
   vistas.forEach(v=>v(ev))
   window.dispatchEvent(new CustomEvent('senda:evento',{detail}))
  }
- const colmena=ColmenaA4.crearColmena(datos,mundo,emitir)
+ // Lo que cuesta arreglar una avería es la ficha común de taller.js, con las piezas del depósito de a bordo.
+ const TALLER=window.SENDA_BANCO,caso=(id,s)=>({grado:s.grado||'averiado',caso:s.incidencia})
+ const colmena=ColmenaA4.crearColmena(datos,mundo,emitir,TALLER?.repararSolo?{reparar:(id,agente,s)=>TALLER.repararSolo(id,agente,caso(id,s))}:{})
 
  // Panel de distribución: un piloto y una luz corta. Ámbar intermitente = avería.
  const sistema=datos.sistemas.panel_pasillo,pp=sistema.panel
  const piloto=new T.Mesh(new T.BoxGeometry(.08,.05,.02),new T.MeshStandardMaterial({color:0x222222,emissive:0x0a1a12,emissiveIntensity:1}))
  // Caja del panel (provisional hasta la revisión visual): el piloto va en su frente.
  const caja=new T.Mesh(new T.BoxGeometry(.34,.46,.06),new T.MeshStandardMaterial({color:0x3a4048,metalness:.6,roughness:.5}))
+ const COLOR_CAJA={ok:0x3a4048,deteriorado:0x3a4048,averiado:0x2f3338,destruido:0x15120f}
+ // Frente del panel: dos filas de automáticos, rótulo y bornes. Cada grado de avería se ve: borne suelto, relé quemado, módulo reventado.
+ const FRENTE={},frente=typeof document==='undefined'?null:new T.Mesh(new T.PlaneGeometry(.32,.44),new T.MeshStandardMaterial({metalness:.25,roughness:.6}))
+ function dibujarFrente(g){
+  if(FRENTE[g])return FRENTE[g]
+  const c=document.createElement('canvas');c.width=256;c.height=352;const q=c.getContext('2d'),R=(x,y,w,h,k)=>{q.fillStyle=k;q.fillRect(x,y,w,h)}
+  let n=7;const az=()=>(n=n*16807%2147483647)/2147483647
+  R(0,0,256,352,'#59636c');R(6,6,244,340,'#6d7780');R(14,96,228,236,'#23292e')
+  for(const [x,y] of [[14,14],[242,14],[14,338],[242,338]]){q.fillStyle='#363c42';q.beginPath();q.arc(x,y,5,0,7);q.fill();R(x-4,y-1,8,2,'#9aa4ac')}
+  R(24,18,150,30,'#d9a531');q.fillStyle='#1b1a14';q.font='bold 19px sans-serif';q.fillText('PASILLO · C0',32,40)
+  for(let f=0;f<2;f++){R(22,112+f*92,212,6,'#8c979f');for(let i=0;i<6;i++){const x=26+i*35,y=122+f*92,mal=g!=='ok'&&g!=='deteriorado'&&f===0&&(i===2||i===3)
+   R(x,y,31,62,mal?'#171310':'#cfd4d2');R(x+3,y+3,25,12,mal?'#2a211b':'#eef1ee');R(x+10,y+(mal||i===5&&f?36:22),11,18,mal?'#0c0a09':'#20262b');R(x+12,y+(mal?38:i===5&&f?38:24),7,4,'#c9502f')}}
+  q.lineWidth=5;const hilo=(k,a)=>{q.strokeStyle=k;q.beginPath();q.moveTo(a[0],a[1]);q.bezierCurveTo(a[2],a[3],a[4],a[5],a[6],a[7]);q.stroke()}
+  hilo('#a8372b',[40,330,44,304,60,300,62,284]);hilo('#2f6f8f',[60,332,66,306,96,304,98,284]);hilo('#d9a531',[82,332,96,310,130,308,132,284])
+  if(g==='deteriorado'||g==='averiado'){hilo('#2f6f8f',[150,330,168,300,214,316,206,296]);R(202,288,8,10,'#c98f4a')}
+  if(g==='averiado'||g==='destruido'){const m=(x,y,r,o)=>{const d=q.createRadialGradient(x,y,2,x,y,r);d.addColorStop(0,`rgba(8,6,5,${o})`);d.addColorStop(.5,`rgba(20,14,10,${o*.6})`);d.addColorStop(1,'rgba(20,14,10,0)');q.fillStyle=d;q.fillRect(0,0,256,352)}
+   m(112,140,g==='destruido'?170:74,.95);if(g==='destruido'){m(150,210,130,.9)
+    q.fillStyle='#050404';q.beginPath();for(let i=0;i<=16;i++){const a=i/16*6.283,r=44+az()*34;q[i?'lineTo':'moveTo'](126+Math.cos(a)*r*1.15,168+Math.sin(a)*r)}q.fill()
+    hilo('#a8372b',[96,150,120,210,84,230,104,262]);hilo('#d9a531',[140,140,176,190,150,214,172,250]);hilo('#c98f4a',[122,176,130,200,118,214,126,236])
+    for(let i=0;i<9;i++)R(84+az()*84,140+az()*60,5+az()*14,3+az()*7,['#7d878e','#33251b','#b98a44'][i%3])}}
+  const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=4;return FRENTE[g]=t
+ }
  caja.position.set(pp.x,pp.y-.12,pp.z+.03);caja.name='panel_pasillo'
- piloto.scale.set(1.6,1.6,1)
+ piloto.scale.set(.5,.62,1)
  piloto.position.set(pp.x,pp.y,pp.z+.07);piloto.name='panel_pasillo_piloto'
  scene.add(caja)
+ if(frente){frente.name='panel_pasillo_frente';frente.userData.vivo=true;scene.add(frente)}
  const luz=new T.PointLight(0xffa040,0,1.6,2);luz.position.set(pp.x,pp.y,pp.z+.15)
  scene.add(piloto,luz)
  // Anclar el panel a la pared real: rayo desde el punto de trabajo hacia donde mira el PD.
@@ -430,19 +503,23 @@ function colmenaVisita({datos,eye,habitat=null}){
   const hit=new T.Raycaster(origen,dir,0,1.5).intersectObjects(mallas,false)[0]
   if(!hit)return ++intentos>120
   const p=hit.point.clone().addScaledVector(dir,-.03)
-  caja.position.set(p.x,pp.y-.12,p.z);piloto.position.copy(p).addScaledVector(dir,-.04)
+  caja.position.set(p.x,pp.y-.12,p.z)
+  const lado=new T.Vector3(-dir.z,0,dir.x);piloto.position.copy(p).addScaledVector(dir,-.032).addScaledVector(lado,.1);piloto.position.y=pp.y+.055
+  if(frente){frente.position.set(p.x,pp.y-.12,p.z).addScaledVector(dir,-.0315);frente.rotation.y=Math.atan2(-dir.x,-dir.z)}
   caja.rotation.y=piloto.rotation.y=Math.atan2(dir.x,dir.z)
   luz.position.copy(p).addScaledVector(dir,-.15)
   return true
  }
- let pulso=0,chispa=0
- vistas.push(ev=>{if(ev.tipo!=='sistema')return;if(ev.accion==='resuelto')pulso=1.6;if(ev.accion==='averia')chispa=6;guardar()})
+ let pulso=0,chispa=0,pintado=null
+ vistas.push(ev=>{if(ev.tipo!=='sistema')return;if(ev.accion==='resuelto')pulso=1.6;if(ev.accion==='averia'||ev.accion==='agrava')chispa=6;guardar()})
  function pintarPanel(t){
   // recién averiado: seis segundos de tartamudeo que se ven desde medio pasillo; luego, el aviso ámbar de siempre
-  const e=colmena.estado.sistemas.panel_pasillo.estado,m=piloto.material
+  const s=colmena.estado.sistemas.panel_pasillo,e=s.estado,m=piloto.material,g=e==='ok'?'ok':s.grado||'averiado'
+  if(pintado!==g){pintado=g;if(frente){frente.material.map=dibujarFrente(g);frente.material.needsUpdate=true}caja.material.color?.setHex(COLOR_CAJA[g])}
   if(e!=='ok'){
-   const on=chispa>0?Math.sin(t*47)*Math.sin(t*31+1)>-.1:Math.floor(t*2.2)%2===0
-   m.emissive.setHex(on?0xff8a1c:0x2a1200);luz.color.setHex(0xffa040);luz.intensity=on?(chispa>0?1.3:.55):0;luz.distance=chispa>0?4.5:1.6
+   // deteriorado: ámbar fijo y flojo · averiado: parpadea · destruido: apagado, con un chispazo suelto · en espera de piezas: dos destellos y pausa
+   const on=chispa>0?Math.sin(t*47)*Math.sin(t*31+1)>-.1:e==='espera'?[0,2].includes(Math.floor(t*4)%8):g==='deteriorado'?true:g==='destruido'?Math.sin(t*61)*Math.sin(t*2.3)>.86:Math.floor(t*2.2)%2===0
+   m.emissive.setHex(on?0xff8a1c:0x2a1200);luz.color.setHex(0xffa040);luz.intensity=on?(chispa>0?1.3:g==='deteriorado'?.22:.55):0;luz.distance=chispa>0?4.5:1.6
   }else{
    m.emissive.setHex(0x0a1a12);luz.distance=1.6
    luz.color.setHex(0x7fd8ff);luz.intensity=pulso>0?Math.sin(pulso/1.6*Math.PI)*.7:0
@@ -503,7 +580,9 @@ function colmenaVisita({datos,eye,habitat=null}){
   addEventListener('senda:evento',e=>{const d=e.detail;if(d.tipo!=='suceso'||d.gen||d.id==='averia'||!d.posicion)return
    const [x,y,z]=d.posicion
    // Un daño de verdad también avería: un golpe pesado contra el panel, o una explosión en el pasillo. Es estado de la nave, no una regla de juego.
-   const cerca=Math.hypot(x-pp.x,y-pp.y,z-pp.z);if(d.id==='explosion'?cerca<5:/^(impacto|disparo)$/.test(d.id)&&cerca<1){if(colmena.averia('panel_pasillo'))return}
+   const cerca=Math.hypot(x-pp.x,y-pp.y,z-pp.z);const peor={deteriorado:'averiado',averiado:'destruido',destruido:'destruido'}[colmena.estado.sistemas.panel_pasillo.grado]
+   // Un golpe lo deteriora, un disparo lo avería y una explosión encima lo destruye; repetirlo lo empeora un grado.
+   const grado=d.id==='explosion'?(cerca<2?'destruido':cerca<5?'averiado':null):cerca<1&&{impacto:peor||'deteriorado',disparo:peor||'averiado'}[d.id];if(grado&&colmena.averia('panel_pasillo',grado))return
    colmena.percibir({tipo:d.id,sala:SU.mapa().sector?.(x,y,z)??null,x,z})})
   SU.poblacion({id:'colmena',
    gente:()=>Object.entries(colmena.estado.agentes).filter(([id])=>cuerpos[id]).map(([id,a])=>({id,x:a.x,y:0,z:a.z,ry:cuerpos[id].s.rotation.y+Math.PI,oficio:'maquina',edad:'adulto',solo:['mirar','observar'],atento:a.estado==='trabajando'?.5:1,ref:id})),
@@ -530,7 +609,8 @@ function colmenaVisita({datos,eye,habitat=null}){
   // Luis solo toma la iniciativa si percibe alguno de los dos; si no, lo sabrá en su siguiente consulta.
   const S=window.SENDA_SUCESOS
   vistas.push(ev=>{
-   if(ev.tipo!=='sistema'||ev.accion!=='averia')return
+   if(ev.tipo!=='sistema'||!/^(averia|espera)$/.test(ev.accion))return
+   if(ev.accion==='espera'){S?S.emitir({tipo:'averia',pos:[5.55,1.1,2.77],sistema:ev.id,sonido:['beep'],fuerza:1.4}):aviso=luis.aviso(ev.id);return}
    if(!S){aviso=luis.aviso(ev.id);return}
    S.emitir({tipo:'averia',pos:[pp.x,pp.y,pp.z],sistema:ev.id,sonido:['fluo']})
    S.emitir({tipo:'averia',pos:[5.55,1.1,2.77],sistema:ev.id,sonido:['beep'],fuerza:1.4})
@@ -543,7 +623,7 @@ function colmenaVisita({datos,eye,habitat=null}){
     if(s.tipo==='alarma')habitat.routine.encargo('consulta')
     if(d.r!=='mirar'&&!pendiente)mirar(0x39ff8a,Math.min(4,d.dura+1))
    }})
-  S?.probar([['☕ Cae una taza',()=>{const z=window.SENDA_FISICA?.ZONAS.get('comedor'),i=z?.lista.find(i=>i.n==='taza_desconchada');z?.activar().then(ok=>{if(!ok||z.enMano||!i)return;z.devolver(i.o);z.empujar(i.o,{x:.75,y:.12,z:-.1})})}],
+  S?.probar([['💥 Panel destruido',()=>colmena.averia('panel_pasillo','destruido')],['☕ Cae una taza',()=>{const z=window.SENDA_FISICA?.ZONAS.get('comedor'),i=z?.lista.find(i=>i.n==='taza_desconchada');z?.activar().then(ok=>{if(!ok||z.enMano||!i)return;z.devolver(i.o);z.empujar(i.o,{x:.75,y:.12,z:-.1})})}],
    ['⚠️ Avería',()=>colmena.averia('panel_pasillo')],['📦 Golpe en el pasillo',()=>S.emitir({tipo:'impacto',pos:[13,.4,3.65],sonido:['clang']})],['🚨 Alarma',()=>{habitat.choose(2);setTimeout(()=>habitat.choose(0),14000)}]])
   addEventListener('senda:evento',e=>{
    const d=e.detail;if(d.tipo!=='habitante'||d.id!=='luis')return
@@ -555,6 +635,16 @@ function colmenaVisita({datos,eye,habitat=null}){
     if(r.vistos.length)window.dispatchEvent(new CustomEvent('senda:evento',{detail:{tipo:'conocimiento',id:'luis',accion:'consulta',vistos:r.vistos}}))
    }
   })
+ }
+ // El panel en el taller: el visitante puede adelantarse a Achates, o poner lo que a él le falta. Las piezas que entran al depósito reabren lo que esperaba.
+ const NOMBRE_PIEZA={basico:'un componente básico',funcional:'un componente funcional',raro:'un componente raro'}
+ if(TALLER?.sistemas&&!TALLER.sistemas.some(s=>s.id==='panel_pasillo')){
+  TALLER.sistemas.push({id:'panel_pasillo',nombre:'Panel del pasillo',x:pp.x,y:pp.y,z:pp.z+.35,
+   vista(){const s=colmena.estado.sistemas.panel_pasillo;if(s.estado==='ok')return null;const a=Object.values(colmena.estado.agentes).find(a=>a.tarea==='panel_pasillo')
+    return {...caso('panel_pasillo',s),quien:s.estado==='espera'?'Achates ha venido y se ha vuelto: le falta '+NOMBRE_PIEZA[s.falta]+'.'+(luis&&ColmenaA4.sabe(mundo,'luis','panel_pasillo.espera.'+s.incidencia)?' Luis lo ha leído en la consola.':''):a?.estado==='trabajando'?'Achates está con él.':a?'Achates viene de camino.':'Hestia ya lo sabe.'}},
+   resuelto:por=>colmena.resuelto('panel_pasillo',por)})
+  const reabrir=()=>colmena.suministro((id,s)=>TALLER.hayPara(id,caso(id,s)))
+  addEventListener('senda:evento',e=>{if(e.detail.tipo==='taller'&&e.detail.accion==='piezas')reabrir()});reabrir()
  }
  // El jugador en el paso detiene al PD, que espera sin cambiar de tarea.
  const bloqueado=(x,z)=>{const p=eye();return Math.abs(p.y-1.6)<2.6&&Math.hypot(p.x-x,p.z-z)<.45}
@@ -1181,7 +1271,9 @@ function bancoVisita({libre}){
  const banco=SENDA_BANCO.crear({grupo:()=>BANCO_G,yo:()=>{const p=head();return [p.x,p.z,deck===0?0:1]},libre,
   pinta(v){
    if(!session)return false
-   filas=[...partir(v.texto),...v.acciones,['Cerrar',cerrar]].slice(-9)
+   // Nueve filas: el texto, el paso siguiente y, si hay más de lo que cabe, el resto detrás de «Más opciones».
+   const t=partir(v.texto),a=v.acciones,cabe=t.length+a.length+1<=9
+   filas=[...t,...(cabe?a:[a[0],['Más opciones…',()=>{filas=[...a,['Volver',()=>banco.usar()],['Cerrar',cerrar]].slice(-9);drawMenu()}]]),['Cerrar',cerrar]]
    if(!bancoXR){bancoXR=true;desde=head();setMenu(true)}else drawMenu()
    return true
   }})
@@ -1209,14 +1301,17 @@ function bancoVisita({libre}){
  }
  poner('banco',banco.BANCO.x,1.36,7.02)
  for(const s of banco.SITIOS)poner(s.id,s.x,1.55,s.z)
+ // averías de a bordo: su cartel aparece al registrarse el sistema (colmena_visita.js)
+ function averias(){for(const s of SENDA_BANCO.sistemas)if(!carteles.some(k=>k.id===s.id)){poner(s.id,s.x,s.y+.42,s.z+.25);carteles[carteles.length-1].sis=s}}
  const limpio=t=>t.replace(/^[^\p{L}]+/u,'')
  function update(){
   if(BANCO!==banco){BANCO?.cerrar();BANCO=banco} // la página crea el suyo al cargar, con la posición del jugador de escritorio
-  const p=head(),aqui=banco.sitio(),fase=banco.estado.e.fase
+  averias()
+  const p=head(),aqui=banco.sitio(),busca=banco.estado.busca
   for(const k of carteles){
-   const buscable=k.id==='banco'||fase==='diagnosticado'&&!banco.estado.sitios[k.id]
+   const buscable=k.sis?!!k.sis.vista():k.id==='banco'||busca&&!banco.estado.sitios[k.id]
    k.o.visible=!!session&&!bancoXR&&libre()&&deck===0&&buscable&&k.o.position.distanceTo(p)<4.5
-   if(k.o.visible)escribir(k,aqui===k.id?limpio(banco.texto()):k.id==='banco'?'BANCO DE TRABAJO':'BUSCAR PIEZAS')
+   if(k.o.visible)escribir(k,aqui===k.id?limpio(banco.texto()):k.sis?'AVERÍA':k.id==='banco'?'BANCO DE TRABAJO':'BUSCAR PIEZAS')
   }
   if(bancoXR&&Math.hypot(p.x-desde.x,p.z-desde.z)>1.2)cerrar() // al alejarse; no al encontrar algo, que hay que poder leerlo
  }
