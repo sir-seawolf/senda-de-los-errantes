@@ -23,18 +23,21 @@
         (o.ocultar||[]).forEach(n=>{ const q=g.getObjectByName(n); if(q) q.visible=false; }); if(o.tinte&&SENDA_MODELO.tinte) SENDA_MODELO.tinte(g,o.tinte,o.piezas?{propio:true}:undefined); /* piezas: figura de gente_* con sus accesorios y peinado, en una sola malla */ if(o.piezas){ SENDA_MODELO.piezas(g,o.piezas); SENDA_MODELO.unir(g); if(o.porte) SENDA_MODELO.porte(g,o.porte); } if(o.ojos&&SENDA_MODELO.ojos) SENDA_MODELO.ojos(g,true); if(o.listo) o.listo(g); }); alCargar(()=>{ if(window.SENDA_MODELO) pon(30000,true); }); });
     const an=(g,n,o)=>{ const d=g.userData.modelo; if(window.SENDA_MODELO&&d){ d.mixer.stopAllAction(); d.actual=null; SENDA_MODELO.anim(g,n,o); } };
     let P=null, camK=-1;
+    /* en primera persona con la espada fuera (p.katana y p.jug), se lleva en la mano como en los combates (en_mano.js). p.desenvaina: empieza siendo el bastón y la ilusión se deshace a los segundos que diga */
+    let MN=null; const enMano=p=>{ const v=!!(p&&p.jug&&p.katana&&window.SENDA_EN_MANO&&cfg.figs.hacedor); if(!v){ MN&&MN.ver(false); return; } if(!MN){ if(!cam.parent) scene.add(cam); MN=SENDA_EN_MANO.crear({cam,modelo:cfg.figs.hacedor[0],arma:'vibroespada'}); } const c=MN.objeto.userData.catana; c.ocultar(); if(!p.desenvaina){ c.revelar(); c.paso(1); } MN.ver(true); };
     function ponerCam(k,off){ const c=P.cams[k]; cam.position.set(c[0][0]+off[0],c[0][1],c[0][2]+off[1]); cam.lookAt(c[1][0]+off[0],c[1][1],c[1][2]+off[1]); }
-    function limpiar(){ Object.values(FIGS).forEach(g=>g.visible=false); try{ X.limpiar&&X.limpiar(); }catch(e){ console.warn('escena',e); } }
+    function limpiar(){ enMano(null); Object.values(FIGS).forEach(g=>g.visible=false); try{ X.limpiar&&X.limpiar(); }catch(e){ console.warn('escena',e); } }
     function preparar(tr,cap,o){ const p=cfg.PRE[tr.id]||null; if(E0.salir&&!P) try{ E0.salir(); }catch(e){} limpiar(); P=p; camK=-1; if(!p) return;
       p._re=0; try{ X.preparar&&X.preparar(p,tr,cap,o); }catch(e){ console.warn('escena',e); }
       if(p.movil){ p.movil.obj.visible=true; p.movil.obj.position.x=p.movil.de[0]; p.movil.obj.position.z=p.movil.de[1]; }
       Object.entries(p.f||{}).forEach(([k,m])=>{ const g=FIGS[k]; if(!g) return; g.visible=g.userData.ok; delete m._r; delete m._fin; g.position.set(m.de[0],m.y!=null?m.y:suelo(m.de[0],m.de[1]),m.de[1]);
         g.rotation.y=m.ry!=null?m.ry:m.a?R(m.de[0],m.de[1],m.a[0],m.a[1]):0; an(g,m.a&&!m.tras?(m.ra||(m.an==='idle'?'walk':'Walk_Loop')):(m.an||'Idle_Loop')); });
-      if(p.jug){ window.__peliCam=false; cfg.jugar(p); return; }
+      if(p.jug){ window.__peliCam=false; cfg.jugar(p); try{ enMano(p); }catch(e){ console.warn('escena',e); } return; }
       window.__peliCam=true; if(p.cams) ponerCam(0,[0,0]); }
     function tick(dt,t,tr){ const p=P; if(!p) return; const D=tr.duracionS||30, mv=p.movil, off=mv?[mv.v[0]*t,mv.v[1]*t]:[0,0];
       if(p.cams&&!p.jug){ const k=Math.floor(t/(p.corte||7))%p.cams.length; if(k!==camK||mv){ camK=k; ponerCam(k,off); } }
       if(mv){ mv.obj.position.x=mv.de[0]+off[0]; mv.obj.position.z=mv.de[1]+off[1]; }
+      if(MN&&MN.grupo.visible){ if(p.desenvaina&&t>=p.desenvaina&&!MN.objeto.userData.catana.revelada) MN.objeto.userData.catana.revelar(); MN.paso(dt); }
       if((p._re+=dt)>1){ p._re=0; Object.entries(p.f||{}).forEach(([k,m])=>{ const g=FIGS[k], d=g&&g.userData.modelo; if(!d||(m.a&&!m._fin&&!(m.tras&&t<D*m.tras))) return; const w=m.an||'Idle_Loop'; if(d.actual!==w||(/[A-Z]/.test(w)&&!d.acc[w])){ d.actual=null; SENDA_MODELO.anim(g,w); } }); }
       Object.entries(p.f||{}).forEach(([k,m])=>{ const g=FIGS[k]; if(!g) return; if(m.mv){ g.position.x=m.de[0]+off[0]; g.position.z=m.de[1]+off[1]; return; } if(!m.a||!window.SENDA_MODELO||!SENDA_MODELO.ruta) return; if(m.tras&&t<D*m.tras) return;
         if(!m._r) m._r=SENDA_MODELO.ruta(g,[m.de,m.a],{duracion:D*(m.dur||0.65),anim:m.ra||(m.an==='idle'?'walk':'Walk_Loop'),altura:g.userData.alt,y:m.y!=null?(()=>m.y):suelo});

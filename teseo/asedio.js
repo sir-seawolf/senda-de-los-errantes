@@ -368,7 +368,7 @@
       cobertura:COBR?(a,b,r,arma,cb)=>{ const c=cb.pieza, A=CB.api.pos(a), q=new V3((c.x0+c.x1)/2,(c.y0+c.y1)/2,(c.z0+c.z1)/2); q.x=Math.min(c.x1,Math.max(c.x0,A.x)); q.z=Math.min(c.z1,Math.max(c.z0,A.z));
         const g=COBR.golpe(c,{exitos:r.exitos+(r.exitosCritico||0),dano:arma.danio,pen:arma.pen||0,punto:q}); if(!g||g.estado===g.antes) return null; if(g.estado==='destruido') window.SFX&&SFX('impact'); const n=(g.nombre||'la cobertura'); return n[0].toUpperCase()+n.slice(1)+({'dañado':' empieza a ceder.',averiado:' está a punto de romperse.',destruido:' se viene abajo: ya no cubre a nadie.'}[g.estado]||''); }:null,
       iluminar(b,t){ beam(c3(b,0.1),c3(t,1.2),0x9fefff,0.7); },
-      arma(c,a){ if(!c.jugador) return; MANO.arma(a?a.id:'puno'); mano(); },
+      arma(c,a){ if(!c.jugador) return; MANO.arma(a?a.id:'puno',a&&a.tipo); mano(); },
       agachar(c,v){ if(c.jugador) AGACH=v?1:0; else if(c.obj&&c.obj.userData.modelo) ANI(c.obj,poseQuieto(c)); else if(c.obj) c.obj.scale.y=v?0.65:1; },
       curar(c,b){ flash(c3(b,1.1),0x7dff9a,4,0.6); window.SFX&&SFX('turbo'); },
       implante(){ slow=1.5; window.SFX&&SFX('turbo'); } };
