@@ -320,7 +320,8 @@ function build(ver){ if(grp) scene.remove(grp); grp=new THREE.Group(); scene.add
   DOORS.forEach(d=>door(d[0],d[1],d[2],d[3],P));
   // luces
   const LC=P?0xff3a2a:0xffc27a, LI=P?0.55:0.95;
-  [[2,0,3.6],[12,0,3.65],[10.5,0,5.8],[9,0,1.5],[15,0,1.5],[2,1,3.6],[11,1,3.65],[7.2,1,1.5],[14.2,1,1.5],[10.7,1,5.8],[15.5,1,5.8],[6.2,1,5.8]].forEach(([x,l,z])=>{ const lt=pointL(x,CH[l]-0.35,z,LC,LI,7); if(P&&Math.random()<.4) flick.push(lt); });
+  [[2,0,3.6],[12,0,3.65],[10.5,0,5.8],[9,0,1.5],[15,0,1.5],[2,1,3.6],[11,1,3.65],[7.2,1,1.5],[14.2,1,1.5],[10.7,1,5.8],[15.5,1,5.8],[6.2,1,5.8]].forEach(([x,l,z])=>{ const lt=pointL(x,CH[l]-0.35,z,LC,LI,7); if(P&&Math.random()<.4) flick.push(lt);
+    if(z===1.5||(l&&z===5.8)) plafon(x,z,CH[l],P?M.red:M.amb); }); /* los pasillos y camarotes que no tenian luminaria: la luz nace de ella */
   [[21,2.4],[26,2.4],[21,5.4],[26,5.4]].forEach(([x,z],i)=>{ if(i%3===0) pointL(x,HH-0.5,z,P?0xff2a1a:0xffd59a,P?0.8:1.3,14); box(x-0.6,z-0.12,x+0.6,z+0.12,HH-0.06,HH-0.03,P?M.red:M.amb); });
   hemi.intensity=P?0.22:0.5; scene.fog=P?new THREE.Fog(0x1a0a08,4,26):null;
   obst[0].nS=obst[0].length; obst[1].nS=obst[1].length; spinners=[]; camObjs=[]; camScr=[]; cur=fgrp; furniture(P); retro(P); maquinas(P); cur=null; if(P) wreck();
@@ -334,6 +335,7 @@ function crate(x,z,y,w,d,h,col,lvl){ const m=cm(col); box(x,z,x+w,z+d,y,y+h,m,lv
   box(x+w*0.15,z-0.012,x+w*0.55,z-0.004,y+h*0.55,y+h*0.75,M.haz); }
 function pipe(x0,x1,z,y,r,mat){ const c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,x1-x0,12),mat); c.rotation.z=Math.PI/2; c.position.set((x0+x1)/2,y,z); (cur||grp).add(c);
   for(let x=x0+0.6;x<x1;x+=1.2) box(x-0.03,z-r-0.02,x+0.03,z+r+0.02,y-r-0.02,y+r+0.02,M.frame); }
+function plafon(x,z,y,m){ box(x-0.34,z-0.09,x+0.34,z+0.09,y-0.05,y,M.frame); box(x-0.3,z-0.06,x+0.3,z+0.06,y-0.065,y-0.05,m); }
 function lamp(x,z,y,nz,P){ box(x-0.25,z,x+0.25,z+0.06*nz,y,y+0.12,M.frame); box(x-0.2,z+0.06*nz-0.005,x+0.2,z+0.065*nz,y+0.03,y+0.09,P?M.red:M.amb); }
 function beam(x,z0,z1,y0,y1){ box(x-0.06,z0,x+0.06,z1,y0,y1,M.frame); box(x-0.12,z0,x+0.12,z1,y0,y0+0.04,M.frame); box(x-0.12,z0,x+0.12,z1,y1-0.04,y1,M.frame); }
 function robogato(x,z,y,ry,sit){ const g=new THREE.Group(), W2=S(0xe8e4dc,0.3,0.45,W), D=M.dark, add=(m,a,b,c)=>{m.position.set(a,b,c); g.add(m); return m;};
@@ -485,7 +487,7 @@ function maquinas(P){
    [[0x8a2f25,6.1],[0xb07a2a,6.2],[0x2f5f8f,6.3]].forEach(([c,z],i)=>cable([[31+i*0.6,1.3,6.4],[31.2+i*0.6,1.9,z],[31.5+i*0.6,T-0.2,5.6],[30.2,T-0.15,5.4]],0.03,cm(c)));
    patch(31.8,5.95,0.9,0.6,0.4,'z-',0x48513f); patch(33.0,5.95,0.7,0.4,0.3,'z-',0x3f5f6f);
    const plaque=ctex(256,64,(g,w,h)=>{ g.fillStyle='#16191c'; g.fillRect(0,0,w,h); g.fillStyle='#ffb648'; g.font='700 26px Inter,sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('MOTOR',w/2,h/2); }); plane(32,5.14,2.3,0.5,0.12,new THREE.MeshBasicMaterial({map:plaque}),0); }
- pointL(32,T-0.4,0.9,P?0xff3a1a:0x7fd8ff,0.7,5); pointL(32,T-0.4,6.4,P?0xff3a1a:0xffa050,0.7,5);
+ plafon(32,0.9,T,P?M.red:M.cyan); plafon(32,6.4,T,P?M.red:M.amb); pointL(32,T-0.4,0.9,P?0xff3a1a:0x7fd8ff,0.7,5); pointL(32,T-0.4,6.4,P?0xff3a1a:0xffa050,0.7,5);
  // --- ventilación: conducto en el techo del hangar que entra en máquinas, rejillas
  rbox(18.2,1.65,30.0,2.15,HH-0.75,HH-0.3,M.metal,0.06); for(let x=19.5;x<30;x+=2.5){ box(x-0.3,1.7,x+0.3,2.1,HH-0.76,HH-0.75,M.dark); for(let k=0;k<5;k++) box(x-0.28,1.72+k*0.08,x+0.28,1.74+k*0.08,HH-0.77,HH-0.76,M.steel); }
  rbox(29.6,1.65,30.0,2.15,T-0.05,HH-0.3,M.metal,0.06);

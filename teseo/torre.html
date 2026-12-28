@@ -182,7 +182,7 @@ const CAS={x0:-5,x1:2,z0:-7.6,z1:-2.6};
   solid(MAST.x-2.4,MAST.z-2.4,MAST.x+2.4,MAST.z+2.4,y,y+40);
   box(x0+0.3,z0+0.25,x1-0.3,z0+0.95,y,y+0.95,M.dark); solid(x0+0.3,z0+0.25,x1-0.3,z0+0.95,y,y+0.95);
   [[-4,0x5fe0ff],[-2.5,0x7dff9a],[-1,0xffb648],[0.5,0x5fe0ff]].forEach(([x,c])=>{ const s=add(P(1.1,0.6),bm(c,true),x+0.3,y+1.45,z0+0.32); s.rotation.x=-0.2; NEON.push(s); });
-  const cl=new THREE.PointLight(0x9fd8ff,0.9,8,1.8); cl.position.set(-1.5,y+2.3,-5); grp.add(cl);
+  const cl=new THREE.PointLight(0x9fd8ff,0.9,8,1.8); cl.position.set(-1.5,y+1.5,z0+0.95); /* sale de las cuatro pantallas de la consola */ grp.add(cl);
   // la parabólica, sobre la caseta
   const dish=new THREE.Group(); dish.position.set(-1.5,y+3.6,-5); dish.rotation.set(-0.7,0.6,0); grp.add(dish);
   const dm=new THREE.Mesh(new THREE.SphereGeometry(2.4,20,10,0,Math.PI*2,0,0.6),S(0xb8b4ac,0.6,0.45,{side:THREE.DoubleSide})); dm.rotation.x=Math.PI; dm.position.y=2.4; dish.add(dm);
@@ -196,7 +196,7 @@ const CAS={x0:-5,x1:2,z0:-7.6,z1:-2.6};
   add(C(0.08,0.06,0.1,8),cm(0xe8e0d0),4.6,y+0.83,3.6); add(C(0.08,0.06,0.1,8),cm(0x8a3a2a),5.8,y+0.83,4.0);
   box(8,-6.5,10.4,-4.1,y,y+2.2,S(0x6a7a8a,0.6,0.5)); solid(8,-6.5,10.4,-4.1,y,y+2.2);
   const bulbs=[]; for(let k=0;k<12;k++){ const x=-10+k*1.9; add(new THREE.SphereGeometry(0.06,6,4),M.warm,x,y+2.6+Math.sin(k*0.5)*0.2,7.6); } box(-10,7.58,11,7.62,y+2.75,y+2.77,M.dark);
-  const rl=new THREE.PointLight(0xffc890,0.9,14,1.8); rl.position.set(1,y+2.4,6); grp.add(rl); }
+  const rl=new THREE.PointLight(0xffc890,0.9,14,1.8); rl.position.set(1,y+2.45,7.2); /* a la altura de la guirnalda */ grp.add(rl); }
 // ===== balcones (pasarelas de rejilla) y la escalera en zigzag del lateral este =====
 for(let k=1;k<LV;k++){ const y=k*H; box(-12.2,8.1,SX1,9.4,y-0.08,y,M.grateS); walk(-12.2,7.9,SX1,9.35,y);
   for(let x=-12;x<=SX1;x+=1.6) add(C(0.03,0.03,1.05,5),M.rail,x,y+0.52,9.36); box(-12.2,9.33,SX1,9.39,y+1.0,y+1.06,M.rail);
@@ -429,7 +429,7 @@ const zoneAt=(x,z)=>{ const inRoom=ROOMS.find(r=>x>r.x&&x<r.x+CW&&z>r.z0&&z<r.z1
 const roomName=r=>r.k===4?'Vuestra casa':r.k===0?'La tienda de la planta baja':'Casa de unos vecinos';
 const roomNote=r=>r.k===4?'Dos contenedores unidos: catres, una mesa, piezas por todas partes. Olor a pintura fresca sobre el óxido':r.k===0?'Ropa tendida que huele a jabón barato y una radio que no deja de sonar':'Demasiadas vidas apiñadas en poco espacio; te saludan sin dejar de cocinar';
 // dentro de vuestra casa
-{ const r=ROOMS.find(q=>q.k===4); if(r){ box(r.x+0.2,r.z0+0.3,r.x+1.1,r.z0+2.3,r.y,r.y+0.45,cm(0x6a5a4a)); box(r.x+0.25,r.z0+0.35,r.x+1.05,r.z0+2.25,r.y+0.45,r.y+0.55,cm(0xc8c0b0)); add(B(0.9,0.05,0.6),M.wood,r.x+1.6,r.y+0.75,r.z0+3.6); add(P(0.7,0.5),M.win,r.x+1.22,r.y+1.6,r.z0+0.08); const l=new THREE.PointLight(0xffc890,0.7,6,1.8); l.position.set(r.x+1.2,r.y+2.2,r.z0+3); grp.add(l); } }
+{ const r=ROOMS.find(q=>q.k===4); if(r){ box(r.x+0.2,r.z0+0.3,r.x+1.1,r.z0+2.3,r.y,r.y+0.45,cm(0x6a5a4a)); box(r.x+0.25,r.z0+0.35,r.x+1.05,r.z0+2.25,r.y+0.45,r.y+0.55,cm(0xc8c0b0)); add(B(0.9,0.05,0.6),M.wood,r.x+1.6,r.y+0.75,r.z0+3.6); add(P(0.7,0.5),M.win,r.x+1.22,r.y+1.6,r.z0+0.08); const l=new THREE.PointLight(0xffc890,0.7,6,1.8); l.position.set(r.x+1.2,r.y+2,r.z0+3); grp.add(l); add(C(0.01,0.01,0.45,5),M.dark,r.x+1.2,r.y+2.32,r.z0+3); add(new THREE.SphereGeometry(0.055,10,8),M.warm,r.x+1.2,r.y+2.07,r.z0+3); } }
 // cuadros y fotos con las ilustraciones de Miguel e Isthar (img/oasis/): el mundo lleva vuestra propia imagen
 function cuadro(n,w,h,x,y,z,ry,marco){ const g=new THREE.Group(); g.position.set(x,y,z); g.rotation.y=ry; grp.add(g); const f=new THREE.Mesh(new THREE.BoxGeometry(w+0.1,h+0.1,0.04),new THREE.MeshStandardMaterial({color:marco||0x2a1e16,roughness:0.6}));
   g.add(f); const t=TXL.load('img/oasis/'+n+'.jpg'); t.encoding=THREE.sRGBEncoding; t.anisotropy=8; const p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:t,roughness:0.45})); p.position.z=0.022; g.add(p); return g; }

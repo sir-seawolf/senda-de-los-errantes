@@ -153,7 +153,7 @@ const nWorn=nmap(texWorn,0.5), W={map:texWorn,normalMap:nWorn,normalScale:new TH
 const M={wall:S(0xa3abb1,0.45,0.95,{map:texPlate,normalMap:nPlate,roughnessMap:rPlate}),wallW:S(0xbdb19b,0.3,1,{map:texPlate,normalMap:nPlate,roughnessMap:rPlate}),floor:S(0xffffff,0.75,1,{map:texGrate,normalMap:nGrate,roughnessMap:rGrate}),ceil:S(0xffffff,0.3,0.7,{map:texCeil,emissive:0x3a3326,emissiveMap:texCeil}),
  metal:S(0x6a727a,0.7,0.42,W),dark:S(0x2a2f35,0.55,0.5,W),frame:S(0x3d444b,0.75,0.38,W),steel:S(0xaab2b9,0.9,0.28,W),white:S(0xe4e7e8,0.15,0.35,W),amb:E(0xffb648),cyan:E(0x6fd3ff),red:E(0xff3b30),green:E(0x6dff8a),
  glass:S(0x9fd8ff,0.1,0.05,{transparent:true,opacity:.2,depthWrite:false}),fab:S(0x7d6a52,0,0.95,{map:texFab}),olive:S(0x5f6b45,0.15,0.8,W),blanket:S(0x8a5438,0,0.95,{map:texFab}),cream:S(0xdcd3c1,0,0.9,{map:texFab}),screen:S(0xffffff,0,0.25,{map:texScreen,emissive:0xffffff,emissiveMap:texScreen}),
- haz:S(0xffffff,0.3,0.6,{map:texHaz}),rust:S(0xffffff,0.35,0.8,{map:texRust}),bronze:S(0x9c7a46,0.85,0.32),frost:S(0xd6ecf5,0.2,0.35,{emissive:0x22343c}),rubble:S(0x4a4540,0.1,0.95,W),hull:S(0x3a3f44,0.6,0.5,W)};
+ haz:S(0xffffff,0.3,0.6,{map:texHaz}),rust:S(0xffffff,0.35,0.8,{map:texRust}),bronze:S(0x9c7a46,0.85,0.32),frost:S(0x8ea4b0,0.05,0.62,{emissive:0x0c1519}),rubble:S(0x4a4540,0.1,0.95,W),hull:S(0x3a3f44,0.6,0.5,W)};
 // reflejos: un entorno de taller con luces cálidas y frías
 { const es=new THREE.Scene(); es.add(new THREE.Mesh(new THREE.BoxGeometry(20,8,20),new THREE.MeshBasicMaterial({color:0x2a2e33,side:THREE.BackSide})));
   [[0,3.9,0,10,0.6,0xffe2b0],[-9.9,2,0,0.2,1.2,0xffb648],[9.9,2,3,0.2,1,0x6fd3ff],[4,3.9,-6,3,0.5,0xfff2dc]].forEach(([x,y,z,w,h,c])=>{ const p=new THREE.Mesh(new THREE.BoxGeometry(w,h,Math.max(w,0.6)),new THREE.MeshBasicMaterial({color:c})); p.position.set(x,y,z); es.add(p); });
@@ -424,7 +424,14 @@ const texHes=ctex(320,200,(g,w,h)=>{ g.fillStyle='#120c04'; g.fillRect(0,0,w,h);
 M.hscr=S(0xffffff,0,0.3,{map:texHes,emissive:0xffffff,emissiveMap:texHes});
 // ===== construcción =====
 let breath=[], spin=[], lightsL={all:[]};
-function lt(x,y,z,c,i,d,l){ const p=pointL(x,y,z,c,i,d); (l==null?lightsL.all:lightsL[l]).push(p); return p; }
+function lt(x,y,z,c,i,d,l){ const p=pointL(x,y,z,c,i,d); (l==null?lightsL.all:lightsL[l]).push(p); if(l!=null&&z>26.2){ const h=y-FL[l]; if(h>2.4&&h<CHR) PLAF.push(p); p.userData.techo=FL[l]+CHR; } return p; }
+// cada luz de techo nace de su luminaria: dos mallas instanciadas para toda la estación, con el brillo atado a la intensidad de su luz (sensores de presencia incluidos)
+let PLAF=[], plafE=null; const plafC=new THREE.Color();
+function plafones(){ const n=PLAF.length, m=new THREE.Matrix4(), c=new THREE.InstancedMesh(new THREE.BoxGeometry(0.9,0.06,0.2),M.frame,n), e=plafE=new THREE.InstancedMesh(new THREE.BoxGeometry(0.82,0.02,0.13),new THREE.MeshBasicMaterial({color:0xffffff}),n);
+  PLAF.forEach((p,i)=>{ const q=p.position, y=p.userData.techo; p.userData.pl=i; p.userData.pb=p.intensity; m.makeTranslation(q.x,y-0.03,q.z); c.setMatrixAt(i,m); m.makeTranslation(q.x,y-0.068,q.z); e.setMatrixAt(i,m); plafon(p,1); });
+  c.frustumCulled=e.frustumCulled=false; grp.add(c,e); }
+function plafon(p,k){ const i=p.userData.pl; if(i==null||!plafE||p.userData.pk===k) return; p.userData.pk=k; plafE.setColorAt(i,plafC.copy(p.color).lerp(plafC2,0.35).multiplyScalar(0.1+0.9*k)); plafE.instanceColor.needsUpdate=true; }
+const plafC2=new THREE.Color(0xffffff);
 const PASO=['com','sal','pte']; /* puertas de paso: automáticas (además de ascensores y corredor); el resto, con pulsador */
 function door2(l,axis,at,c){ const sl=SEALED([l,axis,at,c]); door(l,axis,at,c,sl); if(sl){ doorObjs.pop(); return; } if(at===ZR&&c!==30.5){ const r=ROOMS.find(q=>q[3]===l&&q[5]===ZR&&c>q[4]&&c<q[6]); const d=doorObjs[doorObjs.length-1]; d.man=!(r&&PASO.includes(r[0])); d.want=false; } }
 function room2(r){ const [id,n,nm,l,x0,z0,x1,z1]=r, y=FL[l]; if(id==='han') return; const top=y+CHR, mat=DARK.includes(id)?M.oldW:(n?M.tile:M.oldW);
@@ -564,7 +571,7 @@ function beckyMech(x,z,ry){ const g=new THREE.Group(), add=(geo,m,a,b,c,rx,ry2,r
   add(Bx(0.5,0.42,0.55),A,0,4.5,0); add(Bx(0.06,0.1,0.42),M.cyan,-0.26,4.52,0); add(Bx(0.32,0.12,0.6),L,0.05,4.74,0); add(new THREE.CylinderGeometry(0.015,0.015,0.5,6),M.steel,0.15,4.95,0.2);
   g.scale.setScalar(0.8); g.position.set(x,0,z); g.rotation.y=ry; (cur||grp).add(g); return g; } // Becky es algo más pequeña: escala 0,8
 const RR=id=>{ const r=ROOMS.find(q=>q[0]===id); return {x0:r[4],x1:r[6],y:FL[r[3]],l:r[3]}; };
-function build(){ if(grp) scene.remove(grp); grp=new THREE.Group(); scene.add(grp); fgrp=new THREE.Group(); grp.add(fgrp); cur=null; obst={}; lights=[]; doorObjs=[]; flick=[]; breath=[]; spin=[]; lightsL={all:[]}; BKBOB.length=0; BKPIL.length=0; FL.forEach((_,l)=>{ obst[l]=[]; lightsL[l]=[]; });
+function build(){ if(grp) scene.remove(grp); grp=new THREE.Group(); scene.add(grp); fgrp=new THREE.Group(); grp.add(fgrp); cur=null; obst={}; lights=[]; doorObjs=[]; flick=[]; breath=[]; spin=[]; lightsL={all:[]}; PLAF=[]; plafE=null; BKBOB.length=0; BKPIL.length=0; FL.forEach((_,l)=>{ obst[l]=[]; lightsL[l]=[]; });
   // hangar: suelo, techo, paredes; compuerta al espacio con campo de fuerza
   box(0,0,XL,ZC,-0.08,0,M.floor); box(0,0,XL,ZC,HH-0.03,HH,M.ceil); box(0,0,XL,ZC,HH,HH+0.4,M.hull);
   const zh=[]; DOORS.filter(d=>d[1]==='z'&&d[2]===ZC).forEach(d=>zh.push([d[3]-0.65,d[3]+0.65,FL[d[0]],FL[d[0]]+2.2])); WINS.filter(w=>w[1]==='z'&&w[2]===ZC).forEach(w=>{ zh.push([w[3],w[4],FL[w[0]]+w[5],FL[w[0]]+w[6]]); glassPane('z',ZC,w[3],w[4],FL[w[0]]+w[5],FL[w[0]]+w[6]); });
@@ -609,7 +616,7 @@ function build(){ if(grp) scene.remove(grp); grp=new THREE.Group(); scene.add(gr
       [10,46].forEach((x,i)=>{ const p=lt(x,y+2.6,27.3,0xff3020,0.7,11,l); flick.push(p); box(x-0.15,27.2,x+0.15,27.4,y+2.95,y+3.1,M.red); }); }
     liftDoor(29.3,l); liftDoor(31.7,l,l===0?'weld':null); lt(30.5,y+2.8,32,off?0xff5030:0xfff0d0,off?0.4:0.7,7,l);
     box(32.6,35.4,32.85,35.8,y+1.0,y+1.5,M.frame); box(32.58,35.5,32.6,35.7,y+1.1,y+1.4,off?M.red:M.amb); });
-  cur=fgrp; furniture(); cur=null;
+  cur=fgrp; furniture(); cur=null; plafones();
   hemi.intensity=0.45; scene.fog=null; setLevelLights(); }
 function setLevelLights(){ FL.forEach((_,l)=>lightsL[l].forEach(p=>p.visible=(l===lvl))); if(!EXT) hemi.intensity=OFF(lvl)?0.1:0.45; }
 // ===== mobiliario =====
@@ -663,9 +670,10 @@ function furniture(){ const y0=FL[0];
     box(x0+0.1,31,x1-0.1,31.02,y+2.4,y+2.42,M.steel); [x0+0.8,x0+1.6,x0+2.4].forEach((x,i)=>box(x-0.25,30.98,x+0.25,31.04,y+1.7,y+2.4,cm([0xdcd3c1,0x8a5438,0x2f5f8f][i]))); lt((x0+x1)/2,y+2.8,32,0xfff0d0,0.6,7,l); }
 
   // ===== nivel 3 · zonas comunes =====
+  const TABLERO=S(0x8a6a44,0.1,0.62); /* tablero mate: el bronce pulido quemaba el reflejo del plafón */
   { const y1=FL[2]; rbox(0.4,33.8,3.2,35.8,y1,y1+2.3,cm(0x8a9096),0.25,2); bezel(1.8,33.78,y1+0.9,1.4,0.9,1.0,0.6,0.15,0.08,'z-',M.frame); box(1.3,33.76,2.3,33.77,y1+1.05,y1+1.45,M.cyan);
     sign(['TESEO'],1.8,33.75,y1+2.05,Math.PI,1.1,0.26,'#5a3322','#f0d9b0'); patch(0.9,33.79,y1+0.5,0.6,0.4,'z-',0x5a3322);
-    [[3.8,31],[7.6,31],[7.6,34]].forEach(([x,z])=>{ rbox(x,z,x+2.6,z+1.2,y1+0.72,y1+0.78,M.bronze,0.3,null); box(x+1.2,z+0.5,x+1.4,z+0.7,y1,y1+0.72,M.dark); obst[2].push([x,z,x+2.6,z+1.2]);
+    [[3.8,31],[7.6,31],[7.6,34]].forEach(([x,z])=>{ rbox(x,z,x+2.6,z+1.2,y1+0.72,y1+0.78,TABLERO,0.3,null); box(x+1.2,z+0.5,x+1.4,z+0.7,y1,y1+0.72,M.dark); obst[2].push([x,z,x+2.6,z+1.2]);
       [[x+0.6,z-0.45,0],[x+2,z-0.45,0],[x+0.6,z+1.65,Math.PI],[x+2,z+1.65,Math.PI]].forEach(([a,b,r])=>seat(a,b,y1,r)); });
     box(9.6,34.8,11.8,35.9,y1,y1+0.9,M.steel,{lvl:2}); box(9.6,34.8,11.8,35.9,y1+0.9,y1+0.95,M.dark); cyl(10.2,35.3,0.12,y1+0.95,y1+1.25,M.dark); cyl(11,35.3,0.1,y1+0.95,y1+1.2,cm(0x6b4a30));
     sign(['CAFÉ DE LADINO','dos tazas como mucho'],10.7,35.92,y1+1.8,Math.PI,1.6,0.5,'#2a1e12','#f0d9b0'); lt(6,y1+2.8,32,0xffd9a0,1.0,12,2);
@@ -811,12 +819,14 @@ function setLvl(l){ lvl=l; py=FL[l]; setLevelLights(); lastRoom=''; }
 function curRoom(){ return ROOMS.find(r=>r[3]===lvl&&px>=r[4]&&px<=r[6]&&pz>=r[5]&&pz<=r[7]); }
 // luces con sensor de presencia: las de una sala se encienden (con el parpadeo de un fluorescente) al entrar o al acercarte, y se apagan despacio al irte.
 // Solo cambia la intensidad, no el número de luces: así no hay parones al recalcular los sombreadores.
+let hangK=1; // los focos del hangar no proyectan sombra y atravesarían los tabiques: dentro de una sala (más allá del pasillo) apenas llegan
 function sensorLights(dt){ const r=curRoom(), L=lightsL[lvl]; if(!L) return;
+  const hk=pz>ZR?0.12:1; if(hangK!==hk){ hangK+=Math.sign(hk-hangK)*Math.min(Math.abs(hk-hangK),dt*1.6); lightsL.all.forEach(p=>{ const u=p.userData; if(u.h0==null) u.h0=p.intensity; p.intensity=u.h0*hangK; }); }
   L.forEach(p=>{ if(flick.includes(p)) return; const u=p.userData; if(u.i0==null){ u.i0=p.intensity; u.k=0.08; const rr=ROOMS.find(q=>q[3]===lvl&&p.position.x>=q[4]&&p.position.x<=q[6]&&p.position.z>=q[5]&&p.position.z<=q[7]); u.room=rr&&!/^c\d|corredor|pasillo/i.test(rr[0]+' '+rr[2])?rr[0]:null; }
     const d=Math.hypot(px-p.position.x,pz-p.position.z), on=u.room?(r&&r[0]===u.room)||d<3.5:d<10;
     if(on&&!u.on){ u.on=true; u.st=t0; if(d<9) sfx('fluo'); } else if(!on&&u.on&&d>(u.room?4.5:12)) u.on=false;
     if(u.on){ const e=t0-u.st; u.k=e<0.45?((Math.sin(e*90)>0.2||e>0.38)?Math.min(1,0.4+e*1.5):0.05):Math.min(1,u.k+dt*3); } else u.k=Math.max(0.08,u.k-dt*0.7);
-    p.intensity=u.i0*u.k; }); }
+    p.intensity=u.i0*u.k; plafon(p,Math.round(u.k*20)/20); }); }
 const nearBoard=()=>lvl===0&&Math.hypot(px-BOARD[0],pz-BOARD[1])<2.6;
 const nearBecky=()=>lvl===0&&BK&&Math.hypot(px-50.6,pz-20.3)<4.6&&!nearBoard();
 function transform(){ if(BK&&BK.p==null){ BK.p=0; sfx('transform'); sendaEv('personaje','becky',{estado:BK.mode?'moto':'mecha'}); } }

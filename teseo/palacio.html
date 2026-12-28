@@ -145,7 +145,8 @@ add(B(XS1,0.12,0.4),M.bronce,XS1/2,H1-0.075,5.2); // canto de la balconada
 // pilastras de piedra con capitel de bronce y una moldura corrida: el salón no es una caja
 for(let z=7;z<ZS-1;z+=3.4){ [[0.18,0.36],[XS1-0.18,0.36]].forEach(([x,w])=>{ add(B(w,H2-0.6,0.7),M.piedraOsc,x,(H2-0.6)/2,z); add(B(w+0.08,0.25,0.8),M.bronce,x,H2-0.6,z); add(B(w+0.06,0.3,0.78),M.grafito,x,0.15,z); }); }
 [[0.05,ZS/2,0.1,ZS-5],[XS1-0.05,ZS/2,0.1,ZS-5]].forEach(([x,z,w,d])=>{ add(B(w+0.1,0.12,d),M.bronce,x,H1,z+2.5); add(B(w+0.1,0.18,d),M.bronce,x,H2-0.4,z+2.5); });
-const LSERV=[[29.8,2.5,8],[29.8,2.5,18],[36,2.5,9],[30,H1+3,12],[30,H1+3,20]].map(([x,y,z])=>{ const l=new THREE.PointLight(0xdce7e5,0.6,10,2); l.position.set(x,y,z); scene.add(l); return l; });
+const LSERV=[[29.8,2.5,8],[29.8,2.5,18],[36,3.4,9],[30,H1+3,12],[30,H1+3,20]].map(([x,y,z])=>{ const l=new THREE.PointLight(0xdce7e5,0.6,10,2); l.position.set(x,y,z); scene.add(l); return l; });
+add(B(1.2,0.06,0.16),new THREE.MeshBasicMaterial({color:0xe6f0ee}),36,H1-0.33,9); /* luminaria de la caja de la escalera */
 const LAL=[[29.8,3.2,12],[30,H1+3.4,15]].map(([x,y,z])=>{ const l=new THREE.PointLight(0xb72d32,0,14,1.6); l.position.set(x,y,z); scene.add(l); return l; });
 // ===== el palacio por fuera: masa estratificada de piedra clara y metal oscuro, terrazas, sin motores a la vista; Oasis debajo como un cielo invertido =====
 { const G=M.grafito; add(B(XS1+2,0.4,6),G,XS1/2,-0.5,ZS+3); for(let x=0;x<XS1;x+=1) add(C(0.02,0.02,1,6),M.bronce,x,0.2,ZS+5.9); add(B(XS1,0.06,0.06),M.bronce,XS1/2,0.7,ZS+5.9); } // la terraza bajo el ventanal; el resto del edificio lo levanta gala.js (sección 10)
