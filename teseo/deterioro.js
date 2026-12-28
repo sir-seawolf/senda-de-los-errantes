@@ -22,6 +22,8 @@
     const soporteDe=ob=>{ let p=ob; while(p){ if(p.userData&&p.userData.soporteImpactos) return p; p=p.parent; } return esc; };
     function marca(p,n,k){ k=k||{}; const tipo=k.tipo||'quemadura', sop=k.soporte||esc, r=k.r||(tipo==='grieta'?0.5:0.22), giro=k.giro!=null?k.giro:Math.random()*6.283; sop.updateMatrixWorld(true); inv.copy(sop.matrixWorld).invert(); const lp=A.copy(p).addScaledVector(n,0.006).applyMatrix4(inv), ln=B.copy(n).transformDirection(inv); q.setFromUnitVectors(Z,ln).multiply(q2.setFromAxisAngle(Z,giro)); const c=capa(tipo,sop); m4.compose(lp,q,E.set(r,r,r)); c.m.setMatrixAt(c.i,m4); c.i=(c.i+1)%MAX; c.m.count=Math.min(MAX,Math.max(c.m.count,c.i||MAX)); c.m.instanceMatrix.needsUpdate=true;
       if(clave&&sop===esc&&!k.mudo){ H.push([tipo,...p.toArray(),...n.toArray(),r,giro].map(v=>typeof v==='number'?+v.toFixed(3):v)); if(H.length>MAX) H.shift(); sucio=1; } }
+    /* quita las huellas que quedarían en el aire al caer lo que las sostenía: b = [x0,z0,x1,z1,y0,y1] */
+    function borrar(b,m){ m=m||0; let n=0; CAP.forEach((c,k)=>{ const sop=c.m.parent; sop.updateMatrixWorld(true); for(let i=0;i<c.m.count;i++){ c.m.getMatrixAt(i,m4); if(m4.elements[0]===0&&m4.elements[5]===0&&m4.elements[10]===0) continue; A.setFromMatrixPosition(m4).applyMatrix4(sop.matrixWorld); if(A.x<b[0]-m||A.x>b[2]+m||A.z<b[1]-m||A.z>b[3]+m||A.y<b[4]-m||A.y>b[5]+m) continue; m4.makeScale(0,0,0); c.m.setMatrixAt(i,m4); n++; } if(n) c.m.instanceMatrix.needsUpdate=true; }); for(let i=H.length-1;i>=0;i--){ const h=H[i]; if(h[1]>=b[0]-m&&h[1]<=b[2]+m&&h[3]>=b[1]-m&&h[3]<=b[3]+m&&h[2]>=b[4]-m&&h[2]<=b[5]+m) H.splice(i,1); } return n; }
     /* sólidos a la vista: se relee la lista cada 3 s, no en cada disparo */
     function sirve(ob){ if(!ob.isMesh||ob.isSkinnedMesh||ob.userData.sinImpacto) return false; const m=Array.isArray(ob.material)?ob.material[0]:ob.material; if(!m||m.visible===false||m.blending===T.AdditiveBlending||m.isShaderMaterial||(m.transparent&&m.opacity<0.25)||m.side===T.BackSide) return false; let p=ob; while(p){ if(!p.visible||(p.userData&&(p.userData.modelo||p.userData.sinImpacto))) return false; p=p.parent; } return true; }
     function solidos(){ if(!cand||t-tCand>3){ tCand=t; cand=[]; esc.traverse(ob=>{ if(sirve(ob)) cand.push(ob); }); } return cand; }
@@ -51,7 +53,7 @@
     let sucio=0, guardado=null, prep=true; function guardar(){ sucio=0; if(!clave) return; try{ const p={}; PZ.forEach(z=>{ if(z.estado!=='intacto') p[z.id]=z.estado; }); localStorage.setItem(clave,JSON.stringify({h:H,p})); }catch(e){} }
     function limpiar(){ CAP.forEach(c=>{ c.m.count=0; c.i=0; }); H.length=0; PZ.forEach(z=>poner(z,'intacto',true)); guardar(); }
     if(clave) try{ guardado=JSON.parse(localStorage.getItem(clave)); (guardado&&guardado.h||[]).slice(-MAX).forEach(a=>{ if(Array.isArray(a)&&a.length===9&&TIPOS.includes(a[0])&&a.slice(1).every(Number.isFinite)){ marca(V().set(a[1],a[2],a[3]),V().set(a[4],a[5],a[6]),{tipo:a[0],r:a[7],giro:a[8],mudo:true}); H.push(a); } }); }catch(e){}
-    return {tiro,marca,pieza,estado,fragmentos,tic,limpiar,guardar,get huellas(){ let n=0; CAP.forEach(c=>n+=c.m.count); return n; },get capas(){ return CAP.size; },piezas:PZ}; }
+    return {tiro,marca,borrar,pieza,estado,fragmentos,tic,limpiar,guardar,get huellas(){ let n=0; CAP.forEach(c=>n+=c.m.count); return n; },get capas(){ return CAP.size; },piezas:PZ}; }
   const TIPOS=['quemadura','agujero','grieta'];
   window.SENDA_DETERIORO={crear,ESTADOS:EST};
 })();

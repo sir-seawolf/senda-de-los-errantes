@@ -398,6 +398,7 @@
       if (E.anim && !at.jugador) { E.anim(at, tipo === 'cc' ? 'guardia' : 'apuntar', { blanco: bl }); await esperar(0.3); }
       if (E.disparo) E.disparo(at, bl, r, tipo); else if (E.efecto) E.efecto(at, bl, r);
       if (E.anim) E.anim(at, tipo === 'cc' ? 'golpe' : 'disparo');
+      var cede = E.cobertura && r.exito && !r.impacto && cb.blindaje > 0 && cb.pieza ? E.cobertura(at, bl, r, arma, cb) : null; // experimental: solo si la escena lo pide
       var txt = at.corto + ' → ' + bl.corto + ': ' + r.tiradaTexto + ' contra ' + r.efectiva + '%';
       if (defTxt) txt += ' · ' + defTxt;
       if (r.pifia) {
@@ -413,7 +414,7 @@
         if (golpe.inutiliza && !golpe.muerto) txt += ' (desborda: miembro inutilizado)';
         if (E.herido) E.herido(bl, r, golpe);
       }
-      log(txt, r.impacto ? 'impacto' : 'fallo');
+      log(txt, r.impacto ? 'impacto' : 'fallo'); if (cede) log(cede, 'narra');
       if (interfaz) interfaz.flotar(pb, r.impacto ? '−' + r.danio : r.pifia ? 'pifia' : r.exito ? 'para' : 'falla', r.impacto ? 'impacto' : 'fallo', r.tiradaTexto);
       emitir('ataque', { de: at.id, a: bl.id, resultado: r, golpe: golpe });
       if (golpe && golpe.muerto) { log(bl.nombre + ' cae.', 'muerte'); api.derribar(bl); emitir('baja', { id: bl.id }); }

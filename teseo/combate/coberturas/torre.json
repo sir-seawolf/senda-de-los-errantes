@@ -46,7 +46,10 @@
         17.2
       ],
       "solidez": "solida",
-      "nombre": "la caseta"
+      "nombre": "la caseta",
+      "solo": "muro",
+      "material": "chapa",
+      "espesor_cm": 0.2
     },
     {
       "id": "mastil",
@@ -72,7 +75,10 @@
         16.7
       ],
       "solidez": "solida",
-      "nombre": "el depósito de agua"
+      "nombre": "el depósito de agua",
+      "material": "chapa",
+      "espesor_cm": 0.4,
+      "resto": 0.5
     },
     {
       "id": "mesa",
@@ -85,7 +91,10 @@
         15.28
       ],
       "solidez": "parcial",
-      "nombre": "la mesa"
+      "nombre": "la mesa",
+      "material": "madera",
+      "espesor_cm": 4,
+      "resto": 0.3
     }
   ],
   "puestos": [
@@ -164,7 +173,10 @@
               2.6
             ],
             "solidez": "solida",
-            "nombre": "la caseta de la escalera"
+            "nombre": "la caseta de la escalera",
+            "material": "chapa",
+            "espesor_cm": 0.3,
+            "resto": 0.5
           },
           {
             "id": "chimenea_e1",
@@ -178,7 +190,10 @@
               2.4
             ],
             "solidez": "solida",
-            "nombre": "una chimenea"
+            "nombre": "una chimenea",
+            "material": "ladrillo",
+            "espesor_cm": 12,
+            "resto": 0.6
           },
           {
             "id": "chimenea_e2",
@@ -192,7 +207,10 @@
               2.4
             ],
             "solidez": "solida",
-            "nombre": "una chimenea"
+            "nombre": "una chimenea",
+            "material": "ladrillo",
+            "espesor_cm": 12,
+            "resto": 0.6
           },
           {
             "id": "deposito_e",
@@ -206,7 +224,10 @@
               3.2
             ],
             "solidez": "solida",
-            "nombre": "el depósito de agua"
+            "nombre": "el depósito de agua",
+            "material": "chapa",
+            "espesor_cm": 0.4,
+            "resto": 0.5
           },
           {
             "id": "antena_e",
@@ -234,7 +255,10 @@
               1.3
             ],
             "solidez": "solida",
-            "nombre": "una máquina de aire"
+            "nombre": "una máquina de aire",
+            "material": "chapa",
+            "espesor_cm": 0.15,
+            "resto": 0.4
           }
         ]
       },
@@ -269,7 +293,10 @@
               2.6
             ],
             "solidez": "solida",
-            "nombre": "la caseta de la escalera"
+            "nombre": "la caseta de la escalera",
+            "material": "chapa",
+            "espesor_cm": 0.3,
+            "resto": 0.5
           },
           {
             "id": "chimenea_o1",
@@ -283,7 +310,10 @@
               2.4
             ],
             "solidez": "solida",
-            "nombre": "una chimenea"
+            "nombre": "una chimenea",
+            "material": "ladrillo",
+            "espesor_cm": 12,
+            "resto": 0.6
           },
           {
             "id": "chimenea_o2",
@@ -297,7 +327,10 @@
               2.4
             ],
             "solidez": "solida",
-            "nombre": "una chimenea"
+            "nombre": "una chimenea",
+            "material": "ladrillo",
+            "espesor_cm": 12,
+            "resto": 0.6
           },
           {
             "id": "deposito_o",
@@ -311,7 +344,10 @@
               3.2
             ],
             "solidez": "solida",
-            "nombre": "el depósito de agua"
+            "nombre": "el depósito de agua",
+            "material": "chapa",
+            "espesor_cm": 0.4,
+            "resto": 0.5
           },
           {
             "id": "antena_o",
@@ -339,10 +375,18 @@
               1.3
             ],
             "solidez": "solida",
-            "nombre": "una máquina de aire"
+            "nombre": "una máquina de aire",
+            "material": "chapa",
+            "espesor_cm": 0.15,
+            "resto": 0.4
           }
         ]
       }
-    ]
-  }
+    ],
+    "pretil": {
+      "material": "hormigon",
+      "espesor_cm": 15
+    }
+  },
+  "notaMaterial": "material y espesor_cm: solo para la prueba experimental ?coberturas=1 (coberturas.js). resto: altura que queda en pie, en metros. Sin material, la pieza no se rompe."
 }

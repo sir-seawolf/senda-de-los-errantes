@@ -29,6 +29,7 @@
     obrero:   {valor:0.5, curio:0.35,deber:0.15,apego:0,  habito:{golpe:0.7,impacto:0.55,averia:0.4,alarma:0.2}},
     tecnico:  {valor:0.45,curio:0.45,deber:0.3, apego:0,  habito:{golpe:0.5,impacto:0.4},experto:['averia','alarma']},
     sanitario:{valor:0.55,curio:0.35,deber:0.6, apego:0,  habito:{grito:0.2},experto:['grito']},
+    maquina:  {valor:1,   curio:0,   deber:0,   apego:0,  habito:{golpe:0.7,rotura:0.4,grito:0.6,alarma:0.3}}, // un PD: mira y sigue; ni miedo ni curiosidad
     puestero: {valor:0.4, curio:0.35,deber:0.15,apego:0.8,habito:{golpe:0.75,rotura:0.3,impacto:0.35}},
     tendero:  {valor:0.4, curio:0.35,deber:0.15,apego:0.8,habito:{golpe:0.6,rotura:0.25,impacto:0.3}},
     camarero: {valor:0.45,curio:0.3, deber:0.3, apego:0.8,habito:{golpe:0.85,rotura:0.55,impacto:0.3}},

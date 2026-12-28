@@ -221,6 +221,47 @@ function crearColmena(datos, mundo, emitir = () => {}) {
     return true;
   }
 
+  // Lo que ocurre a bordo y no es una avería. Hestia no oye: lo sabe por los sensores de la sala.
+  // Un golpe serio donde un PD puede llegar se manda revisar; lo demás solo queda anotado.
+  const REVISAR = ["impacto", "rotura", "explosion"];
+  function percibir({ tipo, sala, x, z }) {
+    if (!sala) return false;
+    aprender(mundo, nodo, { id: `suceso.${tipo}.${sala}`, via: "sensores", fuente: sala, escena: null });
+    if (!REVISAR.includes(tipo)) return false;
+    const cerca = Object.entries(grafo.nodos).filter(([, n]) => n.sala === sala && !n.puerta)
+      .sort(([, a], [, b]) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z))[0];
+    if (!cerca || c.revisar?.nodo === cerca[0]) return false;
+    if (Object.values(c.agentes).some(a => a.revisa?.nodo === cerca[0] && a.estado !== "volviendo")) return false;
+    c.revisar = { nodo: cerca[0], tipo, sala, x, z };
+    emitir({ tipo: "colmena", id: nodo, accion: "percibe", suceso: tipo, sala });
+    return true;
+  }
+
+  // Las averías van primero: solo sale a revisar quien está en reposo.
+  function revisar() {
+    const libre = Object.entries(c.agentes).find(([, a]) => a.estado === "reposo");
+    if (!libre) return false;
+    const [id, a] = libre, r = c.revisar;
+    c.revisar = null;
+    a.revisa = r; a.estado = "yendo"; a.camino = ruta(grafo, a.nodo, r.nodo).slice(1);
+    aprender(mundo, id, { id: `revisar.${r.sala}`, via: "colmena", fuente: nodo, escena: null });
+    emitir({ tipo: "colmena", id, accion: "revision", sala: r.sala });
+    if (!a.camino.length) llegar(id, a);
+    return true;
+  }
+
+  // Un PD puede pararse un momento ante lo que percibe; la tarea y el camino no cambian.
+  function atender(id, segundos) {
+    const a = c.agentes[id];
+    if (a) a.pausa = Math.max(a.pausa ?? 0, segundos);
+  }
+
+  function llegar(id, a) {
+    a.estado = a.revisa ? "revisando" : "trabajando";
+    a.trabajo = a.revisa ? datos.revision ?? 4 : datos.sistemas[a.tarea].duracion;
+    emitir({ tipo: "habitante", id, accion: a.revisa ? "revisa" : "trabajo", sistema: a.tarea });
+  }
+
   function mover(id, a, dt, bloqueado) {
     const destino = a.camino[0], n = grafo.nodos[destino];
     // El nodo abre la puerta justo a tiempo y la cierra cuando el agente ha pasado.
@@ -241,9 +282,7 @@ function crearColmena(datos, mundo, emitir = () => {}) {
     }
     if (a.camino.length) return;
     if (a.estado === "yendo") {
-      a.estado = "trabajando";
-      a.trabajo = datos.sistemas[a.tarea].duracion;
-      emitir({ tipo: "habitante", id, accion: "trabajo", sistema: a.tarea });
+      llegar(id, a);
     } else {
       a.estado = "reposo";
       emitir({ tipo: "habitante", id, accion: "reposo" });
@@ -252,6 +291,14 @@ function crearColmena(datos, mundo, emitir = () => {}) {
 
   // El PD comunica el resultado a la colmena; Hestia lo sabe y lo muestra con el sistema.
   function terminar(id, a) {
+    if (a.revisa) {
+      const sala = a.revisa.sala;
+      recordar(mundo, id, { id: `revisar.${sala}`, con: nodo, escena: null });
+      aprender(mundo, nodo, { id: `revisado.${sala}`, via: "colmena", fuente: id, escena: null });
+      emitir({ tipo: "colmena", id, accion: "revisado", sala });
+      a.revisa = null;
+      return volver(id, a);
+    }
     const sistema = a.tarea;
     c.sistemas[sistema].estado = "ok";
     recordar(mundo, id, { id: `tarea.${sistema}`, con: nodo, escena: null });
@@ -259,6 +306,10 @@ function crearColmena(datos, mundo, emitir = () => {}) {
     emitir({ tipo: "sistema", id: sistema, accion: "resuelto", por: id });
     a.tarea = null;
     a.ultima = sistema;
+    volver(id, a);
+  }
+
+  function volver(id, a) {
     a.estado = "volviendo";
     a.camino = ruta(grafo, a.nodo, definicion(id).base).slice(1);
     if (!a.camino.length) a.estado = "reposo";
@@ -276,13 +327,15 @@ function crearColmena(datos, mundo, emitir = () => {}) {
     }
     // Una avería sin agente libre espera a que alguno quede en reposo.
     for (const [sistema, s] of Object.entries(c.sistemas)) if (s.estado === "averiado") asignar(sistema);
+    if (c.revisar) revisar();
     for (const [id, a] of Object.entries(c.agentes)) {
+      if (a.pausa > 0) { a.pausa -= dt; continue; }
       if (a.camino.length) mover(id, a, dt, bloqueado);
-      else if (a.estado === "trabajando" && (a.trabajo -= dt) <= 0) terminar(id, a);
+      else if ((a.estado === "trabajando" || a.estado === "revisando") && (a.trabajo -= dt) <= 0) terminar(id, a);
     }
   }
 
-  return { tick, averia, get estado() { return c; } };
+  return { tick, averia, percibir, atender, get estado() { return c; } };
 }
 
 // Luis (Robogato) en la visita: memoria del visitante, reconocimiento e
@@ -338,7 +391,7 @@ function crearLuis(mundo, perfil, colmena) {
 
 return {crearColmena,crearLuis,ruta,sabe,recuerda}
 })()
-const COLMENA_DATOS={"nota": "Piloto de colmena en la cubierta 0 del Teseo: Hestia percibe una avería en un panel de distribución del pasillo y Achates sale de la bahía de carga de droides a repararlo. Coordenadas de la nave publicada (salas dro y pasL, puerta [0,'z',4.25,16.5]).", "nodo": "hestia", "perfiles": [{"id": "hestia", "nombre": "Hestia", "fuente": "BlogCapitulos/System/nota_canon_Teseo_Hestia_Becky.md y DOSSIER_PERSONAJES.md", "personalidad": "Nodo de la colmena de PD. No habla con nadie: se manifiesta en luces, patrones y sistemas que responden justo a tiempo. Actúa, no declara que actúa. Dirige a los PD en reparaciones continuas, de fondo.", "relaciones": {"becky": "voz de a bordo del Teseo mientras se completa la transición", "pd": "colmena que administra"}, "objetivos": ["Mantener el Teseo en marcha y mejorándolo poco a poco a través de los PD"], "manifestacion": "Sistemas que controla: paneles, luces y puertas. Nunca una réplica hablada.", "actitudInicial": null, "conocimientos": []}, {"id": "achates", "nombre": "Achates (PD-2)", "fuente": "BlogCapitulos/cap_23_La_colmena_emergente.md y DOSSIER_PERSONAJES.md («Los PD»)", "personalidad": "El que acompaña. El que ejecuta sin preguntar. En un panel de distribución desconecta, prueba, sustituye lo quemado de la caja de recambios y vuelve a conectar: un ciclo limpio, sin pausa. Sin confirmación verbal, sin luces.", "relaciones": {"argos": "PD-1, la otra unidad comprada en DP9", "hestia": "nodo de la colmena"}, "objetivos": [], "actitudInicial": null, "conocimientos": [], "notasDirector": "Robot humanoide de servicio, gris metálico apagado. Cuerpo provisional: assets/3d/pd_pequeno.glb."}], "grafo": {"nodos": {"nicho": {"x": 16.5, "z": 6.4, "sala": "dro"}, "bahia_puerta": {"x": 16.5, "z": 4.25, "puerta": "dro", "sala": "dro"}, "pasillo_este": {"x": 16.5, "z": 3.65, "sala": "pasL"}, "pasillo_panel": {"x": 11.0, "z": 3.5, "sala": "pasL", "mira": {"x": 11.0, "z": 3.05}}}, "aristas": [["nicho", "bahia_puerta"], ["bahia_puerta", "pasillo_este"], ["pasillo_este", "pasillo_panel"]]}, "puertas": {"dro": {"x": 16.5, "z": 4.25, "lvl": 0}}, "sistemas": {"panel_pasillo": {"nombre": "Panel de distribución del pasillo", "nodo": "pasillo_panel", "oficio": "electrico", "duracion": 12, "panel": {"x": 11.0, "y": 1.35, "z": 3.07}, "duracionNota": "Ritmo de presentación del ciclo de Achates, no una regla."}}, "agentes": [{"id": "achates", "base": "nicho", "oficios": ["electrico"], "velocidad": 0.5, "modelo": "a3/pd_pequeno.glb"}], "eventos": [{"id": "teseo.panel_pasillo.fallo", "minutos": 1, "flag": "panel_pasillo_fallo", "sistema": "panel_pasillo"}], "habitantes": {"luis": {"id": "luis", "nombre": "Luis (Robogato)", "fuente": "BlogCapitulos/System/DOSSIER_PERSONAJES.md («Robogato (Luis / DummyBot)») y caps. 23, 33 y 38", "personalidad": "Tranquilo, leal, observador, irónicamente poético sin pretenderlo. Explorador, reconocimiento, análisis y sistemas. El color de sus ojos dice más de su estado que sus palabras.", "relaciones": {"miguel": "amigo del protagonista", "hestia": "nodo de la colmena que mantiene el Teseo"}, "objetivos": ["Vigilar el estado del Teseo", "Acompañar a quien se lo pida"], "actitudInicial": null, "conocimientos": [], "notasDirector": "Ojos: verde al evaluar con preocupación (cap. 23), amarillo tenue un instante al reconocer (cap. 33). Cuerpo de la visita: a3/luis.glb con su rutina del comedor."}}}
+const COLMENA_DATOS={"nota": "Piloto de colmena en la cubierta 0 del Teseo: Hestia percibe una avería en un panel de distribución del pasillo y Achates sale de la bahía de carga de droides a repararlo. Coordenadas de la nave publicada (salas dro y pasL, puerta [0,'z',4.25,16.5]).", "nodo": "hestia", "perfiles": [{"id": "hestia", "nombre": "Hestia", "fuente": "BlogCapitulos/System/nota_canon_Teseo_Hestia_Becky.md y DOSSIER_PERSONAJES.md", "personalidad": "Nodo de la colmena de PD. No habla con nadie: se manifiesta en luces, patrones y sistemas que responden justo a tiempo. Actúa, no declara que actúa. Dirige a los PD en reparaciones continuas, de fondo.", "relaciones": {"becky": "voz de a bordo del Teseo mientras se completa la transición", "pd": "colmena que administra"}, "objetivos": ["Mantener el Teseo en marcha y mejorándolo poco a poco a través de los PD"], "manifestacion": "Sistemas que controla: paneles, luces y puertas. Nunca una réplica hablada.", "actitudInicial": null, "conocimientos": []}, {"id": "achates", "nombre": "Achates (PD-2)", "fuente": "BlogCapitulos/cap_23_La_colmena_emergente.md y DOSSIER_PERSONAJES.md («Los PD»)", "personalidad": "El que acompaña. El que ejecuta sin preguntar. En un panel de distribución desconecta, prueba, sustituye lo quemado de la caja de recambios y vuelve a conectar: un ciclo limpio, sin pausa. Sin confirmación verbal, sin luces.", "relaciones": {"argos": "PD-1, la otra unidad comprada en DP9", "hestia": "nodo de la colmena"}, "objetivos": [], "actitudInicial": null, "conocimientos": [], "notasDirector": "Robot humanoide de servicio, gris metálico apagado. Cuerpo provisional: assets/3d/pd_pequeno.glb."}], "grafo": {"nodos": {"nicho": {"x": 16.5, "z": 6.4, "sala": "dro"}, "bahia_puerta": {"x": 16.5, "z": 4.25, "puerta": "dro", "sala": "dro"}, "pasillo_este": {"x": 16.5, "z": 3.65, "sala": "pasL"}, "pasillo_panel": {"x": 11.0, "z": 3.5, "sala": "pasL", "mira": {"x": 11.0, "z": 3.05}}}, "aristas": [["nicho", "bahia_puerta"], ["bahia_puerta", "pasillo_este"], ["pasillo_este", "pasillo_panel"]]}, "puertas": {"dro": {"x": 16.5, "z": 4.25, "lvl": 0}}, "sistemas": {"panel_pasillo": {"nombre": "Panel de distribución del pasillo", "nodo": "pasillo_panel", "oficio": "electrico", "duracion": 12, "panel": {"x": 11.0, "y": 1.35, "z": 3.07}, "duracionNota": "Ritmo de presentación del ciclo de Achates, no una regla."}}, "agentes": [{"id": "achates", "base": "nicho", "oficios": ["electrico"], "velocidad": 0.5, "modelo": "a3/pd_pequeno.glb"}], "revision": 4, "revisionNota": "Segundos que Achates mira el sitio de un golpe. Ritmo de presentación, no una regla.", "eventos": [{"id": "teseo.panel_pasillo.fallo", "minutos": 1, "flag": "panel_pasillo_fallo", "sistema": "panel_pasillo"}], "habitantes": {"luis": {"id": "luis", "nombre": "Luis (Robogato)", "fuente": "BlogCapitulos/System/DOSSIER_PERSONAJES.md («Robogato (Luis / DummyBot)») y caps. 23, 33 y 38", "personalidad": "Tranquilo, leal, observador, irónicamente poético sin pretenderlo. Explorador, reconocimiento, análisis y sistemas. El color de sus ojos dice más de su estado que sus palabras.", "relaciones": {"miguel": "amigo del protagonista", "hestia": "nodo de la colmena que mantiene el Teseo"}, "objetivos": ["Vigilar el estado del Teseo", "Acompañar a quien se lo pida"], "actitudInicial": null, "conocimientos": [], "notasDirector": "Ojos: verde al evaluar con preocupación (cap. 23), amarillo tenue un instante al reconocer (cap. 33). Cuerpo de la visita: a3/luis.glb con su rutina del comedor."}}}
 // Vista de la colmena en la visita del Teseo. La lógica vive en colmena.mjs
 // (empaquetada por piloto.py como ColmenaA4) y avanza aunque el PD no se vea:
 // esta capa solo copia posiciones y traduce eventos a los sistemas de la nave.
@@ -422,20 +475,38 @@ function colmenaVisita({datos,eye,habitat=null}){
    scene.add(s);cuerpos[def.id]={s,mix,acciones,actual:null}
   }).catch(e=>console.warn('colmena: sin modelo',def.id,e))
  }
+ const atento={} // hacia dónde mira cada PD y cuánto le queda
  const clip={reposo:'idle',yendo:'walk',volviendo:'walk',trabajando:'Fixing_Kneeling'}
  function pintarAgente(id,a,dt){
   const c=cuerpos[id];if(!c)return
   const parado=a.camino.length&&c.s.position.distanceTo(new T.Vector3(a.x,0,a.z))<1e-4
-  const nombre=parado?'idle':clip[a.estado]||'idle'
+  const at=atento[id]&&(atento[id].t-=dt)>0?atento[id]:null
+  const nombre=parado||a.pausa>0?'idle':clip[a.estado]||'idle'
   const accion=c.acciones.get(nombre)||c.acciones.get('idle')
   if(accion&&c.actual!==accion){c.actual?.fadeOut(.2);accion.reset().fadeIn(.2).play();c.actual=accion}
-  const hacia=a.camino.length?datos.grafo.nodos[a.camino[0]]:a.estado==='trabajando'?datos.grafo.nodos[a.nodo].mira:null
+  const hacia=at?at:a.estado==='revisando'?a.revisa:a.camino.length?datos.grafo.nodos[a.camino[0]]:a.estado==='trabajando'?datos.grafo.nodos[a.nodo].mira:null
   if(hacia){
    const giro=Math.atan2(hacia.x-a.x,hacia.z-a.z)-c.s.rotation.y
    c.s.rotation.y+=T.MathUtils.clamp(Math.atan2(Math.sin(giro),Math.cos(giro)),-dt*4,dt*4)
   }
   c.s.position.set(a.x,0,a.z)
   c.mix.update(dt)
+ }
+
+ // Hestia y Achates ante lo que ocurre a bordo, cada uno según su función.
+ // Hestia no tiene oídos ni sitio: los sensores de cada sala le dicen qué ha pasado, y contesta con luz y encargos.
+ // Achates es un PD: percibe desde donde está, mira, y se para solo ante una amenaza. No se asusta, no curiosea y no deja su tarea.
+ const SU=window.SENDA_SUCESOS
+ vistas.push(ev=>{if(ev.tipo==='colmena'&&ev.accion==='percibe')pulso=1.6})
+ if(SU){
+  addEventListener('senda:evento',e=>{const d=e.detail;if(d.tipo!=='suceso'||d.gen||d.id==='averia'||!d.posicion)return
+   const [x,y,z]=d.posicion;colmena.percibir({tipo:d.id,sala:SU.mapa().sector?.(x,y,z)??null,x,z})})
+  SU.poblacion({id:'colmena',
+   gente:()=>Object.entries(colmena.estado.agentes).filter(([id])=>cuerpos[id]).map(([id,a])=>({id,x:a.x,y:0,z:a.z,ry:cuerpos[id].s.rotation.y+Math.PI,oficio:'maquina',edad:'adulto',solo:['mirar','observar'],atento:a.estado==='trabajando'?.5:1,ref:id})),
+   reaccionar:(id,d,s)=>{const a=colmena.estado.agentes[id],amenaza=SU.TIPOS[s.tipo].clase==='amenaza'
+    if(a.estado==='trabajando'&&!amenaza)return
+    if(a.camino.length&&!amenaza&&d.r==='mirar')return
+    const t=Math.min(amenaza?3:1.6,d.dura);atento[id]={x:d.foco[0],z:d.foco[2],t};if(a.estado!=='reposo')colmena.atender(id,t)}})
  }
 
  // Luis: recuerda al visitante, reconoce la avería y toma la iniciativa de consultarla.
@@ -469,7 +540,7 @@ function colmenaVisita({datos,eye,habitat=null}){
     if(d.r!=='mirar'&&!pendiente)mirar(0x39ff8a,Math.min(4,d.dura+1))
    }})
   S?.probar([['☕ Cae una taza',()=>{const z=window.SENDA_FISICA?.ZONAS.get('comedor'),i=z?.lista.find(i=>i.n==='taza_desconchada');z?.activar().then(ok=>{if(!ok||z.enMano||!i)return;z.devolver(i.o);z.empujar(i.o,{x:.75,y:.12,z:-.1})})}],
-   ['⚠️ Avería',()=>colmena.averia('panel_pasillo')],['🚨 Alarma',()=>{habitat.choose(2);setTimeout(()=>habitat.choose(0),14000)}]])
+   ['⚠️ Avería',()=>colmena.averia('panel_pasillo')],['📦 Golpe en el pasillo',()=>S.emitir({tipo:'impacto',pos:[13,.4,3.65],sonido:['clang']})],['🚨 Alarma',()=>{habitat.choose(2);setTimeout(()=>habitat.choose(0),14000)}]])
   addEventListener('senda:evento',e=>{
    const d=e.detail;if(d.tipo!=='habitante'||d.id!=='luis')return
    if(d.accion==='saludo'){const r=luis.saludo();if(!pendiente)mirar(r.ojos,r.segundos)}
@@ -1094,6 +1165,66 @@ function portalesVisita(){
   try{fn()}finally{for(const o of on)o.visible=false}
  }
  return {restore,update,state,mostrar}
+}
+
+// El banco del hangar en la visita: el mismo encargo de taller.js, visto desde el visor.
+// Un cartel sobre el banco y otro en cada sitio por registrar; se apunta, se pulsa el gatillo y los pasos salen en el menú de la muñeca.
+// Fuera de VR se usa el cuadro de siempre. Se guarda en el mismo sitio, así que se puede empezar en PC y terminar en VR.
+function bancoVisita({libre}){
+ if(!window.SENDA_BANCO||typeof BANCO_G==='undefined'||!BANCO_G)return null
+ let filas=null,desde=null
+ const banco=SENDA_BANCO.crear({grupo:()=>BANCO_G,yo:()=>{const p=head();return [p.x,p.z,deck===0?0:1]},libre,
+  pinta(v){
+   if(!session)return false
+   filas=[...partir(v.texto),...v.acciones,['Cerrar',cerrar]].slice(-9)
+   if(!bancoXR){bancoXR=true;desde=head();setMenu(true)}else drawMenu()
+   return true
+  }})
+ if(!banco)return null
+ // El menú tiene nueve filas de unos 34 caracteres: el texto ocupa las primeras y no hace nada al pulsarlo.
+ function partir(t){
+  const L=[''];for(const w of t.split(' '))(L[L.length-1]+' '+w).length>34?L.push(w):L[L.length-1]=(L[L.length-1]+' '+w).trim()
+  const n=L.slice(0,6);if(L.length>6)n[5]=n[5].slice(0,33)+'…'
+  return n.map(x=>[x,()=>{}])
+ }
+ function cerrar(){filas=null;setMenu(false)}
+ const carteles=[]
+ function poner(id,x,y,z){
+  const c=document.createElement('canvas');c.width=768;c.height=128
+  const o=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c)}))
+  o.position.set(x,y,z);o.scale.set(.66,.11,1);o.visible=false;o.name='cartel_'+id;scene.add(o);carteles.push({id,o,c,texto:''})
+ }
+ function escribir(k,texto){
+  if(k.texto===texto)return
+  k.texto=texto
+  const g=k.c.getContext('2d')
+  g.fillStyle='#0a2029';g.fillRect(0,0,768,128);g.fillStyle='#ffb648';g.fillRect(0,0,12,128)
+  g.fillStyle='#eef7f5';g.font='bold 46px sans-serif';g.textAlign='center';g.fillText(texto,390,80,720)
+  k.o.material.map.needsUpdate=true
+ }
+ poner('banco',banco.BANCO.x,1.36,7.02)
+ for(const s of banco.SITIOS)poner(s.id,s.x,1.55,s.z)
+ const limpio=t=>t.replace(/^[^\p{L}]+/u,'')
+ function update(){
+  if(BANCO!==banco){BANCO?.cerrar();BANCO=banco} // la página crea el suyo al cargar, con la posición del jugador de escritorio
+  const p=head(),aqui=banco.sitio(),fase=banco.estado.e.fase
+  for(const k of carteles){
+   const buscable=k.id==='banco'||fase==='diagnosticado'&&!banco.estado.sitios[k.id]
+   k.o.visible=!!session&&!bancoXR&&libre()&&deck===0&&buscable&&k.o.position.distanceTo(p)<4.5
+   if(k.o.visible)escribir(k,aqui===k.id?limpio(banco.texto()):k.id==='banco'?'BANCO DE TRABAJO':'BUSCAR PIEZAS')
+  }
+  if(bancoXR&&Math.hypot(p.x-desde.x,p.z-desde.z)>1.2)cerrar() // al alejarse; no al encontrar algo, que hay que poder leerlo
+ }
+ // Se apunta al cartel o al propio bláster. De lejos no hace nada: hay que acercarse.
+ function aim(){
+  const aqui=banco.sitio();if(!aqui||!session)return
+  ray.camera=cam
+  const k=carteles.find(k=>k.id===aqui)
+  if(k?.o.visible&&ray.intersectObject(k.o).length||aqui==='banco'&&ray.ray.intersectsBox(new T.Box3().setFromObject(BANCO_G).expandByScalar(.08)))return ()=>banco.usar()
+ }
+ const api={update,aim,cerrar,filas:()=>filas||[],banco,carteles}
+ if(new URLSearchParams(location.search).has('test'))window.testBanco={api,actions,drawMenu,head,ray,wrist,sesion(v){session=v},get menu(){return menuOpen},get abierto(){return bancoXR}}
+ return api
 }
 
 // Embarque por estación. La sesión y el renderizador pertenecen al recorrido.
@@ -2730,7 +2861,7 @@ function climb(link){
 const previousHit=hit
 hit=function(){
  ray.camera=cam
- const action=ruta.aim()||contexto?.target();if(action)return action
+ const action=ruta.aim()||bancoA6?.aim()||contexto?.target();if(action)return action
  for(const link of links){
  if(link.sign.visible&&ray.intersectObject(link.sign).length)return link
  }
@@ -2950,10 +3081,11 @@ wrist.renderOrder=9998
 scene.add(wrist)
 wrist.visible=false
 let menuOpen=false,pressed=false,before=0,mapOpen=false
-let contextoXR=false,audioMenu=false,extraMenu=false
+let contextoXR=false,bancoXR=false,audioMenu=false,extraMenu=false
 function actions(){
  if(ruta.boarding.station&&!audioMenu)return ruta.boarding.rows()
  if(contextoXR)return contexto.wristRows()
+ if(bancoXR)return bancoA6.filas()
  if(audioMenu)return audioA5.rows()
  if(extraMenu)return [['Audio',()=>{audioA5.start();audioMenu=true}],[habitat.follow.textContent,()=>habitat.follow.click()],['Métricas',()=>$('stats').click()],['Volver',()=>{extraMenu=false}]]
  return [
@@ -2995,7 +3127,7 @@ function drawMenu(){
  })
  textureMenu.needsUpdate=true
 }
-function setMenu(v){if(!v)contextoXR=audioMenu=extraMenu=false;menuOpen=v;mapOpen=false;wrist.visible=v;drawMenu()}
+function setMenu(v){if(!v)contextoXR=bancoXR=audioMenu=extraMenu=false;menuOpen=v;mapOpen=false;wrist.visible=v;drawMenu()}
 $('options').onclick=()=>{cycle(comfort)}
 $('options').textContent='Cambiar giro'
 function wristHit(){
@@ -3068,7 +3200,7 @@ function conectarMesa(){window.vajillaA1?.then(async objects=>{
 })}
 if(window.vajillaA1)conectarMesa()
 else window.addEventListener('load',conectarMesa,{once:true})
-const habitat=estancias(),entrada=entradaUniversal(),audioA5=ambienteNave(),zonas=zonasVisita(),ruta=rutaHangar()
+const habitat=estancias(),entrada=entradaUniversal(),audioA5=ambienteNave(),zonas=zonasVisita(),ruta=rutaHangar(),bancoA6=bancoVisita({libre:()=>ruta.boarding.perfil==="exploracion"})
 if(new URLSearchParams(location.search).has('test'))window.testA3={habitat,entrada,r,scene,cam,rig,visit,rooms,move,zonas,audioA5,ruta,clearPath,links,climb,head,showLinks}
 const entryPoint=new URLSearchParams(location.search).get('zona')
 if(entryPoint==='hangar'||entryPoint==='entrenamiento'||entryPoint==='continuar'){
@@ -3088,6 +3220,7 @@ r.setAnimationLoop((time,frame)=>{
  showLinks()
  drive(time)
  ruta.update(time)
+ bancoA6?.update()
  habitat.update(time)
  colmenaA4.update()
  zonas.update()

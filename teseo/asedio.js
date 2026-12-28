@@ -11,6 +11,7 @@
 (function(){
   const H0=location.hash; if(H0!=='#asedio'&&H0!=='#asedio-accion') return; const T=window.SENDA&&window.SENDA.torre; if(!T) return;
   const TURNOS=H0==='#asedio'&&!!(window.SENDA_COMBATE&&window.SENDA_REGLAS); // combate por actuaciones
+  const QS=new URLSearchParams(location.search), COBX=TURNOS&&QS.get('coberturas')==='1'; // ?coberturas=1: prueba experimental de coberturas que se rompen (coberturas.js); ?auto=1: el combate se juega solo (pruebas)
   const VEL=Math.min(20,Math.max(1,+new URLSearchParams(location.search).get('vel')||1)); // ?vel=N acelera el combate (pruebas)
   const {THREE,scene,dyn,cam,YR,SXM,SX1,SZ0,SZ1,W,OB,PEOPLE,BECKY,TL,TOWERS,say,sendaEv,keys}=T, V3=THREE.Vector3, R=Math.random;
   if(!window.SENDA_ENTORNO_TORRE&&!document.querySelector('script[src="entorno_torre.js"]')){ const sc=document.createElement('script'); sc.src='entorno_torre.js'; document.head.appendChild(sc); } // Oasis alrededor: torres de contenedores, pasarelas y plataformas (17/12/26)
@@ -259,7 +260,7 @@
     if(BG) BG.userData.back=0; }
   // Nadine sobre el Teseo: la altura del casco donde cae (rayo hacia abajo, sin la cúpula de cristal), en guardia y hija de la nave
   function aterrizaNadine(){ const o=AL.nadine, lx=0.3, lz=0; SH.updateMatrixWorld(true);
-    const rc=new THREE.Raycaster(new V3(SH.position.x+lx,SH.position.y+12,SH.position.z+lz),new V3(0,-1,0)), h=rc.intersectObjects(SH.children,true).filter(i=>!(i.object.material&&i.object.material.transparent))[0];
+    const rc=new THREE.Raycaster(new V3(SH.position.x+lx,SH.position.y+12,SH.position.z+lz),new V3(0,-1,0)); rc.camera=cam; /* los carteles (sprites) lo exigen: sin él, el rayo falla y Nadine no aterriza */ const h=rc.intersectObjects(SH.children,true).filter(i=>!(i.object.material&&i.object.material.transparent))[0];
     const y=h?h.point.y-SH.position.y:TECHO; if(o.parent) o.parent.remove(o); SH.add(o); o.position.set(lx,y,lz); o.rotation.set(0,-Math.PI/2,0); o.visible=true;
     ANI(o,'Sword_Idle'); }
   function takeoff(){ if(gone) return; gone=true; tk=0; T.lock(true); T.act(null); SW.visible=false; window.SFX&&SFX.engine&&SFX.engine(0.9,true); sendaEv('combate','asedio',{fase:'despegue'}); sendaEv('vehiculo','teseo',{estado:'despegue'});
@@ -330,6 +331,7 @@
     if(TURNOS) hud.style.display='none'; else hud.innerHTML=`<span style="color:#7dff9a">TESEO ${Math.floor(prog)}%</span><span>⏱ ${mm}:${String(ss).padStart(2,'0')}</span><span style="color:${hp<40?'#ff6a6a':'#ffd9a0'}">♥ ${Math.max(0,Math.round(hp))}</span><span style="color:#5fe0ff;opacity:${slowCd>0?0.4:1}">⚡${slowCd>0?Math.ceil(slowCd):''}</span>${cut?'':'<span style="color:#ffb648">Escalera intacta</span>'}`;
   });
   // ================= combate por actuaciones (torre.html#asedio) =================
+  let COBR=null; const guion=u=>new Promise((r,x)=>{ const s=document.createElement('script'); s.src=u; s.onload=r; s.onerror=()=>x(new Error(u)); document.head.appendChild(s); });
   let CB=null, NADC=null; // NADC: el cable por el que cruzó Nadine
   if(TURNOS) iniciarTurnos();
   async function iniciarTurnos(){
@@ -340,6 +342,8 @@
     // coberturas: las cajas OB de torre.html (las que llegan a la altura de la azotea) con la solidez marcada a mano
     FT.f=F.soldado_tirador; FT.p=P.tirador; const VEC=montarVecinas(COB.azoteasVecinas);
     const cajas=SC.espacio.marcarCajas(OB.filter(o=>o[5]>YR-6),COB.piezas,COB.solidezPorDefecto).concat(VEC.cajas);
+    if(COBX) try{ await guion('reglas/taller.js'); await guion('coberturas.js'); const Y1=YR+3, pz=COB.piezas.filter(p=>p.material&&p.caja).map(p=>Object.assign({},p)); VEC.piezas.forEach(p=>pz.push(p)); COBR=SENDA_COBERTURAS.crear({THREE,cajas,solidos:[OB].concat(ZON.map(z=>z.obs)),reglas:window.SENDA_TALLER,DET,mallas:T.rompibles().concat(VEC.mallas),piezas:pz}); }
+      catch(e){ console.warn('coberturas',e); COBR=null; }
     let primerImpacto=false, fallos=0, nS=0, avisoDespegue=false, ajustes=false; const META=15, RONDA_TESEO=6; // meta y ronda mínima: decisión de Miguel (09/12/26)
     const c3=(c,h)=>{ const q=CB.api.pos(c); return new V3(q.x,q.y+h,q.z); };
     const colorDe=c=>c.bando==='enemigo'?0xff3040:c.id==='isthar'?0x5fe0ff:c.id==='luis'?0xc89fff:0xffb648;
@@ -359,6 +363,8 @@
       herido(c,r,golpe){ if(!c.jugador){ AN.reaccion(c,r,golpe); return; }
         hurt.style.opacity=0.9; window.SFX&&SFX('impact');
         if(!primerImpacto){ primerImpacto=true; rain.visible=true; say('Un martillazo en el hombro: el chaleco absorbe el disparo y huele a plástico fundido. Empieza a llover. Sigues vivo.'); } },
+      cobertura:COBR?(a,b,r,arma,cb)=>{ const c=cb.pieza, A=CB.api.pos(a), q=new V3((c.x0+c.x1)/2,(c.y0+c.y1)/2,(c.z0+c.z1)/2); q.x=Math.min(c.x1,Math.max(c.x0,A.x)); q.z=Math.min(c.z1,Math.max(c.z0,A.z));
+        const g=COBR.golpe(c,{exitos:r.exitos+(r.exitosCritico||0),dano:arma.danio,pen:arma.pen||0,punto:q}); if(!g||g.estado===g.antes) return null; if(g.estado==='destruido') window.SFX&&SFX('impact'); const n=(g.nombre||'la cobertura'); return n[0].toUpperCase()+n.slice(1)+({'dañado':' empieza a ceder.',averiado:' está a punto de romperse.',destruido:' se viene abajo: ya no cubre a nadie.'}[g.estado]||''); }:null,
       iluminar(b,t){ beam(c3(b,0.1),c3(t,1.2),0x9fefff,0.7); },
       arma(c,a){ if(!c.jugador) return; ARMA=a&&a.tipo==='distancia'?'distancia':'cc'; mano(); },
       agachar(c,v){ if(c.jugador) AGACH=v?1:0; else if(c.obj&&c.obj.userData.modelo) ANI(c.obj,poseQuieto(c)); else if(c.obj) c.obj.scale.y=v?0.65:1; },
@@ -382,7 +388,7 @@
       {ficha:F.luis,perfil:P.luis,bando:'pj',canon:true,obj:AL.luis,fijo:true}];
     if(BG) cmb.push({ficha:F.becky,perfil:P.becky,bando:'pj',canon:true,obj:BG,fijo:true});
     CB=SC.iniciar({ escena:E, combatientes:cmb, velocidad:VEL, puestos:COB.puestos.map(q=>({x:q.x,z:q.z,y:YR,nota:q.nota})).concat(VEC.puestos),
-      objetivo:{id:'teseo',texto:'TESEO',meta:META},
+      auto:QS.get('auto')==='1', objetivo:{id:'teseo',texto:'TESEO',meta:META},
       canon:{ suelo:true, eventos:[
         {ronda:1,fn:async api=>{ say('Treinta y dos soldados de élite abajo. Vosotros cinco arriba. «Dadme cinco minutos», les pides. «Te daremos más», ronronea Nadine.'); sendaEv('combate','asedio',{fase:'inicio',modo:'actuaciones'});
           await api.esperar(2.5); flash(new V3(4,1,18),0xffffff,60,3.5); ov.style.opacity=1; window.SFX&&SFX('boom',{big:true}); BASE.forEach(g=>g.rotation.z=(R()-0.5)*0.5);
@@ -412,7 +418,7 @@
       alTerminar:res=>{ CAMF.fin=true; CAMF.c=null; sendaEv('combate','asedio',{fase:'fin-combate',rondas:res.rondas,municion:res.municion}); T.lock(false); { const h=document.getElementById('help'); if(h) h.textContent='El Teseo está listo · W A S D para moverte · vuelve al banco y pulsa «¡Despegar!» (E o el botón naranja)'; }
         setTimeout(()=>{ if(!gone&&!avisoDespegue){ avisoDespegue=true; say('El Teseo está listo. Vuelve al banco: «¡Despegar!».'); } },8500); } });
     T.HOOKS.push(giros,camSigue); botonCam();
-    window.__AS.combate=CB; window.__AS.zonas=ZON; window.__AS.cam=CAMF; }
+    window.__AS.combate=CB; window.__AS.cob=COBR; window.__AS.cajas=cajas; window.__AS.zonas=ZON; window.__AS.cam=CAMF; }
   // ================= azoteas vecinas, cámara que sigue las actuaciones y el cruce de Nadine (solo por actuaciones) =================
   const ZON=[], RONDA_NADINE=3; let nT=0;
   const zonaDe=(x,z)=>ZON.find(r=>x>r.x0&&x<r.x1&&z>r.z0&&z<r.z1)||null;
@@ -422,7 +428,7 @@
   function apartar(o,L,k){ if(!L.cen) return; const d=L.cen.clone().sub(L); d.y=0; d.normalize(); o.position.set(L.x+d.x*k,L.y,L.z+d.z*k); }
   /* Las azoteas vecinas salen de coberturas/torre.json (azoteasVecinas): piezas en coordenadas locales desde el centro de la azotea.
      Si la torre queda a más de ±3 m de nuestra azotea, se le adosa un anexo en la cara que mira a la nuestra. Devuelve cajas y puestos. */
-  function montarVecinas(cfg){ const SC=window.SENDA_COMBATE, out={cajas:[],puestos:[]}; let e=null, w=null;
+  function montarVecinas(cfg){ const SC=window.SENDA_COMBATE, out={cajas:[],puestos:[],piezas:[],mallas:[]}; let e=null, w=null; const n0=dyn.children.length;
     const SOL2={parcial:1,solida:2,total:3}, mat={caseta:cm(0x3a3a40),chimenea:S(0x5a3a2e,0.9,0.1),deposito:S(0x4a5058,0.5,0.5),antena:cm(0x2a2a2e),maquina:S(0x6a6e72,0.6,0.4)};
     ((cfg&&cfg.lista)||[]).forEach(v=>{ const t=v.lado>0?tE:tW; if(!t) return;
       let x0=t[0]-t[2]/2, x1=t[0]+t[2]/2, z0=t[1]-t[3]/2, z1=t[1]+t[3]/2, y=t[4];
@@ -434,20 +440,20 @@
       const boxes=[], piezas=[], obs=[];
       const pon=(b,sol,nom)=>{ boxes.push(b); piezas.push({caja:b,solidez:sol,nombre:nom}); };
       // pretil de 0,9 m en el borde
-      [[x0,z0,x1,z0+0.3],[x0,z1-0.3,x1,z1],[x0,z0,x0+0.3,z1],[x1-0.3,z0,x1,z1]].forEach(([a,b,c,d])=>{ addD(T.B(c-a,0.9,d-b),cm(0x45444a),(a+c)/2,y+0.45,(b+d)/2); pon([a,b,c,d,y,y+0.9],'parcial','el pretil'); });
+      [[x0,z0,x1,z0+0.3],[x0,z1-0.3,x1,z1],[x0,z0,x0+0.3,z1],[x1-0.3,z0,x1,z1]].forEach(([a,b,c,d])=>{ addD(T.B(c-a,0.9,d-b),cm(0x45444a),(a+c)/2,y+0.45,(b+d)/2); pon([a,b,c,d,y,y+0.9],'parcial','el pretil'); if(cfg.pretil) out.piezas.push(Object.assign({id:'pretil_'+v.id,caja:[a,b,c,d,y,y+0.9]},cfg.pretil)); });
       (v.piezas||[]).forEach(pz=>{ const k=pz.caja, b=[cx+k[0],cz+k[1],cx+k[2],cz+k[3],y+k[4],y+k[5]], W2=b[2]-b[0], D2=b[3]-b[1], H2=b[5]-b[4], mx=(b[0]+b[2])/2, mz=(b[1]+b[3])/2;
         if(pz.tipo==='deposito'){ addD(T.C(Math.min(W2,D2)/2,Math.min(W2,D2)/2,H2-0.6,16),mat.deposito,mx,b[4]+0.6+(H2-0.6)/2,mz); [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([i,j])=>addD(T.B(0.1,0.6,0.1),mat.antena,mx+i*W2*0.3,b[4]+0.3,mz+j*D2*0.3)); }
         else if(pz.tipo==='antena'){ addD(T.C(0.06,0.1,H2,6),mat.antena,mx,b[4]+H2/2,mz); const pl=addD(new THREE.SphereGeometry(0.5,10,6,0,Math.PI*2,0,Math.PI/2),S(0x8a8e92,0.4,0.6),mx,b[4]+H2*0.7,mz); pl.rotation.x=Math.PI/2.4; addD(new THREE.SphereGeometry(0.09,6,4),bm(0xff3040),mx,b[5]+0.05,mz); }
         else { addD(T.B(W2,H2,D2),mat[pz.tipo]||mat.caseta,mx,b[4]+H2/2,mz); if(pz.tipo==='chimenea') addD(T.B(W2+0.15,0.12,D2+0.15),mat.antena,mx,b[5]+0.06,mz);
           if(pz.tipo==='caseta'){ const ex=cx+v.entrada.x, ez=cz+v.entrada.z, lmp=new THREE.PointLight(0xffb070,1.4,16,1.6); lmp.position.set(ex,y+2.3,ez); dyn.add(lmp); const fa=addD(new THREE.SphereGeometry(0.12,8,6),bm(0xffc080),ex,y+2.3,ez); if(DET) DET.pieza('farol.'+(v.id||cx.toFixed(0)),fa,{tipo:'luz',golpes:[1,1],luces:[lmp]}); } }
-        pon(b,pz.solidez||'solida',pz.nombre); obs.push(b); });
+        pon(b,pz.solidez||'solida',pz.nombre); if(pz.material) out.piezas.push({id:pz.id,caja:b,material:pz.material,espesor_cm:pz.espesor_cm,resto:pz.resto}); obs.push(b); });
       const cajasZ=SC.espacio.marcarCajas(boxes,piezas,'solida'); out.cajas.push(...cajasZ);
       const L=new V3(cx+v.cable.x,y,cz+v.cable.z); L.cen=new V3(cx,y,cz);
       { const d=L.clone().sub(L.cen); d.y=0; d.normalize(); const q=L.clone(); while(q.x>x0&&q.x<x1&&q.z>z0&&q.z<z1) q.addScaledVector(d,0.5); q.addScaledVector(d,1.2); q.y-=10; L.low=q; }
       const zona={id:v.id,nombre:v.nombre,lado:v.lado,x0,z0,x1,z1,y,obs,cable:L,entrada:{x:cx+v.entrada.x,z:cz+v.entrada.z}}; ZON.push(zona);
       out.puestos.push(...SC.espacio.generarPuestos(cajasZ,{x:0,y:YR,z:0},{y,zona:[x0+0.6,z0+0.6,x1-0.6,z1-0.6],libre:libreV}));
       if(v.lado>0) e=L; else w=L; });
-    tender(e,w); return out; }
+    out.mallas=dyn.children.slice(n0).filter(m=>m.isMesh); tender(e,w); return out; }
   function tirador(api,z,i){ const k=++nT, g=soldier(z.entrada.x+(i%2?0.8:-0.8),z.y,z.entrada.z); glb(g); g.rotation.y=Math.atan2(z.entrada.x,z.entrada.z);
     const s={g,st:'adv',vec:true,cd:0,v:1}; SOL.push(s); s.c=api.anadir({id:'t'+k,nombre:'Tirador '+k,corto:'T'+k,ficha:FT.f,perfil:FT.p,bando:'enemigo',obj:g}); return s.c; }
   const FT={}; // ficha y perfil del tirador (los pone iniciarTurnos)

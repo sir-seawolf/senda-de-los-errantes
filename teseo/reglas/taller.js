@@ -1,7 +1,7 @@
 /* taller.js — reparar, desmontar y (como propuesta) daño estructural y caídas. Solo cuentas: no guarda, no dibuja y no tira dados por su cuenta.
  * Mismo formato que reglas.js y catalogoEquipo.js: <script src="taller.js"> deja window.SENDA_TALLER; en Node, require()/import.
  * CANON        = escrito en el manual. Cada entrada dice dónde.
- * DECIDIDO     = decisión del autor del 28/12/2026, pendiente de pasar al manual.
+ * DECIDIDO     = decisión del autor del 28/12/2026; ya está en el manual (CAP04d §2 y CAP05b §9).
  * EXPERIMENTAL = propuesta para estudiar. Ninguna partida la usa: hace falta que quien llame la pida por su nombre (T.EXPERIMENTAL.…). */
 (function (raiz, fabrica) {
   if (typeof module === 'object' && module.exports) module.exports = fabrica(); else raiz.SENDA_TALLER = fabrica();
@@ -16,21 +16,28 @@
     PIFIA_COSTE: 1.25,                                                    // CAP05b §9: piezas dañadas, +25 % de coste
     LUGAR: { portatil: { mod: -10, soloSimples: true }, campana: { mod: 0 }, gremio: { mod: 10, modMax: 20, alquilerDia: 500 } }, // CAP04d §3
     CHATARRA: [[3, 'inservible'], [6, 'basico'], [8, 'funcional'], [10, 'raro']],  // CAP04d §2, 1d10
-    EMERGENCIA: { habilidad: 'tecnica_nave', dado: '1d6', donde: 'una zona de la nave, en combate' },   // CAP05: no usa horas ni coste
+    EMERGENCIA: { habilidad: 'mecanica', dado: '1d6', donde: 'una zona de la nave, en combate' },   // CAP05: no usa horas ni coste
     /* Trabajos con fila propia en CAP04d §7: mandan sobre la cuenta por PDE. requisito: valor mínimo de la habilidad */
     TRABAJOS: {
       arma_rota: { nombre: 'Reparar arma rota', requisito: 40, piezas: 'basico', precio: 50, horas: 1 },
       mira: { nombre: 'Añadir mira telescópica', requisito: 50, piezas: 'basico', precio: 100, horas: 4 },
-      arma_dano: { nombre: 'Aumentar daño de arma (+1)', requisito: 55, piezas: 'funcional', precio: 150, horas: 24 }, // §5 dice 50; el autor fija 55 (28/12/2026)
-      blindaje_nave: { nombre: 'Mejorar blindaje de nave (+1)', requisito: 70, piezas: 'raro', precio: 1500, horas: 168 } } };
+      arma_dano: { nombre: 'Aumentar daño de arma (+1)', requisito: 55, piezas: 'funcional', precio: 150, horas: 8 }, // «1 día» = una jornada de 8 h. §5 decía 50; el autor fija 55 (28/12/2026)
+      blindaje_nave: { nombre: 'Mejorar blindaje de nave (+1)', requisito: 70, piezas: 'raro', precio: 1500, horas: 40 } }, // «1 semana» = un turno de trabajo, no 168 h de reloj
+    ESTADO_VEHICULO: [[0.25, 'chatarra'], [0.5, 'deteriorado'], [0.75, 'danado'], [1, 'funcional']],   // CAP05b §9: tramos de PDE restante
+    /* Lo que COBRA un personaje al vender, en % del precio nuevo. general: CAP04d §5; vehiculo: CAP05b §11; implante: CAP04e (mismos números que vehículo) */
+    VENTA: { general: { tienda: [30, 40], perista: [40, 60], tecnostealer: [50, 70], danado: [-20, -10], impecable: 10 },
+      vehiculo: { directa: { funcional: [40, 50], danado: [15, 25] }, negro: 1.1, chatarrero: [10, 15] } },
+    TURNO: { semanas: 1, actividades: 1 },                                // CAP04d §2: una actividad principal por personaje y semana. Reparar («construir o mejorar») y colocar lo reparado son dos
+    ACROBACIAS_25: 0.5 };                                                 // Anexo de Méritos: «Caída Controlada: reduce daño por caída a la mitad»
 
   var DECIDIDO = {
     /* 50 materiales + 40 mano de obra + 10 margen. Es lo mismo que «60 % piezas + 40 % mano de obra» de CAP05b §9 (el margen va en las piezas) y que «mitad de coste si lo reparan los personajes» */
-    REPARTO: { materiales: 0.5, manoObra: 0.4, margen: 0.1 }, VELOCIDAD_POR_EXITO: 0.1 };
+    REPARTO: { materiales: 0.5, manoObra: 0.4, margen: 0.1 }, VELOCIDAD_POR_EXITO: 0.1,
+    HORAS_SEMANA: 40 };                                                   // trabajo efectivo por semana de interludio
 
   /* Quién repara qué (anexo de Méritos y Habilidades). La primera que tenga la ficha; si ninguna, la base de Tecnológicas */
   var HABILIDAD = { arma: ['armeria', 'mecanica'], armadura: ['artesania', 'mecanica'], servoarmadura: ['ciber_tecnologia'], implante: ['ciber_tecnologia', 'medicina'], droide: ['mecanica', 'ciber_tecnologia'],
-    mecanismo: ['mecanica'], vehiculo: ['mecanica'], circuito: ['electronica'], programa: ['programacion'], nave_combate: ['tecnica_nave'], objeto: ['artesania', 'mecanica'] };
+    mecanismo: ['mecanica'], vehiculo: ['mecanica'], circuito: ['electronica'], programa: ['programacion'], nave_combate: ['mecanica'], objeto: ['artesania', 'mecanica'] };
   function habilidadPara(tipo, habilidades) {
     var L = HABILIDAD[tipo]; if (!L) throw new RangeError('tipo de trabajo desconocido: ' + tipo); var h = habilidades || {};
     var k = L.filter(function (n) { return Number.isFinite(h[n]); }).sort(function (a, b) { return h[b] - h[a]; })[0];
@@ -76,6 +83,12 @@
     return { ok: true, hecho: hecho, adicionales: extra, minutos: min }; }
   function comprobar(e) { if (e.fase !== 'reparado') return false; e.fase = 'comprobado'; e.piezas.forEach(function (p) { p.usada = e.id; }); anotar(e, { que: 'comprobado' }); return true; }
 
+  /** Trabajo largo por semanas de interludio. La obra es un dato simple que se guarda: lo hecho no se pierde aunque se deje a medias. */
+  function obra(min) { return { minutos: arriba(num(min, 'minutos')), hechos: 0, semanas: 0 }; }
+  /** Dedica una semana (o las horas que se digan, nunca más de 40 por persona). Devuelve los minutos que sobran de esa semana. */
+  function semana(ob, horas) { var tiene = lim(horas == null ? DECIDIDO.HORAS_SEMANA : num(horas, 'horas'), 0, DECIDIDO.HORAS_SEMANA) * 60, gasta = Math.min(tiene, ob.minutos - ob.hechos); if (gasta > 0) { ob.hechos += gasta; ob.semanas++; } return tiene - gasta; }
+  function estadoVehiculo(pde, total) { var k = pde / total; if (!(k > 0)) return 'destruido'; return CANON.ESTADO_VEHICULO.filter(function (e) { return k <= e[0] + 1e-9; })[0][1]; }
+
   // ---------- PROPUESTAS ----------
   var X = {
     AVISO: 'Propuesta experimental sin validar por el autor: no es una regla del manual.',
@@ -86,9 +99,12 @@
     estado: function (pde, total) { var k = pde / total; return k <= 0 ? 'destruido' : k <= 0.5 ? 'averiado' : k <= 0.75 ? 'dañado' : 'intacto'; },
     EXITOS_POR_ESTADO: { intacto: 0, 'dañado': -1, averiado: -2, destruido: null },
     /* Resistencia del material: lo que hay que restar al daño base de un arma antes de que muerda. pdeM2: PDE por sección de 1 m² */
-    MATERIAL: { vidrio: { resistencia: 0, pde: 2, bld: 0 }, madera: { resistencia: 1, pde: 10, bld: 1 }, chapa: { resistencia: 3, pde: 15, bld: 2 }, metal: { resistencia: 5, pde: 30, bld: 3 }, ladrillo: { resistencia: 5, pde: 30, bld: 3 }, hormigon: { resistencia: 8, pde: 60, bld: 3 } },
+    MATERIAL: { vidrio: { resistencia: 0, pde: 2, bld: 0, cm: 1 }, madera: { resistencia: 1, pde: 10, bld: 1, cm: 4 }, chapa: { resistencia: 3, pde: 15, bld: 2, cm: 0.2 }, metal: { resistencia: 5, pde: 30, bld: 3, cm: 1 }, ladrillo: { resistencia: 5, pde: 30, bld: 3, cm: 12 }, hormigon: { resistencia: 8, pde: 60, bld: 3, cm: 15 } },
+    /** Una sección según material y espesor. La tabla vale para el espesor `cm`. Los PDE crecen con el espesor y el área; la resistencia, con la raíz del espesor (el doble de grueso no para el doble). */
+    seccion: function (o) { var M = X.MATERIAL[o.material]; if (!M) throw new RangeError('material'); var k = lim(num(o.espesor == null ? M.cm : o.espesor, 'espesor') / M.cm, 0.25, 6), a = num(o.area == null ? 1 : o.area, 'área');
+      return { resistencia: Math.round(M.resistencia * Math.sqrt(k)), pde: Math.max(1, Math.round(M.pde * k * a)) }; },
     /** Lo que recibe una sección. El Blindaje de la cobertura ya protege a quien está detrás: aquí no se vuelve a restar. Perforar (Pen ≥ Blindaje de la pieza) deja agujero; no destruye. */
-    impacto: function (o) { var M = X.MATERIAL[o.material]; if (!M) throw new RangeError('material'); var ex = Math.max(0, o.exitos || 0), q = ex * Math.max(0, num(o.dano, 'daño') - M.resistencia), pde = o.pde == null ? M.pde : o.pde, r = Math.max(0, pde - q);
+    impacto: function (o) { var M = X.MATERIAL[o.material]; if (!M) throw new RangeError('material'); var ex = Math.max(0, o.exitos || 0), q = ex * Math.max(0, num(o.dano, 'daño') - (o.resistencia == null ? M.resistencia : o.resistencia)), pde = o.pde == null ? M.pde : o.pde, r = Math.max(0, pde - q);
       return { pierde: Math.min(pde, q), pde: r, perfora: ex > 0 && (o.pen || 0) >= M.bld, estado: X.estado(r, o.total || M.pde), destruida: r === 0 }; },
     /* Caídas */
     CAIDA_TOPE: 20, SUPERFICIE: { blanda: -1, normal: 0, rigida: 0, peligrosa: 1 },
@@ -97,7 +113,13 @@
     caida: function (o) { var a = o.altura, n = X.dadosCaida(a, o.g); if (!n) return { dados: 0, mitad: false }; if (o.amortiguador === 'paracaidas') return { dados: Math.min(1, n), mitad: false };
       if (o.amortiguador === 'shock_leg' && a * (o.g == null ? 1 : o.g) <= 3) return { dados: 0, mitad: false };   // CAP04e: elimina hasta 3 m, mitad en las mayores
       n = Math.max(0, n + (X.SUPERFICIE[o.superficie || 'normal'] || 0) - Math.max(0, o.exitos || 0)); return { dados: n, mitad: n > 0 && (o.amortiguador === 'shock_leg' || o.amortiguador === 'ala') }; },
-    /** Reparto: voluntaria → la mitad a cada pierna, como dos impactos. Accidental → una localización al azar por cada 2d6 (la tabla de CAP03). total: suma de los dados. */
+    /** Dados con daño progresivo (propuesta del autor, 28/12/2026). Tramos que se suman: hasta 10 m, 1d6 cada 2 m o fracción por encima del primero; de 10 a 20, +1d6 por metro iniciado; desde 20, +2d6 por metro iniciado. Sin tope ni muerte automática. */
+    dadosCaidaProgresiva: function (altura, g) { var h = num(altura, 'altura') * num(g == null ? 1 : g, 'gravedad'); return arriba(Math.max(0, Math.min(h, 10) - 1) / 2) + arriba(lim(h - 10, 0, 10)) + 2 * arriba(Math.max(0, h - 20)); },
+    /** Reparto dado a dado: cada d6 cae en su propia zona (al azar, o piernas alternas si es voluntaria) y lo que va a la misma zona cuenta como un solo impacto. Añadir un dado nunca baja el daño de ninguna zona: a más altura, siempre igual o peor. */
+    repartoPorDado: function (dados, o) { var Z = {}; dados.forEach(function (v, i) { var k = o.voluntaria ? 2 - i % 2 : o.localizar(); Z[k] = (Z[k] || 0) + v; }); return Object.keys(Z).map(function (k) { return { d10: +k, dano: Z[k] }; }); },
+    /* Precio AL PÚBLICO según el estado, en % del nuevo. No es lo que cobra quien vende: eso son los canales de CANON.VENTA */
+    PRECIO_PUBLICO: { nuevo: 1, usado: 0.75, reacondicionado: 0.6, chatarra: 0.45, desguace: 0.05 },
+    /** Reparto antiguo: voluntaria → la mitad a cada pierna, como dos impactos. Accidental → una localización al azar por cada 2d6 (la tabla de CAP03). total: suma de los dados. */
     repartoCaida: function (total, o) { if (!total) return []; if (o.voluntaria) { var m = arriba(total / 2); return [{ zona: 'pierna derecha', dano: m }, { zona: 'pierna izquierda', dano: total - m }].filter(function (e) { return e.dano; }); }
       var k = Math.max(1, arriba(o.dados / 2)), L = []; for (var i = 0; i < k; i++) L.push({ d10: o.localizar(), dano: Math.floor(total / k) + (i < total % k ? 1 : 0) }); return L.filter(function (e) { return e.dano; }); },
     /** Piezas que da desmontar un objeto: una tirada de 1d10 por cada 20 % de PDE que le quede (máximo 5, como los cinco componentes de un vehículo). El objeto desaparece. */
@@ -106,5 +128,5 @@
     valorPieza: function (precio) { return Math.floor((precio || 0) * DECIDIDO.REPARTO.materiales * CANON.ORIGEN.chatarra.factor / 10); } };
 
   return { CANON: CANON, DECIDIDO: DECIDIDO, EXPERIMENTAL: X, HABILIDAD: HABILIDAD, habilidadPara: habilidadPara, exitosNecesarios: exitosNecesarios, minutos: minutos, coste: coste, chatarra: chatarra, sirve: sirve,
-    encargo: encargo, diagnosticar: diagnosticar, ponerPieza: ponerPieza, trabajar: trabajar, comprobar: comprobar };
+    encargo: encargo, diagnosticar: diagnosticar, ponerPieza: ponerPieza, trabajar: trabajar, comprobar: comprobar, obra: obra, semana: semana, estadoVehiculo: estadoVehiculo };
 });
