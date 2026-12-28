@@ -33,7 +33,7 @@ body.pelij .card,body.pelij #avP{display:none!important}
   const nombrar=tx=>NOMBRES.reduce((a,[de,a2])=>a.split(de).join(a2),tx);
   const E=()=>window.SENDA_ESCENA||{};
   function tramo(){ return cap&&cap.tramos[i]; }
-  function empezarTramo(){ const tr=tramo(); if(!tr){ terminar(true); return; }
+  function empezarTramo(){ soltar(); ultimo=null; const tr=tramo(); if(!tr){ terminar(true); return; }
     /* el tramo se rueda en otra página (p. ej. el cap. 4 pasa de la casa a las ruinas y a la finca): se sigue allí desde este tramo */
     const op=E().otraPagina&&E().otraPagina(tr); if(op&&capURL){ try{ sessionStorage.setItem('sendaPeli',JSON.stringify({url:capURL,i,comoPeli,n:cap.capitulo})); }catch(e){} callar(); location.href=op+'#cap'+cap.capitulo+'@'+i; return; }
     t=0; txt=null; PL=null; sub.style.opacity=0;
@@ -67,15 +67,37 @@ body.pelij .card,body.pelij #avP{display:none!important}
   function finTramo(saltado){ const tr=tramo(); const A=window.SENDA_AVENTURA; let vale=!saltado;
     if(tr.tipo==='jugable') vale=!comoPeli&&puntos().every(resuelto);
     if(vale&&A) (cap.hitos||[]).forEach(h=>{ if(h.cuando&&h.cuando.alTerminarTramo===tr.id) A.hito(h.id,h.texto); }); i++; empezarTramo(); }
+  /* INTERPRETACIÓN: quién dice cada frase, con qué ánimo y con qué gesto, leído del propio texto («dijo Nadine», «grité», «sonrió»). Si el texto no lo aclara, no se le atribuye a nadie.
+     leer(texto, presentes, antes) → {quien, voz (parte que se dice en alto, 0-1), caras:[[quien,emoción,fuerza]], gestos:[[quien,gesto]]} · presentes: claves de las figuras a la vista. El narrador es el Hacedor. */
+  const LL=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(), YO=/^(?:(?:me|le|les|lo|la|se|nos|os|no|casi)\s+)*[a-zñ]+(?:é|í)(?=[\s,.;:—–]|$)/i, YO2=/^(?:(?:me|le|les|lo|la|se)\s+)*(?:dije|puse|hice|quise|pude|tuve|traje)\b|\bmi (?:propia )?voz\b/i, EL=/^(?:(?:me|le|les|lo|la|se|nos|os|no|casi)\s+)*[a-zñ]+(?:ó|jo|zo|so)(?=[\s,.;:—–]|$)/i;
+  const ANIMO=[[/rabia|furios|furia|escupi|gruñ|ira\b/i,'enfado',0.7],[/sonri|sonre|\bri[óe](?![a-zñáéíóú])|\bre[ií](?![a-zñáéíóú])|risa|brome|divertid/i,'sonrisa',0.75],[/solloz|llor|quebr|triste|suspir|cansad|temblo/i,'tristeza',0.7],[/dolor|mueca|jade/i,'dolor',0.6],[/grit|sobresalt|sorpr|exclam/i,'sorpresa',0.65],[/frunc|adverti|orden[óe]|urgi|tensa?\b|firme/i,'ceno',0.5],[/pregunt|cuestion|dud[óe]/i,'duda',0.4]];
+  const animoDe=s=>{ const a=ANIMO.find(q=>q[0].test(s)); return a&&[a[1],a[2]]; }, NIEGA=/\bneg(?:ó|ué|ando) (?:levemente |lentamente )?con la cabeza/i, ASIENTE=/\basint|\basent/i;
+  function leer(s,P,antes){ s=String(s||''); const r={quien:null,voz:0,caras:[],gestos:[]}, nom=P.map(k=>[k,LL(k.split('_')[0])]).concat(P.includes('becky')?[['becky','beky']]:[]), hay=P.includes('hacedor');
+    const enTexto=t=>{ const q=[]; t.replace(/[A-ZÁÉÍÓÚ][a-záéíóúñ]+/g,(w,i)=>{ const n=nom.find(e=>e[1]===LL(w)); if(n) q.push([n[0],i]); return w; }); return q; };
+    if(/^\s*[—–]/.test(s)){ const tr=s.replace(/^\s*[—–]\s*/,'').split(/\s*[—–]\s*/), dice=tr.filter((_,i)=>i%2===0).join(' '), ac=tr.filter((_,i)=>i%2===1), a=(ac[0]||'').trim(); r.voz=Math.max(0.15,dice.length/Math.max(1,s.length));
+      const suj=enTexto(a.replace(/\b(?:a|de|con|hacia|para) [A-ZÁÉÍÓÚ][a-záéíóúñ]+/g,m=>/\bvoz de/.test(a)&&/^de /.test(m)?m:m.toLowerCase())), otros=P.filter(k=>k!=='hacedor');
+      if(a&&(YO2.test(a)||YO.test(a))) r.quien=hay?'hacedor':null; else if(suj.length) r.quien=suj[0][0]; else if(a&&(EL.test(a)||/^(?:su|la) voz/i.test(a))) r.quien=otros.length===1&&hay?otros[0]:null; else if(!a&&antes&&P.length===2&&P.includes(antes)) r.quien=P.find(k=>k!==antes);
+      if(r.quien){ const m=animoDe(ac.join(' '))||(/^¿/.test(dice)?['duda',0.32]:/^¡/.test(dice)?['sorpresa',0.4]:null); if(m) r.caras.push([r.quien,...m]); if(NIEGA.test(ac.join(' '))||/^No\b/.test(dice)) r.gestos.push([r.quien,'negar']); else if(ASIENTE.test(ac.join(' '))||/^(?:Sí|Claro|Exacto|De acuerdo)(?![a-zñáéíóú])/.test(dice)) r.gestos.push([r.quien,'asentir']); }
+    } else s.split(/(?<=[.!?…])\s+/).forEach(f=>{ /* narración: solo lo que hace alguien en esa misma frase */ const L=enTexto(f); L.forEach(([k,i],n)=>{ const tz=f.slice(i,L[n+1]?L[n+1][1]:i+70).split(/[,;:]/)[0]; if(/\b(?:sonri|ri)ó(?![a-zñáéíóú])/i.test(tz)) r.caras.push([k,'sonrisa',0.7]); else if(/\bfrunció/i.test(tz)) r.caras.push([k,'ceno',0.6]); else if(/\bsuspiró/i.test(tz)) r.caras.push([k,'tristeza',0.35]); if(/\basintió/i.test(tz)) r.gestos.push([k,'asentir']); else if(NIEGA.test(tz)) r.gestos.push([k,'negar']); });
+      if(hay){ if(/^(?:Le )?Sonreí(?![a-zñáéíóú])/.test(f)) r.caras.push(['hacedor','sonrisa',0.7]); if(/^Asentí(?![a-zñáéíóú])/.test(f)) r.gestos.push(['hacedor','asentir']); if(/^Negué con/.test(f)) r.gestos.push(['hacedor','negar']); if(/^Suspiré(?![a-zñáéíóú])/.test(f)) r.caras.push(['hacedor','tristeza',0.35]); } });
+    return r; }
+  let ultimo=null, atentos=[], mira0=[];
+  const figuras=()=>{ const F={}; [window.__C89&&window.__C89.FIGS,E()&&E().FIGS].forEach(S=>S&&Object.entries(S).forEach(([k,g])=>{ if(g&&g.visible&&g.parent&&g.userData.modelo) F[k]=g; })); return F; };
+  const soltar=()=>{ atentos.forEach(clearTimeout); atentos=[]; const C=window.SENDA_ROSTRO, M=window.SENDA_MODELO; mira0.forEach(g=>{ C&&C.escuchar(g,false); M&&M.mirar&&M.mirar(g,null); }); mira0=[]; };
+  function interpretar(x){ soltar(); const C=window.SENDA_ROSTRO, M=window.SENDA_MODELO; if(!C||!x||x.voz==='rotulo'||x.voz==='pantalla') return; const F=figuras(), P=Object.keys(F); if(!P.length) return; const r=leer(nombrar(x.texto),P,ultimo);
+    r.caras.forEach(([k,n,f])=>C.emocion(F[k],n,{fuerza:f,dura:Math.min(6,x.dur*0.8)})); r.gestos.forEach(([k,n])=>C.gesto(F[k],n)); if(!r.voz) return; const q=F[r.quien]; if(!q){ P.forEach(k=>C.callar(F[k])); return; }
+    ultimo=r.quien; P.forEach(k=>k!==r.quien&&C.callar(F[k])); C.hablar(q,{texto:nombrar(x.texto).replace(/^\s*[—–]\s*/,'').split(/\s*[—–]\s*/).filter((_,i)=>i%2===0).join(' '),dura:x.dur*r.voz*0.92}); const c=q.userData.modelo.m.getObjectByName('Head'); if(!c) return;
+    /* quienes están cerca lo miran y escuchan, cada uno cuando se da cuenta */ const cerca=P.filter(k=>k!==r.quien&&F[k].position.distanceTo(q.position)<4.5); cerca.forEach(k=>atentos.push(setTimeout(()=>{ mira0.push(F[k]); M&&M.mirar&&M.mirar(F[k],c,{max:0.9,vel:2+Math.random()*1.6}); C.escuchar(F[k],true); },150+Math.random()*900)));
+    const o=cerca.sort((a,b)=>F[a].position.distanceTo(q.position)-F[b].position.distanceTo(q.position))[0], h=o&&F[o].userData.modelo.m.getObjectByName('Head'); if(h&&M&&M.mirar){ mira0.push(q); M.mirar(q,h,{max:0.8,vel:2.4}); } }
   function frame(now){ raf=requestAnimationFrame(frame); const dt=Math.min(0.1,(now-last)/1000||0); last=now; t+=dt; const tr=tramo(); if(!tr) return;
     try{ E().tick&&E().tick(dt,t,tr); }catch(e){} if(PL&&!jug) moverPlano(dt);
     if(hablando&&txt&&t>=txt.en+txt.dur-0.05){ t-=dt; } /* espera a que termine la frase */
-    const x=(tr.textos||[]).find(q=>t>=q.en&&t<q.en+q.dur)||null; if(x!==txt){ txt=x; window.__peliDialogo=!!(x&&/^\s*[—–"“«]/.test(x.texto||'')); if(x&&!jug) encuadre(x.plano,tr); if(x){ const tx=nombrar(x.texto); sub.textContent=tx; decir(tx); sub.className='sub'+(x.voz==='rotulo'||x.voz==='pantalla'?' rot':''); sub.style.opacity=1; } else sub.style.opacity=0; }
+    const x=(tr.textos||[]).find(q=>t>=q.en&&t<q.en+q.dur)||null; if(x!==txt){ txt=x; try{ interpretar(x); }catch(e){ console.warn('interpretación',e); } window.__peliDialogo=!!(x&&/^\s*[—–"“«]/.test(x.texto||'')); if(x&&!jug) encuadre(x.plano,tr); if(x){ const tx=nombrar(x.texto); sub.textContent=tx; decir(tx); sub.className='sub'+(x.voz==='rotulo'||x.voz==='pantalla'?' rot':''); sub.style.opacity=1; } else sub.style.opacity=0; }
     if(!jug&&t>=(tr.duracionS||10)&&!hablando) finTramo(); }
   // siguiente párrafo: adelanta el texto sin saltarse la escena (si era el último, pasa a la escena siguiente)
   function siguiente(){ const tr=tramo(); if(!tr) return; const L=(tr.textos||[]).filter(q=>q.en>t+0.05).sort((a,b)=>a.en-b.en); callar(); if(L.length){ t=L[0].en; } else if(!jug) finTramo(); }
   sub.addEventListener('click',()=>{ if(cap) siguiente(); });
-  function cerrar(){ PL=null; callar(); cancelAnimationFrame(raf); O.style.display='none'; O.classList.remove('jug'); jug=false; document.body.classList.remove('peli','pelij'); try{ E().salir&&E().salir(); }catch(e){} }
+  function cerrar(){ soltar(); PL=null; callar(); cancelAnimationFrame(raf); O.style.display='none'; O.classList.remove('jug'); jug=false; document.body.classList.remove('peli','pelij'); try{ E().salir&&E().salir(); }catch(e){} }
   function terminar(completo){ const vista=comoPeli||cap&&cap.modo==='pelicula'; comoPeli=false; ELG.style.display='none'; if(completo&&cap&&window.SENDA_AVENTURA){ const ta=cap.tiempoAventura; try{ const V=(SENDA_AVENTURA.estado.vistos=SENDA_AVENTURA.estado.vistos||[]); if(!V.includes(cap.capitulo)) V.push(cap.capitulo); }catch(e){} if(ta&&ta.cantidad&&!vista) SENDA_AVENTURA.tiempo(Math.round(ta.cantidad*({asaltos:0.1,turnos:1,minutos:1,horas:60,dias:1440,semanas:10080}[ta.unidad]??1))); /* el tiempo base va en su unidad (aventura.tiempo suma minutos) */ try{ SENDA_AVENTURA.estado.capitulo=Math.max(SENDA_AVENTURA.estado.capitulo||1,(cap.siguiente&&cap.siguiente.capitulo)||cap.capitulo); SENDA_AVENTURA.guardar(); }catch(e){} }
     const fin=cap; cerrar(); if(completo&&fin){ try{ E().alTerminar&&E().alTerminar(fin); }catch(e){} } if(completo&&cap&&window.SENDA_AVENTURA) SENDA_AVENTURA.aviso('Fin del capítulo '+cap.capitulo+(cap.siguiente?' · sigue en el '+cap.siguiente.capitulo:'')); cap=null; }
   O.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; if(b.dataset.a==='voz'){ VOZ=!VOZ; try{ localStorage.setItem('sendaVoz',VOZ?'1':'0'); }catch(e){} pintarVoz(); if(!VOZ) callar(); else if(txt) decir(nombrar(txt.texto)); return; } if(b.dataset.a==='sig'){ siguiente(); return; } if(b.dataset.a==='saltar'){ if(jug) return; callar(); finTramo(true); } else if(b.dataset.a==='salir') terminar(false); });
@@ -150,5 +172,5 @@ body.pelij .card,body.pelij #avP{display:none!important}
       const c=(window.SENDA_CAPITULOS||[]).find(q=>q.n===+m[1]); if(c){ capURL=c.url; cargar(c.url).then(k=>reproducir(k)).catch(()=>{}); } };
     if(window.SENDA_CARGA&&!SENDA_CARGA.lista()){ addEventListener('senda-cargada',()=>setTimeout(go,3000)); setTimeout(go,45000); } else setTimeout(go,3000); });
   if(document.readyState==='loading') addEventListener('DOMContentLoaded',montar); else montar();
-  window.SENDA_PELICULA={reproducir, cargar, jugar:url=>{ pedido=true; capURL=url; return cargar(url).then(c=>reproducir(c)); }, get activo(){ return !!cap; }, _encuadre:encuadre, get _plano(){ return PL; }};
+  window.SENDA_PELICULA={reproducir, cargar, jugar:url=>{ pedido=true; capURL=url; return cargar(url).then(c=>reproducir(c)); }, get activo(){ return !!cap; }, _encuadre:encuadre, leer, get _plano(){ return PL; }};
 })();

@@ -435,15 +435,16 @@ function colmenaVisita({datos,eye,habitat=null}){
   luz.position.copy(p).addScaledVector(dir,-.15)
   return true
  }
- let pulso=0
- vistas.push(ev=>{if(ev.tipo==='sistema'&&ev.accion==='resuelto')pulso=1.6})
+ let pulso=0,chispa=0
+ vistas.push(ev=>{if(ev.tipo!=='sistema')return;if(ev.accion==='resuelto')pulso=1.6;if(ev.accion==='averia')chispa=6;guardar()})
  function pintarPanel(t){
+  // recién averiado: seis segundos de tartamudeo que se ven desde medio pasillo; luego, el aviso ámbar de siempre
   const e=colmena.estado.sistemas.panel_pasillo.estado,m=piloto.material
   if(e!=='ok'){
-   const on=Math.floor(t*2.2)%2===0
-   m.emissive.setHex(on?0xff8a1c:0x2a1200);luz.color.setHex(0xffa040);luz.intensity=on?.55:0
+   const on=chispa>0?Math.sin(t*47)*Math.sin(t*31+1)>-.1:Math.floor(t*2.2)%2===0
+   m.emissive.setHex(on?0xff8a1c:0x2a1200);luz.color.setHex(0xffa040);luz.intensity=on?(chispa>0?1.3:.55):0;luz.distance=chispa>0?4.5:1.6
   }else{
-   m.emissive.setHex(0x0a1a12)
+   m.emissive.setHex(0x0a1a12);luz.distance=1.6
    luz.color.setHex(0x7fd8ff);luz.intensity=pulso>0?Math.sin(pulso/1.6*Math.PI)*.7:0
   }
  }
@@ -500,7 +501,10 @@ function colmenaVisita({datos,eye,habitat=null}){
  vistas.push(ev=>{if(ev.tipo==='colmena'&&ev.accion==='percibe')pulso=1.6})
  if(SU){
   addEventListener('senda:evento',e=>{const d=e.detail;if(d.tipo!=='suceso'||d.gen||d.id==='averia'||!d.posicion)return
-   const [x,y,z]=d.posicion;colmena.percibir({tipo:d.id,sala:SU.mapa().sector?.(x,y,z)??null,x,z})})
+   const [x,y,z]=d.posicion
+   // Un daño de verdad también avería: un golpe pesado contra el panel, o una explosión en el pasillo. Es estado de la nave, no una regla de juego.
+   const cerca=Math.hypot(x-pp.x,y-pp.y,z-pp.z);if(d.id==='explosion'?cerca<5:/^(impacto|disparo)$/.test(d.id)&&cerca<1){if(colmena.averia('panel_pasillo'))return}
+   colmena.percibir({tipo:d.id,sala:SU.mapa().sector?.(x,y,z)??null,x,z})})
   SU.poblacion({id:'colmena',
    gente:()=>Object.entries(colmena.estado.agentes).filter(([id])=>cuerpos[id]).map(([id,a])=>({id,x:a.x,y:0,z:a.z,ry:cuerpos[id].s.rotation.y+Math.PI,oficio:'maquina',edad:'adulto',solo:['mirar','observar'],atento:a.estado==='trabajando'?.5:1,ref:id})),
    reaccionar:(id,d,s)=>{const a=colmena.estado.agentes[id],amenaza=SU.TIPOS[s.tipo].clase==='amenaza'
@@ -555,11 +559,12 @@ function colmenaVisita({datos,eye,habitat=null}){
  // El jugador en el paso detiene al PD, que espera sin cambiar de tarea.
  const bloqueado=(x,z)=>{const p=eye();return Math.abs(p.y-1.6)<2.6&&Math.hypot(p.x-x,p.z-z)<.45}
  let antes=performance.now(),guardado=0
+ function guardar(){guardado=0;try{localStorage.setItem(CLAVE,JSON.stringify(mundo))}catch(e){}} // al momento cuando cambia un sistema: recargar no lo pierde
  function update(){
   const ahora=performance.now(),dt=Math.min(.1,(ahora-antes)/1000);antes=ahora
   colmena.tick(dt,{bloqueado})
   if(!anclado)anclado=anclar()
-  pulso=Math.max(0,pulso-dt)
+  pulso=Math.max(0,pulso-dt);chispa=Math.max(0,chispa-dt)
   // Luis cargado tarde: si hay avería que no conoce, el encargo espera a su rutina.
   // El encargo espera a que el comedor haya cargado a Luis.
   if(aviso&&habitat?.routine?.encargo(aviso.ir)){pendiente=true;mirar(aviso.ojos);aviso=null}
@@ -572,7 +577,7 @@ function colmenaVisita({datos,eye,habitat=null}){
   }
   pintarPanel(ahora/1000)
   for(const [id,a] of Object.entries(colmena.estado.agentes))pintarAgente(id,a,dt)
-  if((guardado+=dt)>5){guardado=0;try{localStorage.setItem(CLAVE,JSON.stringify(mundo))}catch(e){}}
+  if((guardado+=dt)>5)guardar()
  }
  return {update,colmena,mundo,
   luis,get ojos(){return ojos},get aviso(){return aviso},

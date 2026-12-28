@@ -40,7 +40,7 @@
       if(MN&&MN.grupo.visible){ if(p.desenvaina&&t>=p.desenvaina&&!MN.objeto.userData.catana.revelada) MN.objeto.userData.catana.revelar(); MN.paso(dt); }
       if((p._re+=dt)>1){ p._re=0; Object.entries(p.f||{}).forEach(([k,m])=>{ const g=FIGS[k], d=g&&g.userData.modelo; if(!d||(m.a&&!m._fin&&!(m.tras&&t<D*m.tras))) return; const w=m.an||'Idle_Loop'; if(d.actual!==w||(/[A-Z]/.test(w)&&!d.acc[w])){ d.actual=null; SENDA_MODELO.anim(g,w); } }); }
       Object.entries(p.f||{}).forEach(([k,m])=>{ const g=FIGS[k]; if(!g) return; if(m.mv){ g.position.x=m.de[0]+off[0]; g.position.z=m.de[1]+off[1]; return; } if(!m.a||!window.SENDA_MODELO||!SENDA_MODELO.ruta) return; if(m.tras&&t<D*m.tras) return;
-        if(!m._r) m._r=SENDA_MODELO.ruta(g,[m.de,m.a],{duracion:D*(m.dur||0.65),anim:m.ra||(m.an==='idle'?'walk':'Walk_Loop'),altura:g.userData.alt,y:m.y!=null?(()=>m.y):suelo});
+        if(!m._r) m._r=SENDA_MODELO.ruta(g,[m.de,...(m.por||[]),m.a],{duracion:D*(m.dur||0.65),anim:m.ra||(m.an==='idle'?'walk':'Walk_Loop'),altura:g.userData.alt,y:m.y!=null?(()=>m.y):suelo});
         if(m._r.paso(dt)&&!m._fin){ m._fin=1; an(g,m.an||'Idle_Loop'); } });
       try{ X.tick&&X.tick(p,dt,t,tr,D); }catch(e){} }
     const S={

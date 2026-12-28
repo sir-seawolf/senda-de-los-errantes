@@ -163,6 +163,9 @@ const MAST={x:4,z:-6,top:YR+26};
     [s,-s].forEach(dx=>{ const m=new THREE.Mesh(B(0.06,0.06,w),M.rust); m.position.set(dx,y,0); g.add(m); const d=new THREE.Mesh(B(0.05,0.05,L),M.rust); d.position.set(dx,y+st/2,0); d.rotation.x=sg*an; g.add(d); }); }
   const aw=[]; [h,h-8].forEach(y=>{ const l=new THREE.Mesh(new THREE.SphereGeometry(0.22,8,6),M.lampR); l.position.set(0,y+0.2,0); g.add(l); aw.push(l); }); MAST.lights=aw;
   for(let k=0;k<4;k++){ const a=new THREE.Mesh(C(0.04,0.04,4,5),M.metal); a.position.set((k%2?1:-1)*1.2,h+2,(k<2?1:-1)*1.2); g.add(a); } }
+/* mata de hojas: tiras dobladas por las dos caras (112 triángulos). Sustituye a las bolas de caras planas */
+  const mata=r=>{ const P=[],N=[],U=[],I=[]; for(let i=0;i<14;i++){ const a=i*2.4, e=i<5?0.35:i<10?0.8:1.15, l=r*(1.25-0.03*i), w=r*0.17, ca=Math.cos(a), sa=Math.sin(a), pt=t=>{ const g=e*(0.55+0.75*t); return [Math.sin(g)*l*t,Math.cos(g)*l*t-r*0.45]; }; for(const s of [1,-1]){ const o=P.length/3; [0,0.55,1].forEach((t,k)=>{ const [d,h]=pt(t), q=w*[0.5,1,0.08][k]; for(const m of [1,-1]){ P.push(ca*d-sa*q*m,h,sa*d+ca*q*m); N.push(ca*0.35*s,0.9,sa*0.35*s); U.push(0,0); } }); for(const k of [0,2]) s>0?I.push(o+k,o+k+2,o+k+1,o+k+1,o+k+2,o+k+3):I.push(o+k,o+k+1,o+k+2,o+k+1,o+k+3,o+k+2); } }
+    const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(P,3)); g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3)); g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2)); g.setIndex(I); return g; };
 // ===== la azotea: la caseta de control, la parabólica, el huerto de macetas, la mesa =====
 const CAS={x0:-5,x1:2,z0:-7.6,z1:-2.6};
 { const y=YR, m=M.cont[1]; walk(-11.9,-10.1,12.2,9.35,y); /* azotea entera */
@@ -185,7 +188,7 @@ const CAS={x0:-5,x1:2,z0:-7.6,z1:-2.6};
   const dm=new THREE.Mesh(new THREE.SphereGeometry(2.4,20,10,0,Math.PI*2,0,0.6),S(0xb8b4ac,0.6,0.45,{side:THREE.DoubleSide})); dm.rotation.x=Math.PI; dm.position.y=2.4; dish.add(dm);
   const arm=new THREE.Mesh(C(0.05,0.05,1.2,6),M.metal); arm.position.y=0.4; dish.add(arm); add(C(0.15,0.25,1.0,8),M.metal,-1.5,y+3.1,-5);
   // macetas, mesa con sillas, cuerdas de luces, depósito de agua, ropa tendida
-  SEED=61; for(let i=0;i<14;i++){ const x=-11+rnd()*22, z=rnd()<0.5?8.4+rnd()*0.6:-1+rnd()*2; if(x>-6&&x<3&&z<0) continue; add(C(0.22,0.17,0.35,10),M.pot,x,y+0.18,z); add(new THREE.IcosahedronGeometry(0.28+rnd()*0.2,0),M.leaf,x,y+0.55,z); }
+  SEED=61; for(let i=0;i<14;i++){ const x=-11+rnd()*22, z=rnd()<0.5?8.4+rnd()*0.6:-1+rnd()*2; if(x>-6&&x<3&&z<0) continue; add(C(0.22,0.17,0.35,10),M.pot,x,y+0.18,z); add(mata(0.34+rnd()*0.2),M.leaf,x,y+0.5,z); }
   box(4.2,3.2,6.2,4.4,y+0.72,y+0.78,M.wood); [[4.3,3.3],[6.1,3.3],[4.3,4.3],[6.1,4.3]].forEach(([x,z])=>add(C(0.03,0.03,0.72,5),M.metal,x,y+0.36,z)); solid(4.2,3.2,6.2,4.4,y,y+0.78);
   // sillas con patas y el respaldo detrás de quien se sienta: [x, z, hacia dónde queda el respaldo]; la última, la de Isthar ante su consola
   [[3.6,3.8,-1,0],[6.8,3.8,1,0],[5.2,5.0,0,1],[-2.6,-6.0,0,1]].forEach(([x,z,ax,az])=>{ box(x-0.22,z-0.22,x+0.22,z+0.22,y+0.42,y+0.47,M.wood); [-1,1].forEach(a=>[-1,1].forEach(b=>box(x+a*0.19-0.02,z+b*0.19-0.02,x+a*0.19+0.02,z+b*0.19+0.02,y,y+0.42,M.metal)));
@@ -199,7 +202,7 @@ for(let k=1;k<LV;k++){ const y=k*H; box(-12.2,8.1,SX1,9.4,y-0.08,y,M.grateS); wa
   for(let x=-12;x<=SX1;x+=1.6) add(C(0.03,0.03,1.05,5),M.rail,x,y+0.52,9.36); box(-12.2,9.33,SX1,9.39,y+1.0,y+1.06,M.rail);
   // vida en los balcones: ropa tendida, macetas, aire acondicionado
   SEED=70+k; for(let j=0;j<3;j++){ const x=-11+rnd()*20; box(x,9.2,x+3,9.22,y+2.05,y+2.07,M.dark); for(let q=0;q<4;q++){ const c=add(P(0.45,0.6),M.cloth[(j+q+k)%5],x+0.4+q*0.7,y+1.7,9.21); c.rotation.y=(rnd()-0.5)*0.3; } }
-  for(let j=0;j<3;j++){ const x=-11+rnd()*22; add(C(0.16,0.12,0.28,8),M.pot,x,y+0.14,8.4); add(new THREE.IcosahedronGeometry(0.22,0),M.leaf,x,y+0.42,8.4); } }
+  for(let j=0;j<3;j++){ const x=-11+rnd()*22; add(C(0.16,0.12,0.28,8),M.pot,x,y+0.14,8.4); add(mata(0.26),M.leaf,x,y+0.38,8.4); } }
 walk(12.0,8.0,SX1,9.35,YR); // llegada de la escalera a la azotea
 const TOPF=[]; let TOPW=null; // el último tramo (llega a la azotea): en el asedio se corta por la soldadura preparada (cap. 12)
 for(let k=0;k<LV;k++){ const y=k*H, ym=y+H/2;
@@ -534,7 +537,7 @@ window.SENDA={estetica:()=>({
       cap11_semanas:{taller:1,cams:[[[21,1.8,24.4],[28,1,18]],[[31.6,1.6,23.4],[25.6,0.9,21.4]]],f:{hacedor:{de:[25.4,21.6],ry:R(25.4,21.6,28,18),an:'Fixing_Kneeling'}}},
       cap11_inusual:{taller:1,cams:[[[27.8,1.6,23.6],[24.4,1.0,22.0]],[[27.4,1.2,22.8],[25.2,1.0,21.6]],[[25.6,1.3,20.6],[24,1.0,23.4]]],f:{luis:{de:[24,23.4],ry:R(24,23.4,25.4,21.6),an:'idle'},hacedor:{de:[25.4,21.4],ry:R(25.4,21.4,27,19),an:'Fixing_Kneeling'}}},
       cap11_teseo:{taller:1,vivo:1,jug:[23.8,23.8,R(23.8,23.8,28,18),0],f:{luis:{de:[25.6,22.6],ry:R(25.6,22.6,28,18),an:'idle'}}},
-      cap11_la_alerta:{noche:1,cams:[[[0,Y+1.65,8.4],[2,0,32]],[[-2.6,Y+1.5,6.8],[0.4,Y+1.4,8.2]],[[2.6,Y+1.4,6.4],[-0.8,Y+1.5,8.2]]],f:{luis:{de:[1.6,8.4],y:Y,ry:Math.PI,an:'idle'},miguel_jr:{de:[-1.2,8.6],y:Y,ry:Math.PI,an:'Idle_Loop'},hacedor:{de:[0.2,8.0],y:Y,ry:Math.PI,an:'Idle_Loop'}}},
+      cap11_la_alerta:{noche:1,cams:[[[-1.9,Y+1.9,8.7],[2,0,32]],[[-2.6,Y+1.5,6.8],[0.4,Y+1.4,8.2]],[[2.6,Y+1.4,6.4],[-0.8,Y+1.5,8.2]]],f:{luis:{de:[1.6,8.4],y:Y,ry:Math.PI,an:'idle'},miguel_jr:{de:[-1.2,8.6],y:Y,ry:Math.PI,an:'Idle_Loop'},hacedor:{de:[0.2,8.0],y:Y,ry:Math.PI,an:'Idle_Loop'}}},
       cap11_entonces_peleamos:{noche:1,disparo:0.93,cams:[[[0.4,Y+1.6,4.2],[-0.6,Y+1.3,-0.4]],[[-3.6,Y+1.5,0.4],[0.2,Y+1.5,0.2]],[[2.8,Y+1.5,-1.6],[-0.8,Y+1.5,0.4]]],f:{isthar:{de:[-1.4,-1.0],y:Y,ry:R(-1.4,-1,0,0.8),an:'Idle_Talking_Loop'},nadine:{de:[1.4,-0.6],y:Y,ry:R(1.4,-0.6,0,0.8),an:'Idle_Talking_Loop'},miguel_jr:{de:[-2.2,0.6],y:Y,ry:R(-2.2,0.6,0,0),an:'Idle_Loop'},luis:{de:[0.6,1.4],y:Y,ry:Math.PI*0.9,an:'idle'},hacedor:{de:[0,0.6],y:Y,ry:Math.PI,an:'Idle_Loop'}}}
     };
     SENDA_ESCENA_CAP({ids:/^cap11_/,scene,cam,PRE,suelo:(x,z)=>{ const h=heightAt(x,z,0); return h==null?0:h; },
@@ -584,7 +587,7 @@ window.SENDA={estetica:()=>({
     const PRE={
       cap12_cinco_arriba:{noche:1,teseo:1,cables:1,cams:[[[0.4,Y+1.6,4.2],[-0.6,Y+1.3,-0.4]],[[-3.6,Y+1.5,0.4],[0.2,Y+1.5,0.2]],[[2.8,Y+1.5,-1.6],[-0.8,Y+1.5,0.4]]],f:{isthar:{de:[-1.4,-1.0],y:Y,ry:R(-1.4,-1,0,0.6),an:'Idle_Loop'},nadine:{de:[1.4,-0.6],y:Y,ry:R(1.4,-0.6,0,0.6),an:'Idle_Loop'},miguel_jr:{de:[-2.2,0.6],y:Y,ry:R(-2.2,0.6,0,0),an:'Pistol_Idle_Loop'},luis:{de:[0.6,1.4],y:Y,ry:Math.PI*0.9,an:'idle'},hacedor:{de:[0,0.6],y:Y,ry:Math.PI,an:'Idle_Talking_Loop'}}},
       cap12_quince_minutos:{noche:1,teseo:1,cables:1,cams:[[[3.6,Y+1.7,2.6],[0,Y+1.4,0.4]],[[-3.4,Y+1.6,2.8],[-0.4,Y+1.5,0]],[[0.2,Y+1.5,-2.8],[0,Y+1.5,0.6]]],f:{isthar:{de:[-1.4,-1.0],y:Y,ry:R(-1.4,-1,0,0.6),an:'Idle_Loop'},nadine:{de:[1.4,-0.6],y:Y,ry:R(1.4,-0.6,0,0.6),an:'Idle_Talking_Loop'},miguel_jr:{de:[-2.2,0.6],y:Y,ry:R(-2.2,0.6,0,0),an:'Idle_Talking_Loop'},luis:{de:[0.6,1.4],y:Y,ry:Math.PI*0.9,an:'idle'},hacedor:{de:[0,0.6],y:Y,ry:Math.PI,an:'Idle_Loop'}}},
-      cap12_fosforo:{noche:1,teseo:1,cables:1,flash:0.2,corte:9,cams:[[[0,Y+1.65,8.6],[2,0,30]],[[3,Y+2.2,4],[0,Y+1.4,8.2]]],f:{hacedor:{de:[0.2,8.0],y:Y,ry:0,an:'Idle_Loop'},s1:{de:[-2,22],an:'Hit_Head'},s2:{de:[3,24],an:'Hit_Chest'},s3:{de:[6,21],an:'Hit_Head'},s4:{de:[0.5,26],an:'Hit_Chest'}}},
+      cap12_fosforo:{noche:1,teseo:1,cables:1,flash:0.2,corte:9,cams:[[[-1.9,Y+1.9,8.7],[2,0,30]],[[3,Y+2.2,4],[0,Y+1.4,8.2]]],f:{hacedor:{de:[0.2,8.0],y:Y,ry:0,an:'Idle_Loop'},s1:{de:[-2,22],an:'Hit_Head'},s2:{de:[3,24],an:'Hit_Chest'},s3:{de:[6,21],an:'Hit_Head'},s4:{de:[0.5,26],an:'Hit_Chest'}}},
       cap12_las_tirolinas:{noche:1,teseo:1,cables:1,corte:10,zip:{miguel_jr:['E',0.05,0.4],isthar:['W',0.1,0.45],nadine:['E',0.22,0.55],luis:['W',0.38,0.72]},cams:[[[2,Y+2.2,4.6],[16,Y-1,-2.4]],[[-1,Y+2.4,-1.5],[-16,Y-1,-3.4]]],f:{hacedor:{de:[0,1.4],y:Y,ry:-Math.PI/2,an:'Idle_Loop'},miguel_jr:{de:[11.6,-2.4],y:Y,an:'Idle_Loop'},isthar:{de:[-11.6,-3.4],y:Y,an:'Idle_Loop'},nadine:{de:[11.4,-2.0],y:Y,an:'Idle_Loop'},luis:{de:[-11.4,-3.0],y:Y,an:'idle'}}},
       cap12_el_teseo:{noche:1,teseo:1,cables:1,vivo:0.3,jug:[-1.4,7.2,R(-1.4,7.2,-6.7,4.2),Y]},
       cap12_la_pistola:{noche:1,teseo:1,cables:1,lado:'E',disparos:1,falla:0.55,f:{miguel_jr:{de:[0,0],an:'Pistol_Aim_Neutral'}}},
