@@ -202,14 +202,10 @@
   const mk=(txt,lab,right,bottom,fn)=>{ const b=document.createElement('button'); b.type='button'; b.textContent=txt; b.setAttribute('aria-label',lab); b.style.cssText=`position:fixed;right:${right}px;bottom:${bottom}px;z-index:30;width:58px;height:58px;border-radius:50%;border:2px solid #5fe0ff;background:#10202a;color:#e8f6ff;font:700 22px Inter,sans-serif;cursor:pointer`; b.addEventListener('click',fn); document.body.appendChild(b); return b; };
   if(!TURNOS){ mk('⚔','Vibroespada (F)',16,130,()=>swing()); mk('⚡','Aceleración nerviosa (Q)',84,130,()=>accel());
     addEventListener('keydown',e=>{ if(e.code==='KeyF') swing(); if(e.code==='KeyQ') accel(); }); }
-  // la vibroespada, en mano (la runa de ilusión ya no la disimula)
-  const SW=new THREE.Group(); SW.position.set(0.38,-0.36,-0.62); cam.add(SW); { const bl=new THREE.Mesh(T.B(0.035,0.012,1.0),bm(0x9fefff)); bl.position.z=-0.5; SW.add(bl); const h=new THREE.Mesh(T.C(0.03,0.03,0.24,8),cm(0x3a2a1a)); h.rotation.x=Math.PI/2; h.position.z=0.1; SW.add(h); SW.rotation.set(0.5,0.25,0.3); }
-  // la Uzi del Hacedor (por actuaciones, al cambiar de arma): cajón, cargador y cañón; invisible hasta que la empuñas
-  const UZ=new THREE.Group(); UZ.position.set(0.26,-0.27,-0.5); UZ.visible=false; cam.add(UZ); { const mt=cm(0x1e2024), gr=cm(0x34363a); const a=(g,m,x,y,z)=>{ const o=new THREE.Mesh(g,m); o.position.set(x,y,z); UZ.add(o); return o; };
-    a(T.B(0.07,0.09,0.3),mt,0,0,-0.05); a(T.B(0.05,0.17,0.05),gr,0,-0.11,0.0); a(T.B(0.045,0.13,0.045),mt,0,-0.08,-0.13); a(T.C(0.014,0.014,0.12,8),gr,0,0.015,-0.26).rotation.x=Math.PI/2; a(T.B(0.02,0.03,0.05),gr,0,0.06,-0.12);
-    UZ.userData.boca=a(new THREE.SphereGeometry(0.05,8,6),bm(0xffd27a,{transparent:true,opacity:0,depthWrite:false}),0,0.015,-0.33); UZ.rotation.set(0.06,0.05,0); }
-  let ARMA='cc', AGACH=0, AGY=0, RETRO=0; // arma en mano del jugador · agachado (0/1) y su altura suavizada · retroceso
-  const mano=()=>{ const ver=!gone&&CAMF.k<0.05; SW.visible=ver&&ARMA==='cc'; UZ.visible=ver&&ARMA==='distancia'; };
+  // la vibroespada, en mano (catana.js): parece un bastón de madera hasta el primer golpe, cuando la runa de ilusión se apaga
+  const MANO=SENDA_EN_MANO.crear({cam,modelo:'modelos/hacedor_asedio.glb',arma:'vibroespada'}); // arma y mano: en_mano.js, el mismo en todos los combates
+  let AGACH=0, AGY=0; // agachado (0/1) y su altura suavizada
+  const mano=()=>{ const ver=!gone&&CAMF.k<0.05; MANO.ver(ver); };
   // lluvia (empieza cuando te alcanzan, como en el capítulo)
   const RN=1400, rg=new THREE.BufferGeometry(), ra=new Float32Array(RN*6); for(let i=0;i<RN;i++){ const x=(R()-0.5)*50, y=R()*25, z=(R()-0.5)*50; ra.set([x,y,z,x,y-0.5,z],i*6); } rg.setAttribute('position',new THREE.BufferAttribute(ra,3));
   const rain=new THREE.LineSegments(rg,new THREE.LineBasicMaterial({color:0x9fb4c8,transparent:true,opacity:0.35})); rain.visible=false; rain.frustumCulled=false; dyn.add(rain);
@@ -220,7 +216,7 @@
     const N=[[82.4,0],[98,0.3],[110,0.6],[82.4,1.2],[98,1.5],[116.5,1.8],[110,2.0],[82.4,2.6],[98,2.9],[110,3.2],[98,3.8],[82.4,4.1]]; const t0=AC.currentTime+0.05;
     for(let rep=0;rep<2;rep++) N.forEach(([f,d])=>{ [1,1.5,2].forEach(m=>{ const o=AC.createOscillator(), e=AC.createGain(); o.type='sawtooth'; o.frequency.value=f*m; const t=t0+rep*4.6+d; e.gain.setValueAtTime(0.0001,t); e.gain.exponentialRampToValueAtTime(0.5/m,t+0.02); e.gain.exponentialRampToValueAtTime(0.0001,t+0.28); o.connect(e).connect(ws); o.start(t); o.stop(t+0.32); }); }); }
   // ---------- estado ----------
-  let t=0, hp=100, lastHit=-9, prog=0, slow=0, slowCd=0, swingT=0, swingCd=0, cut=false, cutT=0, done=false, gone=false, lost=false, spawnN=0, nextSpawn=16, firstHit=false, tipQ=false, end=0, tk=-1;
+  let t=0, hp=100, lastHit=-9, prog=0, slow=0, slowCd=0, swingCd=0, cut=false, cutT=0, done=false, gone=false, lost=false, spawnN=0, nextSpawn=16, firstHit=false, tipQ=false, end=0, tk=-1;
   const SOL=[]; const sf=()=>slow>0?0.3:1;
   T.setP({px:1.4,pz:4.2,py:YR,yaw:Math.PI/2,pitch:0});
   const BLK=[[-11.4,1.4,-2.0,7.0],[T.CAS.x0,T.CAS.z0,T.CAS.x1,T.CAS.z1],[1.6,-8.4,6.4,-3.6],[8,-6.5,10.4,-4.1]];
@@ -232,7 +228,7 @@
     if(spawnN===1) say(TURNOS?'Han encontrado la escalera exterior: botas en la rejilla. La soldadura preparada está en el último tramo: ve al rellano y elige «Cortar la escalera» en tu actuación.':'Han encontrado la escalera exterior: botas en la rejilla, cada vez más cerca. La soldadura preparada está en el último tramo; córtala con la vibroespada (E en el rellano de llegada).');
     return SOL[SOL.length-1]; }
   function knock(s,dx,dz){ const L=Math.hypot(dx,dz)||1; s.kx=dx/L*6; s.kz=dz/L*6; s.st='down'; s.t=0; window.SFX&&SFX('hit'); window.SFX&&SFX('clang'); }
-  function swing(){ if(swingCd>0||gone||lost) return; swingCd=0.45; swingT=0.3; const {px,pz,py,yaw}=T.p, fx=-Math.sin(yaw), fz=-Math.cos(yaw);
+  function swing(){ if(swingCd>0||gone||lost) return; swingCd=0.45; MANO.golpe(); const {px,pz,py,yaw}=T.p, fx=-Math.sin(yaw), fz=-Math.cos(yaw);
     SOL.forEach(s=>{ if(!['adv','climb','hook'].includes(s.st)) return; const p=s.g.position, dx=p.x-px, dz=p.z-pz, d=Math.hypot(dx,dz); if(d>2.7||Math.abs(p.y-py)>1.6) return; if((dx*fx+dz*fz)/(d||1)<0.42) return; knock(s,dx,dz); }); }
   function accel(){ if(slowCd>0||gone||lost) return; slow=6; slowCd=18; window.SFX&&SFX('turbo'); say('Los implantes zumban: el mundo se ralentiza. Cada músculo, cada tendón.'); }
   // aliados: tirolinas por los cables
@@ -265,7 +261,7 @@
     const rc=new THREE.Raycaster(new V3(SH.position.x+lx,SH.position.y+12,SH.position.z+lz),new V3(0,-1,0)); rc.camera=cam; /* los carteles (sprites) lo exigen: sin él, el rayo falla y Nadine no aterriza */ const h=rc.intersectObjects(SH.children,true).filter(i=>!(i.object.material&&i.object.material.transparent))[0];
     const y=h?h.point.y-SH.position.y:TECHO; if(o.parent) o.parent.remove(o); SH.add(o); o.position.set(lx,y,lz); o.rotation.set(0,-Math.PI/2,0); o.visible=true;
     ANI(o,'Sword_Idle'); }
-  function takeoff(){ if(gone) return; gone=true; tk=0; T.lock(true); T.act(null); SW.visible=false; window.SFX&&SFX.engine&&SFX.engine(0.9,true); sendaEv('combate','asedio',{fase:'despegue'}); sendaEv('vehiculo','teseo',{estado:'despegue'});
+  function takeoff(){ if(gone) return; gone=true; tk=0; T.lock(true); T.act(null); MANO.ver(false); window.SFX&&SFX.engine&&SFX.engine(0.9,true); sendaEv('combate','asedio',{fase:'despegue'}); sendaEv('vehiculo','teseo',{estado:'despegue'});
     say('El Teseo ruge. Despegáis, y la torre que llamasteis hogar se viene abajo detrás. Y no pilotas tú: pilota Miguel.'); }
   function lose(){ lost=true; T.lock(true); sendaEv('combate','asedio',{fase:'derrota'}); card('Te superan en la azotea','Eran demasiados y la nave aún no estaba lista. Inténtalo otra vez: corta la escalera pronto, ponte a cubierto tras el Teseo y usa la aceleración nerviosa (Q) cuando lleguen varios.',[['Reintentar',()=>location.reload()]]); }
   function card(h,p,btns){ const c=document.createElement('div'); c.className='card'; c.setAttribute('role','dialog'); c.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:50;max-width:min(520px,92vw);padding:20px 22px;font:15px/1.5 Inter,sans-serif';
@@ -315,7 +311,7 @@
     if(rain.visible){ rain.position.set(px,py-8,pz); const a=rg.attributes.position.array; for(let i=0;i<RN;i++){ let y=a[i*6+1]-dt*20; if(y<0) y+=25; a[i*6+1]=y; a[i*6+4]=y-0.5; } rg.attributes.position.needsUpdate=true; }
     if(!TURNOS&&t-lastHit>4&&hp<100&&!lost) hp=Math.min(100,hp+dt*4); hurt.style.opacity=Math.max(0,(+hurt.style.opacity||0)-dt*1.5);
     // la espada: balanceo
-    if(swingT>0){ swingT-=dt; const u=1-swingT/0.3; SW.rotation.set(0.5-Math.sin(u*Math.PI)*1.4,0.25+u*-1.2,0.3); } else SW.rotation.set(0.5,0.25,0.3);
+    MANO.paso(dt); if(!CB) mano();
     // despegue y derrumbe
     if(gone){ tk+=dt; const up=Math.min(1,tk/3); SH.position.set(-6.7-Math.max(0,tk-2)*Math.max(0,tk-2)*1.2,YR+up*up*10+Math.max(0,tk-3)*4,4.2+Math.sin(tk*1.3)*Math.min(1,tk)*1.5); SH.rotation.set(Math.sin(tk*2)*0.06,Math.max(0,tk-2)*0.08,Math.sin(tk*1.7)*0.12);
       if(AL.nadine.visible&&AL.nadine.parent!==SH) AL.nadine.position.set(SH.position.x+0.3,SH.position.y+TECHO,SH.position.z);
@@ -355,7 +351,7 @@
     const E={ THREE, scene, camara:cam, cajas, libre:libreV, sueloEn:sueloV, enfocar(c){ CAMF.enfocar(c); if(c&&c._suelo&&!c.saltar) c._suelo=false; },
       posJugador:()=>{ const q=T.p; return {x:q.px,y:q.py,z:q.pz}; }, colocarJugador:q=>T.setP({px:q.x,pz:q.z}), bloquearJugador:v=>T.lock(v), decir:x=>say(x),
       disparo(a,b,r,tipo){ const pa=c3(a,a.jugador?1.25:1.3), pb=c3(b,(b.ficha.alto||1.75)*0.62); if(CAMF.c===a) CAMF.mira=pb.clone();
-        if(a.jugador&&tipo!=='cc') RETRO=1; if(tipo==='cc'){ if(a.jugador) swingT=0.3; window.SFX&&SFX(r.impacto?'hit':'clang'); if(r.impacto) flash(pb,0xffffff,4,0.2); return; }
+        if(a.jugador&&tipo!=='cc') MANO.disparo(); if(tipo==='cc'){ if(a.jugador) MANO.golpe(); window.SFX&&SFX(r.impacto?'hit':'clang'); if(r.impacto) flash(pb,0xffffff,4,0.2); return; }
         if(!r.impacto&&!r.exito){ pb.x+=(R()-0.5)*2.4; pb.y+=(R()-0.5)*1.2; pb.z+=(R()-0.5)*2.4; const fin=huella(pa,pb,40); if(fin) pb.copy(fin); } // el que falla sigue hasta lo primero sólido
         else if(!r.impacto){ const fin=huella(pa,pb); if(fin) pb.copy(fin); } // parado por la cobertura o la armadura: marca lo que haya en medio
         beam(pa,pb,colorDe(a)); window.SFX&&SFX('laser'); if(r.impacto&&!b.jugador) flash(pb,0xffa060,3,0.25); },
@@ -368,7 +364,7 @@
       cobertura:COBR?(a,b,r,arma,cb)=>{ const c=cb.pieza, A=CB.api.pos(a), q=new V3((c.x0+c.x1)/2,(c.y0+c.y1)/2,(c.z0+c.z1)/2); q.x=Math.min(c.x1,Math.max(c.x0,A.x)); q.z=Math.min(c.z1,Math.max(c.z0,A.z));
         const g=COBR.golpe(c,{exitos:r.exitos+(r.exitosCritico||0),dano:arma.danio,pen:arma.pen||0,punto:q}); if(!g||g.estado===g.antes) return null; if(g.estado==='destruido') window.SFX&&SFX('impact'); const n=(g.nombre||'la cobertura'); return n[0].toUpperCase()+n.slice(1)+({'dañado':' empieza a ceder.',averiado:' está a punto de romperse.',destruido:' se viene abajo: ya no cubre a nadie.'}[g.estado]||''); }:null,
       iluminar(b,t){ beam(c3(b,0.1),c3(t,1.2),0x9fefff,0.7); },
-      arma(c,a){ if(!c.jugador) return; ARMA=a&&a.tipo==='distancia'?'distancia':'cc'; mano(); },
+      arma(c,a){ if(!c.jugador) return; MANO.arma(a?a.id:'puno'); mano(); },
       agachar(c,v){ if(c.jugador) AGACH=v?1:0; else if(c.obj&&c.obj.userData.modelo) ANI(c.obj,poseQuieto(c)); else if(c.obj) c.obj.scale.y=v?0.65:1; },
       curar(c,b){ flash(c3(b,1.1),0x7dff9a,4,0.6); window.SFX&&SFX('turbo'); },
       implante(){ slow=1.5; window.SFX&&SFX('turbo'); } };
@@ -413,7 +409,7 @@
       turnoPropio:async(api,c)=>{ if(c.id!=='nadine'||NADC||api.ronda<RONDA_NADINE||!ZON.length) return false; await cruzaNadine(api,c); return true; },
       accionesEscena:(api,yo)=>{ const q=T.p, l=[], arriba=q.py>YR-0.3, dB=Math.hypot(q.px-CON.x,q.pz-CON.z), sp=OBRA&&OBRA.sitioCerca(q.px,q.pz,99), cerca=arriba&&(dB<2.6||!!(sp&&sp.d<2.2)), ir=sp&&sp.d<dB?{x:sp.x,y:YR+1.7,z:sp.z}:{x:CON.x,y:YR+1.7,z:CON.z};
         l.push({id:'trabajar',lugar:ir,icono:'🔧',corto:'Trabajar en el Teseo',texto:'Trabajar en el Teseo (Mecánica '+yo.ficha.habilidades.mecanica+'%)',nota:cerca?'Los grados de éxito suman progreso. Fallar cuesta tiempo y deja subir a otro soldado.':'Acércate al banco de trabajo o a un panel abierto del Teseo.',disponible:cerca,auto:true,fn:trabajar});
-        if(!cut){ const ce=q.py>YR-0.4&&Math.hypot(q.px-14.4,q.pz-8.4)<2.6; l.push({id:'cortar',lugar:{x:14.4,y:YR+1.4,z:8.4},icono:'✂',corto:'Cortar la escalera',texto:'Cortar la escalera por la soldadura',nota:ce?'La vibroespada corta el último tramo: después solo subirán con ganchos.':'Ve al rellano de la escalera, al este de la azotea.',disponible:ce,fn:async api2=>{ swingT=0.3; cutStair(); await api2.esperar(1.5); }}); }
+        if(!cut){ const ce=q.py>YR-0.4&&Math.hypot(q.px-14.4,q.pz-8.4)<2.6; l.push({id:'cortar',lugar:{x:14.4,y:YR+1.4,z:8.4},icono:'✂',corto:'Cortar la escalera',texto:'Cortar la escalera por la soldadura',nota:ce?'La vibroespada corta el último tramo: después solo subirán con ganchos.':'Ve al rellano de la escalera, al este de la azotea.',disponible:ce,fn:async api2=>{ MANO.golpe(); cutStair(); await api2.esperar(1.5); }}); }
         return l; },
       alObjetivo:async api=>{ prog=100; api.hito('cap12_asedio','El asedio de la torre: terminaste el Teseo'); finale();
         api.combatientes.filter(c=>c.bando==='enemigo'&&c.activo&&!c.muerto).forEach(c=>api.derribar(c)); await api.esperar(4); },
@@ -477,8 +473,8 @@
   // giros amortiguados: nadie se da la vuelta de golpe (apuntar, rodar, encararse); el desplazamiento ya gira solo con SENDA_MODELO.ruta
   const GIRO=new Map(); function girar(G,yaw,vel){ if(G) GIRO.set(G,{y:yaw,v:vel||9}); }
   function giros(dt){ GIRO.forEach((g,G)=>{ let da=g.y-G.rotation.y; da=Math.atan2(Math.sin(da),Math.cos(da)); if(Math.abs(da)<0.005){ G.rotation.y=g.y; GIRO.delete(G); return; } G.rotation.y+=da*(1-Math.exp(-dt*g.v)); }); }
-  function camSigue(dt){ if(gone||!CB){ if(gone) UZ.visible=false; return; }
-    AGY+=(AGACH-AGY)*Math.min(1,dt*8); if(AGY>0.005) cam.position.y-=0.7*AGY; RETRO=Math.max(0,RETRO-dt*6); UZ.position.z=-0.5+RETRO*0.06; UZ.rotation.x=0.06+RETRO*0.25; UZ.userData.boca.material.opacity=RETRO>0.6?1:0; CAMF.tick(dt); mano(); }
+  function camSigue(dt){ if(gone||!CB){ if(gone) MANO.ver(false); return; }
+    AGY+=(AGACH-AGY)*Math.min(1,dt*8); if(AGY>0.005) cam.position.y-=0.7*AGY; CAMF.tick(dt); mano(); }
   function botonCam(){ const b=mk('🎥','Cámara: seguir las actuaciones (C)',16,200,()=>alterna()); b.setAttribute('aria-pressed',String(CAMF.on)); const pinta=()=>{ b.style.opacity=CAMF.on?1:0.45; b.setAttribute('aria-pressed',String(CAMF.on)); b.title=CAMF.on?'La cámara sigue las actuaciones (C para quitarlo)':'Cámara fija en tus ojos (C para seguir las actuaciones)'; }; pinta();
     function alterna(){ CAMF.alternar(); pinta(); }
     addEventListener('keydown',ev=>{ if(ev.code==='KeyC'&&!ev.repeat) alterna(); }); }

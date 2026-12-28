@@ -209,6 +209,7 @@
         const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(out3,3)); if(s.geometry.index) g.setIndex(s.geometry.index); g.computeVertexNormals();
         const mr=s.material.clone(); mr.skinning=false; /* material propio: si una pieza rígida comparte material con la ropa, three r128 dibuja la ropa sin esqueleto y se queda atrás */ const r=new THREE.Mesh(g,mr); r.name=s.name; r.castShadow=s.castShadow; r.frustumCulled=false; N.add(r); N.remove(s); }));
       if(!n) return; nodos.forEach(N=>{ N.position.copy(B.position); N.quaternion.copy(B.quaternion); N.scale.copy(B.scale); }); /* los que siguen se hornearon en el marco del principal */
+      if(nodos[1]) nodos[1].visible=false; /* la hoja no se ve hasta que la escena la pide */
       out.push({A,B,raiz:m,nodos,H,P:B.parent,top:new THREE.Vector3(cx/n,y1,cz/n),L:y1-y0,base:y0,q:new THREE.Quaternion(),p:new THREE.Vector3(),ok:false}); });
     return out.length?out:null; }
   const _Y=new THREE.Vector3(0,1,0), _h=new THREE.Vector3(), _a=new THREE.Vector3(), _o=new THREE.Vector3(), _t=new THREE.Vector3(), _q2=new THREE.Quaternion(), _p2=new THREE.Vector3(), _k=new THREE.Vector3();
@@ -224,8 +225,12 @@
     const pisa=adel>0.08&&adel<X.ad; X.ad=adel; /* el pie izquierdo acaba de llegar al suelo */
     if(!X.aire){ X.p.y+=(y0-X.p.y)*Math.min(1,dt*20); if((X.p.x-hw.x)*_pn.x+(X.p.z-hw.z)*_pn.z<-alcance){ X.aire=0.001; X.a.copy(X.p); } }
     else { X.aire+=dt/0.32; const k=Math.min(1,X.aire), q=k*k*(3-2*k); X.p.lerpVectors(X.a,ideal,q); X.p.y=y0+0.05*Math.min(1,k*3); if(k>=1&&(pisa||X.aire>2.6)) X.aire=0; } return X.p; }
+  /* La catana en la mano (nodo katana_oculta a la vista): el bastón era una ilusión, así que desaparece. La hoja sale por el lado del índice, como la animaron los clips Sword_* */
+  const _mx=new THREE.Matrix4(), _cx=new THREE.Vector3(), _cy=new THREE.Vector3(), _cz=new THREE.Vector3(), _cw=new THREE.Vector3();
+  function catanaEnMano(b,dt){ if(!b.cat){ b.cat=SENDA_CATANA.crear({mano:true}); b.P.add(b.cat); b.cat.visible=false; } if(!b.cat.visible){ b.cat.visible=true; b.B.children.forEach(x=>x.visible=false); b.nodos[1].children.forEach(x=>x.visible=false); b.cat.userData.catana.golpe(); }
+    b.H.getWorldPosition(_h); _cw.copy(_h); palma(b); if(!b.pal) return; b.pal[1].getWorldPosition(_cz); b.pal[2].getWorldPosition(_cx); _cz.sub(_cx).normalize().negate(); /* −Z: del meñique al índice */ b.pal[0].getWorldPosition(_cy); _cy.sub(_cw).negate(); /* el filo, −Y, hacia los nudillos */ _cx.crossVectors(_cy,_cz).normalize(); _cy.crossVectors(_cz,_cx); _mx.makeBasis(_cx,_cy,_cz); b.cat.quaternion.setFromRotationMatrix(_mx).premultiply(b.P.getWorldQuaternion(_q2).invert()); b.cat.position.copy(b.P.worldToLocal(_h)); b.cat.userData.catana.paso(dt); }
   function anclajesPaso(d,dt){ const e=estadoDe(d); d.bst.forEach(b=>{ const R=b.A.estados[e]||b.A.estados.reposo||{modo:'apoyo'}, sc=b.B.scale.y, L=b.L*sc;
-      const N0=b.nodos[0]; if(R.modo==='oculto'){ if(N0.visible){ N0.visible=false; b.oc=true; } return; } if(b.oc){ N0.visible=true; b.oc=false; } /* la visibilidad sigue siendo de la página: solo se devuelve lo que ocultó la regla */
+      const N0=b.nodos[0], K=b.nodos[1]; if(K&&window.SENDA_CATANA){ if(K.visible){ catanaEnMano(b,dt); return; } if(b.cat&&b.cat.visible){ b.cat.visible=false; b.B.children.forEach(x=>x.visible=true); b.ok=false; } } if(R.modo==='oculto'){ if(N0.visible){ N0.visible=false; b.oc=true; } return; } if(b.oc){ N0.visible=true; b.oc=false; } /* la visibilidad sigue siendo de la página: solo se devuelve lo que ocultó la regla */
       if(!N0.visible) return;
       b.H.getWorldPosition(_h); palma(b); b.P.worldToLocal(_h);
       if(R.modo==='dejar'){ _a.fromArray(R.dir).normalize(); _t.fromArray(R.pos).addScaledVector(_a,L); }
