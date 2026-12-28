@@ -98,7 +98,8 @@
     if (!res.exito) { if (res.pifia) out.pifia = efectoPifia(res.tirada, o.tipo); return out; }
     var e = exitosDe(res), loc = o.apuntado && o.apuntado.loc ? o.apuntado.loc : localizacion(res.tirada);
     var bl = typeof o.blindaje === 'number' ? o.blindaje : ((o.blindaje || {})[ZONA[loc]] || 0);
-    var total = bl + (o.cobertura || 0), efectivo = Math.max(0, total - (o.pen || 0));
+    var cbv = typeof o.cobertura === 'function' ? o.cobertura(loc) : o.cobertura || 0; // por un boquete, la protección depende de por dónde pase el disparo
+    var total = bl + cbv, efectivo = Math.max(0, total - (o.pen || 0));
     var cad = (CADENCIA[o.cadencia || 'tiro'] || CADENCIA.tiro).exitos;
     var netos = Math.max(0, e.normales - Math.max(0, o.exitosDefensa || 0)) - efectivo + e.critico + cad;
     var base = (o.danio || 1) + (o.apuntado ? (o.apuntado.bono || 1) : 0);
@@ -139,9 +140,9 @@
     return tmax > 0.002 && tmin < 0.998;
   }
   /** Primera caja que tapa el segmento (ignora las que contienen un extremo). */
-  function tapa(cajas, p, q) {
+  function tapa(cajas, p, q, sabe) {
     var mejor = null;
-    for (var i = 0; i < cajas.length; i++) { var c = cajas[i]; if (c.transparente || dentro(p, c) || dentro(q, c)) continue; if (cortaCaja(p, q, c)) { if (!mejor || (c.solidez || 0) > (mejor.solidez || 0)) mejor = c; } }
+    for (var i = 0; i < cajas.length; i++) { var c = cajas[i]; if (c.transparente || dentro(p, c) || dentro(q, c)) continue; if (cortaCaja(p, q, c)) { if (sabe && c.abre && sabe(c) && c.abre(p, q)) continue; if (!mejor || (c.solidez || 0) > (mejor.solidez || 0)) mejor = c; } }
     return mejor;
   }
   var ALTURAS = [0.86, 0.63, 0.29]; // cabeza, torso y piernas, en fracción de la altura del blanco (1,5 / 1,1 / 0,5 m a 1,75 m)
@@ -150,9 +151,39 @@
    * 0 tapados → ninguna; 1–2 → media (se puede disparar; la cobertura suma Blindaje); 3 → completa (no hay línea de tiro).
    * Solidez: la mayor de las cajas que tapan (parcial 1 · sólida 2 · total 3).
    */
-  function cobertura(cajas, ojo, pies, alto) {
-    var tap = 0, sol = 0, quien = null; alto = alto || 1.75;
-    for (var i = 0; i < 3; i++) { var q = { x: pies.x, y: pies.y + alto * ALTURAS[i], z: pies.z }, c = tapa(cajas, ojo, q); if (c) { tap++; if ((c.solidez || 0) >= sol) { sol = c.solidez || 0; quien = c; } } }
+  /* Boquetes (EXPERIMENTAL, aprobado por Miguel el 28/12/26; solo si la escena da cajas con abre(p, q) o rota). Tres cosas distintas:
+     ver (del ojo a esa parte del cuerpo), disparar (del cañón a esa parte: el arma va junto al ojo, un poco más baja y por delante, y si no cabe delante se recoge)
+     y pasar (eso lo deciden las colisiones: por un boquete no pasa nadie). La localización sale del dado, como siempre: si la línea del cañón a esa parte cabe por la
+     abertura, el material que falta no protege; si toca el borde o la pared, cuenta la solidez de la pieza. No hay ningún modificador nuevo. */
+  var CUERPO = {}; // puntos de cada parte: [altura en fracción de la estatura, a la izquierda en metros], cada 6 cm, y del centro hacia fuera
+  [['cabeza', 0.87, 0.97, -0.07, 0.07], ['pecho', 0.53, 0.82, -0.16, 0.16], ['brazo_d', 0.45, 0.8, -0.28, -0.2], ['brazo_i', 0.45, 0.8, 0.2, 0.28], ['pierna_d', 0.04, 0.5, -0.17, -0.04], ['pierna_i', 0.04, 0.5, 0.04, 0.17]].forEach(function (r) {
+    var L = [], ny = Math.max(2, Math.round((r[2] - r[1]) * 1.75 / 0.06)), nx = Math.max(1, Math.round((r[4] - r[3]) / 0.06)), my = (r[1] + r[2]) / 2, mx = (r[3] + r[4]) / 2;
+    for (var i = 0; i <= ny; i++) for (var j = 0; j <= nx; j++) L.push([r[1] + (r[2] - r[1]) * i / ny, r[3] + (r[4] - r[3]) * j / nx]);
+    CUERPO[r[0]] = L.sort(function (p, q) { return Math.hypot((p[0] - my) * 1.75, p[1] - mx) - Math.hypot((q[0] - my) * 1.75, q[1] - mx); });
+  });
+  var MISMA = { espalda: 'pecho', ojos: 'cabeza', oidos: 'cabeza', mandibula: 'cabeza' };
+  function canon(cajas, ojo, q, sabe) {
+    var dx = q.x - ojo.x, dz = q.z - ojo.z, L = Math.hypot(dx, dz) || 1, b = { x: ojo.x + dx / L * 0.45 - dz / L * 0.03, y: ojo.y - 0.06, z: ojo.z + dz / L * 0.45 + dx / L * 0.03 };
+    for (var i = 0; i < cajas.length; i++) { var c = cajas[i]; if (c.transparente || dentro(ojo, c)) continue; if ((dentro(b, c, 0.02) || cortaCaja(ojo, b, c)) && !(c.abre && sabe(c) && c.abre(ojo, q))) return { x: ojo.x, y: ojo.y - 0.06, z: ojo.z }; }
+    return b;
+  }
+  function porAberturas(cajas, ojo, pies, alto, sabe) {
+    var dx = pies.x - ojo.x, dz = pies.z - ojo.z, L = Math.hypot(dx, dz) || 1, out = { ve: false, abiertas: {}, frena: {} };
+    cajas = cajas.filter(function (c) { return !c.transparente && c.x1 > Math.min(ojo.x, pies.x) - 0.6 && c.x0 < Math.max(ojo.x, pies.x) + 0.6 && c.z1 > Math.min(ojo.z, pies.z) - 0.6 && c.z0 < Math.max(ojo.z, pies.z) + 0.6; });
+    var ult = null, corta = function (c, p, q) { return !dentro(p, c) && !dentro(q, c) && cortaCaja(p, q, c) && !(c.abre && sabe(c) && c.abre(p, q)); };
+    var para = function (p, q) { if (ult && corta(ult, p, q)) return ult; var t = tapa(cajas, p, q, sabe); if (t) ult = t; return t; }; // casi todas las líneas las para la misma pieza: se mira primero
+    Object.keys(CUERPO).forEach(function (loc) { CUERPO[loc].forEach(function (k) { if (out.abiertas[loc]) return;
+      var q = { x: pies.x - dz / L * k[1], y: pies.y + alto * k[0], z: pies.z + dx / L * k[1] }, v = para(ojo, q); if (v) { out.frena[loc] = out.frena[loc] || v; return; }
+      out.ve = true; var b = canon(cajas, ojo, q, sabe), f = para(b, q); if (f) out.frena[loc] = out.frena[loc] || f; else out.abiertas[loc] = { de: b, a: q };
+    }); });
+    return out;
+  }
+  function cobertura(cajas, ojo, pies, alto, sabe) {
+    var tap = 0, sol = 0, quien = null, rota = false; alto = alto || 1.75;
+    for (var i = 0; i < 3; i++) { var q = { x: pies.x, y: pies.y + alto * ALTURAS[i], z: pies.z }, c = tapa(cajas, ojo, q); if (c) { tap++; rota = rota || !!(c.abre || c.rota); if ((c.solidez || 0) >= sol) { sol = c.solidez || 0; quien = c; } } }
+    if (sabe && rota) { var ab = porAberturas(cajas, ojo, pies, alto, sabe), L = Object.keys(ab.abiertas);
+      if (L.length) return { tapados: tap, visibilidad: 'media', lineaDeTiro: true, solidez: sol, blindaje: sol, pieza: quien, abertura: ab, abiertas: L, blindajeEn: function (loc) { var k = MISMA[loc] || loc; return ab.abiertas[k] ? 0 : ab.frena[k] ? ab.frena[k].solidez || 0 : sol; }, frenaEn: function (loc) { return ab.frena[MISMA[loc] || loc] || quien; }, nombre: 'por un hueco de ' + (quien && quien.nombre || 'la cobertura') + '; a la vista: ' + L.map(function (k) { return NOMBRE_LOC[k]; }).join(', ') };
+      if (tap === 3 && ab.ve) return { tapados: 3, visibilidad: 'completa', lineaDeTiro: false, solidez: sol, blindaje: 0, pieza: quien, soloVer: true, nombre: 'lo ves, pero el arma no llega' }; }
     var vis = tap === 0 ? 'ninguna' : tap === 3 ? 'completa' : 'media';
     return { tapados: tap, visibilidad: vis, lineaDeTiro: vis !== 'completa', solidez: sol, blindaje: vis === 'media' ? sol : 0, pieza: quien, nombre: vis === 'media' ? NOMBRE_COB[sol] + (quien && quien.nombre ? ' (' + quien.nombre + ')' : '') : vis === 'completa' ? 'a cubierto del todo' : 'sin cobertura' };
   }
@@ -320,7 +351,11 @@
     function pos(c) { if (c.jugador && c.local && E.posJugador) { var p = E.posJugador(); return { x: p.x, y: p.y, z: p.z }; } var o = c.obj && c.obj.position; return o ? { x: o.x, y: o.y + (c.ficha.desfaseY || 0), z: o.z } : { x: 0, y: 0, z: 0 }; }
     function altoDe(c) { return (c.ficha.alto || 1.75) * (c.agachado ? AGACHADO.alto : 1); }
     function ojo(c) { var p = pos(c); p.y += altoDe(c) * 0.86; return p; }
-    function cob(a, b) { return cobertura(cajas, ojo(a), pos(b), altoDe(b)); }
+    /* Un boquete solo sirve a quien lo conoce: el jugador lo ve en pantalla; los demás, si lo han tenido a la vista o lo han abierto ellos */
+    function sabeDe(c) { return c.jugador && c.local ? function () { return true; } : function (k) { return !k.abre || !!(c.huecos && c.huecos[k.hueco && k.hueco.id]); }; }
+    function percibeHuecos(c) { if (c.jugador && c.local) return; var o = null, vistos = {}; cajas.forEach(function (k) { var h = k.hueco; if (!k.abre || !h || vistos[h.id] || (c.huecos && c.huecos[h.id])) return; vistos[h.id] = 1; o = o || ojo(c); var d = Math.hypot(h.x - o.x, h.y - o.y, h.z - o.z); if (d > 40) return;
+      var f = Math.max(0, 1 - 0.15 / Math.max(0.15, d)), q = { x: o.x + (h.x - o.x) * f, y: o.y + (h.y - o.y) * f, z: o.z + (h.z - o.z) * f }; if (d < 0.3 || !tapa(cajas, o, q)) { (c.huecos = c.huecos || {})[h.id] = true; emitir('hueco', { id: c.id, hueco: h.id }); } }); }
+    function cob(a, b) { return cobertura(cajas, ojo(a), pos(b), altoDe(b), cajas.some(function (k) { return k.abre || k.rota; }) ? sabeDe(a) : null); }
     // Piezas que quedan en un caído (el botín sale de su ficha la primera vez que alguien lo mira).
     function restoRegistro(b) { if (!b.registro) b.registro = EQ() ? EQ().botinDe(fichaBotin(b)).map(function (p, i) { p.idx = i; p.fallos = []; return p; }) : []; return b.registro; }
     // Una tirada de Alerta como mucho; cada pieza se compara con su modificador (planRegistro / resolverRegistro, como en el QS).
@@ -392,7 +427,8 @@
       if (o.apuntado) { var tc = (at.ficha.habilidades || {}).distancia_media >= 75 && arma.habilidad === 'distancia_media'; apunt = { loc: o.apuntado, bono: tc ? 2 : 1 }; }
       var def = 0, defTxt = '';
       if (tipo === 'cc' && bl.esquivaTotal) { var te = Rg.tirar({ habilidad: bl.ficha.esquivar || 0, herida: herida(bl), rng: rng }); defTxt = bl.corto + ' esquiva: ' + te.tiradaTexto + (te.exito ? ' ✓' : ' ✗'); if (te.exito) def = 99; }
-      bl.ultimoAtacante = at; var r = resolverAtaque({ habilidad: habilidadArma(at, arma), situacionales: sit, herida: herida(at), rng: rng, tipo: tipo, danio: arma.danio, pen: arma.pen || 0, blindaje: bl.ficha.blindaje || 0, cobertura: cb.blindaje || 0, cadencia: modo || 'tiro', apuntado: apunt, exitosDefensa: def, tirada: o.tirada });
+      bl.ultimoAtacante = at; var r = resolverAtaque({ habilidad: habilidadArma(at, arma), situacionales: sit, herida: herida(at), rng: rng, tipo: tipo, danio: arma.danio, pen: arma.pen || 0, blindaje: bl.ficha.blindaje || 0, cobertura: cb.blindajeEn || cb.blindaje || 0, cadencia: modo || 'tiro', apuntado: apunt, exitosDefensa: def, tirada: o.tirada });
+      if (cb.abertura && r.localizacion) { var kl = MISMA[r.localizacion] || r.localizacion, tr = cb.abertura.abiertas[kl]; r.porHueco = !!tr; if (tr) r.trayecto = tr; cb = { blindaje: cb.blindajeEn(kl), pieza: tr ? null : cb.frenaEn(kl), nombre: tr ? 'pasa por el hueco' : 'da en ' + ((cb.frenaEn(kl) || {}).nombre || 'la cobertura') + ', no en el hueco' }; }
       if (cad) { arma.balas -= cad.balas; at.municionGastada += cad.balas; }
       var pa = pos(at), pb = pos(bl);
       if (E.anim && !at.jugador) { E.anim(at, tipo === 'cc' ? 'guardia' : 'apuntar', { blanco: bl }); await esperar(0.3); }
@@ -410,7 +446,7 @@
       var golpe = null;
       if (r.impacto) {
         golpe = aplicarDanio(bl.pv, r.danio, r.localizacion, { suelo: bl.canon && op.canon && op.canon.suelo !== false });
-        txt += ' · ' + r.netos + ' netos × ' + r.danioBase + ' = ' + r.danio + ' en ' + NOMBRE_LOC[r.localizacion] + ' → ' + textoPV(bl.pv);
+        if (r.porHueco) txt += ' · por el hueco'; txt += ' · ' + r.netos + ' netos × ' + r.danioBase + ' = ' + r.danio + ' en ' + NOMBRE_LOC[r.localizacion] + ' → ' + textoPV(bl.pv);
         if (golpe.inutiliza && !golpe.muerto) txt += ' (desborda: miembro inutilizado)';
         if (E.herido) E.herido(bl, r, golpe);
       }
@@ -459,7 +495,7 @@
     async function turnoIA(c) {
       var st = { principal: true, menor: true, mov: c.fijo ? 0 : (c.ficha.movimiento || 15) };
       for (var paso = 0; paso < 5 && !fin; paso++) {
-        var riv = rivales(c), me = pos(c), jug = todos.find(function (o) { return o.jugador; });
+        percibeHuecos(c); var riv = rivales(c), me = pos(c), jug = todos.find(function (o) { return o.jugador; });
         var enem = riv.map(function (r) { var pr = pos(r), am = null, md = 1e9; vivos(c.bando).forEach(function (al) { var dd = d2(pos(al), pr); if (dd < md) { md = dd; am = al.id; } }); return { c: r, dist: d2(me, pr), cob: cob(c, r), amenazaA: am, distJugador: jug ? d2(pos(jug), pr) : 0 }; });
         var pu = puestosPara(c, st.mov);
         var amz = c.ultimoAtacante && !c.ultimoAtacante.muerto && c.ultimoAtacante.activo ? pos(c.ultimoAtacante) : (enem.slice().sort(function (a, b) { return a.dist - b.dist; })[0] || {}).c ? pos(enem.slice().sort(function (a, b) { return a.dist - b.dist; })[0].c) : null;
@@ -999,7 +1035,7 @@
   return {
     VERSION: VERSION, usarReglas: usarReglas,
     nucleo: { huidaDiagonal: huidaDiagonal, LOCALIZACIONES: LOCALIZACIONES, ZONA: ZONA, NOMBRE_LOC: NOMBRE_LOC, CADENCIA: CADENCIA, COBERTURA: COBERTURA, localizacion: localizacion, crearPV: crearPV, nivelPV: nivelPV, restoPV: restoPV, textoPV: textoPV, aplicarDanio: aplicarDanio, curar: curar, exitosDe: exitosDe, efectoPifia: efectoPifia, resolverAtaque: resolverAtaque, exitosNecesarios: exitosNecesarios, ordenar: ordenar, evasivo: evasivo, decidir: decidir, perfilCompleto: perfilCompleto, combatiente: combatiente },
-    espacio: { caja: caja, cortaCaja: cortaCaja, tapa: tapa, cobertura: cobertura, marcarCajas: marcarCajas, generarPuestos: generarPuestos },
+    espacio: { caja: caja, cortaCaja: cortaCaja, tapa: tapa, cobertura: cobertura, canon: canon, marcarCajas: marcarCajas, generarPuestos: generarPuestos },
     escena: { CLIP: CLIP, animador: animador, camara: camaraSigue },
     iniciar: iniciar
   };

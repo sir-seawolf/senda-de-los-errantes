@@ -261,9 +261,9 @@
     const rc=new THREE.Raycaster(new V3(SH.position.x+lx,SH.position.y+12,SH.position.z+lz),new V3(0,-1,0)); rc.camera=cam; /* los carteles (sprites) lo exigen: sin él, el rayo falla y Nadine no aterriza */ const h=rc.intersectObjects(SH.children,true).filter(i=>!(i.object.material&&i.object.material.transparent))[0];
     const y=h?h.point.y-SH.position.y:TECHO; if(o.parent) o.parent.remove(o); SH.add(o); o.position.set(lx,y,lz); o.rotation.set(0,-Math.PI/2,0); o.visible=true;
     ANI(o,'Sword_Idle'); }
-  function takeoff(){ if(gone) return; gone=true; tk=0; T.lock(true); T.act(null); MANO.ver(false); window.SFX&&SFX.engine&&SFX.engine(0.9,true); sendaEv('combate','asedio',{fase:'despegue'}); sendaEv('vehiculo','teseo',{estado:'despegue'});
+  function takeoff(){ if(gone) return; gone=true; borraDanos(); tk=0; T.lock(true); T.act(null); MANO.ver(false); window.SFX&&SFX.engine&&SFX.engine(0.9,true); sendaEv('combate','asedio',{fase:'despegue'}); sendaEv('vehiculo','teseo',{estado:'despegue'});
     say('El Teseo ruge. Despegáis, y la torre que llamasteis hogar se viene abajo detrás. Y no pilotas tú: pilota Miguel.'); }
-  function lose(){ lost=true; T.lock(true); sendaEv('combate','asedio',{fase:'derrota'}); card('Te superan en la azotea','Eran demasiados y la nave aún no estaba lista. Inténtalo otra vez: corta la escalera pronto, ponte a cubierto tras el Teseo y usa la aceleración nerviosa (Q) cuando lleguen varios.',[['Reintentar',()=>location.reload()]]); }
+  function lose(){ lost=true; borraDanos(); T.lock(true); sendaEv('combate','asedio',{fase:'derrota'}); card('Te superan en la azotea','Eran demasiados y la nave aún no estaba lista. Inténtalo otra vez: corta la escalera pronto, ponte a cubierto tras el Teseo y usa la aceleración nerviosa (Q) cuando lleguen varios.',[['Reintentar',()=>location.reload()]]); }
   function card(h,p,btns){ const c=document.createElement('div'); c.className='card'; c.setAttribute('role','dialog'); c.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:50;max-width:min(520px,92vw);padding:20px 22px;font:15px/1.5 Inter,sans-serif';
     c.innerHTML=`<h2 style="margin:0 0 8px;font:700 22px 'Barlow Condensed',Inter,sans-serif;color:var(--amb)">${h}</h2><p style="margin:0 0 14px">${p}</p>`; const r=document.createElement('div'); r.style.cssText='display:flex;gap:10px;flex-wrap:wrap';
     btns.forEach(([l,f])=>{ const b=document.createElement('button'); b.type='button'; b.textContent=l; b.style.cssText='font:700 15px Inter,sans-serif;min-height:44px;padding:8px 16px;border-radius:8px;border:0;background:var(--amb);color:#1a1205;cursor:pointer'; b.addEventListener('click',f); r.appendChild(b); }); c.appendChild(r); document.body.appendChild(c); r.firstChild.focus(); }
@@ -329,6 +329,9 @@
     if(TURNOS) hud.style.display='none'; else hud.innerHTML=`<span style="color:#7dff9a">TESEO ${Math.floor(prog)}%</span><span>⏱ ${mm}:${String(ss).padStart(2,'0')}</span><span style="color:${hp<40?'#ff6a6a':'#ffd9a0'}">♥ ${Math.max(0,Math.round(hp))}</span><span style="color:#5fe0ff;opacity:${slowCd>0?0.4:1}">⚡${slowCd>0?Math.ceil(slowCd):''}</span>${cut?'':'<span style="color:#ffb648">Escalera intacta</span>'}`;
   });
   // ================= combate por actuaciones (torre.html#asedio) =================
+  /* el deterioro que cambia el combate (paños rotos, boquetes, la ventana) se guarda: si se cierra a medias, al volver sigue igual. Reintentar o acabar el asedio lo deja limpio */
+  const DANOS='senda.danos.torre'; let danT=0; const guardaDanos=()=>{ if(danT||!COBR) return; danT=setTimeout(()=>{ danT=0; try{ if(!gone&&!lost) localStorage.setItem(DANOS,JSON.stringify(COBR.estado())); }catch(e){} },300); }, borraDanos=()=>{ clearTimeout(danT); danT=0; try{ localStorage.removeItem(DANOS); }catch(e){} };
+  if(COBX) addEventListener('senda:cobertura',guardaDanos);
   let COBR=null; const guion=u=>new Promise((r,x)=>{ const s=document.createElement('script'); s.src=u; s.onload=r; s.onerror=()=>x(new Error(u)); document.head.appendChild(s); });
   let CB=null, NADC=null; // NADC: el cable por el que cruzó Nadine
   if(TURNOS) iniciarTurnos();
@@ -340,7 +343,7 @@
     // coberturas: las cajas OB de torre.html (las que llegan a la altura de la azotea) con la solidez marcada a mano
     FT.f=F.soldado_tirador; FT.p=P.tirador; const VEC=montarVecinas(COB.azoteasVecinas);
     const cajas=SC.espacio.marcarCajas(OB.filter(o=>o[5]>YR-6),COB.piezas,COB.solidezPorDefecto).concat(VEC.cajas);
-    if(COBX) try{ await guion('reglas/taller.js'); await guion('coberturas.js'); const Y1=YR+3, pz=COB.piezas.filter(p=>p.material&&p.caja).map(p=>Object.assign({},p)); VEC.piezas.forEach(p=>pz.push(p)); COBR=SENDA_COBERTURAS.crear({THREE,cajas,solidos:[OB].concat(ZON.map(z=>z.obs)),reglas:window.SENDA_TALLER,DET,mallas:T.rompibles().concat(VEC.mallas),piezas:pz,ventanas:[{id:'caseta.ventana',caja:T.CRISTAL.caja}]}); }
+    if(COBX) try{ await guion('reglas/taller.js'); await guion('coberturas.js'); const Y1=YR+3, pz=COB.piezas.filter(p=>p.material&&p.caja).map(p=>Object.assign({},p)); VEC.piezas.forEach(p=>pz.push(p)); COBR=SENDA_COBERTURAS.crear({THREE,cajas,solidos:[OB].concat(ZON.map(z=>z.obs)),reglas:window.SENDA_TALLER,DET,mallas:T.rompibles().concat(VEC.mallas),piezas:pz,ventanas:[{id:'caseta.ventana',caja:T.CRISTAL.caja}]}); try{ const g=JSON.parse(localStorage.getItem(DANOS)||'null'); if(g){ COBR.aplicar(g); if(DET&&(g.v||[]).includes('caseta.ventana')) DET.estado('caseta.ventana','destruido'); } }catch(e){ borraDanos(); } }
       catch(e){ console.warn('coberturas',e); COBR=null; }
     let primerImpacto=false, fallos=0, nS=0, avisoDespegue=false, ajustes=false; const META=15, RONDA_TESEO=6; // meta y ronda mínima: decisión de Miguel (09/12/26)
     const c3=(c,h)=>{ const q=CB.api.pos(c); return new V3(q.x,q.y+h,q.z); };
@@ -352,7 +355,8 @@
       posJugador:()=>{ const q=T.p; return {x:q.px,y:q.py,z:q.pz}; }, colocarJugador:q=>T.setP({px:q.x,pz:q.z}), bloquearJugador:v=>T.lock(v), decir:x=>say(x),
       disparo(a,b,r,tipo){ const pa=c3(a,a.jugador?1.25:1.3), pb=c3(b,(b.ficha.alto||1.75)*0.62); if(CAMF.c===a) CAMF.mira=pb.clone();
         if(a.jugador&&tipo!=='cc') MANO.disparo(); if(tipo==='cc'){ if(a.jugador) MANO.golpe(); window.SFX&&SFX(r.impacto?'hit':'clang'); if(r.impacto) flash(pb,0xffffff,4,0.2); return; }
-        if(!r.impacto&&!r.exito){ pb.x+=(R()-0.5)*2.4; pb.y+=(R()-0.5)*1.2; pb.z+=(R()-0.5)*2.4; const fin=huella(pa,pb,40); if(fin) pb.copy(fin); } // el que falla sigue hasta lo primero sólido
+        if(r.trayecto){ pa.set(r.trayecto.de.x,r.trayecto.de.y,r.trayecto.de.z); pb.set(r.trayecto.a.x,r.trayecto.a.y,r.trayecto.a.z); } /* por el boquete: se ve pasar por él */
+        else if(!r.impacto&&!r.exito){ pb.x+=(R()-0.5)*2.4; pb.y+=(R()-0.5)*1.2; pb.z+=(R()-0.5)*2.4; const fin=huella(pa,pb,40); if(fin) pb.copy(fin); } // el que falla sigue hasta lo primero sólido
         else if(!r.impacto){ const fin=huella(pa,pb); if(fin) pb.copy(fin); } // parado por la cobertura o la armadura: marca lo que haya en medio
         beam(pa,pb,colorDe(a)); window.SFX&&SFX('laser'); if(r.impacto&&!b.jugador) flash(pb,0xffa060,3,0.25); },
       anim:AN.animar, mover:AN.mover,
