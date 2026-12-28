@@ -43,7 +43,7 @@
     return {P:new Float32Array(P),I:new Uint32Array(I)}; }
 
   const ZONAS=new Map(), quien=f=>f?f():window.SENDA_FISICA.quien?window.SENDA_FISICA.quien():window.SENDA&&SENDA.yo?SENDA.yo():null; /* [x,z,suelo] de quien juega; el recorrido con visor pone la cabeza */
-  function zona(id,op){ const vieja=ZONAS.get(id); if(vieja) vieja.cerrar(); const caja=op.caja, clave='senda.fis.'+id, cx=(caja[0]+caja[3])/2, cy=(caja[1]+caja[4])/2, cz=(caja[2]+caja[5])/2, radio=Math.hypot(caja[3]-caja[0],caja[5]-caja[2])/2;
+  function zona(id,op){ const vieja=ZONAS.get(id); if(vieja) vieja.cerrar(); const caja=op.caja, clave=(window.SENDA_CLAVE||String)('senda.fis.'+id), cx=(caja[0]+caja[3])/2, cy=(caja[1]+caja[4])/2, cz=(caja[2]+caja[5])/2, radio=Math.hypot(caja[3]-caja[0],caja[5]-caja[2])/2;
     let w=null, estado=0 /* 0 dormida, 1 cargando, 2 lista */, grav=0, resto=0, fijo=null, jugador=null, mano=null, vivo=true, sucio=false, t=0; const L=[], fuera=new Set(); fuera.escena=op.escena;
     (op.objetos||[]).forEach(alta);
     function alta(o){ if(!o||L.some(i=>i.o===o)) return null; const n=o.name, f=FICHA[n], b=cajaDe(o), s=b.getSize(V()), forma=f?f[0]:'caja', i={o,id:op.nombres&&op.nombres.get&&op.nombres.get(o)||n+(L.filter(k=>k.o.name===n).length||''),n,b,s,forma,masa:f?f[1]:Math.max(0.05,s.x*s.y*s.z*400),mat:MATERIAL[f?f[2]:'madera'],mn:f?f[2]:'madera',texto:NOMBRE[n]||n.replace(/_/g,' '),

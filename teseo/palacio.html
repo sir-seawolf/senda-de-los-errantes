@@ -173,16 +173,19 @@ function fuegos(dt){ if(FWon&&HORA==='noche'&&(fwT-=dt)<0){ fwT=1+rnd()*2.6; fue
 const GENTE=[]; function persona(url,alt,x,z,ry,an,tinte){ const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=ry; scene.add(g); GENTE.push({g,url,alt,an,tinte}); return g; }
 const GALA=[{piel:0xd8b898,ropa:0x14161c,ropa2:0x2a2c34,pelo:0x2a2420,calzado:0x0a0a0a},{piel:0xc8a080,ropa:0x5a1a2a,ropa2:0x3a1420,pelo:0x1a1410,calzado:0x111111},{piel:0xe0c0a8,ropa:0x1e3a4a,ropa2:0xd8d0c0,pelo:0x8a6a40,calzado:0x111111},{piel:0xb89070,ropa:0xd8c8a0,ropa2:0x30343b,pelo:0x101010,calzado:0x222222}];
 const GUARD={uniforme:0x22252b,blindaje:0x30343b,mecanica:0x15171a,correaje:0x9e8055,ojos:{color:0x9fd8ff,emissive:0x5aa0ff}}, FEDG={uniforme:0x1e2a44,blindaje:0x253745,mecanica:0x141a24,correaje:0xc8a050,ojos:{color:0xffd080,emissive:0xffa020}};
+/* apoyos (cuerpo.js): en la barra, y piernas cruzadas en el sofá. Solo en su sitio: quien se aparta por un susto deja de apoyarse */
+addEventListener('load',()=>{ const A=[]; GENTE.forEach(p=>{ const i=p.pob&&p.pob.i; if(i===13||i===14) A.push({g:p.g,x:p.g.position.x,z:p.g.position.z}); if(i===37) A.push({g:p.g,cruza:1}); });
+  setInterval(()=>{ const C=window.SENDA_CUERPO; if(!C) return; A.forEach(a=>{ const en=a.cruza||Math.hypot(a.g.position.x-a.x,a.g.position.z-a.z)<0.12; if(en===a.en) return; if(a.cruza?C.piernas(a.g,'cruzadas'):C.apoyar(a.g,en?{en:'mostrador',alto:1.11,dist:0.36,inc:0.14}:null)) a.en=en; }); },700); });
 const R2=(x,z,tx,tz)=>Math.atan2(-(tx-x),-(tz-z));
 [[3.2,9.2,4,9.9,'civil_hombre_1',1.8,0],[4.8,10.6,4,9.9,'civil_mujer_2',1.66,1],[17.2,9.2,17.9,9.9,'civil_mujer_1',1.64,2],[18.7,10.5,17.9,9.9,'civil_hombre_2',1.76,3],[3.2,18.9,4,19.9,'civil_mujer_1',1.64,1],[17.1,20.5,17.9,19.9,'civil_hombre_1',1.8,2],[8.2,15,9,15.8,'civil_hombre_2',1.76,0],[9,15.8,8.2,15,'civil_mujer_2',1.66,3],[21.4,13.8,22.2,13.2,'civil_hombre_1',1.8,3],[22.2,13.2,21.4,13.8,'civil_mujer_1',1.64,0]]
   .forEach(([x,z,tx,tz,m,h,k],i)=>{ persona('modelos/'+m+'.glb',h,x,z,R2(x,z,tx,tz),k%2?'Idle_Talking_Loop':'Idle_Loop',GALA[k]); GENTE[GENTE.length-1].pob={i,sexo:/mujer/.test(m)?'m':'h'}; });
 /* sentados a las mesas y en el descanso, y el servicio: barra y dos camareros con bandeja. [x, z, hacia x, hacia z, sexo, gesto] */
 [[4,19.9,0],[4,19.9,1],[10.9,9.9,3],[10.9,9.9,4],[17.9,19.9,3]].forEach(([mx,mz,k],j)=>{ const a=k/5*Math.PI*2+0.3, x=mx+Math.cos(a)*1.25, z=mz+Math.sin(a)*1.25; persona(null,0,x,z,R2(x,z,mx,mz),j%2?'Sitting_Idle_Loop':'Sitting_Talking_Loop',null); Object.assign(GENTE[GENTE.length-1],{pob:{i:30+j,sexo:j%2?'m':'h',extra:j>2},sent:true,copa:j!==1}); });
-[[26.05,15.5,25,15.5,'m','Sitting_Talking_Loop'],[26.05,16.5,25,16.3,'h','Sitting_Idle_Loop']].forEach(([x,z,tx,tz,sx,an],j)=>{ persona(null,0,x,z,R2(x,z,tx,tz),an,null); Object.assign(GENTE[GENTE.length-1],{pob:{i:36+j,sexo:sx,extra:true},sent:true,copa:j===1}); });
+[[25.95,15.5,25,15.7,'h','Sitting_Talking_Loop',0.07],[25.95,16.5,25,16.3,'h','Sitting_Idle_Loop',0.07]].forEach(([x,z,tx,tz,sx,an,sy],j)=>{ persona(null,0,x,z,R2(x,z,tx,tz),an,null).position.y=sy; /* sobre el cojín, no dentro. Hombres: el vestido largo no se dobla al sentarse y aquí no hay mantel que lo tape */ Object.assign(GENTE[GENTE.length-1],{pob:{i:36+j,sexo:sx,extra:true},sent:true,copa:j===1}); });
 [[0.62,12.3,3,12.3,'barra','h'],[6.6,12,6.6,17,'sala','h'],[19.95,7.6,19.95,12,'sala','m']].forEach(([x,z,tx,tz,sv,sx],j)=>{ persona(null,0,x,z,R2(x,z,tx,tz),'Idle_Loop',null); Object.assign(GENTE[GENTE.length-1],{pob:{i:40+j,sexo:'h',extra:j===2},serv:sv}); });
 /* más invitados en corros por el salón (entre las filas de mesas, junto a la barra y al ventanal); en dispositivos flojos solo los diez de arriba.
    Cada puesto se viste con poblacion.js (semilla fija): figura, piel, pelo, traje de gala, estatura y complexión distintos */
-[[13,14,13.6,14.6],[14.2,14.2,13.6,14.6],[13.6,15.3,13.6,14.6],[2.3,11.6,1,11.8],[2.5,12.9,1,12.8],[16.4,16.9,16.9,16.5],[17.4,16.2,16.9,16.5],
+[[13,14,13.6,14.6],[14.2,14.2,13.6,14.6],[13.6,15.3,13.6,14.6],[2.18,11.6,1,11.8],[2.14,12.9,1,12.8],[16.4,16.9,16.9,16.5],[17.4,16.2,16.9,16.5],
  [7.9,22.5,8.5,22.9],[9.1,22.6,8.5,22.9],[8.5,23.4,8.5,22.9],[23.8,20.2,24.3,20.7],[24.7,21,24.3,20.7]]
   .forEach(([x,z,tx,tz],j)=>{ persona(null,0,x,z,R2(x,z,tx,tz),null,null); GENTE[GENTE.length-1].pob={i:10+j,extra:true}; });
 [[0.6,7.8,0.6],[XS1-0.8,6.2,-1.2],[XS1-0.8,22.8,-2.4],[1.2,22.4,2.4]].forEach(([x,z,ry])=>persona('modelos/soldado_prueba.glb',1.85,x,z,ry,'Idle_Loop',GUARD));
@@ -344,7 +347,7 @@ window.SENDA_CAPITULOS=window.SENDA_REGISTRO?SENDA_REGISTRO.capitulos:[]; /* cap
     const GUARD={uniforme:0x22252b,blindaje:0x30343b,mecanica:0x15171a,correaje:0x9e8055,ojos:{color:0x9fd8ff,emissive:0x5aa0ff}}, SOLD=['modelos/soldado_prueba.glb',1.85,{tinte:GUARD}];
     let FASE=-1;
     const S=SENDA_ESCENA_CAP({ids:/^cap14_/,scene,cam,PRE,suelo:(x,z)=>(x>=1&&x<=5&&z>=1.2&&z<=5)?H1*(5-z)/3.8:0,
-      figs:{hacedor:['modelos/hacedor_gala.glb',1.87,{cojea:true,ocultar:['katana_oculta']}],nadine:['modelos/nadine.glb',1.724,{ocultar:['arma']}],miguel_jr:['modelos/miguel_jr.glb',1.79],luis:['modelos/robogato.glb',1.15],
+      figs:{hacedor:['modelos/hacedor_gala.glb',1.87,{cojea:true,ocultar:['katana_oculta']}],nadine:['modelos/nadine_gala.glb',1.724,{ocultar:['arma']}],miguel_jr:['modelos/miguel_jr.glb',1.79],luis:['modelos/robogato.glb',1.15],
         guardia:SOLD,guardia2:SOLD,guardia3:SOLD,guardia4:SOLD,prisionero:SENDA_POBLACION.reparto('prisionero'),prisionero2:SENDA_POBLACION.reparto('prisionero2'),prisionero3:SENDA_POBLACION.reparto('prisionero3'),
         resistente:SENDA_POBLACION.reparto('resistente'),resistente2:SENDA_POBLACION.reparto('resistente2')},
       jugar:p=>{ PL.setP({px:p.jug[0],pz:p.jug[1],py:p.jug[3]||0,yaw:p.jug[2],pitch:-0.05}); },

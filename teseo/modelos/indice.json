@@ -178,6 +178,11 @@
       "nota": "Nadine; animaciones idle, walk, sit, Sitting_Talking_Loop, Idle_Talking_Loop; nodos cola, orejas, ojos (ámbar), equipo, arma"
     },
     {
+      "archivo": "nadine_gala.glb",
+      "altura": 1.724,
+      "nota": "Nadine, cap. 14: vestido de fiesta (canon) sin mangas y falda a media pierna; corte y color, propuesta visual; mismas animaciones y nodos, sin equipo ni arma; build_nadine_glb.mjs --traje gala"
+    },
+    {
       "archivo": "totovia.glb",
       "altura": 1.74,
       "nota": "Totovía, anfitrión de la finca (Oasis); animaciones idle, walk, sit, Idle_Talking_Loop; nodo tunica (falda abierta por delante, bordado_bajo, bordado_L, bordado_R, faja, faja_caida, cuello_bordado); materiales recoloreables piel, tunica, bordado, calzas, botas, pelo_blanco, ojos, faja",

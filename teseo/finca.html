@@ -534,7 +534,7 @@ CASA.persona({body:0x4a5a3a,legs:0x2a3020,skin:0xd8b494,hair:0x3a2a1a},{en:'i3',
 { SEED=81; for(let r=0;r<5;r++){ box(29,71+r*2.2,48,71.9+r*2.2,0,0.18,cm(0x4a3424)); for(let x=29.5;x<48;x+=0.8) add(new THREE.ConeGeometry(0.18,0.35,6),cm(0x5a9a3a),x,0.35,71.45+r*2.2); } }
 // claro de aterrizaje: hierba aplastada, marcas de quemado, balizas
 { const m=new THREE.Mesh(new THREE.CircleGeometry(6,32),cm(0x6a6a48)); m.rotation.x=-Math.PI/2; m.position.set(75,0.08,26); grp.add(m);
-  for(let k=0;k<6;k++){ const a=k/6*Math.PI*2; add(C(0.12,0.15,0.5,8),M.metal,75+Math.cos(a)*7,0.25,26+Math.sin(a)*7); add(new THREE.SphereGeometry(0.1,8,6),new THREE.MeshBasicMaterial({color:0xffb648}),75+Math.cos(a)*7,0.55,26+Math.sin(a)*7); } }
+  for(let k=0;k<6;k++){ const a=k/6*Math.PI*2; [add(C(0.12,0.15,0.5,8),M.metal,75+Math.cos(a)*7,0.25,26+Math.sin(a)*7),add(new THREE.SphereGeometry(0.1,8,6),new THREE.MeshBasicMaterial({color:0xffb648}),75+Math.cos(a)*7,0.55,26+Math.sin(a)*7)].forEach(o=>{ if(k===3) o.userData.vivo=true; }); } } /* la del oeste no se funde: en el cap. 14 cae bajo la rampa y se retira */
 // carteles en las sendas
 function sign(x,z,ry,lines){ const t=ctex(256,96,(g,w,h)=>{ g.fillStyle='#6a4a2a'; g.fillRect(0,0,w,h); g.fillStyle='#f0e0c0'; g.font='700 30px "Barlow Condensed",Inter,sans-serif'; g.textAlign='center'; lines.forEach((l,i)=>g.fillText(l,w/2,38+i*34)); });
   add(C(0.07,0.07,2,6),M.wood,x,1,z); add(B(1.4,0.55,0.05),S(0xffffff,0,0.9,{map:t}),x,1.75,z,0,ry,0); obst.push([x-0.2,z-0.2,x+0.2,z+0.2]); }
@@ -1137,7 +1137,8 @@ const CAP5=(()=>{ const G=new THREE.Group(); scene.add(G); const dk=cm(0x2a2218)
       const conHaces=()=>{ const E=window.SENDA_ESTETICA; if(!E||!E.haz) return; FOCOS.forEach(L=>{ const vis=()=>G.visible&&L.intensity>0; E.haz({de:L,a:L.target,r0:0.14,r1:2.4,color:0xffe2b0,op:0.32,vis}); E.halo({en:L,tam:1.6,color:0xfff0d0,op:0.7,vis}); }); }; if(document.readyState==='complete') setTimeout(conHaces,0); else addEventListener('load',conHaces); /* los focos se ven en el aire de la noche */
       // el Teseo que vuelve y aterriza en el claro, y lo que se deja en el suelo
       const TES=SENDA_ESCENA_CAP.teseo(); TES.visible=false; G.add(TES); const TP=new THREE.Vector3(66,0,20.6);
-      const SUELO=[pon(Bx(0.5,0.32,0.3),MS(0x6a4a2a,0,0.9),67.4,0.16,25.2,0,0.4,0),pon(Bx(1.1,0.1,0.14),MS(0x2a2e34,0.7,0.4),68.6,0.05,26.4,0,1.1,0),pon(Bx(0.18,0.08,0.12),MS(0x2a2e34,0.7,0.4),67.8,0.04,26.9,0,0.3,0),pon(Bx(0.14,0.08,0.1),MS(0x2a2e34,0.7,0.4),68.1,0.04,27.2,0,2.1,0)];
+      const SUELO=[pon(Bx(0.42,0.3,0.24),MS(0x4a3c2a,0,0.9),66.3,0.15,27.95,0,0.4,0),pon(Bx(0.36,0.12,0.05),MS(0x3a2e20,0,0.9),66.25,0.14,28.09,0,0.4,0),...[['rifle',65.55,28.3,0.3],['pistola',66.1,28.5,0.4],['subfusil',66.65,28.42,2.1],['pistola',65.95,28.02,-0.7]].map(([n,x,z,r])=>{ const h=new THREE.Group(); h.position.set(x,0.05,z); h.rotation.y=r; G.add(h); const e=pon(Bx(0.06,0.06,n==='rifle'?0.9:0.24),MS(0x2a2e34,0.7,0.4),0,0,0,0,0,0,h); /* tumbada en la hierba: la del catálogo; si no llega, su bulto */
+        if(window.SENDA_PROPS) SENDA_PROPS.poner('armas',n,0,0,0,0,{par:h}).then(c=>{ if(!c) return; c.rotation.z=Math.PI/2; e.visible=false; }); return h; })];
       let ocultos=[]; const BAL=grp.children.filter(o=>Math.abs(o.position.x-68)<0.01&&Math.abs(o.position.z-26)<0.01); /* la baliza del claro que cae al pie de la rampa */
       const dobles=on=>{ if(on){ ocultos=[...((typeof CASA!=='undefined'&&CASA.gente)||[]),...((typeof TALLER!=='undefined'&&TALLER.gente)||[])].filter(p=>p.g&&p.g.visible); ocultos.forEach(p=>p.g.visible=false); if(typeof LUISP!=='undefined'&&LUISP) LUISP.visible=false; }
         else { ocultos.forEach(p=>p.g.visible=true); ocultos=[]; if(typeof LUISP!=='undefined'&&LUISP) LUISP.visible=true; } };
@@ -1147,7 +1148,7 @@ const CAP5=(()=>{ const G=new THREE.Group(); scene.add(G); const dk=cm(0x2a2218)
       const PRE={
         cap14_luces_en_el_claro:{noche:1,corte:9,rampa:0,teseo:'baja',focos:1,cams:[[[58,9,12],[76,1.5,26]],[[55.6,2.2,31.3],[76,2,25]],[[71,6.5,31],[66,1.5,20.6]],[[63.6,3.0,33.2],[76,1.2,25]]],
           f:{fed1:fed(0),fed2:fed(1),fed3:fed(2),fed4:fed(3),oficial:{de:[69.8,26],ry:R(69.8,26,66,21),an:'Idle_FoldArms_Loop'}}},
-        cap14_armas_en_el_suelo:{noche:1,corte:8,rampa:0,teseo:'en',focos:1,suelo:0.4,cams:[[[63.2,1.6,27.6],[68.6,1.3,24.4]],[[71.4,1.6,25.2],[66.8,1.2,23.8]],[[66,1.4,28.8],[67.4,0.4,25.8]],[[64,2.2,31.5],[68.6,1.2,24.4]]],
+        cap14_armas_en_el_suelo:{noche:1,corte:8,rampa:0,teseo:'en',focos:1,suelo:0.4,cams:[[[63.2,1.6,27.6],[68.6,1.3,24.4]],[[69.3,1.9,28.1],[66.8,1.2,23.8]],[[64.7,1.35,29.9],[66.3,0.3,27.6]],[[64,2.2,31.5],[68.6,1.2,24.4]]],
           f:{hacedor:{de:GR[0],ry:R(...GR[0],69.8,26),an:'Idle_Loop'},nadine:{de:GR[1],ry:R(...GR[1],69.8,26),an:'Idle_Loop'},isthar:{de:GR[2],ry:R(...GR[2],69.8,26),an:'Idle_Loop'},luis:{de:GR[3],ry:R(...GR[3],69.8,26),an:'idle'},miguel_jr:{de:GR[4],ry:R(...GR[4],69.8,26),an:'Idle_Loop'},
             oficial:{de:[71.4,26.2],a:[69.8,25.6],tras:0.2,dur:0.08,an:'Idle_Talking_Loop'},fed1:fed(0),fed2:fed(1),fed3:fed(2),fed4:fed(3),fed5:fed(4),fed6:fed(5)}},
         cap14_bajo_custodia:{noche:1,corte:7,rampa:0,teseo:'en',focos:1,suelo:0,cams:[[[62.4,2.5,28.2],[68.4,1.2,23.8]],[[66.8,1.5,26.6],[68.6,1.4,23.6]],[[63.6,1.6,25.6],[67.6,1.4,24.0]],[[64.2,1.5,29.6],[68.4,1.3,23.8]]],
@@ -1159,7 +1160,7 @@ const CAP5=(()=>{ const G=new THREE.Group(); scene.add(G); const dk=cm(0x2a2218)
       };
       const FEDT={uniforme:0x1e2a44,blindaje:0x253745,mecanica:0x141a24,correaje:0xc8a050,ojos:{color:0xffd080,emissive:0xffa020}}, SF=['modelos/soldado_prueba.glb',1.85,{tinte:FEDT}];
       const S=SENDA_ESCENA_CAP({ids:/^cap14_/,scene,cam,PRE,suelo:sueloN,
-        figs:{hacedor:['modelos/hacedor_gala.glb',1.87,{cojea:true,ocultar:['katana_oculta']}],nadine:['modelos/nadine.glb',1.724,{ocultar:['arma']}],isthar:['modelos/isthar.glb',1.67],luis:['modelos/robogato.glb',1.15],miguel_jr:['modelos/miguel_jr.glb',1.79],
+        figs:{hacedor:['modelos/hacedor_gala.glb',1.87,{cojea:true,ocultar:['katana_oculta']}],nadine:['modelos/nadine_gala.glb',1.724,{ocultar:['arma']}],isthar:['modelos/isthar.glb',1.67],luis:['modelos/robogato.glb',1.15],miguel_jr:['modelos/miguel_jr.glb',1.79],
           totovia:['modelos/totovia.glb',1.8,{tinte:{tunica:0x1e2a44,bordado:0xc8a050,calzas:0x18223a,botas:0x111111,faja:0x2a3550}}],oficial:SENDA_POBLACION.reparto('oficial'),fed1:SF,fed2:SF,fed3:SF,fed4:SF,fed5:SF,fed6:SF},
         jugar:p=>{ px=p.jug[0]; pz=p.jug[1]; py=0; yaw=p.jug[2]; pitch=-0.05; },
         otraPagina:tr=>/^cap14_/.test(tr.id)?((tr.lugar&&tr.lugar.recorrido)==='palacio'?'palacio.html':null):undefined,

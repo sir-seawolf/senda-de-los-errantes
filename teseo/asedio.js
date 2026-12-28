@@ -330,7 +330,7 @@
   });
   // ================= combate por actuaciones (torre.html#asedio) =================
   /* el deterioro que cambia el combate (paños rotos, boquetes, la ventana) se guarda: si se cierra a medias, al volver sigue igual. Reintentar o acabar el asedio lo deja limpio */
-  const DANOS='senda.danos.torre'; let danT=0; const guardaDanos=()=>{ if(danT||!COBR) return; danT=setTimeout(()=>{ danT=0; try{ if(!gone&&!lost) localStorage.setItem(DANOS,JSON.stringify(COBR.estado())); }catch(e){} },300); }, borraDanos=()=>{ clearTimeout(danT); danT=0; try{ localStorage.removeItem(DANOS); }catch(e){} };
+  const DANOS=(window.SENDA_CLAVE||String)('senda.danos.torre'); let danT=0; const guardaDanos=()=>{ if(danT||!COBR) return; danT=setTimeout(()=>{ danT=0; try{ if(!gone&&!lost) localStorage.setItem(DANOS,JSON.stringify(COBR.estado())); }catch(e){} },300); }, borraDanos=()=>{ clearTimeout(danT); danT=0; try{ localStorage.removeItem(DANOS); }catch(e){} };
   if(COBX) addEventListener('senda:cobertura',guardaDanos);
   let COBR=null; const guion=u=>new Promise((r,x)=>{ const s=document.createElement('script'); s.src=u; s.onload=r; s.onerror=()=>x(new Error(u)); document.head.appendChild(s); });
   let CB=null, NADC=null; // NADC: el cable por el que cruzó Nadine

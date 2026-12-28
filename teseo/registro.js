@@ -349,6 +349,10 @@
     try{ const L=(await (await fetch('precarga.json')).json())[P]||[]; for(const u of L){ while(document.hidden) await new Promise(r=>setTimeout(r,2000)); if(await caches.match(new URL(u,location.href).href)) continue; const r=await fetch(u,{priority:'low'}); if(r.ok){ await r.arrayBuffer(); n++; } await new Promise(r=>setTimeout(r,150)); } }catch(e){} return n; };
   addEventListener('load',()=>setTimeout(R.precargar,30000));
   window.SENDA_REGISTRO=R;
+  /* lo que le pasa al mundo (daños, objetos movidos o rotos, lo que recuerda la gente, la colmena) se guarda por separado en cada modo: la exploración libre conserva sus claves de siempre;
+     la aventura y cada campaña, las suyas. Se decide al entrar en la página: cambiar de modo a mitad de una visita vale desde la siguiente */
+  const MODO=(()=>{ try{ const c=JSON.parse(sessionStorage.getItem('sendaCampana')||'null'); if(c&&c.campaignId&&!(c.expiresAt&&c.expiresAt<Date.now())) return '@campana.'+c.campaignId; return JSON.parse(localStorage.getItem('sendaPartida')||'{}').modo==='aventura'?'@aventura':''; }catch(e){ return ''; } })();
+  window.SENDA_CLAVE=k=>k+MODO;
   if(!/experimental\.html$|viajes\.html$|acceso\.html$/.test(pag())||location.search||location.hash){ /* un escenario (o el Teseo ya dentro): es lo que retoma «Continuar» */
     const anotar=()=>{ try{ const m=/^#cap(\d+)/.exec(location.hash); localStorage.setItem('sendaUltimo',JSON.stringify({url:pag()+location.search+(m?'':location.hash),titulo:(document.title||'').split('·')[0].trim(),t:Date.now()})); }catch(e){} };
     if(document.readyState==='loading') addEventListener('DOMContentLoaded',anotar); else anotar(); }

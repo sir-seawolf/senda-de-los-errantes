@@ -95,7 +95,7 @@
 
   // ---------- 4. lo que queda en la memoria ----------
   /* percibir no es saber: visto → hecho; oído → sospecha de lo que pareció. El autor solo consta si se le vio */
-  const CLAVE='senda.testigos.1', TOPE=60; let MUNDO={}, K=null, guardar=null;
+  let CLAVE='senda.testigos.1'; const TOPE=60; let MUNDO={}, K=null, guardar=null;
   function anotar(p,s,q){ const id=(s.lugar||MAPA.lugar||'aqui')+'.'+q.que+'.'+s.n; (s.testigos=s.testigos||[]).push({id:p.id,sabe:q.que,certeza:q.visto?'hecho':'sospecha',autor:q.autor}); if(!K||TIPOS[s.tipo].peso<0.42) return; /* una taza que cae no se recuerda mañana */
     K.aprender(MUNDO,p.id,{id,certeza:q.visto?'hecho':'sospecha',via:q.visto?'visto':'oido',fuente:null,escena:s.lugar||MAPA.lugar||null,minuto:s.minuto==null?null:s.minuto}); if(q.autor) K.recordar(MUNDO,p.id,{id:id+'.autor',con:q.autor,escena:s.lugar||MAPA.lugar||null,minuto:s.minuto==null?null:s.minuto});
     const o=MUNDO.pnj[p.id]; o.conocimientos=o.conocimientos.slice(-6); o.recuerdos=o.recuerdos.slice(-6); const L=Object.keys(MUNDO.pnj); if(L.length>TOPE) L.slice(0,L.length-TOPE).forEach(k=>delete MUNDO.pnj[k]); if(guardar) guardar(); }
@@ -118,7 +118,7 @@
   function testigos(k){ const s=ULT.find(e=>e.n===k)||ULT[ULT.length-1]; return s?s.testigos||[]:[]; }
 
   // ---------- 6. en la página ----------
-  function enlazar(w){ if(!w.addEventListener) return; G=w; const base=(w.document.currentScript&&w.document.currentScript.src||'').replace(/[^/]*$/,'');
+  function enlazar(w){ if(!w.addEventListener) return; G=w; if(w.SENDA_CLAVE) CLAVE=w.SENDA_CLAVE(CLAVE); const base=(w.document.currentScript&&w.document.currentScript.src||'').replace(/[^/]*$/,'');
     try{ MUNDO=JSON.parse(w.localStorage.getItem(CLAVE)||'{}')||{}; }catch(e){ MUNDO={}; } let to=0; guardar=()=>{ if(to) return; to=setTimeout(()=>{ to=0; try{ w.localStorage.setItem(CLAVE,JSON.stringify(MUNDO)); }catch(e){} },1500); };
     let pedido=false; const saber=()=>{ if(pedido) return; pedido=true; import(base+'p1/src/engine/npcKnowledge.js').then(m=>{ K=m; }).catch(()=>{}); }; w.addEventListener('load',()=>setTimeout(saber,4000));
     /* un objeto que cae rebota varias veces: es un suceso, no cinco. Los toques flojos suenan pero no llaman la atención */

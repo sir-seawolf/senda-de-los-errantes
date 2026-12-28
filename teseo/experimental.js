@@ -397,7 +397,7 @@ const COLMENA_DATOS={"nota": "Piloto de colmena en la cubierta 0 del Teseo: Hest
 // esta capa solo copia posiciones y traduce eventos a los sistemas de la nave.
 // Hestia no habla ni tiene cuerpo: se manifiesta en el panel, la luz y la puerta.
 function colmenaVisita({datos,eye,habitat=null}){
- const CLAVE='teseo.colmena.1'
+ const CLAVE=(window.SENDA_CLAVE||String)('teseo.colmena.1')
  let mundo={}
  try{mundo=JSON.parse(localStorage.getItem(CLAVE)||'{}')}catch(e){mundo={}}
  const vistas=[]
@@ -2376,7 +2376,7 @@ function objetosA1(zone,bounds,surfaces){
  const items=[],fixed=[],hands=[leftHand,otherHand],canvas=r.domElement
  const ray=new T.Raycaster(),plane=new T.Plane(new T.Vector3(0,1,0))
  const [xmin,xmax,zmin,zmax,ceiling]=bounds
- const key='senda.a1.1.'+zone
+ const key=(window.SENDA_CLAVE||String)('senda.a1.1.'+zone)
  let active=null,owner=null,selected=null
  // Fisicas compartidas (teseo/fisica.js): cuando la zona esta lista, ella decide apoyos, choques y caidas.
  const fis=()=>{const z=window.SENDA_FISICA?.ZONAS.get(zone);return z?.estado===2?z:null}
