@@ -411,6 +411,7 @@ addEventListener('load',()=>{ if(!window.SENDA_MODELO) return; if(SENDA_MODELO.b
     cap07_el_bunker:{jug:[87.6,64.6,Math.PI],peli:{cam:[84.2,1.6,63.0],mira:[86,0.2,66],hac:{de:[86.6,65.4],an:'Crouch_Idle_Loop',ry:-2.3}}},
     cap07_el_crater:{dia:1,humo:1,mj:[124.2,51.4,0.9],jug:[128.6,48.2,0.85],peli:{dia:1,humo:1,mj:[124.2,51.4,0.9],cam:[127.8,1.5,48.8],mira:[124.4,0.7,51.6],hac:{de:[125.1,50.6],an:'Fixing_Kneeling',ry:-2.3}}}
   };
+  window.SENDA_FIGURAS={hacedor:FIG4,miguel_jr:MJ7};
   const E0=window.SENDA_ESCENA, PAG={finca:'finca.html',selva:'finca.html',ruinas:null,contenedores:'contenedores.html'}; let P=null;
   window.SENDA_ESCENA=Object.assign({},E0,{
     otraPagina(tr){ if(/^cap07_/.test(tr.id)) return PAG[(tr.lugar&&tr.lugar.recorrido)||'ruinas']; return E0.otraPagina(tr); },

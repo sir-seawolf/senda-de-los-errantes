@@ -401,6 +401,7 @@ Object.values(PRE).forEach(p=>{ if(p.z==='selva') return; p.cam=upv(p.cam); p.mi
 const RAY=new THREE.Raycaster(); function ocluido(p,m,fuera){ const o=new THREE.Vector3(...p), t=new THREE.Vector3(...m), dir=t.clone().sub(o), L=dir.length(); RAY.set(o,dir.normalize()); RAY.far=L-0.3;
   if(!ocluido.L){ ocluido.L=[]; scene.traverse(n=>{ if(n.isMesh&&!n.isSkinnedMesh) ocluido.L.push(n); }); } /* solo mallas fijas: las figuras con esqueleto y las líneas no tapan */
   let hs=[]; try{ hs=RAY.intersectObjects(ocluido.L,false); }catch(e){ return false; } return hs.some(h=>{ let n=h.object; if(n.isLine||n.isPoints||n.isSprite||!n.visible||(n.material&&n.material.transparent&&n.material.opacity<0.6)) return false; while(n){ if(fuera.includes(n)) return false; n=n.parent; } return true; }); }
+window.SENDA_FIGURAS={hacedor:FIG};
 window.SENDA_ESCENA={
  otraPagina(tr){ return /^cap04_(despertar_selva|ruinas|tormenta|amanecer)$/.test(tr.id)?'ruinas.html':tr.id==='cap04_calzada'?'finca.html':null; }, /* el cap. 4 sigue en las ruinas y llega por la calzada a la finca de Totovía */
  preparar(tr){ const p=PRE[tr.id]; P0=p; PEL=tr; if(!p) return; p._ruta=null; zona=p.z||'casa'; ambiente(p.amb); fl.style.opacity=0;
