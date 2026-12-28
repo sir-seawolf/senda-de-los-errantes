@@ -22,6 +22,8 @@
   // solo se pide un GLB si figura en modelos/indice.json (así no aparecen 404 en la consola cuando aún no existe)
   let indice=null; const enIndice=url=>(indice||(indice=fetch('modelos/indice.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{modelos:[]}).catch(()=>({modelos:[]}))))
     .then(j=>(j.modelos||[]).some(m=>url.endsWith('/'+(m.archivo||m))));
+  /* la cara viva (rostro.js) se pide con la primera figura; sin ella, todo sigue como estaba */
+  let rostro=null; const cargarRostro=()=>rostro||(rostro=(window.SENDA_ROSTRO?Promise.resolve():script(new URL('rostro.js',AQUI).href)).catch(()=>0));
   function cargar(url,ms){ if(cache[url]) return cache[url];
     return cache[url]=enIndice(url).then(si=>!si?null:Promise.race([ Promise.all([cargarLibs(),cargarMeshopt()]).then(([,dec])=>new Promise((ok,ko)=>{ const L=new THREE.GLTFLoader(FONDO||undefined); if(dec&&L.setMeshoptDecoder) L.setMeshoptDecoder(dec); L.load(url,ok,undefined,ko); })), new Promise(ok=>setTimeout(()=>ok(null),Math.max(ms||0,120000)) /* como los catálogos: en móvil o red lenta tardan; con 4 s los personajes se quedaban en figura de cajas toda la visita */) ])
       ).then(g=>{ if(!g) delete cache[url]; return g||null; }).catch(e=>{ delete cache[url]; console.info('Modelo opcional no disponible, sigo con la figura sencilla:',url); return null; }); } /* lo que no llega no se guarda: un reintento vuelve a pedirlo */
@@ -44,7 +46,7 @@
   function unir(G){ const d=G&&G.userData.modelo; if(d) d.unida=true; }
   const camara=()=>{ const S=window.SENDA; return S&&S.cam?S.cam():null; };
   function lejania(d,cam){ cam.getWorldPosition(_pc); d.m.getWorldPosition(_pg); const t=cam.isPerspectiveCamera?Math.tan((cam.fov||60)*Math.PI/360)/0.7:1; d.lej=_pc.distanceTo(_pg)*Math.min(1,t);
-    const quiere=COMPACTA.activa&&(d.unida||d.lej>(d.cmp&&d.cmp.on?COMPACTA.cerca:COMPACTA.lejos));
+    const cara=window.SENDA_ROSTRO&&SENDA_ROSTRO.nivel(d), quiere=COMPACTA.activa&&!cara&&(d.unida||d.lej>(d.cmp&&d.cmp.on?COMPACTA.cerca:COMPACTA.lejos));
     if(!quiere){ if(d.cmp&&d.cmp.on) expandir(d); return; } if(d.nocmp) return;
     if(d.cmp&&d.cmp.on){ if(firmaC(d,d.cmp.partes)===d.cmp.firma){ nivel(d); return; } expandir(d); }
     if(ultC===NF) return; ultC=NF; /* una por fotograma */
@@ -80,7 +82,7 @@
     if(d.cmp){ d.cmp.malla.geometry.dispose(); piv.remove(d.cmp.malla); }
     const s=new THREE.SkinnedMesh(g,mat); s.userData.compacta=true; s.userData.sinColision=true; s.castShadow=L.some(o=>o.castShadow); s.receiveShadow=L.some(o=>o.receiveShadow); piv.add(s); s.updateMatrixWorld(true); s.bind(new THREE.Skeleton(L[0].skeleton.bones,L[0].skeleton.boneInverses),new THREE.Matrix4());
     L.forEach(o=>{ o.userData.capas=o.layers.mask; o.layers.mask=0; }); d.cmp={on:true,malla:s,partes:L,firma:firmaC(d),Q,nv:-1}; nivel(d); }
-  function bucle(){ if(reloj) return; reloj=new THREE.Clock(); const f=()=>{ const dt=Math.min(0.05,reloj.getDelta()); NF++; const cam=camara(); vivos.forEach((v,iv)=>{ let o=v.m; while(o){ if(!o.visible) return; o=o.parent; } /* oculto (en su casa, tras una puerta, otra cubierta): no se anima; su lógica sigue en la página (D11) */ if(cam&&(NF+iv)%12===0) lejania(v,cam); v.ac=(v.ac||0)+dt; const cada=v.lej>55?3:v.lej>30?2:1; if((NF+iv)%cada) return; const du=v.ac; v.ac=0; v.mixer.update(du); if(v.bst) anclajesPaso(v,du); if(v.porte&&!(v.lej>25)) portePaso(v); if(v.mira) mirarPaso(v,du); if(v.mano&&!(v.lej>25)) manoPaso(v,du); }); requestAnimationFrame(f); }; requestAnimationFrame(f); }
+  function bucle(){ if(reloj) return; reloj=new THREE.Clock(); const f=()=>{ const dt=Math.min(0.05,reloj.getDelta()); NF++; const cam=camara(); vivos.forEach((v,iv)=>{ let o=v.m; while(o){ if(!o.visible) return; o=o.parent; } /* oculto (en su casa, tras una puerta, otra cubierta): no se anima; su lógica sigue en la página (D11) */ if(cam&&(NF+iv)%12===0) lejania(v,cam); v.ac=(v.ac||0)+dt; const cada=v.lej>55?3:v.lej>30?2:1; if((NF+iv)%cada) return; const du=v.ac, RO=v.rostro&&v.rostro.on?window.SENDA_ROSTRO:null; v.ac=0; if(RO) RO.antes(v); v.mixer.update(du); if(v.bst) anclajesPaso(v,du); if(v.porte&&!(v.lej>25)) portePaso(v); if(v.mira) mirarPaso(v,du); if(v.mano&&!(v.lej>25)) manoPaso(v,du); if(RO) RO.paso(v,du); }); requestAnimationFrame(f); }; requestAnimationFrame(f); }
   /* mirar(G, objetivo|null, {max, vel}): la cabeza (y algo el cuello) se vuelve hacia un Object3D, un Vector3 o una función que lo da; se suma a la animación
      después del mezclador, con límite de giro y entrada/salida suaves. Solo presentación: no mueve la figura ni toca la lógica. null = deja de mirar. */
   const _v=new THREE.Vector3(), _w=new THREE.Vector3(), _f=new THREE.Vector3(), _q=new THREE.Quaternion(), _qp=new THREE.Quaternion(), _qd=new THREE.Quaternion(), _id=new THREE.Quaternion();
@@ -115,7 +117,7 @@
   function mirarPaso(d,dt){ const M=d.mira, H=huesos(d); if(!H) return; const quiere=!!M.obj&&M.activa; M.w+=((quiere?1:0)-M.w)*Math.min(1,dt*(M.vel||3)); if(M.w<0.01&&!quiere){ d.mira=null; return; }
     const o=M.obj; let t=null; if(quiere){ t=typeof o==='function'?o():o; if(t&&t.isObject3D) t=t.getWorldPosition(_w); if(t&&t.x==null&&Array.isArray(t)) t=_w.set(t[0],t[1],t[2]); } if(quiere&&!t) return; if(t) M.ult=(M.ult||new THREE.Vector3()).copy(t); else if(!M.ult) return;
     d.m.updateMatrixWorld(true); H.h.getWorldPosition(_v); const dir=_w.copy(M.ult).sub(_v); if(dir.lengthSq()<1e-4) return; dir.normalize(); const G=d.g||d.m; G.getWorldQuaternion(_qp); _f.set(0,0,-1).applyQuaternion(_qp); /* las figuras de teseo/ miran a −Z */
-    _qd.setFromUnitVectors(_f,dir); let ang=2*Math.acos(Math.min(1,Math.abs(_qd.w))); const max=M.max||1.05; if(ang>max) _qd.copy(_id).slerp(_qd,max/ang);
+    _qd.setFromUnitVectors(_f,dir); let ang=2*Math.acos(Math.min(1,Math.abs(_qd.w))); const max=M.max||1.05; if(ang>max){ const f=max/ang*Math.min(1,Math.max(0,(2.3-ang)/0.5)); _q.copy(_qd); if(_q.w<0) _q.set(-_q.x,-_q.y,-_q.z,-_q.w); _qd.copy(_id).slerp(_q,f); } /* hasta su límite; a quien queda detrás no se le mira retorciendo el cuello */
     if(H.n) girar(H.n,0.35*M.w,_qd,H.qn,H.un); girar(H.h,(H.n?0.65:1)*M.w,_qd,H.qh,H.uh); }
   function mirar(G,obj,o){ const d=G&&G.userData.modelo; if(!d) return false; o=o||{}; if(!d.mira) d.mira={w:0}; d.mira.obj=obj; d.mira.activa=!!obj; d.mira.max=o.max; d.mira.vel=o.vel; d.g=G; return true; }
   // con esqueleto hace falta SkeletonUtils para que cada copia tenga sus propios huesos; si no está, solo se usa el original una vez
@@ -169,7 +171,7 @@
       m.traverse(c=>{ if(/^acc_|^pelo[1-9]/.test(c.name)) c.visible=false; }); /* accesorios y peinados intercambiables: apagados hasta que piezas() los elija */
       G.children.forEach(c=>{ if(!(o.conservar&&o.conservar.includes(c))) c.visible=false; }); /* conservar: piezas propias que siguen (linterna, luces) */ const piv=new THREE.Group(); piv.rotation.y=o.frente==='-z'?0:Math.PI; if(o.dy) piv.position.y=o.dy; if(o.dz) piv.position.z=o.dz; piv.add(m); G.add(piv);
       const mixer=new THREE.AnimationMixer(m), acc={}; (g.animations||[]).forEach(cl=>acc[cl.name]=mixer.clipAction(cl));
-      const d={m,mixer,acc,ojos,paneles,actual:null}; G.userData.modelo=d; d.bst=anclajes(m); vivos.push(d); bucle();
+      const d={m,mixer,acc,ojos,paneles,actual:null}; G.userData.modelo=d; d.bst=anclajes(m); vivos.push(d); bucle(); cargarRostro();
       if(paneles&&o.paneles===false) paneles.visible=false; if(o.skin) skin(G,o.skin); anim(G,o.anim||'idle'); mixer.update(0); if(o.ojos!=null) verOjos(G,o.ojos);  }
   /* COLA DE FIGURAS: poner() no bloquea. Se descargan hasta 3 modelos a la vez y se monta una figura por turno (o las que quepan en 5 ms), siempre la más
      urgente: primero las visibles y cercanas, luego las que quedan a la espalda y al final las ocultas (escenas de capítulo, gente en su casa). La urgencia

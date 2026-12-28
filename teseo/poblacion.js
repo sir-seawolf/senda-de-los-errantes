@@ -67,7 +67,7 @@
   const flojo=()=>{ let q=null; try{ q=localStorage.getItem('teseoCalidad'); }catch(e){} if(q) return q==='baja';
     return matchMedia('(pointer:coarse)').matches&&((navigator.deviceMemory||4)<=4||(navigator.hardwareConcurrency||4)<=4); };
   /* vestir(g, semilla, i, ambiente, o): pone en un grupo ya colocado la persona que toca a ese puesto. o: {sexo, anim, mira, extra} */
-  function vestir(g,semilla,i,ambiente,o){ o=o||{}; const f=ficha(semilla,i,ambiente,o); g.userData.poblacion=f;
+  function vestir(g,semilla,i,ambiente,o){ o=o||{}; const f=ficha(semilla,i,ambiente,o); g.userData.poblacion=f; g.userData.edad=f.edad==='mayor'?0.7:0; /* la piel de cerca (rostro.js) */
     if(o.extra&&flojo()){ g.visible=false; return Promise.resolve(false); }
     const M=window.SENDA_MODELO; if(!M) return Promise.resolve(false);
     return M.poner(f.modelo,[g],{altura:f.altura,anim:'idle',ms:o.ms||30000}).then(ok=>{ if(!ok) return false; M.tinte(g,f.tinte,{propio:true}); if(f.piezas&&M.piezas) M.piezas(g,f.piezas); if(M.unir) M.unir(g); if(f.porte) M.porte(g,f.porte); if(g.userData.modelo) g.userData.modelo.mixer.timeScale=(0.92+0.16*((f.fase*7.3)%1))*(f.edad==='mayor'?0.88:1); /* ritmo propio: dos con el mismo gesto se separan enseguida */
@@ -119,7 +119,7 @@
     let u=performance.now(); function paso(){ const n=performance.now(), dt=Math.min(0.1,(n-u)/1000); u=n; V.forEach((v,e)=>{ const g=e.g; if(!g.visible||window.__peliCam){ if(v.casa) g.position.set(v.casa.x,v.casa.y,v.casa.z); if(!e.serv) g.rotation.y=v.ry; V.delete(e); g._re=null; M.mirar(g,null); g._mc=null; M.anim(g,reposo(e)); return; }
         if(v.r){ if(v.r.paso(dt)){ v.r=null; if(v.fase==='volver'){ acaba(e,v); return; } } return; } if(v.golpe>0){ v.golpe-=dt; if(v.golpe<=0) M.anim(g,v.an); } if(v.giro!=null) hacia(g,v.giro,dt); if((v.t-=dt)<=0) acaba(e,v); });
       L.forEach(e=>{ if(e.g._ry!=null&&!e.g._re&&hacia(e.g,e.g._ry,dt)<0.01) e.g._ry=null; }); if(V.size||L.some(e=>e.g._ry!=null)) id=requestAnimationFrame(paso); else id=0; }
-    function reaccionar(e,d){ const g=e.g, f=d.foco, ya=V.get(e); if(!g.visible||!g.userData.modelo) return; const P={x:f[0],y:Math.max(0.2,f[1]),z:f[2]}; if(ya&&(ya.r||ya.fuerza>=d.alerta)) return;
+    function reaccionar(e,d){ const g=e.g, f=d.foco, ya=V.get(e); if(!g.visible||!g.userData.modelo) return; if(window.SENDA_ROSTRO) SENDA_ROSTRO.reaccion(g,d,{oficio:e.oficio,edad:(g.userData.poblacion||{}).edad}); const P={x:f[0],y:Math.max(0.2,f[1]),z:f[2]}; if(ya&&(ya.r||ya.fuerza>=d.alerta)) return;
       if(d.r==='mirar'){ if(ya) return; g._re=g._re||null; M.mirar(g,()=>P,{max:1,vel:4}); setTimeout(()=>{ if(!V.has(e)){ M.mirar(g,null); g._mc=null; } },d.dura*1000); return; }
       const v=ya||{ry:g._ry!=null?g._ry:g.rotation.y,casa:e.serv?null:g.position.clone()}; Object.assign(v,{t:d.dura,fuerza:d.alerta,r:null,golpe:d.susto&&!e.sent&&!e.serv&&d.r!=='protegerse'?0.55:0,giro:null}); g._re=d.r; V.set(e,v); g._ry=null; M.mirar(g,()=>P,{max:1,vel:6});
       const lado=Math.atan2(g.position.x-f[0],g.position.z-f[2]); if(e.sent||e.serv) v.an=e.sent?'Sitting_Idle_Loop':'Idle_Loop'; else if(d.r==='protegerse') v.an='Crouch_Idle_Loop'; else if(d.r==='pedir_ayuda') v.an='Idle_TalkingPhone_Loop'; else { v.an='Idle_Loop'; v.giro=lado;

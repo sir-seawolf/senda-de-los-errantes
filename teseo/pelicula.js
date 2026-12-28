@@ -70,7 +70,7 @@ body.pelij .card,body.pelij #avP{display:none!important}
   function frame(now){ raf=requestAnimationFrame(frame); const dt=Math.min(0.1,(now-last)/1000||0); last=now; t+=dt; const tr=tramo(); if(!tr) return;
     try{ E().tick&&E().tick(dt,t,tr); }catch(e){} if(PL&&!jug) moverPlano(dt);
     if(hablando&&txt&&t>=txt.en+txt.dur-0.05){ t-=dt; } /* espera a que termine la frase */
-    const x=(tr.textos||[]).find(q=>t>=q.en&&t<q.en+q.dur)||null; if(x!==txt){ txt=x; if(x&&!jug) encuadre(x.plano,tr); if(x){ const tx=nombrar(x.texto); sub.textContent=tx; decir(tx); sub.className='sub'+(x.voz==='rotulo'||x.voz==='pantalla'?' rot':''); sub.style.opacity=1; } else sub.style.opacity=0; }
+    const x=(tr.textos||[]).find(q=>t>=q.en&&t<q.en+q.dur)||null; if(x!==txt){ txt=x; window.__peliDialogo=!!(x&&/^\s*[—–"“«]/.test(x.texto||'')); if(x&&!jug) encuadre(x.plano,tr); if(x){ const tx=nombrar(x.texto); sub.textContent=tx; decir(tx); sub.className='sub'+(x.voz==='rotulo'||x.voz==='pantalla'?' rot':''); sub.style.opacity=1; } else sub.style.opacity=0; }
     if(!jug&&t>=(tr.duracionS||10)&&!hablando) finTramo(); }
   // siguiente párrafo: adelanta el texto sin saltarse la escena (si era el último, pasa a la escena siguiente)
   function siguiente(){ const tr=tramo(); if(!tr) return; const L=(tr.textos||[]).filter(q=>q.en>t+0.05).sort((a,b)=>a.en-b.en); callar(); if(L.length){ t=L[0].en; } else if(!jug) finTramo(); }
