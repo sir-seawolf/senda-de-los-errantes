@@ -31,6 +31,7 @@
     laser(){ osc('square',1400,220,0.12,0.18); osc('sine',2200,600,0.08,0.08); },           // ráfaga de bláster
     hit(){ noise(0.08,0.25,'bandpass',2500,800,2); osc('triangle',600,200,0.06,0.1); },      // impacto en un enemigo
     boom(o){ const b=o&&o.big; noise(b?1.4:0.7,b?0.9:0.6,'lowpass',b?900:1400,60); osc('sine',b?90:120,b?30:40,b?1.0:0.5,b?0.6:0.4); }, // explosión / caza desactivado
+    crepita(){ const n=1+(Math.random()*3|0); for(let i=0;i<n;i++) noise(0.012+Math.random()*0.02,0.16+Math.random()*0.3,'bandpass',1800+Math.random()*3200,0,2.5,Math.random()*0.16); noise(0.5,0.05,'lowpass',420,240); }, // hoguera: chasquidos secos sobre un soplo grave
     shot(){ noise(0.05,0.8,'highpass',1800); noise(0.28,0.75,'lowpass',2600,180); osc('sine',150,45,0.16,0.5); noise(0.7,0.12,'lowpass',700,120,0.7,0.06); }, // arma de fuego: chasquido, cuerpo y cola
     impact(){ noise(0.25,0.5,'lowpass',900,120); osc('sawtooth',160,60,0.2,0.15); },        // te dan
     clang(){ osc('triangle',900,700,0.35,0.22); osc('triangle',1340,1100,0.3,0.12); noise(0.05,0.2,'highpass',3000); }, // disparo parado con el antebrazo
