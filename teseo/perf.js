@@ -28,7 +28,7 @@
       if(Array.isArray(m)||m.transparent||m.vertexColors||(!g.index&&!FU)||!g.attributes.uv||!g.attributes.normal||g.morphAttributes.position) return;
       let top=o, ok=true; while(top.parent&&top.parent!==root){ top=top.parent; if(!top.visible||prot.has(top)){ ok=false; break; } } if(!ok) return; if(top===o) top=root;
       if(!g.boundingSphere) g.computeBoundingSphere(); v.copy(g.boundingSphere.center).applyMatrix4(o.matrixWorld);
-      const s=firma(m), chica=FU?(g.boundingSphere.radius*o.matrixWorld.getMaxScaleOnAxis()<=2.5):false; const k=top.uuid+'|'+(s||m.uuid)+'|'+chica+Math.floor(v.x/cell)+','+(FU?0:Math.floor(v.y/cell))+','+Math.floor(v.z/cell); if(!B.has(k)) B.set(k,{top,m,s,chica,list:[]}); B.get(k).list.push(o); });
+      const s=firma(m), SE=window.SENDA_SECTORES, sala=SE?SE.salaDe(new THREE.Box3().setFromObject(o)):null, chica=FU?(g.boundingSphere.radius*o.matrixWorld.getMaxScaleOnAxis()<=2.5):false; const k=top.uuid+'|'+(s||m.uuid)+'|'+chica+(sala?'·'+sala:Math.floor(v.x/cell)+','+(FU?0:Math.floor(v.y/cell))+','+Math.floor(v.z/cell)); /* con sectores.js, lo que cabe en una sala se junta con lo de su sala */ if(!B.has(k)) B.set(k,{top,m,s,chica,list:[]}); B.get(k).list.push(o); });
     let n0=0, n1=0;
     B.forEach(({top,m,s,chica,list})=>{ if(list.length<2) return; n0+=list.length; n1++; let nv=0, ni=0; list.forEach(o=>{ nv+=o.geometry.attributes.position.count; ni+=o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count; });
       const CO=s&&list.some(o=>o.material!==m)?new Float32Array(nv*3):null;

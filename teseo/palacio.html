@@ -281,7 +281,7 @@ addEventListener('load',()=>{ const P=window.SENDA_PROPS; if(!P) return;
   P.instancias('nave','panel_acceso',[[28.3,H1+1.3,6.25,0,1],[31.9,1.3,5.1,0,1]],scene); P.instancias('nave','consola',[[38.6,0,16,-Math.PI/2,1],[38.6,0,19,-Math.PI/2,1]],scene); });
 const CTXG={fuegos:()=>FW.map(f=>f.p),scene,M,H1,H2,XS1,ZS,ZP,obst,GENTE,MESAS,persona,HOOKS}; let GALAM=null; try{ GENTE.forEach((q,i)=>{ if(q.pob&&!q.serv&&!q.sent&&[1,3,5,7,8].includes(i%10)) q.copa=true; }); GALAM=SENDA_GALA(CTXG); }catch(e){ console.error('gala',e); }
 addEventListener('load',()=>{ [3500,9000].forEach(t=>setTimeout(()=>{ try{ GALAM&&GALAM.reflejar(ren); }catch(e){ console.warn('reflejo',e); } },t)); const W=window.SENDA_MUNDO; if(W) W.pronto.then(()=>{ if(window.__peliCam) return; const h=W.ambiente({dia:'dia',atardecer:'atardecer',noche:'noche'}); if(h&&h!==HORA){ LIBRE=true; setHora(h); } }); }); /* el suelo pulido refleja la sala ya montada; en exploración libre se llega a la hora de la partida */
-window.SENDA={estetica:()=>({ // la gala: luz cálida dentro, azul fuera; el servicio, frío
+window.SENDA={sectores:()=>({salas:[{id:'salon',x0:0,z0:0,x1:XS1,z1:ZS,y0:0,y1:H2},{id:'servicio',x0:XS1+0.2,z0:0,x1:XS,z1:ZS,y0:0,y1:H2}],puertas:[{a:'salon',b:'servicio',p:[[XS1+0.1,0,7],[XS1+0.1,0,9],[XS1+0.1,2.6,9],[XS1+0.1,2.6,7]],abierta:()=>true}]}), /* para sectores.js: el muro del servicio no deja ver el otro lado más que por el paso */ estetica:()=>({ // la gala: luz cálida dentro, azul fuera; el servicio, frío
   entorno:{base:0x14100c,mate:0.16,brillante:1.0,paneles:[[0xffd6a0,1.8,0,9,0,14,14],[0x35556b,1.2,0,3,12,8,2],[0xdce7e5,0.8,8,4,-6,4,2]]},
   brillo:{fuerza:0.55,radio:0.4,umbral:0.86}, sombras:()=>[],
   ao:{niveles:[0,[H1,5,-0.5,27,4.8],[H1,27.1,-0.5,40.5,24.5],H2],alto:1.1,techo:0.7,fuerza:0.55}, /* zócalos y rincones; la planta +1 solo cuenta sobre el balcón, los aseos y el servicio */
@@ -417,7 +417,7 @@ addEventListener('load',()=>{ const m=/^#cap(\d+)$/.exec(location.hash), c=m&&SE
 </script>
 <script src="viaje.js"></script>
 <script src="sfx.js"></script>
-<script src="horizonte.js"></script><script src="estetica.js"></script>
+<script src="horizonte.js"></script><script src="estetica.js"></script><script src="sectores.js"></script>
 <script src="modelos.js"></script><script src="catana.js"></script><script src="en_mano.js"></script>
 <script src="poblacion.js"></script><script src="charlas.js"></script>
 <script src="props.js"></script><script>if(window.SENDA_PROPS) SENDA_PROPS.compacto=true;</script>

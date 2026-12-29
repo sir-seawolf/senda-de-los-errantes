@@ -1153,9 +1153,12 @@ function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt;
   doorObjs.forEach(d=>{ const dist=d.lvl===lvl?Math.hypot(px-d.x,pz-d.z):99; if(d.man){ if(dist>2.6) d.want=false; d.open+=((d.want?1:0)-d.open)*Math.min(1,dt*4); } else { const near=dist<1.7; if(near&&!d.sn&&d.open<0.2) sfx('door'); d.sn=near; d.open+=((near?1:0)-d.open)*Math.min(1,dt*6); } d.leaf.position.x=d.open*1.02; d.leaf.visible=d.open<0.97; });
   ambUpdate(); ui(); if(Math.round(t0*10)%2===0) drawMap(); ren.render(scene,cam); requestAnimationFrame(loop); }
 requestAnimationFrame(loop);
-window.__T={get s(){return {lvl,px,pz,py,yaw}}, get bk(){return BK&&{mode:BK.mode,p:BK.p,v:BK.bk.visible}}, set(l,x,z,y){ setLvl(l); px=x; pz=z; if(y!=null) yaw=y; }, spawnIn, ROOMS, free, obst};
+window.__T={puertas:v=>doorObjs.forEach(d=>{ if(v==null) return; d.open=v; d.leaf.position.x=v*1.02; d.leaf.visible=v<0.97; }),get s(){return {lvl,px,pz,py,yaw}}, get bk(){return BK&&{mode:BK.mode,p:BK.p,v:BK.bk.visible}}, set(l,x,z,y){ setLvl(l); px=x; pz=z; if(y!=null) yaw=y; }, spawnIn, ROOMS, free, obst};
 
-window.SENDA={particulas:()=>({polvo:{color:0xd8e4ec},chispas:[[0.6,1.0,31.0]]}),estetica:()=>({ // EP-7: estación médica centenaria reconvertida en hangar; acero frío y blanco clínico envejecido (ESTILO.md)
+window.SENDA={sectores:()=>{ const enSala=(l,x,z)=>(ROOMS.find(r=>r[3]===l&&x>r[4]&&x<r[6]&&z>r[5]&&z<r[7])||[])[0], han=()=>true; // para sectores.js: el hangar, nueve niveles y sus puertas y ventanales
+    return {activo:()=>!EXT&&!CMB&&!SEAT,salas:ROOMS.map(r=>({id:r[0],x0:r[4],z0:r[5],x1:r[6],z1:r[7],y0:FL[r[3]],y1:r[0]==='han'?HH:FL[r[3]]+CHR})),
+      puertas:DOORS.filter(d=>!SEALED(d)).map(([l,,at,c])=>{ const y=FL[l]; return {a:at===ZC?'han':'c'+l,b:at===ZC?'c'+l:enSala(l,c,at+1),p:[[c-0.65,y,at],[c+0.65,y,at],[c+0.65,y+2.2,at],[c-0.65,y+2.2,at]],abierta:()=>{ const d=doorObjs.find(d=>d.lvl===l&&Math.abs(d.x-c)<0.1&&Math.abs(d.z-at)<0.1); return !d||d.open>0.005; }}; })
+        .concat(WINS.filter(w=>w[2]===ZC&&w[1]==='z').map(([l,,at,a,b,h0,h1])=>({a:'han',b:'c'+l,p:[[a,FL[l]+h0,at],[b,FL[l]+h0,at],[b,FL[l]+h1,at],[a,FL[l]+h1,at]],abierta:han})))}; },particulas:()=>({polvo:{color:0xd8e4ec},chispas:[[0.6,1.0,31.0]]}),estetica:()=>({ // EP-7: estación médica centenaria reconvertida en hangar; acero frío y blanco clínico envejecido (ESTILO.md)
   entorno:{base:0x0c1016,mate:0.2,brillante:1.0,paneles:[[0xd8e8f0,2.0,0,8,0,10,2],[0x5fd3ff,1.6,-8,3,4,3,1],[0xffb060,1.2,8,2,-5,2,1]]},
   brillo:{fuerza:0.6,radio:0.4,umbral:0.85,gamma:false} }),
   ren:()=>ren,paso:(x,z,y)=>{ let l=0; FL.forEach((h,i)=>{ if(Math.abs(h-y)<Math.abs(FL[l]-y)) l=i; }); return free(x,z,l)?FL[l]:null; },yo:()=>[px,pz,py],scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>EXT,relight:()=>setLevelLights(),audio:()=>({AC,master,amb:ambG}),audioInit:()=>audioInit(),fusion:{celda:16},materialesVivos:()=>breath.map(b=>b.m),keep:()=>[...doorObjs.map(d=>d.leaf),...spin.map(q=>q[0]),...hover,...BKBOB,...PDS.map(p=>p.g) /* los PD: el GLB sustituye a la figura de cajas */,BK&&BK.bk,BK&&BK.mk]}; // para perf.js (calidad, distancia de dibujo y caché)
@@ -1163,7 +1166,7 @@ window.SENDA={particulas:()=>({polvo:{color:0xd8e4ec},chispas:[[0.6,1.0,31.0]]})
 </script>
 <script src="viaje.js"></script>
 <script src="sfx.js"></script>
-<script src="estetica.js"></script>
+<script src="estetica.js"></script><script src="sectores.js"></script>
 <script src="modelos.js"></script>
 <script src="props.js"></script><script>if(window.SENDA_PROPS) SENDA_PROPS.compacto=true;</script>
 <script src="perf.js"></script>
