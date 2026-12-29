@@ -57,7 +57,7 @@
     const sexo=o.sexo||(r()<0.5?'h':'m'), V=A[sexo]||A;
     let oficio=null, O=null, piezas=null; if(!FIGA[ambiente]){ oficio=o.oficio; const u=r(); if(!oficio){ let s=0; oficio='civil'; for(const k in OFICIO){ s+=OFICIO[k].peso; if(u<s){ oficio=k; break; } } } O=OFICIO[oficio]||OFICIO.civil; }
     const L=(FIGA[ambiente]||FIG)[sexo], pr=O&&O.prendas[baraja(semilla,O.prendas,oficio)[i%O.prendas.length]], [mod,alt,corto]=O?L.find(f=>f[3]===pr):de(r,L), tono=k=>(O&&O.tonos&&O.tonos[k])||V[k];
-    const estatura=1+(r()-0.5)*0.12, complexion=1+(r()-0.5)*0.12; /* ±6 %: de 1,60 a 1,90 m en ellos, de 1,55 a 1,76 m en ellas */
+    const estatura=1+(r()-0.5)*0.12+(ambiente==='gala'&&sexo==='m'?0.04:0) /* de gala, con tacón */, complexion=1+(r()-0.5)*0.12; /* ±6 %: de 1,60 a 1,90 m en ellos, de 1,55 a 1,76 m en ellas */
     r(); const TR=tono('ropa'), T2=tono('ropa2'), B=baraja(semilla,TR,sexo+(oficio||'')), ropa=TR[B[i%B.length]]; let ropa2=T2?de(r,T2):ropa; if(T2&&ropa2===ropa) ropa2=de(r,T2); /* sin ropa2: el traje entero del mismo paño */
     const mas={}; ['camisa','solapa','corbata','acento','cuero'].forEach(k=>{ const t=tono(k); if(t) mas[k]=de(r,t); });
     if(O){ const acc=[]; O.acc.forEach(([n,p])=>{ const u=r(), v=r(); if(u<p){ const k=Array.isArray(n)?n[v<0.5?0:1]:n; if(!(o.sin||[]).includes(k)) acc.push(k); } }); if(sexo==='h'&&r()<0.5) acc.push('barba'); piezas={acc,pelo:acc.includes('gorra')||acc.includes('casco')?corto:r()<0.6?0:1}; }

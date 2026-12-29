@@ -87,12 +87,12 @@ body.cbt #lad,body.cbt #cab,body.cbt #cgo,body.cbt #lift,body.cbt #help,body.cbt
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <div id="bp" role="dialog" aria-label="Plano tipo blueprint de los tres niveles de EP-7"><canvas id="bpc"></canvas><button id="bpx" type="button">Volver al recorrido</button></div>
 <script src="colision.js"></script><script src="percepcion.js"></script><script src="carga.js"></script><script src="teseo_comun.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="etalonaje.js"></script><script src="becky_ep7.js"></script>
 <script>
 {
 // ===== three =====
 const cv=document.getElementById('c');
-const ren=new THREE.WebGLRenderer({canvas:cv,antialias:true,logarithmicDepthBuffer:/[?&]logd=1/.test(location.search)}); ren.setPixelRatio(Math.min(devicePixelRatio,2));
+const ren=new THREE.WebGLRenderer({canvas:cv,antialias:true,logarithmicDepthBuffer:/[?&]logd=1/.test(location.search)}); ren.setPixelRatio(Math.min(devicePixelRatio,2)); ren.toneMapping=THREE.CustomToneMapping; /* etalonaje.js */
 let SKYM=null, PLNM=null; const scene=new THREE.Scene(); const cam=new THREE.PerspectiveCamera(72,1,0.05,6000); cam.rotation.order='YXZ';
 const TS=1.6;
 function ctex(w,h,draw,rep){ const c=document.createElement('canvas'); c.width=w; c.height=h; draw(c.getContext('2d'),w,h); const t=new THREE.CanvasTexture(c); if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;} t.anisotropy=8; return t; }
@@ -484,94 +484,11 @@ function liftDoor(x,l,state){ const y=FL[l], z=ZB-0.06; box(x-0.75,z-0.1,x+0.75,
   if(state==='weld'){ [[0.6],[1.3],[2.0]].forEach(([h])=>box(x-0.62,z-0.14,x+0.62,z-0.13,y+h,y+h+0.025,cm(0x5a3322))); for(let k=0;k<4;k++) box(x-0.6+k*0.4,z-0.15,x-0.45+k*0.4,z-0.14,y+0.2+k*0.5,y+0.26+k*0.5,M.haz);
     sign(['B-2 ▼ B-6','SIN PLANOS'],x,z-0.16,y+1.2,Math.PI,0.9,0.45,'#2a1208','#ff6a3a'); } }
 
-// Becky: moto aerosustentada de varias plazas (sin ruedas) que se transforma en un mecha humanoide pilotado desde la cabina del pecho
-// Según las imágenes del blog: blindaje gris pistola con remaches, filetes de latón, BECKY estarcido, toberas de luz azul. No es la Mecha de Juanda.
-const BKC=()=>({A:cm(0x34393e), D:cm(0x1d2023), L:cm(0x9c7a3c), P:cm(0x50575d)});
-const bkPlate=(add,w,h,a,b,c,ry)=>{ const t=txt(['BECKY'],256,64,'#24282c','#d8dde0','700 50px "Barlow Condensed",Inter,sans-serif'); return add(new THREE.PlaneGeometry(w,h),S(0xffffff,0,0.7,{map:t}),a,b,c,0,ry,0); };
-const BKBOB=[], BKPIL=[]; // lo que flota y se mece · los pilotos (se ocultan cuando vas tú dentro)
-// Kais, la hija androide del Hacedor: pequeña, pelo sintético plateado, ojos que brillan. Es quien pilota a Becky en el cap. 47.
-// pose 'ride': a horcajadas en la moto, inclinada hacia el manillar · 'sit': sentada en la cabina del pecho del mecha. Mira hacia -x.
-function bkPilot(add0,x0,y0,z0,pose){ const pg=add0(new THREE.BoxGeometry(0.01,0.01,0.01),new THREE.MeshBasicMaterial({visible:false}),x0,y0,z0),
-    add=(geo,m,a,b,c,rx,ry,rz)=>{ const o=new THREE.Mesh(geo,m); o.position.set(a,b,c); o.rotation.set(rx||0,ry||0,rz||0); pg.add(o); return o; };
-  BKPIL.push(pg); const ride=pose==='ride', lean=ride?0.35:0.05, suit=cm(0x3a3f46), trim=cm(0x8a9096), skin=cm(0xe6e1dc), hair=S(0xd8dde4,0.85,0.25), eyeM=new THREE.MeshBasicMaterial({color:0x7fe3ff}), B=(a,b,c)=>new THREE.BoxGeometry(a,b,c);
-  const tor=new THREE.Group(); tor.position.set(0,0.05,0); tor.rotation.z=lean; pg.add(tor); const T=(geo,m,a,b,c,rx,ry,rz)=>{ const o=new THREE.Mesh(geo,m); o.position.set(a,b,c); o.rotation.set(rx||0,ry||0,rz||0); tor.add(o); return o; };
-  T(B(0.2,0.34,0.26),suit,0,0.22,0); T(B(0.21,0.05,0.27),trim,0,0.3,0); [0.07,-0.07].forEach(z=>T(new THREE.SphereGeometry(0.012,6,4),eyeM,-0.105,0.2,z)); // luces del pecho
-  T(new THREE.CylinderGeometry(0.035,0.04,0.06,8),skin,0,0.42,0); const head=new THREE.Group(); head.position.set(0,0.53,0); tor.add(head); const H=(geo,m,a,b,c,rx,ry,rz)=>{ const o=new THREE.Mesh(geo,m); o.position.set(a,b,c); o.rotation.set(rx||0,ry||0,rz||0); head.add(o); return o; };
-  H(new THREE.SphereGeometry(0.085,14,10),skin,0,0,0).scale.set(1,1.12,0.92); [0.032,-0.032].forEach(z=>H(B(0.012,0.016,0.026),eyeM,-0.08,0.01,z));
-  H(new THREE.SphereGeometry(0.095,14,10,0,Math.PI*2,0,Math.PI*0.55),hair,0.012,0.012,0); H(B(0.08,0.2,0.18),hair,0.06,-0.07,0); [0.075,-0.075].forEach(z=>H(B(0.07,0.15,0.025),hair,-0.01,-0.04,z)); H(B(0.03,0.05,0.16),hair,-0.075,0.06,0);
-  head.rotation.z=-lean*0.7; // mira al frente aunque vaya inclinada
-  [-1,1].forEach(s=>{ const z=0.08*s; // brazos al manillar o a los mandos
-    T(B(0.07,0.24,0.07),suit,-0.05,0.24,0.13*s,0,0,ride?1.25:0.9); T(B(0.06,0.2,0.06),suit,-0.2,0.18,0.15*s,0,0,ride?1.45:1.2); T(new THREE.SphereGeometry(0.03,8,6),skin,-0.3,0.15,0.15*s);
-    if(ride){ add(B(0.08,0.3,0.08),suit,-0.04,-0.06,0.15*s,0.35*s,0,0.5); add(B(0.07,0.32,0.07),suit,-0.12,-0.3,0.2*s,0.1*s,0,-0.2); add(B(0.14,0.05,0.08),M.dark,-0.16,-0.46,0.21*s); }
-    else { add(B(0.3,0.08,0.08),suit,-0.15,0.0,z); add(B(0.07,0.32,0.07),suit,-0.3,-0.16,z); add(B(0.14,0.05,0.08),M.dark,-0.34,-0.32,z); } });
-  const eye=new THREE.Object3D(); eye.position.set(-0.08+(ride?-0.15:0),0.6,0); pg.add(eye); pg.userData.eye=eye; return pg; }
-// Becky: la moto aerosustentada de varias plazas (una nave: siempre con cúpula), en triciclo: donde irían las ruedas (una delante y dos detrás) lleva propulsores
-// vectoriales con llamas de energía azul cristalina (cap. 33). Blindaje gris pistola con remaches, filetes de latón, BECKY estarcido.
-function becky(x,z,ry){ const g=new THREE.Group(), hb=new THREE.Group(), add=(geo,m,a,b,c,rx,ry2,rz)=>{ const o=new THREE.Mesh(geo,m); o.position.set(a,b,c); o.rotation.set(rx||0,ry2||0,rz||0); hb.add(o); return o; };
-  const {A,D,L,P}=BKC(), Bx=(a,b,c)=>new THREE.BoxGeometry(a,b,c), glow=new THREE.MeshBasicMaterial({color:0x7fd8ff,transparent:true,opacity:0.22,depthWrite:false}),
-    flame=new THREE.MeshBasicMaterial({color:0x9fe8ff,transparent:true,opacity:0.75,depthWrite:false});
-  g.add(hb); BKBOB.push(hb);
-  // los tres propulsores (delante uno, detrás dos), carenados, con la llama azul hacia el suelo
-  const pod=(a,c,r)=>{ add(new THREE.CylinderGeometry(r,r*0.9,0.42,20,1,true),S(0x50575d,0.6,0.5,{side:THREE.DoubleSide}),a,0.55,c); add(new THREE.TorusGeometry(r,0.035,6,22),L,a,0.76,c,Math.PI/2);
-    add(new THREE.CircleGeometry(r*0.88,18),M.cyan,a,0.4,c,Math.PI/2); add(new THREE.ConeGeometry(r*0.7,0.42,14,1,true),flame,a,0.17,c,Math.PI);
-    const f=new THREE.Mesh(new THREE.CircleGeometry(r*1.7,24),glow); f.rotation.x=-Math.PI/2; f.position.set(a,0.012,c); g.add(f); };
-  pod(-1.85,0,0.36); [0.72,-0.72].forEach(c=>pod(1.3,c,0.42));
-  // horquilla delantera y brazos traseros
-  [0.2,-0.2].forEach(c=>add(Bx(0.08,0.75,0.06),M.steel,-1.6,0.92,c,0,0,0.45)); add(Bx(0.5,0.08,0.5),L,-1.85,0.8,0);
-  [1,-1].forEach(s=>{ add(Bx(1.1,0.14,0.12),A,0.85,0.78,0.42*s,0,0.42*s,0); add(Bx(0.5,0.08,0.5),L,1.3,0.8,0.72*s); });
-  // cuerpo: espina, depósito, carenado delantero y colín
-  add(Bx(2.8,0.42,0.56),A,0.05,0.98,0); add(Bx(2.7,0.05,0.6),L,0.05,1.2,0); { const red=S(0x8a2c1e,0.35,0.55), t=add(new THREE.SphereGeometry(1,18,12),red,-0.62,1.4,0); t.scale.set(0.5,0.2,0.3); // depósito rojo, como en los conceptos de Oasis
-    const tx=txt(['BECKY'],256,96,'#8a2c1e','#f2ece0','italic 700 64px Georgia,serif'); [1,-1].forEach(s=>{ const pl=add(new THREE.PlaneGeometry(0.42,0.15),S(0xffffff,0.3,0.6,{map:tx}),-0.62,1.42,0.285*s,0,s>0?0:Math.PI,0); pl.rotation.x=-0.25*s; }); } add(Bx(0.9,0.5,0.6),A,-1.3,1.25,0,0,0,0.35);
-  add(Bx(0.5,0.3,0.62),P,1.45,1.25,0,0,0,-0.15); for(let k=0;k<7;k++) [0.29,-0.29].forEach(c=>add(new THREE.SphereGeometry(0.022,6,4),L,-1.0+k*0.4,1.05,c*1.01));
-  // asiento largo para varios, con asideros
-  add(Bx(1.75,0.14,0.48),M.fab,0.45,1.3,0); [0.0,0.6,1.15].forEach(a=>add(Bx(0.05,0.05,0.5),M.fab,a,1.39,0)); [1,-1].forEach(s=>add(new THREE.TorusGeometry(0.1,0.02,6,12,Math.PI),M.steel,1.0,1.33,0.27*s,Math.PI/2*s*0,0,0));
-  // manillar, pantalla y faro frío
-  add(Bx(0.06,0.06,0.78),M.steel,-0.85,1.6,0); [1,-1].forEach(s=>add(new THREE.CylinderGeometry(0.03,0.03,0.14,8),D,-0.85,1.6,0.42*s,Math.PI/2)); 
-  add(Bx(0.05,0.12,0.22),M.dark,-0.92,1.62,0,0,0,0.4); add(Bx(0.06,0.14,0.34),M.cyan,-1.72,1.25,0);
-  // cúpula: Becky es una nave, siempre va cerrada (vuela en el espacio). Burbuja larga sobre el manillar y el asiento, con su marco de latón
-  { const cu=add(new THREE.SphereGeometry(1,24,12,0,Math.PI*2,0,Math.PI/2),M.glass,0.2,1.32,0); cu.scale.set(1.5,0.88,0.44);
-    const fr=add(new THREE.TorusGeometry(1,0.025,6,40),L,0.2,1.33,0,Math.PI/2); fr.scale.set(1.5,0.44,1);
-    [-0.55,0.2,0.95].forEach(x0=>{ const k=Math.sqrt(Math.max(0,1-Math.pow((x0-0.2)/1.5,2))), r=new THREE.Mesh(new THREE.TorusGeometry(1,0.018,6,24,Math.PI),M.frame); r.position.set(x0,1.32,0); r.rotation.y=Math.PI/2; r.scale.set(0.44*k,0.88*k,1); hb.add(r); }); }
-  // brazos plegados a los costados (se despliegan al transformarse) y toberas vectoriales de empuje
-  [1,-1].forEach(sg=>{ add(Bx(1.2,0.16,0.12),D,-0.1,0.86,0.33*sg); [-0.05,0.05].forEach(o=>add(new THREE.ConeGeometry(0.04,0.26,6),L,-0.78,0.86,0.33*sg+o,0,0,Math.PI/2));
-    add(new THREE.CylinderGeometry(0.17,0.22,0.8,10),P,1.55,1.05,0.36*sg,0,0,Math.PI/2); add(new THREE.CircleGeometry(0.18,14),M.cyan,1.96,1.05,0.36*sg,0,Math.PI/2,0); });
-  // portaequipajes con dos baúles de chatarra a los lados del asiento y el repetidor ligero en su soporte giratorio
-  { const box=cm(0x6e6a62), rail=M.steel; [1,-1].forEach(s=>{ add(Bx(0.62,0.36,0.26),box,1.15,1.22,0.53*s); add(Bx(0.64,0.04,0.28),cm(0x4a4640),1.15,1.41,0.53*s); add(Bx(0.05,0.36,0.27),cm(0x8a2c1e),0.86,1.22,0.53*s);
-      add(Bx(0.9,0.03,0.03),rail,1.15,1.46,0.68*s); }); add(Bx(0.03,0.03,1.36),rail,1.6,1.46,0); add(Bx(0.03,0.03,1.36),rail,0.7,1.46,0);
-    add(new THREE.CylinderGeometry(0.03,0.03,0.18,8),rail,1.45,1.55,0.53); add(Bx(0.5,0.08,0.07),M.dark,1.3,1.66,0.53); add(Bx(0.2,0.12,0.06),M.dark,1.55,1.64,0.53); add(Bx(0.05,0.14,0.04),M.dark,1.42,1.58,0.53); }
-  bkPlate(add,0.75,0.2,0.0,0.98,0.29,0); bkPlate(add,0.75,0.2,0.0,0.98,-0.29,Math.PI); bkPlate(add,0.45,0.13,1.71,1.27,0,Math.PI/2);
-  g.userData.pil=bkPilot(add,-0.35,1.38,0,'ride');
-  g.scale.setScalar(0.8); g.position.set(x,0,z); g.rotation.y=ry; (cur||grp).add(g); return g; } // Becky es algo más pequeña: escala 0,8
-let BK=null;
-// Becky en modo mecha: humanoide de unos 4,3 m, a lo «transformer». Los ventiladores pasan a ser pies y mochila, las toberas hombreras,
-// y la cabina queda en el pecho con el piloto dentro. Brazos con garras (cap. 47).
-function beckyMech(x,z,ry){ const g=new THREE.Group(), add=(geo,m,a,b,c,rx,ry2,rz)=>{ const o=new THREE.Mesh(geo,m); o.position.set(a,b,c); o.rotation.set(rx||0,ry2||0,rz||0); g.add(o); return o; };
-  const {A,D,L,P}=BKC(), Bx=(a,b,c)=>new THREE.BoxGeometry(a,b,c), claw=(a,b,c)=>[-0.13,0,0.13].forEach(o=>add(new THREE.ConeGeometry(0.06,0.42,6),L,a-0.08,b,c+o,0,0,-Math.PI+0.25));
-  [1,-1].forEach(sg=>{ const zz=0.5*sg;
-    // piernas: pie con el ventilador en la suela, espinilla blindada, rodilla de latón, muslo
-    add(Bx(1.0,0.26,0.5),A,-0.15,0.13,zz); add(new THREE.CircleGeometry(0.2,14),M.cyan,0.1,0.005,zz,-Math.PI/2); add(Bx(0.3,0.2,0.5),P,-0.62,0.1,zz,0,0,0.3);
-    add(Bx(0.46,1.25,0.46),P,0,0.9,zz); add(Bx(0.5,0.7,0.12),A,-0.22,1.0,zz,0,0,-0.08); add(new THREE.SphereGeometry(0.22,12,10),L,-0.02,1.58,zz);
-    add(Bx(0.5,1.0,0.5),A,0,2.12,zz); add(Bx(0.08,0.8,0.52),L,-0.27,2.12,zz);
-    // hombreras: las toberas del vehículo, con su luz azul hacia atrás
-    add(new THREE.CylinderGeometry(0.3,0.36,1.0,10),P,0.15,4.0,1.15*sg,0,0,Math.PI/2); add(new THREE.CircleGeometry(0.29,14),M.cyan,0.66,4.0,1.15*sg,0,Math.PI/2,0); add(Bx(0.8,0.16,0.7),A,0,4.32,1.12*sg);
-    // brazos: hombro de latón, brazo, codo, antebrazo con placa y mano de garras
-    add(new THREE.SphereGeometry(0.24,12,10),L,0,3.75,1.15*sg); add(Bx(0.34,0.9,0.34),D,0,3.2,1.2*sg); add(new THREE.SphereGeometry(0.17,10,8),L,0,2.72,1.2*sg);
-    add(Bx(0.38,0.9,0.38),P,-0.15,2.3,1.22*sg,0,0,0.25); add(Bx(0.1,0.7,0.42),A,-0.33,2.3,1.22*sg,0,0,0.25); add(Bx(0.26,0.22,0.3),D,-0.32,1.82,1.22*sg); claw(-0.4,1.65,1.22*sg);
-    // mochila: dos ventiladores del vehículo a la espalda
-    add(new THREE.TorusGeometry(0.42,0.1,10,24),P,0.95,3.5,0.55*sg,0,Math.PI/2-0.35*sg,0); add(new THREE.CircleGeometry(0.36,18),M.cyan,0.99,3.5,0.55*sg,0,Math.PI/2-0.35*sg,0); });
-  // cadera y torso: el casco del vehículo puesto en vertical
-  add(Bx(0.8,0.5,1.4),D,0,2.75,0); add(Bx(1.0,1.4,1.9),A,0.05,3.5,0); add(Bx(1.05,0.07,1.94),L,0.05,4.22,0); add(Bx(0.7,0.8,1.5),A,0.55,3.4,0);
-  // cabina en el pecho: cristal tintado y el piloto dentro
-  const can=add(new THREE.SphereGeometry(1,14,8,0,Math.PI*2,0,Math.PI/2),M.glass,-0.45,3.45,0,0,0,Math.PI/2); can.scale.set(0.62,0.42,0.62);
-  { const inn=new THREE.MeshStandardMaterial({color:0x2a2e33,roughness:0.8,side:THREE.BackSide}), no=new THREE.MeshBasicMaterial({visible:false});
-    add(Bx(0.94,1.3,1.8),[inn,no,inn,inn,inn,inn],0.08,3.5,0); add(Bx(0.18,0.22,0.9),D,-0.38,3.25,0); [-0.25,0,0.25].forEach(o=>add(Bx(0.02,0.1,0.18),M.cyan,-0.47,3.33,o)); }
-  add(Bx(0.36,0.1,0.42),M.fab,-0.35,3.05,0); add(Bx(0.09,0.55,0.42),M.fab,-0.15,3.3,0); g.userData.pil=bkPilot(add,-0.32,3.1,0,'sit');
-  add(Bx(0.08,0.14,1.5),L,-0.5,2.95,0); bkPlate(add,0.8,0.2,-0.56,2.85,0,-Math.PI/2);
-  // cabeza: el morro, con visera azul y antena
-  add(Bx(0.5,0.42,0.55),A,0,4.5,0); add(Bx(0.06,0.1,0.42),M.cyan,-0.26,4.52,0); add(Bx(0.32,0.12,0.6),L,0.05,4.74,0); add(new THREE.CylinderGeometry(0.015,0.015,0.5,6),M.steel,0.15,4.95,0.2);
-  g.scale.setScalar(0.8); g.position.set(x,0,z); g.rotation.y=ry; (cur||grp).add(g); return g; } // Becky es algo más pequeña: escala 0,8
+// Becky en EP-7: modelo articulado propio (becky_ep7.js, build_becky_ep7.mjs), según las ilustraciones de los caps. 38 y 47. Pasa de moto de varias plazas
+// a mecha moviendo sus piezas; Kais la pilota a horcajadas, con la cúpula cerrada, y el pico hace de cabeza. No es la Mecha de Juanda.
+let BK=null, CBK=null; // BK: la del hangar · CBK: la del combate del cap. 47 (el hangar está oculto entonces)
 const RR=id=>{ const r=ROOMS.find(q=>q[0]===id); return {x0:r[4],x1:r[6],y:FL[r[3]],l:r[3]}; };
-function build(){ if(grp) scene.remove(grp); grp=new THREE.Group(); scene.add(grp); fgrp=new THREE.Group(); grp.add(fgrp); cur=null; obst={}; lights=[]; doorObjs=[]; flick=[]; breath=[]; spin=[]; lightsL={all:[]}; PLAF=[]; plafE=null; BKBOB.length=0; BKPIL.length=0; FL.forEach((_,l)=>{ obst[l]=[]; lightsL[l]=[]; });
+function build(){ if(grp) scene.remove(grp); grp=new THREE.Group(); scene.add(grp); fgrp=new THREE.Group(); grp.add(fgrp); cur=null; obst={}; lights=[]; doorObjs=[]; flick=[]; breath=[]; spin=[]; lightsL={all:[]}; PLAF=[]; plafE=null; FL.forEach((_,l)=>{ obst[l]=[]; lightsL[l]=[]; });
   // hangar: suelo, techo, paredes; compuerta al espacio con campo de fuerza
   box(0,0,XL,ZC,-0.08,0,M.floor); box(0,0,XL,ZC,HH-0.03,HH,M.ceil); box(0,0,XL,ZC,HH,HH+0.4,M.hull);
   const zh=[]; DOORS.filter(d=>d[1]==='z'&&d[2]===ZC).forEach(d=>zh.push([d[3]-0.65,d[3]+0.65,FL[d[0]],FL[d[0]]+2.2])); WINS.filter(w=>w[1]==='z'&&w[2]===ZC).forEach(w=>{ zh.push([w[3],w[4],FL[w[0]]+w[5],FL[w[0]]+w[6]]); glassPane('z',ZC,w[3],w[4],FL[w[0]]+w[5],FL[w[0]]+w[6]); });
@@ -592,7 +509,12 @@ function build(){ if(grp) scene.remove(grp); grp=new THREE.Group(); scene.add(gr
   { const L=Math.hypot(4.6,2.6); const g=new THREE.Mesh(new THREE.BoxGeometry(L,0.1,5.1),(()=>{ const m=M.metal.clone(); m.color.multiplyScalar(0.72); m.roughness=Math.max(m.roughness,0.55); return m; })()) /* rampa: algo más mate para que el foco no la queme */; g.position.set(43.6+2.3,1.3,12.65); g.rotation.z=-Math.atan2(2.6,4.6); grp.add(g);
     for(let k=0;k<6;k++){ const s=new THREE.Mesh(new THREE.BoxGeometry(0.08,0.04,5.0),M.haz); s.position.set(44.2+k*0.7,2.32-k*0.4+0.05,12.65); s.rotation.z=-Math.atan2(2.6,4.6); grp.add(s); }
     obst[0].push([43.4,10.1,47.6,15.2]); lt(47,5.4,12.65,0xffe2b0,0.6,10,0); }
-  cur=fgrp; { const bk=new THREE.Group(), mk=new THREE.Group(); fgrp.add(bk,mk); cur=bk; const gv=becky(50.6,20.3,-0.35); cur=mk; const gm2=beckyMech(50.6,20.3,-0.35); mk.visible=false; BK={bk,mk,mode:0,t:1,pv:gv.userData.pil,pm:gm2.userData.pil}; obst[0].push([48.8,18.7,52.6,21.9]); cur=fgrp; } steelfang(51,6);
+  cur=fgrp; { const viejo=BK, b=BK?BK.b:SENDA_BECKY7.crear({piloto:true}); b.g.position.set(50.6,0,20.3); b.g.rotation.y=-0.35; fgrp.add(b.g); BK=viejo||{b,mode:0,p:null,cup:0}; obst[0].push([48.8,18.7,52.6,21.9]);
+    // focos de taller sobre trípode: de ahí sale la luz que baña a Becky
+    [[51.6,16.2],[53.4,22.9]].forEach(([x,z],i)=>{ [0,2.09,4.19].forEach(a=>{ const q=new THREE.Mesh(new THREE.CylinderGeometry(0.02,0.02,0.75,6),M.dark); q.position.set(x+Math.cos(a)*0.2,0.33,z+Math.sin(a)*0.2); q.rotation.set(-Math.sin(a)*0.55,0,Math.cos(a)*0.55); fgrp.add(q); }); box(x-0.025,z-0.025,x+0.025,z+0.025,0.6,2.0,M.steel);
+      const f=new THREE.Group(); f.position.set(x,2.1,z); fgrp.add(f); const c=new THREE.Mesh(new THREE.BoxGeometry(0.52,0.34,0.14),M.haz), p=new THREE.Mesh(new THREE.PlaneGeometry(0.44,0.26),new THREE.MeshBasicMaterial({color:0xfff2d8})); p.position.z=0.075; f.add(c,p); f.lookAt(50.6,1.2,20.3); obst[0].push([x-0.3,z-0.3,x+0.3,z+0.3]);
+      const d=new THREE.Vector3(50.6-x,0,20.3-z).normalize(); if(!i) lt(x+d.x*0.35,2.25,z+d.z*0.35,0xfff0d8,1.9,9,0); });
+    ; cur=fgrp; } steelfang(51,6);
   [[49.8,9.3,1],[50.3,16.2,4],[54.6,9.6,10]].forEach(([x,z,n])=>pd(x,z,0,Math.PI,n));
   box(53.5,15,55.8,17.8,0,0.9,M.steel,{lvl:0}); box(53.5,15,55.8,17.8,0.9,0.95,M.dark); crt(55.5,16.4,0.95,-Math.PI/2,0.45);
   [[2.5,1.2,1.6,1.2,1.2,0x5a3e2c],[4.3,1.0,1.2,1.2,0.9,0x3f4d55],[2.6,1.3,1.2,1.0,0.9,0x6a5442,1.2],[53,24.1,2,1.2,1.1,0x48513f],[50.5,24.2,1.4,1.1,0.9,0x343b40]].forEach(([x,z,w,d,h,c,y])=>crate(x,z,y||0,w,d,h,c,(y?null:0)));
@@ -845,14 +767,14 @@ let lastRoom='', ep7Zona='';
 function ui(){ let [n,nm,note,id]=whereAmI(); if(lvl===2&&pz<ZR&&Math.hypot(px-45.1,pz-28.3)<1.8){ note='Azul, el gato, enroscado en un hueco entre dos paneles'; }
   if(lvl===0&&Math.hypot(px-31.7,pz-35.4)<1.4){ note='Ascensor soldado: baja a las plantas B-2 a B-6, que no salen en ningún plano (cortado en el cap. 35)'; }
   if(OFF(lvl)&&DOORS.some(d=>d[0]===lvl&&SEALED(d)&&Math.abs(px-d[3])<0.9&&pz>27.6)){ const r=ROOMS.find(q=>q[3]===lvl&&q[5]===ZR&&px>q[4]&&px<q[6]); note='Puerta sellada'+(r?': '+r[2].toLowerCase():'')+' · sin energía, Hestia no la abre'; }
-  if(nearBecky()) note=BK.mode?'Becky en modo mecha · unos 3,5 m · se pilota desde la cabina del pecho · no confundir con la Mecha de Juanda, que está en el Teseo':'Becky: moto aerosustentada de varias plazas, en triciclo: tres propulsores donde irían las ruedas · se transforma en un mecha humanoide · la pilota Kais';
+  if(nearBecky()) note=BK.mode?'Becky en modo mecha · unos 3,5 m · Kais la pilota montada, tras el pico blindado · no confundir con la Mecha de Juanda, que está en el Teseo':'Becky: moto aerosustentada de varias plazas, en triciclo: tres propulsores donde irían las ruedas · se transforma en un mecha humanoide · la pilota Kais';
   const key=n+nm+lvl+note; if(key!==lastRoom){ if(nm&&nm!==ep7Zona){ ep7Zona=nm; sendaEv('zona',nm,{nivel:lvl}); } lastRoom=key; rn.innerHTML=''; const i=document.createElement('i'); i.textContent=n||'·'; rn.append(i,document.createTextNode(nm)); ra.textContent=LVLN[lvl]+' · '+note; drawMap();
     document.querySelectorAll('[data-lv]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.lv===lvl))); liftUI.querySelectorAll('[data-go]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.go===lvl))); document.getElementById('liftT').textContent='Ascensor · ahora en el '+LVLN[lvl].split(' · ')[0].toLowerCase(); }
   const nb=nearBoard(), nk=nearBecky(); cab.style.display=(nk||SEAT)&&!EXT?'block':'none'; cGo.style.display=SEAT&&!EXT&&BK&&BK.p==null?'block':'none'; if(SEAT&&BK) cGo.textContent=BK.mode?'🚀 Salir al espacio en modo mecha':'🚀 Despegar: el ataque de la fragata'; cab.textContent=SEAT?'Bajar de Becky':'Subir a la cabina de Becky'; const nd=!nb&&!nk&&!SEAT?nearDoor():null; lad.style.display=(nb||nk||nd)&&!EXT?'block':'none'; if(nd) lad.textContent=nd.want?'🚪 Cerrar puerta':'🚪 Abrir puerta'; if(nb) lad.textContent='Subir al Teseo'; else if(nk) lad.textContent=BK.mode?'Plegar en vehículo':'Transformar en mecha';
   liftUI.style.display=(!EXT&&id&&id.startsWith('as'))?'flex':'none'; }
 lad.addEventListener('click',()=>{ if(nearBoard()) goTeseo(); else if(nearBecky()) transform(); else useDoor(); });
-// ir dentro de Becky: la cámara se sienta en el puesto del piloto (en el vehículo o en el pecho del mecha) y puedes mirar alrededor; si la transformas estando dentro, subes con ella
-function seatBK(on){ SEAT=on; sfx('hatch'); if(BK){ BK.pv.visible=!on; BK.pm.visible=!on; } if(on){ yaw=Math.PI/2-0.35; pitch=-0.08; } }
+// ir dentro de Becky: la cámara se sienta en el puesto del piloto (el mismo asiento en moto y en mecha) y puedes mirar alrededor; si la transformas estando dentro, subes con ella
+function seatBK(on){ SEAT=on; sfx('hatch'); if(BK) BK.b.piloto.visible=!on; if(on){ yaw=Math.PI/2-0.35; pitch=-0.08; } }
 cab.addEventListener('click',()=>{ if(SEAT) seatBK(false); else if(nearBecky()) seatBK(true); });
 { const lb=document.getElementById('liftB'), mk=(t,l,tt)=>{ const b=document.createElement('button'); b.type='button'; b.textContent=t; b.title=tt; if(l==null){ b.disabled=true; } else { b.dataset.go=l; if(OFF(l)) b.className='off'; b.addEventListener('click',()=>{ if(l!==lvl) warpLift(l); }); } lb.appendChild(b); };
   [6,7,8,3,4,5,0,1,2].forEach(l=>mk(String(l+1),l,LVLN[l]+(OFF(l)?' · sin energía':''))); mk('B ▼',null,'Plantas B-2 a B-6: sin planos, solo por el ascensor soldado');
@@ -1066,7 +988,7 @@ let radK=0; function radarDraw(){ const c=CMB; if(!c||(radK++)%2) return; const 
   g.fillStyle='#6fd3ff'; g.beginPath(); g.moveTo(C,C-8); g.lineTo(C-6,C+6); g.lineTo(C+6,C+6); g.fill(); }
 const REC='ep7Records'; const recGet=()=>{ try{ return JSON.parse(localStorage.getItem(REC))||{}; }catch(e){ return {}; } };
 function cmbStart(k){ if(CMB) cmbEnd(true); sendaEv('combate',k==='fly'?'cap47-vuelo':'cap47-casco',{fase:'inicio'}); if(!fang) buildFang(); fang.visible=true; grp.visible=false; extL.visible=extF.visible=true; hemi.intensity=0.7; document.body.classList.add('cbt');
-  const G=new THREE.Group(); let m; if(k==='fly'){ const pc=cur; cur=G; m=(BK&&BK.mode)?beckyMech(0,0,0):becky(0,0,0); cur=pc; m.traverse(o=>{ if(o.material&&o.material.opacity===0.22) o.visible=false; }); } else { m=cJuanda(); G.add(m); }
+  const G=new THREE.Group(); let m; if(k==='fly'){ CBK=CBK||SENDA_BECKY7.crear({piloto:true}); m=CBK.g; CBK.cupula(1); CBK.postura(BK?BK.mode:0,1); G.add(m); } else { m=cJuanda(); G.add(m); }
   CW.add(G); SEED=777+(Date.now()%997);
   CMB={k,G,m,mech:k==='fly'&&!!(BK&&BK.mode),en:[],bolts:[],shots:[],fx:[],hp:100,down:0,cap:0,over:false,t:0,cool:0,P:new THREE.Vector3(),yw:-Math.PI/2,pt:0,ly:0,lp:0,vy:0,air:false,blk:false,ret:false};
   if(k==='fly') CMB.P.set(0,9,-24); else { CMB.P.set(0,dh(0,-20),-20); }
@@ -1093,7 +1015,7 @@ function steelDown(e,how){ const c=CMB; sfx('boom',{big:how==='cap'}); if(how===
 function cmbUpdate(dt){ const c=CMB; c.t+=dt; c.cool=Math.max(0,c.cool-dt);
   const dy=yaw-c.ly, dp=pitch-c.lp; c.ly=yaw; c.lp=pitch; let tr=0, mv=0;
   if(keys.KeyA||keys.ArrowLeft) tr+=1; if(keys.KeyD||keys.ArrowRight) tr-=1; if(keys.KeyW||keys.ArrowUp) mv+=1; if(keys.KeyS||keys.ArrowDown) mv-=1; tr-=jv[0]; mv-=jv[1];
-  if(c.k==='fly'){ if(keys.Space||c.fh||c.mh) cShoot();
+  if(c.k==='fly'){ CBK.tick(dt,c.t,keys.ShiftLeft||keys.ShiftRight||c.tb?1:0.3); if(keys.Space||c.fh||c.mh) cShoot();
     c.yw+=dy+tr*1.3*dt; c.pt=Math.max(-1.3,Math.min(1.3,c.pt+dp+mv*1.0*dt)); const want=keys.ShiftLeft||keys.ShiftRight||c.tb; if(c.te<=0) c.tlock=true; if(c.tlock&&!want&&c.te>=25) c.tlock=false; const boost=want&&!c.tlock&&c.te>0; c.te=boost?Math.max(0,c.te-dt*30):Math.min(100,c.te+dt*14); cTurbo.textContent=c.tlock?'Turbo '+(c.te|0)+' % · suelta':'Turbo '+(c.te|0)+' %'; cTurbo.classList.toggle('on',!!boost); if(boost&&!c.wasB) sfx('turbo'); c.wasB=boost; if(window.SFX) SFX.engine(c.hp>0?(c.mech?0.6:0.8):0,boost);
     const fv=boost?90:72; if(Math.abs(cam.fov-fv)>0.2){ cam.fov+=(fv-cam.fov)*Math.min(1,dt*5); cam.updateProjectionMatrix(); }
     const sp=22*(boost?1.9:1)*(c.mech?0.85:1)*(c.hp<=0?0:1), f=cFwd(), np=c.P.clone().addScaledVector(f,sp*dt);
@@ -1139,21 +1061,21 @@ let last=performance.now(), t0=0, stepT=0;
 function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt;
   breath.forEach((b,i)=>{ const s=0.5+0.5*Math.sin(t0*b.f*6.283+i*1.7); if(b.col){ if(!b.c0) b.c0=b.m.color.clone(); b.m.color.copy(b.c0).multiplyScalar(0.3+0.7*s); } else if(b.em){ b.m.emissiveIntensity=0.5+1.3*s; } else b.m.opacity=b.base+b.amp*s; });
   spin.forEach(([o,a,s])=>o.rotation[a]+=dt*s);
-  BKBOB.forEach((o,i)=>{ o.position.y=0.06+Math.sin(t0*1.7+i)*0.05; o.rotation.z=Math.sin(t0*0.9+i)*0.012; });
-  if(BK&&BK.p!=null){ BK.p+=dt*1.8; const A=BK.mode?BK.mk:BK.bk, Bg=BK.mode?BK.bk:BK.mk; if(BK.p<1){ A.scale.y=Math.max(0.02,1-BK.p); } else { if(A.visible){ A.visible=false; A.scale.y=1; Bg.visible=true; } Bg.scale.y=Math.min(1,Math.max(0.02,BK.p-1)); if(BK.p>=2){ Bg.scale.y=1; BK.mode=1-BK.mode; BK.p=null; lastRoom=''; } } }
+  if(BK&&!CMB){ if(BK.p!=null){ BK.p+=dt/2.6; if(BK.p>=1){ BK.mode=1-BK.mode; BK.p=null; lastRoom=''; } } const u=BK.p==null?BK.mode:(BK.mode?1-BK.p:BK.p), q=(SEAT||BK.mode||BK.p!=null)?1:0; if(u!==BK.u){ BK.u=u; BK.b.postura(u); }
+    BK.cup+=Math.max(-dt*0.9,Math.min(dt*0.9,q-BK.cup)); BK.b.cupula(BK.cup); BK.b.tick(dt,t0,0); }
   if(CMB){ cmbUpdate(dt); radarDraw(); document.getElementById('cdmg').style.opacity=Math.max(0,(dmgT-=dt))*1.6; ren.render(scene,cam); requestAnimationFrame(loop); return; }
   if(EXT){ eth+=dt*0.03; cam.position.set(er*Math.cos(eph)*Math.sin(eth),-70+er*Math.sin(eph),er*Math.cos(eph)*Math.cos(eth)); cam.lookAt(0,-70,0); ren.render(scene,cam); requestAnimationFrame(loop); return; }
   let f=0,s=0; if(keys.KeyW||keys.ArrowUp)f+=1; if(keys.KeyS||keys.ArrowDown)f-=1; if(keys.KeyA)s-=1; if(keys.KeyD)s+=1; if(keys.ArrowLeft)yaw+=1.8*dt; if(keys.ArrowRight)yaw-=1.8*dt;
   f-=jv[1]; s+=jv[0]; const sp=(keys.ShiftLeft?4.2:2.3)*dt, L=Math.hypot(f,s); if(L>1){f/=L;s/=L;}
   if(SEAT){ f=0; s=0; }
   if(f||s){ const fx=-Math.sin(yaw), fz=-Math.cos(yaw), rx=Math.cos(yaw), rz=-Math.sin(yaw); tryMove((fx*f+rx*s)*sp,(fz*f+rz*s)*sp); stepT+=sp; if(stepT>0.75){ stepT=0; sfx('step'); } }
-  if(SEAT&&BK){ const P=(BK.mode?BK.mk:BK.bk).visible?(BK.mode?BK.pm:BK.pv):(BK.mode?BK.pv:BK.pm); P.userData.eye.getWorldPosition(cam.position); } else cam.position.set(px,py+1.62,pz); cam.rotation.set(pitch,yaw,0);
+  if(SEAT&&BK) BK.b.ojo.getWorldPosition(cam.position); else cam.position.set(px,py+1.62,pz); cam.rotation.set(pitch,yaw,0);
   sensorLights(dt);
   flick.forEach((p,i)=>{ p.intensity=Math.sin(t0*(2.3+i)+i*5)>-0.2?0.7:0.08; });
   doorObjs.forEach(d=>{ const dist=d.lvl===lvl?Math.hypot(px-d.x,pz-d.z):99; if(d.man){ if(dist>2.6) d.want=false; d.open+=((d.want?1:0)-d.open)*Math.min(1,dt*4); } else { const near=dist<1.7; if(near&&!d.sn&&d.open<0.2) sfx('door'); d.sn=near; d.open+=((near?1:0)-d.open)*Math.min(1,dt*6); } d.leaf.position.x=d.open*1.02; d.leaf.visible=d.open<0.97; });
   ambUpdate(); ui(); if(Math.round(t0*10)%2===0) drawMap(); ren.render(scene,cam); requestAnimationFrame(loop); }
 requestAnimationFrame(loop);
-window.__T={puertas:v=>doorObjs.forEach(d=>{ if(v==null) return; d.open=v; d.leaf.position.x=v*1.02; d.leaf.visible=v<0.97; }),get s(){return {lvl,px,pz,py,yaw}}, get bk(){return BK&&{mode:BK.mode,p:BK.p,v:BK.bk.visible}}, set(l,x,z,y){ setLvl(l); px=x; pz=z; if(y!=null) yaw=y; }, spawnIn, ROOMS, free, obst};
+window.__T={puertas:v=>doorObjs.forEach(d=>{ if(v==null) return; d.open=v; d.leaf.position.x=v*1.02; d.leaf.visible=v<0.97; }),get s(){return {lvl,px,pz,py,yaw}}, get bk(){return BK&&{mode:BK.mode,p:BK.p,v:BK.b.est.listo,b:BK.b}}, set(l,x,z,y){ setLvl(l); px=x; pz=z; if(y!=null) yaw=y; }, spawnIn, ROOMS, free, obst};
 
 window.SENDA={sectores:()=>{ const enSala=(l,x,z)=>(ROOMS.find(r=>r[3]===l&&x>r[4]&&x<r[6]&&z>r[5]&&z<r[7])||[])[0], han=()=>true; // para sectores.js: el hangar, nueve niveles y sus puertas y ventanales
     return {activo:()=>!EXT&&!CMB&&!SEAT,salas:ROOMS.map(r=>({id:r[0],x0:r[4],z0:r[5],x1:r[6],z1:r[7],y0:FL[r[3]],y1:r[0]==='han'?HH:FL[r[3]]+CHR})),
@@ -1162,7 +1084,7 @@ window.SENDA={sectores:()=>{ const enSala=(l,x,z)=>(ROOMS.find(r=>r[3]===l&&x>r[
   entorno:{base:0x0c1016,mate:0.2,brillante:1.0,paneles:[[0xd8e8f0,2.0,0,8,0,10,2],[0x5fd3ff,1.6,-8,3,4,3,1],[0xffb060,1.2,8,2,-5,2,1]]},
   ao:{volumen:'ao/ep7',fuerza:0.85},
   brillo:{fuerza:0.6,radio:0.4,umbral:0.85,gamma:false} }),
-  ren:()=>ren,paso:(x,z,y)=>{ let l=0; FL.forEach((h,i)=>{ if(Math.abs(h-y)<Math.abs(FL[l]-y)) l=i; }); return free(x,z,l)?FL[l]:null; },yo:()=>[px,pz,py],scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>EXT,relight:()=>setLevelLights(),audio:()=>({AC,master,amb:ambG}),audioInit:()=>audioInit(),fusion:{celda:16},materialesVivos:()=>breath.map(b=>b.m),keep:()=>[...doorObjs.map(d=>d.leaf),...spin.map(q=>q[0]),...hover,...BKBOB,...PDS.map(p=>p.g) /* los PD: el GLB sustituye a la figura de cajas */,BK&&BK.bk,BK&&BK.mk]}; // para perf.js (calidad, distancia de dibujo y caché)
+  ren:()=>ren,paso:(x,z,y)=>{ let l=0; FL.forEach((h,i)=>{ if(Math.abs(h-y)<Math.abs(FL[l]-y)) l=i; }); return free(x,z,l)?FL[l]:null; },yo:()=>[px,pz,py],scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>EXT,relight:()=>setLevelLights(),audio:()=>({AC,master,amb:ambG}),audioInit:()=>audioInit(),fusion:{celda:16},materialesVivos:()=>breath.map(b=>b.m),keep:()=>[...doorObjs.map(d=>d.leaf),...spin.map(q=>q[0]),...hover,...PDS.map(p=>p.g) /* los PD: el GLB sustituye a la figura de cajas */,BK&&BK.b.g]}; // para perf.js (calidad, distancia de dibujo y caché)
 }
 </script>
 <script src="viaje.js"></script>

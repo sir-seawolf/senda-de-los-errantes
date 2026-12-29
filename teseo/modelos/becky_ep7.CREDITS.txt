@@ -1,0 +1,2 @@
+Becky de EP-7 (vehiculos/becky_ep7.glb)
+Pieza propia según las ilustraciones de Miguel (MOtoBeckyAntes salto mundo chatarra y Cap47). Geometría y texturas: JUEGO_QS/tools/build_becky_ep7.mjs.

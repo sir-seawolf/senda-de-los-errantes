@@ -59,7 +59,7 @@ button:focus-visible{outline:3px solid #6fd3ff;outline-offset:2px}
 <audio id="mus" src="audio/senda_game_zone.mp3" loop preload="none"></audio>
 <script src="registro.js"></script><script src="colision.js"></script><script src="percepcion.js"></script>
 <script src="carga.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="puestos.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="etalonaje.js"></script><script src="viento.js"></script><script src="suelos.js"></script><script src="puestos.js"></script>
 <script src="vida.js"></script><script src="poblacion.js"></script><script src="charlas.js"></script>
 <script>
 {
@@ -91,8 +91,8 @@ const tGrate=ctex(128,128,(g,w,h)=>{ g.fillStyle='#4a4644'; g.fillRect(0,0,w,h);
 const CCOL=['#8a3a2e','#2a5a6a','#3a6a4a','#7a6a3a','#6a3a4a','#2a3a5a'];
 const tCont=CCOL.map((c,i)=>ctex(128,64,(g,w,h)=>{ g.fillStyle=c; g.fillRect(0,0,w,h); g.fillStyle='rgba(0,0,0,.25)'; for(let x=0;x<w;x+=5) g.fillRect(x,0,2,h); SEED=7+i; g.fillStyle='rgba(120,60,20,.35)'; for(let k=0;k<14;k++) g.fillRect(rnd()*w,rnd()*h,3+rnd()*4,6+rnd()*14); }));
 const TXL=new THREE.TextureLoader(); const tx=(n,r,lin)=>{ const t=TXL.load('img/tex/'+n+'.jpg'); t.fuente=n; t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(r[0],r[1]); if(!lin) t.encoding=THREE.sRGBEncoding; t.anisotropy=8; return t; }; // texturas CC0 de Poly Haven (img/tex/LEEME.md)
-const M={ grate:S(0xb8b0a8,0.6,0.55,{map:tx('metal_plate_diff',[24,18]),normalMap:tx('metal_plate_nor',[24,18],1)}), grateS:S(0xffffff,0.6,0.5,{map:tx('metal_grate_rusty_diff',[6,1]),normalMap:tx('metal_grate_rusty_nor',[6,1],1)}), metal:S(0x6a6e74,0.7,0.45), rust:S(0x7a4a32,0.4,0.7), dark:cm(0x1c1c22),
-  wood:cm(0x6a4a30), rail:S(0x3a3a3e,0.6,0.5), cloth:[0xd8d0c0,0x8a3a3a,0x3a6a8a,0xc8a040,0x6a8a4a].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:0.95,side:THREE.DoubleSide})),
+const M={ grateS:S(0xffffff,0.6,0.5,{map:tx('metal_grate_rusty_diff',[6,1]),normalMap:tx('metal_grate_rusty_nor',[6,1],1)}), metal:S(0x6a6e74,0.7,0.45), rust:S(0x7a4a32,0.4,0.7), dark:cm(0x1c1c22),
+  wood:cm(0x6a4a30), rail:S(0x3a3a3e,0.6,0.5),
   win:bm(0xffc880,true), winC:bm(0x9fd8ff,true), leaf:cm(0x3a6a2e), pot:cm(0x8a4a2a), tarp:S(0x4a5a3a,0,0.9), red:cm(0x8a2c1e), warm:bm(0xffd9a0,true), lampR:bm(0xff3020,true) };
 const CNOR=tx('container_side_nor',[2,1],1); M.cont=tCont.map(t=>S(0xffffff,0.45,0.6,{map:t,normalMap:CNOR}));
 // ===== andar por plataformas, balcones y escaleras =====
@@ -109,7 +109,14 @@ function free(x,z){ const h=heightAt(x,z,py); if(h==null||(window.SENDA_COL&&SEN
   for(const o of OB) if(x>o[0]-R&&x<o[2]+R&&z>o[1]-R&&z<o[3]+R&&h+1.6>o[4]&&h<o[5]-0.05) return null; return h; }
 // ===== la plataforma de los niveles altos (y = 0) con barandilla al vacío =====
 const PL={x0:-32,x1:36,z0:-16,z1:32};
-{ const g=new THREE.Mesh(P(PL.x1-PL.x0,PL.z1-PL.z0),M.grate); g.rotation.x=-Math.PI/2; g.position.set((PL.x0+PL.x1)/2,0,(PL.z0+PL.z1)/2); grp.add(g);
+{ // la plataforma se levantó con lo que había: chapa lagrimada, rejilla, costados de contenedor aplanados, tablones y acero liso (suelos.js)
+  const V=(n,mt,r,k)=>S(0xffffff,mt,r,Object.assign({vertexColors:true},n?{map:tx(n+'_diff',[1,1]),normalMap:tx(n+'_nor',[1,1],1)}:{},k||{}));
+  SENDA_SUELOS.planchas(THREE,grp,{x0:PL.x0,z0:PL.z0,x1:PL.x1,z1:PL.z1,y:0,semilla:4117,min:1.2,max:5.2,base:false,familias:[
+    {m:V('metal_plate',0.45,0.74),peso:5,t:2.7,tintes:[0xffffff,0xf0e8e0,0xffe6cc,0xdfe6ee]},
+    {m:V('metal_grate_rusty',0.4,0.72),peso:1.6,t:1.6,tintes:[0x8494a4,0x74808c,0xa8988c]},
+    {m:V('container_side',0.25,0.78),peso:2,t:3.2,tintes:[0x9a6a5c,0x64808c,0x86886a,0xa08c6c,0x7a7e84]},
+    {m:V('brown_planks_09',0,0.92),peso:1.2,t:2.2,tintes:[0x9a8c7c,0x80766c]},
+    {m:V('',0.55,0.62),peso:1.3,t:2,tintes:[0x55585e,0x5e544c,0x484c52]}]});
   box(PL.x0,PL.z0,PL.x1,PL.z1,-1.2,-0.02,M.metal);
   const railX=(z,x0,x1)=>{ for(let x=x0;x<=x1;x+=2) add(C(0.04,0.04,1.1,6),M.rail,x,0.55,z); box(x0,z-0.04,x1,z+0.04,1.05,1.12,M.rail); };
   const railZ=(x,z0,z1)=>{ for(let z=z0;z<=z1;z+=2) add(C(0.04,0.04,1.1,6),M.rail,x,0.55,z); box(x-0.04,z0,x+0.04,z1,1.05,1.12,M.rail); };
@@ -198,11 +205,12 @@ const CAS={x0:-5,x1:2,z0:-7.6,z1:-2.6};
   const bulbs=[]; for(let k=0;k<12;k++){ const x=-10+k*1.9; add(new THREE.SphereGeometry(0.06,6,4),M.warm,x,y+2.6+Math.sin(k*0.5)*0.2,7.6); } box(-10,7.58,11,7.62,y+2.75,y+2.77,M.dark);
   const rl=new THREE.PointLight(0xffc890,0.9,14,1.8); rl.position.set(1,y+2.45,7.2); /* a la altura de la guirnalda */ grp.add(rl); }
 // ===== balcones (pasarelas de rejilla) y la escalera en zigzag del lateral este =====
-for(let k=1;k<LV;k++){ const y=k*H; box(-12.2,8.1,SX1,9.4,y-0.08,y,M.grateS); walk(-12.2,7.9,SX1,9.35,y);
+const COLADA=[]; for(let k=1;k<LV;k++){ const y=k*H; box(-12.2,8.1,SX1,9.4,y-0.08,y,M.grateS); walk(-12.2,7.9,SX1,9.35,y);
   for(let x=-12;x<=SX1;x+=1.6) add(C(0.03,0.03,1.05,5),M.rail,x,y+0.52,9.36); box(-12.2,9.33,SX1,9.39,y+1.0,y+1.06,M.rail);
   // vida en los balcones: ropa tendida, macetas, aire acondicionado
-  SEED=70+k; for(let j=0;j<3;j++){ const x=-11+rnd()*20; box(x,9.2,x+3,9.22,y+2.05,y+2.07,M.dark); for(let q=0;q<4;q++){ const c=add(P(0.45,0.6),M.cloth[(j+q+k)%5],x+0.4+q*0.7,y+1.7,9.21); c.rotation.y=(rnd()-0.5)*0.3; } }
+  SEED=70+k; for(let j=0;j<3;j++){ const x=-11+rnd()*20; box(x,9.2,x+3,9.22,y+2.05,y+2.07,M.dark); for(let q=0;q<4;q++)COLADA.push([x+0.4+q*0.7,y+1.75,9.21,(rnd()-0.5)*0.3,0.62,0.72,[0xd8d0c0,0x8a3a3a,0x3a6a8a,0xc8a040,0x6a8a4a][(j+q+k)%5]]); }
   for(let j=0;j<3;j++){ const x=-11+rnd()*22; add(C(0.16,0.12,0.28,8),M.pot,x,y+0.14,8.4); add(mata(0.26),M.leaf,x,y+0.38,8.4); } }
+SENDA_VIENTO.colada(THREE,grp,COLADA,{fuerza:0.16,pliegue:5}); // la ropa tendida, en una sola malla y movida por el viento (viento.js)
 walk(12.0,8.0,SX1,9.35,YR); // llegada de la escalera a la azotea
 const TOPF=[]; let TOPW=null; // el último tramo (llega a la azotea): en el asedio se corta por la soldadura preparada (cap. 12)
 for(let k=0;k<LV;k++){ const y=k*H, ym=y+H/2;
@@ -225,17 +233,10 @@ const TL={x0:20,x1:34,z0:10,z1:26};
   box(30.5,10.3,33.8,11.1,0,0.95,M.wood); solid(30.5,10.3,33.8,11.1,0,0.95); for(let i=0;i<10;i++) add(B(0.06,0.3+(i%3)*0.1,0.02),M.metal,30.8+i*0.3,1.9,10.2);
   walk(x0+0.2,z0+0.2,x1-0.2,z1-0.2,0); }
 const BECKY={};
-// Becky, a medio convertir: aún moto, ya con propulsores antigravedad y su sidecar (el concepto de Miguel de la moto rebelde)
+// Becky, aparcada en la torre: el triciclo de propulsores (modelos/becky.glb, el mismo de las escenas y del asedio); hasta que carga, una silueta
 { const g=new THREE.Group(); g.position.set(23,0.55,12.8); g.rotation.y=0.15; grp.add(g); const a=(ge,m,px,py,pz,rx,ry,rz)=>{ const q=new THREE.Mesh(ge,m); q.position.set(px,py,pz); q.rotation.set(rx||0,ry||0,rz||0); g.add(q); return q; };
-  a(B(1.9,0.35,0.4),M.dark,0,0.4,0); const t=a(new THREE.SphereGeometry(1,16,10),M.red,-0.45,0.75,0); t.scale.set(0.45,0.2,0.24);
-  const tx=ctex(256,96,(g2,w,h2)=>{ g2.fillStyle='#8a2c1e'; g2.fillRect(0,0,w,h2); g2.fillStyle='#f2ece0'; g2.font='italic 700 60px Georgia,serif'; g2.textAlign='center'; g2.textBaseline='middle'; g2.fillText('Becky',w/2,h2/2); });
-  [1,-1].forEach(s=>a(new THREE.PlaneGeometry(0.42,0.15),S(0xffffff,0.3,0.6,{map:tx}),-0.45,0.77,0.235*s,0,s>0?0:Math.PI,0));
-  a(B(0.9,0.12,0.42),cm(0x4a2a1a),0.45,0.7,0); [0.12,-0.12].forEach(z=>a(C(0.035,0.035,1.3,8),M.metal,-1.25,0.55,z,0,0,0.75));
-  a(B(0.5,0.08,0.5),M.red,-1.75,0.05,0,0,0,0.2); a(C(0.16,0.2,0.55,12),M.rust,-1.6,0.12,0,0,0,Math.PI/2); a(B(0.06,0.06,0.8),M.metal,-0.9,1.12,0); a(new THREE.SphereGeometry(0.12,10,8),M.warm,-1.0,0.95,0);
-  [0.22,-0.22].forEach(z=>{ a(C(0.17,0.2,0.6,12),M.rust,0.95,0.32,z,0,0,Math.PI/2); a(new THREE.CircleGeometry(0.15,12),bm(0x7fd8ff,true),1.26,0.32,z,0,Math.PI/2,0); });
-  a(B(0.55,0.35,0.32),cm(0x707068),0.55,0.95,0.32); a(B(0.55,0.35,0.32),cm(0x707068),0.55,0.95,-0.32);
-  a(B(1.2,0.45,0.6),M.red,0.1,0.3,0.85); a(new THREE.SphereGeometry(0.32,12,8,0,Math.PI*2,0,Math.PI/2),M.red,-0.55,0.3,0.85).scale.set(1,0.8,0.95); a(B(0.6,0.08,0.5),cm(0x4a2a1a),0.25,0.56,0.85);
-  const hv=a(new THREE.CircleGeometry(0.7,20),bm(0x6fd3ff,true),0,-0.5,0.3,-Math.PI/2,0,0); hv.material.transparent=true; hv.material.opacity=0.35; BECKY.halo=hv;
+  const sil=a(B(2.4,0.6,0.8),M.dark,0,0.35,0); (function carga(n){ if(!window.SENDA_MODELO){ if(n<80) setTimeout(()=>carga(n+1),400); return; } SENDA_MODELO.cargar('modelos/becky.glb',20000).then(r=>{ if(!r) return; const m=r.scene.clone(true); m.name='becky_torre'; m.rotation.y=-Math.PI/2; m.position.y=-0.48; g.add(m); g.remove(sil); }).catch(()=>{}); })(0);
+  const hv=a(new THREE.CircleGeometry(0.7,20),bm(0x6fd3ff,true),0,-0.5,0,-Math.PI/2,0,0); hv.material.transparent=true; hv.material.opacity=0.35; BECKY.halo=hv;
   solid(21.6,11.6,24.4,14.2,0,1.6); }
 // ===== estructura portante y ciudad de contenedores (geometría instanciada; mismo lugar en exploración, mercado, azotea y asedio) =====
 // referencias de Miguel: torres de contenedores apilados con celosías amarillas, grúas y pasarelas. Nada queda en el aire sin apoyo:
@@ -560,6 +561,8 @@ window.SENDA={estetica:()=>({
     // el Teseo de contenedores y Beky (escena_cap.js)
     const TES=SENDA_ESCENA_CAP.teseo({cont:M&&M.cont}), T0=new V(-6.7,Y,4.2); TES.position.copy(T0); G.add(TES); const TOB=TES.userData.toberas;
     const BK=SENDA_ESCENA_CAP.beky(); G.add(BK); const BKL=BK.userData.luces;
+    // compuerta trasera del Teseo abierta (cap. 13: Beky entra «con centímetros de sobra a cada lado»)
+    const BOCA=new THREE.Group(); BOCA.position.set(-3.17,Y+0.42,4.2); BOCA.visible=false; G.add(BOCA); { const q=(ge,m,x,y,z)=>{ const o=new THREE.Mesh(ge,m); o.position.set(x,y,z); BOCA.add(o); return o; }; q(new THREE.PlaneGeometry(2.0,2.05),bm(0x030202),0,1.03,0).rotation.y=Math.PI/2; [-1,1].forEach(k=>q(B(0.12,2.15,0.12),M.metal,0.02,1.05,k*1.05)); q(B(0.12,0.12,2.2),M.metal,0.02,2.12,0); q(B(0.05,0.05,1.7),bm(0xffb060),0.05,2.02,0); }
     // los cables a los edificios vecinos (las torres más cercanas a este y oeste, como en asedio.js), con una cornisa donde acaban
     let LE=null, LW=null, CE=null, CW=null;
     function tender(){ if(CE) return; const pick=sg=>{ let b=null, bd=1e9; (TOWERS||[]).forEach(t=>{ if(sg*t[0]<40) return; const d=Math.hypot(t[0],t[1]-8); if(d<bd){ bd=d; b=t; } }); return b; };
@@ -612,7 +615,7 @@ window.SENDA={estetica:()=>({
       cap12_el_sistema_de_sonido:{noche:1,teseo:1,cables:1,lluvia:0,vivo:0,cams:[[[-0.6,Y+1.6,7.2],[-3.4,Y+1.3,4.4]],[[-0.3,Y+2.6,2.2],[-3.4,Y+1.2,4.4]]],f:{hacedor:{de:[-3.4,4.4],y:Y,ry:R(-3.4,4.4,-6.7,4.2),an:'Driving_Loop'}}},
       cap13_el_ataque_sonico:{noche:1,teseo:1,cables:1,lluvia:0,vivo:0,riff:1,corte:8,cams:[[[6,Y+2.4,9],[-5,Y+1.6,4.2]],[[5.4,Y+1.6,4.4],[11,Y+1.1,8.2]]],f:{s1:{de:[11.2,8.4],y:Y,ry:R(11.2,8.4,-4,4),an:'Zombie_Idle_Loop'},s2:{de:[9.6,7.2],y:Y,ry:R(9.6,7.2,-4,4),an:'Hit_Head'},s3:{de:[13.6,8.8],y:Y,ry:R(13.6,8.8,-4,4),an:'Zombie_Idle_Loop'}}},
       cap13_todos_dentro:{noche:1,teseo:1,cables:1,lluvia:0,vivo:0,entra:1,corte:8,cams:[[[1.6,Y+2.0,8.2],[-4.6,Y+1.4,4.2]],[[-5.4,Y+5.4,9.6],[-6.7,Y+2.4,4.2]]],f:{isthar:{de:[-12,-3.4],a:[-3.0,3.6],y:Y,dur:0.35,an:'Idle_Loop',ra:'Jog_Fwd_Loop'},nadine:{de:[-6.2,4.2],y:Y+2.9,ry:-Math.PI/2,an:'Crouch_Idle_Loop'}}},
-      cap13_se_integro:{noche:1,teseo:1,cables:1,lluvia:0,vivo:0,integra:0.45,cams:[[[0.4,Y+1.8,7],[-3.6,Y+1.0,4.2]],[[-1.6,Y+1.3,2.0],[-3.6,Y+1.0,4.2]]],f:{luis:{de:[2,-1],y:Y,an:'idle'}}},
+      cap13_se_integro:{noche:1,teseo:1,cables:1,lluvia:0,vivo:0,integra:0.45,cams:[[[0.4,Y+1.8,7],[-3.6,Y+1.0,4.2]],[[0.3,Y+2.0,5.0],[-2.9,Y+1.3,4.2]]],f:{luis:{de:[2,-1],y:Y,an:'idle'}}},
       cap13_despegamos:{noche:1,teseo:1,lluvia:0,vivo:0,despega:1,cams:[[[22,Y+6,22],[0,Y+2,2]]],corte:99},
       cap13_un_piloto:{noche:1,teseo:1,vivo:0,vuela:[Y+18,Y+30,70],disparos:1,corte:99},
       cap13_la_torreta:{noche:1,teseo:1,vivo:0,cae_t:1,disparos:1,corte:99},
@@ -633,7 +636,7 @@ window.SENDA={estetica:()=>({
           if(p.nadine&&CE){ const A=CE.getPoint(0.12), Bn=CE.getPoint(0.62), d=Bn.clone().sub(A).setY(0).normalize(); /* los planos siguen al cable, vaya hacia donde vaya la cornisa */
             p.cams=[[[A.x-d.z*3.5,A.y+1.0,A.z+d.x*3.5],[Bn.x,Bn.y-1,Bn.z]],[[Bn.x-d.x*7+d.z*4.5,Bn.y+0.6,Bn.z-d.z*7-d.x*4.5],[Bn.x,Bn.y-1.2,Bn.z]]];
             [['s1',10.6,4.2],['s2',11.4,6.4],['s3',9.4,7.6]].forEach(([k,x,z])=>{ const m=p.f[k]; if(m){ m.de=[x,z]; m.y=Y; m.ry=R(x,z,Bn.x,Bn.z); } }); }
-          if(p.beky){ BK.visible=true; BK.position.set(12,Y+0.7,1.6); }
+          BOCA.visible=!!(p.entra||p.integra); if(F.luis) F.luis.scale.set(1,1,1); if(p.integra&&p.f.luis) p.f.luis._an=null; if(p.beky){ BK.visible=true; BK.position.set(12,Y+0.7,1.6); }
           if(p.vuela||p.despega||p.cae_t){ window.__peliCam=true; } },
         tick(p,dt,t,tr,D){ const u=t/D, F=S.FIGS, e=p._e;
           TOB.forEach((o,i)=>o.material.color.setHex(p.vivo!=null&&u>p.vivo?(Math.sin(t*6+i)>0?0x6fd3ff:0xbff0ff):0x3a6aff));
@@ -662,8 +665,8 @@ window.SENDA={estetica:()=>({
           if(p.golpe&&e.h) VELO.style.opacity=Math.max(0,+VELO.style.opacity-dt*0.5);
           if(p.cae_esc&&u>p.cae_esc){ if(!e.c){ e.c=1; chispas(new V(12.4,Y+0.4,8.6),40); sfx('boom',{big:true}); sfx('slam'); const g=F.hacedor; if(g&&g.userData.modelo) SENDA_MODELO.anim(g,'Sword_Attack'); } ESC.userData.v-=9.8*dt; ESC.position.y+=ESC.userData.v*dt; ESC.rotation.z-=dt*0.6; ESC.position.x+=dt*0.8; ESC.position.z-=dt*0.3; }
           if(p.riff&&!e.r&&t>1){ e.r=1; riff(); }
-          if(p.entra){ if(!e.b){ e.b=1; BK.visible=true; sfx('turbo'); } const v=Math.min(1,u/0.6); BK.position.set(14-15*v,Y+0.7+Math.sin(v*Math.PI)*3,1.6+2.6*v); BK.rotation.y=Math.atan2(2.6,15); /* el morro de becky.glb mira a −x */ if(v>=1) BK.visible=false; }
-          if(p.integra){ BK.visible=true; BK.position.set(-3.6,Y+0.7,4.2); BK.rotation.y=Math.PI; const g=F.luis; if(g&&g.visible){ if(u<p.integra){ const v=u/p.integra; g.position.set(2-5.6*v,Y+Math.sin(v*Math.PI)*1.6,-1+5.2*v); g.rotation.y=R(2,-1,-3.6,4.2); } else { g.visible=false; if(!e.i){ e.i=1; chispas(new V(-3.6,Y+1.2,4.2),24); sfx('clang'); } } } BKL.forEach(o=>o.material.color.setHex(u>p.integra&&Math.sin(t*10)>0?0xbff0ff:0x6fd3ff)); }
+          if(p.entra){ if(!e.b){ e.b=1; BK.visible=true; sfx('turbo'); } const v=Math.min(1,u/0.6); BK.position.set(14-19*v,Y+0.7+0.3*v+Math.sin(v*Math.PI)*3,1.6+2.6*Math.min(1,v*1.25)); BK.rotation.y=v<0.8?Math.atan2(3.25,19):0; /* el morro de becky.glb mira a −x */ if(v>=1) BK.visible=false; }
+          if(p.integra){ BK.visible=true; BK.position.set(-3.75,Y+1.0,4.2); BK.rotation.y=0; const g=F.luis; if(g){ /* el hueco de Luis: detrás del respaldo (nodo hueco_luis) */ const ti=t-p.integra*D, v=Math.max(0,Math.min(1,1+ti/1.1)), w=Math.max(0,Math.min(1,ti/0.8)) /* un salto de poco más de un segundo, y se pliega */, hx=-2.61; g.visible=true; g.position.set(hx+(1-v)*2.4,Y+1.53*v+Math.sin(v*Math.PI)*2.0+(1-v)*0.0,4.2-(1-v)*5.2); g.rotation.y=v<1?R(hx+2.4,-1,hx,4.2):Math.PI/2; const e2=w*w*(3-2*w); g.scale.set(1-0.2*e2,1-0.3*e2,1-0.2*e2); if(v>=1&&!e.i){ e.i=1; p.f.luis._an='Crouch_Idle_Loop'; if(window.SENDA_MODELO) SENDA_MODELO.anim(g,'Crouch_Idle_Loop'); chispas(new V(hx,Y+1.6,4.2),24); sfx('clang'); } } BKL.forEach(o=>o.material.color.setHex(u>p.integra&&Math.sin(t*10)>0?0xbff0ff:0x6fd3ff)); }
           if(p.despega){ const k=t<34?Math.max(0,t-20)/14*1.2:1.2+(t-34)*0.2 /* texto: 1 rugen los motores · 20 gime la torre · 34 despegan · 38,5 se derrumba */, up=Math.min(1,k/3); TES.position.set(-6.7-Math.max(0,k-2)*Math.max(0,k-2)*1.2,Y+up*up*10+Math.max(0,k-3)*4,4.2+Math.sin(k*1.3)*Math.min(1,k)*1.5); TES.rotation.set(Math.sin(k*2)*0.06,Math.max(0,k-2)*0.08,Math.sin(k*1.7)*0.12);
             TOB.forEach(o=>{ if(t>1) o.material.color.setHex(Math.random()<0.5?0x9fd0ff:0x6fa8ff); }); if(t>1&&!e.d){ e.d=1; sfx('thrust'); try{ SFX.engine&&SFX.engine(0.9,true); }catch(_){} } if(t>21&&!e.q){ e.q=1; sfx('slam'); } if(t>29&&!e.q2){ e.q2=1; sfx('slam'); } if(t>36&&DEB.length<90&&Math.random()<dt*(t<39?4:12)){ escombro(); if(Math.random()<0.12) sfx('boom',{big:Math.random()<0.5}); }
             polvo(t-38.5); /* al principio, cerca y bajo; al caer la torre, la cámara se retira para que quepan la nave y el derrumbe */

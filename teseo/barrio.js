@@ -48,7 +48,7 @@
     const ropa=lienzo(256,128,(g,W,H)=>{ const c=['#b8483c','#d8d2c2','#3c6a8a','#d8a83c','#5a6a4a']; [[10,46,78,'c'],[64,38,96,'p'],[110,50,70,'c'],[168,30,58,'t'],[206,40,100,'p']].forEach(([x,w,h,t],i)=>{ g.fillStyle=c[i]; if(t==='c'){ g.fillRect(x+9,4,w-18,h); g.fillRect(x,6,w,20); } else if(t==='p'){ g.fillRect(x,4,w,16); g.fillRect(x,4,w*0.42,h); g.fillRect(x+w*0.58,4,w*0.42,h); } else g.fillRect(x,4,w,h); g.fillStyle='rgba(0,0,0,.16)'; for(let k=0;k<3;k++) g.fillRect(x+10+k*11,10,2,h-14); g.fillStyle='#caa870'; g.fillRect(x+4,0,3,9); g.fillRect(x+w-8,0,3,9); }); });
     const st=(c,q)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:0.85,metalness:0.05},q));
     inst(cubo(),st(0xffffff),MAC.concat(BR),grp,'macetas'); inst(new T.IcosahedronGeometry(1,0),st(0xffffff,{flatShading:true}),HOJ,grp,'plantas'); inst(new T.CylinderGeometry(0.006,0.006,1,4),st(0x222222),CUE,grp,'cuerdas');
-    inst(cuad(),st(0xffffff,{map:ropa,alphaTest:0.4,side:T.DoubleSide}),ROP,grp,'ropa'); inst(new T.SphereGeometry(0.34,12,4,0,PI*2,0,0.9).translate(0,-0.3,0),st(0xb8bcc0,{side:T.DoubleSide,metalness:0.4,roughness:0.45}),PAR,grp,'parabolicas'); }
+    { const mr=st(0xffffff,{map:ropa,alphaTest:0.4,side:T.DoubleSide}); if(window.SENDA_VIENTO) SENDA_VIENTO.tela(mr,{fuerza:0.14,pliegue:9}); inst(new T.PlaneGeometry(1,1,10,4),mr,ROP,grp,'ropa'); } inst(new T.SphereGeometry(0.34,12,4,0,PI*2,0,0.9).translate(0,-0.3,0),st(0xb8bcc0,{side:T.DoubleSide,metalness:0.4,roughness:0.45}),PAR,grp,'parabolicas'); }
 
   // ---------- tejados ----------
   function tejados(o){ const {grp,L}=o; sem(77); const SU=[], C=[], R=[], PAD=[], LUZ=[], gris=[0x4a4850,0x55525a,0x3c3a42,0x5c564e];

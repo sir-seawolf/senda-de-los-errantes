@@ -106,7 +106,7 @@ body.cb #map{display:none}body.cb #hud{top:76px}body.cb #tog{z-index:30}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <div id="bp" role="dialog" aria-label="Plano tipo blueprint de las dos cubiertas"><canvas id="bpc"></canvas><button id="bpx" type="button">Volver al recorrido</button><button id="bpdl" type="button">Descargar imagen</button></div>
 <script src="registro.js"></script><script src="colision.js"></script><script src="percepcion.js"></script><script src="teseo_comun.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="etalonaje.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
 let BANCO_G=null, BANCO=null;
@@ -149,9 +149,6 @@ const LADDER=[3.6,6.75]; // escalera de mano comedor ↔ mando
 const STAIR=[20,0.3,26,0.9];
 // ===== three =====
 const cv=document.getElementById('c');
-/* hombro suave en las luces altas: hasta 0,5 el color no cambia; por encima se comprime sin perder el tono, y las chapas junto a una lámpara conservan juntas y remaches. Lo que emite (MeshBasic) no se toca */
-THREE.ShaderChunk.tonemapping_pars_fragment=THREE.ShaderChunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }','vec3 CustomToneMapping( vec3 color ) { float m=max(color.r,max(color.g,color.b)); if(m<=0.5) return color; return color*((0.5+0.4*(1.0-exp(-(m-0.5)/0.55)))/m); }');
-THREE.ShaderLib.basic.fragmentShader=THREE.ShaderLib.basic.fragmentShader.replace('#include <tonemapping_fragment>','');
 const ren=new THREE.WebGLRenderer({canvas:cv,antialias:true,logarithmicDepthBuffer:/[?&]logd=1/.test(location.search)}); ren.setPixelRatio(Math.min(devicePixelRatio,2)); ren.toneMapping=THREE.CustomToneMapping;
 let SKYM=null, PLNM=null; const scene=new THREE.Scene(); const cam=new THREE.PerspectiveCamera(72,1,0.05,400); cam.rotation.order='YXZ';
 const TS=1.6;

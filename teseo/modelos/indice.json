@@ -249,6 +249,10 @@
       "nota": "Beky, la moto con IA (JUEGO_QS/tools/build_becky.mjs); vehículo sin esqueleto. asedio.js y escena_cap.js la giran −90° para que el morro mire a −x"
     },
     {
+      "archivo": "becky_ep7.glb",
+      "nota": "Becky en EP-7 (JUEGO_QS/tools/build_becky_ep7.mjs): la misma moto reforzada, con nodos articulados; becky_ep7.js la pasa de moto a mecha"
+    },
+    {
       "archivo": "nave_crucero.glb",
       "nota": "Viktor Hahn, Space Ships PBR (CC BY 4.0); JUEGO_QS/tools/build_naves_viktor.mjs; nave federal principal en orbita (cap. 14)"
     },

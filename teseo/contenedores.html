@@ -59,7 +59,7 @@ button:focus-visible{outline:3px solid #6fd3ff;outline-offset:2px}
 <audio id="mus" src="audio/senda_game_zone.mp3" loop preload="none"></audio>
 <script src="registro.js"></script><script src="colision.js"></script><script src="percepcion.js"></script>
 <script src="carga.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="puestos.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="etalonaje.js"></script><script src="viento.js"></script><script src="puestos.js"></script>
 <script src="luces.js"></script><script src="nobles.js"></script><script src="arrabales.js"></script><script src="barrio.js"></script><script src="fachadas.js"></script>
 <script src="vida.js"></script><script src="poblacion.js"></script><script src="charlas.js"></script>
 <script>
@@ -268,10 +268,10 @@ const YARD={x0:28,z0:48,x1:72,z1:78};
     /* puertas en un extremo: cuatro barras de cierre con sus manetas */ if(ry){ const zz=(x+z+lvl)%2?z0-0.03:z1+0.03; [-0.8,-0.35,0.35,0.8].forEach(o=>{ box(x+o-0.025,zz-0.025,x+o+0.025,zz+0.025,y0+0.15,y1-0.12,CFR); box(x+o-0.025,zz-0.07,x+o+0.12,zz+0.02,y0+1.1,y0+1.18,CCA); }); }
     else { const xx=(x+z+lvl)%2?x0-0.03:x1+0.03; [-0.8,-0.35,0.35,0.8].forEach(o=>{ box(xx-0.025,z+o-0.025,xx+0.025,z+o+0.025,y0+0.15,y1-0.12,CFR); box(xx-0.07,z+o-0.025,xx+0.02,z+o+0.12,y0+1.1,y0+1.18,CCA); }); } };
   // el callejón amplio no deja ver el patio desde la calle: una lona tendida en la boca y dos muros de chatarra en zigzag (mini laberinto)
-  { const mA=S(0x6a5a3a,0.5,0.7,{normalMap:CNOR}), mB=S(0x3a5a6a,0.5,0.7,{normalMap:CNOR}), lona=new THREE.MeshStandardMaterial({color:0x4a5038,roughness:0.95,side:THREE.DoubleSide});
+  { const mA=S(0x6a5a3a,0.5,0.7,{normalMap:CNOR}), mB=S(0x3a5a6a,0.5,0.7,{normalMap:CNOR}), LONA=[];
     box(28,42.8,32.3,43.6,0,2.6,mA,true); box(28,42.85,31.2,43.55,2.6,3.4,mB); /* primer muro: se pasa por la derecha */
     box(29.7,45.3,34,46.1,0,2.6,mB,true); box(30.6,45.35,34,46.05,2.6,3.2,mA); /* segundo: se pasa por la izquierda */
-    for(let x=28.1;x<31.8;x+=0.9) add(B(0.85,2.4,0.02),lona,x+0.42,1.5+Math.sin(x*3)*0.04,41.25,0.03*Math.sin(x*5),0,0); add(C(0.02,0.02,6,4),M.dark,31,2.75,41.22,0,0,Math.PI/2); /* la lona de la boca */
+    for(let x=28.1;x<31.8;x+=0.9) LONA.push([x+0.42,1.5+Math.sin(x*3)*0.04,41.25,0,0.88,2.45,0x939a72]); SENDA_VIENTO.colada(THREE,grp,LONA,{fuerza:0.1,pliegue:4,lisa:true}); add(C(0.02,0.02,6,4),M.dark,31,2.75,41.22,0,0,Math.PI/2); /* la lona de la boca */
     [[28.45,44.2,0.9],[33.5,47.4,0.7]].forEach(([x,z,h])=>box(x-0.4,z-0.4,x+0.4,z+0.4,0,h,M.dark,true)); /* bidones y cajas en los recodos */ }
   for(let x=31;x<70;x+=6.2) for(let l=0;l<3;l++) if(!(l===2&&(x|0)%2)) cont(x,76.7,0,l);           // fondo
   for(let z=52;z<74;z+=6.2) for(let l=0;l<3;l++){ cont(29.3,z,1,l); if(!(l===2&&z>60)) cont(70.7,z,1,l); } // laterales

@@ -147,7 +147,7 @@
   const BK={g:null,luz:[],t:0,py:null,pp:null,roll:0,cab:0,mon:null};
   if(BG){ (function cargaBecky(n){ const L=THREE.GLTFLoader; if(!L){ if(n<100) setTimeout(()=>cargaBecky(n+1),400); return; }
       new L().load('modelos/becky.glb',g=>{ const m=g.scene; m.rotation.y=-Math.PI/2; m.position.y=-0.48; // morro hacia −x, como la de torre.html
-        BG.children.forEach(c=>{ if(c!==BECKY.halo) c.visible=false; }); const piv=new THREE.Group(); piv.add(m); BG.add(piv); BK.g=piv;
+        BG.children.forEach(c=>{ if(c!==BECKY.halo) c.visible=false; }); const piv=new THREE.Group(); piv.add(m); BG.add(piv); /* la de torre.html puede llegar después */ const quita=n=>{ BG.children.forEach(c=>{ if(c!==BECKY.halo&&c!==piv) c.visible=false; }); if(n<60) setTimeout(()=>quita(n+1),500); }; quita(0); BK.g=piv;
         m.traverse(o=>{ if(o.isMesh&&o.material&&/bobina|faro|pantalla/.test(o.material.name)){ o.material=o.material.clone(); o.material.toneMapped=false; BK.luz.push(o.material); } });
         BK.mon=m.getObjectByName('montaje_arma'); if(BK.mon&&window.SENDA_PROPS) SENDA_PROPS.cargar('armas').then(A=>{ if(A&&A.rifle&&BK.mon){ const r=A.rifle.clone(true); r.scale.setScalar(0.7); BK.mon.add(r); } });
       },undefined,()=>{}); })(0);
