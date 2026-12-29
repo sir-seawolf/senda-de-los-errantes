@@ -109,6 +109,6 @@
   window.SENDA_ESCENA_CAP.beky=function(){ const g=new T.Group(), L=[], MB=c=>{ const m=new T.MeshBasicMaterial({color:c}); m.toneMapped=false; return m; };
     const sil=new T.Mesh(new T.BoxGeometry(1.8,0.6,0.8),new T.MeshStandardMaterial({color:0x5a4a3a,metalness:0.6,roughness:0.5})); sil.position.y=0.2; g.add(sil);
     [[-0.7,0],[0.6,0.45],[0.6,-0.45]].forEach(([x,z])=>{ const q=new T.Mesh(new T.CircleGeometry(0.2,12),MB(0x6fd3ff)); q.position.set(x,-0.12,z); q.rotation.x=Math.PI/2; g.add(q); L.push(q); });
-    const carga=n=>{ if(!window.SENDA_MODELO||!SENDA_MODELO.cargar){ if(n<60) setTimeout(()=>carga(n+1),500); return; } SENDA_MODELO.cargar('modelos/becky.glb',20000).then(r=>{ if(!r) return; const m=r.scene.clone(true); m.rotation.y=-Math.PI/2; m.position.y=-0.48; g.add(m); sil.visible=false; }).catch(()=>{}); };
+    const carga=n=>{ if(!window.SENDA_MODELO||!SENDA_MODELO.cargar){ if(n<60) setTimeout(()=>carga(n+1),500); return; } SENDA_MODELO.cargar('modelos/becky.glb',20000).then(r=>{ if(!r) return; const m=r.scene.clone(true); SENDA_MODELO.niveles(m,{clave:'becky'}); m.rotation.y=-Math.PI/2; m.position.y=-0.48; g.add(m); sil.visible=false; }).catch(()=>{}); };
     alCargar(()=>carga(0)); g.userData.luces=L; return g; };
 })();

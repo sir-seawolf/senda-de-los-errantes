@@ -235,7 +235,7 @@ const TL={x0:20,x1:34,z0:10,z1:26};
 const BECKY={};
 // Becky, aparcada en la torre: el triciclo de propulsores (modelos/becky.glb, el mismo de las escenas y del asedio); hasta que carga, una silueta
 { const g=new THREE.Group(); g.position.set(23,0.55,12.8); g.rotation.y=0.15; grp.add(g); const a=(ge,m,px,py,pz,rx,ry,rz)=>{ const q=new THREE.Mesh(ge,m); q.position.set(px,py,pz); q.rotation.set(rx||0,ry||0,rz||0); g.add(q); return q; };
-  const sil=a(B(2.4,0.6,0.8),M.dark,0,0.35,0); (function carga(n){ if(!window.SENDA_MODELO){ if(n<80) setTimeout(()=>carga(n+1),400); return; } SENDA_MODELO.cargar('modelos/becky.glb',20000).then(r=>{ if(!r) return; const m=r.scene.clone(true); m.name='becky_torre'; m.rotation.y=-Math.PI/2; m.position.y=-0.48; g.add(m); g.remove(sil); }).catch(()=>{}); })(0);
+  const sil=a(B(2.4,0.6,0.8),M.dark,0,0.35,0); (function carga(n){ if(!window.SENDA_MODELO){ if(n<80) setTimeout(()=>carga(n+1),400); return; } SENDA_MODELO.cargar('modelos/becky.glb',20000).then(r=>{ if(!r) return; const m=r.scene.clone(true); SENDA_MODELO.niveles(m,{clave:'becky'}); m.name='becky_torre'; m.rotation.y=-Math.PI/2; m.position.y=-0.48; g.add(m); g.remove(sil); }).catch(()=>{}); })(0);
   const hv=a(new THREE.CircleGeometry(0.7,20),bm(0x6fd3ff,true),0,-0.5,0,-Math.PI/2,0,0); hv.material.transparent=true; hv.material.opacity=0.35; BECKY.halo=hv;
   solid(21.6,11.6,24.4,14.2,0,1.6); }
 // ===== estructura portante y ciudad de contenedores (geometría instanciada; mismo lugar en exploración, mercado, azotea y asedio) =====
