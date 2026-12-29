@@ -64,7 +64,7 @@ button:focus-visible{outline:3px solid #6fd3ff;outline-offset:2px}
 <script>
 {
 // ===== base =====
-const cv=document.getElementById('c'), ren=new THREE.WebGLRenderer({canvas:cv,antialias:true,logarithmicDepthBuffer:true}); ren.setPixelRatio(Math.min(devicePixelRatio,2)); ren.outputEncoding=THREE.sRGBEncoding;
+const cv=document.getElementById('c'), ren=new THREE.WebGLRenderer({canvas:cv,antialias:true,logarithmicDepthBuffer:/[?&]logd=1/.test(location.search)}); ren.setPixelRatio(Math.min(devicePixelRatio,2)); ren.outputEncoding=THREE.sRGBEncoding;
 ren.toneMapping=THREE.ACESFilmicToneMapping; ren.toneMappingExposure=1.15;
 const scene=new THREE.Scene(), cam=new THREE.PerspectiveCamera(70,1,0.1,900); cam.rotation.order='YXZ';
 const hemi=new THREE.HemisphereLight(0xffc89a,0x2a2030,0.75); scene.add(hemi);

@@ -100,7 +100,7 @@ body.min #tog,body.min #room span{display:none}
 const $=id=>document.getElementById(id), esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const QS=new URLSearchParams(location.search), VEL=Math.min(20,Math.max(1,+QS.get('vel')||1));
 // ===== base =====
-const cv=$('c'), ren=new THREE.WebGLRenderer({canvas:cv,antialias:true,logarithmicDepthBuffer:true}); ren.setPixelRatio(Math.min(devicePixelRatio,2)); ren.outputEncoding=THREE.sRGBEncoding;
+const cv=$('c'), ren=new THREE.WebGLRenderer({canvas:cv,antialias:true,logarithmicDepthBuffer:/[?&]logd=1/.test(location.search)}); ren.setPixelRatio(Math.min(devicePixelRatio,2)); ren.outputEncoding=THREE.sRGBEncoding;
 ren.toneMapping=THREE.ACESFilmicToneMapping; ren.toneMappingExposure=1.15;
 const scene=new THREE.Scene(), cam=new THREE.PerspectiveCamera(70,1,0.1,320); cam.rotation.order='YXZ';
 const FOG=0x626a74; scene.background=new THREE.Color(FOG); scene.fog=new THREE.FogExp2(FOG,0.03);

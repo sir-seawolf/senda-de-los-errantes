@@ -105,8 +105,8 @@
       const a=Math.min(1,dt*8), vv=o.vis, dx=o.obj.x-vv.x, dz=o.obj.z-vv.z, lejos=Math.hypot(dx,dz)>6; vv.x=lejos?o.obj.x:vv.x+dx*a; vv.z=lejos?o.obj.z:vv.z+dz*a; vv.y+=(o.obj.y-vv.y)*a;
       let dr=o.obj.r-vv.r; dr=Math.atan2(Math.sin(dr),Math.cos(dr)); vv.r+=dr*a; o.g.rotation.y=vv.r+Math.PI; /* las figuras miran a −z dentro de su grupo */
       const ave=o.mo&&window.__AVES?window.__AVES.find(b=>b.userData.nombre===o.mo):null;
-      if(ave){ ave.position.set(vv.x,vv.y-1.43,vv.z); ave.rotation.y=vv.r+Math.PI/2; o.g.position.set(vv.x,vv.y-0.15,vv.z); } else o.g.position.set(vv.x,vv.y,vv.z); /* a lomos de un ikarú: el ave va debajo y la figura sentada */
-      const anda=Math.hypot(dx,dz)>0.05&&now-(o.t||0)<600, est=ave?'Sitting_Idle_Loop':anda?'Walk_Loop':'idle'; if(window.SENDA_MODELO&&o.g.userData.modelo&&est!==o.est){ o.est=est; SENDA_MODELO.anim(o.g,est); } }); }
+      if(ave){ ave.position.set(vv.x,vv.y-1.43,vv.z); ave.rotation.y=vv.r+Math.PI/2; o.g.position.set(vv.x,vv.y+0.01,vv.z); } else o.g.position.set(vv.x,vv.y,vv.z); /* a lomos de un ikarú: el ave va debajo y la figura sentada */
+      const anda=Math.hypot(dx,dz)>0.05&&now-(o.t||0)<600, est=ave?'Sitting_Idle_Loop':anda?'Walk_Loop':'idle'; if(window.SENDA_MODELO&&o.g.userData.modelo&&est!==o.est){ o.est=est; SENDA_MODELO.anim(o.g,est); SENDA_MODELO.monta(o.g,!!ave); } }); }
 
   // ---------- arranque ----------
   function iniciar(){ if(!window.SENDA||!SENDA.scene||!SENDA.cam) return;

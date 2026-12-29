@@ -16,7 +16,7 @@
   let lastG=null, items=[], tAcc=0;
   // en baja se apagan las luces puntuales (el sombreador deja de calcularlas); en alta se devuelven solo las que apagamos nosotros
   function lightsOn(on){ const grp=G.grp(); if(!grp) return; grp.traverse(o=>{ if(!o.isPointLight||o.userData.clave) return; /* las luces clave (la que pinta la escena) siguen en baja */ if(!on){ if(o.visible){ o.visible=false; o.userData.qOff=true; } } else if(o.userData.qOff){ o.userData.qOff=false; o.visible=true; } });
-    if(on&&G.relight) G.relight(); amb.intensity=on?0:0.22; }
+    if(on&&G.relight) G.relight(); amb.intensity=on||window.SENDA_LUZH?0:0.22; /* con las lámparas horneadas, en baja no se pierde ninguna */ }
   // fusionar piezas: todo lo que no se mueve y comparte material se junta en una sola malla por celda de 8 m,
   // así el móvil dibuja decenas de veces en vez de cientos. Lo que la página marca como vivo (puertas, Becky...) no se toca.
   // La página puede pedir una fusión más amplia con SENDA.fusion={celda:16}: celdas de ese lado sin cortar por altura (fachadas), y los materiales que solo
@@ -63,10 +63,10 @@
   function scan(){ items=[]; const grp=G.grp(); if(!grp) return;
     if(!grp.userData.zf){ grp.userData.zf=true; try{ const n=dezf(grp); grp.userData.zfN=n; console.info('Caras despegadas: '+n); }catch(e){ console.warn('dezf',e); } }
     if(G.keep&&!grp.userData.merged){ grp.userData.merged=true; try{ const r=merge(grp,G.keep()); console.info('Fusionadas '+r[0]+' piezas en '+r[1]+' mallas'); }catch(e){ console.warn('fusión',e); } }
-    grp.updateMatrixWorld(true); grp.traverse(o=>{ if(!o.isMesh) return; const g=o.geometry; if(!g.boundingSphere) g.computeBoundingSphere(); const sp=g.boundingSphere.clone().applyMatrix4(o.matrixWorld); items.push({o,c:sp.center,r:sp.radius,f:true,big:o.isInstancedMesh||o.userData.merged||(sp.radius>2.5&&!o.userData.menuda)}); }); } // las instancias (repartidas por toda la escena) y lo grande (paredes, suelos, casco) siempre se dibuja
+    grp.updateMatrixWorld(true); const MV=new Set(); (G.keep?G.keep():[]).forEach(k=>k&&k.traverse&&k.traverse(o=>MV.add(o))); grp.traverse(o=>{ if(!o.isMesh) return; const g=o.geometry; if(!g.boundingSphere) g.computeBoundingSphere(); const sp=g.boundingSphere.clone().applyMatrix4(o.matrixWorld); items.push({o,c:sp.center,r:sp.radius,f:true,mv:MV.has(o)&&g.boundingSphere,big:o.isInstancedMesh||o.userData.merged||(sp.radius>2.5&&!o.userData.menuda)}); }); } // las instancias (repartidas por toda la escena) y lo grande (paredes, suelos, casco) siempre se dibuja
   let ligero=false; /* primer escalón: alta sin resplandor, a resolución 1 y con menos distancia para lo menudo */
   function cull(){ const R=Q==='alta'?(ligero?28:40):22, p=cam.getWorldPosition(new THREE.Vector3());
-    items.forEach(it=>{ const near=it.big||p.distanceTo(it.c)-it.r<R; if(near!==it.f){ it.f=near; it.o.layers.set(near?0:1); } }); }
+    items.forEach(it=>{ if(it.mv&&!it.big) it.c.copy(it.mv.center).applyMatrix4(it.o.matrixWorld); /* lo que se mueve (aves, puertas): donde está ahora, no donde estaba al cargar */ const near=it.big||p.distanceTo(it.c)-it.r<R; if(near!==it.f){ it.f=near; it.o.layers.set(near?0:1); } }); }
   function uncullAll(){ items.forEach(it=>{ if(!it.f){ it.f=true; it.o.layers.set(0); } }); }
   function apply(){ ren.setPixelRatio(Math.min(devicePixelRatio,Q==='alta'&&!ligero?2:1)); dispatchEvent(new Event('resize')); lightsOn(Q==='alta');
     const b=$('bq'); if(b){ b.textContent='Calidad: '+Q; b.setAttribute('aria-pressed',String(Q==='alta')); } try{ dispatchEvent(new CustomEvent('teseo-calidad',{detail:Q})); }catch(e){} }
