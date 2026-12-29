@@ -31,7 +31,7 @@
     function ponerCam(k,off){ const c=P.cams[k]; cam.position.set(c[0][0]+off[0],c[0][1],c[0][2]+off[1]); cam.lookAt(c[1][0]+off[0],c[1][1],c[1][2]+off[1]); }
     function limpiar(){ enMano(null); Object.values(FIGS).forEach(g=>g.visible=false); Object.values(SOBRE).forEach(s=>s.visible=false); try{ X.limpiar&&X.limpiar(); }catch(e){ console.warn('escena',e); } }
     function preparar(tr,cap,o){ const p=cfg.PRE[tr.id]||null; if(E0.salir&&!P) try{ E0.salir(); }catch(e){} limpiar(); P=p; camK=-1; if(!p) return;
-      p._re=0; try{ X.preparar&&X.preparar(p,tr,cap,o); }catch(e){ console.warn('escena',e); }
+      p._re=0; p._ev=0; Object.values(p.f||{}).forEach(m=>delete m._an); try{ X.preparar&&X.preparar(p,tr,cap,o); }catch(e){ console.warn('escena',e); }
       if(p.movil){ p.movil.obj.visible=true; p.movil.obj.position.x=p.movil.de[0]; p.movil.obj.position.z=p.movil.de[1]; }
       Object.entries(p.f||{}).forEach(([k,m])=>{ const g=FIGS[k]; if(!g) return; g.visible=g.userData.ok; delete m._r; delete m._fin; g.position.set(m.de[0],m.y!=null?m.y:suelo(m.de[0],m.de[1]),m.de[1]);
         g.rotation.y=m.ry!=null?m.ry:m.a?R(m.de[0],m.de[1],m.a[0],m.a[1]):0; if(m.av){ g.position.x-=Math.sin(m.ry)*m.av; g.position.z-=Math.cos(m.ry)*m.av; } /* av: metros que se adelanta en el asiento, para que la rodilla caiga en el borde (asientos.py) */ sobre(k,g,m); an(g,m.a&&!m.tras?(m.ra||(m.an==='idle'?'walk':'Walk_Loop')):(m.an||'Idle_Loop')); });
@@ -41,10 +41,12 @@
       if(p.cams&&!p.jug){ const k=Math.floor(t/(p.corte||7))%p.cams.length; if(k!==camK||mv){ camK=k; ponerCam(k,off); } }
       if(mv){ mv.obj.position.x=mv.de[0]+off[0]; mv.obj.position.z=mv.de[1]+off[1]; }
       if(MN&&MN.grupo.visible){ if(p.desenvaina&&t>=p.desenvaina&&!MN.objeto.userData.catana.revelada) MN.objeto.userData.catana.revelar(); MN.paso(dt); }
-      if((p._re+=dt)>1){ p._re=0; Object.entries(p.f||{}).forEach(([k,m])=>{ const g=FIGS[k], d=g&&g.userData.modelo; if(!d||(m.a&&!m._fin&&!(m.tras&&t<D*m.tras))) return; const w=m.an||'Idle_Loop'; if(d.actual!==w||(/[A-Z]/.test(w)&&!d.acc[w])){ d.actual=null; SENDA_MODELO.anim(g,w); } }); }
+      if((p._re+=dt)>1){ p._re=0; Object.entries(p.f||{}).forEach(([k,m])=>{ const g=FIGS[k], d=g&&g.userData.modelo; if(!d||(m.a&&!m._fin&&!(m.tras&&t<D*m.tras))) return; const w=m._an||m.an||'Idle_Loop'; if(d.actual!==w||(/[A-Z]/.test(w)&&!d.acc[w])){ d.actual=null; SENDA_MODELO.anim(g,w); } }); }
       Object.entries(p.f||{}).forEach(([k,m])=>{ const g=FIGS[k]; if(!g) return; if(m.mv){ g.position.x=m.de[0]+off[0]; g.position.z=m.de[1]+off[1]; return; } if(!m.a||!window.SENDA_MODELO||!SENDA_MODELO.ruta) return; if(m.tras&&t<D*m.tras) return;
         if(!m._r) m._r=SENDA_MODELO.ruta(g,[m.de,...(m.por||[]),m.a],{duracion:D*(m.dur||0.65),anim:m.ra||(m.an==='idle'?'walk':'Walk_Loop'),altura:g.userData.alt,y:m.y!=null?(()=>m.y):suelo});
         if(m._r.paso(dt)&&!m._fin){ m._fin=1; an(g,m.an||'Idle_Loop'); } });
+      /* p.ev=[[segundo,figura o null,animación,sonido]], por orden: gestos y sonidos en el momento en que los cuenta el texto */
+      while(p.ev&&p._ev<p.ev.length&&t>=p.ev[p._ev][0]){ const [,k,w,s]=p.ev[p._ev++], g=k&&FIGS[k]; if(g&&w){ p.f[k]._an=w; an(g,w); } if(s&&window.SFX) try{ SFX(s,g?{pos:g.position.toArray()}:undefined); }catch(e){} }
       try{ X.tick&&X.tick(p,dt,t,tr,D); }catch(e){} }
     const S={
       otraPagina(tr){ if(cfg.otraPagina){ const u=cfg.otraPagina(tr); if(u!==undefined) return u; } return mio(tr)?null:(E0.otraPagina?E0.otraPagina(tr):null); },

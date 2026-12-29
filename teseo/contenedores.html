@@ -774,7 +774,7 @@ window.SENDA={reparto:{MIGUEL,ILLU,ISTHAR,LUIS,NAD2,KAISF,VAN,GUARD,MIGV,AGENTS}
       if(p.esposas&&MJ.visible){ ESP.visible=t>D*0.5; if(ESP.visible){ const r=MJ.rotation.y; ESP.position.set(MJ.position.x+Math.sin(r)*0.18,1.0,MJ.position.z+Math.cos(r)*0.18); ESP.rotation.y=r; } }
       if(p.com&&HAC.visible){ COM.visible=true; const r=HAC.rotation.y; COM.position.set(HAC.position.x-Math.sin(r)*0.32+Math.cos(r)*0.12,1.28,HAC.position.z-Math.cos(r)*0.32-Math.sin(r)*0.12); COM.rotation.y=r; } },
     diana(v){ if(v.personaje){ const g=FIGS[v.personaje]; if(!g||!g.visible) return null; const n=(g.userData.modelo&&g.userData.modelo.actual)||''; return {x:g.position.x,y:g.position.y,z:g.position.z,ry:g.rotation.y,alto:/Sit/.test(n)?1.2:g.userData.alt*0.94}; }
-      const O={'carteles luminosos':[14,7.8,33],'componentes de propulsión para aerodeslizadores':[84,1.05,27.6],'dispositivo del agente':AGE.visible?[AGE.position.x,1.3,AGE.position.z]:null,'grilletes electromagnéticos':ESP.visible?ESP.position.toArray():null,'comunicador':COM.visible?COM.position.toArray():[27,1.28,25.5]}[v.objeto];
+      const O={'carteles luminosos':[36,6.8,29.6],'componentes de propulsión para aerodeslizadores':[84,1.05,27.6],'dispositivo del agente':AGE.visible?[AGE.position.x,1.3,AGE.position.z]:null,'grilletes electromagnéticos':ESP.visible?ESP.position.toArray():null,'comunicador':COM.visible?COM.position.toArray():[27,1.28,25.5]}[v.objeto];
       if(O) return {x:O[0],y:O[1],z:O[2],r:0.3};
       const L={'Plataforma de llegada':[26,4.8,32.6,[3,2.1,36]],'Niveles comerciales':[74,1.4,37,[56,3.4,32.6]],'Puesto del vendedor':[84,1.4,27.6,[87.6,2.2,32]],'Cafetería':[27,1.4,22,[31.5,2.2,17]],'Comisaría de barrio':[24,2.8,40.9,[27,1.6,25.2]]}[v.lugar];
       return L?{x:L[0],y:L[1],z:L[2],cam:L[3]}:null; },
@@ -849,7 +849,7 @@ window.SENDA={reparto:{MIGUEL,ILLU,ISTHAR,LUIS,NAD2,KAISF,VAN,GUARD,MIGV,AGENTS}
       f:{hacedor:{de:[54.6,25.9],y:ROOFY,ry:Math.PI,an:'Crouch_Idle_Loop'}}},
     cap08_la_mascara:{van:[60,34],abierto:0,cams:[[[55.6,6.6,27.1],[78,1.2,29]],[[84,1.7,23],[80.6,1.3,28]]],
       f:{miguel_jr:{de:[80.8,30],a:[81,12],ra:'Jog_Fwd_Loop',dur:0.5,an:'Idle_Loop'},agente:{de:[63,32.2],por:[[78.6,31.2],[80.2,29.4]],a:[80.6,14],tras:0.15,ra:'Jog_Fwd_Loop',dur:0.6,an:'Idle_Loop'},agente2:{de:[63,35.8],por:[[81,29.8]],a:[81.4,14.4],tras:0.2,ra:'Jog_Fwd_Loop',dur:0.6,an:'Idle_Loop'}}},
-    cap08_el_furgon:{van:[60,34],abierto:1,jug:[55.4,34,-Math.PI/2]},
+    cap08_el_furgon:{van:[60,34],abre:42,libera:88,tumba:106,jug:[55.4,34,-Math.PI/2]},
     cap08_la_huida:{cams:[[[28.9,1.9,42.2],[32.6,1.1,43.2]],[[33,1.6,60],[31,1.3,48]]],f:{hacedor:{de:[30.6,40.5],por:SALE,a:[32.4,58],an:'Idle_Loop',dur:0.85},miguel_jr:{de:[31.9,40.8],por:SALE,a:[33.4,58.6],an:'Idle_Loop',dur:0.8}}},
     cap08_la_ilusion:{jug:[38.6,59.4,-Math.PI/2+0.2],f:{miguel_jr:{de:[40.4,59.2],ry:R(40.4,59.2,38.6,59.4),an:'Idle_Loop'},isthar:{de:[41.6,60.6],ry:R(41.6,60.6,40.4,59.2),an:'Idle_Loop'},luis:{de:[41.2,61.6],ry:R(41.2,61.6,38.6,59.4),an:'idle'}}},
     cap08_refugio:{cams:[[[25.2,1.65,18.6],[27.4,1.3,25.6]],[[28.8,1.4,23.8],[29.25,1.3,25]],[[27,1.7,20.5],[27.2,1.4,26]]],f:{hacedor:{de:[27.4,26],ry:Math.PI*0.9,an:'Idle_Loop'},miguel_jr:{de:[26.8,26.2],ry:Math.PI*0.9,an:'Idle_Loop'},isthar:{de:[25.6,26.3],ry:Math.PI,an:'Idle_Loop'},luis:{de:[26.2,26.5],ry:Math.PI,an:'idle'},nadine:{de:[29.25,25],y:BARY,ry:-Math.PI/2,an:'Sitting_Idle_Loop',a:[28.2,25.6],tras:0.45,dur:0.3}}},
@@ -887,6 +887,7 @@ window.SENDA={reparto:{MIGUEL,ILLU,ISTHAR,LUIS,NAD2,KAISF,VAN,GUARD,MIGV,AGENTS}
   function kaisReposo(){ if(!tocado.kais) return; tocado.kais=false; KAIS.position.set(UG.x+6.0,0,UG.z+21.2); KAIS.rotation.set(0,Math.PI/2+0.4,0); KAIS.eyesM&&KAIS.eyesM.color.set(0x1a2a33); if(window.SENDA_MODELO&&KAIS.userData.modelo){ SENDA_MODELO.ojos(KAIS,false); SENDA_MODELO.anim(KAIS,'idle'); } }
   function limpiar(){ Object.values(FIGS).forEach(g=>g.visible=false); APT.visible=false; TRK.visible=false; COM2.visible=ESP2.visible=false; SMOKE.pts.visible=false; alarm.style.opacity='0';
     M.glassW.opacity=0.78; if(guardado){ VAN.visible=guardado.van; VAN.position.copy(guardado.vanP); VAN.userData.doors.forEach((d,i)=>d.rotation.y=guardado.puertas[i]); VAN.userData.lock.material=guardado.cierre; HACEDOR.visible=guardado.hac; NADINE.visible=guardado.nad; CAP.visible=guardado.cap; guardado=null; }
+    if(tocado.furgon){ tocado.furgon=false; GUARD.rotation.set(0,0,0); GUARD.position.set(-1.6,0.46,0.7); MIGV.userData.cuff.visible=true; }
     if(tocado.runas){ tocado.runas=false; runasFuera(); } kaisReposo(); }
   function preparar(tr,cap,o){ let p=PRE[tr.id]||null; P=p; camK=-1; if(E7&&E7.salir) E7.salir(); limpiar(); if(!p) return; note.style.display='none'; ROOFED=false;
     guardado={van:VAN.visible,vanP:VAN.position.clone(),puertas:VAN.userData.doors.map(d=>d.rotation.y),cierre:VAN.userData.lock.material,hac:HACEDOR.visible,nad:NADINE.visible,cap:CAP.visible};
@@ -895,6 +896,7 @@ window.SENDA={reparto:{MIGUEL,ILLU,ISTHAR,LUIS,NAD2,KAISF,VAN,GUARD,MIGV,AGENTS}
     bajo(!!p.under); APT.visible=!!p.apt; if(p.apt){ APT.userData.lamp.intensity=p.oscuro?0.35:p.dia?0.8:1.2; APT.userData.lamp.color.set(p.dia?0xfff0d8:0xffb070); }
     TRK.visible=!!p.camion; if(p.camion) TRK.position.set(TRK0[0],0,TRK0[1]);
     if(p.van){ VAN.visible=true; VAN.position.set(p.van[0],0,p.van[1]); const ab=!!p.abierto; VAN.userData.doors[0].rotation.y=ab?1.7:0; VAN.userData.doors[1].rotation.y=ab?-1.7:0; VAN.userData.lock.material=ab?M.red:M.green; }
+    if(p.abre){ p._ab=p._li=p._tu=0; tocado.furgon=true; GUARD.rotation.set(0,0,0); GUARD.position.set(-1.6,0.46,0.7); MIGV.visible=true; MIGV.userData.cuff.visible=true; }
     if(p.runas){ tocado.runas=true; runasFuera(); p._b=0; } p._ag=0; p._cap=0; p._humo=0;
     if(p.kais){ tocado.kais=true; KAIS.rotation.set(0,-Math.PI/2,0); KAIS.position.set(UG.camilla.x-0.35,UG.camilla.y+0.04,UG.camilla.z); KAIS.eyesM&&KAIS.eyesM.color.set(0x7fe3ff); if(window.SENDA_MODELO&&KAIS.userData.modelo){ SENDA_MODELO.ojos(KAIS,true); SENDA_MODELO.anim(KAIS,'despertar',{congelar:0}); } }
     if(p.humo===0){ SMOKE.pts.visible=true; } if(p.alarma) alarm.style.opacity='0.3';
@@ -910,6 +912,11 @@ window.SENDA={reparto:{MIGUEL,ILLU,ISTHAR,LUIS,NAD2,KAISF,VAN,GUARD,MIGV,AGENTS}
     Object.entries(p.f||{}).forEach(([k,m])=>{ const g=FIGS[k]; if(m.mv){ g.position.x=m.de[0]+off; return; } if(!m.a||!window.SENDA_MODELO||!SENDA_MODELO.ruta) return; if(m.tras&&t<D*m.tras) return;
       if(!m._r){ m._r=SENDA_MODELO.ruta(g,[m.de,...(m.por||[]),m.a],{duracion:D*(m.dur||0.65),anim:m.ra||(m.an==='idle'?'walk':'Walk_Loop'),altura:g.userData.alt,y:(x,z)=>ACERA(x,z)}); }
       if(m._r.paso(dt)&&!m._fin){ m._fin=1; an(g,m.an||'Idle_Loop'); } });
+    /* el furgón: la runa revienta el cierre, el guardia aturdido, los grilletes y el golpe en el cuello, cada cosa en su frase */
+    if(p.abre){ const v=Math.max(0,Math.min(1,(t-p.abre-0.6)/1.4)), a=1.7*v*v*(3-2*v); VAN.userData.doors[0].rotation.y=a; VAN.userData.doors[1].rotation.y=-a;
+      if(!p._ab&&t>=p.abre){ p._ab=1; boom(VAN.position.x-2.7,1.2,VAN.position.z); VAN.userData.lock.material=M.red; setTimeout(()=>window.SFX&&SFX('hatch'),500); if(window.SENDA_MODELO&&GUARD.userData.modelo) GUARD.rotation.z=-0.12; }
+      if(!p._li&&t>=p.libera){ p._li=1; MIGV.userData.cuff.visible=false; window.SFX&&SFX('clang'); }
+      if(t>=p.tumba){ const w=Math.min(1,(t-p.tumba)/0.5); if(!p._tu){ p._tu=1; window.SFX&&SFX('hit'); } GUARD.rotation.z=-0.12-1.18*w*w; GUARD.position.y=0.46+0.22*w; } }
     if(p.runas){ while(p._b<p.runas.length&&t>D*p.runas[p._b]){ const r=RUNES[p._b]; r.boom=true; r.lv=[(Math.random()-0.5)*3,7,(Math.random()-0.5)*3]; boom(r.x,0,r.z); p._b++; }
       if(p.agentes&&!p._ag&&t>D*p.agentes){ p._ag=1; [AG1,AG2].forEach((g,i)=>{ g.visible=g.userData.ok; g.position.set(VAN.position.x+(i?-1:3),ACERA(0,0),VAN.position.z+(i?1.8:-1.8)); g.rotation.y=i?0:Math.PI; an(g,'Pistol_Idle_Loop'); }); } }
     if(p.esposas&&MJ.visible){ ESP2.visible=true; const r=MJ.rotation.y; ESP2.position.set(MJ.position.x-Math.sin(r)*0.18,1.0,MJ.position.z-Math.cos(r)*0.18); ESP2.rotation.y=r; }
