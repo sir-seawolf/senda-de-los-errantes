@@ -1335,7 +1335,7 @@ window.ship={ren,scene,cam,ROOMS,FL,free,doorObjs,lights,inStair,MECHEYE,M,camar
 
 window.SENDA={particulas:()=>({polvo:{color:0xffe0b0},vapor:[[31.2,0.05,1.6],[33.4,0.05,6.6]],chispas:[[15.5,3.95,6.6]]}),estetica:()=>({ // el Teseo: luz ámbar cálida de nave habitada (sin gramática canónica todavía; suposición)
   entorno:{base:0x14100c,mate:0.2,brillante:1.0,paneles:[[0xffb060,2.0,0,7,0,10,3],[0xfff0d8,1.4,-8,3,0,3,2],[0x4fc8d8,1.0,8,2,4,2,1]]},
-  brillo:{fuerza:0.6,radio:0.4,umbral:0.85,gamma:false} }),
+  ao:{volumen:'ao/index',fuerza:0.85}, /* rincones horneados (hornear_ao.py); las luces siguen vivas */ brillo:{fuerza:0.6,radio:0.4,umbral:0.85,gamma:false} }),
   audio:()=>({AC,master,amb:ambG}),audioInit:()=>audioInit(),ren:()=>ren,paso:(x,z,y)=>{ if(inStair(x,z)) return FL[1]*Math.max(0,Math.min(1,(26-x)/6)); const l=y>1.45?1:0; return free(x,z,l)?FL[l]:null; },yo:()=>[px,pz,py],scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>EXT,FLY:()=>FLY,TURM:()=>TURM,
   sectores:()=>({activo:()=>!EXT&&!FLY&&!TURM&&!SEAT,salas:ROOMS.map(r=>({id:r[0],x0:r[4],z0:r[5],x1:r[6],z1:r[7],y0:FL[r[3]],y1:CH[r[3]]})).concat({id:'han',x0:18,z0:0,x1:30,z1:7.3,y0:0,y1:HH}),
     puertas:DOORS.map(([l,e,at,c])=>{ const y=FL[l], X=e==='x'; return {a:X?SALA(at-0.3,y+1,c):SALA(c,y+1,at-0.3),b:X?SALA(at+0.3,y+1,c):SALA(c,y+1,at+0.3),p:[[-1,0],[1,0],[1,2.2],[-1,2.2]].map(([k,h])=>X?[at,y+h,c+k*0.65]:[c+k*0.65,y+h,at]),abierta:()=>{ const d=doorObjs.find(d=>d.lvl===l&&Math.abs(d.x-(X?at:c))<0.1&&Math.abs(d.z-(X?c:at))<0.1); return !d||d.open>0.005; }}; })

@@ -17,7 +17,26 @@
       {q:['mayor','*'],t:['Esto antes era una calle tranquila.','¿Cuándo?','Antes de que hubiera calle.']},
       {q:['*','obrero'],t:['¿Habéis arreglado el ascensor?','El ascensor está perfecto.','No sube.','Eso es cosa del edificio.']},
       {q:['*','sanitario'],t:['¿Esto es grave?','¿Duele?','Solo cuando miro la factura.','Entonces es lo normal.']},
-      {q:['*','tecnico'],t:['¿Has probado a apagarlo y encenderlo?','Es un horno.','¿Y?']}
+      {q:['*','tecnico'],t:['¿Has probado a apagarlo y encenderlo?','Es un horno.','¿Y?']},
+      /* el puesto de fideos, que gusta a todo el barrio */
+      {q:['*','*'],t:['¿Has probado el 88?','Dos veces.','¿Tan bueno está?','La segunda fue por la primera.']},
+      {q:['*','*'],t:['Hay cola en los fideos.','Siempre hay cola.','Pues yo me pongo.','Por eso siempre hay cola.']},
+      {q:['*','*'],si:'lluvia',t:['Con esta lluvia, un caldo.','Con sol también dices caldo.','El caldo no mira el tiempo.']},
+      {q:['*','puestero'],t:['¿Qué lleva el caldo?','Paciencia.','¿Y de carne?','Paciencia.']},
+      {q:['*','*'],t:['Mi primo dice que el del 88 usa agua de la calle.','¿Tu primo el que repite?','Ese.']},
+      /* cotilleos */
+      {q:['*','*'],t:['La del tercero ha vuelto a tender con lluvia.','Así se lava dos veces.','Y no se seca ninguna.']},
+      {q:['*','*'],t:['Han cambiado la cerradura del portal.','¿Quién?','El que ya no puede entrar no fue.']},
+      {q:['mayor','*'],t:['El del quinto tiene novia.','¿Cómo lo sabe?','Ha comprado una planta.']},
+      {q:['*','*'],t:['En el callejón están pintando otra vez.','¿Y qué ponen?','Oasis.','Por si se nos olvida.']},
+      {q:['*','*'],si:'lluvia',t:['El sumidero se ha tragado un zapato.','¿El tuyo?','Ahora ya no.']},
+      /* solo si de verdad acaba de pasar algo cerca (percepcion.js) */
+      {q:['*','*'],si:'alboroto',t:['¿Has oído eso de antes?','Yo no he oído nada.','Estabas debajo de un puesto.','No oyendo nada.']},
+      {q:['*','*'],si:'alboroto',t:['Dicen que ha habido tiros.','¿Quién lo dice?','Los agujeros.']},
+      {q:['*','*'],si:'alboroto',t:['¿Y la policía?','Ha venido a preguntar.','¿Qué?','Si quedaban fideos.']},
+      {q:['grafitero','grafitero'],t:['Te has comido la segunda S.','Es perspectiva.','Es que no cabe.','Eso es la perspectiva.']},
+      {q:['grafitero','grafitero'],t:['¿Y si vienen?','Decimos que ya estaba.','Está fresca.','Decimos que llueve.']},
+      {q:['*','grafitero'],t:['¿Tenéis permiso?','Tenemos pared.']}
     ],
     torre:[
       {q:['*','puestero'],t:['¿De qué son los fritos?','De hoy.','No he preguntado eso.','Ya.']},
@@ -58,8 +77,8 @@
       if(act){ const p=act.par[act.k%2]; if(!act.par.every(vale)||pos(p).distanceTo(_c)>CERCA*1.7||(o.sigue&&!o.sigue(act.par))){ calla(); espera=8; return; } S.position.set(_p.x,_p.y+(p.alto||1.72)*(p.st==="sit"||p.poi&&p.poi.sit?0.74:1)+0.12,_p.z); if((act.t-=dt)>0) return;
         if(++act.k>=act.c.t.length){ calla(); espera=16+Math.random()*16; return; } dice(); return; }
       if((espera-=dt)>0) return; espera=1.5; const X=o.ctx?o.ctx():{}, P=o.parejas().filter(([a,b])=>vale(a)&&vale(b)&&pos(a).distanceTo(_c)<CERCA); if(!P.length) return;
-      const C=[]; P.forEach(([a,b])=>[[a,b],[b,a]].forEach(q=>L.forEach((c,i)=>{ if((!c.si||X[c.si])&&es(q[0],c.q[0])&&es(q[1],c.q[1])&&!(c.q[1]==='*'&&/puestero|tendero/.test(q[1].oficio||''))) C.push({par:q,c,i,n:c.q.filter(z=>z!=='*').length}); }))); if(!C.length) return;
-      let N=C.filter(e=>!usada.has(e.i)); if(!N.length){ usada.clear(); N=C; } const m=Math.max(...N.map(e=>e.n)), Q=N.filter(e=>e.n===m||Math.random()<0.4); const e=Q[(Math.random()*Q.length)|0]; usada.add(e.i); if(!S){ S=rotulo(); S.scale.set(1.76,0.44,1); S.center.set(0.5,0); sc.add(S); } act={par:e.par,c:e.c,k:0,t:0}; dice(); };
+      const C=[]; P.forEach(([a,b])=>[[a,b],[b,a]].forEach(q=>L.forEach((c,i)=>{ if((!c.si||X[c.si])&&(c.si!=='alboroto'||!usada.has(i))&&es(q[0],c.q[0])&&es(q[1],c.q[1])&&!(c.q[1]==='*'&&/puestero|tendero/.test(q[1].oficio||''))) C.push({par:q,c,i,n:c.q.filter(z=>z!=='*').length}); }))); if(!C.length) return;
+      let N=C.filter(e=>!usada.has(e.i)); if(!N.length){ usada.clear(); N=C; } const m=Math.max(...N.map(e=>e.n)), Q=N.filter(e=>e.n===m||e.c.si==='alboroto'||Math.random()<0.4); const e=Q[(Math.random()*Q.length)|0]; usada.add(e.i); if(!S){ S=rotulo(); S.scale.set(1.76,0.44,1); S.center.set(0.5,0); sc.add(S); } act={par:e.par,c:e.c,k:0,t:0}; dice(); };
     function dice(){ const s=act.c.t[act.k], p=act.par[act.k%2], q=act.par[(act.k+1)%2]; act.t=1.5+s.length*0.055; S.userData.pon(s); pos(p); S.position.set(_p.x,_p.y+(p.alto||1.72)*(p.st==="sit"||p.poi&&p.poi.sit?0.74:1)+0.12,_p.z); S.visible=true; o.habla&&o.habla(p,q,act.t,s); cara('callar',q.g); cara('escuchar',q.g,true); cara('escuchar',p.g,false); cara('hablar',p.g,{texto:s,dura:act.t-0.5}); if(/!/.test(s)&&Math.random()<0.6) cara('emocion',p.g,Math.random()<0.7?'sonrisa':'sorpresa',{fuerza:0.45,dura:act.t}); else if(/\?/.test(s)) cara('emocion',p.g,'duda',{fuerza:0.4,dura:act.t});
       /* la cabeza acompaña a lo que se dice, y quien escucha encaja el remate: con media sonrisa o sin verle la gracia, y siempre un poco después */
       if(/^(No|Nadie|Ninguno|Tampoco|Preferiría que no)(?![a-zñáéíóú])/.test(s)) cara('gesto',p.g,'negar'); else if(/^(Sí|Claro|Ya|Pues eso|Era|Exacto)(?![a-zñáéíóú])/.test(s)) cara('gesto',p.g,'asentir');

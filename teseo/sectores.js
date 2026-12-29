@@ -23,7 +23,7 @@
       if(act&&tienePiel(o)){ A.push(o); return; } /* una figura entera: se mueve, así que su sala se mira en cada fotograma */
       if((o.isMesh||o.isPoints||o.isLine)&&o.geometry&&o.geometry.attributes.position&&!o.isSkinnedMesh&&(o.frustumCulled||o.isInstancedMesh)){ const e=o.matrixWorld.elements; let r=REG.get(o);
         if(!r||r.g!==o.geometry||r.n!==ver3(o)||Math.abs(e[12]-r.x)+Math.abs(e[13]-r.y)+Math.abs(e[14]-r.z)>1e-3){ const mov=!!r&&r.g===o.geometry; cajaDe(o); r={g:o.geometry,n:ver3(o),x:e[12],y:e[13],z:e[14],mov,sala:mov?null:salaDe(b),toca:mov?null:S.filter(s=>b.max.x>s.x0-0.5&&b.min.x<s.x1+0.5&&b.max.z>s.z0-0.5&&b.min.z<s.z1+0.5&&b.max.y>s.y0-0.5&&b.min.y<s.y1+0.5).map(s=>s.id),c:b.getCenter(new T.Vector3()),r:b.getSize(v).length()/2}; REG.set(o,r); } /* lo que se mueve deja de ocultarse */
-        if(r.mov||!(r.r<1e4)) {} else if(r.sala) F.push({o,s:r.sala,c:r.c,r:r.r,e:[r.x,r.y,r.z],n:r.n}); else if(FUERA||(o.isInstancedMesh&&!o.frustumCulled)) E.push({o,s:FUERA,toca:r.toca,c:r.c,r:r.r,e:[r.x,r.y,r.z],n:r.n}); }
+        if(r.mov||!(r.r<1e4)) {} else if(r.sala&&r.r<25) /* una pieza de 50 m se ve por más de una sala: no se oculta */ F.push({o,s:r.sala,c:r.c,r:r.r,e:[r.x,r.y,r.z],n:r.n}); else if(FUERA||(o.isInstancedMesh&&!o.frustumCulled)) E.push({o,s:FUERA,toca:r.toca,c:r.c,r:r.r,e:[r.x,r.y,r.z],n:r.n}); }
       for(const h of o.children) baja(h,a); };
     baja(scene,0); }
   const PIEL=new WeakMap(); function tienePiel(o){ let q=PIEL.get(o); if(q) return true; q=false; o.traverse(h=>{ if(h.isSkinnedMesh) q=true; }); if(q) PIEL.set(o,true); return q; }

@@ -111,7 +111,7 @@
     const r=Q.radio||32, sc=L.shadow.camera; sc.left=-r; sc.right=r; sc.top=r; sc.bottom=-r; sc.near=1; sc.far=420; sc.updateProjectionMatrix(); L.shadow.bias=-0.0005; L.shadow.normalBias=0.03;
     if(!L.target.parent) scene.add(L.target); const dir=L.position.clone().sub(L.target.position).normalize(), v=new THREE.Vector3(); let tm=0;
     const marcar=()=>scene.traverse(o=>{ if(!o.isMesh||o.userData.sr) return; o.userData.sr=1; const ms=Array.isArray(o.material)?o.material:[o.material], m=ms[0];
-      if(!m||m.isShaderMaterial||m.transparent||m.side===THREE.BackSide) return; const lit=!m.isMeshBasicMaterial; o.receiveShadow=lit; o.castShadow=lit; if(lit) ms.forEach(x=>{ x.needsUpdate=true; }); });
+      if(!m||m.isShaderMaterial||m.transparent||m.side===THREE.BackSide) return; const lit=!m.isMeshBasicMaterial; o.receiveShadow=lit; o.castShadow=lit&&o.userData.sombra!==false; /* sombra:false: relieve pegado a un muro que ya da la suya */ if(lit) ms.forEach(x=>{ x.needsUpdate=true; }); });
     /* SOMBRA DE LO FIJO: cada pieza del decorado costaba una llamada más en el mapa de sombras. Sus formas se juntan en una malla por zona de 40 m que solo existe durante
        ese pase; lo que se ve no cambia. Si una pieza se mueve, se oculta o se quita, sale del grupo y vuelve a dar sombra por su cuenta. */
     const t00=performance.now(), SOM={hecho:false,L:[],P:[],funde(){ const G=window.SENDA, grp=G&&G.grp&&G.grp(); if(!grp||!grp.userData.merged) return; SOM.hecho=true; const viva=new Set(), B=new Map(), w=new THREE.Vector3(); try{ (G.keep?G.keep():[]).forEach(o=>o&&viva.add(o)); }catch(e){} scene.updateMatrixWorld(true);
@@ -138,11 +138,24 @@
       .replace('#include <project_vertex>','#include <project_vertex>\n vec4 aoW=vec4(transformed,1.0);\n #ifdef USE_INSTANCING\n aoW=instanceMatrix*aoW;\n #endif\n aoW=modelMatrix*aoW; vAoY=aoW.y; vAoP=aoW.xz; vAoN=abs(normalize(mat3(modelMatrix)*objectNormal).y);');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vAoY; varying float vAoN; varying vec2 vAoP; uniform float uAoL[4]; uniform vec4 uAoZ[4]; uniform float uAoA, uAoT, uAoF;')
       .replace(/#include <output_fragment>|gl_FragColor = vec4\( outgoingLight, diffuseColor\.a \);/,m=>'float aoB=-1e4, aoU=1e4; for(int i=0;i<4;i++){ float l=uAoL[i]; vec4 z=uAoZ[i]; if(vAoP.x<z.x||vAoP.y<z.y||vAoP.x>z.z||vAoP.y>z.w) continue; if(l<=vAoY+0.01) aoB=max(aoB,l); else aoU=min(aoU,l); }\n float aoK=mix(1.0-uAoF,1.0,smoothstep(0.0,uAoA,vAoY-aoB))*mix(1.0-uAoF*0.5,1.0,smoothstep(0.0,uAoT,aoU-vAoY));\n outgoingLight*=mix(aoK,1.0,smoothstep(0.35,0.7,vAoN));\n'+m); }; /* r128 escribe gl_FragColor a mano; versiones nuevas usan output_fragment */
-  function ao(Q){ try{ if(!Q) return; const N=(Q.niveles||[0]).slice(0,4), L=N.map(n=>Array.isArray(n)?n[0]:n); N.forEach((n,i)=>{ if(Array.isArray(n)&&n.length>=5) AOU.uAoZ.value[i].set(n[1],n[2],n[3],n[4]); }); while(L.length<4) L.push(1e4); AOU.uAoL.value=L; /* nivel: y, o [y, x0, z0, x1, z1] si solo cuenta en una zona */ if(Q.alto) AOU.uAoA.value=Q.alto; if(Q.techo) AOU.uAoT.value=Q.techo; if(Q.fuerza!=null) AOU.uAoF.value=Q.fuerza;
+  function ao(Q){ try{ if(!Q) return; if(Q.volumen) return volumen(Q); const N=(Q.niveles||[0]).slice(0,4), L=N.map(n=>Array.isArray(n)?n[0]:n); N.forEach((n,i)=>{ if(Array.isArray(n)&&n.length>=5) AOU.uAoZ.value[i].set(n[1],n[2],n[3],n[4]); }); while(L.length<4) L.push(1e4); AOU.uAoL.value=L; /* nivel: y, o [y, x0, z0, x1, z1] si solo cuenta en una zona */ if(Q.alto) AOU.uAoA.value=Q.alto; if(Q.techo) AOU.uAoT.value=Q.techo; if(Q.fuerza!=null) AOU.uAoF.value=Q.fuerza;
     const raiz=(Q.en&&Q.en())||scene; const hechos=new Set(); const figura=o=>{ while(o){ if(o.userData&&(o.userData.modelo||o.userData.haz)) return true; o=o.parent; } return false; };
     const marcar=()=>raiz.traverse(o=>{ if(!o.isMesh||o.isSkinnedMesh||figura(o)) return; (Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{ if(!m||hechos.has(m)||!(m.isMeshStandardMaterial||m.isMeshLambertMaterial||m.isMeshPhongMaterial)||m.onBeforeCompile!==THREE.Material.prototype.onBeforeCompile) return; hechos.add(m); m.onBeforeCompile=aoCompile; m.customProgramCacheKey=()=>'senda-ao'; m.needsUpdate=true; }); });
     marcar(); setTimeout(marcar,4000); setTimeout(marcar,12000); /* lo que llega tarde del catálogo */
   }catch(e){ console.warn('ao',e); } }
+
+  /* Interiores fijos (P. ej. el Teseo): «volumen» = ao/<página>, horneado con hornear_ao.py. Cuánta luz ambiental llega a cada punto del aire, en un atlas de láminas.
+     Solo atenúa la luz indirecta: lámparas, disparos, averías y sombras siguen siendo dinámicas. Dos lecturas de textura por píxel, ninguna llamada de dibujo más. */
+  const VOU={uVo:{value:null},uVoA:{value:new THREE.Vector3()},uVoB:{value:new THREE.Vector3(1,1,1)},uVoN:{value:new THREE.Vector4(1,1,1,1)},uVoF:{value:0}};
+  const voCompile=function(sh){ Object.assign(sh.uniforms,VOU);
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vVoP;')
+      .replace('#include <project_vertex>','#include <project_vertex>\n { vec4 q=vec4(transformed,1.0); vec3 n=objectNormal;\n #ifdef USE_INSTANCING\n q=instanceMatrix*q; n=mat3(instanceMatrix)*n;\n #endif\n vVoP=(modelMatrix*q).xyz+normalize(mat3(modelMatrix)*n+vec3(1e-5))*0.17; }');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vVoP; uniform sampler2D uVo; uniform vec3 uVoA, uVoB; uniform vec4 uVoN; uniform float uVoF;\nfloat voL(vec3 g,float y){ vec2 c=vec2(mod(y,uVoN.w),floor(y/uVoN.w)), R=vec2(uVoN.w,ceil(uVoN.y/uVoN.w)); return texture2D(uVo,(c+clamp(g.xz,vec2(0.5),uVoN.xz-0.5)/uVoN.xz)/R).r; }\nfloat voz(){ vec3 f=(vVoP-uVoA)/(uVoB-uVoA); if(uVoF<=0.0||any(lessThan(f,vec3(0.0)))||any(greaterThan(f,vec3(1.0)))) return 1.0; vec3 g=f*uVoN.xyz; float y=clamp(g.y-0.5,0.0,uVoN.y-1.001), i=floor(y); return mix(1.0,mix(voL(g,i),voL(g,i+1.0),y-i),uVoF); }')
+      .replace('#include <aomap_fragment>','#include <aomap_fragment>\n { float k=voz(); k*=k; reflectedLight.indirectDiffuse*=k; reflectedLight.directDiffuse*=mix(1.0,k,0.7);\n #ifdef STANDARD\n reflectedLight.indirectSpecular*=k;\n #endif\n }'); };
+  function volumen(Q){ const b=Q.volumen; if(!b||/[?&]ao=0/.test(location.search)) return; /* ?ao=0 lo apaga para comparar */ const hechos=new Set(), marcar=()=>scene.traverse(o=>{ if(!o.isMesh||o.isSkinnedMesh) return; (Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{ if(!m||hechos.has(m)||m.transparent||!(m.isMeshStandardMaterial||m.isMeshPhongMaterial)||m.onBeforeCompile!==THREE.Material.prototype.onBeforeCompile) return; hechos.add(m); m.onBeforeCompile=voCompile; m.customProgramCacheKey=()=>'senda-vo'; m.needsUpdate=true; }); });
+    const pone=(t)=>{ t.minFilter=t.magFilter=THREE.LinearFilter; t.generateMipmaps=false; t.flipY=false; t.format=THREE.LuminanceFormat; t.needsUpdate=true; VOU.uVo.value=t; }; const c=document.createElement('canvas'); c.width=c.height=1; const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,1,1); pone(new THREE.CanvasTexture(c));
+    marcar(); setTimeout(marcar,4000); setTimeout(marcar,12000);
+    fetch(b+'.json').then(r=>r.json()).then(j=>new THREE.TextureLoader().load(b+'.png',t=>{ pone(t); VOU.uVoA.value.fromArray(j.caja); VOU.uVoB.value.fromArray(j.caja,3); VOU.uVoN.value.set(j.n[0],j.n[1],j.n[2],j.cols); VOU.uVoF.value=Q.fuerza!=null?Q.fuerza:0.8; })).catch(e=>console.warn('ao',e)); }
 
   // ---------- 7. luz volumétrica económica: haces y halos ----------
   const HZ=[], HL=[]; const pos=(x,v)=>{ if(!x) return null; if(typeof x==='function') x=x(); if(!x) return null; if(x.isObject3D) return x.getWorldPosition(v); return v.set(x[0],x[1],x[2]); };
@@ -167,5 +180,5 @@
   if(C.haces) (C.haces()||[]).forEach(haz);
   if(C.halos) (C.halos()||[]).forEach(halo);
   decidir();
-  window.SENDA_ESTETICA={haz,halo,aoU:AOU,get brillo(){ return activo&&!!comp; }, decidir, get cielo(){ return !!CI; }, get sombrasReales(){ return !!SR; }};
+  window.SENDA_ESTETICA={haz,halo,aoU:AOU,voU:VOU,get brillo(){ return activo&&!!comp; }, decidir, get cielo(){ return !!CI; }, get sombrasReales(){ return !!SR; }};
 })();
