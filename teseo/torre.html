@@ -57,7 +57,7 @@ button:focus-visible{outline:3px solid #6fd3ff;outline-offset:2px}
 <button id="lad" type="button">Acción</button>
 <div id="joy"><div id="knob"></div></div>
 <audio id="mus" src="audio/senda_game_zone.mp3" loop preload="none"></audio>
-<script src="registro.js"></script><script src="colision.js"></script><script src="materiales.js"></script><script src="salto.js"></script><script src="percepcion.js"></script>
+<script src="registro.js"></script><script src="colision.js"></script><script src="materiales.js"></script><script src="salto.js"></script><script src="sentarse.js"></script><script src="percepcion.js"></script>
 <script src="carga.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="etalonaje.js"></script><script src="viento.js"></script><script src="fachadas.js"></script><script src="niebla.js"></script><script src="cable.js"></script><script src="cine_asedio.js"></script><script src="suelos.js"></script><script src="puestos.js"></script>
 <script src="vida.js"></script><script src="poblacion.js"></script><script src="charlas.js"></script>
@@ -513,7 +513,7 @@ function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt;
   f-=jv[1]; s+=jv[0]; const sp=(keys.ShiftLeft?4.0:2.2)*dt, L=Math.hypot(f,s); if(L>1){f/=L;s/=L;}
   if(LOCK||window.__peliCam){ f=0; s=0; }
   if(f||s){ const fx=-Math.sin(yaw), fz=-Math.cos(yaw), rx=Math.cos(yaw), rz=-Math.sin(yaw); tryMove((fx*f+rx*s)*sp,(fz*f+rz*s)*sp); stepT+=sp; if(stepT>0.8){ stepT=0; window.SFX&&SFX(py>0.3&&py<YR-0.3?'mstep':'step'); } }
-  if(!window.__peliCam){ cam.position.set(px,py+1.62+(window.SENDA_SALTO?SENDA_SALTO.paso(dt,!LOCK):0),pz); cam.rotation.set(pitch,yaw,0); } /* en un plano de capítulo la cámara es de la película */ skyDome.position.set(px,0,pz);
+  if(!window.__peliCam){ cam.position.set(px,py+1.62+(window.SENDA_SALTO?SENDA_SALTO.paso(dt,!LOCK):0),pz); cam.rotation.set(pitch,yaw,0); } if(window.SENDA_SENTARSE) SENDA_SENTARSE.camara(cam,[px,py,pz],yaw,pitch,!LOCK); /* en un plano de capítulo la cámara es de la película */ skyDome.position.set(px,0,pz);
   FIRES.forEach((F,i)=>{ const k=0.85+Math.sin(t0*9+i)*0.1+Math.random()*0.1; F.l.intensity=1.4*k; F.f.scale.set(1,k,1); });
   MAST.lights.forEach((l,i)=>l.visible=Math.sin(t0*2.2+i*1.6)>0.2); if(BECKY&&BECKY.halo) BECKY.halo.material.opacity=0.25+Math.sin(t0*3)*0.1;
   ambTorre(t0);

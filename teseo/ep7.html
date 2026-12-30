@@ -86,7 +86,7 @@ body.cbt #lad,body.cbt #cab,body.cbt #cgo,body.cbt #lift,body.cbt #help,body.cbt
 <div id="help" class="card">W A S D o flechas para andar · Espacio para saltar · arrastra para mirar · E o el botón abre las puertas de las salas · en los ascensores eliges nivel (del 6 al 9, sin energía) · toca el minimapa para saltar · distribución supuesta a partir del blog · música: La Senda de los Errantes</div>
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <div id="bp" role="dialog" aria-label="Plano tipo blueprint de los tres niveles de EP-7"><canvas id="bpc"></canvas><button id="bpx" type="button">Volver al recorrido</button></div>
-<script src="colision.js"></script><script src="materiales.js"></script><script src="salto.js"></script><script src="percepcion.js"></script><script src="carga.js"></script><script src="teseo_comun.js"></script>
+<script src="colision.js"></script><script src="materiales.js"></script><script src="salto.js"></script><script src="sentarse.js"></script><script src="percepcion.js"></script><script src="carga.js"></script><script src="teseo_comun.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="etalonaje.js"></script><script src="becky_ep7.js"></script>
 <script>
 {
@@ -332,7 +332,7 @@ function plantG(x,z,y,k){ cyl(x,z,0.12*k,y,y+0.25*k,cm(0xb8673f)); const lf=S(0x
 function books(x0,x1,z0,z1,y,seed){ const BK=[0x8e3b2f,0x2f5f8f,0xd9b35b,0x3f6b3a,0x6c3483,0xc8762f,0x34495e]; let x=x0, k=seed||0; while(x<x1-0.06){ k++; if(k%5===4){ x+=0.12; continue; } const w=0.04+(k%3)*0.015; box(x,z0,x+w,z1,y,y+0.18+((k*5)%3)*0.04,cm(BK[k%7])); x+=w+0.012; } }
 function seat(x,z,y,ry,mat){ const g=new THREE.Group(); const s=(a,b,c,d,e,f,m)=>{ const o=new THREE.Mesh(new THREE.BoxGeometry(c-a,f-e,d-b),m); o.position.set((a+c)/2,(e+f)/2,(b+d)/2); g.add(o); };
   s(-0.28,-0.28,0.28,0.28,0.42,0.55,mat||M.fab); s(-0.28,0.22,0.28,0.34,0.55,1.25,mat||M.fab); s(-0.05,-0.05,0.05,0.05,0,0.42,M.dark); s(-0.3,-0.3,0.3,0.3,0,0.04,M.dark);
-  g.position.set(x,y,z); g.rotation.y=ry; cur.add(g); }
+  g.position.set(x,y,z); g.rotation.y=ry; cur.add(g); if(window.SENDA_SENTARSE) SENDA_SENTARSE.asiento(x,y,z,ry); }
 function screenOn(x,z,y,w,h,ry,mat){ plane(x,z,y,w,h,mat||M.screen,ry); }
 
 // grafitis del casco (los mismos que en el Teseo por fuera): hasta donde llega un brazo con la nave posada
@@ -593,14 +593,14 @@ function furniture(){ const y0=FL[0];
   { const y1=FL[2]; rbox(0.4,33.8,3.2,35.8,y1,y1+2.3,cm(0x8a9096),0.25,2); bezel(1.8,33.78,y1+0.9,1.4,0.9,1.0,0.6,0.15,0.08,'z-',M.frame); box(1.3,33.76,2.3,33.77,y1+1.05,y1+1.45,M.cyan);
     sign(['TESEO'],1.8,33.75,y1+2.05,Math.PI,1.1,0.26,'#5a3322','#f0d9b0'); patch(0.9,33.79,y1+0.5,0.6,0.4,'z-',0x5a3322);
     [[3.8,31],[7.6,31],[7.6,34]].forEach(([x,z])=>{ rbox(x,z,x+2.6,z+1.2,y1+0.72,y1+0.78,TABLERO,0.3,null); box(x+1.2,z+0.5,x+1.4,z+0.7,y1,y1+0.72,M.dark); obst[2].push([x,z,x+2.6,z+1.2]);
-      [[x+0.6,z-0.45,0],[x+2,z-0.45,0],[x+0.6,z+1.65,Math.PI],[x+2,z+1.65,Math.PI]].forEach(([a,b,r])=>seat(a,b,y1,r)); });
+      [[x+0.6,z-0.45,Math.PI],[x+2,z-0.45,Math.PI],[x+0.6,z+1.65,0],[x+2,z+1.65,0]].forEach(([a,b,r])=>seat(a,b,y1,r)); /* de cara a la mesa: el respaldo queda en +z local */ });
     box(9.6,34.8,11.8,35.9,y1,y1+0.9,M.steel,{lvl:2}); box(9.6,34.8,11.8,35.9,y1+0.9,y1+0.95,M.dark); cyl(10.2,35.3,0.12,y1+0.95,y1+1.25,M.dark); cyl(11,35.3,0.1,y1+0.95,y1+1.2,cm(0x6b4a30));
     sign(['CAFÉ DE LADINO','dos tazas como mucho'],10.7,35.92,y1+1.8,Math.PI,1.6,0.5,'#2a1e12','#f0d9b0'); lt(6,y1+2.8,32,0xffd9a0,1.0,12,2);
     plane(0.07,31.0,y1+1.65,0.6,0.85,posterM(['TURNOS','de cocina'],'#04141c','#6fd3ff'),Math.PI/2); plane(6.9,35.93,y1+1.7,0.6,0.85,posterM(['MENÚ','lo que salga del replicador'],'#5a3322','#f0d9b0'),Math.PI); }
   { const {x0,x1,y,l}=RR('sal'); const sf=cm(0x8a5438); rbox(x0+0.3,30.4,x0+1.2,34.2,y,y+0.45,sf,0.15,l); rbox(x0+0.15,30.4,x0+0.45,34.2,y+0.45,y+1.0,sf,0.1); rbox(x0+1.2,35.0,x0+5.5,35.9,y,y+0.45,sf,0.15,l); rbox(x0+1.2,35.65,x0+5.5,35.9,y+0.45,y+1.0,sf,0.1);
     rbox(x0+1.9,32.2,x0+3.5,33.4,y,y+0.4,M.bronze,0.3,l); plane(x1-0.08,32.4,y+1.55,2.6,1.4,IMGS.cap37||M.screen,-Math.PI/2); bezel(x1-0.1,32.4,y+0.78,2.8,1.55,2.6,1.4,0.08,0.06,'x-',M.frame);
     // la mesa donde se juega a todo: dados y fichas
-    cyl(x0+7.3,30.6,0.85,y+0.72,y+0.78,M.bronze); cyl(x0+7.3,30.6,0.12,y,y+0.72,M.dark); obst[l].push([x0+6.4,29.7,x0+8.2,31.5]); [[0,-1.25,0],[1.25,0,-Math.PI/2],[-1.25,0,Math.PI/2],[0,1.25,Math.PI]].forEach(([a,b,r])=>seat(x0+7.3+a,30.6+b,y,r));
+    cyl(x0+7.3,30.6,0.85,y+0.72,y+0.78,M.bronze); cyl(x0+7.3,30.6,0.12,y,y+0.72,M.dark); obst[l].push([x0+6.4,29.7,x0+8.2,31.5]); [[0,-1.25,Math.PI],[1.25,0,Math.PI/2],[-1.25,0,-Math.PI/2],[0,1.25,0]].forEach(([a,b,r])=>seat(x0+7.3+a,30.6+b,y,r)); if(window.SENDA_SENTARSE){ [31.0,32.3,33.6].forEach(z=>SENDA_SENTARSE.asiento(x0+0.98,y,z,-Math.PI/2,{alto:0.45})); [2.0,3.35,4.7].forEach(x=>SENDA_SENTARSE.asiento(x0+x,y,35.22,0,{alto:0.45})); } /* y los dos sofás */
     [[0.2,0.1,M.white],[-0.15,0.2,M.dark],[0.05,-0.25,M.red],[-0.3,-0.1,M.cyan]].forEach(([a,b,m])=>{ const d=new THREE.Mesh(new THREE.OctahedronGeometry(0.04),m); d.position.set(x0+7.3+a,y+0.82,30.6+b); (cur||grp).add(d); });
     { const db=new THREE.Mesh(new THREE.CircleGeometry(0.25,20),cm(0x2a2a2a)); db.position.set(x0+8.3,y+1.6,35.93); db.rotation.y=Math.PI; (cur||grp).add(db); const rr=new THREE.Mesh(new THREE.RingGeometry(0.1,0.14,20),M.red); rr.position.set(x0+8.3,y+1.6,35.92); rr.rotation.y=Math.PI; (cur||grp).add(rr); }
     lt(x0+3,y+2.8,32,0xffd9a0,0.9,10,l); lt(x0+7.5,y+2.8,31,0xffd9a0,0.6,8,l); }
@@ -914,7 +914,7 @@ addEventListener('load',()=>{ if(!window.SENDA_PROPS) return; const CHQ=0.574, D
     E('esterilla',x1-2.45,y,30.3,0); E('toalla_azul',x0+4.9,y+0.45,32.2,0.2); E('botella_agua',x0+6.25,y,32.75,0); E('sudadera_suelo',x0+2.6,y,33.1,-0.8); }
   // nivel 3 · comedor: plantas, una chaqueta en una silla, tazas y bandeja en las mesas, un holograma con el menú del replicador
   { const {y,l}=RR('com'), t=y+0.78; E('planta_grande',0.5,y,29.05,0,l); E('arbusto_maceta',11.5,y,33.7,0.6,l); E('helecho_grande',3.75,y,35.4,0,l); E('helecho',9.0,y,35.45,0.4,l);
-    chaqueta(4.4,y,30.55,0); E('holograma',8.9,t,34.6,0.4); N('taza_teseo',4.5,t,31.4,0.3); N('taza_hestia',8.1,t,31.35,2.0); N('bandeja',5.5,t,31.6,0.1); N('taza_desconchada',9.5,t,34.3,1.1); } });
+    chaqueta(4.4,y,30.55,Math.PI); E('holograma',8.9,t,34.6,0.4); N('taza_teseo',4.5,t,31.4,0.3); N('taza_hestia',8.1,t,31.35,2.0); N('bandeja',5.5,t,31.6,0.1); N('taza_desconchada',9.5,t,34.3,1.1); } });
 document.getElementById('load').remove(); drawMap();
 if(CASCO_FROM_TESEO){ try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} setTimeout(()=>cmbStart('casco'),300); }
 if(location.hash==='#vuelo'){ try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} setTimeout(()=>cmbStart('fly'),300); } // episodio desde el lanzador
@@ -1066,7 +1066,7 @@ function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt;
   f-=jv[1]; s+=jv[0]; const sp=(keys.ShiftLeft?4.2:2.3)*dt, L=Math.hypot(f,s); if(L>1){f/=L;s/=L;}
   if(SEAT){ f=0; s=0; }
   if(f||s){ const fx=-Math.sin(yaw), fz=-Math.cos(yaw), rx=Math.cos(yaw), rz=-Math.sin(yaw); tryMove((fx*f+rx*s)*sp,(fz*f+rz*s)*sp); stepT+=sp; if(stepT>0.75){ stepT=0; sfx('step'); } }
-  if(SEAT&&BK) BK.b.ojo.getWorldPosition(cam.position); else cam.position.set(px,py+1.62+(window.SENDA_SALTO?SENDA_SALTO.paso(dt,!SEAT):0),pz); cam.rotation.set(pitch,yaw,0);
+  if(SEAT&&BK) BK.b.ojo.getWorldPosition(cam.position); else cam.position.set(px,py+1.62+(window.SENDA_SALTO?SENDA_SALTO.paso(dt,!SEAT):0),pz); cam.rotation.set(pitch,yaw,0); if(window.SENDA_SENTARSE) SENDA_SENTARSE.camara(cam,[px,py,pz],yaw,pitch,!SEAT);
   sensorLights(dt);
   flick.forEach((p,i)=>{ p.intensity=Math.sin(t0*(2.3+i)+i*5)>-0.2?0.7:0.08; });
   doorObjs.forEach(d=>{ const dist=d.lvl===lvl?Math.hypot(px-d.x,pz-d.z):99; if(d.man){ if(dist>2.6) d.want=false; d.open+=((d.want?1:0)-d.open)*Math.min(1,dt*4); } else { const near=dist<1.7; if(near&&!d.sn&&d.open<0.2) sfx('door'); d.sn=near; d.open+=((near?1:0)-d.open)*Math.min(1,dt*6); } d.leaf.position.x=d.open*1.02; d.leaf.visible=d.open<0.97; });

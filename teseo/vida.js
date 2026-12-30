@@ -201,6 +201,7 @@
     function reunir(x,z,r,n,evita){ const W=gente.filter(p=>p.g.visible&&!p.fija&&!p.turno&&!p.re&&!(p.miedo>0)&&!p.aCasa&&(!p.rol||p.rol==='civil'||p.rol==='cliente')).sort((a,b)=>Math.hypot(a.g.position.x-x,a.g.position.z-z)-Math.hypot(b.g.position.x-x,b.g.position.z-z)).slice(0,n);
       const D=(cfg.nodos||[]).filter(q=>Math.hypot(q[0]-x,q[1]-z)<r&&!(evita&&evita(q[0],q[1]))), E=P.filter(q=>q.tipo&&q.tipo!=='salir'&&Math.hypot((q.ax!=null?q.ax:q.x)-x,(q.az!=null?q.az:q.z)-z)<r*1.6); let k=0;
       W.forEach((p,i)=>{ const q=D[Math.floor((i+0.5)*D.length/W.length)]; if(!q) return; p.g.position.x=q[0]+(R()-0.5)*0.8; p.g.position.z=q[1]; const L=E.filter(e=>!e.occ&&Math.hypot(e.x-q[0],e.z-q[1])>5), d=L[Math.floor(R()*L.length)]; if(d) ir(p,d); k++; }); return k; }
+    if(window.SENDA_SENTARSE) P.forEach(q=>{ if(q.sit&&!q.rol) SENDA_SENTARSE.asiento(q.x,Y0+(cfg.sueloEn?cfg.sueloEn(q.x,q.z):0),q.z,q.ry||0,{alto:q.alto!=null?q.alto:0.84,poi:q}); }); /* el jugador también puede usarlos (sentarse.js) */
     return {persona,gente,pois:P,ruta,susto,reunir,get estado(){ return gente.map(p=>({st:p.st,poi:p.poi&&p.poi.id,x:+p.g.position.x.toFixed(1),z:+p.g.position.z.toFixed(1),v:p.g.visible,pedido:p.pedido,servido:!!p.servido,rol:p.rol,casa:!!p.aCasa,re:p.re?p.re.r+':'+p.re.fase:p.miedo>0?'huir':p.vistazo?'mirar':null,id:p.id})); }}; }
   window.VIDA={mundo,figura};
 })();

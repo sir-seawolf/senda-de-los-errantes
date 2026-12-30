@@ -105,7 +105,7 @@ body.cb #map{display:none}body.cb #hud{top:76px}body.cb #tog{z-index:30}
 <div id="hud" class="card" hidden></div><div id="radar" class="card" hidden><canvas id="rdc" width="300" height="300" aria-label="Radar: drones en rojo, arcanitas en dorado"></canvas><span id="rdt"></span></div><div id="ret" hidden></div><button id="bout" type="button" hidden>✕ Volver a la cabina</button><div id="dmg"></div>
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <div id="bp" role="dialog" aria-label="Plano tipo blueprint de las dos cubiertas"><canvas id="bpc"></canvas><button id="bpx" type="button">Volver al recorrido</button><button id="bpdl" type="button">Descargar imagen</button></div>
-<script src="registro.js"></script><script src="colision.js"></script><script src="materiales.js"></script><script src="salto.js"></script><script src="percepcion.js"></script><script src="teseo_comun.js"></script>
+<script src="registro.js"></script><script src="colision.js"></script><script src="materiales.js"></script><script src="salto.js"></script><script src="sentarse.js"></script><script src="percepcion.js"></script><script src="teseo_comun.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="etalonaje.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
@@ -583,7 +583,7 @@ function seat(x,z,y,ry,mat){ const g=new THREE.Group(), t=acol((mat||M.fab).colo
   a(cojin(0.56,0.56,0.14),t,0,0.49,0,Math.PI/2); a(cojin(0.54,0.62,0.13),t,0,0.9,0.27,0.14); a(cojin(0.34,0.17,0.11),t,0,1.31,0.33,0.14); a(new THREE.BoxGeometry(0.44,0.7,0.03),M.dark,0,0.88,0.35,0.14);
   [-0.32,0.32].forEach(k=>{ a(new THREE.BoxGeometry(0.06,0.04,0.36),M.dark,k,0.7,0.02); a(new THREE.BoxGeometry(0.035,0.24,0.05),M.metal,k,0.58,0.14); });
   a(new THREE.CylinderGeometry(0.045,0.06,0.4,12),M.metal,0,0.23,0); a(new THREE.CylinderGeometry(0.24,0.28,0.05,18),M.dark,0,0.025,0);
-  g.position.set(x,y,z); g.rotation.y=ry; cur.add(g); }
+  g.position.set(x,y,z); g.rotation.y=ry; cur.add(g); if(window.SENDA_SENTARSE) SENDA_SENTARSE.asiento(x,y,z,ry); }
 function screenOn(x,z,y,w,h,ry,mat){ plane(x,z,y,w,h,mat||M.screen,ry); }
 function bunks(x0,z0,lvl){ const y=FL[lvl]; [[0.15,0.55],[1.2,1.6]].forEach(([a,b])=>{ box(x0,z0,x0+2.0,z0+0.9,y+a,y+a+0.12,M.metal); box(x0+0.05,z0+0.05,x0+1.95,z0+0.85,y+a+0.12,y+a+0.25,M.cream); box(x0+0.5,z0+0.05,x0+1.95,z0+0.85,y+a+0.25,y+a+0.32,M.blanket); ALMS.push({m:box(x0+0.05,z0+0.15,x0+0.45,z0+0.75,y+a+0.25,y+a+0.36,M.white),l:lvl,x:x0+0.25,y:a+0.25,z:z0+0.45}); });
   [[x0,z0],[x0+1.96,z0],[x0,z0+0.86],[x0+1.96,z0+0.86]].forEach(([a,b])=>box(a,b,a+0.04,b+0.04,y,y+2.1,M.steel)); box(x0,z0,x0+2.0,z0+0.9,y+2.1,y+2.14,M.metal);
@@ -1317,7 +1317,7 @@ function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt;
   f-=jv[1]; s+=jv[0]; const sp=(keys.ShiftLeft?3.2:1.9)*dt, L=Math.hypot(f,s); if(L>1){f/=L;s/=L;}
   if(SEAT){ f=0; s=0; }
   if(f||s){ const fx=-Math.sin(yaw), fz=-Math.cos(yaw), rx=Math.cos(yaw), rz=-Math.sin(yaw); tryMove((fx*f+rx*s)*sp,(fz*f+rz*s)*sp); stepT+=sp; if(stepT>0.75){ stepT=0; sfx('step'); } }
-  if(SEAT&&MECHEYE) MECHEYE.getWorldPosition(cam.position); else cam.position.set(px,py+1.62+(window.SENDA_SALTO?SENDA_SALTO.paso(dt,!SEAT):0),pz); cam.rotation.set(pitch,yaw,0);
+  if(SEAT&&MECHEYE) MECHEYE.getWorldPosition(cam.position); else cam.position.set(px,py+1.62+(window.SENDA_SALTO?SENDA_SALTO.paso(dt,!SEAT):0),pz); cam.rotation.set(pitch,yaw,0); if(window.SENDA_SENTARSE) SENDA_SENTARSE.camara(cam,[px,py,pz],yaw,pitch,!SEAT);
   doorObjs.forEach(d=>{ const dist=d.lvl===lvl?Math.hypot(px-d.x,pz-d.z):99; if(d.man){ if(dist>2.6) d.want=false; d.open+=((d.want?1:0)-d.open)*Math.min(1,dt*4); } else { const near=dist<1.7; if(near&&!d.sn&&d.open<0.2) sfx('door',{pos:[d.x,FL[d.lvl]+1.1,d.z]}); d.sn=near; d.open+=((near?1:0)-d.open)*Math.min(1,dt*6); } d.leaf.position.x=d.open*1.02; d.leaf.visible=d.open<0.97; });
   hover.forEach((o,i)=>{ if(o.parent){ o.position.y=1.7+Math.sin(t0*1.6+i)*0.06; o.rotation.y+=dt*0.2; } });
   flick.forEach((l,i)=>{ l.intensity=Math.sin(t0*13+i*7)>0.6?0.05:0.55; });

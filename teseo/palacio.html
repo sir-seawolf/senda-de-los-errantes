@@ -53,7 +53,7 @@ button:focus-visible{outline:3px solid #6fd3ff;outline-offset:2px}
 <button id="lad" type="button">Acción</button>
 <div id="joy"><div id="knob"></div></div>
 <audio id="mus" src="audio/senda_game_zone.mp3" loop preload="none"></audio>
-<script src="registro.js"></script><script src="colision.js"></script><script src="materiales.js"></script><script src="salto.js"></script><script src="percepcion.js"></script>
+<script src="registro.js"></script><script src="colision.js"></script><script src="materiales.js"></script><script src="salto.js"></script><script src="sentarse.js"></script><script src="percepcion.js"></script>
 <script src="carga.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="etalonaje.js"></script>
 <script src="nobles.js"></script><script src="gala.js"></script>
@@ -266,7 +266,7 @@ function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt;
   f-=jv[1]; s+=jv[0]; const sp=(keys.ShiftLeft?4.0:2.0)*dt, L=Math.hypot(f,s); if(L>1){f/=L;s/=L;}
   if(LOCK||window.__peliCam){ f=0; s=0; } if(window.__peliCam&&LIBRE){ LIBRE=false; setHora('noche'); } /* los capítulos conservan su hora */
   if(f||s){ const fx=-Math.sin(yaw), fz=-Math.cos(yaw), rx=Math.cos(yaw), rz=-Math.sin(yaw); tryMove((fx*f+rx*s)*sp,(fz*f+rz*s)*sp); stepT+=sp; if(stepT>0.8){ stepT=0; window.SFX&&SFX('step'); } }
-  if(!window.__peliCam){ cam.position.set(px,py+1.62+(window.SENDA_SALTO?SENDA_SALTO.paso(dt,!LOCK):0),pz); cam.rotation.set(pitch,yaw,0); }
+  if(!window.__peliCam){ cam.position.set(px,py+1.62+(window.SENDA_SALTO?SENDA_SALTO.paso(dt,!LOCK):0),pz); cam.rotation.set(pitch,yaw,0); } if(window.SENDA_SENTARSE) SENDA_SENTARSE.camara(cam,[px,py,pz],yaw,pitch,!LOCK);
   if(window.__peliCam) GENTE.forEach(q=>{ if(!q.pob) return; const g=q.g, c=cam.position, cerca=Math.hypot(g.position.x-c.x,g.position.z-c.z)<1.5&&Math.abs(g.position.y+1.2-c.y)<1.6; if(cerca&&g.visible){ g.visible=false; q.tapa=true; } else if(!cerca&&q.tapa){ g.visible=true; q.tapa=false; } }); else GENTE.forEach(q=>{ if(q.tapa){ q.tapa=false; q.g.visible=true; } }); /* ningún invitado tapa la cámara de una escena */
   OJOS.forEach(o=>{ o.f+=dt; if(o.no>0){ o.no-=dt; o.b.rotation.set(0,Math.sin(o.f*9)*0.5,0); } else o.b.rotation.set(Math.sin(o.f*0.9)*0.35,Math.sin(o.f*0.4)*0.6,0); });
   if(ALARMA) LAL.forEach((l,i)=>l.intensity=Math.sin(t0*6+i)>0?2.2:0.2);

@@ -41,16 +41,19 @@ window.SENDA_RUINAS=function({scene,grp,obst,M,plaza}){ const T=THREE, N=SENDA_N
     for(let y=0;y<n;y++) for(let x=0;x<n;x++){ const u=x/n, v=y/n, i=(y*n+x)*4; d[i]=255*(a(u,v)*0.42+b(u,v)*0.3+e(u,v)*0.18+f(u,v)*0.1); d[i+1]=255*Math.pow(s1(u,v)*0.5+s2(u,v)*0.32+s3(u,v)*0.18,1.6)*1.5; d[i+2]=255*(b(v,u)*0.5+e(u,v)*0.5); d[i+3]=255; }
     g.putImageData(I,0,0); const t=new T.CanvasTexture(c); t.wrapS=t.wrapT=T.RepeatWrapping; t.anisotropy=4; return t; })();
   function desgaste(m){ if(!m||m.userData.desgaste) return m; m.userData.desgaste=true;
-    m.onBeforeCompile=sh=>{ sh.uniforms.tDes={value:tDes}; sh.uniforms.uMus={value:m.userData.musgo==null?0.13:m.userData.musgo}; sh.uniforms.uOx={value:m.userData.oxido||0};
+    m.onBeforeCompile=sh=>{ sh.uniforms.tDes={value:tDes}; sh.uniforms.uMus={value:m.userData.musgo==null?0.13:m.userData.musgo}; sh.uniforms.uOx={value:m.userData.oxido||0}; sh.uniforms.uGr={value:m.userData.grietas||0}; sh.uniforms.uPi={value:m.userData.pintura||0};
       sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vDp, vDn;').replace('#include <project_vertex>','#include <project_vertex>\n { vec4 dq=vec4(transformed,1.0); vec3 dn=objectNormal;\n#ifdef USE_INSTANCING\n dq=instanceMatrix*dq; dn=mat3(instanceMatrix)*dn;\n#endif\n vDp=(modelMatrix*dq).xyz; vDn=mat3(modelMatrix)*dn; }');
-      sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vDp, vDn; uniform sampler2D tDes; uniform float uMus, uOx;').replace('#include <map_fragment>',`#include <map_fragment>
+      sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vDp, vDn; uniform sampler2D tDes; uniform float uMus, uOx, uGr, uPi;').replace('#include <map_fragment>',`#include <map_fragment>
  { vec3 dn=normalize(vDn); float up=smoothstep(0.35,0.8,dn.y), lat=1.0-smoothstep(0.4,0.8,abs(dn.y)); float du=abs(dn.x)>abs(dn.z)?vDp.z:vDp.x;
    vec2 dp=lat>0.5?vec2(du,vDp.y):vDp.xz; vec4 a=texture2D(tDes,dp*0.115), b=texture2D(tDes,vec2(du*0.083+a.r*0.05,vDp.y*0.045));
    float ch=lat*smoothstep(0.34,0.95,b.g)*smoothstep(0.3,0.62,a.b); diffuseColor.rgb*=mix(vec3(1.0),vec3(0.34,0.33,0.31),ch*0.7);
    diffuseColor.rgb*=0.74+0.5*a.b;
    if(uOx>0.0){ vec4 o=texture2D(tDes,dp*0.43+0.37), o2=texture2D(tDes,dp*1.7); float ox=smoothstep(0.50-0.16*uOx,0.60,o.r*0.72+o2.r*0.28+ch*0.10+(1.0-lat)*0.05); /* chapa: el óxido come a rodales, con borde de pintura levantada */
      diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(0.075,0.022,0.008),vec3(0.30,0.105,0.03),o2.b),ox*0.92*uOx); } float pie=lat*(1.0-smoothstep(0.0,1.5,vDp.y));
-   float mu=smoothstep(0.60,0.76,a.r+up*uMus+pie*0.16+ch*0.05-0.03*(1.0-up)); diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(0.035,0.055,0.016),vec3(0.115,0.15,0.04),a.b),mu*0.75); }`); };
+   float gz=0.0; if(uGr>0.0){ vec4 g1=texture2D(tDes,dp*0.21+0.13), g2=texture2D(tDes,dp*0.77+0.61); float n1=g1.r*0.8+g2.r*0.2, n2=g1.b*0.62+g2.b*0.38; /* firme abierto: grietas largas, piel de cocodrilo en las zonas hundidas y brotes en las juntas */
+     float l1=1.0-smoothstep(0.004,0.016,abs(n1-0.5)), hu=smoothstep(0.52,0.66,a.r), l2=(1.0-smoothstep(0.012,0.05,abs(n2-0.5)))*hu; gz=max(l1,l2*0.8)*uGr*up; diffuseColor.rgb*=mix(1.0,0.72+0.5*g2.b,uGr*0.8); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.10,0.09,0.065),hu*0.45*uGr*up); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.012,0.013,0.010),gz*0.85); gz*=smoothstep(0.42,0.62,b.b+a.b*0.35); }
+   if(uPi>0.0){ vec4 p1=texture2D(tDes,dp*0.9), p2=texture2D(tDes,dp*3.1); if(p1.r*0.55+p2.r*0.3+a.b*0.25>1.0-uPi) discard; diffuseColor.rgb*=0.45+0.3*p2.b; } /* pintura vial: saltada a trozos */
+   float mu=smoothstep(0.60,0.76,a.r+gz*0.4+up*uMus+pie*0.16+ch*0.05-0.03*(1.0-up)); diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(0.035,0.055,0.016),vec3(0.115,0.15,0.04),a.b),mu*0.75); }`); };
     m.customProgramCacheKey=()=>'senda-desgaste'; m.needsUpdate=true; return m; }
   M.metal.userData.oxido=0.85; M.metal.userData.musgo=0.06; M.rust.userData.oxido=1; M.rebar.userData.oxido=1; [M.conc,M.conc2,M.rust,M.metal,M.rebar].forEach(desgaste); M.conc2.map=M.conc.map; M.conc2.normalMap=M.conc.normalMap;
   /* la textura, a escala real (2,4 m) en vez de estirada en cada bloque; y de paso, la lista de lo que quedó en pie */
