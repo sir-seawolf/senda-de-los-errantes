@@ -167,14 +167,17 @@ body.pelij .card,body.pelij #avP{display:none!important}
     const prueba=(a,extra,dd)=>{ dd=dd||D; a*=lado; const c=Math.cos(a), s2=Math.sin(a), ux=vx*c-vz*s2, uz=vx*s2+vz*c; return [d.x+ux*dd+uz*dd*0.3*lado,d.y+Math.max(0.3,h)+(extra||0),d.z+uz*dd-ux*dd*0.3*lado]; };
     // regla 5: apunta un poco por debajo de los ojos y adelanta la mira hacia donde mira el personaje
     const mira=esPer?[d.x+fx*D*0.12,d.y+cara-(BAJA[tipo]||0)*Math.min(1,D/2.3+0.3),d.z+fz*D*0.12]:[d.x,d.y,d.z];
-    let pos=prueba(0); if(e.ocluye){ const C=[[0],[0.6],[1.2],[2.0],[-0.5],[0,0.8],[0.6,0.8],[1.2,0.8],[0,1.6]]; for(const [a,x] of C){ const q=prueba(a,x); if(!e.ocluye(q,mira)){ pos=q; break; } } }
+    /* tapado: algo se cruza entre la cámara y lo que mira, o la propia cámara ha quedado dentro de un mueble o un muro (desde dentro, sus caras no se ven
+       y el rayo hacia delante no las encuentra: se mira también hacia atrás, desde un poco más adelante) */
+    const tapado=q=>{ if(!e.ocluye) return false; if(e.ocluye(q,mira)) return true; const v=mira.map((c,j)=>c-q[j]), l=Math.hypot(...v)||1, f=Math.min(1.5,l*0.6)/l; return e.ocluye(q.map((c,j)=>c+v[j]*f),q.map((c,j)=>c-v[j]/l*0.4)); };
+    let pos=prueba(0); if(e.ocluye){ const C=[[0],[0.6],[1.2],[2.0],[-0.5],[0,0.8],[0.6,0.8],[1.2,0.8],[0,1.6],[0,0,0.65],[0.8,0,0.65],[-0.8,0,0.65],[2.6,0,0.65]]; for(const [a,x,c] of C){ const q=prueba(a,x,c&&D*c); if(!tapado(q)){ pos=q; break; } } }
     // regla 3: mismo sujeto, menos de 30° y tamaño parecido → no hay corte
     if(PL&&!nuevoTr&&!forzar&&PL.ve&&JSON.stringify(PL.ve)===JSON.stringify(p.ve||{})&&PL.D){ const ax=PL.a[0]-PL.d0[0], az=PL.a[2]-PL.d0[2], bx=pos[0]-d.x, bz=pos[2]-d.z;
       const ang=Math.acos(Math.max(-1,Math.min(1,(ax*bx+az*bz)/((Math.hypot(ax,az)||1)*(Math.hypot(bx,bz)||1))))), r=D/PL.D; if(ang<0.52&&r>0.7&&r<1.43) return; }
     let de=pos, tp=tipo;
     // regla 1: la primera frase del tramo abre más ancho y se acerca
-    if(nuevoTr&&tipo!=='general'&&tipo!=='subjetivo'){ de=prueba(0.25,0.5,D+3.2); if(e.ocluye&&e.ocluye(de,mira)) de=pos; else tp='travelling'; }
-    if(tipo==='travelling'){ de=[d.x+(pos[0]-d.x)*2,pos[1]+0.2,d.z+(pos[2]-d.z)*2]; tp='travelling'; }
+    if(nuevoTr&&tipo!=='general'&&tipo!=='subjetivo'){ const ab=[3.2,2,1.1].map(x=>prueba(0.25,0.5,D+x)).find(q=>!tapado(q)); if(ab){ de=ab; tp='travelling'; } }
+    if(tipo==='travelling'){ de=[2,1.6,1.3].map(x=>[d.x+(pos[0]-d.x)*x,pos[1]+0.2,d.z+(pos[2]-d.z)*x]).find(q=>!tapado(q))||pos; tp='travelling'; } /* si detrás hay pared, el recorrido empieza más cerca */
     const P={de,a:pos,mira,tipo:tp,D,p}; fijar(P,d,p.ve||{},esPer); }
   // cada fotograma: travelling (de → a a lo largo de la frase) y, si el personaje se mueve, la cámara lo acompaña (regla 6)
   function moverPlano(dt){ const e=E(), P=PL; let k=1; if(P.tipo==='travelling'&&txt){ k=Math.min(1,(t-txt.en)/Math.max(1,txt.dur*0.9)); k=k*k*(3-2*k); }

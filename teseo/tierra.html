@@ -494,8 +494,11 @@ LBK.pag=(()=>{ const W=1024,H=768, c=document.createElement('canvas'); c.width=W
   const m=new THREE.Mesh(new THREE.PlaneGeometry(0.31,0.245),new THREE.MeshStandardMaterial({map:t,roughness:0.95,polygonOffset:true,polygonOffsetFactor:-2}));
   m.rotation.set(-Math.PI/2,0,-Math.PI/2); m.position.set(MX(4.95),0.78+F1+0.061,2.5); /* el lector mira al oeste: la cabecera de la página hacia la pared */ m.visible=false; scene.add(m); return m; })();
 /* sombras de la casa: muros, muebles y figura proyectan y reciben (solo donde hay foco con sombra, en PC) */
-addEventListener('load',()=>{ if(!ren.shadowMap.enabled) return; const marca=()=>scene.traverse(o=>{ if(!o.isMesh||o.material&&o.material.transparent) return; const p=o.getWorldPosition(new THREE.Vector3()); if(p.x>7&&p.x<16.5&&p.z>-1&&p.z<6&&p.y>F1-0.5){ o.castShadow=true; o.receiveShadow=true; } });
+addEventListener('load',()=>{ if(!ren.shadowMap.enabled) return; const ZONA=new THREE.Box3(new THREE.Vector3(7,F1-0.5,-1),new THREE.Vector3(16.5,F1+6,6)), marca=()=>scene.traverse(o=>{ if(!o.isMesh||o.material&&o.material.transparent) return; const p=o.getWorldPosition(new THREE.Vector3()), f=o.userData.merged||o.userData.menuda; if(f?ZONA.intersectsBox(new THREE.Box3().setFromObject(o)):p.x>7&&p.x<16.5&&p.z>-1&&p.z<6&&p.y>F1-0.5){ o.castShadow=true; o.receiveShadow=true; } });
   [2500,8000].forEach(t=>setTimeout(marca,t)); });
+/* perf.js: lo que no se mueve se funde por material y zona (antes, más de mil dibujos en el jardín). Fuera quedan lo que se mueve y las piezas sencillas que el catálogo sustituye al cargar */
+SENDA.grp=()=>scene; SENDA.EXT=()=>false; SENDA.fusion={celda:16}; SENDA.continuo=true; LUZ.sal.forEach(l=>{ l.userData.clave=true; }); /* las luces de la casa las gobierna la propia página */
+SENDA.keep=()=>[...HENS,LAP,FIG,SKY,RAIN,LIBRO,...COCHE,...TLIB,...Object.values(VEG).flatMap(v=>v.ph),...SIL.flatMap(o=>o.m)];
 window.__TI={get s(){ return {px,pz,zona,fig:figOk}; }, ir:irA, scene};
 // ================= bucle =================
 function resize(){ ren.setSize(innerWidth,innerHeight,false); cam.aspect=innerWidth/innerHeight; cam.updateProjectionMatrix(); } addEventListener('resize',resize); resize();
@@ -515,6 +518,7 @@ requestAnimationFrame(loop);
 }
 </script>
 <script src="props.js"></script>
+<script src="perf.js"></script>
 <script src="modelos.js"></script>
 <script src="reglas/reglas.js"></script>
 <script src="aventura.js"></script>

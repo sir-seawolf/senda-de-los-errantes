@@ -56,7 +56,7 @@
         if(flat&&ext<0.002){ const nrm=new THREE.Vector3(0,0,1).applyQuaternion(q).toArray(); sides[0]=Math.sign(nrm[a])||1; }
         sides.forEach(sd=>{ const pos=sd<0?mn[a]:mx[a], b=(a+1)%3, c=(a+2)%3, area=(mx[b]-mn[b])*(mx[c]-mn[c]); const key=a+'|'+sd+'|'+Math.round(pos*500);
           const f={o,a,sd,pos,b0:mn[b],b1:mx[b],c0:mn[c],c1:mx[c],area}; for(const k of [key,a+'|'+sd+'|'+(Math.round(pos*500)+1),a+'|'+sd+'|'+(Math.round(pos*500)-1)]){ const L=F.get(k); if(!L) continue;
-            for(const g of L){ if(g.o===o||Math.abs(g.pos-pos)>0.0015) continue; const ob=Math.min(f.b1,g.b1)-Math.max(f.b0,g.b0), oc=Math.min(f.c1,g.c1)-Math.max(f.c0,g.c0); if(ob<0.05||oc<0.05) continue;
+            for(const g of L){ if(g.o===o||Math.abs(g.pos-pos)>0.0015) continue; const ob=Math.min(f.b1,g.b1)-Math.max(f.b0,g.b0), oc=Math.min(f.c1,g.c1)-Math.max(f.c0,g.c0); if(ob<0.05||oc<0.05||G.continuo&&f.o.material===g.o.material) continue; /* continuo: la página dibuja la textura por metros de mundo, así que dos paños seguidos del mismo material no parpadean y moverlos dejaría una raya */
               const mv=f.area<=g.area?f:g; if(mv.o.userData.zfDone) continue; mv.o.userData.zfDone=true; const w=mv.o.getWorldPosition(e); w.setComponent(a,w.getComponent(a)+sd*0.004); mv.o.position.copy(mv.o.parent.worldToLocal(w)); mv.o.updateMatrixWorld(true); n++; } }
           if(!F.has(key)) F.set(key,[]); F.get(key).push(f); }); } });
     return n; }
