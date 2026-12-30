@@ -511,13 +511,13 @@
     },
     {
       "path": "modules/predator_n52/encounters/tactical/predatorTacticalEncounter.js",
-      "bytes": 19875,
-      "sha256": "11507af0e6bbfb5f943ab6111f13c25c9abfe5184120f4c6159bd7ea0cd22794"
+      "bytes": 20131,
+      "sha256": "6cb094850af0d38df3f6eab3e7b086bea68268619a58cb821b2bae50b884a0f2"
     },
     {
       "path": "modules/predator_n52/enemies/enemies.json",
-      "bytes": 5754,
-      "sha256": "8737ada9bff97b1b69d028b0257b49adb382dfdd29609a8849976bd69fb9ca13"
+      "bytes": 5810,
+      "sha256": "960e8074b116d4fbafad520e1d6181550f7d29e759e13123295ac42b01502d03"
     },
     {
       "path": "modules/predator_n52/maps/callejon_entorno.json",
@@ -705,6 +705,11 @@
       "sha256": "3e70f8c471f5d8d0a4d9aff64a0c648e3b1ebccb14bb87e926f9e19c481a081b"
     },
     {
+      "path": "src/data/armaduraPiezas.js",
+      "bytes": 4698,
+      "sha256": "9290a3c73e8fa9e43800e4aebba5fa8f3cc980570195bbecfcc3710be588d684"
+    },
+    {
       "path": "src/data/characterVault.js",
       "bytes": 5379,
       "sha256": "fcd8d1cd9c3504df4869f7f376879cb4cb7e7e0e0955f9dd388e5d9c0ddc1402"
@@ -728,6 +733,11 @@
       "path": "src/data/grupo.js",
       "bytes": 8464,
       "sha256": "8f6486e1883a9071959bef04ac27bce400df46fdd5cd0754c0591cf29dd431a9"
+    },
+    {
+      "path": "src/data/shared/apariencia_equipo.json",
+      "bytes": 7223,
+      "sha256": "6e9336ed003134fe506f322babea1f24042edc5378f4278b5cc8dd0b15cefedd"
     },
     {
       "path": "src/data/tallerPartida.js",
@@ -786,8 +796,8 @@
     },
     {
       "path": "src/gameState.js",
-      "bytes": 55292,
-      "sha256": "27667fdfe868cf80c888a4036fe65e8e7ad00817a794c00e59b5954d7616d485"
+      "bytes": 55891,
+      "sha256": "130f9ea4be6de8953db9546de002e3909b32bbb003d6db4b4b149b1458f156ca"
     },
     {
       "path": "src/inicio.js",
@@ -801,8 +811,8 @@
     },
     {
       "path": "src/renderer/modelos.js",
-      "bytes": 9119,
-      "sha256": "efb2e16aaccf7ab7f5f3eb24190a2b585dd9f141e1a5262eea96cde967f4a279"
+      "bytes": 9697,
+      "sha256": "ee65a5464d9ce584e0e0e5c75d29401116faaf297ef15b847e9bb9c7472ab884"
     },
     {
       "path": "src/renderer/raycaster.js",
@@ -816,8 +826,8 @@
     },
     {
       "path": "src/rules/catalogoEquipo.js",
-      "bytes": 16494,
-      "sha256": "b1194d66c10f86288e9f3130d6a35fd65a28d8800fb7a034ef86d3bcc32f0c7a"
+      "bytes": 16618,
+      "sha256": "a139345bd66e759d7a9917e0c892bf598a719becb183cd067c1768198b5cd9e7"
     },
     {
       "path": "src/rules/cover.js",
@@ -1015,6 +1025,11 @@
       "sha256": "9e33ced7d8d28527d6f3c51a880da7480e09dbd7f858fc4fc966b4dde3ff2aec"
     },
     {
+      "path": "src/ui/armaduraPanel.js",
+      "bytes": 4982,
+      "sha256": "7345909ea5fcfa156648f06754cfb862805c6dd3f3b78153095b51a8034dd7c8"
+    },
+    {
       "path": "src/ui/ayudaReglas.js",
       "bytes": 2199,
       "sha256": "ccf0c45a2e2a70d7402c529a9ab725a070dcc61df99e9ea34880f09146208960"
@@ -1031,8 +1046,8 @@
     },
     {
       "path": "src/ui/inventoryManager.js",
-      "bytes": 18374,
-      "sha256": "dbba0fefc91505060b783d0d2b81f4ed56b1d7bd31addd7eaf1d24311c2c9b7d"
+      "bytes": 19103,
+      "sha256": "e0f89c8fa9b3503dad04bbb4eae19417e96adff3fe3e2b6f754bfbae1f224f6e"
     },
     {
       "path": "src/ui/personaje/figuraCache.js",
@@ -1041,13 +1056,13 @@
     },
     {
       "path": "src/ui/personaje/visor3d.js",
-      "bytes": 18750,
-      "sha256": "b817a030e6e96826789c579061822440470eefa43b58d917d94a618b26053956"
+      "bytes": 18902,
+      "sha256": "042daef6769390f2bc0ae0cc8c1a35f66be993d6f731e1e6b0e77c6c8e59bb62"
     },
     {
       "path": "src/ui/personaje/visorPersonaje.js",
-      "bytes": 4368,
-      "sha256": "15be39b11f06ad6915efbd3a1ec893135d0d310c66fcc9da24f2766e6208ac8e"
+      "bytes": 5015,
+      "sha256": "8699062456dbeb426347e369ed17e9194a7115e034b3fa283624a7505c2633e7"
     },
     {
       "path": "src/ui/prepararPartida.js",
@@ -1066,8 +1081,8 @@
     },
     {
       "path": "src/ui/style.css",
-      "bytes": 82315,
-      "sha256": "af5ceb2df0aed6bc67c097323dbc3a960352ec45d1e8ac094dea7200f1c6f28c"
+      "bytes": 82985,
+      "sha256": "cfbd52be82793ec54c36f57e13a7f95915335e78457424555d48ae4c05c1917f"
     },
     {
       "path": "src/ui/tallerPanel.js",

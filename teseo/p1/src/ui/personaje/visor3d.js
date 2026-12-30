@@ -21,11 +21,11 @@ import { aplicarProporciones, prepararGrosor, suavizarBrillo, componerSkin } fro
 
 const THREE_URL = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
 const EJEMPLOS = "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/";
-const BASE_3D = new URL("../../../assets/3d/", import.meta.url).href;
+const BASE_3D = new URL("../../../../../juego_qs/assets/3d/", import.meta.url).href;
 const APARIENCIA = new URL("../../data/shared/apariencia_equipo.json", import.meta.url).href;
-const CAMERA_CONTROLS = new URL("../../vendor/camera-controls/camera-controls.module.js", import.meta.url).href;
+const CAMERA_CONTROLS = new URL("../../../../../juego_qs/src/vendor/camera-controls/camera-controls.module.js", import.meta.url).href;
 // Los GLB del visor van con EXT_meshopt_compression (tools/comprimir_meshopt.mjs): decodificador de meshoptimizer (MIT).
-const MESHOPT = new URL("../../vendor/meshoptimizer/meshopt_decoder.module.js", import.meta.url).href;
+const MESHOPT = new URL("../../../../../juego_qs/src/vendor/meshoptimizer/meshopt_decoder.module.js", import.meta.url).href;
 const PELO_POR_DEFECTO = "#3a2a1e";
 
 const script = src => new Promise((ok, ko) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => ko(new Error(`no carga ${src}`)); document.head.appendChild(s); });
@@ -155,7 +155,7 @@ function crearEstudio({ THREE, CameraControls, ap, biblioteca }) {
       const fig = v.figura ?? {};
       aplicarProporciones(f.p.escena, fig); f.uniformes.uGrosor.value = fig.grosor ?? 0;
       if (Math.abs((fig.escala ?? 1) - escalaActual) > 1e-3) { escalaActual = fig.escala ?? 1; encuadre(modo, true); }
-      f.piezas?.ver(v.piezas); f.piezas?.tintar(v.colores);
+      f.piezas?.ver(v.piezas); f.piezas?.tintar(v.colores, v.coloresPieza);
       // peinado: el de serie va en la skin; los demás, piezas. Con casco no se ve pelo (sí la barba).
       const casco = v.piezas.some(p => p.startsWith("casco")), peinado = v.peinado ?? "de_serie";
       f.peloBase.forEach(m => { m.visible = peinado === "de_serie" && !casco; });
@@ -201,7 +201,7 @@ function fabrica(contenedor, datos) {
     clearTimeout(tFoto); tFoto = setTimeout(() => { if (vivo) guardarSiCambio(v); }, 700);
   };
   const guardarSiCambio = v => {
-    const firma = JSON.stringify({ c: v.cuerpo, s: v.skin, p: v.piezas, pa: v.paleta, f: v.figura, t: v.tonos, pe: v.peinado, b: v.barba });
+    const firma = JSON.stringify({ c: v.cuerpo, s: v.skin, p: v.piezas, pa: v.paleta, f: v.figura, t: v.tonos, pe: v.peinado, b: v.barba, ...(Object.keys(v.coloresPieza ?? {}).length ? { cp: v.coloresPieza } : {}) });
     try { guardarFigura(d.idFigura, { firma, ...estudio.fotografiar() }); } catch (e) { console.warn("visor 3D: sin imágenes de la figura", e); }
   };
   const vestir = () => { const v = vestuario(d, estudio.ap); return estudio.vestir(v).then(r => { programarFoto(r); return r; }); };

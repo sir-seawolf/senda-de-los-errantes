@@ -182,7 +182,7 @@ export const predatorTacticalEncounter = {
     // actual (audit §1). Blindaje 2 (SOURCE_OVERRIDE DIGITAL_ADAPTATION
     // ya vigente en producción -- NO se revierte a 3 aquí).
     enemies: [
-      { id: "ejecutor_1", nombre: "Ejecutor corporativo 1", x: 12.4, y: 6.6, esPJ: false,
+      { id: "ejecutor_1", nombre: "Ejecutor corporativo 1", corporacion: "mort", revelarConFlag: "identidad_mort_revelada", x: 12.4, y: 6.6, esPJ: false,
         // habilidadEsquivar OMITIDA por DISEÑO (decisión de autor
         // cerrada en Phase 4, ver docs/TACTICAL_PRODUCTION_PHASE4.md):
         // los Ejecutores MORT de este encuentro no tienen esquiva --
@@ -197,7 +197,7 @@ export const predatorTacticalEncounter = {
         armaCC: { nombre: "Machete", danioBase: 4, fuerzaMinima: 40, tamano: "pequena" },
         municion: { primaria: MUNICION(40, 60) },
         ...VIDA_ENEMIGO_POOL_UNICO(18) },
-      { id: "ejecutor_2", nombre: "Ejecutor corporativo 2", x: 8.6, y: 9, esPJ: false,
+      { id: "ejecutor_2", nombre: "Ejecutor corporativo 2", corporacion: "mort", revelarConFlag: "identidad_mort_revelada", x: 8.6, y: 9, esPJ: false,
         // habilidadEsquivar OMITIDA por DISEÑO (decisión de autor
         // cerrada en Phase 4, ver docs/TACTICAL_PRODUCTION_PHASE4.md):
         // los Ejecutores MORT de este encuentro no tienen esquiva --
@@ -212,7 +212,7 @@ export const predatorTacticalEncounter = {
         armaCC: { nombre: "Machete", danioBase: 4, fuerzaMinima: 40, tamano: "pequena" },
         municion: { primaria: MUNICION(40, 60) },
         ...VIDA_ENEMIGO_POOL_UNICO(18) },
-      { id: "ejecutor_3", nombre: "Ejecutor corporativo 3", x: 17, y: 2.5, esPJ: false,
+      { id: "ejecutor_3", nombre: "Ejecutor corporativo 3", corporacion: "mort", revelarConFlag: "identidad_mort_revelada", x: 17, y: 2.5, esPJ: false,
         // habilidadEsquivar OMITIDA por DISEÑO (decisión de autor
         // cerrada en Phase 4, ver docs/TACTICAL_PRODUCTION_PHASE4.md):
         // los Ejecutores MORT de este encuentro no tienen esquiva --
@@ -227,7 +227,7 @@ export const predatorTacticalEncounter = {
         armaCC: { nombre: "Machete", danioBase: 4, fuerzaMinima: 40, tamano: "pequena" },
         municion: { primaria: MUNICION(40, 60) },
         ...VIDA_ENEMIGO_POOL_UNICO(18) },
-      { id: "ejecutor_4", nombre: "Ejecutor corporativo 4", x: 12.75, y: 3.8, esPJ: false,
+      { id: "ejecutor_4", nombre: "Ejecutor corporativo 4", corporacion: "mort", revelarConFlag: "identidad_mort_revelada", x: 12.75, y: 3.8, esPJ: false,
         // habilidadEsquivar OMITIDA por DISEÑO (decisión de autor
         // cerrada en Phase 4, ver docs/TACTICAL_PRODUCTION_PHASE4.md):
         // los Ejecutores MORT de este encuentro no tienen esquiva --

@@ -16,7 +16,7 @@
     "tecnostealer":{ "nombre": "TecnoStealer","blindaje": "#141518", "mecanica": "#b8bcc4", "correaje": "#1d1f24", "visor": "#d8e4ff", "acento": "#b8bcc4", "tela": "#3a3b3f" },
     "serpent":     { "nombre": "Serpent",     "blindaje": "#3d3a36", "mecanica": "#26231f", "correaje": "#4a4138", "visor": "#ffb36b", "acento": "#26231f", "tela": "#3a3b3f" },
     "primus":      { "nombre": "Primus",      "blindaje": "#5a6068", "mecanica": "#23262b", "correaje": "#33363b", "visor": "#ff4a2a", "acento": "#23262b", "tela": "#3a3b3f" },
-    "mort":        { "nombre": "Mort",        "blindaje": "#2b2c30", "mecanica": "#1a1b1e", "correaje": "#1f2023", "visor": "#ff3fa4", "acento": "#c8207e", "tela": "#34353a" },
+    "mort":        { "nombre": "Mort",        "blindaje": "#2b2c30", "mecanica": "#1a1b1e", "correaje": "#1f2023", "visor": "#ff3fa4", "acento": "#c8207e", "tela": "#34353a", "sinMarcas": { "visor": "#2ad0ff", "acento": "#1b1d1f" } },
     "workhouse":   { "nombre": "Workhouse",   "blindaje": "#6b6450", "mecanica": "#2f2d27", "correaje": "#5a4a33", "visor": "#ffd27a", "acento": "#2f2d27", "tela": "#3a3b3f" }
   },
   "pieles": {

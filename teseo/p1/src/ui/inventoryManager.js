@@ -1,9 +1,10 @@
-import { state, integrantes, estadoEquipoDe, establecerEstadoEquipo, comprobarEstadoEquipo, referenciaEquipoDe, transferirEquipo, cargaDe, dejarEnSuelo, establecerApariencia } from "../gameState.js";
+import { state, integrantes, estadoEquipoDe, establecerEstadoEquipo, comprobarEstadoEquipo, referenciaEquipoDe, transferirEquipo, cargaDe, dejarEnSuelo, establecerApariencia, efectosOficiales } from "../gameState.js";
 import R, { EQUIPO } from "../rules/reglasComun.js";
 import { montarFigura, equipoVisible } from "./personaje/visorPersonaje.js";
 import "./personaje/visor3d.js"; // registra el visor 3D si hay WebGL; si no, se queda el retrato
 import { rutaAsset } from "../engine/moduleLoader.js";
 import { mostrarTaller } from "./tallerPanel.js";
+import { mostrarPiezas } from "./armaduraPanel.js";
 import { descripcionMontada, usarCargador } from "../data/tallerPartida.js";
 import { guardarApariencia } from "../data/aparienciaStore.js";
 
@@ -155,6 +156,7 @@ export function mostrarGestorInventario(miembroInicialId = state.playerCharacter
             ${accionesPara(seleccionado).map(([estado, texto]) => `<button type="button" data-accion-estado="${estado}">${texto}</button>`).join("")}
             ${seleccionado && !fuera ? `<button type="button" data-soltar>Soltar</button>` : ""}
             ${seleccionado && !fuera && !opciones.enCombate && categoriaEquipo(seleccionado.referencia) === "ranged" ? `<button type="button" data-taller>Taller</button>` : ""}
+            ${seleccionado && !fuera && !opciones.enCombate && !efectosOficiales() && categoriaEquipo(seleccionado.referencia) === "armor" && seleccionado.def.vol > 0 ? `<button type="button" data-piezas>Piezas</button>` : ""}
             ${seleccionado && !fuera && !opciones.enCombate && miembro.recursosEquipo?.[seleccionado.instanciaId]?.taller ? `<button type="button" data-cargador>Poner en el arma</button>` : ""}
           </div>
           ${!fuera && (state.registros?.[`suelo:${state.escena ?? "aqui"}`]?.piezas.length ?? 0) ? `<div class="inventario-acciones"><button type="button" data-suelo>Recoger del suelo (${state.registros[`suelo:${state.escena ?? "aqui"}`].piezas.length})</button></div>` : ""}
@@ -165,7 +167,7 @@ export function mostrarGestorInventario(miembroInicialId = state.playerCharacter
 
     // Figura: retrato hoy; visor 3D cuando se registre (ui/personaje/visorPersonaje.js), con lo que lleva a la vista.
     figura?.destruir();
-    figura = montarFigura(overlay.querySelector(".inventario-figura"), { miembro, apariencia: miembro?.apariencia ?? miembro?.base?.apariencia ?? null, equipo: equipoVisible(carga?.objetos ?? []), corporacion: miembro?.base?.corporacion ?? null, idFigura: miembro?.base?.id ?? null, onApariencia: cambios => { const a = establecerApariencia(miembroId, cambios); if (miembro?.base) guardarApariencia(miembro.base, a); } });
+    figura = montarFigura(overlay.querySelector(".inventario-figura"), { miembro, apariencia: miembro?.apariencia ?? miembro?.base?.apariencia ?? null, equipo: equipoVisible(carga?.objetos ?? [], id => miembro?.recursosEquipo?.[id]), corporacion: miembro?.base?.corporacion ?? null, idFigura: miembro?.base?.id ?? null, onApariencia: cambios => { const a = establecerApariencia(miembroId, cambios); if (miembro?.base) guardarApariencia(miembro.base, a); } });
     const imagenRetrato = overlay.querySelector(".inventario-figura img");
     if (imagenRetrato) {
       const retirarImagenRota = () => imagenRetrato.remove();
@@ -201,6 +203,10 @@ export function mostrarGestorInventario(miembroInicialId = state.playerCharacter
     overlay.querySelector("[data-taller]")?.addEventListener("click", () => {
       const inst = instanciaSeleccionada; overlay.hidden = true;
       mostrarTaller(miembroId, inst, () => { overlay.hidden = false; mensaje = descripcionMontada(miembroId, inst) || "Objeto seleccionado."; opciones.onCambio?.(miembroId); render(); });
+    });
+    overlay.querySelector("[data-piezas]")?.addEventListener("click", () => {
+      overlay.hidden = true; const volver = () => { overlay.hidden = false; mensaje = "Objeto seleccionado."; opciones.onCambio?.(miembroId); render(); };
+      mostrarPiezas(miembroId, instanciaSeleccionada, carga?.objetos ?? [], volver).catch(e => { console.warn("piezas de la armadura:", e); volver(); });
     });
     overlay.querySelector("[data-cargador]")?.addEventListener("click", () => {
       const r = usarCargador(miembroId, instanciaSeleccionada);

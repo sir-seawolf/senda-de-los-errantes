@@ -1,6 +1,7 @@
 {
   "ejecutorMort": {
     "id": "ejecutorMort",
+    "corporacion": "mort",
     "nombre": "Ejecutor MORT",
     "nombreOculto": "Ejecutor corporativo",
     "revelarConFlag": "identidad_mort_revelada",
@@ -65,6 +66,7 @@
   },
   "ejecutorChafry": {
     "id": "ejecutorChafry",
+    "corporacion": "chafry",
     "nombre": "Ejecutor Chafry (interceptación)",
     "fuente": "QUICKSTART_Kit_de_Inicio_v2.md línea 550 (Variante Chafry)",
     "categoriasSecundarias": 35,

@@ -1124,3 +1124,8 @@ button, input, select, textarea { font: inherit; }
 .taller-lista { list-style: none; margin: 0; padding: 0; } .taller-lista li { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--shell-linea); }
 .taller-lista button { min-height: 44px; min-width: 92px; border: 1px solid var(--shell-linea); background: var(--shell-metal); color: var(--color-texto); cursor: pointer; } .taller-lista button[disabled] { opacity: .4; cursor: not-allowed; }
 .taller-no { opacity: .75; font-style: italic; }
+.piezas-armadura .inventario-panel { width: min(900px, 100%); }
+.piezas-cuerpo { display: grid; grid-template-columns: minmax(200px, 300px) minmax(0,1fr); gap: 16px; align-items: start; } .piezas-cuerpo .inventario-figura { position: relative; inset: auto; height: min(56vh, 460px); min-height: 220px; width: 100%; }
+.piezas-armadura .inventario-acciones { flex-wrap: wrap; } .piezas-armadura .inventario-acciones button { flex: 0 1 auto; }
+.piezas-opciones { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+@media (max-width: 640px) { .piezas-cuerpo { grid-template-columns: minmax(0,1fr); } .piezas-cuerpo .inventario-figura { height: 34vh; } }

@@ -317,8 +317,8 @@ export function actualizarRecursosEquipo(miembroId, instanciaId, recursos) {
   if (!miembro || !instanciaId || !miembro.inventarioInstancias?.includes(instanciaId) || !recursos || typeof recursos !== "object") return false;
   asegurarEquipoEstado(miembro);
   // Las mejoras del arma son suyas: quien solo actualiza la munición no las borra.
-  const mods = miembro.recursosEquipo[instanciaId]?.mods;
-  miembro.recursosEquipo[instanciaId] = { ...(mods ? { mods } : {}), ...structuredClone(recursos) };
+  const { mods, origen, piezas } = miembro.recursosEquipo[instanciaId] ?? {};
+  miembro.recursosEquipo[instanciaId] = { ...(mods ? { mods } : {}), ...(origen ? { origen } : {}), ...(piezas ? { piezas } : {}), ...structuredClone(recursos) };
   const referencia = miembro.inventarioRefs[miembro.inventarioInstancias.indexOf(instanciaId)];
   const mismaDefinicionBase = referencia?.split(":")[1] === miembro.base?.arma?.equipoId?.split(":")[1];
   if (mismaDefinicionBase && recursos.municion) {
@@ -446,6 +446,9 @@ export function recogerBotin(miembroId, pieza, origen = null) {
   miembro.inventarioRefs.push(pieza.ref ?? null);
   miembro.inventarioInstancias.push(instanciaId);
   if (pieza.municion || volPropio !== undefined) miembro.recursosEquipo[instanciaId] = { ...(pieza.municion ? { municion: { reserva: pieza.municion.balas, cargador: 0 }, para: pieza.municion.arma, cargas: pieza.municion.cargas } : {}), ...(volPropio !== undefined ? { vol: volPropio } : {}) };
+  // De quién era la armadura (y sus piezas, si ya se cambió alguna) viaja con ella: data/armaduraPiezas.js.
+  const suyo = { ...(pieza.recursos?.origen ? { origen: pieza.recursos.origen } : pieza.dotacion ? { origen: { ...pieza.dotacion, procedencia: origen ? `registro de ${origen}` : null } } : {}), ...(pieza.recursos?.piezas ? { piezas: pieza.recursos.piezas } : {}) };
+  if (Object.keys(suyo).length) miembro.recursosEquipo[instanciaId] = { ...miembro.recursosEquipo[instanciaId], ...structuredClone(suyo) };
   registrarAcontecimiento("equipo", { actorId: miembro.baseId, accion: "adquiere", item: pieza.nombre, origen: origen ? `registro de ${origen}` : "registro" });
   notificarFicha(); guardar();
   return { ok: true, estado: cabe.estado, motivos: [], carga: cabe.carga };
