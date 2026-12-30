@@ -43,10 +43,10 @@ button:focus-visible{outline:3px solid #6fd3ff;outline-offset:2px}
   <a href="./" style="color:#9fb0bb;font-size:13px;padding:2px 4px">← Volver al Teseo</a>
  </div>
 </div>
-<div id="help" class="card">W A S D o flechas para andar · arrastra para mirar · decorado sencillo: la puesta en escena es una propuesta</div>
+<div id="help" class="card">W A S D o flechas para andar · Espacio para saltar · arrastra para mirar · decorado sencillo: la puesta en escena es una propuesta</div>
 <div id="joy"><div id="knob"></div></div>
 <div id="flash"></div>
-<script src="registro.js"></script><script src="colision.js"></script>
+<script src="registro.js"></script><script src="colision.js"></script><script src="salto.js"></script>
 <script src="carga.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="etalonaje.js"></script>
 <script>
@@ -505,7 +505,7 @@ function loop(now){ requestAnimationFrame(loop); const dt=Math.min(0.05,(now-las
   if(LAP.userData.led) LAP.userData.led.visible=Math.sin(now/500)>0;
   if(!PEL){ let f=0,s=0; if(keys.KeyW||keys.ArrowUp) f+=1; if(keys.KeyS||keys.ArrowDown) f-=1; if(keys.KeyA) s-=1; if(keys.KeyD) s+=1; if(keys.ArrowLeft) yaw+=dt*1.8; if(keys.ArrowRight) yaw-=dt*1.8; f-=jv[1]; s+=jv[0];
     if(f||s){ const sp=2.6*dt, fx=-Math.sin(yaw), fz=-Math.cos(yaw), rx=Math.cos(yaw), rz=-Math.sin(yaw), dx=(fx*f+rx*s)*sp, dz=(fz*f+rz*s)*sp; if(free(px+dx,pz)) px+=dx; if(free(px,pz+dz)) pz+=dz; }
-    py+=(suelo()+1.62-py)*Math.min(1,dt*10); cam.position.set(px,py,pz); cam.rotation.set(pitch,yaw,0); const [n,a]=sala(); if(n+a!==lastS){ lastS=n+a; rn.textContent=n; ra.textContent=a; } }
+    py+=(suelo()+1.62-py)*Math.min(1,dt*10); cam.position.set(px,py+(window.SENDA_SALTO?SENDA_SALTO.paso(dt,true):0),pz); cam.rotation.set(pitch,yaw,0); const [n,a]=sala(); if(n+a!==lastS){ lastS=n+a; rn.textContent=n; ra.textContent=a; } }
   // pintar con la luz: dentro de la casa baja el cielo y el sol (no hay sombras, atravesarían los muros) y mandan las luces de cada sala
   { const c=cam.position, ins=zona==='casa'&&dentro(c.x,c.z)?1:0; INT+=(ins-INT)*Math.min(1,dt*3); const tor=PEL&&P0&&P0.rayos;
     if(!tor&&hemi.userData.b!=null){ hemi.intensity=hemi.userData.b*(1-0.72*INT); sun.intensity=sun.userData.b*(1-0.85*INT); }

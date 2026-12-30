@@ -101,11 +101,11 @@ body.cb #map{display:none}body.cb #hud{top:76px}body.cb #tog{z-index:30}
  <audio id="mus" src="audio/senda_game_zone.mp3" loop preload="none"></audio>
 </div>
 <button id="lad" type="button">Subir</button><button id="fire" type="button">Disparar</button>
-<div id="help" class="card">W A S D o flechas para andar · arrastra para mirar · E en la escalera de mano y para abrir las puertas de las salas · toca el minimapa para saltar · desde la cabina, pilotar y combatir · torreta en Observación · versión 0, medidas supuestas · música: La Senda de los Errantes · modelos: Kenney (MIT)</div>
+<div id="help" class="card">W A S D o flechas para andar · Espacio para saltar · arrastra para mirar · E en la escalera de mano y para abrir las puertas de las salas · toca el minimapa para saltar · desde la cabina, pilotar y combatir · torreta en Observación · versión 0, medidas supuestas · música: La Senda de los Errantes · modelos: Kenney (MIT)</div>
 <div id="hud" class="card" hidden></div><div id="radar" class="card" hidden><canvas id="rdc" width="300" height="300" aria-label="Radar: drones en rojo, arcanitas en dorado"></canvas><span id="rdt"></span></div><div id="ret" hidden></div><button id="bout" type="button" hidden>✕ Volver a la cabina</button><div id="dmg"></div>
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <div id="bp" role="dialog" aria-label="Plano tipo blueprint de las dos cubiertas"><canvas id="bpc"></canvas><button id="bpx" type="button">Volver al recorrido</button><button id="bpdl" type="button">Descargar imagen</button></div>
-<script src="registro.js"></script><script src="colision.js"></script><script src="percepcion.js"></script><script src="teseo_comun.js"></script>
+<script src="registro.js"></script><script src="colision.js"></script><script src="materiales.js"></script><script src="salto.js"></script><script src="percepcion.js"></script><script src="teseo_comun.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="etalonaje.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
@@ -845,10 +845,7 @@ function buildHull(){ hull=new THREE.Group(); cur=hull; SEED=99; const X0=-1.8,X
       if(ax==='z') box(u,a,u+w,b,v,v+hh,m); else if(ax==='y') box(u,v,u+w,v+hh,a,b,m); else box(a,u,b,u+w,v,v+hh,m); } };
   face('z',-1,Z0,X0,X1,Y0,Y1,150); face('z',1,Z1,X0,X1,Y0,Y1,150); face('y',1,Y1,X0,X1,Z0,Z1,110); face('y',-1,Y0,X0,X1,Z0,Z1,90); face('x',-1,X0,Z0,Z1,Y0,Y1,40); face('x',1,X1,Z0,Z1,Y0,Y1,30);
   // proa: dos toberas redondas y la cristalera del mando
-  TESEO.TOBERAS.forEach(z=>{ const t=new THREE.Mesh(new THREE.CylinderGeometry(1.05,1.15,1.2,24),M.frame); t.rotation.z=Math.PI/2; t.position.set(X0-0.6,1.2,z); hull.add(t);
-    const r=new THREE.Mesh(new THREE.TorusGeometry(0.95,0.12,8,24),M.steel); r.rotation.y=Math.PI/2; r.position.set(X0-1.21,1.2,z); hull.add(r);
-    const d=new THREE.Mesh(new THREE.CircleGeometry(0.85,24),M.dark); d.rotation.y=-Math.PI/2; d.position.set(X0-1.22,1.2,z); hull.add(d);
-    for(let k=0;k<6;k++){ const v=new THREE.Mesh(new THREE.BoxGeometry(0.05,0.08,1.6),M.steel); v.position.set(X0-1.23,0.65+k*0.22,z); hull.add(v); } });
+  { const PR=SENDA_MATERIALES.toberas(THREE,TESEO.TOBERAS.map(z=>[X0-1.22,1.2,z,0,-Math.PI/2,0]),{r:2.1,color:0x07090e,chorro:false}); hull.add(PR.g); } /* paradas: en tierra (materiales.js) */
   // las ventanas de dentro, vistas desde fuera: mismo sitio, tamaño y paños
   TESEO.fuera().forEach(([e,a,b,y0,y1,n,l])=>{ const q=e==='x', w=q?X0:Z1; if(q) box(w-0.4,a-0.14,w,b+0.14,y0-0.14,y1+0.14,M.frame); else box(a-0.14,w,b+0.14,w+0.44,y0-0.14,y1+0.14,M.frame); const v=ventana(b-a,y1-y0,n,l), c=(a+b)/2, h=(y0+y1)/2; if(q) plane(w-0.406,c,h,b-a,y1-y0,v,-Math.PI/2); else plane(c,w+0.446,h,b-a,y1-y0,v,0); });
   // superestructura con antenas y parabólica
@@ -1320,7 +1317,7 @@ function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt;
   f-=jv[1]; s+=jv[0]; const sp=(keys.ShiftLeft?3.2:1.9)*dt, L=Math.hypot(f,s); if(L>1){f/=L;s/=L;}
   if(SEAT){ f=0; s=0; }
   if(f||s){ const fx=-Math.sin(yaw), fz=-Math.cos(yaw), rx=Math.cos(yaw), rz=-Math.sin(yaw); tryMove((fx*f+rx*s)*sp,(fz*f+rz*s)*sp); stepT+=sp; if(stepT>0.75){ stepT=0; sfx('step'); } }
-  if(SEAT&&MECHEYE) MECHEYE.getWorldPosition(cam.position); else cam.position.set(px,py+1.62,pz); cam.rotation.set(pitch,yaw,0);
+  if(SEAT&&MECHEYE) MECHEYE.getWorldPosition(cam.position); else cam.position.set(px,py+1.62+(window.SENDA_SALTO?SENDA_SALTO.paso(dt,!SEAT):0),pz); cam.rotation.set(pitch,yaw,0);
   doorObjs.forEach(d=>{ const dist=d.lvl===lvl?Math.hypot(px-d.x,pz-d.z):99; if(d.man){ if(dist>2.6) d.want=false; d.open+=((d.want?1:0)-d.open)*Math.min(1,dt*4); } else { const near=dist<1.7; if(near&&!d.sn&&d.open<0.2) sfx('door',{pos:[d.x,FL[d.lvl]+1.1,d.z]}); d.sn=near; d.open+=((near?1:0)-d.open)*Math.min(1,dt*6); } d.leaf.position.x=d.open*1.02; d.leaf.visible=d.open<0.97; });
   hover.forEach((o,i)=>{ if(o.parent){ o.position.y=1.7+Math.sin(t0*1.6+i)*0.06; o.rotation.y+=dt*0.2; } });
   flick.forEach((l,i)=>{ l.intensity=Math.sin(t0*13+i*7)>0.6?0.05:0.55; });

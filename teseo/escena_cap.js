@@ -95,16 +95,11 @@
     return g; };
   /* el Teseo de los caps. 12-14: dos contenedores soldados, medio contenedor de cabina, cúpula y cuatro toberas vectoriales; morro hacia −x (como asedio.js).
      o.cont: materiales de chapa de la página (la torre pasa los suyos). userData.toberas: discos que se encienden. */
-  /* chapa de contenedor: ondas, soldaduras, óxido que chorrea y golpes. Un color y un relieve, compartidos por los dos contenedores */
-  let CHAPA=null; const chapa=()=>{ if(CHAPA) return CHAPA; let s=31; const r=()=>(s=(s*16807)%2147483647)/2147483647, W=1024, H=512, li=()=>{ const c=document.createElement('canvas'); c.width=W; c.height=H; return [c,c.getContext('2d')]; }, [a,g]=li(), [b,k]=li(), N=22, p=W/N;
-    g.fillStyle='#d8d8d8'; g.fillRect(0,0,W,H); k.fillStyle='#808080'; k.fillRect(0,0,W,H); for(let i=0;i<N;i++){ const q=k.createLinearGradient(i*p,0,(i+1)*p,0); [[0,'#fff'],[.3,'#fff'],[.45,'#222'],[.85,'#222'],[1,'#fff']].forEach(e=>q.addColorStop(...e)); k.fillStyle=q; k.fillRect(i*p,26,p+1,H-52); g.fillStyle='rgba(0,0,0,.2)'; g.fillRect(i*p+p*.42,26,p*.46,H-52); g.fillStyle='rgba(255,255,255,.12)'; g.fillRect(i*p+p*.02,26,p*.05,H-52); }
-    for(let i=0;i<70;i++){ const x=r()*W, y=r()<.6?26+r()*40:r()*H, h=30+r()*190, w=3+r()*11, q=g.createLinearGradient(0,y,0,y+h); q.addColorStop(0,`rgba(96,48,22,${.25+r()*.45})`); q.addColorStop(1,'rgba(96,48,22,0)'); g.fillStyle=q; g.fillRect(x,y,w,h); }
-    for(let i=0;i<60;i++){ g.fillStyle=r()<.5?'rgba(70,40,24,.45)':'rgba(30,30,32,.3)'; g.beginPath(); g.ellipse(r()*W,H-r()*r()*150,4+r()*20,3+r()*9,0,0,7); g.fill(); } g.fillStyle='rgba(20,16,12,.35)'; g.fillRect(0,H-26,W,26); g.fillRect(0,0,W,8);
-    const t=c=>{ const x=new T.CanvasTexture(c); x.anisotropy=8; return x; }; const m=t(a); m.encoding=T.sRGBEncoding; return CHAPA={m,b:t(b)}; };
+  /* la chapa y las toberas son las comunes (materiales.js) */
   window.SENDA_ESCENA_CAP.teseo=function(o){ o=o||{}; const g=new T.Group(), MS=(c,me,ro)=>new T.MeshStandardMaterial({color:c,metalness:me,roughness:ro}), MB=(c,x)=>{ const m=new T.MeshBasicMaterial(Object.assign({color:c},x||{})); m.toneMapped=false; return m; },
       a=(ge,mt,x,y,z,rx,ry,rz)=>{ const q=new T.Mesh(ge,mt); q.position.set(x,y,z); q.rotation.set(rx||0,ry||0,rz||0); g.add(q); return q; };
-    const con=c=>{ const h=chapa(); return new T.MeshStandardMaterial({color:c,map:h.m,bumpMap:h.b,bumpScale:0.03,metalness:0.25,roughness:0.68}); };
-    const MC=o.cont||[con(0xa0583a),con(0x4f6a82),MS(0x5a5a48,0.5,0.6),MS(0x3c4046,0.7,0.45)], sold=MB(0xff8a3a,{transparent:true,opacity:0.85}), dk=MS(0x1a1c20,0.6,0.5), TOB=[];
+    const con=(c,e)=>new T.MeshStandardMaterial(Object.assign({metalness:0.4,roughness:1},SENDA_MATERIALES.chapa(T,{color:c,W:1024,H:512,edad:e,semilla:3})));
+    const MC=o.cont||[con(0xa0583a,0.6),con(0x4f6a82,0.6),MS(0x5a5a48,0.5,0.6),MS(0x3c4046,0.7,0.45)], sold=MB(0xff8a3a,{transparent:true,opacity:0.85}), dk=MS(0x1a1c20,0.6,0.5), TOB=[];
     a(new T.BoxGeometry(6,2.45,2.4),MC[0%MC.length],0.5,1.62,-1.22); a(new T.BoxGeometry(6,2.45,2.4),MC[1%MC.length],0.5,1.62,1.22);
     a(new T.BoxGeometry(2,0.8,2.4),MC[3%MC.length],-3.5,0.85,0); a(new T.BoxGeometry(1.7,0.7,2.1),MB(0x9fd8ff,{transparent:true,opacity:0.55}),-3.4,1.55,0,0,0,-0.35);
     if(!o.cont){ /* marcos, cantoneras y barras de cierre; y las pintadas de siempre, a la altura de un brazo */
@@ -113,7 +108,7 @@
       const tl=new T.TextureLoader(); [['kaw2',1,-0.7,2.5],['run2',1,2.1,1.7],['oas1',-1,1.3,3.0],['sta',-1,-1.5,1.6]].forEach(([k,s,x,w])=>{ const m=new T.MeshStandardMaterial({transparent:true,alphaTest:0.04,depthWrite:false,roughness:0.85,polygonOffset:true,polygonOffsetFactor:-2}); m.visible=false; tl.load('img/grafitis/'+k+'.png',t=>{ t.encoding=T.sRGBEncoding; t.anisotropy=8; m.map=t; m.visible=true; m.needsUpdate=true; }); const q=a(new T.PlaneGeometry(w,1.1),m,x,1.28,s*2.432,0,s<0?Math.PI:0,0); q.renderOrder=2; }); }
     [[-2.4,1],[3.2,1],[-2.4,-1],[3.2,-1]].forEach(([x,s])=>a(new T.CylinderGeometry(0.08,0.12,0.9,6),dk,x,0.45,s*2.2));
     [-2.5,0.5,3.5].forEach(x=>a(new T.BoxGeometry(0.06,0.05,4.9),sold,x,2.86,0));
-    [[0.9,1],[2.3,1],[0.9,-1],[2.3,-1]].forEach(([y,s])=>{ a(new T.CylinderGeometry(0.42,0.5,0.7,14),dk,3.75,y,s*2.05,0,0,Math.PI/2); TOB.push(a(new T.CircleGeometry(0.36,14),MB(0x3a6aff),4.11,y,s*2.05,0,Math.PI/2,0)); });
+    const PR=SENDA_MATERIALES.toberas(T,[[0.9,1],[2.3,1],[0.9,-1],[2.3,-1]].map(([y,s])=>[4.11,y,s*2.05,0,Math.PI/2,0])); g.add(PR.g); TOB.push(...PR.discos);
     g.userData.toberas=TOB; return g; };
   /* Beky (caps. 12-14): el triciclo de propulsores vectoriales, modelos/becky.glb; mientras carga (o si falla), una silueta. userData.luces: los propulsores */
   window.SENDA_ESCENA_CAP.beky=function(){ const g=new T.Group(), L=[], MB=c=>{ const m=new T.MeshBasicMaterial({color:c}); m.toneMapped=false; return m; };

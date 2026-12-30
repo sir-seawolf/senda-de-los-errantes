@@ -53,8 +53,8 @@
       a(T.B(6.02,0.05,0.07),sold,0.5,2.86,0); a(T.B(6.02,0.05,0.07),sold,0.5,0.4,0); // soldaduras entre los dos contenedores
       [-1.2,1.2].forEach(z=>a(T.B(0.07,0.8,0.05),sold,-2.52,0.85,z)); // y donde se une la cabina
       for(let k=0;k<4;k++) a(T.B(0.08,0.08,4.9),dk,-2.0+k*1.6,2.9,0); // refuerzos sobre el techo
-      [[-2.2,-2.6],[-2.2,2.6],[2.9,-2.6],[2.9,2.6]].forEach(([x,z])=>{ a(T.C(0.42,0.48,1.3,14),hull,x,1.1,z); a(T.C(0.42,0.32,0.22,14),dk,x,0.4,z); // toberas vectoriales, apuntando abajo
-        TOB.push(a(new THREE.CircleGeometry(0.32,14),bm(0x4fa8d8,{transparent:true,opacity:0.15}),x,0.28,z,Math.PI/2,0,0).material); a(T.B(0.7,0.14,0.4),dk,x,1.5,z-Math.sign(z)*0.4); });
+      [[-2.2,-2.6],[-2.2,2.6],[2.9,-2.6],[2.9,2.6]].forEach(([x,z])=>{ a(T.C(0.42,0.48,0.95,14),hull,x,1.35,z); // toberas vectoriales, apuntando abajo
+        a(T.B(0.7,0.14,0.4),dk,x,1.5,z-Math.sign(z)*0.4); }); { const PR=SENDA_MATERIALES.toberas(THREE,[[-2.2,-2.6],[-2.2,2.6],[2.9,-2.6],[2.9,2.6]].map(([x,z])=>[x,0.28,z,Math.PI/2,0,0]),{r:0.92,chorro:false}); SH.add(PR.g); PR.discos.forEach(q=>TOB.push(q.material)); }
       [[-2.6,-2.2],[-2.6,2.2],[2.8,-2.2],[2.8,2.2]].forEach(([x,z])=>{ const m=addD(T.B(0.16,0.4,0.16),dk,SH.position.x+x,YR+0.2,SH.position.z+z); m.visible=true; }); // calzos de la torre: se quedan al despegar
       { // obra a medio terminar (17/12/26, Miguel): paneles abiertos con las tripas a la vista, cables sueltos, humo y chispas.
         // Todo depende del avance del Teseo (prog): cada panel se cierra al llegar a su umbral; el último, solo al completarlo.
@@ -126,7 +126,7 @@
           HUMO.forEach(h=>{ if(!h.sp.visible) return; h.v+=dt; const u=h.v/h.dur; if(u>=1){ h.sp.visible=false; return; }
             h.sp.position.y+=dt*0.7; h.sp.position.x+=dt*0.15; const e=0.5+u*2.2; h.sp.scale.set(e,e,e); h.sp.material.opacity=0.65*(1-u)*Math.min(1,u*6); });
           CHIS.forEach(c=>{ if(!c.m.visible) return; c.t-=dt; if(c.t<=0){ c.m.visible=false; return; } c.v.y-=9.8*dt; c.m.position.addScaledVector(c.v,dt); c.m.material.opacity=Math.min(1,c.t*3); });
-          TOB.forEach(m=>{ m.opacity=0.15+0.85*f*(f<1?(0.75+Math.random()*0.25):1); m.color.setHSL(0.55,0.8,0.25+0.4*f); }); } };
+          TOB.forEach(m=>{ m.color.setHSL(0.55,0.8,(0.04+0.61*f)*(f<1?0.75+Math.random()*0.25:1)); }); } };
       }
     }
     if(TESEO_ANTIGUO) a(T.B(2.2,0.08,2.2),dk,4.1,0.42,0,0,0,0.38); else a(T.B(2.2,0.08,2.3),dk,4.6,0.21,0,0,0,-0.19); // rampa trasera bajada: de la bodega (y 0,42) a la azotea

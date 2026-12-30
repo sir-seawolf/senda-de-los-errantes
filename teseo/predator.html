@@ -87,11 +87,11 @@ body.min #tog,body.min #room span{display:none}
 <div id="lobby" class="card" role="dialog" aria-labelledby="lobH"><h2 id="lobH">Elige personaje</h2><div class="peq" id="lobP"></div><div id="pjs"></div><div id="lobbyB"></div></div>
 <div id="cbx" class="card"><h3 id="cbxH">Combate</h3><div id="cbxP"></div><div id="cbxL"></div><div id="cbxT"></div></div>
 <div id="fade" role="dialog"><div class="box"><h2 id="fadeH"></h2><p id="fadeT"></p><p class="sig" id="fadeS"></p><div id="fadeB" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"></div></div></div>
-<div id="help" class="card">W A S D para andar · Mayús para correr · arrastra para mirar · E para la primera acción</div>
+<div id="help" class="card">W A S D para andar · Espacio para saltar · Mayús para correr · arrastra para mirar · E para la primera acción</div>
 <button id="lad" type="button" class="pri">Acción</button>
 <div id="joy"><div id="knob"></div></div>
 <audio id="mus" src="audio/senda_game_zone.mp3" loop preload="none"></audio>
-<script src="colision.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="colision.js"></script><script src="salto.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="reglas/reglas.js"></script>
 <script src="combate.js"></script>
 <script src="predator_red.js"></script>
@@ -439,7 +439,7 @@ function loop(){ const now=performance.now(), dt=Math.max(0,Math.min(0.05,(now-l
   let f=0,s=0; if(keys.KeyW||keys.ArrowUp)f+=1; if(keys.KeyS||keys.ArrowDown)f-=1; if(keys.KeyA)s-=1; if(keys.KeyD)s+=1; if(keys.ArrowLeft)yaw+=1.8*dt; if(keys.ArrowRight)yaw-=1.8*dt;
   f-=jv[1]; s+=jv[0]; const L=Math.hypot(f,s); if(L>1){ f/=L; s/=L; }
   if(!LOCK&&(f||s)&&FASE!=='esconder'){ const sp=(keys.ShiftLeft||keys.ShiftRight||L>0.95&&jid!=null?4.0:2.2)*(AGR?0.5:1)*dt, fx=-Math.sin(yaw), fz=-Math.cos(yaw), rx=Math.cos(yaw), rz=-Math.sin(yaw); mover((fx*f+rx*s)*sp,(fz*f+rz*s)*sp); stepT+=sp; if(stepT>0.8){ stepT=0; window.SFX&&SFX('step'); } }
-  EYE+=((AGR?1.0:1.62)-EYE)*Math.min(1,dt*8); cam.position.set(px,EYE,pz); cam.rotation.set(pitch,yaw,0);
+  EYE+=((AGR?1.0:1.62)-EYE)*Math.min(1,dt*8); cam.position.set(px,EYE+(window.SENDA_SALTO?SENDA_SALTO.paso(dt,!LOCK&&!AGR&&FASE!=='esconder'):0),pz); cam.rotation.set(pitch,yaw,0);
   if(P.anfitrion) cazador(dt); ejecutoresAdorno(dt); figurasJugadores(dt); aplicarSnap(); instantanea(dt); if(CB) CB.tick(dt);
   for(let i=BEAMS.length-1;i>=0;i--){ BEAMS[i][1]-=dt; BEAMS[i][0].material.opacity=Math.max(0,BEAMS[i][1]*9); if(BEAMS[i][1]<=0){ const m=BEAMS[i][0]; scene.remove(m); m.geometry.dispose(); m.material.dispose(); BEAMS.splice(i,1); } }
   rainM.position.set(px,0,pz); const a=rainG.attributes.position.array; for(let i=0;i<rainN;i++){ let y=a[i*6+1]-dt*16; if(y<0) y+=20; a[i*6+1]=y; a[i*6+4]=y-0.5; } rainG.attributes.position.needsUpdate=true;

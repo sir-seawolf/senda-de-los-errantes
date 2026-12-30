@@ -37,8 +37,13 @@
       { mat4 W=modelMatrix*instanceMatrix; vec3 q=(W*vec4(position,1.)).xyz-cameraPosition; vR=vec3(dot(q,normalize(W[0].xyz)),dot(q,normalize(W[1].xyz)),dot(q,normalize(W[2].xyz))); vP=position; vS=W[3].xyz; }`);
       s.fragmentShader='varying vec3 vP; varying vec3 vR; varying vec3 vS;\n'+FS+'\n'+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n diffuseColor.rgb=cuarto(vP,vR,vS);'); }; return m; }
   /* 1,8 × 2,6 m: algo mayor que el hueco del ladrillo, que la recorta */
-  function interiores(L,par,luz){ if(luz!=null) hora(luz); if(!L.length) return null; const im=new T.InstancedMesh(new T.PlaneGeometry(1.8,2.6),material(),L.length), o=new T.Object3D();
+  function interiores(L,par,luz,w,h){ if(luz!=null) hora(luz); if(!L.length) return null; const im=new T.InstancedMesh(new T.PlaneGeometry(w||1.8,h||2.6),material(),L.length), o=new T.Object3D();
     L.forEach(([x,y,z,ry],i)=>{ o.position.set(x,y,z); o.rotation.set(0,ry||0,0); o.updateMatrix(); im.setMatrixAt(i,o.matrix); }); im.name='interiores'; im.frustumCulled=false; im.userData.vivo=true; im.onBeforeRender=pulso; par.add(im); return im; }
+  /* marcos de ventana de chapa con repisa (contenedores habitados): una pieza para todos. Mismas posiciones que interiores() */
+  function marcos(L,par,w,h,color){ if(!L.length) return null; const P=[],N=[],I=[], pon=(sx,sy,sz,x,y,z)=>{ const g=new T.BoxGeometry(sx,sy,sz), b=P.length/3; g.translate(x,y,z); P.push(...g.attributes.position.array); N.push(...g.attributes.normal.array); for(const i of g.index.array) I.push(b+i); }; const e=0.055;
+    [-1,1].forEach(s=>{ pon(e,h+2*e,0.09,s*(w+e)/2,0,0.02); pon(w,e,0.09,0,s*(h+e)/2,0.02); }); pon(0.03,h,0.05,0,0,0.015); pon(w+0.22,0.035,0.17,0,-h/2-e-0.01,0.07);
+    const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(P,3)); g.setAttribute('normal',new T.Float32BufferAttribute(N,3)); g.setIndex(I); const im=new T.InstancedMesh(g,new T.MeshStandardMaterial({color:color||0x6a655e,metalness:0.5,roughness:0.6}),L.length), o=new T.Object3D();
+    L.forEach(([x,y,z,ry],i)=>{ o.position.set(x,y,z); o.rotation.set(0,ry||0,0); o.updateMatrix(); im.setMatrixAt(i,o.matrix); }); im.name='marcos_ventana'; im.frustumCulled=false; par.add(im); return im; }
   /* TORRES: por encima de los módulos, la misma rejilla de ventanas (2 × 3,2 m), en ladrillo del mismo tono por delante y hormigón en las medianeras.
      Una sola malla y un solo material para todas. Cada ventana, de cerca, tiene su habitación simulada; de lejos, solo su luz.
      L: [x0,z0,x1,z1,yBase,h, color delante y detrás, color a los lados, ladrillo 0/1] */
@@ -66,5 +71,5 @@
     m.extensions={derivatives:true}; const me=new T.Mesh(g,m); me.name='torres'; me.userData.vivo=false; me.onBeforeRender=pulso; par.add(me); return me; }
   const pulso=()=>{ U.uT.value=performance.now()/1000%7500; const f=window.SENDA&&SENDA.scene&&SENDA.scene().fog; if(f) U.uCielo.value.copy(f.color); };
   function hora(k){ U.uLuz.value=Math.max(0,Math.min(1,k)); }
-  window.SENDA_FACHADAS={modulos,interiores,torres,hora,CERCA};
+  window.SENDA_FACHADAS={modulos,interiores,marcos,torres,hora,CERCA};
 })();

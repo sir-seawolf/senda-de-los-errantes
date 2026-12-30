@@ -52,11 +52,11 @@ button:focus-visible{outline:3px solid #6fd3ff;outline-offset:2px}
 </div>
 </div>
 <div id="note" class="card"></div>
-<div id="help" class="card">W A S D para andar · Mayús para correr · arrastra para mirar · acércate por la espalda a un federal y pulsa E · que no te vean sus linternas</div>
+<div id="help" class="card">W A S D para andar · Espacio para saltar · Mayús para correr · arrastra para mirar · acércate por la espalda a un federal y pulsa E · que no te vean sus linternas</div>
 <button id="lad" type="button">Acción</button>
 <div id="joy"><div id="knob"></div></div>
 <audio id="mus" src="audio/senda_game_zone.mp3" loop preload="none"></audio>
-<script src="registro.js"></script><script src="colision.js"></script><script src="percepcion.js"></script>
+<script src="registro.js"></script><script src="colision.js"></script><script src="salto.js"></script><script src="percepcion.js"></script>
 <script src="carga.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="etalonaje.js"></script><script src="nobles.js"></script><script src="accidentes.js"></script><script src="ruinas_arte.js"></script>
 <script>
@@ -441,7 +441,7 @@ function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt;
   f-=jv[1]; s+=jv[0]; const crouch=keys.ControlLeft||keys.KeyC, sp=(crouch?1.3:keys.ShiftLeft?4.0:2.2)*dt, L=Math.hypot(f,s); if(L>1){f/=L;s/=L;}
   if(LOCK||window.__peliCam){ f=0; s=0; }
   if(f||s){ const fx=-Math.sin(yaw), fz=-Math.cos(yaw), rx=Math.cos(yaw), rz=-Math.sin(yaw); tryMove((fx*f+rx*s)*sp,(fz*f+rz*s)*sp); stepT+=sp; if(stepT>(crouch?1.4:0.8)){ stepT=0; window.SFX&&SFX('step'); } }
-  if(!window.__peliCam){ pasoY+=(ALTO(px,pz)-pasoY)*Math.min(1,dt*12); cam.position.set(px,(crouch?1.05:1.62)+pasoY,pz); cam.rotation.set(pitch,yaw,0); }
+  if(!window.__peliCam){ pasoY+=(ALTO(px,pz)-pasoY)*Math.min(1,dt*12); cam.position.set(px,(crouch?1.05:1.62)+pasoY+(window.SENDA_SALTO?SENDA_SALTO.paso(dt,!LOCK&&!crouch):0),pz); cam.rotation.set(pitch,yaw,0); }
   if((flT+=dt)>0.09){ flT=0; FLICK.forEach(m=>{ m.visible=Math.random()>0.12; }); }
   skyDome.position.copy(cam.position); skyDome.visible=!UNDER&&!!(window.SENDA_ESTETICA&&SENDA_ESTETICA.cielo); holdT-=dt; if(SIGILO&&!window.__peliCam) updGuards(dt); if(window.__peli4) __peli4(dt); HOOKS.forEach(h=>h(dt)); if(ARTE) ARTE.tick(cam); night(dt); ui(); if((mapT+=dt)>0.15){ mapT=0; drawMap(); } ren.render(scene,cam); requestAnimationFrame(loop); }
 document.getElementById('load').remove(); setDay(false); reset(); addEventListener('load',()=>{ const M=window.SENDA_MUNDO; if(M) M.pronto.then(()=>{ if(!window.__peliCam&&M.ambiente({dia:'dia',noche:'noche'})==='dia') setDay(true); }); }); /* exploración libre: se llega a la hora de la partida */ requestAnimationFrame(loop); if(window.llegada) llegada();

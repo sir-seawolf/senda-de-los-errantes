@@ -53,13 +53,13 @@ button:focus-visible{outline:3px solid #6fd3ff;outline-offset:2px}
 </div>
 </div>
 <div id="note" class="card"></div>
-<div id="help" class="card">W A S D para andar · Mayús para correr · arrastra para mirar · W A S D para andar · las escaleras suben solas · E o el botón naranja para actuar</div>
+<div id="help" class="card">W A S D para andar · Espacio para saltar · Mayús para correr · arrastra para mirar · W A S D para andar · las escaleras suben solas · E o el botón naranja para actuar</div>
 <button id="lad" type="button">Acción</button>
 <div id="joy"><div id="knob"></div></div>
 <audio id="mus" src="audio/senda_game_zone.mp3" loop preload="none"></audio>
-<script src="registro.js"></script><script src="colision.js"></script><script src="percepcion.js"></script>
+<script src="registro.js"></script><script src="colision.js"></script><script src="materiales.js"></script><script src="salto.js"></script><script src="percepcion.js"></script>
 <script src="carga.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="etalonaje.js"></script><script src="viento.js"></script><script src="niebla.js"></script><script src="cable.js"></script><script src="cine_asedio.js"></script><script src="suelos.js"></script><script src="puestos.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="etalonaje.js"></script><script src="viento.js"></script><script src="fachadas.js"></script><script src="niebla.js"></script><script src="cable.js"></script><script src="cine_asedio.js"></script><script src="suelos.js"></script><script src="puestos.js"></script>
 <script src="vida.js"></script><script src="poblacion.js"></script><script src="charlas.js"></script>
 <script>
 {
@@ -89,12 +89,12 @@ scene.fog=new THREE.FogExp2(0x8a6a70,0.0085);
 // ===== texturas =====
 const tGrate=ctex(128,128,(g,w,h)=>{ g.fillStyle='#4a4644'; g.fillRect(0,0,w,h); g.strokeStyle='#2a2826'; g.lineWidth=3; for(let i=0;i<w;i+=16){ g.beginPath(); g.moveTo(i,0); g.lineTo(i,h); g.stroke(); g.beginPath(); g.moveTo(0,i); g.lineTo(w,i); g.stroke(); } SEED=3; for(let i=0;i<300;i++){ g.fillStyle=`rgba(${120+rnd()*60|0},70,40,.25)`; g.fillRect(rnd()*w,rnd()*h,3,3); } });
 const CCOL=['#8a3a2e','#2a5a6a','#3a6a4a','#7a6a3a','#6a3a4a','#2a3a5a'];
-const tCont=CCOL.map((c,i)=>ctex(128,64,(g,w,h)=>{ g.fillStyle=c; g.fillRect(0,0,w,h); g.fillStyle='rgba(0,0,0,.25)'; for(let x=0;x<w;x+=5) g.fillRect(x,0,2,h); SEED=7+i; g.fillStyle='rgba(120,60,20,.35)'; for(let k=0;k<14;k++) g.fillRect(rnd()*w,rnd()*h,3+rnd()*4,6+rnd()*14); }));
+const tCont=CCOL.map((c,i)=>SENDA_MATERIALES.chapa(THREE,{color:parseInt(c.slice(1),16),W:256,H:256,ondas:16,edad:i%2?0.35:0.6,semilla:i%2?8:3}));
 const TXL=new THREE.TextureLoader(); const tx=(n,r,lin)=>{ const t=TXL.load('img/tex/'+n+'.jpg'); t.fuente=n; t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(r[0],r[1]); if(!lin) t.encoding=THREE.sRGBEncoding; t.anisotropy=8; return t; }; // texturas CC0 de Poly Haven (img/tex/LEEME.md)
 const M={ grateS:S(0xffffff,0.6,0.5,{map:tx('metal_grate_rusty_diff',[6,1]),normalMap:tx('metal_grate_rusty_nor',[6,1],1)}), metal:S(0x6a6e74,0.7,0.45), rust:S(0x7a4a32,0.4,0.7), dark:cm(0x1c1c22),
   wood:cm(0x6a4a30), rail:S(0x3a3a3e,0.6,0.5),
   win:bm(0xffc880,true), winC:bm(0x9fd8ff,true), leaf:cm(0x3a6a2e), pot:cm(0x8a4a2a), tarp:S(0x4a5a3a,0,0.9), red:cm(0x8a2c1e), warm:bm(0xffd9a0,true), lampR:bm(0xff3020,true) };
-const CNOR=tx('container_side_nor',[2,1],1); M.cont=tCont.map(t=>S(0xffffff,0.45,0.6,{map:t,normalMap:CNOR}));
+const CNOR=tx('container_side_nor',[2,1],1); M.cont=tCont.map(t=>S(0xffffff,0.45,1,t));
 // ===== andar por plataformas, balcones y escaleras =====
 // W: zonas pisables; cada una con su altura (o rampa). La altura del jugador es la de la zona más cercana a la que ya tenía (paso máx. 0,55 m).
 const W=[], OB=[]; let py=0;
@@ -148,18 +148,19 @@ const CABLES=[]; { const lm=new THREE.LineBasicMaterial({color:0x1a1416}); SEED=
 // ===== la pila de contenedores: cuatro niveles de casas + azotea =====
 const SX0=12.2, SXM=14.4, SX1=16.6, SZ0=-1, SZ1=8;
 const H=2.9, LV=5, YR=H*LV; // azotea a 14,5 m
-const CW=2.44, X0=-12; const doors=[]; const ROOMS=[];
+const CW=2.44, X0=-12; const doors=[]; const ROOMS=[], VENT=[], AIRE=[];
 function container(i,k,row,open){ const x=X0+i*2.6, y=k*H, z0=row===2?-10.3:row?-4.2:1.9, z1=z0+6.1, m=M.cont[(i*3+k*5+row)%M.cont.length];
   box(x,z0,x+CW,z1,y,y+0.06,M.dark); box(x,z0,x+CW,z1,y+2.6,y+2.66,m); // suelo y techo
   box(x,z0,x+0.06,z1,y,y+2.6,m); box(x+CW-0.06,z0,x+CW,z1,y,y+2.6,m); box(x,z0,x+CW,z0+0.06,y,y+2.6,m);
   // frente (z1): puerta y ventana
   if(open){ box(x,z1-0.06,x+0.75,z1,y,y+2.6,m); box(x+1.7,z1-0.06,x+CW,z1,y,y+2.6,m); box(x+0.75,z1-0.06,x+1.7,z1,y+2.1,y+2.6,m); }
-  else { box(x,z1-0.06,x+CW,z1,y,y+2.6,m); if(!row){ const lit=rnd()<0.6; add(P(0.9,0.7),lit?(rnd()<0.85?M.win:M.winC):M.dark,x+1.22,y+1.5,z1+0.02); if(rnd()<0.5) add(B(0.6,0.4,0.35),M.metal,x+0.5,y+2.2,z1+0.2); } }
+  else { box(x,z1-0.06,x+CW,z1,y,y+2.6,m); if(!row){ if(rnd()<0.6) rnd(); VENT.push([x+1.22,y+1.5,z1+0.02,0]); if(rnd()<0.5) AIRE.push([x+0.5,y+1.98,z1+0.22,0,0.62]); } }
   if(!row&&k>0) add(B(CW,0.1,0.12),cm(0x2a2a2e),x+CW/2,y-0.05,z1+0.06);
   if(open){ walk(x+0.15,z0+0.2,x+CW-0.15,z1-0.12,y); walk(x+0.8,z1-0.2,x+1.65,z1+0.08,y); ROOMS.push({i,k,x,y,z0,z1}); } }
 const OPEN={'2,1':1,'6,2':1,'3,3':1,'4,4':1,'5,4':1,'1,0':1};
 for(let k=0;k<LV;k++) for(let i=0;i<9;i++){ container(i,k,0,!!OPEN[i+','+k]); container(i,k,1,false); container(i,k,2,false); } // tres filas: la de atrás sostiene la caseta y el mástil
 // el núcleo de la torre: celosía de acero que atraviesa la pila y sigue hacia el cielo
+SENDA_FACHADAS.interiores(VENT,dyn,0.6,0.9,0.7); SENDA_FACHADAS.marcos(VENT,grp,0.9,0.7); /* cada piso, con su habitación simulada detrás (fachadas.js) */ addEventListener('load',()=>window.SENDA_PROPS&&SENDA_PROPS.instancias('ciudad','aire_acondicionado',AIRE,grp));
 const MAST={x:4,z:-6,top:YR+26};
 { const g=new THREE.Group(); g.position.set(MAST.x,0,MAST.z); grp.add(g); const s=2.2, h=MAST.top;
   [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([a,b])=>{ const m=new THREE.Mesh(C(0.09,0.12,h,6),M.rust); m.position.set(a*s*(1-0.3*0)/1,h/2,b*s); g.add(m); });
@@ -177,7 +178,7 @@ const MAST={x:4,z:-6,top:YR+26};
 const CAS={x0:-5,x1:2,z0:-7.6,z1:-2.6};
 { const y=YR, m=M.cont[1]; walk(-11.9,-10.1,12.2,9.35,y); /* azotea entera */
   // suelo de la azotea: tarima de rejilla sobre los techos de los contenedores (y el rellano donde llega la escalera)
-  box(-12.2,-10.4,12.2,9.4,y-0.07,y,M.grateS); box(12.2,7.9,SX1,9.4,y-0.07,y,M.grateS);
+  [box(-12.2,-10.4,12.2,9.4,y-0.07,y,M.grateS),box(12.2,7.9,SX1,9.4,y-0.07,y,M.grateS)].forEach(q=>SENDA_MATERIALES.metrico(q,1.6,[6,1]));
   box(-12.1,-10.5,12.3,-10.3,y,y+1.1,M.rail); box(-12.3,-10.5,-12.1,9.4,y,y+1.1,M.rail); box(12.2,-10.5,12.35,7.9,y,y+1.1,M.rail); box(-12.1,9.3,12.2,9.45,y+1.0,y+1.1,M.rail); for(let x=-12;x<12.2;x+=2) add(C(0.04,0.04,1.1,6),M.rail,x,y+0.55,9.37);
   // caseta (puerta al sur), por dentro la consola de comunicaciones de Isthar
   const {x0,x1,z0,z1}=CAS; box(x0,z0,x1,z1,y+2.7,y+2.8,m); box(x0,z0,x0+0.1,z1,y,y+2.7,m); box(x1-0.1,z0,x1,z1,y,y+2.7,m); box(x0,z0,x1,z0+0.1,y,y+2.7,m);
@@ -205,7 +206,7 @@ const CAS={x0:-5,x1:2,z0:-7.6,z1:-2.6};
   const bulbs=[]; for(let k=0;k<12;k++){ const x=-10+k*1.9; add(new THREE.SphereGeometry(0.06,6,4),M.warm,x,y+2.6+Math.sin(k*0.5)*0.2,7.6); } box(-10,7.58,11,7.62,y+2.75,y+2.77,M.dark);
   const rl=new THREE.PointLight(0xffc890,0.9,14,1.8); rl.position.set(1,y+2.45,7.2); /* a la altura de la guirnalda */ grp.add(rl); }
 // ===== balcones (pasarelas de rejilla) y la escalera en zigzag del lateral este =====
-const COLADA=[]; for(let k=1;k<LV;k++){ const y=k*H; box(-12.2,8.1,SX1,9.4,y-0.08,y,M.grateS); walk(-12.2,7.9,SX1,9.35,y);
+const COLADA=[]; for(let k=1;k<LV;k++){ const y=k*H; SENDA_MATERIALES.metrico(box(-12.2,8.1,SX1,9.4,y-0.08,y,M.grateS),1.3,[6,1]); walk(-12.2,7.9,SX1,9.35,y);
   for(let x=-12;x<=SX1;x+=1.6) add(C(0.03,0.03,1.05,5),M.rail,x,y+0.52,9.36); box(-12.2,9.33,SX1,9.39,y+1.0,y+1.06,M.rail);
   // vida en los balcones: ropa tendida, macetas, aire acondicionado
   SEED=70+k; for(let j=0;j<3;j++){ const x=-11+rnd()*20; box(x,9.2,x+3,9.22,y+2.05,y+2.07,M.dark); for(let q=0;q<4;q++)COLADA.push([x+0.4+q*0.7,y+1.75,9.21,(rnd()-0.5)*0.3,0.62,0.72,[0xd8d0c0,0x8a3a3a,0x3a6a8a,0xc8a040,0x6a8a4a][(j+q+k)%5]]); }
@@ -216,19 +217,18 @@ const TOPF=[]; let TOPW=null; // el último tramo (llega a la azotea): en el ase
 for(let k=0;k<LV;k++){ const y=k*H, ym=y+H/2;
   // tramo A (sube hacia el norte) y rellano, tramo B (vuelve al sur y llega al balcón de arriba)
   W.push({x0:SX0,z0:SZ0,x1:SXM,z1:SZ1+0.15,y0:ym,y1:y,ax:'z',zs:SZ1}); walk(SX0,SZ0-1.6,SX1,SZ0+0.05,ym); W.push({x0:SXM,z0:SZ0,x1:SX1,z1:SZ1+0.15,y0:ym,y1:y+H,ax:'z',zs:SZ1}); if(k===LV-1) TOPW=W[W.length-1];
-  const ramp=(x0,x1,ya,yb)=>{ const L=Math.hypot(SZ1-SZ0,yb-ya), a=Math.atan2(yb-ya,SZ1-SZ0); const m=add(B(x1-x0,0.08,L),M.grateS,(x0+x1)/2,(ya+yb)/2-0.04,(SZ0+SZ1)/2,a,0,0); for(let s=0;s<14;s++) add(B(x1-x0,0.04,0.06),M.dark,(x0+x1)/2,ya+(yb-ya)*(s/14)+0.01,SZ1-(SZ1-SZ0)*(s/14)); };
-  ramp(SX0,SXM,y,ym); { const n0=grp.children.length; ramp(SXM,SX1,y+H,ym); if(k===LV-1) TOPF.push(...grp.children.slice(n0)); } box(SX0,SZ0-1.6,SX1,SZ0,ym-0.08,ym,M.grateS);
+  const ramp=(x0,x1,ya,yb)=>{ const L=Math.hypot(SZ1-SZ0,yb-ya), a=Math.atan2(yb-ya,SZ1-SZ0); const m=SENDA_MATERIALES.metrico(add(B(x1-x0,0.08,L),M.grateS,(x0+x1)/2,(ya+yb)/2-0.04,(SZ0+SZ1)/2,a,0,0),1.3,[6,1]); for(let s=0;s<14;s++) add(B(x1-x0,0.04,0.06),M.dark,(x0+x1)/2,ya+(yb-ya)*(s/14)+0.01,SZ1-(SZ1-SZ0)*(s/14)); };
+  ramp(SX0,SXM,y,ym); { const n0=grp.children.length; ramp(SXM,SX1,y+H,ym); if(k===LV-1) TOPF.push(...grp.children.slice(n0)); } SENDA_MATERIALES.metrico(box(SX0,SZ0-1.6,SX1,SZ0,ym-0.08,ym,M.grateS),1.3,[6,1]);
   box(SX1,SZ0-1.6,SX1+0.06,SZ1,y,y+H+1,M.rail); add(C(0.06,0.06,H,6),M.rust,SX1,y+H/2,SZ0-1.6); add(C(0.06,0.06,H,6),M.rust,SX0,y+H/2,SZ0-1.6); }
 // ===== el taller (plataforma, lado este): el vehículo casi terminado bajo la lona y Becky a medio convertir =====
 const TL={x0:20,x1:34,z0:10,z1:26};
-{ const {x0,x1,z0,z1}=TL, h=5; box(x0,z0,x1,z0+0.15,0,h,M.cont[3]); box(x1-0.15,z0,x1,z1,0,h,M.cont[3]); box(x0,z1-0.15,x1,z1,0,h,M.cont[3]); box(x0,z0,x1,z1,h,h+0.15,M.metal);
+{ const {x0,x1,z0,z1}=TL, h=5; [[x0,z0,x1,z0+0.15],[x1-0.15,z0,x1,z1],[x0,z1-0.15,x1,z1]].forEach(([a,b,c,d],k)=>SENDA_MATERIALES.paneles(box(a,b,c,d,0,h,M.cont[3]).geometry,Math.max(c-a,d-b)/3,2)); /* paños de contenedor de 3 × 2,5 m, no una chapa estirada */ box(x0,z0,x1,z1,h,h+0.15,M.metal);
   solid(x0,z0,x1,z0+0.15,0,h); solid(x1-0.15,z0,x1,z1,0,h); solid(x0,z1-0.15,x1,z1,0,h);
   for(let x=x0+1;x<x1;x+=3){ add(P(0.5,0.15),M.warm,x,h-0.02,(z0+z1)/2,Math.PI/2); } const tl=new THREE.PointLight(0xffd9a0,1.2,18,1.6); tl.position.set(27,4,18); grp.add(tl);
   // el vehículo bajo la lona: solo se intuye la silueta (lo que luego será el Teseo)
-  const v=new THREE.Group(); v.position.set(28,0,18); grp.add(v); const lona=new THREE.Mesh(new THREE.SphereGeometry(1,20,12,0,Math.PI*2,0,Math.PI/2),M.tarp); lona.scale.set(5,2.6,2.6); v.add(lona);
-  const nose=new THREE.Mesh(new THREE.ConeGeometry(1.8,3,12),M.tarp); nose.rotation.z=Math.PI/2; nose.position.set(-5.5,1.0,0); nose.scale.set(1,1,0.8); v.add(nose);
-  [-3,0,3].forEach(x=>{ const c=new THREE.Mesh(C(0.04,0.04,3,4),M.dark); c.position.set(x,0.9,2.4); c.rotation.x=0.5; v.add(c); });
-  const glow=new THREE.Mesh(new THREE.CircleGeometry(0.4,12),bm(0x6fd3ff,true)); glow.position.set(4.95,1.2,0); glow.rotation.y=Math.PI/2; v.add(glow); TL.glow=glow; TL.v=v;
+  const v=new THREE.Group(); v.position.set(28,0,18); grp.add(v); const LG=SENDA_MATERIALES.lona(THREE,[[-2.4,3.7,-2.1,2.1,2.75],[-4.6,-2.4,-1.2,1.2,1.95],[3.2,4.1,1.4,2.3,2.6]]), LM=M.tarp.clone(); LM.side=THREE.DoubleSide; LM.roughness=0.92; const lona=new THREE.Mesh(LG,LM); v.add(lona);
+  [-1.4,0.9,3].forEach(x=>{ const [a,b]=LG.userData.z, L=[]; for(let i=0;i<=26;i++){ const z=a+0.12+(b-a-0.24)*i/26; L.push(new THREE.Vector3(x,LG.userData.alto(x,z)+0.03,z)); } v.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(L),52,0.022,5),M.dark)); }); /* cinchas */
+  const glow=new THREE.Mesh(new THREE.CircleGeometry(0.4,12),bm(0x6fd3ff,true)); glow.position.set(4.3,0.5,0); glow.rotation.y=Math.PI/2; v.add(glow); TL.glow=glow; TL.v=v;
   solid(22.2,15.2,33.4,20.8,0,3);
   box(30.5,10.3,33.8,11.1,0,0.95,M.wood); solid(30.5,10.3,33.8,11.1,0,0.95); for(let i=0;i<10;i++) add(B(0.06,0.3+(i%3)*0.1,0.02),M.metal,30.8+i*0.3,1.9,10.2);
   walk(x0+0.2,z0+0.2,x1-0.2,z1-0.2,0); }
@@ -483,7 +483,7 @@ vol.addEventListener('input',()=>{ audioInit(); if(master) master.gain.value=+vo
 { const L=[], c=new THREE.Color(); for(let i=0;i<11;i++){ const a=i/11*Math.PI*2+0.3, d=48+(i*37%5)*13; L.push([Math.cos(a)*d+4,-9+(i*7%4)*2.2,Math.sin(a)*d+4,58+(i%3)*12,19+(i%4)*3,0.78]); }
   [[-16,26,15],[12,30,17],[30,20,13],[-26,8,13]].forEach(([x,z,w],i)=>L.push([x,-0.15,z,w,2.3+i*0.2,0.42])); SENDA_NIEBLA.poner(dyn,L,{color:()=>c.copy(scene.fog.color).multiplyScalar(NIGHT?2.6:1.75),cerca:5,viento:0.012}); }
 let NIGHT=false; const bnoche=document.getElementById('bnoche');
-function setNight(on){ NIGHT=on; bnoche.setAttribute('aria-pressed',String(on)); bnoche.textContent=on?'Al atardecer':'De noche'; skyM.map=skyTex(on?'noche':'dia'); skyM.needsUpdate=true;
+function setNight(on){ NIGHT=on; SENDA_FACHADAS.hora(on?1:0.6); bnoche.setAttribute('aria-pressed',String(on)); bnoche.textContent=on?'Al atardecer':'De noche'; skyM.map=skyTex(on?'noche':'dia'); skyM.needsUpdate=true;
   scene.fog.color.set(on?0x1a1424:0x8a6a70); scene.fog.density=on?0.0075:0.0085; hemi.intensity=on?0.32:0.75; hemi.color.set(on?0x6a5aa8:0xffc89a); sun.color.set(on?0xaab4f0:0xffa860); sun.intensity=on?0.3:1.1; NWIN.forEach(m=>m.emissiveIntensity=on?1.3:0.9); }
 bnoche.addEventListener('click',()=>setNight(!NIGHT)); addEventListener('load',()=>{ const M=window.SENDA_MUNDO; if(M) M.pronto.then(()=>{ if(!window.__peliCam&&M.ambiente({dia:'atardecer',noche:'noche'})==='noche') setNight(true); }); }); /* exploración libre: se llega a la hora de la partida */
 document.getElementById('bsube').addEventListener('click',()=>{ px=0; pz=4; py=YR; yaw=Math.PI; pitch=0.05; });
@@ -513,7 +513,7 @@ function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt;
   f-=jv[1]; s+=jv[0]; const sp=(keys.ShiftLeft?4.0:2.2)*dt, L=Math.hypot(f,s); if(L>1){f/=L;s/=L;}
   if(LOCK||window.__peliCam){ f=0; s=0; }
   if(f||s){ const fx=-Math.sin(yaw), fz=-Math.cos(yaw), rx=Math.cos(yaw), rz=-Math.sin(yaw); tryMove((fx*f+rx*s)*sp,(fz*f+rz*s)*sp); stepT+=sp; if(stepT>0.8){ stepT=0; window.SFX&&SFX(py>0.3&&py<YR-0.3?'mstep':'step'); } }
-  if(!window.__peliCam){ cam.position.set(px,py+1.62,pz); cam.rotation.set(pitch,yaw,0); } /* en un plano de capítulo la cámara es de la película */ skyDome.position.set(px,0,pz);
+  if(!window.__peliCam){ cam.position.set(px,py+1.62+(window.SENDA_SALTO?SENDA_SALTO.paso(dt,!LOCK):0),pz); cam.rotation.set(pitch,yaw,0); } /* en un plano de capítulo la cámara es de la película */ skyDome.position.set(px,0,pz);
   FIRES.forEach((F,i)=>{ const k=0.85+Math.sin(t0*9+i)*0.1+Math.random()*0.1; F.l.intensity=1.4*k; F.f.scale.set(1,k,1); });
   MAST.lights.forEach((l,i)=>l.visible=Math.sin(t0*2.2+i*1.6)>0.2); if(BECKY&&BECKY.halo) BECKY.halo.material.opacity=0.25+Math.sin(t0*3)*0.1;
   ambTorre(t0);
