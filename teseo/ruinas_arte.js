@@ -3,6 +3,33 @@
    escombros al pie, viviendas abiertas con restos de vida, la tienda de interfaces y el centro de datos con su interior reconocible.
    Procedural con nobles.js (sin licencias). Lee los muros que ya ha levantado ruin(): no mueve nada; lo nuevo que estorba el paso se apunta en obst.
      const R=SENDA_RUINAS({THREE,scene,grp,obst,M,plaza})  → {desgaste(material), tick(cam)} */
+/* tienda de campaña militar de 5 × 5 m: lona con comba entre postes, faldones, entrada abierta con las hojas recogidas, vientos, piquetas y un catre.
+   La boca mira a +Z. Dos dibujos, compartidos: SENDA_TIENDA(THREE) → grupo */
+window.SENDA_TIENDA=(()=>{ let CA=null; return function(T){ if(!CA){
+  const tela=()=>({P:[],N:[],U:[],C:[],I:[]}), sup=(q,nu,nv,f,k)=>{ const b=q.P.length/3; for(let j=0;j<=nv;j++) for(let i=0;i<=nu;i++){ const r=f(i/nu,j/nv); q.P.push(r[0],r[1],r[2]); q.U.push(r[3],r[4]); q.C.push(k,k,k); } for(let j=0;j<nv;j++) for(let i=0;i<nu;i++){ const a=b+j*(nu+1)+i; q.I.push(a,a+1,a+nu+2,a,a+nu+2,a+nu+1); } };
+  const geo=q=>{ const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(q.P,3)); g.setAttribute('uv',new T.Float32BufferAttribute(q.U,2)); g.setAttribute('color',new T.Float32BufferAttribute(q.C,3)); g.setIndex(q.I); g.computeVertexNormals(); return g; };
+  const L=tela(), AL=0.85, CU=2.6, X=2.3, comba=v=>Math.sin((v*2%1)*Math.PI)*0.09;
+  for(const s of [1,-1]){ sup(L,8,16,(u,v)=>{ const a=u*u*0.25+u*0.75; return [s*(X+0.12)*u,CU+(AL-0.06-CU)*a-comba(v)*(1-u*0.4)-Math.sin(u*Math.PI)*0.07,-2.55+5.1*v,v*2,0.42+0.58*(1-u)]; },1); /* agua del techo */
+    sup(L,3,28,(u,v)=>[s*(X+0.03*Math.sin(v*43)*u+0.1*u),AL*(1-u),-2.5+5*v,v*2,0.4*(1-u)],0.86); /* faldón */
+    /* fondo cerrado y hojas de la entrada, recogidas hacia fuera */
+    sup(L,6,6,(u,v)=>{ const x=X*u, y1=CU+(AL-CU)*u-0.04; return [s*x,y1*(1-v),-2.48-0.05*v+0.02*Math.sin(u*14),u*0.9,(y1*(1-v))/CU]; },0.8);
+    sup(L,8,8,(u,v)=>{ const ab=0.12+1.0*Math.pow(v,0.8), x=X-(X-ab)*u, y1=CU+(AL-CU)*(X-(X-0.02)*u)/X-0.04; return [s*x,y1*(1-v)+0.01,2.48+0.42*u*v+0.05*Math.sin(u*17)*v,u*0.9,(y1*(1-v))/CU]; },0.95); }
+  const c=document.createElement('canvas'); c.width=c.height=256; const g=c.getContext('2d'); let sem=91; const R=()=>(sem=(sem*16807)%2147483647)/2147483647; g.fillStyle='#74724f'; g.fillRect(0,0,256,256);
+  for(let i=0;i<50;i++){ const x=R()*256, y=R()*256, r=12+R()*46, q=g.createRadialGradient(x,y,0,x,y,r), cl=R()<0.5?'48,46,28':'150,146,112'; q.addColorStop(0,`rgba(${cl},.13)`); q.addColorStop(1,`rgba(${cl},0)`); g.fillStyle=q; g.fillRect(x-r,y-r,2*r,2*r); }
+  for(let i=0;i<256;i+=2){ g.fillStyle=`rgba(20,20,10,${0.05+R()*0.07})`; g.fillRect(i,0,1,256); g.fillRect(0,i,256,1); }
+  for(const x of [0,64,128,192]){ g.fillStyle='rgba(28,27,16,.55)'; g.fillRect(x,0,2,256); g.fillStyle='rgba(190,186,150,.22)'; g.fillRect(x+3,0,1,256); for(let y=2;y<256;y+=7){ g.fillStyle='rgba(210,204,170,.35)'; g.fillRect(x+4,y,1,3); } } /* costuras */
+  { const q=g.createLinearGradient(0,150,0,256); q.addColorStop(0,'rgba(44,34,18,0)'); q.addColorStop(1,'rgba(44,34,18,.62)'); g.fillStyle=q; g.fillRect(0,150,256,106); } for(let i=0;i<34;i++){ const x=R()*256, l=30+R()*90; g.fillStyle='rgba(40,34,20,.13)'; g.fillRect(x,60+R()*90,1+R()*3,l); } /* barro y agua */
+  g.fillStyle='#666443'; g.fillRect(150,70,30,24); g.strokeStyle='rgba(205,200,165,.5)'; g.setLineDash([3,3]); g.strokeRect(152,72,26,20); /* remiendo */
+  const t=new T.CanvasTexture(c); t.wrapS=T.RepeatWrapping; t.encoding=T.sRGBEncoding; t.anisotropy=4;
+  const H=[], pieza=(ge,hex,x,y,z,rx,ry,rz)=>{ const m=new T.Matrix4().makeRotationFromEuler(new T.Euler(rx||0,ry||0,rz||0)).setPosition(x,y,z), q=ge.toNonIndexed(), k=new T.Color(hex).convertSRGBToLinear(); q.applyMatrix4(m); H.push([q,k]); };
+  const tubo=(a,b,r,hex)=>{ const A=new T.Vector3(...a), D=new T.Vector3(...b).sub(A), l=D.length(), q=new T.CylinderGeometry(r,r,l,5), m=new T.Matrix4().makeRotationFromQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),D.clone().normalize())).setPosition(A.addScaledVector(D,0.5)), k=new T.Color(hex).convertSRGBToLinear(), n=q.toNonIndexed(); n.applyMatrix4(m); H.push([n,k]); };
+  [-2.4,2.36].forEach(z=>tubo([0,0,z],[0,2.72,z],0.035,0x6a5232)); tubo([0,2.54,-2.5],[0,2.54,2.5],0.03,0x6a5232);
+  for(const s of [1,-1]) for(const z of [-2.4,-0.8,0.8,2.4]){ tubo([s*2.4,0.8,z],[s*3.25,0.02,z*1.05],0.009,0xb8ae8a); tubo([s*3.22,-0.05,z*1.05],[s*3.32,0.2,z*1.05],0.02,0x4a4238); }
+  pieza(new T.BoxGeometry(4.5,0.02,4.8),0x34301f,0,0.012,0); [[-1.45,-0.6],[1.45,-0.9]].forEach(([x,z],i)=>{ pieza(new T.BoxGeometry(0.75,0.05,1.9),0x6a6a4a,x,0.42,z); pieza(new T.BoxGeometry(0.72,0.1,1.2),i?0x4a4f42:0x59523c,x,0.49,z+0.3); pieza(new T.BoxGeometry(0.5,0.1,0.32),0x9a947a,x,0.5,z-0.72); for(const a of [-0.32,0.32]) for(const b of [-0.85,0.85]) pieza(new T.BoxGeometry(0.04,0.42,0.04),0x3a3a34,x+a,0.21,z+b); });
+  pieza(new T.BoxGeometry(0.9,0.5,0.6),0x4a5038,0.1,0.26,-1.9); pieza(new T.BoxGeometry(0.92,0.05,0.62),0x2e3224,0.1,0.5,-1.9);
+  const P=[],N=[],C=[]; H.forEach(([q,k])=>{ P.push(...q.attributes.position.array); N.push(...q.attributes.normal.array); for(let i=0;i<q.attributes.position.count;i++) C.push(k.r,k.g,k.b); }); const gh=new T.BufferGeometry(); gh.setAttribute('position',new T.Float32BufferAttribute(P,3)); gh.setAttribute('normal',new T.Float32BufferAttribute(N,3)); gh.setAttribute('color',new T.Float32BufferAttribute(C,3));
+  CA=[geo(L),new T.MeshStandardMaterial({map:t,vertexColors:true,roughness:1,side:T.DoubleSide}),gh,new T.MeshStandardMaterial({vertexColors:true,roughness:0.9})]; }
+  const o=new T.Group(); [[CA[0],CA[1],'tienda_lona'],[CA[2],CA[3],'tienda_postes']].forEach(([a,b,n])=>{ const m=new T.Mesh(a,b); m.name=n; m.castShadow=m.receiveShadow=true; o.add(m); }); return o; }; })();
 window.SENDA_RUINAS=function({scene,grp,obst,M,plaza}){ const T=THREE, N=SENDA_NOBLES(T), G=new T.Group(); G.name='ruinas_arte'; scene.add(G); let sem=37; const R=()=>(sem=(sem*16807)%2147483647)/2147483647;
   const box=(a,b,c)=>new T.BoxGeometry(a,b,c), cil=(a,b,h,n)=>new T.CylinderGeometry(a,b,h,n||8), pl=(a,b)=>new T.PlaneGeometry(a,b), pon=(g,m,n,p)=>{ const q=new T.Mesh(g,m); q.name=n; q.userData.sinColision=true; (p||G).add(q); return q; };
   /* cuadro con un trozo (u0,v0,u1,v1) de un atlas */

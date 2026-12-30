@@ -215,7 +215,7 @@ const RUNES=[[16.4,29.4],[38,38.6],[46,29.4],[53,38.6],[78,29.4]].map( /* lejos 
 // cajas de embalaje abandonadas y bolsas
 { const PU=SENDA_PUESTOS(THREE); SEED=37; for(let i=0;i<14;i++){ const x=4+rnd()*92, z=rnd()<0.5?27.8+rnd()*1:39.2+rnd()*1.2; if(RUNES.some(r=>Math.abs(r.x-x)<2.5)||Math.abs(x-27)<2||Math.abs(x-31)<3.5||Math.abs(x-49.7)<1.5) continue; const a=rnd()*2; PU.bulto(x,0.15,z,0.7,0.48,0.55,a,i%3===0); if(i%2) PU.bulto(x+0.04,0.63,z-0.03,0.46,0.34,0.4,a+0.5); } PU.montar(grp); } /* bultos de los comercios en la acera */
 // ===== el callejón amplio y el patio de contenedores apilados (cap. 9) =====
-const YARD={x0:28,z0:48,x1:72,z1:78};
+let CONT; /* contenedor: la usa también el control corporativo */ const YARD={x0:28,z0:48,x1:72,z1:78};
 { box(28,41,34,48,0,0.03,cm(0x2a2830)); box(26,41,28,78,0,10,M.wall,true); /* acera norte x 34–72: edificio con soportales (columnas, techo a 4,6 m, tiendas al fondo) y torre encima; la pasarela de x=45 llega a su puerta */
   { const shopM=SHOPM, colM=S(0x8a8478,0.1,0.85,{map:tx('concrete_wall_008_diff',[1,3]),normalMap:tx('concrete_wall_008_nor',[1,3],1)});
     tower(34,41,72,48,26,{y0:7.5});
@@ -255,9 +255,9 @@ const YARD={x0:28,z0:48,x1:72,z1:78};
     for(let i=0;i<10;i++){ const x=34.45+i*4.122; box(x-0.25,41.1,x+0.25,41.6,0.15,4.6,colM,true); if(i<9) add(P(1.4,0.14),lz(0xfff0d0),x+2.06,4.58,42.6,Math.PI/2); }
     [44,62].forEach(x=>{ const l=new THREE.PointLight(0xffe0b8,0.8,10,1.8); l.position.set(x,4.1,42.5); grp.add(l); }); }
   const CNOR=tx('container_side_nor',[2,1],1), CFR=S(0x2a2624,0.6,0.55), CCA=S(0x5a4a3a,0.6,0.6); const ccol=[0x8a3a2a,0x2a5a7a,0x7a6a2a,0x3a6a3a,0x6a6a6a,0xa85a2a]; SEED=43; /*  */
-  const CHL=SENDA_MATERIALES.lamina(THREE,[['OAS 417','K',0.5,3],['MRT 092','▲',0.35,8],['TRANS·88','≡',0.8,3],['OAS 230','',0.35,8],['MRT 118','▲',0.5,3],['','K',0.8,8]].map(([cod,logo,edad,semilla],i)=>({color:ccol[i],cod,logo,edad,semilla}))), CHM=S(0xffffff,0.45,1,{map:CHL.map,normalMap:CHL.normalMap,roughnessMap:CHL.roughnessMap}); /* una lámina y un material para todos los contenedores (materiales.js) */
-  const cont=(x,z,ry,lvl)=>{ const w=ry?2.44:6.1, d=ry?6.1:2.44;
-    const ci=(x*3+z+lvl)%6|0; CHL.uv(box(x-w/2,z-d/2,x+w/2,z+d/2,lvl*2.6,lvl*2.6+2.59,CHM,lvl===0).geometry,ci,w,d);
+  const CHL=SENDA_MATERIALES.lamina(THREE,[['OAS 417','K',0.5,3],['MRT 092','▲',0.35,8],['TRANS·88','≡',0.8,3],['OAS 230','',0.35,8],['MRT 118','▲',0.5,3],['','K',0.8,8]].map(([cod,logo,edad,semilla],i)=>({color:ccol[i],cod,logo,edad,semilla})).concat([{corp:'mort',cod:'MRT 204',edad:0.06,semilla:12},{corp:'chafry',cod:'CHF 031',edad:0.02,semilla:15}])), CHM=S(0xffffff,0.45,1,{map:CHL.map,normalMap:CHL.normalMap,roughnessMap:CHL.roughnessMap}); /* una lámina y un material para todos los contenedores (materiales.js) */
+  const cont=CONT=(x,z,ry,lvl,cual)=>{ const w=ry?2.44:6.1, d=ry?6.1:2.44;
+    const ci=cual!=null?cual:(x*3+z+lvl)%6|0; CHL.uv(box(x-w/2,z-d/2,x+w/2,z+d/2,lvl*2.6,lvl*2.6+2.59,CHM,lvl===0).geometry,ci,w,d);
     const y0=lvl*2.6, y1=y0+2.59, e=0.11, x0=x-w/2-0.02, x1=x+w/2+0.02, z0=z-d/2-0.02, z1=z+d/2+0.02; /* estructura de acero: postes, largueros y cantoneras (lo que hace que parezca un contenedor y no una caja) */
     [[x0,z0],[x1-e,z0],[x0,z1-e],[x1-e,z1-e]].forEach(([a,b])=>{ box(a,b,a+e,b+e,y0,y1,CFR); box(a-0.01,b-0.01,a+e+0.01,b+e+0.01,y0,y0+0.12,CCA); box(a-0.01,b-0.01,a+e+0.01,b+e+0.01,y1-0.12,y1,CCA); });
     [[y0,y0+0.14],[y1-0.1,y1]].forEach(([ya,yb])=>{ box(x0,z0,x1,z0+0.06,ya,yb,CFR); box(x0,z1-0.06,x1,z1,ya,yb,CFR); box(x0,z0,x0+0.06,z1,ya,yb,CFR); box(x1-0.06,z0,x1,z1,ya,yb,CFR); });
@@ -267,7 +267,7 @@ const YARD={x0:28,z0:48,x1:72,z1:78};
   { const mA=S(0x6a5a3a,0.5,0.7,{normalMap:CNOR}), mB=S(0x3a5a6a,0.5,0.7,{normalMap:CNOR}), LONA=[];
     box(28,42.8,32.3,43.6,0,2.6,mA,true); box(28,42.85,31.2,43.55,2.6,3.4,mB); /* primer muro: se pasa por la derecha */
     box(29.7,45.3,34,46.1,0,2.6,mB,true); box(30.6,45.35,34,46.05,2.6,3.2,mA); /* segundo: se pasa por la izquierda */
-    for(let x=28.1;x<31.8;x+=0.9) LONA.push([x+0.42,1.5+Math.sin(x*3)*0.04,41.25,0,0.88,2.45,0x939a72]); SENDA_VIENTO.colada(THREE,grp,LONA,{fuerza:0.1,pliegue:4,lisa:true}); add(C(0.02,0.02,6,4),M.dark,31,2.75,41.22,0,0,Math.PI/2); /* la lona de la boca */
+    for(let x=28.1;x<31.8;x+=0.9) LONA.push([x+0.42,1.5+Math.sin(x*3)*0.04,41.25,0,0.88,2.45,0x939a72]); SENDA_VIENTO.colada(THREE,grp,LONA,{fuerza:0.1,pliegue:4,lisa:true,map:ctex(128,384,(g,w,h)=>{ SEED=77; g.fillStyle='#ece8da'; g.fillRect(0,0,w,h); for(let i=0;i<9;i++){ const x=i*w/9+rnd()*6, q=g.createLinearGradient(x,0,x+15,0); q.addColorStop(0,'rgba(60,56,44,0)'); q.addColorStop(0.5,`rgba(60,56,44,${0.16+rnd()*0.2})`); q.addColorStop(1,'rgba(255,255,250,.12)'); g.fillStyle=q; g.fillRect(x,0,15,h); } for(let i=0;i<60;i++){ g.fillStyle=`rgba(74,52,30,${0.06+rnd()*0.14})`; g.fillRect(rnd()*w,rnd()*h,1+rnd()*3,14+rnd()*90); } const q=g.createLinearGradient(0,h*0.7,0,h); q.addColorStop(0,'rgba(50,40,26,0)'); q.addColorStop(1,'rgba(50,40,26,.5)'); g.fillStyle=q; g.fillRect(0,h*0.7,w,h*0.3); g.fillStyle='#5a4c34'; g.fillRect(0,0,w,14); for(let x=10;x<w;x+=27){ g.fillStyle='#b8a468'; g.beginPath(); g.arc(x,7,4,0,7); g.fill(); g.fillStyle='#14120e'; g.beginPath(); g.arc(x,7,2,0,7); g.fill(); } })}); add(C(0.02,0.02,6,4),M.dark,31,2.75,41.22,0,0,Math.PI/2); /* la lona de la boca */
     [[28.45,44.2,0.9],[33.5,47.4,0.7]].forEach(([x,z,h])=>box(x-0.4,z-0.4,x+0.4,z+0.4,0,h,M.dark,true)); /* bidones y cajas en los recodos */ }
   for(let x=31;x<70;x+=6.2) for(let l=0;l<3;l++) if(!(l===2&&(x|0)%2)) cont(x,76.7,0,l);           // fondo
   for(let z=52;z<74;z+=6.2) for(let l=0;l<3;l++){ cont(29.3,z,1,l); if(!(l===2&&z>60)) cont(70.7,z,1,l); } // laterales
@@ -377,12 +377,13 @@ const UG={x:300,z:0}; const PARTS=[]; let TALLERC=null, KAIS=null, LUISU=null;
 // antes la calle terminaba en un muro invisible; ahora se ve por qué no se puede seguir
 tower(-26,22,-9,47,62); tower(109,22,126,47,14); // al fondo de la calle, otra fachada: la calle hace esquina. Es baja a propósito: por encima asoma el palacio flotante, justo al este (ficha de Oasis)
 { const hz=ctex(64,16,(g,w,h)=>{ for(let x=-16;x<w;x+=16){ g.fillStyle='#e8c21a'; g.beginPath(); g.moveTo(x,0); g.lineTo(x+8,0); g.lineTo(x+16,h); g.lineTo(x+8,h); g.fill(); g.fillStyle='#141414'; g.beginPath(); g.moveTo(x+8,0); g.lineTo(x+16,0); g.lineTo(x+24,h); g.lineTo(x+16,h); g.fill(); } },[3,1]);
-  const conc=cm(0x8a8680), mesh=new THREE.MeshStandardMaterial({color:0x9aa0a6,metalness:0.7,roughness:0.4,transparent:true,opacity:0.55,side:THREE.DoubleSide}), crate=[cm(0x6a5a3a),cm(0x4a5a6a),cm(0x5a3a2a)];
+  const conc=cm(0x8a8680), mesh=(()=>{ const t=ctex(128,128,(g,w)=>{ g.clearRect(0,0,w,w); g.lineCap='round'; for(const [c,l,d] of [['rgba(20,22,26,.9)',5,1.5],['#a9b0b6',3,0]]){ g.strokeStyle=c; g.lineWidth=l; for(let i=-4;i<=4;i++){ g.beginPath(); g.moveTo(i*32,d); g.lineTo(i*32+128,128+d); g.moveTo(i*32+128,d); g.lineTo(i*32,128+d); g.stroke(); } } },[26,4.4]); return new THREE.MeshStandardMaterial({map:t,transparent:true,metalness:0.5,roughness:0.5,side:THREE.DoubleSide,depthWrite:false}); })() /* malla de simple torsión: se ve lo que hay detrás */, crate=[cm(0x6a5a3a),cm(0x4a5a6a),cm(0x5a3a2a)];
   const cartel=ctex(256,96,(g,w,h)=>{ g.fillStyle='#14161a'; g.fillRect(0,0,w,h); g.strokeStyle='#ff3a30'; g.lineWidth=5; g.strokeRect(4,4,w-8,h-8); g.fillStyle='#ff3a30'; g.font='700 21px "Barlow Condensed",Inter,sans-serif'; g.textAlign='center'; g.fillText('CONTROL CORPORATIVO',w/2,42); g.fillStyle='#e8e0d0'; g.font='600 15px Inter,sans-serif'; g.fillText('PASO CERRADO · SOLO PERSONAL',w/2,72); });
   [[0.2,1],[99.8,-1]].forEach(([x,sg])=>{ for(let z=27.6;z<41;z+=2.1){ box(x-0.35,z,x+0.35,z+1.9,0,0.85,conc); box(x-0.36,z,x+0.36,z+1.9,0.55,0.75,S(0xffffff,0,0.8,{map:hz})); }
       obst.push([x-0.4,27.3,x+0.4,41.2]);
-      for(let z=27.8;z<41;z+=3){ add(C(0.04,0.04,2.6,6),M.metal,x-sg*0.9,1.3,z); } box(x-sg*0.9-0.01,27.8,x-sg*0.9+0.01,40.8,0.3,2.5,mesh); box(x-sg*0.9-0.02,27.8,x-sg*0.9+0.02,40.8,2.5,2.56,M.metal);
+      for(let z=27.8;z<41;z+=3){ add(C(0.04,0.04,2.6,6),M.metal,x-sg*0.9,1.3,z); } add(P(13,2.2),mesh,x-sg*0.9,1.4,34.3,0,Math.PI/2); box(x-sg*0.9-0.02,27.8,x-sg*0.9+0.02,40.8,2.5,2.56,M.metal);
       SEED=(x|0)+7; for(let k=0;k<9;k++){ const z=28.2+rnd()*12, w=0.8+rnd()*0.6, hh=0.6+rnd()*0.5, ly=(rnd()*2|0)*0.7; box(x-sg*(1.4+rnd()*1.2)-w/2,z-w/2,x-sg*(1.4+rnd()*1.2)+w/2,z+w/2,ly,ly+hh,crate[k%3]); }
+      /* detrás de la valla, la carga que protege: chapa nueva y rotulada, frente a la vieja del barrio */ CONT(x-sg*5.6,31.0,1,0,6); CONT(x-sg*5.6,37.4,1,0,7); if(sg>0) CONT(x-sg*5.6,34.6,1,1,6);
       const pt=new THREE.Group(); pt.position.set(x-sg*1.2,0,33.4); grp.add(pt); box(x-sg*1.2-0.06,32.2,x-sg*1.2+0.06,34.6,0,3.2,cm(0x2a2c30)); add(P(2.4,0.9),new THREE.MeshBasicMaterial({map:cartel}),x+sg*0.42,2.0,34,0,sg>0?Math.PI/2:-Math.PI/2);
       const lt=add(new THREE.SphereGeometry(0.12,8,6),bm(0xff3a30),x,1.05,30.4); lt.material.toneMapped=false; NEON.push(lt); const lt2=add(new THREE.SphereGeometry(0.12,8,6),bm(0xff3a30),x,1.05,38.2); lt2.material.toneMapped=false; NEON.push(lt2); }); }
 // ===== personas (figuras sencillas, originales) =====

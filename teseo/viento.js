@@ -31,7 +31,7 @@
     pliegues(0,128,160,5); pliegues(140,104,160,6); pliegues(260,120,160,7); pliegues(404,84,160,4); g.fillStyle='rgba(0,0,0,.22)'; g.fillRect(260,132,120,5); g.fillRect(404,104,84,4); g.fillRect(404,112,84,4); g.fillRect(158,14,68,2);
     PR=new T.CanvasTexture(c); PR.anisotropy=4; return PR; }
   /* o.lisa: paños enteros sin recortar (lonas, cortinas) */
-  V.colada=function(T,grp,L,o){ if(!L.length) return null; o=o||{}; const lisa=!!o.lisa, m=V.tela(new T.MeshStandardMaterial(Object.assign({color:0xffffff,roughness:0.95,side:T.DoubleSide},lisa?{}:{map:prendas(T),alphaTest:0.5})),o), G=new T.PlaneGeometry(1,1,5,4);
+  V.colada=function(T,grp,L,o){ if(!L.length) return null; o=o||{}; const lisa=!!o.lisa, m=V.tela(new T.MeshStandardMaterial(Object.assign({color:0xffffff,roughness:0.95,side:T.DoubleSide},lisa?(o.map?{map:o.map}:{}):{map:prendas(T),alphaTest:0.5})),o), G=new T.PlaneGeometry(1,1,5,4);
     if(!lisa){ const f=m.onBeforeCompile, k=m.customProgramCacheKey(); m.onBeforeCompile=sh=>{ f(sh); sh.vertexShader='attribute float prenda;\n'+sh.vertexShader.replace('#include <uv_vertex>','vUv=vec2((uv.x+prenda)*0.25,uv.y);'); }; m.customProgramCacheKey=()=>k+'p'; G.setAttribute('prenda',new T.InstancedBufferAttribute(Float32Array.from(L,(q,i)=>(i*7+(i>>2))%4),1)); }
     const I=new T.InstancedMesh(G,m,L.length), d=new T.Object3D(), c=new T.Color();
     L.forEach(([x,y,z,ry,w,h,col],i)=>{ d.position.set(x,y,z); d.rotation.set(0,ry||0,0); d.scale.set(w,h,1); d.updateMatrix(); I.setMatrixAt(i,d.matrix); I.setColorAt(i,c.setHex(col).convertSRGBToLinear()); }); I.name='colada'; I.frustumCulled=false; grp.add(I); return I; };
