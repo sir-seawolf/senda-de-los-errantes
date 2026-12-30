@@ -6,6 +6,15 @@
 (function(){
   let sem=5; const R=()=>(sem=(sem*16807)%2147483647)/2147483647, cap=(w,h)=>{ const c=document.createElement('canvas'); c.width=w; c.height=h; return [c,c.getContext('2d')]; };
 
+  /* friso: dos vanos de 4,122 m (8,24 x 2,9 m). Placas con junta, anclajes, reparación distinta en cada vano y escurridos que nacen en las juntas y en el goterón */
+  function friso(){ sem=91; const W=1024, H=360, K=W/8.244, [c,g]=cap(W,H), [ec,e]=cap(W/4,H/4); g.fillStyle='#5d5953'; g.fillRect(0,0,W,H);
+    for(let i=0;i<900;i++){ const v=R(); g.fillStyle=v<0.5?`rgba(30,28,30,${0.03+R()*0.05})`:`rgba(150,142,128,${0.02+R()*0.04})`; const s=6+R()*46; g.fillRect(R()*W,R()*H,s,s*(0.3+R()*0.7)); }
+    for(let v=0;v<4;v++){ const x=v*W/4, t=[0,14,-9,6][v]; g.fillStyle=t>0?`rgba(190,176,150,${t/100})`:`rgba(10,10,16,${-t/100})`; g.fillRect(x,0,W/4,H); [[0.02,0.5],[0.52,0.96]].forEach(([a,b])=>{ const y=a*H, h=(b-a)*H; g.strokeStyle='rgba(12,11,14,.85)'; g.lineWidth=5; g.strokeRect(x+3,y,W/4-6,h); g.strokeStyle='rgba(190,180,160,.28)'; g.lineWidth=2; g.beginPath(); g.moveTo(x+8,y+h-5); g.lineTo(x+8,y+5); g.lineTo(x+W/4-8,y+5); g.stroke();
+        [[18,16],[W/4-18,16],[18,h-16],[W/4-18,h-16]].forEach(([p,q])=>{ g.fillStyle='rgba(20,18,20,.9)'; g.beginPath(); g.arc(x+p,y+q,5,0,7); g.fill(); g.fillStyle='rgba(170,160,140,.5)'; g.beginPath(); g.arc(x+p-1,y+q-1.5,2.4,0,7); g.fill(); const L=20+R()*60, gr=g.createLinearGradient(0,y+q,0,y+q+L); gr.addColorStop(0,'rgba(96,48,24,.5)'); gr.addColorStop(1,'rgba(96,48,24,0)'); g.fillStyle=gr; g.fillRect(x+p-3,y+q,6,L); }); }); }
+    g.fillStyle='#6f7072'; g.fillRect(W/4+40,H*0.6,120,70); g.strokeStyle='rgba(15,14,16,.8)'; g.lineWidth=3; g.strokeRect(W/4+40,H*0.6,120,70); /* chapa remachada: una placa reparada */
+    for(let i=0;i<46;i++){ const x=R()*W, y=R()<0.6?0:H*0.5, L=40+R()*150, w=3+R()*12, gr=g.createLinearGradient(0,y,0,y+L); gr.addColorStop(0,`rgba(14,14,16,${0.2+R()*0.3})`); gr.addColorStop(1,'rgba(14,14,16,0)'); g.fillStyle=gr; g.fillRect(x,y,w,L); }
+    e.fillStyle='#000'; e.fillRect(0,0,W/4,H/4); for(let i=0;i<4;i++){ const x=(i+0.5)*W/16, gr=e.createRadialGradient(x,H/4+6,2,x,H/4+6,H/4*0.8); gr.addColorStop(0,['rgba(214,150,74,.8)','rgba(196,170,120,.6)','rgba(120,150,160,.55)','rgba(214,140,70,.75)'][i]); gr.addColorStop(1,'rgba(0,0,0,0)'); e.fillStyle=gr; e.fillRect(0,0,W/4,H/4); }
+    e.globalCompositeOperation='multiply'; e.drawImage(c,0,0,W/4,H/4); e.globalCompositeOperation='source-over'; return {color:c,luz:ec}; }
   function escaparates(){ sem=77; const W=2048, H=1024, KX=128, KY=H/7.5, [c,g]=cap(W,H), [ec,e]=cap(W/2,H/2); e.scale(0.5,0.5); const Y=y=>H-y*KY;
     const r=(q,f,x0,y0,x1,y1)=>{ q.fillStyle=f; q.fillRect(x0*KX,Y(y1),(x1-x0)*KX,(y1-y0)*KY); }, dos=(f,x0,y0,x1,y1,k)=>{ r(g,f,x0,y0,x1,y1); e.globalAlpha=k==null?1:k; r(e,f,x0,y0,x1,y1); e.globalAlpha=1; };
     g.fillStyle='#3b3840'; g.fillRect(0,0,W,H); e.fillStyle='#000'; e.fillRect(0,0,W,H);
@@ -176,5 +185,5 @@
     { const cu=(p,r,c)=>COL.push([new T.TubeGeometry(new T.CatmullRomCurve3(p.map(a=>new T.Vector3(...a))),28,r,5),{x:0,y:0,z:0},c]); cu([[X+2.9,0.9,Z+23.6],[X+3.05,0.05,Z+23.0],[X+3.2,0.02,Z+21.0],[X+3.0,0.02,Z+19.8],[X+2.75,0.4,Z+19.5]],0.014,0x17181a); cu([[X+0.4,2.6,Z+19],[X-1.2,2.52,Z+20.6],[X-2.2,2.56,Z+22.6],[X-2.4,2.3,z1-0.05]],0.016,0x1c1e22); cu([[X+4.75,2.35,z1-0.5],[X+4.6,2.56,Z+22],[X+3.6,2.5,Z+20.4],[X+1.4,2.57,Z+19]],0.016,0x2a1a18); MET.push([cil(0.05,0.05,10,8),{x:X+1.5,y:2.42,z:z0+0.35,rz:Math.PI/2},0x6a4a38],[cil(0.035,0.035,7.8,8),{x:x0+0.09,y:2.4,z:Z+20,rx:Math.PI/2},0x54585c]); }
     if(window.SENDA_PROPS) addEventListener('load',()=>{ const P=SENDA_PROPS, o={par:G}; [['clinica','camilla',X-1.35,0,Z+17.05,Math.PI/2],['clinica','pantalla_terminal',X+3.0,1.75,Z+23.9,Math.PI],['clinica','botiquin',X+3.4,1.5,Z+16.06,0],['oasis_mercado','caja_madera',X+4.75,0,Z+16.4,0.15],['oasis_mercado','caja_madera',X+4.7,0.6,Z+16.4,-0.2],['nave','caja_metal',X+3.95,0,Z+16.38,0.08],['clinica','bidon_grande',X-3.1,0,Z+22.55,0.6],['clinica','cables_suelo',X+2.5,0,Z+23.0,1.2]].forEach(a=>P.poner(...a,o)); }); pon(sab(X-1.35,Z+17.05,0,0.86,1),sm,'taller_sabana');
     pon(N.fundir(COL),N.M.color,'taller_color'); pon(N.fundir(MET),N.M.metal,'taller_metal'); pon(N.fundir(LUZ),N.M.luz,'taller_luz'); return G; }
-  window.SENDA_ARRABALES={escaparates,bar,carnicero};
+  window.SENDA_ARRABALES={escaparates,friso,bar,carnicero};
 })();

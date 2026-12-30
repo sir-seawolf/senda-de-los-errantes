@@ -1,0 +1,36 @@
+/* Lenguaje gráfico común de La Senda: portada, escenarios, viajes, paneles de tienda, grupo, ficha, combate, taller y cine.
+   Se enlaza la última y manda sobre los estilos de cada pantalla sin sustituirlos: solo unifica letra, esquinas, marcos, colores de función e iconos.
+   Función de cada color: ámbar = acción y selección · azul claro = foco del teclado · violeta = viaje · rojo = peligro (los mismos de juego_qs/src/ui/theme.css).
+   Lo diegético (brazal, terminales, PREDATOR) conserva su aspecto propio y toma de aquí letra e iconos.
+   Los iconos ocupan el carácter que ya usaba cada texto (JUEGO_QS/tools/iconos_interfaz.py). Barlow Condensed: SIL OFL 1.1. */
+@font-face{font-family:"Barlow Condensed";font-weight:500;font-display:swap;src:url(interfaz-barlow-medium.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:600 700;font-display:swap;src:url(interfaz-barlow-semibold.woff2) format("woff2")}
+@font-face{font-family:"Senda Iconos";font-display:block;src:url(interfaz-iconos.woff2) format("woff2")}
+:root{--letra:"Senda Iconos","Barlow Condensed",Inter,system-ui,sans-serif;--texto:"Senda Iconos",Inter,system-ui,sans-serif;
+  --amb:#ffb648;--cian:#6fd3ff;--vio:#b48cff;--panel:rgba(13,18,22,.9);--boton:#18212a;--filo:#3a4a57;--esq:5px}
+:root body{font-family:var(--texto)}
+/* paneles: placa oscura con el canto ámbar a la izquierda */
+:root body :is(.card,.cb-card,#tdaPan,#mjPan,#avP,#avT,#taller,.eleg,.pts){border-radius:var(--esq);border:1px solid rgba(120,150,170,.28);border-left:3px solid var(--amb);background-color:var(--panel);box-shadow:0 6px 22px rgba(0,0,0,.45);font-family:var(--texto)}
+:root body :is(#map,#help){border-left-width:1px;border-left-color:rgba(120,150,170,.28)}
+:root body #lobby,:root body #narr{border-left-width:3px}
+:root body #cbPanel.barra{border-left-width:1px;border-radius:var(--esq) var(--esq) 0 0}
+:root body :is(h1,h2,h3,#room b,#load){font-family:var(--letra);letter-spacing:.015em}
+/* botones */
+:root body :is(#tog,#tdaPan,#mjPan,#avP,#cbPanel,#cbIni,#taller,#pel,#stCaja,#lobby,#narr,#acc,.seg,.d) button,:root body :is(#avB,#lad,#mjBtn,#tdaMoch){font-family:var(--letra);font-weight:600;font-size:17px;line-height:1.15;letter-spacing:.02em;border-radius:var(--esq);transition:background-color .14s,border-color .14s,color .14s}
+:root body #stgo{border-radius:var(--esq);font:600 22px var(--letra);letter-spacing:.03em}
+:root body #tog .seg button{font-size:15.5px;padding-inline:6px}
+:root body .d{padding-bottom:66px}
+:root body #bmenu{border-radius:var(--esq);font-family:var(--letra)}
+:root body #tog button:not([aria-pressed=true]):not(.cap):not(#bviajes){background-color:var(--boton);border-color:var(--filo)}
+:root body :is(#mjBtn,#tdaMoch,#stCaja button){background-color:var(--panel);border:1px solid var(--amb);color:#ffe0b0}
+:root body :is(#mjPan,#tdaPan) :is(input,select){border-radius:var(--esq);border-color:var(--filo)}
+:root body :is(.cbTag,#cbCola span,#cbPanel button kbd,#mjChat div,.cbMarca i,.d,.tag,#taller .m,.breve){border-radius:var(--esq)}
+:root body #lad{border:1px solid #ffd592;font-size:19px;padding:10px 18px}
+@media(hover:hover){:root body :is(#tog,#stCaja,#avP,#cbPanel) button:not(:disabled):not([aria-pressed=true]):hover,:root body :is(#mjBtn,#tdaMoch,#bmenu):hover{border-color:var(--amb)}}
+:root body :is(button,a,input,select):focus-visible{outline:3px solid var(--cian);outline-offset:2px}
+/* carga: el mismo rótulo en todas las zonas */
+:root body #load{font-size:22px;letter-spacing:.06em;color:#dfe7ea;background-image:linear-gradient(90deg,transparent,var(--amb),transparent);background-size:180px 2px;background-repeat:no-repeat;background-position:50% calc(50% + 26px);animation:sendaCarga 1.4s ease-in-out infinite alternate}
+@keyframes sendaCarga{from{background-size:40px 2px}to{background-size:240px 2px}}
+@media(prefers-reduced-motion:reduce){:root body #load{animation:none}:root body button{transition:none}}
+@media(max-width:960px){:root body.min #left{width:min(186px,calc(100% - 140px))}:root body.min #bag{max-width:min(430px,calc(100% - 412px))}}
+@media(max-width:700px){:root body.min #bag{max-width:calc(100% - 24px)}}

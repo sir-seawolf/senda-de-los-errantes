@@ -26,7 +26,7 @@
     policia:{ peso:0, prendas:['chaqueta'], acc:[['gorra',1],['chaleco',1],['cinturon',1]], gestos:['Idle_FoldArms_Loop',null,null], tonos:{ ropa:[0x1c2634], ropa2:[0x161c26], acento:[0x141b26], camisa:[0x3a4452], calzado:[0x0e0e10] } } };
   /* figuras propias de un ambiente (JUEGO_QS/tools/build_gente.mjs): trajes y vestidos largos con anatomía corriente, no los civiles teñidos */
   const FIGA={ gala:{ h:[['gala_hombre_1',1.79],['gala_hombre_2',1.74]], m:[['gala_mujer_1',1.67],['gala_mujer_2',1.63]] } };
-  const PIEL=[0xf3d6c0,0xe6c2a4,0xd8b090,0xc29070,0xa87454,0x8a5a3c,0x6a4028,0x4e2e1e];
+  const PIEL=[0xe0bca2,0xd6ab8a,0xca9d7a,0xc29070,0xa87454,0x8a5a3c,0x6a4028,0x4e2e1e];
   const PELO=[0x0e0c0a,0x1e1a16,0x2e2218,0x4a3020,0x6a4a2a,0x8a6a40,0xb89060,0xd0b080,0x8c8c8c,0xc8c8c8,0x4a1810];
   const CANAS=[0x8c8c8c,0xc8c8c8,0xb4b0a8,0x6e6a66,0xe0dcd4], TENIDO=[0x1f5a68,0x6e2450,0x43286e,0x8e3426];
   /* EDAD: joven, adulto o mayor. Sale de su propia semilla (no cambia quién es cada cual). El pelo cano, las entradas, la espalda algo vencida y el paso

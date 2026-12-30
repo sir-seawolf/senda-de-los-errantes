@@ -11,6 +11,10 @@
      páginas antes de crear el dibujante. ?lamp=0 vuelve a lo de siempre, para comparar. */
   if(!/[?&]lamp=0/.test(location.search)){ const R='RE_Direct( directLight, geometry, material, reflectedLight );', C=THREE.ShaderChunk, q=C.lights_fragment_begin.split(R);
     if(q.length===4) C.lights_fragment_begin=q[0]+'if ( directLight.visible ) { '+R+' }'+q[1]+'if ( directLight.visible ) { '+R+' }'+q[2]+R+q[3]; } /* puntuales y focos; la direccional, siempre */
+  /* COLORES LISOS. En r128 un color hexadecimal se toma tal cual como luz lineal: un cuero 0x2a1c14 salía beige y un granate, rosa, y lo liso parecía de juguete junto a lo
+     texturizado. SENDA_TONO lo devuelve a su sitio a medio camino (exponente 1,5; la conversión completa sería 2,2 y las lámparas ya están ajustadas a lo de ahora).
+     Solo materiales sin textura y solo en páginas con salida sRGB. ?tono=0 lo apaga para comparar. */
+  const TONO=/[?&]tono=0/.test(location.search)?1:1.5; window.SENDA_TONO=m=>{ if(TONO!==1&&m&&m.color&&!m.map&&!m.vertexColors){ const c=m.color; c.setRGB(Math.pow(c.r,TONO),Math.pow(c.g,TONO),Math.pow(c.b,TONO)); } return m; };
   const P=window.SENDA_PALETAS={
     teseo:  {sombras:[0.90,1.00,1.10],luces:[1.07,1.00,0.88],sat:1.06,con:0.16,eje:0.16,lineal:1}, /* nave habitada: ámbar sobre sombra fría */
     ep7:    {sombras:[0.88,0.99,1.16],luces:[0.99,1.00,1.02],sat:0.94,con:0.09,eje:0.26,lineal:1}, /* estación: acero azulado, luz limpia */

@@ -37,7 +37,7 @@ button:focus-visible{outline:3px solid #6fd3ff;outline-offset:2px}
 </style>
 <style>#alarm{position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle,transparent 40%,rgba(255,30,20,.6));opacity:0;transition:opacity .3s;z-index:20}#bag{position:fixed;left:50%;top:12px;transform:translateX(-50%);padding:7px 12px;font:600 14px Inter,sans-serif;display:none}</style>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-</head>
+<link rel="stylesheet" href="interfaz.css"></head>
 <body>
 <div id="load">Siguiendo el sendero hasta el Antiguo Oasis…</div>
 <canvas id="c" aria-label="Vista en primera persona de las ruinas del Antiguo Oasis, de noche"></canvas>
@@ -72,7 +72,7 @@ const skyDome=new THREE.Mesh(new THREE.SphereGeometry(400,24,16),new THREE.MeshB
 let SEED=7; const rnd=()=>{ SEED=(SEED*16807)%2147483647; return SEED/2147483647; };
 function ctex(w,h,draw,rep){ const c=document.createElement('canvas'); c.width=w; c.height=h; draw(c.getContext('2d'),w,h); const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; if(rep){ t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(rep[0],rep[1]); } t.anisotropy=8; return t; }
 const FADE=(()=>{ const c=document.createElement('canvas'); c.width=4; c.height=64; const g=c.getContext('2d'); for(let y=0;y<64;y++){ const v=Math.round(255*Math.pow(1-y/63,1.6)); g.fillStyle=`rgb(${v},${v},${v})`; g.fillRect(0,y,4,1); } return new THREE.CanvasTexture(c); })(), SOFT=(()=>{ const c=document.createElement('canvas'); c.width=c.height=64; const g=c.getContext('2d'), r=g.createRadialGradient(32,32,2,32,32,32); r.addColorStop(0,'#fff'); r.addColorStop(0.55,'#999'); r.addColorStop(1,'#000'); g.fillStyle=r; g.fillRect(0,0,64,64); return new THREE.CanvasTexture(c); })(); /* conos de luz sin borde duro: se desvanecen desde la fuente; manchas del suelo con borde difuminado */
-const S=(c,m,r,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,metalness:m,roughness:r},o||{}));
+const S=(c,m,r,o)=>SENDA_TONO(new THREE.MeshStandardMaterial(Object.assign({color:c,metalness:m,roughness:r},o||{}))); /* etalonaje.js */
 const CM={}; const cm=c=>CM[c]||(CM[c]=S(c,0.05,0.9));
 const grp=new THREE.Group(); scene.add(grp); const obst=[]; let AVP=null, CAP=null; /* asfalto sencillo: se oculta si llegan las calles del catálogo */
 /* vegetación del catálogo (Stylized Nature, CC0): se apunta aquí y se dibuja por instancias al cargar; si el catálogo no llega, la de cerca se hace sencilla */

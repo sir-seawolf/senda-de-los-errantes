@@ -37,7 +37,7 @@ button:focus-visible{outline:3px solid #6fd3ff;outline-offset:2px}
 </style>
 <style>#alarm{position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle,transparent 40%,rgba(255,30,20,.6));opacity:0;transition:opacity .3s;z-index:20}#bag{position:fixed;left:50%;top:12px;transform:translateX(-50%);padding:7px 12px;font:600 14px Inter,sans-serif;display:none;max-width:min(440px,calc(100% - 360px));text-align:center}#fade{position:fixed;inset:0;background:#000;color:#e8e0d0;display:grid;place-items:center;padding:30px;text-align:center;font:600 19px/1.5 "Barlow Condensed",Inter,sans-serif;opacity:0;pointer-events:none;transition:opacity 1s;z-index:30}#fade.on{opacity:1}#vit{display:block;height:5px;margin-top:5px;border-radius:3px;background:linear-gradient(90deg,#ffb648 var(--v,100%),#3a3a3a 0)}@media(max-width:700px){#bag{max-width:calc(100% - 24px);top:auto;bottom:205px}}</style>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-</head>
+<link rel="stylesheet" href="interfaz.css"></head>
 <body>
 <div id="load">Subiendo a los niveles altos de Oasis…</div>
 <canvas id="c" aria-label="Vista en primera persona del suburbio vertical de contenedores alrededor de la torre de comunicaciones de Oasis"></canvas>
@@ -71,7 +71,7 @@ const hemi=new THREE.HemisphereLight(0xffc89a,0x2a2030,0.75); scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xffa860,1.1); sun.position.set(-120,40,-30); scene.add(sun);
 let SEED=19; const rnd=()=>{ SEED=(SEED*16807)%2147483647; return SEED/2147483647; };
 function ctex(w,h,draw,rp){ const c=document.createElement('canvas'); c.width=w; c.height=h; draw(c.getContext('2d'),w,h); const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; if(rp){ t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(rp[0],rp[1]); } t.anisotropy=8; return t; }
-const S=(c,m,r,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,metalness:m,roughness:r},o||{}));
+const S=(c,m,r,o)=>SENDA_TONO(new THREE.MeshStandardMaterial(Object.assign({color:c,metalness:m,roughness:r},o||{}))); /* etalonaje.js */
 const CM={}; const cm=c=>CM[c]||(CM[c]=S(c,0.1,0.85)); const bm=(c,glow)=>{ const m=new THREE.MeshBasicMaterial({color:c}); if(glow) m.toneMapped=false; return m; };
 const grp=new THREE.Group(); scene.add(grp); const dyn=new THREE.Group(); scene.add(dyn);
 function box(x0,z0,x1,z1,y0,y1,mat,par){ const m=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0),mat); m.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2); (par||grp).add(m); return m; }
@@ -91,7 +91,7 @@ const tGrate=ctex(128,128,(g,w,h)=>{ g.fillStyle='#4a4644'; g.fillRect(0,0,w,h);
 const CCOL=['#8a3a2e','#2a5a6a','#3a6a4a','#7a6a3a','#6a3a4a','#2a3a5a'];
 const tCont=CCOL.map((c,i)=>SENDA_MATERIALES.chapa(THREE,{color:parseInt(c.slice(1),16),W:256,H:256,ondas:16,edad:i%2?0.35:0.6,semilla:i%2?8:3}));
 const TXL=new THREE.TextureLoader(); const tx=(n,r,lin)=>{ const t=TXL.load('img/tex/'+n+'.jpg'); t.fuente=n; t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(r[0],r[1]); if(!lin) t.encoding=THREE.sRGBEncoding; t.anisotropy=8; return t; }; // texturas CC0 de Poly Haven (img/tex/LEEME.md)
-const M={ grateS:S(0xffffff,0.6,0.5,{map:tx('metal_grate_rusty_diff',[6,1]),normalMap:tx('metal_grate_rusty_nor',[6,1],1)}), metal:S(0x6a6e74,0.7,0.45), rust:S(0x7a4a32,0.4,0.7), dark:cm(0x1c1c22),
+const M={ grateS:S(0x6b8a9c,0.35,0.78,{map:tx('metal_grate_rusty_diff',[6,1]),normalMap:tx('metal_grate_rusty_nor',[6,1],1)}), metal:S(0x6a6e74,0.7,0.45), rust:S(0x5f4338,0.3,0.8), dark:cm(0x1c1c22),
   wood:cm(0x6a4a30), rail:S(0x3a3a3e,0.6,0.5),
   win:bm(0xffc880,true), winC:bm(0x9fd8ff,true), leaf:cm(0x3a6a2e), pot:cm(0x8a4a2a), tarp:S(0x4a5a3a,0,0.9), red:cm(0x8a2c1e), warm:bm(0xffd9a0,true), lampR:bm(0xff3020,true) };
 const CNOR=tx('container_side_nor',[2,1],1); M.cont=tCont.map(t=>S(0xffffff,0.45,1,t));
@@ -202,7 +202,14 @@ const CAS={x0:-5,x1:2,z0:-7.6,z1:-2.6};
   [[3.6,3.8,-1,0],[6.8,3.8,1,0],[5.2,5.0,0,1],[-2.6,-6.0,0,1]].forEach(([x,z,ax,az])=>{ box(x-0.22,z-0.22,x+0.22,z+0.22,y+0.42,y+0.47,M.wood); [-1,1].forEach(a=>[-1,1].forEach(b=>box(x+a*0.19-0.02,z+b*0.19-0.02,x+a*0.19+0.02,z+b*0.19+0.02,y,y+0.42,M.metal)));
     const bx=x+ax*0.2, bz=z+az*0.2; box(bx-(ax?0.02:0.22),bz-(az?0.02:0.22),bx+(ax?0.02:0.22),bz+(az?0.02:0.22),y+0.5,y+0.95,M.wood); });
   add(C(0.08,0.06,0.1,8),cm(0xe8e0d0),4.6,y+0.83,3.6); add(C(0.08,0.06,0.1,8),cm(0x8a3a2a),5.8,y+0.83,4.0);
-  box(8,-6.5,10.4,-4.1,y,y+2.2,S(0x6a7a8a,0.6,0.5)); solid(8,-6.5,10.4,-4.1,y,y+2.2);
+  { /* el depósito de agua: chapa ondulada sobre patas, con aros, tapa, tubo y escalerilla; el óxido escurre desde los aros y sube desde el pie */
+    const P=[[0,0.32],[1.08,0.32]]; for(let i=0;i<=40;i++) P.push([1.1+Math.sin(i*Math.PI/2)*0.022,0.34+i*0.04]); P.push([1.16,1.95],[1.16,2.0],[0.5,2.2],[0.3,2.22],[0.3,2.28],[0,2.28]);
+    const g=new THREE.LatheGeometry(P.map(p=>new THREE.Vector2(p[0],p[1])),40), p=g.attributes.position, c=new Float32Array(p.count*3);
+    for(let i=0;i<p.count;i++){ const an=Math.atan2(p.getZ(i),p.getX(i)), h=p.getY(i), ch=Math.max(0,Math.sin(an*9+Math.sin(an*4)*2))**3*Math.max(0,1-Math.abs(((h+0.2)%0.8)-0.62)/0.55), ox=Math.min(1,ch*0.75+Math.max(0,1-(h-0.3)/0.3)*0.8), k=0.9+0.1*Math.sin(an*5+h*3); c[i*3]=k*(0.19*(1-ox)+0.13*ox); c[i*3+1]=k*(0.23*(1-ox)+0.045*ox); c[i*3+2]=k*(0.24*(1-ox)+0.018*ox); }
+    g.setAttribute('color',new THREE.BufferAttribute(c,3)); add(g,new THREE.MeshStandardMaterial({vertexColors:true,metalness:0.45,roughness:0.55}),9.2,y,-5.3);
+    [0.36,0.95,1.55].forEach(h=>{ const t=new THREE.TorusGeometry(1.13,0.025,5,36); t.rotateX(Math.PI/2); add(t,M.rust,9.2,y+h,-5.3); }); [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([u,v])=>box(9.2+u*0.72-0.05,-5.3+v*0.72-0.05,9.2+u*0.72+0.05,-5.3+v*0.72+0.05,y,y+0.34,M.rust)); box(8.3,-6.2,10.1,-4.4,y+0.26,y+0.32,M.rust);
+    [-0.16,0.16].forEach(d=>add(C(0.018,0.018,2.0,5),M.rail,8.0,y+1.15,-5.3+d)); for(let k=0;k<7;k++) add(C(0.014,0.014,0.32,5),M.rail,8.0,y+0.3+k*0.28,-5.3,Math.PI/2,0,0);
+    add(C(0.05,0.05,1.7,8),M.rust,9.2,y+0.86,-4.08); add(C(0.05,0.05,0.5,8),M.rust,9.2,y+0.1,-3.86,Math.PI/2,0,0); add(C(0.09,0.09,0.05,10),M.red,9.2,y+0.62,-3.98,Math.PI/2,0,0); } solid(8,-6.5,10.4,-4.1,y,y+2.2);
   const bulbs=[]; for(let k=0;k<12;k++){ const x=-10+k*1.9; add(new THREE.SphereGeometry(0.06,6,4),M.warm,x,y+2.6+Math.sin(k*0.5)*0.2,7.6); } box(-10,7.58,11,7.62,y+2.75,y+2.77,M.dark);
   const rl=new THREE.PointLight(0xffc890,0.9,14,1.8); rl.position.set(1,y+2.45,7.2); /* a la altura de la guirnalda */ grp.add(rl); }
 // ===== balcones (pasarelas de rejilla) y la escalera en zigzag del lateral este =====
@@ -219,14 +226,14 @@ for(let k=0;k<LV;k++){ const y=k*H, ym=y+H/2;
   W.push({x0:SX0,z0:SZ0,x1:SXM,z1:SZ1+0.15,y0:ym,y1:y,ax:'z',zs:SZ1}); walk(SX0,SZ0-1.6,SX1,SZ0+0.05,ym); W.push({x0:SXM,z0:SZ0,x1:SX1,z1:SZ1+0.15,y0:ym,y1:y+H,ax:'z',zs:SZ1}); if(k===LV-1) TOPW=W[W.length-1];
   const ramp=(x0,x1,ya,yb)=>{ const L=Math.hypot(SZ1-SZ0,yb-ya), a=Math.atan2(yb-ya,SZ1-SZ0); const m=SENDA_MATERIALES.metrico(add(B(x1-x0,0.08,L),M.grateS,(x0+x1)/2,(ya+yb)/2-0.04,(SZ0+SZ1)/2,a,0,0),1.3,[6,1]); for(let s=0;s<14;s++) add(B(x1-x0,0.04,0.06),M.dark,(x0+x1)/2,ya+(yb-ya)*(s/14)+0.01,SZ1-(SZ1-SZ0)*(s/14)); };
   ramp(SX0,SXM,y,ym); { const n0=grp.children.length; ramp(SXM,SX1,y+H,ym); if(k===LV-1) TOPF.push(...grp.children.slice(n0)); } SENDA_MATERIALES.metrico(box(SX0,SZ0-1.6,SX1,SZ0,ym-0.08,ym,M.grateS),1.3,[6,1]);
-  box(SX1,SZ0-1.6,SX1+0.06,SZ1,y,y+H+1,M.rail); add(C(0.06,0.06,H,6),M.rust,SX1,y+H/2,SZ0-1.6); add(C(0.06,0.06,H,6),M.rust,SX0,y+H/2,SZ0-1.6); }
+  SENDA_MATERIALES.paneles(box(SX1,SZ0-1.6,SX1+0.06,SZ1,y,y+H,M.cont[k%2?1:4]||M.cont[0]).geometry,3.5,1); box(SX1-0.02,SZ0-1.6,SX1+0.09,SZ1,y+H-0.05,y+H+0.05,M.rail); if(k===LV-1) box(SX1,SZ0-1.6,SX1+0.06,SZ1,y+H,y+H+1,M.rail); /* costado de la escalera: chapa de contenedor por planta, no una losa lisa de 14 m */ add(C(0.06,0.06,H,6),M.rust,SX1,y+H/2,SZ0-1.6); add(C(0.06,0.06,H,6),M.rust,SX0,y+H/2,SZ0-1.6); }
 // ===== el taller (plataforma, lado este): el vehículo casi terminado bajo la lona y Becky a medio convertir =====
 const TL={x0:20,x1:34,z0:10,z1:26};
-{ const {x0,x1,z0,z1}=TL, h=5; [[x0,z0,x1,z0+0.15],[x1-0.15,z0,x1,z1],[x0,z1-0.15,x1,z1]].forEach(([a,b,c,d],k)=>SENDA_MATERIALES.paneles(box(a,b,c,d,0,h,M.cont[3]).geometry,Math.max(c-a,d-b)/3,2)); /* paños de contenedor de 3 × 2,5 m, no una chapa estirada */ box(x0,z0,x1,z1,h,h+0.15,M.metal);
+{ const {x0,x1,z0,z1}=TL, h=5; [[x0,z0,x1,z0+0.15],[x1-0.15,z0,x1,z1],[x0,z1-0.15,x1,z1]].forEach(([a,b,c,d],k)=>SENDA_MATERIALES.paneles(box(a,b,c,d,0,h,M.cont[3]).geometry,Math.max(c-a,d-b)/3,2)); /* paños de contenedor de 3 × 2,5 m, no una chapa estirada */ SENDA_MATERIALES.paneles(box(x0,z0,x1,z1,h,h+0.15,M.cont[2]).geometry,(x1-x0)/3,3);
   solid(x0,z0,x1,z0+0.15,0,h); solid(x1-0.15,z0,x1,z1,0,h); solid(x0,z1-0.15,x1,z1,0,h);
   for(let x=x0+1;x<x1;x+=3){ add(P(0.5,0.15),M.warm,x,h-0.02,(z0+z1)/2,Math.PI/2); } const tl=new THREE.PointLight(0xffd9a0,1.2,18,1.6); tl.position.set(27,4,18); grp.add(tl);
   // el vehículo bajo la lona: solo se intuye la silueta (lo que luego será el Teseo)
-  const v=new THREE.Group(); v.position.set(28,0,18); grp.add(v); const LG=SENDA_MATERIALES.lona(THREE,[[-2.4,3.7,-2.1,2.1,2.75],[-4.6,-2.4,-1.2,1.2,1.95],[3.2,4.1,1.4,2.3,2.6]]), LM=M.tarp.clone(); LM.side=THREE.DoubleSide; LM.roughness=0.92; const lona=new THREE.Mesh(LG,LM); v.add(lona);
+  const v=new THREE.Group(); v.position.set(28,0,18); grp.add(v); const LG=SENDA_MATERIALES.lona(THREE,[[-2.4,3.7,-2.1,2.1,2.75],[-4.6,-2.4,-1.2,1.2,1.95],[3.2,4.1,1.4,2.3,2.6]]), LM=M.tarp.clone(); LM.side=THREE.DoubleSide; LM.roughness=0.9; Object.assign(LM,SENDA_MATERIALES.tela(THREE,0x4d5442)); LM.color.set(0xffffff); { const u=LG.attributes.uv, p=LG.attributes.position; let l=0; for(let i=0;i<u.count;i++) u.setXY(i,p.getX(i)/6,(p.getZ(i)+(p.getZ(i)<0?-1:1)*(2.75-p.getY(i)))/6); } const lona=new THREE.Mesh(LG,LM); v.add(lona);
   [-1.4,0.9,3].forEach(x=>{ const [a,b]=LG.userData.z, L=[]; for(let i=0;i<=26;i++){ const z=a+0.12+(b-a-0.24)*i/26; L.push(new THREE.Vector3(x,LG.userData.alto(x,z)+0.03,z)); } v.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(L),52,0.022,5),M.dark)); }); /* cinchas */
   const glow=new THREE.Mesh(new THREE.CircleGeometry(0.4,12),bm(0x6fd3ff,true)); glow.position.set(4.3,0.5,0); glow.rotation.y=Math.PI/2; v.add(glow); TL.glow=glow; TL.v=v;
   solid(22.2,15.2,33.4,20.8,0,3);
