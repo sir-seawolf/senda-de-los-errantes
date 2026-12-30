@@ -148,7 +148,7 @@
      Al cargar cada GLB se corrigen una vez sus animaciones de estar de pie: pies bajo la cadera, puntas casi al frente, la cadera sube hasta casi estirar la pierna, la espalda se endereza
      y los dedos se abren a medias. El desplazamiento es constante en todo el clip, así que los pies siguen tan quietos como antes. No hay coste por fotograma.
      No se toca a quien sí debe estar en guardia (soldados, máquinas) ni la mano que lleva un anclaje. */
-  const POSTURA={activa:true, sin:/soldado|predator|robo|glados|agente/i, pie:/^(idle|Idle_Loop|Idle_Talking_Loop|Idle_FoldArms_Loop|Idle_No_Loop|Idle_TalkingPhone_Loop|Yes)$/, manos:/^(idle|walk|sit|Idle_Loop|Idle_Talking_Loop|Idle_No_Loop|Walk_Loop|Walk_Limp_Loop|Sitting_Idle_Loop|Sitting_Talking_Loop|Yes)$/};
+  const POSTURA={activa:true, sin:/soldado|predator|robo|glados|agente/i, pie:/^(idle|Idle_Loop|Idle_Talking_Loop|Idle_FoldArms_Loop|Idle_No_Loop|Idle_TalkingPhone_Loop|Yes)$/, manos:/^(idle|walk|sit|Idle_Loop|Idle_Talking_Loop|Idle_No_Loop|Walk_Loop|Walk_Limp_Loop|Sitting_Idle_Loop|Sitting_Talking_Loop|Yes|Walk_Formal_Loop|Idle_Rail_Loop|Farm_Harvest|Farm_PlantSeed)$/};
   function relajar(g,url){ if(!g||g.postura||!POSTURA.activa) return; g.postura=true; if(POSTURA.sin.test(url||'')||!(g.animations||[]).length||!THREE.SkeletonUtils) return;
     const m=THREE.SkeletonUtils.clone(g.scene), H={}; let sk=null; m.traverse(o=>{ if(o.isBone||o.isObject3D&&!H[o.name]) H[o.name]=o; if(o.isSkinnedMesh&&(!sk||o.skeleton.bones.length>sk.bones.length)) sk=o.skeleton; });
     if(!H.pelvis||!H.thigh_l||!H.calf_l||!H.foot_l||!H.thigh_r||!H.calf_r||!H.foot_r) return;
@@ -264,7 +264,9 @@
   function estado(G,e){ const d=G&&G.userData.modelo; if(d) d.estado=e||null; return !!d; }
   const UNAVEZ=/^(LayToIdle|Death|Hit_|Pistol_Shoot|Pistol_Reload|sit_enter|sit_exit|Sitting_Enter|Sitting_Exit|despertar|Interact)/; // se reproducen una vez y se quedan en la última pose
   // biblioteca compartida de animaciones (anim_teseo.glb, mismo esqueleto): si el modelo no trae una, se toma de ahí; la posición de la pelvis se escala por rigScale
-  let LIB=null, LIBP=null; function biblioteca(url){ if(LIBP) return LIBP; LIBP=cargar(url).then(g=>{ try{ relajar(g,url); }catch(e){ console.info('Postura sin corregir:',url,e.message); } LIB={}; (g&&g.animations||[]).forEach(c=>LIB[c.name]=c); return LIB; }); return LIBP; }
+  let LIB=null, LIBP=null; function biblioteca(url){ if(LIBP) return LIBP; LIBP=cargar(url).then(g=>{ try{ relajar(g,url); }catch(e){ console.info('Postura sin corregir:',url,e.message); } LIB=LIB||{}; (g&&g.animations||[]).forEach(c=>LIB[c.name]=c); return LIB; }); return LIBP; }
+  /* segundo paquete (anim_vida.glb: huerto, barandilla, gala): se suma a la biblioteca en las páginas que lo piden */
+  function ampliar(url){ return Promise.all([LIBP,cargar(url)]).then(([,g])=>{ if(!g) return null; try{ relajar(g,url); }catch(e){ console.info('Postura sin corregir:',url,e.message); } LIB=LIB||{}; g.animations.forEach(c=>LIB[c.name]=LIB[c.name]||c); return LIB; }); }
   function deLib(d,n){ if(!LIB||!LIB[n]) return null; let rs=1; d.m.traverse(k=>{ if(k.userData&&k.userData.senda&&k.userData.senda.rigScale) rs=k.userData.senda.rigScale; });
     const c=LIB[n].clone(); if(rs!==1) c.tracks.forEach(t=>{ if(/\.position$/.test(t.name)) for(let i=0;i<t.values.length;i++) t.values[i]*=rs; }); return d.acc[n]=d.mixer.clipAction(c); }
   /* Quien lleva bastón gesticula con la izquierda: en las charlas el brazo derecho conserva la postura de reposo, y sentado la mano se cierra sobre el puño */
@@ -275,7 +277,8 @@
   const ESTA_PIE=/^(idle|walk|Idle_|Walk_Loop|Walk_Limp_Loop)/, ESTA_SIT=/^(sit|Sitting_Idle_Loop|Sitting_Talking_Loop)$/;
   function transicion(d,n,a,prev,antes){ const q=ESTA_PIE.test(antes)&&ESTA_SIT.test(n)?'Sitting_Enter':ESTA_SIT.test(antes)&&ESTA_PIE.test(n)?'Sitting_Exit':null; if(!q||(d.lej||0)>14||window.SENDA_MODELO.sinTransicion) return false; const t=d.acc[q]||deLib(d,q); if(!t) return false; t.setLoop(THREE.LoopOnce,1); t.clampWhenFinished=true; t.paused=false; const v=1.25; t.reset().setEffectiveTimeScale(v).fadeIn(0.18).play(); prev.fadeOut(0.18); d.trans={t,a,q,queda:t.getClip().duration/v-0.28}; return true; }
   function transPaso(d,dt){ const x=d.trans; if((x.queda-=dt)>0) return; d.trans=null; x.a.reset().fadeIn(0.28).play(); x.t.fadeOut(0.28); }
-  function anim(G,n,o){ if(n==='Walk_Loop'&&G&&G.userData.cojea) n='Walk_Limp_Loop'; /* el Hacedor cojea de la pierna izquierda */ const d=G&&G.userData.modelo; if(d&&d.bst&&n==='Idle_FoldArms_Loop'&&!(d.cpo&&d.cpo.apo)) n='idle'; if(!d||d.actual===n) return; let a=d.acc[n]||deLib(d,n)||d.acc.idle; if(!a) return; if(d.bst&&d.bst.some(b=>b.nodos[0].visible)) a=conBaston(d,n,a); if(UNAVEZ.test(n)){ a.setLoop(THREE.LoopOnce,1); a.clampWhenFinished=true; } a.paused=false;
+  const andar=(G,n)=>n!=='Walk_Loop'||!G?n:G.userData.cojea?'Walk_Limp_Loop' /* el Hacedor cojea de la pierna izquierda */:LIB&&LIB[G.userData.paso]?G.userData.paso:n; /* paso propio, p. ej. Walk_Formal_Loop en la gala */
+  function anim(G,n,o){ n=andar(G,n); const d=G&&G.userData.modelo; if(d&&d.bst&&n==='Idle_FoldArms_Loop'&&!(d.cpo&&d.cpo.apo)) n='idle'; if(!d||d.actual===n) return; let a=d.acc[n]||deLib(d,n)||d.acc.idle; if(!a) return; if(d.bst&&d.bst.some(b=>b.nodos[0].visible)) a=conBaston(d,n,a); if(UNAVEZ.test(n)){ a.setLoop(THREE.LoopOnce,1); a.clampWhenFinished=true; } a.paused=false;
     if(o&&o.congelar!=null){ d.actual=null; Object.values(d.acc).forEach(x=>x!==a&&x.stop()); a.reset().play(); a.time=o.congelar<0?Math.max(0,a.getClip().duration+o.congelar):o.congelar; a.paused=true; d.actual=n; return; } /* congelado en un fotograma (p. ej. Kais tumbada en la camilla) */ let prev=d.actual&&d.acc[d.actual]; if(d.trans){ prev=d.trans.t; d.trans=null; } else if(prev&&prev!==a&&!(o&&o.directo)&&transicion(d,n,a,prev,d.actual)){ d.actual=n; return; } if(prev&&prev!==a){ a.reset().fadeIn(0.25).play(); prev.fadeOut(0.25); } else { Object.values(d.acc).forEach(x=>x!==a&&x.stop()); a.reset().stopFading().setEffectiveWeight(1).play(); } /* sin postura anterior se entra de golpe: fundir desde nada enseñaba los brazos en cruz */ d.actual=n; }
   function verOjos(G,on){ const d=G&&G.userData.modelo; if(!d) return; d.ojos.forEach(mt=>{ if(mt.emissive){ mt.emissive.set(on?0x7fe3ff:0x000000); mt.emissiveIntensity=on?1.6:0; } }); }
   // skins (cuerpos base cuerpo_hombre/cuerpo_mujer): una imagen JPG/WebP con la plantilla de modelos/skins/plantilla_uv.png
@@ -289,7 +292,7 @@
   // andar por una ruta con los pasos acompasados al avance (sin patinar) y mirando hacia donde va.
   // La biblioteca anda «en el sitio»; el pie de apoyo retrocede a ~1,05 m/s en Walk_Loop (esqueleto de referencia).
   // ruta(G,[[x,z],…],{duracion?, vel?, anim?, alFinal?, altura?, y?(x,z)}) → {paso(dt) → true al llegar, total, vel}
-  const PASO={Walk_Loop:1.05,Walk_Limp_Loop:0.97,Walk_Carry_Loop:0.66,Crouch_Fwd_Loop:0.72,Jog_Fwd_Loop:5.75}; /* modelos/velocidades.json (medido por la línea de personajes); se escala por la altura del modelo */
+  const PASO={Walk_Loop:1.05,Walk_Limp_Loop:0.97,Walk_Carry_Loop:0.66,Crouch_Fwd_Loop:0.72,Jog_Fwd_Loop:5.75,Walk_Formal_Loop:1.05}; /* modelos/velocidades.json (medido por la línea de personajes); se escala por la altura del modelo */
   /* rodeos (colisiones): la página da su escena con SENDA_MODELO.colisiones(scene) y cada ruta, al crearse, mira con rayos (rodillas y pecho, centro y hombros)
      si algo fijo se cruza en un tramo (un poste, una mesa, una pared) y mete un desvío por el lado libre. Sin escena, o con {evitar:false}, la ruta va recta */
   let COLR=null, COLL=null, COLT=0; const RC=new THREE.Raycaster();
@@ -306,7 +309,7 @@
       if(alt){ out.push(alt); tramo(alt,b,n+1); } else out.push(b); };
     for(let i=1;i<pts.length;i++) tramo(out[out.length-1],pts[i],0); return out; }
   function ruta(G,pts,o){ o=o||{}; try{ pts=planear(pts,G,o); }catch(e){} const seg=[]; let tot=0; for(let i=1;i<pts.length;i++){ const l=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]); seg.push(l); tot+=l; }
-    const clip=((o.anim||'Walk_Loop')==='Walk_Loop'&&G.userData.cojea)?'Walk_Limp_Loop':(o.anim||'Walk_Loop'), nat=(PASO[clip]||1.05)*(o.altura||G.userData.alt||1.823)/1.823; let vel=o.vel||(o.duracion?tot/o.duracion:nat); vel=Math.max(nat*0.7,Math.min(nat*1.4,vel));
+    const clip=andar(G,o.anim||'Walk_Loop'), nat=(PASO[clip]||1.05)*(o.altura||G.userData.alt||1.823)/1.823; let vel=o.vel||(o.duracion?tot/o.duracion:nat); vel=Math.max(nat*0.7,Math.min(nat*1.4,vel));
     let s=0, fin=false, empez=false;
     const R={total:tot, vel, get andando(){ return empez&&!fin; }, paso(dt){ if(fin||!seg.length) return true; const d=G.userData.modelo;
       if(!empez){ empez=true; if(d&&d.actual!==clip){ d.actual=null; } anim(G,clip); } s=Math.min(tot,s+vel*dt);
@@ -334,5 +337,5 @@
     quita.forEach(q=>q.parent.remove(q)); L.name='niveles'; L.nivel=0; L.turno=0; const p=new THREE.Vector3(), c=new THREE.Vector3(), H=L.children.slice(); L.levels=H.map((g,i)=>({distance:i,object:g}));
     L.update=function(cam){ L.turno=performance.now(); p.setFromMatrixPosition(L.matrixWorld); c.setFromMatrixPosition(cam.matrixWorld); const e=L.matrixWorld.elements, t=R*Math.hypot(e[0],e[1],e[2])*cam.projectionMatrix.elements[5]/Math.max(0.01,p.distanceTo(c)), n=L.nivel; let k=n; if(t<UMB[1]*(n>1?1.12:1)) k=2; else if(t<UMB[0]*(n>0?1.12:1)) k=1; else k=0; if(o.fijo!=null) k=o.fijo; if(k!==n||!H[k].visible){ L.nivel=k; H.forEach((g,i)=>g.visible=i===k); } };
     L.raycast=()=>{}; L.fijo=k=>{ o.fijo=k; }; sc.add(L); return L; }
-  window.SENDA_MODELO={niveles,monta,pose,compacta:COMPACTA,postura:POSTURA,relajar,fondo,cola:()=>COLA.length,poner,estado,anclajes:ANCLAJES,anim,ojos:verOjos,paneles,cargar,tinte,porte,piezas,unir,skin,biblioteca,ruta,mirar,sostener,colisiones,PASO};
+  window.SENDA_MODELO={niveles,monta,pose,compacta:COMPACTA,postura:POSTURA,relajar,fondo,cola:()=>COLA.length,poner,estado,anclajes:ANCLAJES,anim,ojos:verOjos,paneles,cargar,tinte,porte,piezas,unir,skin,biblioteca,ampliar,ruta,mirar,sostener,colisiones,PASO};
 })();

@@ -410,14 +410,14 @@ const PEOPLE={
   isthar:person(-2.6,YR,-6.0,0,{sit:true,body:0x3a4a5a,skin:0xe0c0a8,hair:0x6a3a20,long:true,eyes:0x2a2a2a}),
   luis:robogato(3.4,YR,3.6,-Math.PI/2),
   kais:person(6.8,YR,3.8,Math.PI/2,{sit:true,s:0.72,body:0x5a6068,skin:0xd8d8dc,hair:0xd8dde4,eyes:0x7fe3ff,glow:true}),
-  nadine:person(-6.5,2*H,8.7,Math.PI*0.9,{body:0x6a2e22,skin:0xd8b898,hair:0x1e1a1a,long:true,ears:true,tail:true,eyes:0xffd23a,glow:true}),
+  nadine:person(-6.5,2*H,9.08,Math.PI,{body:0x6a2e22,skin:0xd8b898,hair:0x1e1a1a,long:true,ears:true,tail:true,eyes:0xffd23a,glow:true}),
   miguel:person(24.9,0,13.0,1.5,{body:0x4a5a6a,skin:0xd8b494,hair:0x3a2a1a,eyes:0x2a2a2a}),
   sara:person(-9.5,0,15.5,Math.PI,{body:0x3a3c40,skin:0xd8b898,hair:0x6a4a2a,long:true,eyes:0x2a2a2a}),
   marcus:person(-10.6,0,16.3,-1.3,{body:0x2a2c30,skin:0xc8a080,hair:0x2a2a2a,eyes:0x2a2a2a}),
   samuel:person(-8.4,0,16.4,1.22,{body:0x3a3a34,skin:0xd8b898,hair:0x6a4a2a,eyes:0x2a2a2a}) };
 /* cada uno con su modelo, el mismo de las escenas de los capítulos 10 y 11; la figura de piezas queda solo si el archivo falla */
-addEventListener('load',()=>{ const M=window.SENDA_MODELO; if(!M) return; const pon=(q,url,alt,anim,o)=>M.poner('modelos/'+url+'.glb',[PEOPLE[q]],Object.assign({altura:alt,anim},o)).then(ok=>{ if(!ok) return; const a=q==='nadine'&&PEOPLE[q].getObjectByName('arma'); if(a) a.visible=false; if(q!=='kais'&&q!=='luis') M.unir(PEOPLE[q]); });
-  M.biblioteca('modelos/anim_teseo.glb').then(()=>{ pon('isthar','isthar',1.70,'sit',{dz:-0.29,dy:0.01}); pon('luis','robogato',1.15,'idle'); pon('kais','kais',1.38,'sit',{ojos:true,dz:-0.24,dy:0.09}); pon('nadine','nadine',1.80,'Idle_FoldArms_Loop'); pon('miguel','miguel_jr',1.76,'Fixing_Kneeling');
+addEventListener('load',()=>{ const M=window.SENDA_MODELO, PUESTOS={}; if(!M) return; const pon=(q,url,alt,anim,o)=>PUESTOS[q]=M.poner('modelos/'+url+'.glb',[PEOPLE[q]],Object.assign({altura:alt,anim},o)).then(ok=>{ if(!ok) return; const a=q==='nadine'&&PEOPLE[q].getObjectByName('arma'); if(a) a.visible=false; if(q!=='kais'&&q!=='luis') M.unir(PEOPLE[q]); });
+  M.biblioteca('modelos/anim_teseo.glb').then(()=>{ pon('isthar','isthar',1.70,'sit',{dz:-0.29,dy:0.01}); pon('luis','robogato',1.15,'idle'); pon('kais','kais',1.38,'sit',{ojos:true,dz:-0.24,dy:0.09}); pon('nadine','nadine',1.80,'Idle_FoldArms_Loop'); Promise.all([M.ampliar('modelos/anim_vida.glb'),PUESTOS.nadine]).then(([l])=>{ if(l) M.anim(PEOPLE.nadine,'Idle_Rail_Loop'); }); /* apoyada en la barandilla, como dice ella */ pon('miguel','miguel_jr',1.76,'Fixing_Kneeling');
     if(window.SENDA_POBLACION){ const F=['sara','marcus','samuel']; Promise.all(F.map(q=>SENDA_POBLACION.ponerReparto(PEOPLE[q],q))).then(()=>SENDA_POBLACION.corros(F.map(q=>PEOPLE[q]),{semilla:11})); } }); });
 // ===== zonas, guiones y conversaciones =====
 const ZONES=[['La caseta de control',CAS.x0,CAS.z0,CAS.x1,CAS.z1,YR,'Isthar vigila el sistema de comunicaciones: cifrado, analógico, anterior al control de la corporación'],

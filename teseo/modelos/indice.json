@@ -16,6 +16,10 @@
       "nota": "solo animaciones de la biblioteca (escalar posiciones por rigScale)"
     },
     {
+      "archivo": "anim_vida.glb",
+      "nota": "segundo paquete de animaciones: huerto, barandilla, gala (build_anim_vida.mjs)"
+    },
+    {
       "archivo": "civil_hombre_1.glb",
       "altura": 1.78,
       "nota": "civil base; materiales piel, ropa, ropa2, calzado, pelo, iris"

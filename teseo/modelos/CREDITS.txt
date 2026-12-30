@@ -21,7 +21,7 @@ droide_plateado.glb — Droide plateado, derivado del PD pequeño (mismo rig). B
 cuerpo_hombre.glb, cuerpo_mujer.glb — Cuerpos base con skin. Cuerpos y peinados: Quaternius, "Universal Base Characters" (Standard). CC0 1.0.
   Atlas UV, plantilla y montaje: JUEGO_QS/tools/build_skins.mjs. Esqueleto y animaciones: Quaternius (CC0).
 skins/*.jpg, skins/plantilla_uv.png — pintadas por JUEGO_QS/tools/pintar_skins.py (material propio, La Senda de los Errantes).
-anim_teseo.glb — Animaciones: Quaternius, "Universal Animation Library" 1 y 2 (Standard). CC0 1.0.
+anim_teseo.glb y anim_vida.glb — Animaciones: Quaternius, "Universal Animation Library" 1 y 2 (Standard). CC0 1.0.
 
 CC0 1.0 (dominio público): https://creativecommons.org/publicdomain/zero/1.0/
 Quaternius: https://quaternius.com
