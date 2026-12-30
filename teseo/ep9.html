@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EP-9: el muelle C-12</title>
+<style>
+/* El muelle de EP-9 (caps. 16 y 27): atracar, usar el servicio y volver a Viajes. El resto de la estación se ve por las ventanas y no se recorre.
+   Arte: ep9_arte.js · lo que se hace: ep9_servicio.js · encargo: JUEGO_QS/docs/REPARACION_Y_CONSTRUCCION.md §11 */
+:root{color-scheme:dark;--card:rgba(10,16,24,.86);--ink:#eef2f0;--mut:#a9bab0;--amb:#ffb648}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#04080f;font:15px/1.4 Inter,system-ui,sans-serif;color:var(--ink)}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.card{position:fixed;background:var(--card);border:1px solid rgba(255,182,72,.25);border-radius:10px;box-shadow:0 4px 18px rgba(0,0,0,.4)}
+#left{position:fixed;top:12px;left:12px;display:flex;flex-direction:column;gap:8px;width:min(310px,calc(100% - 140px))}
+#left .card{position:static}
+#room{padding:9px 50px 9px 13px;position:relative;min-height:48px}
+#room b{display:block;font:600 21px/1.1 "Barlow Condensed",Inter,sans-serif}
+#room span{font-size:13px;color:var(--mut)}
+#bmenu{position:absolute;top:6px;right:6px;width:36px;height:36px;border-radius:8px;border:1px solid #3a4652;background:#1c242c;color:var(--ink);font:700 18px/1 Inter,sans-serif;cursor:pointer}
+body.min #tog,body.min #room span{display:none}
+#tog{padding:7px;display:flex;flex-direction:column;gap:6px}
+#tog button{font:600 14px Inter,system-ui,sans-serif;min-height:40px;padding:7px 10px;border-radius:8px;border:1px solid #3a4652;background:#1c242c;color:var(--ink);cursor:pointer}
+#tog button[aria-pressed=true]{background:var(--amb);color:#1a1205;border-color:var(--amb)}
+.seg{display:flex;gap:4px}.seg button{flex:1}
+#vol{flex:1.2;accent-color:var(--amb);min-height:40px}
+#map{top:12px;right:12px;padding:6px}#map canvas{display:block;width:150px;height:auto;cursor:pointer}
+#help{left:50%;bottom:12px;transform:translateX(-50%);padding:8px 13px;font-size:13px;color:var(--mut);text-align:center;max-width:calc(100% - 24px)}
+#note{left:50%;bottom:64px;transform:translateX(-50%);padding:8px 13px;font-size:14px;text-align:center;max-width:min(560px,calc(100% - 24px));display:none}
+#lad{position:fixed;right:16px;bottom:70px;display:none;font:700 15px Inter,sans-serif;min-height:48px;padding:10px 16px;border-radius:10px;border:0;background:var(--amb);color:#1a1205;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.5)}
+#joy{position:fixed;left:20px;bottom:20px;width:118px;height:118px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,182,72,.5);display:none;touch-action:none}
+#knob{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:rgba(255,182,72,.85)}
+#load{position:fixed;inset:0;display:grid;place-items:center;color:#cfd8d0;font:600 18px "Barlow Condensed",Inter,sans-serif;letter-spacing:.04em}
+button:focus-visible{outline:3px solid #6fd3ff;outline-offset:2px}
+@media (pointer:coarse){#joy{display:block}#help{display:none}#lad{bottom:150px}#note{bottom:150px;left:150px;transform:none;max-width:calc(100% - 300px)}}
+@media(max-width:600px){#room b{font-size:18px}#map canvas{width:100px}}
+#velo{position:fixed;inset:0;background:#02050a;opacity:0;pointer-events:none;transition:opacity .7s;z-index:20}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="interfaz.css"></head>
+<body>
+<div id="load">Maniobra de atraque en EP-9…</div>
+<canvas id="c" aria-label="Vista en primera persona del muelle C-12 de la estación EP-9"></canvas>
+<div id="map" class="card"><canvas id="mc" width="300" height="110" aria-label="Plano del muelle: toca una zona para ir a ella"></canvas></div>
+<div id="left">
+<div id="room" class="card"><b id="rn">Muelle C-12</b><span id="ra">EP-9 · experimental</span><button id="bmenu" type="button" aria-expanded="true" aria-label="Plegar el menú">«</button></div>
+<div id="tog" class="card">
+ <div class="seg"><button id="bamb" type="button" aria-pressed="true">Sonido</button><input id="vol" type="range" min="0" max="1" step="0.05" value="0.5" aria-label="Volumen"></div>
+</div>
+</div>
+<div id="note" class="card"></div>
+<div id="help" class="card">W A S D para andar · Espacio para saltar · Mayús para correr · arrastra para mirar · E para actuar</div>
+<button id="lad" type="button">Acción</button>
+<div id="joy"><div id="knob"></div></div><div id="velo"></div>
+<script src="registro.js"></script><script src="colision.js"></script><script src="materiales.js"></script><script src="salto.js"></script>
+<script src="carga.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="etalonaje.js"></script>
+<script src="reglas/reglas.js"></script><script src="reglas/taller.js"></script><script src="reglas/tablasMundo.js"></script><script src="reglas/mundo.js"></script>
+<script src="tienda.js"></script><script src="taller.js"></script><script src="ep9_arte.js"></script><script src="ep9_servicio.js"></script>
+<script src="ep9.js"></script>
+<script src="viaje.js"></script><script src="sfx.js"></script><script src="estetica.js"></script><script src="sectores.js"></script>
+<script src="modelos.js"></script><script src="poblacion.js"></script><script src="props.js"></script><script>if(window.SENDA_PROPS) SENDA_PROPS.compacto=true;</script>
+<script src="perf.js"></script><script src="movil.js"></script>
+</body>
+</html>

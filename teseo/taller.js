@@ -158,4 +158,4 @@
     const bo=new K.Mesh(new K.CircleGeometry(.05,16),new K.MeshBasicMaterial({color:0xfff0cc})); bo.material.toneMapped=false; bo.position.set(-.05,.476,-.126); bo.rotation.set(1.75,0,0); g.add(bo);
     const os=document.createElement('canvas'); os.width=128; os.height=96; x2=os.getContext('2d'); x2.fillStyle='#04140e'; x2.fillRect(0,0,128,96); x2.strokeStyle='#0f4a34'; for(let i=1;i<8;i++){ x2.beginPath(); x2.moveTo(i*16,0); x2.lineTo(i*16,96); x2.moveTo(0,i*12); x2.lineTo(128,i*12); x2.stroke(); } x2.strokeStyle='#5dffb0'; x2.lineWidth=2; x2.beginPath(); for(let i=0;i<128;i++){ const u=(i%42)/42, y=u<.12?48-34*Math.sin(u/.12*3.14):u<.3?48+9*Math.sin((u-.12)/.18*3.14):48; i?x2.lineTo(i,y):x2.moveTo(i,y); } x2.stroke();
     const po=new K.Mesh(new K.PlaneGeometry(.118,.088),new K.MeshBasicMaterial({map:new K.CanvasTexture(os)})); po.material.toneMapped=false; po.position.set(-.375,.09,-.1045); po.rotation.y=Math.PI; g.add(po); }
-  window.SENDA_BANCO={crear,vestir,deposito,guardar:guarda,avisa,sistemas:SIS,repararSolo,hayPara}; })();
+  window.SENDA_BANCO={crear,vestir,deposito,fresco,guardar:guarda,avisa,sistemas:SIS,repararSolo,hayPara}; })();

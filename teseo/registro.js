@@ -151,6 +151,22 @@
    ]
   },
   {
+   "id": "ep9",
+   "nombre": "EP-9",
+   "epoca": "caps. 16–27",
+   "texto": "Casi una ciudad flotante: un disco con una ciudad encima y otra colgando, dentro de un anillo de atraque.",
+   "destinos": [
+    {
+     "id": "ep9_muelle",
+     "tipo": "zona",
+     "nombre": "El muelle C-12",
+     "url": "ep9.html",
+     "estado": "disponible",
+     "texto": "Experimental. Atraque, recepción y servicio de fabricación. La nave que encuentres no la conoce nadie de antemano. El resto de la estación se ve, pero no se visita."
+    }
+   ]
+  },
+  {
    "id": "ep7",
    "nombre": "EP-7",
    "epoca": "caps. 32–47",

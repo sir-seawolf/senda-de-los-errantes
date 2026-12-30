@@ -139,5 +139,20 @@
 "modelos/becky.glb",
 "modelos/gala_mujer_1.glb",
 "modelos/gala_mujer_2.glb"
+],
+"ep9.html": [
+"props/nave.glb?v=2",
+"modelos/anim_teseo.glb",
+"modelos/gente_mujer_3.glb",
+"modelos/gente_hombre_3.glb",
+"modelos/anim_vida.glb",
+"ao/ep9_luz.png",
+"img/tex/metal_plate_diff.jpg",
+"img/tex/corrugated_iron_02_diff.jpg",
+"ao/ep9.png",
+"img/tex/metal_grate_rusty_nor.jpg",
+"img/tex/metal_plate_nor.jpg",
+"img/tex/metal_grate_rusty_diff.jpg",
+"img/tex/corrugated_iron_02_nor.jpg"
 ]
 }

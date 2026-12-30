@@ -1,0 +1,94 @@
+/* mundo.js — lo que cambia de una partida a otra: procedencias, visitas a un muelle, lotes de mercancía y trabajos opcionales. MUNDO-01, docs/MUNDO_PERSISTENTE.md.
+ * Solo cuentas: no guarda, no dibuja, no cobra. Las tablas son las del manual (tablasMundo.js, generado); el azar, rngConSemilla de reglas.js.
+ * En la página es SENDA_VISITAS (SENDA_MUNDO es el cielo de horizonte.js).
+ * El mundo es un dato simple: { v, semilla, version, minuto, hallado, cambios, gente, sucesos }. minuto = tiempo de ficción fuera de una aventura: solo pasa si el jugador espera. Lo hallado se fija la primera vez que se ve; después solo se apuntan cambios.
+ * PRESENTACION = parámetros de ritmo que el manual no da. No son reglas. */
+(function (raiz, fabrica) {
+  if (typeof module === 'object' && module.exports) module.exports = fabrica(require('./reglas.js'), require('./tablasMundo.js')); else raiz.SENDA_VISITAS = fabrica(raiz.SENDA_REGLAS, raiz.SENDA_TABLAS);
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (R, TB) {
+  'use strict';
+  var VERSION = 1, A = TB.a11;
+  var PRESENTACION = {
+    ESTANCIA: 2880,      // minutos de ficción que pasa cada visita en el muelle (dos días)
+    CALMA: 0.4,          // visitas en las que no pasa nada
+    VUELVE: 0.35,        // visitas de alguien que ya se conoce, si puede volver
+    LOTE: [1, 3],        // piezas sueltas de excedente por carguero
+    /* Precio de componentes sueltos: los de teseo/tiendas.json, provisionales. El manual no los publica. Los raros no se venden */
+    PRECIO: { basico: 50, funcional: 250 } };
+  var FAMILIAS = ['mecanismo', 'electronica', 'circuito', 'propulsion'];
+  /* Oficio de la nave según de dónde viene, y con qué cascos del catálogo (CAP05 §3) puede hacerse. Datos: otro oficio es otra línea */
+  var OFICIOS = [
+    { id: 'mineral', nombre: 'carga de mineral', de: ['Asentamiento minero', 'Ciudad industrial'], cascos: ['Nave de carga pesada', 'Transporte ligero (clase Teseo)'], lleva: ['basico'] },
+    { id: 'suministro', nombre: 'suministro', de: ['Estación de investigación', 'Estación orbital menor', 'Puesto de avanzada', 'Instalación corporativa', 'Ciudad flotante / orbital media'], cascos: ['Transporte ligero (clase Teseo)', 'Lanzadera individual'], lleva: ['basico', 'funcional'] },
+    { id: 'comercio', nombre: 'comercio de paso', de: ['Pueblo comercial', 'Ciudad pequeña', 'Puerto o muelle orbital bajo', 'Nodo de tránsito', 'Hub de contrabando', 'Comunidad autónoma', 'Ciudad industrial'], cascos: ['Transporte ligero (clase Teseo)', 'Lanzadera individual'], lleva: ['basico', 'funcional'] },
+    { id: 'chatarra', nombre: 'recogida de chatarra', de: ['Ruinas habitadas', 'Asentamiento refugiado', 'Campamento nómada', 'Aldea de subsistencia', 'Fortaleza o bastión'], cascos: ['Transporte ligero (clase Teseo)'], lleva: ['basico'] } ];
+
+  function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } h ^= h >>> 15; h = Math.imul(h, 2246822507); return (h ^ (h >>> 13)) >>> 0; }
+  /** Azar propio de cada cosa: cambiar una no mueve las demás. */
+  function azar(M) { return R.rngConSemilla(hash([M.semilla, M.version].concat([].slice.call(arguments, 1)).join('/'))); }
+  var entre = function (r, a, b) { return a + Math.floor(r() * (b - a + 1)); }, elige = function (r, L) { return L[entre(r, 0, L.length - 1)]; };
+  var fila = function (T, d) { return T.filter(function (f) { return d >= f.d[0] && d <= f.d[1]; })[0]; };
+
+  function limpiaSemilla(s) { s = String(s == null ? '' : s).trim(); if (!/^[A-Za-z0-9_-]{1,48}$/.test(s)) throw new RangeError('Clave: de 1 a 48 letras, números, guiones o _'); return s; }
+  function crear(semilla) { return { v: 1, semilla: limpiaSemilla(semilla), version: VERSION, minuto: 0, hallado: {}, cambios: {}, gente: {}, sucesos: [] }; }
+  /** Un guardado que no se entiende no se pisa: se avisa. Uno de otra versión del generador conserva lo que ya halló. */
+  function cargar(g) { if (g == null) return null; if (typeof g !== 'object' || g.v !== 1 || !g.semilla || !g.hallado || !g.cambios || !g.gente || !Array.isArray(g.sucesos) || !(g.minuto >= 0)) throw new Error('Guardado del mundo incompatible: no se ha sobrescrito'); limpiaSemilla(g.semilla); return g; }
+  function fija(M, id, hacer) { return M.hallado[id] || (M.hallado[id] = hacer()); }
+  function suceso(M, id, datos) { if (M.sucesos.some(function (s) { return s.id === id; })) return false; M.sucesos.push(Object.assign({ id: id }, datos)); return true; }
+
+  // ---------- A11: un asentamiento que no es de los emblemáticos ----------
+  var EMBLEMATICOS = ['ep9', 'ep7', 'oasis', 'teseo'];
+  function asentamiento(M, id, filtro) { if (EMBLEMATICOS.indexOf(id) >= 0) throw new RangeError(id + ' tiene su propia ficha: A11 no lo describe');
+    return fija(M, 'lugar:' + id, function () { var r = azar(M, 'lugar', id), t = {}, d20 = function () { return entre(r, 1, 20); };
+      var con = function (k, T, vale) { for (var i = 0; i < 400; i++) { var d = d20(), f = fila(T, d); if (vale(f, d)) { t[k] = d; return f; } } throw new Error('A11 sin resultado válido en ' + k); };
+      var n = con('nt', A.nt, function (f) { return !filtro || !filtro.nt || f.nt[1] >= filtro.nt; }), nt = entre(r, Math.max(n.nt[0], filtro && filtro.nt || 0), n.nt[1]), cabe = function (f) { return f.ntMin == null || f.ntMin <= nt; };
+      var tipo = con('tipo', A.tipo, function (f, d) { return d < 20 && cabe(f); });   // el 20 es «el DJ elige»: aquí no hay DJ, se repite
+      var s = d20(); t.suministros = s; if (nt <= 3 && s >= 16) s = entre(r, 13, 15); else if (nt <= 5 && s >= 18) s = entre(r, 15, 17);
+      var art = con('artesano', A.artesano, cabe), corp = con('corporacion', A.corporacion, function (f, d) { return d < 20; }), ras = con('rasgo', A.rasgo, function (f, d) { return d < 20; });
+      return { id: id, nt: nt, tipo: tipo.nombre, suministros: fila(A.suministros, s), artesano: art.ntMin == null && t.artesano <= 4 ? null : art.nombre, corporacion: corp.nombre, rasgo: ras.texto, tiradas: t, fuente: 'A11, tablas 0–5' }; }); }
+
+  // ---------- visitas al muelle ----------
+  var numero = function (minuto) { return Math.floor(Math.max(0, minuto) / PRESENTACION.ESTANCIA); };
+  function puedeVolver(M, lugar, n) { return Object.keys(M.gente).filter(function (k) { var g = M.gente[k]; return g.lugar === lugar && g.vista < n - 1 && !g.fuera; }).sort(); }
+  /** La visita que hay en ese lugar en ese momento. Sale del reloj de ficción: cerrar el juego o abrir una tienda no trae otra. Al verla queda fijada, con su procedencia y su lote. */
+  function visita(M, lugar, minuto) { var n = numero(minuto), id = lugar + ':v' + n; return fija(M, id, function () {
+      var r = azar(M, lugar, 'visita', n), ya = puedeVolver(M, lugar, n), nave, quien, L;
+      if (ya.length && r() < PRESENTACION.VUELVE) { quien = elige(r, ya); nave = M.gente[quien].nave; }
+      var origen = asentamiento(M, nave ? nave.origen : lugar + '-origen-' + n);
+      var of = nave ? OFICIOS.filter(function (o) { return o.id === nave.oficio; })[0] : elige(r, OFICIOS.filter(function (o) { return o.de.indexOf(origen.tipo) >= 0; }));
+      if (!nave) { L = TB.naves.filter(function (k) { return of.cascos.indexOf(k.nombre) >= 0; }); var c = elige(r, L); nave = { id: id + ':nave', casco: c.nombre, pde: c.pde, carga: c.carga, oficio: of.id, origen: origen.id, importada: origen.nt < 6 }; }   // NT 6–7: naves orbitales. Por debajo, la nave es comprada fuera
+      if (!quien) { quien = id + ':piloto'; M.gente[quien] = { id: quien, papel: 'piloto', lugar: lugar, nave: nave, aspecto: entre(azar(M, quien, 'aspecto'), 1, 1e6), profesiones: entre(r, 2, 4), recuerda: [], vista: n, fuera: false }; } else M.gente[quien].vista = n;
+      var lote = haceLote(M, id, of, origen), asunto = haceAsunto(M, id, nave, lote);
+      return { id: id, lugar: lugar, n: n, llega: n * PRESENTACION.ESTANCIA, sale: (n + 1) * PRESENTACION.ESTANCIA, nave: nave, piloto: quien, origen: origen.id, lote: lote.map(function (x) { return x.id; }), asunto: asunto, version: VERSION }; }); }
+  /* CAP04d §2: 1d10 dice qué componente es. Las casillas de «inservible» no se venden: se vuelve a tirar. Con escasez en origen no sobra nada */
+  function haceLote(M, id, of, origen) { var r = azar(M, id, 'lote'), L = []; if (/^Escasez/.test(origen.suministros.nombre)) return L; var n = entre(r, PRESENTACION.LOTE[0], PRESENTACION.LOTE[1]);
+    for (var i = 0; i < n; i++) { var x = { id: id + ':lote:' + i, clase: elige(r, of.lleva), familia: elige(r, FAMILIAS), nt: origen.nt, procedencia: origen.id, vendedor: 'norton', visita: id }; M.hallado[x.id] = x; L.push(x); } return L; }
+  /* Un asunto se puede resolver siempre con piezas: o están en el lote, o las trae el jugador, o se dejan pasar. Los objetivos que piden otro lugar no se ofrecen */
+  function haceAsunto(M, id, nave, lote) { var r = azar(M, id, 'asunto'); if (r() < PRESENTACION.CALMA) return null; var averia = r() < 0.5, x = lote.length && r() < 0.6 ? elige(r, lote) : null, clase = x ? x.clase : r() < 0.7 ? 'basico' : 'funcional';
+    return { id: id + ':asunto', tipo: averia ? 'averia' : 'encargo', pide: { clase: clase, familias: [x ? x.familia : elige(r, FAMILIAS)], n: 1, nt: null }, motivo: averia ? null : elige(r, ['1', '5', '6']), fuente: averia ? 'CAP05b §9' : 'Aventuras Errantes: tabla 4 (5, conseguir), tabla 5 (4, bienes) y tabla 3 (motivo)' }; }
+
+  /** Esperar en el muelle hasta la próxima llegada. Es lo único que mueve este reloj. */
+  function esperar(M) { M.minuto = (numero(M.minuto) + 1) * PRESENTACION.ESTANCIA; return M.minuto; }
+
+  // ---------- lo que hace el jugador ----------
+  /** Dónde está una pieza del lote ahora: 'norton', 'jugador', 'piloto', 'gastada' o 'fuera' (la tienda no la conserva: se la llevó otro). */
+  function donde(M, pieza) { var c = M.cambios[pieza]; return c ? c.en : M.hallado[pieza] ? 'norton' : null; }
+  /** Lo que ofrece Norton: su catálogo de siempre y los excedentes vistos que nadie ha comprado. */
+  function oferta(M, lugar) { return { catalogo: TB.norton, excedentes: Object.keys(M.hallado).filter(function (k) { var x = M.hallado[k]; return x.vendedor === 'norton' && k.indexOf(lugar + ':') === 0 && donde(M, k) === 'norton'; }).map(function (k) { return Object.assign({ precio: PRESENTACION.PRECIO[M.hallado[k].clase] }, M.hallado[k]); }) }; }
+  /** Compra una unidad. Devuelve la pieza para el depósito del Taller (T.guardarPieza); quien llama cobra antes. */
+  function comprar(M, pieza, minuto) { if (donde(M, pieza) !== 'norton') return null; var x = M.hallado[pieza]; M.cambios[pieza] = { en: 'jugador', minuto: minuto }; return { clase: x.clase, familia: x.familia, nt: x.nt, nombre: 'excedente de Norton', procedencia: x.procedencia, estado: 'nuevo', vol: 0.1, mundo: pieza }; }
+  function estadoAsunto(M, v, minuto) { if (!v.asunto) return null; var c = M.cambios[v.asunto.id]; if (c) return c.estado; return minuto >= v.sale ? 'pasado' : 'abierto'; }
+  /** Aceptar solo apunta: no reserva, no duplica y no obliga. */
+  function aceptar(M, v, minuto) { if (estadoAsunto(M, v, minuto) !== 'abierto') return false; M.cambios[v.asunto.id] = { estado: 'aceptado', minuto: minuto }; return true; }
+  /** Entrega una pieza del depósito. sirve: la función del Taller. Quien llama la quita del depósito y paga lo que diga `pago`. El piloto lo recuerda. */
+  function entregar(M, v, pieza, minuto, sirve) { var e = estadoAsunto(M, v, minuto); if (e !== 'abierto' && e !== 'aceptado') return { ok: false, motivo: 'ya no hace falta' }; if (minuto >= v.sale) return { ok: false, motivo: 'la nave ya ha salido' }; if (!sirve(pieza, v.asunto.pide)) return { ok: false, motivo: 'esa pieza no le sirve' };
+    M.cambios[v.asunto.id] = { estado: 'hecho', minuto: minuto }; if (pieza.mundo) M.cambios[pieza.mundo] = { en: 'piloto', minuto: minuto }; M.gente[v.piloto].recuerda.push({ que: 'ayuda', asunto: v.asunto.id, minuto: minuto }); suceso(M, v.asunto.id, { tipo: 'ayuda', minuto: minuto });
+    return { ok: true, pago: PRESENTACION.PRECIO[v.asunto.pide.clase] }; }
+  function gastar(M, pieza, minuto) { if (donde(M, pieza) !== 'jugador') return false; M.cambios[pieza] = { en: 'gastada', minuto: minuto }; return true; }
+  /** Lo que puede saber el jugador. Sin tiradas, sin rasgo ni presencia de su origen, y sin adelantar nada: el motivo se cuenta si se pregunta. */
+  function publico(M, v, minuto) { var o = M.hallado['lugar:' + v.origen], g = M.gente[v.piloto], of = OFICIOS.filter(function (x) { return x.id === v.nave.oficio; })[0]; return { nave: v.nave.casco, oficio: of.nombre, origen: o.tipo, piloto: g.id, conocido: g.recuerda.length > 0, asunto: v.asunto ? { tipo: v.asunto.tipo, pide: v.asunto.pide, estado: estadoAsunto(M, v, minuto) } : null }; }
+  /** Diagnóstico del autor: de qué tabla salió cada cosa. Nunca en pantalla de juego. */
+  function explica(M, v) { return { semilla: M.semilla, version: v.version, origen: M.hallado['lugar:' + v.origen], asunto: v.asunto, motivo: v.asunto && v.asunto.motivo ? TB.aventuras.motivacion[v.asunto.motivo] : null, nave: v.nave }; }
+
+  return { VERSION: VERSION, PRESENTACION: PRESENTACION, OFICIOS: OFICIOS, crear: crear, cargar: cargar, asentamiento: asentamiento, visita: visita, esperar: esperar, oferta: oferta, donde: donde, comprar: comprar, gastar: gastar, aceptar: aceptar, entregar: entregar, estadoAsunto: estadoAsunto, publico: publico, explica: explica, suceso: suceso };
+});

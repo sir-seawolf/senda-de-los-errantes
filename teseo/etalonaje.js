@@ -18,6 +18,7 @@
   const P=window.SENDA_PALETAS={
     teseo:  {sombras:[0.90,1.00,1.10],luces:[1.07,1.00,0.88],sat:1.06,con:0.16,eje:0.16,lineal:1}, /* nave habitada: ámbar sobre sombra fría */
     ep7:    {sombras:[0.88,0.99,1.16],luces:[0.99,1.00,1.02],sat:0.94,con:0.09,eje:0.26,lineal:1}, /* estación: acero azulado, luz limpia */
+    ep9:    {sombras:[0.88,1.00,1.14],luces:[1.07,1.00,0.90],sat:1.04,con:0.14,eje:0.20}, /* puerto industrial: noche azul, lámparas de trabajo */
     oasis:  {sombras:[0.98,0.97,1.17],luces:[1.06,1.00,0.92],sat:1.04,con:0.20,eje:0.22}, /* arrabales: violeta en la sombra, ámbar en la luz */
     torre:  {sombras:[1.00,0.94,1.20],luces:[1.10,0.99,0.84],sat:1.05,con:0.18,eje:0.24}, /* atardecer: el hogar, cálido, contra el violeta */
     palacio:{sombras:[0.90,1.00,1.14],luces:[1.08,1.00,0.86],sat:1.04,con:0.18,eje:0.22}, /* oro dentro, noche fuera */
@@ -25,7 +26,7 @@
     ruinas: {sombras:[0.84,0.99,1.24],luces:[1.05,1.00,0.92],sat:0.90,con:0.20,eje:0.18}, /* luna fría, focos cálidos */
     tierra: {sombras:[0.96,1.00,1.06],luces:[1.02,1.00,0.98],sat:0.98,con:0.08,eje:0.40}  /* la Tierra: casi neutra, su cielo es una foto */
   };
-  const PAG={index:'teseo',xr:'teseo','':'teseo',ep7:'ep7',contenedores:'oasis',experimental:'teseo',torre:'torre',palacio:'palacio',finca:'finca',ruinas:'ruinas',tierra:'tierra'};
+  const PAG={index:'teseo',xr:'teseo','':'teseo',ep7:'ep7',ep9:'ep9',contenedores:'oasis',experimental:'teseo',torre:'torre',palacio:'palacio',finca:'finca',ruinas:'ruinas',tierra:'tierra'};
   const pag=(location.pathname.split('/').pop()||'').replace(/\.html$/,''), q=(/[?&]et=(\w+)/.exec(location.search)||[])[1], base=P[PAG[pag]], p=q==='0'?null:P[q]||base;
   if(!base) return;
   const S=THREE.ShaderChunk, f=v=>v.toFixed(4), v3=a=>{ const l=a[0]*0.2126+a[1]*0.7152+a[2]*0.0722; return 'vec3('+a.map(x=>f(x/l)).join(',')+')'; };
