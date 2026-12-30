@@ -151,7 +151,7 @@ const H=2.9, LV=5, YR=H*LV; // azotea a 14,5 m
 const CW=2.44, X0=-12; const doors=[]; const ROOMS=[], VENT=[], AIRE=[];
 function container(i,k,row,open){ const x=X0+i*2.6, y=k*H, z0=row===2?-10.3:row?-4.2:1.9, z1=z0+6.1, m=M.cont[(i*3+k*5+row)%M.cont.length];
   box(x,z0,x+CW,z1,y,y+0.06,M.dark); box(x,z0,x+CW,z1,y+2.6,y+2.66,m); // suelo y techo
-  box(x,z0,x+0.06,z1,y,y+2.6,m); box(x+CW-0.06,z0,x+CW,z1,y,y+2.6,m); box(x,z0,x+CW,z0+0.06,y,y+2.6,m);
+  box(x,z0+0.06,x+0.06,z1-0.06,y,y+2.6,m); box(x+CW-0.06,z0+0.06,x+CW,z1-0.06,y,y+2.6,m); /* entre el fondo y el frente: a ras se disputaban el canto */ box(x,z0,x+CW,z0+0.06,y,y+2.6,m);
   // frente (z1): puerta y ventana
   if(open){ box(x,z1-0.06,x+0.75,z1,y,y+2.6,m); box(x+1.7,z1-0.06,x+CW,z1,y,y+2.6,m); box(x+0.75,z1-0.06,x+1.7,z1,y+2.1,y+2.6,m); }
   else { box(x,z1-0.06,x+CW,z1,y,y+2.6,m); if(!row){ if(rnd()<0.6) rnd(); VENT.push([x+1.22,y+1.5,z1+0.02,0]); if(rnd()<0.5) AIRE.push([x+0.5,y+1.98,z1+0.22,0,0.62]); } }

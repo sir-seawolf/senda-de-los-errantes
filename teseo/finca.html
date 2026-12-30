@@ -188,7 +188,7 @@ lining(Z1-0.13,1,66.5,69.5); lining(Z0+0.13,1,69,70.5);
 [0.35,H1+0.25].forEach(y=>{ box(X0+0.135,Z0,X0+0.16,Z1,y,y+0.14,SKIRT()); const g=y<1; [[Z1-0.16,Z1-0.135,g?[66.4,69.6]:null],[Z0+0.135,Z0+0.16,g?[68.9,70.6]:null]].forEach(([a,b,gp])=>{ if(gp){ box(X0,a,gp[0],b,y,y+0.14,SKIRT()); box(gp[1],a,73,b,y,y+0.14,SKIRT()); } else box(X0,a,73,b,y,y+0.14,SKIRT()); }); });
 [[X0-0.15,Z0,X0+0.15,Z1],[X1-0.15,Z0,X1+0.15,Z1],[X0,Z0-0.15,X1,Z0+0.15],[X0,Z1-0.15,X1,Z1+0.15]].forEach(r=>obst1.push(r));
 // cornisas y molduras blancas
-[0.35,H1+0.1,H2].forEach(y=>{ box(X0-0.15,Z1-0.1,X1+0.15,Z1+0.18,y,y+0.18,M.trim); box(X0-0.15,Z0-0.18,X1+0.15,Z0+0.1,y,y+0.18,M.trim); box(X0-0.18,Z0,X0+0.1,Z1,y,y+0.18,M.trim); box(X1-0.1,Z0,X1+0.18,Z1,y,y+0.18,M.trim); });
+[0.35,H1+0.1,H2-0.14].forEach(y=>{ /* la de arriba, bajo el alero: a ras del tejado parpadeaba */ box(X0-0.15,Z1-0.1,X1+0.15,Z1+0.18,y,y+0.18,M.trim); box(X0-0.15,Z0-0.18,X1+0.15,Z0+0.1,y,y+0.18,M.trim); box(X0-0.18,Z0,X0+0.1,Z1,y,y+0.18,M.trim); box(X1-0.1,Z0,X1+0.18,Z1,y,y+0.18,M.trim); });
 // ventanas de guillotina con luz cálida (por fuera) en las dos plantas
 function win(x,z,y,face){ const w=1.2,h=2.0, g=new THREE.Group(); g.position.set(x,y,z); g.rotation.y=face; grp.add(g); const a=(geo,m,px,py,pz)=>{ const o=new THREE.Mesh(geo,m); o.position.set(px,py,pz); g.add(o); };
   a(B(w+0.3,h+0.35,0.12),M.trim,0,0,0.1); g.updateMatrixWorld(true); VENT.push(g.matrixWorld.clone().multiply(new THREE.Matrix4().makeTranslation(0,0,0.165)));
@@ -305,9 +305,9 @@ function shelf(x0,z0,x1,z1,y0,y1){ box(x0,z0,x1,z1,y0,y1,SHW,true); const L=Math
     LIBG.add(box(bx?x0+t:x0-0.02,bx?z0-0.02:z0+t,bx?x0+t+0.08:x1+0.02,bx?z1+0.02:z0+t+0.08,y,y+hh,cm(col))); }
     // balda que asoma y, encima, libros de cuero de pie (la pila tumbada de canto) con alguna pila tumbada y algún hueco
     const P0=cara+s*0.13; if(bx) box(x0,Math.min(cara,P0+s*0.13),x1,Math.max(cara,P0+s*0.13),y-0.03,y,SHW); else box(Math.min(cara,P0+s*0.13),z0,Math.max(cara,P0+s*0.13),z1,y-0.03,y,SHW);
-    let nU=mw; for(let t=0.06;t<L-0.1;){ const r=rnd(), k=1.15+rnd()*0.35, tn=TINT[rnd()*TINT.length|0]; if(r<0.035){ t+=0.1; continue; }
+    let nU=mw; for(let t=0.06;t<L-0.1;){ const r=rnd(), k=1.15+rnd()*0.35, tn=TINT[rnd()*TINT.length|0], ts=tn.map(v=>Math.min(1,v)*0.55); /* el libro suelto es de cuero claro: con los tintes que aclaran salía rosa */ if(r<0.035){ t+=0.1; continue; }
       const sol=r>=0.035&&r<0.06, w=sol?0.26:r<0.12?0.227*k:0.17*k; if(t+w>nU-0.03){ t=Math.max(t,nU+0.04); nU+=mw; continue; } /* el montante corta la balda en módulos */
-      if(sol){ LIBS.push(bx?[x0+t+w/2,y,P0,Math.PI/2+rnd()*0.4-0.2,1,0,0,tn]:[P0,y,z0+t+w/2,rnd()*0.4-0.2,1,0,0,tn]); t+=w+0.03; continue; }
+      if(sol){ LIBS.push(bx?[x0+t+w/2,y,P0,Math.PI/2+rnd()*0.4-0.2,1,0,0,ts]:[P0,y,z0+t+w/2,rnd()*0.4-0.2,1,0,0,ts]); t+=w+0.03; continue; }
       if(r<0.12){ LIBP.push(bx?[x0+t+w/2,y,P0,rnd()*0.3-0.15,k,0,0,tn]:[P0,y,z0+t+w/2,Math.PI/2+rnd()*0.3-0.15,k,0,0,tn]); t+=w+0.03; continue; }
       LIBP.push(bx?[x0+t+w/2,y+0.114*k,P0,s>0?0:Math.PI,k,Math.PI/2,0,tn]:[P0,y+0.114*k,z0+t+w/2,s>0?Math.PI/2:-Math.PI/2,k,Math.PI/2,0,tn]); t+=w+0.006; } }
   // montantes verticales (módulos de ~1 m), zócalo y cornisa en la cara de la sala
@@ -325,7 +325,7 @@ function shelf(x0,z0,x1,z1,y0,y1){ box(x0,z0,x1,z1,y0,y1,SHW,true); const L=Math
   // mesa de lectura con lámpara y planos, globo terráqueo de un mundo que no es la Tierra
   const MTB=S(0x5a3a24,0,0.42,{map:tx('brown_planks_09_diff',[1,1]),normalMap:tx('brown_planks_09_nor',[1,1],true)}); MTB.userData.uvm=2.8; /* mesa de lectura: madera oscura encerada, no la caja beige */
   box(75.6,43.6,78.4,46.4,1.0,1.06,MTB); box(75.75,43.75,78.25,46.25,0.9,1.0,MTB); [[75.8,43.8],[78.2,43.8],[75.8,46.2],[78.2,46.2]].forEach(([x,z])=>add(C(0.07,0.05,0.65,10),MTB,x,0.68,z)); obst.push([75.4,43.4,78.6,46.6]);
-  add(B(1.2,0.01,0.8),cm(0xd8c8a0),76.6,1.07,45,0,0.3,0); add(B(0.3,0.25,0.22),cm(0x4a2a2a),77.8,1.19,44.2); add(C(0.03,0.08,0.4,8),M.metal,77.6,1.26,45.8); add(new THREE.SphereGeometry(0.15,12,8,0,Math.PI*2,0,Math.PI/2),cm(0x2a6a3a),77.6,1.45,45.8,Math.PI); add(new THREE.SphereGeometry(0.06,8,6),M.warm,77.6,1.38,45.8);
+  add(B(1.2,0.01,0.8),cm(0xd8c8a0),76.6,1.07,45,0,0.3,0); { const E=SENDA_ENSERES(THREE,29); E.en(77.8,1.06,44.2,0.4,()=>E.pila(5)); E.en(77.45,1.06,44.1,-0.5,()=>E.pila(2)); E.montar(grp); } add(C(0.03,0.08,0.4,8),M.metal,77.6,1.26,45.8); add(new THREE.SphereGeometry(0.15,12,8,0,Math.PI*2,0,Math.PI/2),cm(0x2a6a3a),77.6,1.4,45.8); add(new THREE.SphereGeometry(0.06,8,6),M.warm,77.6,1.38,45.8);
   add(C(0.05,0.2,0.9,10),M.wood,76,0.8,39.5); add(new THREE.SphereGeometry(0.42,20,14),cm(0x3a6a7a),76,1.65,39.5,0,0,0.4); add(new THREE.TorusGeometry(0.47,0.025,6,32),M.metal,76,1.65,39.5,0,Math.PI/2,0.4); obst.push([75.5,39,76.5,40]);
   // círculo de runas en el suelo (Totovía te enseñó a sentirlas, cap. 8): brilla apenas
   // las 24 runas básicas de la Senda (las mismas del libro de Luis, cap. 3) alrededor; en el centro, KAEL y VORAN: «portal»
@@ -341,7 +341,7 @@ function shelf(x0,z0,x1,z1,y0,y1){ box(x0,z0,x1,z1,y0,y1,SHW,true); const L=Math
   const ll=new THREE.PointLight(0xffb870,0.4,16,2); ll.position.set(77,H2-1.6,45); grp.add(ll);
   // luz de lectura: flexo sobre la mesa (charco cálido en los planos) y apliques de latón en las columnas de la galería
   { const ce=new THREE.PointLight(0xffb060,0.7,6,2); ce.position.set(63.9,H1+1.55,41.2); ce.userData.clave=true; grp.add(ce); } /* estudio de Totovía: la luz de las velas del candelabro de pie */
-  const fl=new THREE.PointLight(0xffd29a,1.2,6,2); fl.position.set(77.5,1.75,45.4); fl.userData.clave=true; grp.add(fl); add(C(0.11,0.16,0.14,14,true),M.metal,77.55,1.62,45.6); add(new THREE.SphereGeometry(0.05,10,8),new THREE.MeshBasicMaterial({color:0xfff0c8}),77.55,1.56,45.6);
+  const fl=new THREE.PointLight(0xffd29a,1.2,6,2); fl.position.set(77.5,1.75,45.4); fl.userData.clave=true; grp.add(fl); /* la pantalla es la de la lámpara verde de la mesa */
   const glo=new THREE.MeshBasicMaterial({color:0xffc070}); [[74.8,51],[79.2,51],[74.8,37],[79.2,39]].forEach(([x,z])=>{ add(C(0.06,0.09,0.16,10),M.metal,x,H1-0.75,z); add(new THREE.SphereGeometry(0.06,10,8),glo,x,H1-0.62,z); });
   const gl=new THREE.PointLight(0xffb060,0.45,9,2); gl.position.set(77,H1-0.7,44); grp.add(gl); }
 // cocina al fondo, a la americana: encimera corrida con fregadero bajo la ventana, fogones con campana, nevera, y una isla grande
@@ -392,9 +392,12 @@ bed(55.4,35.4,57.2,37.6,0x4a6a5a); box(57.4,35.4,58.0,35.9,UF,UF+0.6,M.wood,true
 { const g=new THREE.Group(); g.position.set(61.2,UF,36.6); g.rotation.y=Math.PI*0.85; grp.add(g); [[B(0.9,0.45,0.8),0,0.22,0],[B(0.9,0.75,0.18),0,0.6,0.35],[B(0.15,0.55,0.8),0.42,0.4,0],[B(0.15,0.55,0.8),-0.42,0.4,0]].forEach(([ge,a,b,c])=>{ const o=new THREE.Mesh(ge,cm(0x6a5a3a)); o.position.set(a,b,c); g.add(o); }); obst1.push([60.6,36,61.8,37.2]); }
 add(C(0.18,0.14,0.22,10),cm(0x6a4a2a),62.4,UF+0.11,35.6); mata(0.3,M.leaf,62.4,UF+0.42,35.6); rug(58.2,37.4,61.8,40.6,0x1e2a1e); lampU(59,39,0xffc890,0.5);
 // estudio de Totovía: vitrinas de curiosidades de otros mundos, escritorio, telescopio en la ventana
-{ box(63.3,35.3,72.7,35.42,UF,UF+2.4,M.wood); box(63.3,35.3,72.7,36.0,UF+2.4,UF+2.5,M.wood); obst1.push([63.3,35.3,72.7,36.0]); for(let x=63.6;x<72.6;x+=1.2){ box(x,35.92,x+1.0,35.96,UF+0.1,UF+2.3,M.glass); box(x-0.08,35.42,x,35.96,UF,UF+2.4,M.wood); [0.5,1.2,1.9].forEach((h,k)=>{ const c=[0x7fe3ff,0xffb648,0xb080ff,0x8aff9a][(x*3+k)%4|0]; add(k%2?new THREE.OctahedronGeometry(0.09):new THREE.IcosahedronGeometry(0.08),new THREE.MeshBasicMaterial({color:c}),x+0.3+(k*0.2),UF+h+0.12,35.55); add(B(0.9,0.03,0.4),M.wood,x+0.5,UF+h,35.55); }); }
-  tableU(66,38.6,68.4,39.8,0.78); add(B(0.6,0.01,0.45),cm(0xd8c8a0),66.8,UF+0.79,39.2,0,0.2,0); add(C(0.03,0.03,0.18,6),cm(0x2a2a2a),67.9,UF+0.87,39.0); add(new THREE.SphereGeometry(0.1,10,8),cm(0x9a7a5a),67.3,UF+0.88,39.5);
-  add(C(0.06,0.09,1.0,8),M.metal,71.8,UF+0.5,40.8); add(C(0.06,0.09,1.1,10),cm(0x8a6a3a),71.8,UF+1.15,41.0,1.1,0,0); obst1.push([71.4,40.4,72.2,41.6]); rug(64,37,72,41.5,0x24122e); lampU(67,39,0xffd0a0,0.6); }
+{ const vid=S(0xdfeef2,0.1,0.06,{transparent:true,opacity:0.035,depthWrite:false}), E=SENDA_ENSERES(THREE,83), N=8, x0=63.38, pv=(72.62-63.38)/N; box(63.3,35.3,72.7,35.42,UF,UF+2.4,M.wood); box(63.3,35.3,72.7,36.0,UF+2.4,UF+2.5,M.wood); box(63.3,35.42,72.7,35.98,UF,UF+0.1,M.wood); obst1.push([63.3,35.3,72.7,36.0]);
+  for(let i=0;i<=N;i++) box(x0+i*pv-0.04,35.42,x0+i*pv+0.04,35.98,UF+0.1,UF+2.4,M.wood); /* ocho vitrinas justas, sin que la última atraviese la pared */
+  for(let i=0;i<N;i++){ const a=x0+i*pv+0.04, w=pv-0.08; box(a,35.93,a+w,35.94,UF+0.1,UF+2.4,vid); E.caja(0.025,0.05,0.02,0xa8823c,a+w-0.05,UF+1.15,35.955,0,0,0,1); [0.5,1.12,1.74].forEach((h,k)=>{ add(B(w,0.025,0.46),M.wood,a+w/2,UF+h,35.67); [0.27,0.73].forEach((u,j)=>E.en(a+w*u,UF+h+0.0125,35.66+(j?0.03:-0.02),(E.r()-0.5)*0.4,()=>E.curiosidad(i*3+k*7+j*4+(i>>1)))); }); if(i%3===1) E.en(a+w*0.35,UF+0.1,35.68,0.2,()=>E.pila(6)); else if(i%3===0) E.en(a+w/2,UF+0.1,35.68,0,()=>E.cajon(0.5,0.26,0.36)); }
+  const ME=S(0x5a3a24,0,0.42,{map:tx('brown_planks_09_diff',[1,1]),normalMap:tx('brown_planks_09_nor',[1,1],true)}); ME.userData.uvm=2.8; box(66,38.6,68.4,39.8,UF+0.73,UF+0.78,ME,true); box(66.1,38.7,68.3,39.7,UF+0.63,UF+0.73,ME); [[66.12,38.72],[68.28,38.72],[66.12,39.68],[68.28,39.68]].forEach(([x,z])=>add(C(0.045,0.03,0.63,10),ME,x,UF+0.315,z));
+  add(B(0.6,0.004,0.45),cm(0xd8c8a0),66.8,UF+0.782,39.2,0,0.2,0); E.en(67.15,UF+0.78,39.55,2.6,()=>E.curiosidad(5)); E.montar(grp);
+  add(C(0.06,0.09,1.0,8),M.metal,71.8,UF+0.5,40.8); add(C(0.06,0.09,1.1,10),cm(0x8a6a3a),71.8,UF+1.15,41.0,1.1,0,0); obst1.push([71.4,40.4,72.2,41.6]); rug(64,37,72,41.5,0x24141a); lampU(67,39,0xffd0a0,0.6); }
 // habitación de Miguel: cama, baúl, mesa con planos de Oasis (cap. 69, Juanda trazando rutas)
 bed(55.4,44.4,57.2,46.6,0x2a3a5a); box(55.4,46.8,56.4,47.4,UF,UF+0.5,cm(0x5a3a24),true); tableU(60.6,46.6,62.6,48.1,0.78); add(B(1.6,0.01,1.1),cm(0x9fb8c8),61.6,UF+0.79,47.35); rug(57.6,45,60.4,47.8,0x221414); lampU(59,46.2,0xffd0a0,0);
 // habitación de Isthar: cama, macetas (encuentra paz entre las plantas, cap. 7) y su mesa de dibujo
@@ -773,7 +776,7 @@ addEventListener('load',()=>{ if(!window.SENDA_PROPS) return; const P=(n,x,y,z,r
     ['lampara_arana',59,3.1,47.5,0],['candelabro',55.85,1.53,45.9,Math.PI/2],['candelabro',55.85,1.53,49.1,Math.PI/2],['jarron_alto',55.8,1.53,47.5,0],['aparador',59.25,0.35,52.7,Math.PI,1],['jarron',59.25,1.25,52.6,0],
     ['libreria',62.68,0.35,43.4,-Math.PI/2,1],['jarron',55.75,0.35,52.35,0,1],['mesilla',56.9,0.35,45.95,0,1],['vela',56.9,1.1,45.95,0],
     // biblioteca: atril, pila de libros y candelabro en la mesa de lectura
-    ['atril',74.35,0.35,42.0,Math.PI/2,1],['libros_pila',78.0,1.06,46.0,0.3],['candelabro',76.2,1.06,44.0,0],['libro_cuero_abierto',75.95,1.06,45.3,-0.25],['libro_cuero',77.55,1.06,45.8,0.6],['libro_cuero',77.57,1.115,45.78,0.2],
+    ['atril',74.35,0.35,42.0,Math.PI/2,1],['libros_pila',78.0,1.06,46.0,0.3],['candelabro',76.2,1.06,44.0,0],['libro_cuero_abierto',75.95,1.06,45.3,-0.25],['libro_cuero',78.05,1.06,45.2,0.6],['libro_cuero',78.07,1.115,45.18,0.2],
     ['libro_cuero_abierto',67.55,5.03,39.0,0.4],
     // cocina: la olla en el fogón, un barril y un cubo
     ['olla',65.0,1.3,35.62,0],['barril',72.35,0.35,41.3,0,1],['cubo',56.35,0.35,41.6,0.4,1],
@@ -892,7 +895,7 @@ const CAP5=(()=>{ const G=new THREE.Group(); scene.add(G); const dk=cm(0x2a2218)
     const fr=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.04,0.07,10),new THREE.MeshStandardMaterial({color:0xb8d8e0,transparent:true,opacity:0.6})); fr.position.set(X+0.38,Y+0.83,Z-0.2); MESA.add(fr);
     const sil=new THREE.Mesh(new THREE.BoxGeometry(0.46,0.45,0.46),w); sil.position.set(X,Y+0.30,Z+0.78); MESA.add(sil);
     addEventListener('load',()=>{ if(!window.SENDA_PROPS) return; const pon=(n,dx,y,dz,ry)=>SENDA_PROPS.poner('finca',n,X+dx,y,Z+dz,ry,{par:MESA}); /* silla y libros del catálogo */
-      pon('silla',0,Y+0.08,0.84,0).then(c=>{ if(c) sil.visible=false; }); pon('libros_pila',-0.5,Y+0.79,-0.15,0.2).then(c=>{ if(c) BL.forEach(b=>b.visible=false); }); }); }
+      pon('silla',0,Y+0.08,0.84,Math.PI).then(c=>{ if(c) sil.visible=false; }); pon('libros_pila',-0.5,Y+0.79,-0.15,0.2).then(c=>{ if(c) BL.forEach(b=>b.visible=false); }); }); }
   const LUZM=new THREE.PointLight(0xffc878,0,6,2); LUZM.position.set(77.4,1.75,45.6); scene.add(LUZM); const LUZT=new THREE.PointLight(0x7fe3ff,0,2.2,2); LUZT.position.set(77,1.3,46.1); scene.add(LUZT);
   const BOTIN=new THREE.Group(); C7.add(BOTIN); { const me=new THREE.MeshStandardMaterial({color:0x4a5058,metalness:0.7,roughness:0.4}), led=new THREE.MeshBasicMaterial({color:0x3aff9a}); /* el botín del búnker: módulos de comunicaciones y fuentes de energía compactas */
     [[106.4,59.5,0.3,0.18,0.22],[106.9,59.6,0.22,0.14,0.22],[107.5,59.45,0.28,0.2,0.2],[107.9,59.7,0.18,0.12,0.18]].forEach(([x,z,a,b,c],i)=>{ const q=new THREE.Mesh(new THREE.BoxGeometry(a,b,c),me); q.position.set(x,1.0+b/2,z); q.rotation.y=i*0.4; BOTIN.add(q); const l=new THREE.Mesh(new THREE.BoxGeometry(0.03,0.03,0.01),led); l.position.set(x,1.0+b*0.7,z+c/2+0.006); BOTIN.add(l); }); }
@@ -905,7 +908,8 @@ const CAP5=(()=>{ const G=new THREE.Group(); scene.add(G); const dk=cm(0x2a2218)
     [[-2.6,0],[2.6,0]].forEach(([dx])=>{ const w=new THREE.Mesh(new THREE.BoxGeometry(3,0.16,2.2),ca); w.position.set(dx,0,0.6); NAVE7.add(w); const m=new THREE.Mesh(new THREE.CylinderGeometry(0.55,0.65,0.4,12),new THREE.MeshBasicMaterial({color:0x8ad0ff})); m.position.set(dx*1.25,-0.25,0.6); NAVE7.add(m); }); } NAVE7.visible=false; scene.add(NAVE7);
   const BOLSA=c7(new THREE.BoxGeometry(0.5,0.32,0.3),cm(0x6a4a2a),74.3,0.16,33.1,0,0.4,0);
   const LUIS7=new THREE.Group(); scene.add(LUIS7); LUIS7.visible=false; const LUIS7P=robogato(0,0,0,0,LUIS7), LUIS7G=new THREE.Group(); LUIS7.add(LUIS7G); /* Luis de pie (cap. 7): el robogato animado (idle/walk); la figura de piezas solo si el GLB no carga */ addEventListener('load',()=>{ if(window.SENDA_MODELO) SENDA_MODELO.poner('modelos/robogato.glb',[LUIS7G],{altura:1.15,anim:'idle'}).then(ok=>{ if(ok) LUIS7P.visible=false; }); });
-  const XX={dia:null}; function noche7(on){ if(XX.libre) nocheLibre(false); /* la hora la manda el capítulo */ window.__momento=on?'noche':null; if(on){ if(XX.dia===null) XX.dia={h:hemi.intensity,s:sun.intensity,bg:scene.background&&scene.background.isColor?scene.background.clone():null,f:scene.fog.color.clone(),d:scene.fog.density}; window.__luz={h:0.07,s:0.03}; if(XX.dia.bg) scene.background=new THREE.Color(0x070a12); scene.fog.color.set(0x070a12); LUZM.intensity=1.6; }
+  const entorno=k=>scene.traverse(o=>{ if(o.material) (Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{ if(m.envMapIntensity===undefined) return; if(k===1){ if(m.userData.env0!==undefined){ m.envMapIntensity=m.userData.env0; delete m.userData.env0; } } else { if(m.userData.env0===undefined) m.userData.env0=m.envMapIntensity; m.envMapIntensity=m.userData.env0*k; } }); }), relleno=k=>window.SENDA_RELLENO&&SENDA_RELLENO(k);
+  const XX={dia:null}; function noche7(on,interior){ if(interior||XX.int){ entorno(on&&interior?0.14:1); relleno(on&&interior?0.12:1); XX.int=!!(on&&interior); } /* de noche y bajo techo solo alumbra la lámpara */ if(XX.libre) nocheLibre(false); /* la hora la manda el capítulo */ window.__momento=on?'noche':null; if(on){ if(XX.dia===null) XX.dia={h:hemi.intensity,s:sun.intensity,bg:scene.background&&scene.background.isColor?scene.background.clone():null,f:scene.fog.color.clone(),d:scene.fog.density}; window.__luz={h:0.07,s:0.03}; if(XX.dia.bg) scene.background=new THREE.Color(0x070a12); scene.fog.color.set(0x070a12); LUZM.intensity=1.6; }
     else if(XX.dia){ window.__luz=null; if(XX.dia.bg) scene.background=SKY; scene.fog.color.copy(XX.dia.f); scene.fog.density=XX.dia.d; XX.dia=null; LUZM.intensity=0; } }
   /* noche en exploración libre: la luna mayor alumbra el claro y las lámparas la casa. Si empieza un capítulo se retira y vuelve al salir */
   const bn=document.getElementById('bnoche'); let NOCHE=false; const luz0=sun.color.clone();
@@ -989,7 +993,7 @@ const CAP5=(()=>{ const G=new THREE.Group(); scene.add(G); const dk=cm(0x2a2218)
     window.SENDA_ESCENA=Object.assign({},E0,{
       otraPagina(tr){ if(/^cap07_/.test(tr.id)) return PAG[(tr.lugar&&tr.lugar.recorrido)||'finca']||null; return E0.otraPagina(tr); },
       preparar(tr,cap,o){ E0.preparar(tr,cap,o); let p=PRE[tr.id]; if(p&&o&&o.comoPelicula&&p.peli) p=p.peli; p7=p&&p.c7?p:null; const q=p7||{};
-        C7.visible=!!p7; PERG.visible=!!q.perg; MESA.visible=!!(q.mesa||q.tron); BOTIN.visible=!!q.botin; AERO.visible=!!q.aero; BOLSA.visible=!!q.nave7; NAVE7.visible=false; noche7(!!q.noche); LUZT.intensity=q.mesa||q.tron?0.6:0;
+        C7.visible=!!p7; PERG.visible=!!q.perg; MESA.visible=!!(q.mesa||q.tron); BOTIN.visible=!!q.botin; AERO.visible=!!q.aero; BOLSA.visible=!!q.nave7; NAVE7.visible=false; noche7(!!q.noche,!!q.mesa); LUZT.intensity=q.mesa||q.tron?0.6:0;
         LUIS7.visible=!!q.luis; if(typeof LUISP!=='undefined'&&LUISP) LUISP.visible=!q.luis; if(q.luis&&window.SENDA_MODELO){ const d=LUIS7G.userData.modelo; if(d){ d.actual=null; SENDA_MODELO.anim(LUIS7G,q.luisAnda?'walk':'idle'); } } if(q.luis){ LUIS7.position.set(q.luis[0],0,q.luis[1]); LUIS7.rotation.y=q.luis[2]; }
         if(q.nave7){ NAVE7.visible=true; NAVE7.position.set(75,30,24); NAVE7.rotation.y=0.3; } },
       tick(dt,t,tr){ E0.tick(dt,t,tr); dobles(); const q=p7; if(!q) return; const D=tr.duracionS||30;
@@ -1032,9 +1036,9 @@ const CAP5=(()=>{ const G=new THREE.Group(); scene.add(G); const dk=cm(0x2a2218)
       if(d>18){ FUN.style.transition='none'; FUN.style.opacity='1'; requestAnimationFrame(()=>{ FUN.style.transition='opacity .9s ease'; FUN.style.opacity='0'; }); window.__entrega=null; return; }
       const E={t:0,d:1.4,paso(dt){ E.t+=dt; const k=Math.min(1,E.t/E.d), e=k*k*(3-2*k); const pj=cam.position.clone(), qj=cam.quaternion.clone(); cam.position.lerpVectors(p0,pj,e); cam.quaternion.copy(q0).slerp(qj,e); if(k>=1) window.__entrega=null; }}; window.__entrega=E; }
     window.SENDA_ESCENA=Object.assign({},E0,{
-      preparar(tr,cap,o){ const eraPeli=ultimaPeli; E0.preparar(tr,cap,o); const jugable=tr.tipo==='jugable'&&!(o&&o.comoPelicula); ultimaPeli=!jugable;
+      preparar(tr,cap,o){ const eraPeli=ultimaPeli; if(M5){ luzAtardecer(false); M5=null; } /* antes de preparar: después borraba la noche del cap. 7 */ E0.preparar(tr,cap,o); const jugable=tr.tipo==='jugable'&&!(o&&o.comoPelicula); ultimaPeli=!jugable;
         if(jugable&&eraPeli) entregar();
-        callarSil(); M5=tr.id==='cap05_el_meteoro'?{}:null; luzAtardecer(!!M5); MESAP.visible=!!M5; MOCH.parent!==MESAP&&MESAP.add(MOCH); MOCH.position.set(-0.18,0.98,0); MOCH.rotation.set(0,0,0); MESAP.userData.bk.visible=true; MESAP.userData.cr.forEach(c=>c.visible=true);
+        callarSil(); M5=tr.id==='cap05_el_meteoro'?{}:null; if(M5) luzAtardecer(true); MESAP.visible=!!M5; MOCH.parent!==MESAP&&MESAP.add(MOCH); MOCH.position.set(-0.18,0.98,0); MOCH.rotation.set(0,0,0); MESAP.userData.bk.visible=true; MESAP.userData.cr.forEach(c=>c.visible=true);
         humo.forEach(h=>{ h.visible=true; h.material.color.setHex(0x8a8a86); }); humoFog(!!M5); FLASH.intensity=0; DOMO.visible=false; LUZMET.intensity=0; HALO.visible=false; met.scale.setScalar(1); },
       tick(dt,t,tr){ E0.tick(dt,t,tr); const m=M5; if(!m) return; const L2=(a,b,k)=>a+(b-a)*k;
         if(t>=T_SIL&&!m.sil){ m.sil=1; silbido(); }
@@ -1091,7 +1095,7 @@ const CAP5=(()=>{ const G=new THREE.Group(); scene.add(G); const dk=cm(0x2a2218)
       const gy=(x,z)=>groundY(x,z);
       // el Teseo, medio oculto bajo ramas y hojas, al borde del bosque
       /* de noche, junto al fuego, el reflejo del cielo de día no puede alumbrar: se atenúa y al salir vuelve a su valor */
-      const entorno=k=>scene.traverse(o=>{ if(o.material) (Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{ if(m.envMapIntensity===undefined) return; if(k===1){ if(m.userData.env0!==undefined){ m.envMapIntensity=m.userData.env0; delete m.userData.env0; } } else { if(m.userData.env0===undefined) m.userData.env0=m.envMapIntensity; m.envMapIntensity=m.userData.env0*k; } }); }), relleno=k=>window.SENDA_RELLENO&&SENDA_RELLENO(k);
+      /* entorno y relleno: definidos junto a noche7 */
       const TES=SENDA_ESCENA_CAP.teseo(); (TES.userData.toberas||[]).forEach(o=>o.material.color.setHex(0x04060a)); /* posado: motores parados */ TES.position.set(68.6,gy(68.6,14.2),14.2); TES.rotation.y=0.25; G.add(TES);
       const RAMA=[]; { const ML=(c,ro)=>{ const m=MS(c,0,ro); m.color.convertSRGBToLinear(); return m; }, hoja=ML(0x2f4a22,0.95), hoja2=ML(0x3d5a2a,0.95), palo=ML(0x5a4230,0.9);
         for(let i=0;i<16;i++){ const a=i/16*Math.PI*2, r=1.2+Math.random()*2.4, x=68.6+Math.cos(a)*r*1.6, z=14.2+Math.sin(a)*r*0.8; const c=pon(new THREE.IcosahedronGeometry(0.7+Math.random()*0.5,0),i%2?hoja:hoja2,x,gy(68.6,14.2)+2.6+Math.random()*0.5,z); c.scale.set(1.6,0.5,1.1); RAMA.push(c); }
