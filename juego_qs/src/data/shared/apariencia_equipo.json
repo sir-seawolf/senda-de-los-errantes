@@ -4,21 +4,31 @@
   "piezas": {
     "casco": "Casco con visor", "peto": "Peto", "espaldar": "Espaldar", "hombreras": "Hombreras", "brazales": "Brazales",
     "guantes": "Guantes", "rodilleras": "Rodilleras", "botas": "Botas", "chaleco": "Chaleco", "cinturon": "Cinturón con bolsas",
-    "funda": "Funda", "mochila_pequena": "Mochila pequeña", "mochila_mediana": "Mochila mediana", "mochila_grande": "Mochila de acampada"
+    "funda": "Funda", "mochila_pequena": "Mochila pequeña", "mochila_mediana": "Mochila mediana", "mochila_grande": "Mochila de acampada",
+    "casco_tactico": "Casco de campaña", "mascara": "Máscara lisa", "casco_craneal": "Casco craneal", "portaplacas": "Portaplacas", "gorguera": "Gorguera",
+    "placas_brazo": "Placas de brazo", "musleras": "Musleras", "grebas": "Grebas", "brazalete": "Brazalete",
+    "casquete": "Casquete", "cuello_alto": "Cuello alto", "plaston": "Plastón", "charreteras": "Charreteras", "levita": "Levita", "perneras": "Pantalón de campaña", "mangas": "Mangas de campaña"
   },
   "skins": {
     "_nota": "Paletas por corporación (CAP10, «Estética»). Tiñen los materiales de las piezas, no el cuerpo. Serpent y Workhouse no tienen colores propios; Primus va por Orden y, sin Orden elegida, lleva el gris de los federales.",
-    "ninguna":     { "nombre": "Sin corporación", "blindaje": "#4b524c", "mecanica": "#1b1d1f", "correaje": "#3a3127", "visor": "#2ad0ff" },
-    "chafry":      { "nombre": "Chafry",      "blindaje": "#1f4d2e", "mecanica": "#e8ebe6", "correaje": "#2a3b2e", "visor": "#9cffc4" },
-    "tecnostealer":{ "nombre": "TecnoStealer","blindaje": "#141518", "mecanica": "#b8bcc4", "correaje": "#1d1f24", "visor": "#d8e4ff" },
-    "serpent":     { "nombre": "Serpent",     "blindaje": "#3d3a36", "mecanica": "#26231f", "correaje": "#4a4138", "visor": "#ffb36b" },
-    "primus":      { "nombre": "Primus",      "blindaje": "#5a6068", "mecanica": "#23262b", "correaje": "#33363b", "visor": "#ff4a2a" },
-    "mort":        { "nombre": "Mort",        "blindaje": "#2b2c30", "mecanica": "#d6237a", "correaje": "#1f2023", "visor": "#ff3fa4" },
-    "workhouse":   { "nombre": "Workhouse",   "blindaje": "#6b6450", "mecanica": "#2f2d27", "correaje": "#5a4a33", "visor": "#ffd27a" }
+    "ninguna":     { "nombre": "Sin corporación", "blindaje": "#4b524c", "mecanica": "#1b1d1f", "correaje": "#3a3127", "visor": "#2ad0ff", "acento": "#1b1d1f", "tela": "#3a3b3f" },
+    "chafry":      { "nombre": "Chafry",      "blindaje": "#1f4d2e", "mecanica": "#e8ebe6", "correaje": "#2a3b2e", "visor": "#9cffc4", "acento": "#a48a4e", "tela": "#10301f" },
+    "tecnostealer":{ "nombre": "TecnoStealer","blindaje": "#141518", "mecanica": "#b8bcc4", "correaje": "#1d1f24", "visor": "#d8e4ff", "acento": "#b8bcc4", "tela": "#3a3b3f" },
+    "serpent":     { "nombre": "Serpent",     "blindaje": "#3d3a36", "mecanica": "#26231f", "correaje": "#4a4138", "visor": "#ffb36b", "acento": "#26231f", "tela": "#3a3b3f" },
+    "primus":      { "nombre": "Primus",      "blindaje": "#5a6068", "mecanica": "#23262b", "correaje": "#33363b", "visor": "#ff4a2a", "acento": "#23262b", "tela": "#3a3b3f" },
+    "mort":        { "nombre": "Mort",        "blindaje": "#2b2c30", "mecanica": "#1a1b1e", "correaje": "#1f2023", "visor": "#ff3fa4", "acento": "#c8207e", "tela": "#34353a" },
+    "workhouse":   { "nombre": "Workhouse",   "blindaje": "#6b6450", "mecanica": "#2f2d27", "correaje": "#5a4a33", "visor": "#ffd27a", "acento": "#2f2d27", "tela": "#3a3b3f" }
   },
   "pieles": {
     "skins/civil.jpg": "Civil", "skins/soldado.jpg": "Uniforme", "skins/tripulante_teseo.jpg": "Tripulante", "skins/mecanico_contenedores.jpg": "Mono de trabajo",
-    "skins/ejecutor_mort.jpg": "Ejecutor de Mort", "skins/kova.jpg": "Kova", "skins/bishop.jpg": "Bishop", "skins/salim.jpg": "Salim", "skins/reyes.jpg": "Reyes", "skins/drago.jpg": "Drago"
+    "skins/ejecutor_mort.jpg": "Uniforme oscuro, cara cubierta", "skins/seguridad_chafry.jpg": "Seguridad de Chafry", "skins/kova.jpg": "Kova", "skins/bishop.jpg": "Bishop", "skins/salim.jpg": "Salim", "skins/reyes.jpg": "Reyes", "skins/drago.jpg": "Drago"
+  },
+  "uniformes": {
+    "_nota": "TALLER-02. Conjuntos completos para PNJ con las mismas piezas que viste un jugador. Solo aspecto: el blindaje sale de la ficha. «mort_encubierto» no lleva color, emblema ni nombre (LORE, operaciones encubiertas); «mort» solo se usa con identidad_mort_revelada. Sin emblemas: no hay dibujo oficial.",
+    "mort_encubierto": { "cuerpo": "cuerpo_hombre", "skin": "skins/ejecutor_mort.jpg", "piezas": ["casco_tactico", "mascara", "gorguera", "portaplacas", "placas_brazo", "mangas", "perneras", "guantes", "cinturon", "funda", "rodilleras", "botas"],
+      "colores": { "tela": "#34353a", "blindaje": "#3a3c41", "mecanica": "#1c1d20", "correaje": "#29292c", "visor": "#5fa9bd", "acento": "#29292c" } },
+    "mort": { "cuerpo": "cuerpo_hombre", "skin": "skins/ejecutor_mort.jpg", "piezas": ["casco_craneal", "gorguera", "portaplacas", "placas_brazo", "brazalete", "mangas", "brazales", "perneras", "guantes", "cinturon", "funda", "musleras", "rodilleras", "grebas", "botas"], "paleta": "mort", "colores": { "visor": "#0d0509", "tela": "#34353a", "blindaje": "#46474d", "acento": "#7d1f52" }, "revelarConFlag": "identidad_mort_revelada" },
+    "chafry_seguridad": { "cuerpo": "cuerpo_hombre", "skin": "skins/seguridad_chafry.jpg", "piezas": ["casquete", "cuello_alto", "levita", "plaston", "charreteras", "mangas", "perneras", "guantes", "botas"], "paleta": "chafry", "colores": { "tela": "#10301f", "mecanica": "#c9cac0", "correaje": "#18231c", "acento": "#7f6c40" }, "tonos": { "perneras": "#1b2620", "botas": "#141614" } }
   },
   "personajes": {
     "_nota": "Cuerpo y skin de partida de los pregenerados (la ficha no lo dice: se toma del género gramatical de su texto). Se cambia aquí o en la pantalla de equipo, sin tocar sus reglas.",

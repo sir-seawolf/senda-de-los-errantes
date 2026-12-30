@@ -157,7 +157,7 @@ function crearEstudio({ THREE, CameraControls, ap, biblioteca }) {
       if (Math.abs((fig.escala ?? 1) - escalaActual) > 1e-3) { escalaActual = fig.escala ?? 1; encuadre(modo, true); }
       f.piezas?.ver(v.piezas); f.piezas?.tintar(v.colores);
       // peinado: el de serie va en la skin; los demás, piezas. Con casco no se ve pelo (sí la barba).
-      const casco = v.piezas.includes("casco"), peinado = v.peinado ?? "de_serie";
+      const casco = v.piezas.some(p => p.startsWith("casco")), peinado = v.peinado ?? "de_serie";
       f.peloBase.forEach(m => { m.visible = peinado === "de_serie" && !casco; });
       f.peinados?.ver([...(!casco && f.peinados.grupos.has(peinado) ? [peinado] : []), ...(v.barba ? ["barba"] : [])]);
       f.peinados?.tintar({ pelo: v.tonos?.pelo ?? PELO_POR_DEFECTO });

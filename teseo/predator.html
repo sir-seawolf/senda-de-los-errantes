@@ -144,12 +144,12 @@ const META={};
 // ===== figuras =====
 const FIG=new Map(); // id de jugador → {g,pj}
 function figura(cuerpo,skin,alt){ const g=new THREE.Group(); const caps=new THREE.Mesh(new THREE.CylinderGeometry(0.26,0.26,1.5,10),S_(0x6a6a70,0.2,0.8)); caps.position.y=0.75; g.add(caps); dyn.add(g);
-  const cargar=()=>{ if(!window.SENDA_MODELO) return; SENDA_MODELO.poner('modelos/'+cuerpo+'.glb',[g],{altura:alt||1.78,skin:'modelos/skins/'+skin,anim:'idle',ms:20000}).then(ok=>{ if(ok&&SENDA_MODELO.biblioteca) SENDA_MODELO.biblioteca('modelos/anim_teseo.glb'); g.userData.listo=!!ok; if(ok&&g.userData.arma&&window.SENDA_PROPS) SENDA_PROPS.enMano(g,g.userData.arma); if(ok&&g.userData.pose) g.userData.pose(); if(ok&&g.userData.an){ const a=g.userData.an; g.userData.an=null; anim(g,a); g.userData.an=a; } }); };
+  const cargar=()=>{ if(!window.SENDA_MODELO) return; SENDA_MODELO.poner('modelos/'+cuerpo+'.glb',[g],{altura:alt||1.78,skin:'modelos/skins/'+skin,anim:'idle',ms:20000}).then(ok=>{ if(ok&&SENDA_MODELO.biblioteca) SENDA_MODELO.biblioteca('modelos/anim_teseo.glb'); g.userData.listo=!!ok; if(ok&&g.userData.viste&&window.SENDA_ATUENDO) SENDA_ATUENDO(g,g.userData.viste).catch(e=>console.info('Atuendo:',e.message)); if(ok&&g.userData.arma&&window.SENDA_PROPS) SENDA_PROPS.enMano(g,g.userData.arma); if(ok&&g.userData.pose) g.userData.pose(); if(ok&&g.userData.an){ const a=g.userData.an; g.userData.an=null; anim(g,a); g.userData.an=a; } }); };
   if(document.readyState==='complete') cargar(); else addEventListener('load',cargar); /* modelos.js se carga después de este guion */
   return g; }
 const anim=(g,n,o)=>{ if(g&&g.userData.modelo&&window.SENDA_MODELO) SENDA_MODELO.anim(g,n,o); };
 const ENE=[]; // ejecutores corporativos (diseño propio)
-function ejecutor(i){ if(ENE[i]) return ENE[i]; const g=figura('cuerpo_hombre','ejecutor_mort.jpg',1.86); g.userData.arma='rifle'; g.visible=false; g.name='ejecutor_'+i; ENE[i]=g; return g; }
+function ejecutor(i){ if(ENE[i]) return ENE[i]; const g=figura('cuerpo_hombre','ejecutor_mort.jpg',1.86); g.userData.arma='rifle'; g.userData.viste='mort_encubierto'; g.visible=false; g.name='ejecutor_'+i; ENE[i]=g; return g; }
 for(let i=0;i<6;i++) ejecutor(i);
 const MUERTO=figura('cuerpo_hombre','civil.jpg',1.76); MUERTO.position.set(-2.05,0.42,2.7); MUERTO.rotation.y=1.9; MUERTO.userData.pose=()=>anim(MUERTO,'Death01',{congelar:-0.02});
 // ===== estado de la partida (lo lleva el anfitrión) =====
@@ -496,7 +496,7 @@ window.__C={ get s(){ return {px,pz,yaw,fase:FASE,zona:ZONA,lock:LOCK,flags:S.fl
 </script>
 <script src="viaje.js"></script>
 <script src="sfx.js"></script>
-<script src="modelos.js"></script>
+<script src="modelos.js"></script><script src="atuendo.js"></script>
 <script src="fachadas.js"></script>
 <script src="props.js"></script>
 <script src="estetica.js"></script>

@@ -1041,8 +1041,8 @@
     },
     {
       "path": "src/ui/personaje/visor3d.js",
-      "bytes": 18735,
-      "sha256": "af9e16e007a7890444359da1381056b49c108515eb7f2effa23a65a81254aa2d"
+      "bytes": 18750,
+      "sha256": "b817a030e6e96826789c579061822440470eefa43b58d917d94a618b26053956"
     },
     {
       "path": "src/ui/personaje/visorPersonaje.js",
