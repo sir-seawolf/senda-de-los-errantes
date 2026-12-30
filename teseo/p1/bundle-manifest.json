@@ -511,8 +511,8 @@
     },
     {
       "path": "modules/predator_n52/encounters/tactical/predatorTacticalEncounter.js",
-      "bytes": 19632,
-      "sha256": "7d9665c37c72de802eceec1e4d1312c06f1a3e66e2d9237d2d2b3c03624de3db"
+      "bytes": 19875,
+      "sha256": "11507af0e6bbfb5f943ab6111f13c25c9abfe5184120f4c6159bd7ea0cd22794"
     },
     {
       "path": "modules/predator_n52/enemies/enemies.json",
@@ -526,8 +526,8 @@
     },
     {
       "path": "modules/predator_n52/module.json",
-      "bytes": 5411,
-      "sha256": "0faf772b48d863b7827d70964521bd19f94182c92ba139988c32f6ee2989a9ed"
+      "bytes": 7333,
+      "sha256": "60247311d364df197675bdf70743852224b3e55936f5300124716bcfc87e4802"
     },
     {
       "path": "modules/predator_n52/p1_reloj.js",
@@ -691,8 +691,8 @@
     },
     {
       "path": "src/data/adapters/characterImport.js",
-      "bytes": 14251,
-      "sha256": "af27a2edd776500c14c3f02e95c37842c9af6bd2d07ba891ea61e34a60146711"
+      "bytes": 14582,
+      "sha256": "5ba76c05e724e0061f527fdcf6abc35a38fb31578607c3f29eb544aab32bc62e"
     },
     {
       "path": "src/data/apariencia.js",
@@ -725,6 +725,11 @@
       "sha256": "f3c80419d7e60ce10c5d61a98443e8500514d4933e6e317955fdbc01665943a2"
     },
     {
+      "path": "src/data/grupo.js",
+      "bytes": 8464,
+      "sha256": "8f6486e1883a9071959bef04ac27bce400df46fdd5cd0754c0591cf29dd431a9"
+    },
+    {
       "path": "src/engine/audioManager.js",
       "bytes": 14278,
       "sha256": "35ac02192723bcec447c3b080a85ba33b371b39317cf6c70b3a94064205be409"
@@ -746,8 +751,8 @@
     },
     {
       "path": "src/engine/renderers/combat.js",
-      "bytes": 73680,
-      "sha256": "f8d6f9343f51ddfa1812247e0475ceac01763f9c9e6f9ee6edbdad724c8d61bb"
+      "bytes": 73713,
+      "sha256": "1b44210907c92e8a416e50561590e56f32bac44d57a41a52fdf42bdf7f910e3d"
     },
     {
       "path": "src/engine/renderers/dialogue.js",
@@ -766,8 +771,8 @@
     },
     {
       "path": "src/engine/sceneEngine.js",
-      "bytes": 20819,
-      "sha256": "a808b900cbcf4088c6fdfbd3ee5b345715dee724a8f73f20e3eaa7776f4ae428"
+      "bytes": 21167,
+      "sha256": "013de6ffdbd780f5ca60d962da9246635c9b2bc566dc971cd77eeb977bf21984"
     },
     {
       "path": "src/engine/sceneRuntime.js",
@@ -776,13 +781,13 @@
     },
     {
       "path": "src/gameState.js",
-      "bytes": 47824,
-      "sha256": "631a56c26a91e415a1131628242fbe68d44c10a56481caa2d210045cdf627011"
+      "bytes": 54991,
+      "sha256": "65a637e7fec2750145a2f02d1d3aae5d924a6e8d3926aa20283cb02833ff253e"
     },
     {
       "path": "src/inicio.js",
-      "bytes": 18341,
-      "sha256": "4c43ac4b4ee9c8d6b17295fad2d998732bc86c91f2d95dd8fdece255efd6454d"
+      "bytes": 19901,
+      "sha256": "5e1df6b0b7c1f4dac923c56684237ff120b9570562c9712ed367a75a40b924f5"
     },
     {
       "path": "src/renderer/aspectoFigura.js",
@@ -876,8 +881,8 @@
     },
     {
       "path": "src/tactical/bridge/playerCharacterAdapter.js",
-      "bytes": 7669,
-      "sha256": "0c301b476b47a3dfc34803b0777b5aa636875600c988fe695d1d192b50f9ba09"
+      "bytes": 9514,
+      "sha256": "4f8c2cf84254631043e7280350a7be2a5fa173c3c41d3a77d540becb6864cb01"
     },
     {
       "path": "src/tactical/bridge/qsDataAdapter.js",
@@ -996,23 +1001,28 @@
     },
     {
       "path": "src/tactical/tacticalPhaserRenderer.js",
-      "bytes": 25617,
-      "sha256": "d9897525f9899e6854b82e614a225f2e00deb2086c9626e34207ff6bf037e554"
+      "bytes": 26254,
+      "sha256": "9e33ced7d8d28527d6f3c51a880da7480e09dbd7f858fc4fc966b4dde3ff2aec"
+    },
+    {
+      "path": "src/ui/ayudaReglas.js",
+      "bytes": 2199,
+      "sha256": "ccf0c45a2e2a70d7402c529a9ab725a070dcc61df99e9ea34880f09146208960"
     },
     {
       "path": "src/ui/delegation.js",
-      "bytes": 1997,
-      "sha256": "aadeba555fd6a698137d2c528ec56c9622de49c00c73ceaa1337e6fff1f68e89"
+      "bytes": 2236,
+      "sha256": "764fb5376d2448c96aef5337bb20ceef3902ddb8d9c6e9807b412655efb10e02"
     },
     {
       "path": "src/ui/helpSelector.js",
-      "bytes": 2201,
-      "sha256": "f44d3ade3fb507ba0c30323eadc012cade812c058c2a2ffc0c0caf2546e8d645"
+      "bytes": 2285,
+      "sha256": "3e3a90d17bd931207ee6c865433ec45d041a618a80e8b9eb26e0a1b4a79ea145"
     },
     {
       "path": "src/ui/inventoryManager.js",
-      "bytes": 17155,
-      "sha256": "6d0057f97de0deb206e491a7bcd3d2b260cc6dbdc642432590952ee404ca4b5a"
+      "bytes": 17171,
+      "sha256": "8c9533eb38ea68a799af52f62481fc15eeba94a1234939bddb8e6da3f3f1dbff"
     },
     {
       "path": "src/ui/personaje/figuraCache.js",
@@ -1030,14 +1040,19 @@
       "sha256": "15be39b11f06ad6915efbd3a1ec893135d0d310c66fcc9da24f2766e6208ac8e"
     },
     {
+      "path": "src/ui/prepararPartida.js",
+      "bytes": 10113,
+      "sha256": "8afc6ae777824ddf58319e346c8739db1c61803373e8410ef90a6c29c62a0e54"
+    },
+    {
       "path": "src/ui/registroCaidos.js",
-      "bytes": 7457,
-      "sha256": "d53d9db0af6c4faf337e0069c2186b7c8c9c4bfc91030a7a57deb68e56327882"
+      "bytes": 7465,
+      "sha256": "79bc25af91c614d752ea85e42ccb5b453e7c139fa8593d15b7d20b9e19cc1471"
     },
     {
       "path": "src/ui/rollDisplay.js",
-      "bytes": 10369,
-      "sha256": "23f0922fdfbd8b744d4ffd7aa7586afe331fceebead85be154d6243c41821dd3"
+      "bytes": 10517,
+      "sha256": "57b70f05baa030ced754a0fd894832325a2d8f4d274354bc38084d046bb02af1"
     },
     {
       "path": "src/ui/style.css",

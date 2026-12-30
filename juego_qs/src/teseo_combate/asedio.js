@@ -11,6 +11,7 @@
 (function(){
   const H0=location.hash; if(H0!=='#asedio'&&H0!=='#asedio-accion') return; const T=window.SENDA&&window.SENDA.torre; if(!T) return;
   const TURNOS=H0==='#asedio'&&!!(window.SENDA_COMBATE&&window.SENDA_REGLAS); // combate por actuaciones
+  const QS=new URLSearchParams(location.search), COBX=TURNOS&&QS.get('coberturas')==='1'; // ?coberturas=1: prueba experimental de coberturas que se rompen (coberturas.js); ?auto=1: el combate se juega solo (pruebas)
   const VEL=Math.min(20,Math.max(1,+new URLSearchParams(location.search).get('vel')||1)); // ?vel=N acelera el combate (pruebas)
   const {THREE,scene,dyn,cam,YR,SXM,SX1,SZ0,SZ1,W,OB,PEOPLE,BECKY,TL,TOWERS,say,sendaEv,keys}=T, V3=THREE.Vector3, R=Math.random;
   if(!window.SENDA_ENTORNO_TORRE&&!document.querySelector('script[src="entorno_torre.js"]')){ const sc=document.createElement('script'); sc.src='entorno_torre.js'; document.head.appendChild(sc); } // Oasis alrededor: torres de contenedores, pasarelas y plataformas (17/12/26)
@@ -52,8 +53,8 @@
       a(T.B(6.02,0.05,0.07),sold,0.5,2.86,0); a(T.B(6.02,0.05,0.07),sold,0.5,0.4,0); // soldaduras entre los dos contenedores
       [-1.2,1.2].forEach(z=>a(T.B(0.07,0.8,0.05),sold,-2.52,0.85,z)); // y donde se une la cabina
       for(let k=0;k<4;k++) a(T.B(0.08,0.08,4.9),dk,-2.0+k*1.6,2.9,0); // refuerzos sobre el techo
-      [[-2.2,-2.6],[-2.2,2.6],[2.9,-2.6],[2.9,2.6]].forEach(([x,z])=>{ a(T.C(0.42,0.48,1.3,14),hull,x,1.1,z); a(T.C(0.42,0.32,0.22,14),dk,x,0.4,z); // toberas vectoriales, apuntando abajo
-        TOB.push(a(new THREE.CircleGeometry(0.32,14),bm(0x4fa8d8,{transparent:true,opacity:0.15}),x,0.28,z,Math.PI/2,0,0).material); a(T.B(0.7,0.14,0.4),dk,x,1.5,z-Math.sign(z)*0.4); });
+      [[-2.2,-2.6],[-2.2,2.6],[2.9,-2.6],[2.9,2.6]].forEach(([x,z])=>{ a(T.C(0.42,0.48,0.95,14),hull,x,1.35,z); // toberas vectoriales, apuntando abajo
+        a(T.B(0.7,0.14,0.4),dk,x,1.5,z-Math.sign(z)*0.4); }); { const PR=SENDA_MATERIALES.toberas(THREE,[[-2.2,-2.6],[-2.2,2.6],[2.9,-2.6],[2.9,2.6]].map(([x,z])=>[x,0.28,z,Math.PI/2,0,0]),{r:0.92,chorro:false}); SH.add(PR.g); PR.discos.forEach(q=>TOB.push(q.material)); }
       [[-2.6,-2.2],[-2.6,2.2],[2.8,-2.2],[2.8,2.2]].forEach(([x,z])=>{ const m=addD(T.B(0.16,0.4,0.16),dk,SH.position.x+x,YR+0.2,SH.position.z+z); m.visible=true; }); // calzos de la torre: se quedan al despegar
       { // obra a medio terminar (17/12/26, Miguel): paneles abiertos con las tripas a la vista, cables sueltos, humo y chispas.
         // Todo depende del avance del Teseo (prog): cada panel se cierra al llegar a su umbral; el último, solo al completarlo.
@@ -125,7 +126,7 @@
           HUMO.forEach(h=>{ if(!h.sp.visible) return; h.v+=dt; const u=h.v/h.dur; if(u>=1){ h.sp.visible=false; return; }
             h.sp.position.y+=dt*0.7; h.sp.position.x+=dt*0.15; const e=0.5+u*2.2; h.sp.scale.set(e,e,e); h.sp.material.opacity=0.65*(1-u)*Math.min(1,u*6); });
           CHIS.forEach(c=>{ if(!c.m.visible) return; c.t-=dt; if(c.t<=0){ c.m.visible=false; return; } c.v.y-=9.8*dt; c.m.position.addScaledVector(c.v,dt); c.m.material.opacity=Math.min(1,c.t*3); });
-          TOB.forEach(m=>{ m.opacity=0.15+0.85*f*(f<1?(0.75+Math.random()*0.25):1); m.color.setHSL(0.55,0.8,0.25+0.4*f); }); } };
+          TOB.forEach(m=>{ m.color.setHSL(0.55,0.8,(0.04+0.61*f)*(f<1?0.75+Math.random()*0.25:1)); }); } };
       }
     }
     if(TESEO_ANTIGUO) a(T.B(2.2,0.08,2.2),dk,4.1,0.42,0,0,0,0.38); else a(T.B(2.2,0.08,2.3),dk,4.6,0.21,0,0,0,-0.19); // rampa trasera bajada: de la bodega (y 0,42) a la azotea
@@ -144,12 +145,12 @@
   // Becky con modelo propio (build_becky.mjs → modelos/becky.glb) y con vida (17/12/26): flota y se mece, se inclina al girar y al acelerar,
   // las bobinas laten y el fusil giratorio (el rifle de props/armas.glb) barre la zona. Si el GLB no carga, se queda la de torre.html.
   const BK={g:null,luz:[],t:0,py:null,pp:null,roll:0,cab:0,mon:null};
-  if(BG){ (function cargaBecky(n){ const L=THREE.GLTFLoader; if(!L){ if(n<100) setTimeout(()=>cargaBecky(n+1),400); return; }
-      new L().load('modelos/becky.glb',g=>{ const m=g.scene; m.rotation.y=-Math.PI/2; m.position.y=-0.48; // morro hacia −x, como la de torre.html
-        BG.children.forEach(c=>{ if(c!==BECKY.halo) c.visible=false; }); const piv=new THREE.Group(); piv.add(m); BG.add(piv); BK.g=piv;
+  if(BG){ (function cargaBecky(n){ const L=window.SENDA_MODELO; if(!L||!L.niveles){ if(n<100) setTimeout(()=>cargaBecky(n+1),400); return; }
+      L.cargar('modelos/becky.glb',20000).then(g=>{ if(!g) return; const m=g.scene.clone(true); L.niveles(m,{clave:'becky_asedio'}); m.rotation.y=-Math.PI/2; m.position.y=-0.48; // morro hacia −x, como la de torre.html
+        BG.children.forEach(c=>{ if(c!==BECKY.halo) c.visible=false; }); const piv=new THREE.Group(); piv.add(m); BG.add(piv); /* la de torre.html puede llegar después */ const quita=n=>{ BG.children.forEach(c=>{ if(c!==BECKY.halo&&c!==piv) c.visible=false; }); if(n<60) setTimeout(()=>quita(n+1),500); }; quita(0); BK.g=piv;
         m.traverse(o=>{ if(o.isMesh&&o.material&&/bobina|faro|pantalla/.test(o.material.name)){ o.material=o.material.clone(); o.material.toneMapped=false; BK.luz.push(o.material); } });
         BK.mon=m.getObjectByName('montaje_arma'); if(BK.mon&&window.SENDA_PROPS) SENDA_PROPS.cargar('armas').then(A=>{ if(A&&A.rifle&&BK.mon){ const r=A.rifle.clone(true); r.scale.setScalar(0.7); BK.mon.add(r); } });
-      },undefined,()=>{}); })(0);
+      }).catch(()=>{}); })(0);
     T.HOOKS.push(dt=>{ if(!BK.g||!BG.visible||dt<=0) return; BK.t+=dt; const t=BK.t, p=BG.position, yaw=BG.rotation.y;
       let giro=0, vel=0; if(BK.py!=null){ let d=yaw-BK.py; d=Math.atan2(Math.sin(d),Math.cos(d)); giro=d/dt; vel=Math.hypot(p.x-BK.pp.x,p.z-BK.pp.z)/dt; } BK.py=yaw; BK.pp=p.clone();
       BK.roll+=(Math.max(-0.45,Math.min(0.45,-giro*0.35))-BK.roll)*Math.min(1,dt*3); BK.cab+=(Math.min(0.18,vel*0.025)-BK.cab)*Math.min(1,dt*2.5);
@@ -181,13 +182,19 @@
   function armaEnMano(g,arma){ cargarProps().then(()=>window.SENDA_PROPS&&SENDA_PROPS.enMano(g,arma)).catch(()=>{}); }
   // aliados con su modelo (las figuras sencillas se quedan si el GLB no carga) y la biblioteca de animaciones compartida
   if(window.SENDA_MODELO){ SENDA_MODELO.cargar('modelos/anim_teseo.glb',15000); SENDA_MODELO.biblioteca('modelos/anim_teseo.glb'); // la precarga con 15 s: biblioteca() reutiliza esa promesa (su límite propio es 4 s)
-    [['miguel_jr',AL.miguel,1.79,'pistola'],['isthar',AL.isthar,1.67,'rifle'],['nadine',AL.nadine,1.724,null],['robogato',AL.luis,1.2,null]].forEach(([m,G,h,arma])=>{ G.userData.alt=h;
+    [['miguel_jr',AL.miguel,1.76,'pistola'],['isthar',AL.isthar,1.70,'rifle'],['nadine',AL.nadine,1.80,null],['robogato',AL.luis,1.2,null]].forEach(([m,G,h,arma])=>{ G.userData.alt=h;
       SENDA_MODELO.poner('modelos/'+m+'.glb',[G],{altura:h,anim:'idle',ms:15000}).then(ok=>{ if(ok&&arma) armaEnMano(G,arma); }); }); }
   const ANI=(g,n)=>window.SENDA_MODELO&&g.userData.modelo&&SENDA_MODELO.anim(g,n);
   const BASE=[]; for(let i=0;i<12;i++){ const x=-8+R()*30, z=i<6?14+R()*12:10+R()*6; const g=soldier(x>12&&z<12?x+6:x,0,z); g.rotation.y=Math.PI+(R()-0.5); BASE.push(g); }
   // ---------- efectos ----------
   const BEAMS=[]; function beam(a,b,c,life){ const d=b.clone().sub(a), L=d.length(); const m=new THREE.Mesh(T.B(0.05,0.05,L),bm(c,{transparent:true,opacity:0.95,blending:THREE.AdditiveBlending,depthWrite:false})); m.position.copy(a).add(b).multiplyScalar(0.5); m.lookAt(b); dyn.add(m); BEAMS.push([m,life||0.12]); }
-  const FL=[]; function flash(p,c,i,life){ const l=new THREE.PointLight(c,i,40,1.6); l.position.copy(p); dyn.add(l); const s=addD(new THREE.SphereGeometry(0.6,10,8),bm(c,{transparent:true,opacity:0.9,depthWrite:false}),p.x,p.y,p.z); FL.push([l,s,life,life,i]); }
+  /* huellas de los disparos en la azotea, el Teseo y las torres vecinas (deterioro.js). Solo aspecto: ninguna cobertura se pierde por recibirlos (CAP03). */
+  const DET=window.SENDA_DETERIORO?SENDA_DETERIORO.crear({escena:scene,max:96}):null; SH.userData.soporteImpactos=true;
+  if(DET){ let n=0; SH.traverse(o=>{ const m=o.isMesh&&o.material; if(m&&m.transparent&&m.opacity===0.32) DET.pieza('teseo.cristal'+(n++),o,{tipo:'vidrio',golpes:[1,1e9]}); }); } // el parabrisas se agrieta, pero no se rompe: el Teseo despega
+  /* la ventana de la caseta: se agrieta; con las coberturas experimentales, al tercer impacto cae y el hueco deja ver y disparar */
+  if(DET&&T.CRISTAL.m) DET.pieza('caseta.ventana',T.CRISTAL.m,{tipo:'vidrio',golpes:[1,COBX?3:1e9],alCambiar:e=>{ if(e==='destruido'&&COBR) COBR.abrir('caseta.ventana'); }});
+  const huella=(a,b,sigue)=>{ const h=DET&&DET.tiro(a,b,{sigue:sigue||0}); return h?h.punto:null; };
+  const FL=[]; function flash(p,c,i,life){ const l=new THREE.PointLight(c,i,40,1.6); l.position.copy(p); dyn.add(l); const s=addD(new THREE.SphereGeometry(0.6,10,8),bm(c,{transparent:true,opacity:0.9,depthWrite:false}),p.x,p.y,p.z); s.userData.sinImpacto=true; FL.push([l,s,life,life,i]); }
   const ov=document.createElement('div'); ov.style.cssText='position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:40;transition:none'; document.body.appendChild(ov);
   const vg=document.createElement('div'); vg.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:39;opacity:0;box-shadow:inset 0 0 160px 40px rgba(95,224,255,.55)'; document.body.appendChild(vg);
   const hurt=document.createElement('div'); hurt.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:39;opacity:0;box-shadow:inset 0 0 180px 60px rgba(200,20,20,.7)'; document.body.appendChild(hurt);
@@ -195,14 +202,10 @@
   const mk=(txt,lab,right,bottom,fn)=>{ const b=document.createElement('button'); b.type='button'; b.textContent=txt; b.setAttribute('aria-label',lab); b.style.cssText=`position:fixed;right:${right}px;bottom:${bottom}px;z-index:30;width:58px;height:58px;border-radius:50%;border:2px solid #5fe0ff;background:#10202a;color:#e8f6ff;font:700 22px Inter,sans-serif;cursor:pointer`; b.addEventListener('click',fn); document.body.appendChild(b); return b; };
   if(!TURNOS){ mk('⚔','Vibroespada (F)',16,130,()=>swing()); mk('⚡','Aceleración nerviosa (Q)',84,130,()=>accel());
     addEventListener('keydown',e=>{ if(e.code==='KeyF') swing(); if(e.code==='KeyQ') accel(); }); }
-  // la vibroespada, en mano (la runa de ilusión ya no la disimula)
-  const SW=new THREE.Group(); SW.position.set(0.38,-0.36,-0.62); cam.add(SW); { const bl=new THREE.Mesh(T.B(0.035,0.012,1.0),bm(0x9fefff)); bl.position.z=-0.5; SW.add(bl); const h=new THREE.Mesh(T.C(0.03,0.03,0.24,8),cm(0x3a2a1a)); h.rotation.x=Math.PI/2; h.position.z=0.1; SW.add(h); SW.rotation.set(0.5,0.25,0.3); }
-  // la Uzi del Hacedor (por actuaciones, al cambiar de arma): cajón, cargador y cañón; invisible hasta que la empuñas
-  const UZ=new THREE.Group(); UZ.position.set(0.26,-0.27,-0.5); UZ.visible=false; cam.add(UZ); { const mt=cm(0x1e2024), gr=cm(0x34363a); const a=(g,m,x,y,z)=>{ const o=new THREE.Mesh(g,m); o.position.set(x,y,z); UZ.add(o); return o; };
-    a(T.B(0.07,0.09,0.3),mt,0,0,-0.05); a(T.B(0.05,0.17,0.05),gr,0,-0.11,0.0); a(T.B(0.045,0.13,0.045),mt,0,-0.08,-0.13); a(T.C(0.014,0.014,0.12,8),gr,0,0.015,-0.26).rotation.x=Math.PI/2; a(T.B(0.02,0.03,0.05),gr,0,0.06,-0.12);
-    UZ.userData.boca=a(new THREE.SphereGeometry(0.05,8,6),bm(0xffd27a,{transparent:true,opacity:0,depthWrite:false}),0,0.015,-0.33); UZ.rotation.set(0.06,0.05,0); }
-  let ARMA='cc', AGACH=0, AGY=0, RETRO=0; // arma en mano del jugador · agachado (0/1) y su altura suavizada · retroceso
-  const mano=()=>{ const ver=!gone&&CAMF.k<0.05; SW.visible=ver&&ARMA==='cc'; UZ.visible=ver&&ARMA==='distancia'; };
+  // la vibroespada, en mano (catana.js): parece un bastón de madera hasta el primer golpe, cuando la runa de ilusión se apaga
+  const MANO=SENDA_EN_MANO.crear({cam,modelo:'modelos/hacedor_asedio.glb',arma:'vibroespada'}); // arma y mano: en_mano.js, el mismo en todos los combates
+  let AGACH=0, AGY=0; // agachado (0/1) y su altura suavizada
+  const mano=()=>{ const ver=!gone&&CAMF.k<0.05; MANO.ver(ver); };
   // lluvia (empieza cuando te alcanzan, como en el capítulo)
   const RN=1400, rg=new THREE.BufferGeometry(), ra=new Float32Array(RN*6); for(let i=0;i<RN;i++){ const x=(R()-0.5)*50, y=R()*25, z=(R()-0.5)*50; ra.set([x,y,z,x,y-0.5,z],i*6); } rg.setAttribute('position',new THREE.BufferAttribute(ra,3));
   const rain=new THREE.LineSegments(rg,new THREE.LineBasicMaterial({color:0x9fb4c8,transparent:true,opacity:0.35})); rain.visible=false; rain.frustumCulled=false; dyn.add(rain);
@@ -213,7 +216,7 @@
     const N=[[82.4,0],[98,0.3],[110,0.6],[82.4,1.2],[98,1.5],[116.5,1.8],[110,2.0],[82.4,2.6],[98,2.9],[110,3.2],[98,3.8],[82.4,4.1]]; const t0=AC.currentTime+0.05;
     for(let rep=0;rep<2;rep++) N.forEach(([f,d])=>{ [1,1.5,2].forEach(m=>{ const o=AC.createOscillator(), e=AC.createGain(); o.type='sawtooth'; o.frequency.value=f*m; const t=t0+rep*4.6+d; e.gain.setValueAtTime(0.0001,t); e.gain.exponentialRampToValueAtTime(0.5/m,t+0.02); e.gain.exponentialRampToValueAtTime(0.0001,t+0.28); o.connect(e).connect(ws); o.start(t); o.stop(t+0.32); }); }); }
   // ---------- estado ----------
-  let t=0, hp=100, lastHit=-9, prog=0, slow=0, slowCd=0, swingT=0, swingCd=0, cut=false, cutT=0, done=false, gone=false, lost=false, spawnN=0, nextSpawn=16, firstHit=false, tipQ=false, end=0, tk=-1;
+  let t=0, hp=100, lastHit=-9, prog=0, slow=0, slowCd=0, swingCd=0, cut=false, cutT=0, done=false, gone=false, lost=false, spawnN=0, nextSpawn=16, firstHit=false, tipQ=false, end=0, tk=-1;
   const SOL=[]; const sf=()=>slow>0?0.3:1;
   T.setP({px:1.4,pz:4.2,py:YR,yaw:Math.PI/2,pitch:0});
   const BLK=[[-11.4,1.4,-2.0,7.0],[T.CAS.x0,T.CAS.z0,T.CAS.x1,T.CAS.z1],[1.6,-8.4,6.4,-3.6],[8,-6.5,10.4,-4.1]];
@@ -225,7 +228,7 @@
     if(spawnN===1) say(TURNOS?'Han encontrado la escalera exterior: botas en la rejilla. La soldadura preparada está en el último tramo: ve al rellano y elige «Cortar la escalera» en tu actuación.':'Han encontrado la escalera exterior: botas en la rejilla, cada vez más cerca. La soldadura preparada está en el último tramo; córtala con la vibroespada (E en el rellano de llegada).');
     return SOL[SOL.length-1]; }
   function knock(s,dx,dz){ const L=Math.hypot(dx,dz)||1; s.kx=dx/L*6; s.kz=dz/L*6; s.st='down'; s.t=0; window.SFX&&SFX('hit'); window.SFX&&SFX('clang'); }
-  function swing(){ if(swingCd>0||gone||lost) return; swingCd=0.45; swingT=0.3; const {px,pz,py,yaw}=T.p, fx=-Math.sin(yaw), fz=-Math.cos(yaw);
+  function swing(){ if(swingCd>0||gone||lost) return; swingCd=0.45; MANO.golpe(); const {px,pz,py,yaw}=T.p, fx=-Math.sin(yaw), fz=-Math.cos(yaw);
     SOL.forEach(s=>{ if(!['adv','climb','hook'].includes(s.st)) return; const p=s.g.position, dx=p.x-px, dz=p.z-pz, d=Math.hypot(dx,dz); if(d>2.7||Math.abs(p.y-py)>1.6) return; if((dx*fx+dz*fz)/(d||1)<0.42) return; knock(s,dx,dz); }); }
   function accel(){ if(slowCd>0||gone||lost) return; slow=6; slowCd=18; window.SFX&&SFX('turbo'); say('Los implantes zumban: el mundo se ralentiza. Cada músculo, cada tendón.'); }
   // aliados: tirolinas por los cables
@@ -255,18 +258,18 @@
     if(BG) BG.userData.back=0; }
   // Nadine sobre el Teseo: la altura del casco donde cae (rayo hacia abajo, sin la cúpula de cristal), en guardia y hija de la nave
   function aterrizaNadine(){ const o=AL.nadine, lx=0.3, lz=0; SH.updateMatrixWorld(true);
-    const rc=new THREE.Raycaster(new V3(SH.position.x+lx,SH.position.y+12,SH.position.z+lz),new V3(0,-1,0)), h=rc.intersectObjects(SH.children,true).filter(i=>!(i.object.material&&i.object.material.transparent))[0];
+    const rc=new THREE.Raycaster(new V3(SH.position.x+lx,SH.position.y+12,SH.position.z+lz),new V3(0,-1,0)); rc.camera=cam; /* los carteles (sprites) lo exigen: sin él, el rayo falla y Nadine no aterriza */ const h=rc.intersectObjects(SH.children,true).filter(i=>!(i.object.material&&i.object.material.transparent))[0];
     const y=h?h.point.y-SH.position.y:TECHO; if(o.parent) o.parent.remove(o); SH.add(o); o.position.set(lx,y,lz); o.rotation.set(0,-Math.PI/2,0); o.visible=true;
     ANI(o,'Sword_Idle'); }
-  function takeoff(){ if(gone) return; gone=true; tk=0; T.lock(true); T.act(null); SW.visible=false; window.SFX&&SFX.engine&&SFX.engine(0.9,true); sendaEv('combate','asedio',{fase:'despegue'}); sendaEv('vehiculo','teseo',{estado:'despegue'});
+  function takeoff(){ if(gone) return; gone=true; borraDanos(); tk=0; T.lock(true); T.act(null); MANO.ver(false); window.SFX&&SFX.engine&&SFX.engine(0.9,true); sendaEv('combate','asedio',{fase:'despegue'}); sendaEv('vehiculo','teseo',{estado:'despegue'});
     say('El Teseo ruge. Despegáis, y la torre que llamasteis hogar se viene abajo detrás. Y no pilotas tú: pilota Miguel.'); }
-  function lose(){ lost=true; T.lock(true); sendaEv('combate','asedio',{fase:'derrota'}); card('Te superan en la azotea','Eran demasiados y la nave aún no estaba lista. Inténtalo otra vez: corta la escalera pronto, ponte a cubierto tras el Teseo y usa la aceleración nerviosa (Q) cuando lleguen varios.',[['Reintentar',()=>location.reload()]]); }
+  function lose(){ lost=true; borraDanos(); T.lock(true); sendaEv('combate','asedio',{fase:'derrota'}); card('Te superan en la azotea','Eran demasiados y la nave aún no estaba lista. Inténtalo otra vez: corta la escalera pronto, ponte a cubierto tras el Teseo y usa la aceleración nerviosa (Q) cuando lleguen varios.',[['Reintentar',()=>location.reload()]]); }
   function card(h,p,btns){ const c=document.createElement('div'); c.className='card'; c.setAttribute('role','dialog'); c.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:50;max-width:min(520px,92vw);padding:20px 22px;font:15px/1.5 Inter,sans-serif';
     c.innerHTML=`<h2 style="margin:0 0 8px;font:700 22px 'Barlow Condensed',Inter,sans-serif;color:var(--amb)">${h}</h2><p style="margin:0 0 14px">${p}</p>`; const r=document.createElement('div'); r.style.cssText='display:flex;gap:10px;flex-wrap:wrap';
     btns.forEach(([l,f])=>{ const b=document.createElement('button'); b.type='button'; b.textContent=l; b.style.cssText='font:700 15px Inter,sans-serif;min-height:44px;padding:8px 16px;border-radius:8px;border:0;background:var(--amb);color:#1a1205;cursor:pointer'; b.addEventListener('click',f); r.appendChild(b); }); c.appendChild(r); document.body.appendChild(c); r.firstChild.focus(); }
   // ---------- bucle ----------
   const tmp=new V3();
-  T.HOOKS.push(dt=>{ if(OBRA) OBRA.tick(dt,Math.min(1,prog/100)); }); // la obra del Teseo sigue el avance (antes del bucle principal: MAINH debe ser el último)
+  T.HOOKS.push(dt=>{ if(OBRA) OBRA.tick(dt,Math.min(1,prog/100)); if(DET) DET.tic(dt); }); // la obra del Teseo sigue el avance (antes del bucle principal: MAINH debe ser el último)
   T.HOOKS.push(dt=>{ t+=dt; const {px,pz,py,yaw}=T.p; if(slow>0) slow-=dt; if(slowCd>0) slowCd-=dt; if(swingCd>0) swingCd-=dt; vg.style.opacity=slow>0?Math.min(1,slow):0;
     while(TL2.length&&TL2[0][0]<=t){ TL2.shift()[1](); }
     ov.style.opacity=Math.max(0,(+ov.style.opacity||0)-dt*0.5);
@@ -275,7 +278,7 @@
     if(!TURNOS&&t>10&&!done&&!ZIP.some(z=>z.o===AL.nadine)){ const u=AL.nadine.userData.u||0.55; zip(AL.nadine,CE,u,u>0.5?0.15+R()*0.2:0.6+R()*0.3,2+R()*1.5,0); }
     // tiradores aliados y soldados de abajo
     if(!TURNOS&&t>12&&!done&&R()<dt*0.9){ const g=BASE[(R()*BASE.length)|0], who=R()<0.5?AL.isthar:AL.miguel; if(who.visible&&!(who===AL.miguel&&t>72)){ const a=who.position.clone().add(new V3(0,1.3,0)), b=g.position.clone().add(new V3(0,1,0)); beam(a,b,who===AL.isthar?0x5fe0ff:0xffb648); window.SFX&&R()<0.3&&SFX('laser'); } }
-    if(t>8&&!done&&R()<dt*(TURNOS?0.35:1.2)){ /* los de abajo disparan a ciegas: ambiente, en el combate por actuaciones no cuentan */ const g=BASE[(R()*BASE.length)|0], tg=[AL.nadine,AL.isthar,AL.miguel][(R()*3)|0]; beam(g.position.clone().add(new V3(0,1.3,0)),tg.position.clone().add(new V3((R()-0.5)*3,1+R()*2,(R()-0.5)*3)),0xff3040); }
+    if(t>8&&!done&&R()<dt*(TURNOS?0.35:1.2)){ /* los de abajo disparan a ciegas: ambiente, en el combate por actuaciones no cuentan */ const g=BASE[(R()*BASE.length)|0], tg=[AL.nadine,AL.isthar,AL.miguel][(R()*3)|0]; const a=g.position.clone().add(new V3(0,1.3,0)), b=tg.position.clone().add(new V3((R()-0.5)*3,1+R()*2,(R()-0.5)*3)), fin=huella(a,b,12); beam(a,fin||b,0xff3040); }
     // Miguel cae; Becky va por él y vuelve al final
     if(AL.miguel.userData.fall!=null&&AL.miguel.userData.fall<1){ const f=AL.miguel.userData.fall=Math.min(1,AL.miguel.userData.fall+dt/1.4); AL.miguel.position.lerpVectors(AL.miguel.userData.p0||LE,LE.low,f*f); AL.miguel.rotation.z=f*1.4; }
     if(BG&&BG.userData.fly!=null&&BG.userData.back==null){ const f=BG.userData.fly+=dt; const P0=new V3(8.6,YR+0.7,1.6), P1=new V3(16,YR+4,0), P2=LE.low.clone().add(new V3(0,0.8,0)), HV=new V3(30,YR+3,-8);
@@ -295,7 +298,7 @@
         if(want){ const sp=1.5*k*want, nx=p.x+dx/d*sp, nz=p.z+dz/d*sp; if(roofFree(nx,nz)) p.set(nx,YR,nz); else { const sx=p.x-dz/d*sp, sz=p.z+dx/d*sp; if(roofFree(sx,sz)) p.set(sx,YR,sz); } }
         const L=s.g.userData.lg; L[0].rotation.x=want?Math.sin(t*9)*0.5:0; L[1].rotation.x=-L[0].rotation.x;
         s.cd-=k; if(s.cd<=0&&d<24&&!gone&&!lost){ s.cd=2.8+R()*1.8; const a=p.clone().add(new V3(0,1.3,0)); if(los(p.x,p.z,px,pz)){ const mv=keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD, ph=Math.max(0.1,Math.min(0.4,0.42-d/50-(mv?0.15:0)))*(slow>0?0.5:1), hit=R()<ph;
-            const b=new V3(px+(hit?0:(R()-0.5)*2.5),py+1.4+(hit?0:(R()-0.5)*1.2),pz+(hit?0:(R()-0.5)*2.5)); beam(a,b,0xff3040); window.SFX&&SFX('laser');
+            const b=new V3(px+(hit?0:(R()-0.5)*2.5),py+1.4+(hit?0:(R()-0.5)*1.2),pz+(hit?0:(R()-0.5)*2.5)); if(!hit){ const fin=huella(a,b,40); if(fin) b.copy(fin); } beam(a,b,0xff3040); window.SFX&&SFX('laser');
             if(hit){ hp-=7; lastHit=t; hurt.style.opacity=0.9; window.SFX&&SFX('impact'); if(!firstHit){ firstHit=true; rain.visible=true; say('Un martillazo en el hombro: el chaleco absorbe el disparo y huele a plástico fundido. Empieza a llover. Sigues vivo.'); } else if(!tipQ&&hp<70){ tipQ=true; say('Pulsa Q (o ⚡) para la aceleración nerviosa: todo se ralentiza unos segundos. F (o ⚔) para la vibroespada.'); } if(hp<=0) lose(); } } } }
       else if(s.st==='down'){ s.t+=dt; if(s.t<0.4){ p.x+=s.kx*dt; p.z+=s.kz*dt; } if(!g.userData.modelo) g.rotation.x=Math.max(-Math.PI/2,g.rotation.x-dt*6); // con el GLB, ya cae él (Death01)
         if(!s.vec&&(p.x>11.9||p.x<-11.7||p.z<-9.9||p.z>9.2)){ s.st='fall'; s.vy=1; } else if(s.t>10){ g.visible=false; SOL.splice(i,1); } }
@@ -308,7 +311,7 @@
     if(rain.visible){ rain.position.set(px,py-8,pz); const a=rg.attributes.position.array; for(let i=0;i<RN;i++){ let y=a[i*6+1]-dt*20; if(y<0) y+=25; a[i*6+1]=y; a[i*6+4]=y-0.5; } rg.attributes.position.needsUpdate=true; }
     if(!TURNOS&&t-lastHit>4&&hp<100&&!lost) hp=Math.min(100,hp+dt*4); hurt.style.opacity=Math.max(0,(+hurt.style.opacity||0)-dt*1.5);
     // la espada: balanceo
-    if(swingT>0){ swingT-=dt; const u=1-swingT/0.3; SW.rotation.set(0.5-Math.sin(u*Math.PI)*1.4,0.25+u*-1.2,0.3); } else SW.rotation.set(0.5,0.25,0.3);
+    MANO.paso(dt); if(!CB) mano();
     // despegue y derrumbe
     if(gone){ tk+=dt; const up=Math.min(1,tk/3); SH.position.set(-6.7-Math.max(0,tk-2)*Math.max(0,tk-2)*1.2,YR+up*up*10+Math.max(0,tk-3)*4,4.2+Math.sin(tk*1.3)*Math.min(1,tk)*1.5); SH.rotation.set(Math.sin(tk*2)*0.06,Math.max(0,tk-2)*0.08,Math.sin(tk*1.7)*0.12);
       if(AL.nadine.visible&&AL.nadine.parent!==SH) AL.nadine.position.set(SH.position.x+0.3,SH.position.y+TECHO,SH.position.z);
@@ -319,13 +322,21 @@
       const cp=new V3(14,YR+6+tk*1.2,18+tk*0.8); cam.position.copy(cp); cam.lookAt(SH.position.x*0.6+4*0.4,SH.position.y-2,SH.position.z*0.6); cam.position.x+=(R()-0.5)*0.15*Math.max(0,4-tk); cam.position.y+=(R()-0.5)*0.15*Math.max(0,4-tk);
       if(tk>8.5) ov.style.background='#000', ov.style.opacity=Math.min(1,(tk-8.5)/1.5)+0.001;
       if(tk>10.2&&!SH.userData.card){ SH.userData.card=1; window.SFX&&SFX.engine&&SFX.engine(0); sendaEv('combate','asedio',{fase:'fin'});
-        card('Desperté con el olor a tierra húmeda','Subisteis tanto que el aire se escapó por las rendijas del Teseo y os desmayasteis. Miguel, con su casco de piloto federal, os llevó hasta el bosque junto a la finca. Estáis vivos, todos. Y Totovía os espera… de uniforme.',[['Ir a la finca',()=>location.href='finca.html#despertar'],['Repetir el asedio',()=>location.reload()]]); } }
+        card('Desperté con el olor a tierra húmeda','Subisteis tanto que el aire se escapó por las rendijas del Teseo y os desmayasteis. Miguel, con su casco de piloto federal, os llevó hasta el bosque junto a la finca. Estáis vivos, todos. Y Totovía os espera… de uniforme.',[['Seguir el capítulo 13 en el bosque',()=>{ try{ sessionStorage.setItem('sendaPeli',JSON.stringify({url:'capitulos/cap_13.json',i:7,comoPeli:false,n:13})); }catch(e){} location.href='finca.html#cap13@7'; }],['Ir a la finca',()=>location.href='finca.html#despertar'],['Repetir el asedio',()=>location.reload()]]); } }
     // marcador
     if(CB) CB.tick(dt);
     const mm=Math.floor(t/60), ss=Math.floor(t%60);
     if(TURNOS) hud.style.display='none'; else hud.innerHTML=`<span style="color:#7dff9a">TESEO ${Math.floor(prog)}%</span><span>⏱ ${mm}:${String(ss).padStart(2,'0')}</span><span style="color:${hp<40?'#ff6a6a':'#ffd9a0'}">♥ ${Math.max(0,Math.round(hp))}</span><span style="color:#5fe0ff;opacity:${slowCd>0?0.4:1}">⚡${slowCd>0?Math.ceil(slowCd):''}</span>${cut?'':'<span style="color:#ffb648">Escalera intacta</span>'}`;
   });
   // ================= combate por actuaciones (torre.html#asedio) =================
+  /* el deterioro que cambia el combate (paños rotos, boquetes, la ventana) se guarda: si se cierra a medias, al volver sigue igual. Reintentar o acabar el asedio lo deja limpio */
+  const DANOS=(window.SENDA_CLAVE||String)('senda.danos.torre'); let danT=0; const guardaDanos=()=>{ if(danT||!COBR) return; danT=setTimeout(()=>{ danT=0; try{ if(!gone&&!lost) localStorage.setItem(DANOS,JSON.stringify(COBR.estado())); }catch(e){} },300); }, borraDanos=()=>{ clearTimeout(danT); danT=0; try{ localStorage.removeItem(DANOS); }catch(e){} };
+  if(COBX) addEventListener('senda:cobertura',guardaDanos);
+  let COBR=null; const guion=u=>new Promise((r,x)=>{ const s=document.createElement('script'); s.src=u; s.onload=r; s.onerror=()=>x(new Error(u)); document.head.appendChild(s); });
+  /* la obra del Teseo es una ficha de trabajo como las del banco (reglas/taller.js), en el mismo depósito. La meta, la ronda mínima y lo que cuesta fallar son de esta escena, decididos por Miguel; las piezas están a mano (pide 0).
+     Lo avanzado no se guarda a medias, igual que el combate: cada intento empieza de nuevo y al acabar queda la ficha cerrada, una sola */
+  let FICHA_T=null; const avisaObra=x=>{ if(window.SENDA_BANCO&&FICHA_T){ SENDA_BANCO.guardar(); SENDA_BANCO.avisa(FICHA_T,Object.assign({lugar:'torre'},x)); } };
+  function abrirObra(meta){ const W=window.SENDA_TALLER, D=window.SENDA_BANCO?SENDA_BANCO.deposito():{piezas:[],fichas:{}}; delete D.fichas.teseo_torre; FICHA_T=W.ficha(D,'teseo_torre',{id:'teseo_torre',objeto:'Teseo',tipo:'nave_combate',necesarios:meta,horas:0,piezas:0}); W.diagnosticar(FICHA_T); }
   let CB=null, NADC=null; // NADC: el cable por el que cruzó Nadine
   if(TURNOS) iniciarTurnos();
   async function iniciarTurnos(){
@@ -336,17 +347,25 @@
     // coberturas: las cajas OB de torre.html (las que llegan a la altura de la azotea) con la solidez marcada a mano
     FT.f=F.soldado_tirador; FT.p=P.tirador; const VEC=montarVecinas(COB.azoteasVecinas);
     const cajas=SC.espacio.marcarCajas(OB.filter(o=>o[5]>YR-6),COB.piezas,COB.solidezPorDefecto).concat(VEC.cajas);
-    let primerImpacto=false, fallos=0, nS=0, avisoDespegue=false, ajustes=false; const META=15, RONDA_TESEO=6; // meta y ronda mínima: decisión de Miguel (09/12/26)
+    try{ await guion('reglas/taller.js'); await guion('taller.js'); }catch(e){ card('No se pudo cargar el combate','Faltan las reglas de reparación. Puedes jugar el asedio en tiempo real.',[['Asedio en tiempo real',()=>{ location.hash='#asedio-accion'; location.reload(); }]]); return; }
+    if(COBX) try{ await guion('coberturas.js'); const Y1=YR+3, pz=COB.piezas.filter(p=>p.material&&p.caja).map(p=>Object.assign({},p)); VEC.piezas.forEach(p=>pz.push(p)); COBR=SENDA_COBERTURAS.crear({THREE,cajas,solidos:[OB].concat(ZON.map(z=>z.obs)),reglas:window.SENDA_TALLER,DET,mallas:T.rompibles().concat(VEC.mallas),piezas:pz,ventanas:[{id:'caseta.ventana',caja:T.CRISTAL.caja}]}); try{ const g=JSON.parse(localStorage.getItem(DANOS)||'null'); if(g){ COBR.aplicar(g); if(DET&&(g.v||[]).includes('caseta.ventana')) DET.estado('caseta.ventana','destruido'); } }catch(e){ borraDanos(); } }
+      catch(e){ console.warn('coberturas',e); COBR=null; }
+    let primerImpacto=false, fallos=0, nS=0, avisoDespegue=false, ajustes=false; const META=15, RONDA_TESEO=6; abrirObra(META); // meta y ronda mínima: decisión de Miguel (09/12/26)
     const c3=(c,h)=>{ const q=CB.api.pos(c); return new V3(q.x,q.y+h,q.z); };
     const colorDe=c=>c.bando==='enemigo'?0xff3040:c.id==='isthar'?0x5fe0ff:c.id==='luis'?0xc89fff:0xffb648;
     // poses, pasos y reacciones: los de combate.js (SENDA_COMBATE.escena), los mismos que en las ruinas. Luis (robogato) solo trae idle/walk.
     const AN=SC.escena.animador({ velocidad:VEL, modelo:c=>{ const G=c.obj; return G&&G.userData.modelo&&G!==BG?G:null; }, simple:c=>c.id==='luis',
       pos:c=>CB.api.pos(c), girar, sinGiro:G=>GIRO.delete(G) }), poseQuieto=AN.poseQuieto;
+    let MIRA=null; const NOM_MAT={chapa:'el panel de chapa',metal:'la plancha',madera:'el tablero',ladrillo:'el murete',hormigon:'el muro',vidrio:'el cristal'};
+    /* un disparo que se queda en una cobertura, buscado o no: la misma cuenta. Si cae, quien se cubría con ella se queda al aire y lo sabe */
+    function muerde(c,r,arma,q){ const g=COBR.golpe(c,{exitos:r.exitos+(r.exitosCritico||0),dano:arma.danio,pen:arma.pen||0,punto:q}); if(!g) return null; if(g.estado===g.antes) return g; if(g.estado==='destruido'){ window.SFX&&SFX('impact'); g.expuestos=CB.sinCobertura(c); } const n=(g.nombre||NOM_MAT[g.material]||'la cobertura'); g.dice=n[0].toUpperCase()+n.slice(1)+({'dañado':' empieza a ceder.',averiado:' está a punto de romperse.',destruido:' se viene abajo: ya no cubre a nadie.'}[g.estado]||''); return g; }
     const E={ THREE, scene, camara:cam, cajas, libre:libreV, sueloEn:sueloV, enfocar(c){ CAMF.enfocar(c); if(c&&c._suelo&&!c.saltar) c._suelo=false; },
       posJugador:()=>{ const q=T.p; return {x:q.px,y:q.py,z:q.pz}; }, colocarJugador:q=>T.setP({px:q.x,pz:q.z}), bloquearJugador:v=>T.lock(v), decir:x=>say(x),
       disparo(a,b,r,tipo){ const pa=c3(a,a.jugador?1.25:1.3), pb=c3(b,(b.ficha.alto||1.75)*0.62); if(CAMF.c===a) CAMF.mira=pb.clone();
-        if(a.jugador&&tipo!=='cc') RETRO=1; if(tipo==='cc'){ if(a.jugador) swingT=0.3; window.SFX&&SFX(r.impacto?'hit':'clang'); if(r.impacto) flash(pb,0xffffff,4,0.2); return; }
-        if(!r.impacto&&!r.exito){ pb.x+=(R()-0.5)*2.4; pb.y+=(R()-0.5)*1.2; pb.z+=(R()-0.5)*2.4; }
+        if(a.jugador&&tipo!=='cc') MANO.disparo(); if(tipo==='cc'){ if(a.jugador) MANO.golpe(); window.SFX&&SFX(r.impacto?'hit':'clang'); if(r.impacto) flash(pb,0xffffff,4,0.2); return; }
+        if(r.trayecto){ pa.set(r.trayecto.de.x,r.trayecto.de.y,r.trayecto.de.z); pb.set(r.trayecto.a.x,r.trayecto.a.y,r.trayecto.a.z); } /* por el boquete: se ve pasar por él */
+        else if(!r.impacto&&!r.exito){ pb.x+=(R()-0.5)*2.4; pb.y+=(R()-0.5)*1.2; pb.z+=(R()-0.5)*2.4; const fin=huella(pa,pb,40); if(fin) pb.copy(fin); } // el que falla sigue hasta lo primero sólido
+        else if(!r.impacto){ const fin=huella(pa,pb); if(fin) pb.copy(fin); } // parado por la cobertura o la armadura: marca lo que haya en medio
         beam(pa,pb,colorDe(a)); window.SFX&&SFX('laser'); if(r.impacto&&!b.jugador) flash(pb,0xffa060,3,0.25); },
       anim:AN.animar, mover:AN.mover,
       mirar(c){ if(c.bando==='enemigo'&&c.obj){ const q=T.p; girar(c.obj,Math.atan2(-(q.px-c.obj.position.x),-(q.pz-c.obj.position.z))); } },
@@ -354,21 +373,29 @@
       herido(c,r,golpe){ if(!c.jugador){ AN.reaccion(c,r,golpe); return; }
         hurt.style.opacity=0.9; window.SFX&&SFX('impact');
         if(!primerImpacto){ primerImpacto=true; rain.visible=true; say('Un martillazo en el hombro: el chaleco absorbe el disparo y huele a plástico fundido. Empieza a llover. Sigues vivo.'); } },
+      cobertura:COBR?(a,b,r,arma,cb)=>{ const c=cb.pieza, A=CB.api.pos(a), q=new V3((c.x0+c.x1)/2,(c.y0+c.y1)/2,(c.z0+c.z1)/2); q.x=Math.min(c.x1,Math.max(c.x0,A.x)); q.z=Math.min(c.z1,Math.max(c.z0,A.z)); const g=muerde(c,r,arma,q); return g?g.dice:null; }:null,
+      ...(COBR?{ /* apuntar a una cobertura: qué es cada caja, qué le pasa y cómo se ve */
+        seccion:c=>{ const s=COBR.de(c); if(!s||s.caido) return null; const M=SENDA_TALLER.EXPERIMENTAL; return {ref:s,id:s.id,nombre:(s.nombre||NOM_MAT[s.material]||'cobertura')+(s.muro&&s.muro.ny>1?s.j?', paño alto':', paño bajo':''),material:s.material,estado:M.NOMBRE_ESTADO[s.estado],pde:s.pde,total:s.total,resistencia:s.resistencia,bld:M.MATERIAL[s.material].bld}; },
+        secciones:()=>COBR.secciones.filter(s=>!s.caido).map(s=>s.caja), golpeCobertura:muerde,
+        disparoA(a,p,r){ const pa=c3(a,a.jugador?1.25:1.3), pb=new V3(p.x,p.y,p.z); if(CAMF.c===a) CAMF.mira=pb.clone(); if(a.jugador) MANO.disparo(); if(!r.exito){ pb.x+=(R()-0.5)*1.6; pb.y+=(R()-0.5)*1.6; pb.z+=(R()-0.5)*1.6; } const fin=huella(pa,pb,r.exito?1.5:40); if(fin) pb.copy(fin); beam(pa,pb,colorDe(a)); window.SFX&&SFX('laser'); },
+        senala(p){ if(!MIRA){ MIRA=new THREE.Mesh(new THREE.RingGeometry(0.13,0.17,28),new THREE.MeshBasicMaterial({color:0xffb648,transparent:true,opacity:0.95,depthTest:false,side:THREE.DoubleSide})); MIRA.renderOrder=20; MIRA.name='mira_cobertura'; MIRA.userData.sinImpacto=true; scene.add(MIRA); } MIRA.visible=!!p; if(p){ MIRA.position.set(p.x,p.y,p.z); MIRA.lookAt(cam.getWorldPosition(new V3())); } },
+        sobresalto(c,k){ const p=c.obj&&c.obj.position; if(p) AN.reaccion(c,{localizacion:'pecho',danio:0},null); } }:{}),
       iluminar(b,t){ beam(c3(b,0.1),c3(t,1.2),0x9fefff,0.7); },
-      arma(c,a){ if(!c.jugador) return; ARMA=a&&a.tipo==='distancia'?'distancia':'cc'; mano(); },
+      arma(c,a){ if(!c.jugador) return; MANO.arma(a?a.id:'puno',a&&a.tipo); mano(); },
       agachar(c,v){ if(c.jugador) AGACH=v?1:0; else if(c.obj&&c.obj.userData.modelo) ANI(c.obj,poseQuieto(c)); else if(c.obj) c.obj.scale.y=v?0.65:1; },
       curar(c,b){ flash(c3(b,1.1),0x7dff9a,4,0.6); window.SFX&&SFX('turbo'); },
       implante(){ slow=1.5; window.SFX&&SFX('turbo'); } };
     function llegaSoldado(api){ return new Promise(res=>{ const s=spawn(); const k=++nS;
       s.llega=()=>{ s.llega=null; s.c=api.anadir({id:'s'+k,nombre:'Soldado '+k,corto:'S'+k,ficha:F.soldado_corporativo,perfil:P.soldado,bando:'enemigo',obj:s.g}); res(true); };
       s.nollega=()=>{ s.nollega=null; res(false); }; }); }
-    async function trabajar(api,yo){ if(OBRA) OBRA.foco=OBRA.sitioCerca(T.p.px,T.p.pz); const n=api.nivel(yo), t=api.tirar({habilidad:yo.ficha.habilidades.mecanica,herida:n==='muerto'?'tullido':n});
+    async function trabajar(api,yo){ if(OBRA) OBRA.foco=OBRA.sitioCerca(T.p.px,T.p.pz); const W=SENDA_TALLER, h=W.habilidadPara('nave_combate',yo.ficha.habilidades), n=api.nivel(yo), t=api.tirar({habilidad:h.valor,herida:n==='muerto'?'tullido':n});
       CON.sc.material.color.set(0x7dff9a); window.SFX&&SFX('clang');
-      if(t.exito){ let g=api.progreso(t.grados); // el Teseo no se completa antes de la ronda 6 (decisión de Miguel): siempre pasan los hechos de las rondas 4 y 5
-        if(g>=META&&api.ronda<RONDA_TESEO){ g=api.progreso(META-1-g); if(!ajustes){ ajustes=true; say('El Teseo arranca… y tose. Faltan los últimos ajustes: hasta la ronda '+RONDA_TESEO+' no estará listo. Aguantad.'); } }
+      const antes=FICHA_T.exitos; W.trabajar(FICHA_T,t,h.valor); if(FICHA_T.fase==='reparado'&&api.ronda<RONDA_TESEO){ FICHA_T.exitos=META-1; FICHA_T.fase='listo'; }
+      if(t.exito){ let g=antes+t.grados; api.progreso(FICHA_T.exitos-antes); // el Teseo no se completa antes de la ronda 6 (decisión de Miguel): siempre pasan los hechos de las rondas 4 y 5
+        if(g>=META&&api.ronda<RONDA_TESEO){ g=META-1; if(!ajustes){ ajustes=true; say('El Teseo arranca… y tose. Faltan los últimos ajustes: hasta la ronda '+RONDA_TESEO+' no estará listo. Aguantad.'); } }
         prog=Math.min(100,g/META*100); api.flotar(yo,'+'+t.grados,'impacto'); api.log('Trabajas en el Teseo (Mecánica '+t.tiradaTexto+' contra '+t.efectiva+'%): +'+t.grados+(t.grados===1?' grado':' grados')+' → '+Math.min(g,META)+'/'+META+(g===META-1&&api.ronda<RONDA_TESEO?' (faltan los últimos ajustes)':''),'impacto'); }
       else { fallos++; api.flotar(yo,'falla','fallo'); api.log('Trabajas en el Teseo (Mecánica '+t.tiradaTexto+' contra '+t.efectiva+'%): una pieza no encaja. Pierdes el tiempo y otro soldado aprovecha para subir.','fallo'); }
-      await api.esperar(1.1); CON.sc.material.color.set(0x5fe0ff); }
+      avisaObra({accion:FICHA_T.fase==='reparado'?'reparado':'intento',exitos:FICHA_T.exitos,necesarios:META}); await api.esperar(1.1); CON.sc.material.color.set(0x5fe0ff); }
     BG&&BG.position.set(8.6,YR+0.7,1.6);
     const cmb=[{ficha:F.hacedor,bando:'pj',jugador:true,canon:true,arma:'vibroespada'},
       {ficha:F.nadine,perfil:P.nadine,bando:'pj',canon:true,obj:AL.nadine},
@@ -377,7 +404,7 @@
       {ficha:F.luis,perfil:P.luis,bando:'pj',canon:true,obj:AL.luis,fijo:true}];
     if(BG) cmb.push({ficha:F.becky,perfil:P.becky,bando:'pj',canon:true,obj:BG,fijo:true});
     CB=SC.iniciar({ escena:E, combatientes:cmb, velocidad:VEL, puestos:COB.puestos.map(q=>({x:q.x,z:q.z,y:YR,nota:q.nota})).concat(VEC.puestos),
-      objetivo:{id:'teseo',texto:'TESEO',meta:META},
+      auto:QS.get('auto')==='1', objetivo:{id:'teseo',texto:'TESEO',meta:META},
       canon:{ suelo:true, eventos:[
         {ronda:1,fn:async api=>{ say('Treinta y dos soldados de élite abajo. Vosotros cinco arriba. «Dadme cinco minutos», les pides. «Te daremos más», ronronea Nadine.'); sendaEv('combate','asedio',{fase:'inicio',modo:'actuaciones'});
           await api.esperar(2.5); flash(new V3(4,1,18),0xffffff,60,3.5); ov.style.opacity=1; window.SFX&&SFX('boom',{big:true}); BASE.forEach(g=>g.rotation.z=(R()-0.5)*0.5);
@@ -400,14 +427,14 @@
       turnoPropio:async(api,c)=>{ if(c.id!=='nadine'||NADC||api.ronda<RONDA_NADINE||!ZON.length) return false; await cruzaNadine(api,c); return true; },
       accionesEscena:(api,yo)=>{ const q=T.p, l=[], arriba=q.py>YR-0.3, dB=Math.hypot(q.px-CON.x,q.pz-CON.z), sp=OBRA&&OBRA.sitioCerca(q.px,q.pz,99), cerca=arriba&&(dB<2.6||!!(sp&&sp.d<2.2)), ir=sp&&sp.d<dB?{x:sp.x,y:YR+1.7,z:sp.z}:{x:CON.x,y:YR+1.7,z:CON.z};
         l.push({id:'trabajar',lugar:ir,icono:'🔧',corto:'Trabajar en el Teseo',texto:'Trabajar en el Teseo (Mecánica '+yo.ficha.habilidades.mecanica+'%)',nota:cerca?'Los grados de éxito suman progreso. Fallar cuesta tiempo y deja subir a otro soldado.':'Acércate al banco de trabajo o a un panel abierto del Teseo.',disponible:cerca,auto:true,fn:trabajar});
-        if(!cut){ const ce=q.py>YR-0.4&&Math.hypot(q.px-14.4,q.pz-8.4)<2.6; l.push({id:'cortar',lugar:{x:14.4,y:YR+1.4,z:8.4},icono:'✂',corto:'Cortar la escalera',texto:'Cortar la escalera por la soldadura',nota:ce?'La vibroespada corta el último tramo: después solo subirán con ganchos.':'Ve al rellano de la escalera, al este de la azotea.',disponible:ce,fn:async api2=>{ swingT=0.3; cutStair(); await api2.esperar(1.5); }}); }
+        if(!cut){ const ce=q.py>YR-0.4&&Math.hypot(q.px-14.4,q.pz-8.4)<2.6; l.push({id:'cortar',lugar:{x:14.4,y:YR+1.4,z:8.4},icono:'✂',corto:'Cortar la escalera',texto:'Cortar la escalera por la soldadura',nota:ce?'La vibroespada corta el último tramo: después solo subirán con ganchos.':'Ve al rellano de la escalera, al este de la azotea.',disponible:ce,fn:async api2=>{ MANO.golpe(); cutStair(); await api2.esperar(1.5); }}); }
         return l; },
-      alObjetivo:async api=>{ prog=100; api.hito('cap12_asedio','El asedio de la torre: terminaste el Teseo'); finale();
+      alObjetivo:async api=>{ prog=100; if(SENDA_TALLER.comprobar(FICHA_T)) avisaObra({accion:'comprobado'}); /* arranca: esa es la prueba */ api.hito('cap12_asedio','El asedio de la torre: terminaste el Teseo'); finale();
         api.combatientes.filter(c=>c.bando==='enemigo'&&c.activo&&!c.muerto).forEach(c=>api.derribar(c)); await api.esperar(4); },
       alTerminar:res=>{ CAMF.fin=true; CAMF.c=null; sendaEv('combate','asedio',{fase:'fin-combate',rondas:res.rondas,municion:res.municion}); T.lock(false); { const h=document.getElementById('help'); if(h) h.textContent='El Teseo está listo · W A S D para moverte · vuelve al banco y pulsa «¡Despegar!» (E o el botón naranja)'; }
         setTimeout(()=>{ if(!gone&&!avisoDespegue){ avisoDespegue=true; say('El Teseo está listo. Vuelve al banco: «¡Despegar!».'); } },8500); } });
     T.HOOKS.push(giros,camSigue); botonCam();
-    window.__AS.combate=CB; window.__AS.zonas=ZON; window.__AS.cam=CAMF; }
+    window.__AS.combate=CB; window.__AS.obra=()=>FICHA_T; window.__AS.cob=COBR; window.__AS.cajas=cajas; window.__AS.zonas=ZON; window.__AS.cam=CAMF; }
   // ================= azoteas vecinas, cámara que sigue las actuaciones y el cruce de Nadine (solo por actuaciones) =================
   const ZON=[], RONDA_NADINE=3; let nT=0;
   const zonaDe=(x,z)=>ZON.find(r=>x>r.x0&&x<r.x1&&z>r.z0&&z<r.z1)||null;
@@ -417,7 +444,7 @@
   function apartar(o,L,k){ if(!L.cen) return; const d=L.cen.clone().sub(L); d.y=0; d.normalize(); o.position.set(L.x+d.x*k,L.y,L.z+d.z*k); }
   /* Las azoteas vecinas salen de coberturas/torre.json (azoteasVecinas): piezas en coordenadas locales desde el centro de la azotea.
      Si la torre queda a más de ±3 m de nuestra azotea, se le adosa un anexo en la cara que mira a la nuestra. Devuelve cajas y puestos. */
-  function montarVecinas(cfg){ const SC=window.SENDA_COMBATE, out={cajas:[],puestos:[]}; let e=null, w=null;
+  function montarVecinas(cfg){ const SC=window.SENDA_COMBATE, out={cajas:[],puestos:[],piezas:[],mallas:[]}; let e=null, w=null; const n0=dyn.children.length;
     const SOL2={parcial:1,solida:2,total:3}, mat={caseta:cm(0x3a3a40),chimenea:S(0x5a3a2e,0.9,0.1),deposito:S(0x4a5058,0.5,0.5),antena:cm(0x2a2a2e),maquina:S(0x6a6e72,0.6,0.4)};
     ((cfg&&cfg.lista)||[]).forEach(v=>{ const t=v.lado>0?tE:tW; if(!t) return;
       let x0=t[0]-t[2]/2, x1=t[0]+t[2]/2, z0=t[1]-t[3]/2, z1=t[1]+t[3]/2, y=t[4];
@@ -429,20 +456,20 @@
       const boxes=[], piezas=[], obs=[];
       const pon=(b,sol,nom)=>{ boxes.push(b); piezas.push({caja:b,solidez:sol,nombre:nom}); };
       // pretil de 0,9 m en el borde
-      [[x0,z0,x1,z0+0.3],[x0,z1-0.3,x1,z1],[x0,z0,x0+0.3,z1],[x1-0.3,z0,x1,z1]].forEach(([a,b,c,d])=>{ addD(T.B(c-a,0.9,d-b),cm(0x45444a),(a+c)/2,y+0.45,(b+d)/2); pon([a,b,c,d,y,y+0.9],'parcial','el pretil'); });
+      [[x0,z0,x1,z0+0.3],[x0,z1-0.3,x1,z1],[x0,z0,x0+0.3,z1],[x1-0.3,z0,x1,z1]].forEach(([a,b,c,d])=>{ addD(T.B(c-a,0.9,d-b),cm(0x45444a),(a+c)/2,y+0.45,(b+d)/2); pon([a,b,c,d,y,y+0.9],'parcial','el pretil'); if(cfg.pretil) out.piezas.push(Object.assign({id:'pretil_'+v.id,caja:[a,b,c,d,y,y+0.9]},cfg.pretil)); });
       (v.piezas||[]).forEach(pz=>{ const k=pz.caja, b=[cx+k[0],cz+k[1],cx+k[2],cz+k[3],y+k[4],y+k[5]], W2=b[2]-b[0], D2=b[3]-b[1], H2=b[5]-b[4], mx=(b[0]+b[2])/2, mz=(b[1]+b[3])/2;
         if(pz.tipo==='deposito'){ addD(T.C(Math.min(W2,D2)/2,Math.min(W2,D2)/2,H2-0.6,16),mat.deposito,mx,b[4]+0.6+(H2-0.6)/2,mz); [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([i,j])=>addD(T.B(0.1,0.6,0.1),mat.antena,mx+i*W2*0.3,b[4]+0.3,mz+j*D2*0.3)); }
         else if(pz.tipo==='antena'){ addD(T.C(0.06,0.1,H2,6),mat.antena,mx,b[4]+H2/2,mz); const pl=addD(new THREE.SphereGeometry(0.5,10,6,0,Math.PI*2,0,Math.PI/2),S(0x8a8e92,0.4,0.6),mx,b[4]+H2*0.7,mz); pl.rotation.x=Math.PI/2.4; addD(new THREE.SphereGeometry(0.09,6,4),bm(0xff3040),mx,b[5]+0.05,mz); }
         else { addD(T.B(W2,H2,D2),mat[pz.tipo]||mat.caseta,mx,b[4]+H2/2,mz); if(pz.tipo==='chimenea') addD(T.B(W2+0.15,0.12,D2+0.15),mat.antena,mx,b[5]+0.06,mz);
-          if(pz.tipo==='caseta'){ const ex=cx+v.entrada.x, ez=cz+v.entrada.z, lmp=new THREE.PointLight(0xffb070,1.4,16,1.6); lmp.position.set(ex,y+2.3,ez); dyn.add(lmp); addD(new THREE.SphereGeometry(0.12,8,6),bm(0xffc080),ex,y+2.3,ez); } }
-        pon(b,pz.solidez||'solida',pz.nombre); obs.push(b); });
+          if(pz.tipo==='caseta'){ const ex=cx+v.entrada.x, ez=cz+v.entrada.z, lmp=new THREE.PointLight(0xffb070,1.4,16,1.6); lmp.position.set(ex,y+2.3,ez); dyn.add(lmp); const fa=addD(new THREE.SphereGeometry(0.12,8,6),bm(0xffc080),ex,y+2.3,ez); if(DET) DET.pieza('farol.'+(v.id||cx.toFixed(0)),fa,{tipo:'luz',golpes:[1,1],luces:[lmp]}); } }
+        pon(b,pz.solidez||'solida',pz.nombre); if(pz.material) out.piezas.push({id:pz.id,caja:b,material:pz.material,espesor_cm:pz.espesor_cm,resto:pz.resto}); obs.push(b); });
       const cajasZ=SC.espacio.marcarCajas(boxes,piezas,'solida'); out.cajas.push(...cajasZ);
       const L=new V3(cx+v.cable.x,y,cz+v.cable.z); L.cen=new V3(cx,y,cz);
       { const d=L.clone().sub(L.cen); d.y=0; d.normalize(); const q=L.clone(); while(q.x>x0&&q.x<x1&&q.z>z0&&q.z<z1) q.addScaledVector(d,0.5); q.addScaledVector(d,1.2); q.y-=10; L.low=q; }
       const zona={id:v.id,nombre:v.nombre,lado:v.lado,x0,z0,x1,z1,y,obs,cable:L,entrada:{x:cx+v.entrada.x,z:cz+v.entrada.z}}; ZON.push(zona);
       out.puestos.push(...SC.espacio.generarPuestos(cajasZ,{x:0,y:YR,z:0},{y,zona:[x0+0.6,z0+0.6,x1-0.6,z1-0.6],libre:libreV}));
       if(v.lado>0) e=L; else w=L; });
-    tender(e,w); return out; }
+    out.mallas=dyn.children.slice(n0).filter(m=>m.isMesh); tender(e,w); return out; }
   function tirador(api,z,i){ const k=++nT, g=soldier(z.entrada.x+(i%2?0.8:-0.8),z.y,z.entrada.z); glb(g); g.rotation.y=Math.atan2(z.entrada.x,z.entrada.z);
     const s={g,st:'adv',vec:true,cd:0,v:1}; SOL.push(s); s.c=api.anadir({id:'t'+k,nombre:'Tirador '+k,corto:'T'+k,ficha:FT.f,perfil:FT.p,bando:'enemigo',obj:g}); return s.c; }
   const FT={}; // ficha y perfil del tirador (los pone iniciarTurnos)
@@ -464,10 +491,10 @@
   // giros amortiguados: nadie se da la vuelta de golpe (apuntar, rodar, encararse); el desplazamiento ya gira solo con SENDA_MODELO.ruta
   const GIRO=new Map(); function girar(G,yaw,vel){ if(G) GIRO.set(G,{y:yaw,v:vel||9}); }
   function giros(dt){ GIRO.forEach((g,G)=>{ let da=g.y-G.rotation.y; da=Math.atan2(Math.sin(da),Math.cos(da)); if(Math.abs(da)<0.005){ G.rotation.y=g.y; GIRO.delete(G); return; } G.rotation.y+=da*(1-Math.exp(-dt*g.v)); }); }
-  function camSigue(dt){ if(gone||!CB){ if(gone) UZ.visible=false; return; }
-    AGY+=(AGACH-AGY)*Math.min(1,dt*8); if(AGY>0.005) cam.position.y-=0.7*AGY; RETRO=Math.max(0,RETRO-dt*6); UZ.position.z=-0.5+RETRO*0.06; UZ.rotation.x=0.06+RETRO*0.25; UZ.userData.boca.material.opacity=RETRO>0.6?1:0; CAMF.tick(dt); mano(); }
+  function camSigue(dt){ if(gone||!CB){ if(gone) MANO.ver(false); return; }
+    AGY+=(AGACH-AGY)*Math.min(1,dt*8); if(AGY>0.005) cam.position.y-=0.7*AGY; CAMF.tick(dt); mano(); }
   function botonCam(){ const b=mk('🎥','Cámara: seguir las actuaciones (C)',16,200,()=>alterna()); b.setAttribute('aria-pressed',String(CAMF.on)); const pinta=()=>{ b.style.opacity=CAMF.on?1:0.45; b.setAttribute('aria-pressed',String(CAMF.on)); b.title=CAMF.on?'La cámara sigue las actuaciones (C para quitarlo)':'Cámara fija en tus ojos (C para seguir las actuaciones)'; }; pinta();
     function alterna(){ CAMF.alternar(); pinta(); }
     addEventListener('keydown',ev=>{ if(ev.code==='KeyC'&&!ev.repeat) alterna(); }); }
-  const MAINH=T.HOOKS[T.HOOKS.length-1]; window.__ASsol=()=>SOL; window.__AS={ff(sec){ const H=MAINH; for(let i=0;i<sec*20;i++) H(0.05); },get s(){ return {t,hp,prog,cut,done,gone,lost,sol:SOL.map(s=>s.st)}; }, prog(v){ prog=v; }, cut:()=>cutStair(), go:()=>takeoff(), aterriza:()=>aterrizaNadine(), get SH(){ return SH; }, AL, hp(v){ hp=v; }, get cam(){ return CAMF; }};
+  const MAINH=T.HOOKS[T.HOOKS.length-1]; window.__ASsol=()=>SOL; window.__AS={DET,huella,ff(sec){ const H=MAINH; for(let i=0;i<sec*20;i++) H(0.05); },get s(){ return {t,hp,prog,cut,done,gone,lost,sol:SOL.map(s=>s.st)}; }, prog(v){ prog=v; }, cut:()=>cutStair(), go:()=>takeoff(), aterriza:()=>aterrizaNadine(), get SH(){ return SH; }, AL, hp(v){ hp=v; }, get cam(){ return CAMF; }};
 })();

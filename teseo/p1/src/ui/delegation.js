@@ -1,3 +1,5 @@
+import { ponerAyuda } from "./ayudaReglas.js";
+
 // Selector de ejecutor: cuando una interacción admite varios ejecutores posibles,
 // muestra sus nombres + habilidad efectiva (sin inventar valores: siempre sale de
 // characters.json a través del runtime del grupo) y deja elegir con quién tirar.
@@ -14,13 +16,14 @@ export function elegirEjecutor({ titulo, candidatos, onElegido }) {
         ${candidatos.map(c => `
           <button class="delegar-opcion" data-id="${c.id}">
             <span>${c.esJugador ? `Hacerlo tú mismo (${c.nombre})` : `Pedir a ${c.nombre}`}</span>
-            <span class="deleg-hab">${c.habilidadNombre} ${c.habilidadValor}</span>
+            <span class="deleg-hab">${c.habilidadNombre} ${c.habilidadValor}${Number.isFinite(c.objetivo) && c.objetivo !== c.habilidadValor ? ` · objetivo ${c.objetivo}` : ""}</span>
           </button>`).join("")}
       </div>
       <button type="button" class="delegar-cancelar">Cancelar</button>
     </div>
   `;
   document.body.appendChild(overlay);
+  if (candidatos.some(c => Number.isFinite(c.objetivo))) ponerAyuda(overlay, "ejecutor");
   const opciones = [...overlay.querySelectorAll(".delegar-opcion")];
   const cerrar = () => overlay.remove();
   overlay.querySelector(".delegar-cancelar").addEventListener("click", cerrar);

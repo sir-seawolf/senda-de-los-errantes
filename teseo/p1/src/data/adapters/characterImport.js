@@ -273,3 +273,9 @@ export function desdeExportFichaAutocalculada(exportCrudo) {
     ...(form.specialMerDef === "Grande" || form.specialMerDef === "Pequeño" ? { tamano: form.specialMerDef } : {})
   };
 }
+
+/** Un archivo de personaje de cualquiera de los dos formatos: export de la ficha v4 o ficha semántica. */
+export function normalizarArchivoPersonaje(datos) {
+  if (datos?.form && datos?.state && datos?.version !== undefined) return normalizeCharacter(desdeExportFichaAutocalculada(datos));
+  return normalizeCharacter(datos);
+}

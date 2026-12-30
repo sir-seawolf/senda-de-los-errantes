@@ -1,7 +1,7 @@
-import { cargarModulo, rutaDeManifiesto } from "./engine/moduleLoader.js";
+import { cargarModulo, rutaDeManifiesto, rutaAsset } from "./engine/moduleLoader.js";
 import { cargarEscena, buscarInteraccion, ejecutarInteraccion } from "./engine/sceneEngine.js";
-import { aislarSimulacion, iniciarPartida, state, obtenerJugador, cambiarEscena,
-  hayPartidaGuardada, cargar, guardar } from "./gameState.js";
+import { aislarSimulacion, iniciarPartida, state, obtenerJugador, cambiarEscena, grupoSabe, resolverAjeno,
+  prepararDotacionFueraDePartida, resumenGuardado, estadoGuardado, cargar, guardar } from "./gameState.js";
 import { reloj, avanzar } from "./engine/narrativeClock.js";
 import { aprender, sabe } from "./engine/npcKnowledge.js";
 import { programarVigilancia } from "../modules/predator_n52/p1_reloj.js";
@@ -14,7 +14,11 @@ import { resolverTratamientoFinal } from "./engine/renderers/ending.js";
 // Biblioteca común con el QS (mismo origen): el personaje creado o importado allí también juega aquí.
 import { listarPersonajesImportados } from "./data/characterVault.js";
 import { conApariencia } from "./data/aparienciaStore.js";
+import { figuraDe } from "./ui/personaje/figuraCache.js";
 import { puedeIniciarAventura } from "./data/continuidad.js";
+import { guardarDotacion } from "./data/dotacionStore.js";
+import { manifiestoActivo } from "./engine/moduleLoader.js";
+import { montarPreparacion } from "./ui/prepararPartida.js";
 
 export async function iniciar(vista) {
   const casa = new URLSearchParams(location.search).get("zona")==="casa";
@@ -52,8 +56,8 @@ export async function iniciar(vista) {
   const chip=()=>obtenerJugador().inventario.includes("Chip CHAFRY CORP");
   const {pregenerados} = await (await fetch(rutaDeManifiesto("characters"))).json();
   // Simulación: lee la biblioteca (ficha, aspecto y continuidad) pero aislarSimulacion impide escribir en ella.
-  const biblioteca = listarPersonajesImportados().filter(p => puedeIniciarAventura(p) && !pregenerados.some(b => b.id === p.id));
-  const personajes = conApariencia([...pregenerados, ...biblioteca]);
+  const candidatos = () => conApariencia([...pregenerados,
+    ...listarPersonajesImportados().filter(p => puedeIniciarAventura(p) && !pregenerados.some(b => b.id === p.id))]);
   const el = id => document.getElementById(id);
   const ocupado = () => !!document.querySelector(".roll-overlay");
   const titulo = texto => { el("room").querySelector("span").textContent=texto; };
@@ -65,6 +69,8 @@ export async function iniciar(vista) {
     host.append(b);
     return b;
   };
+  // Retrato: el de su figura 3D si se ha personalizado; si no, el del módulo.
+  const retratoDe = pj => figuraDe(pj.id)?.retrato ?? (pj.retrato ? rutaAsset(pj.retrato) : null);
   const menu = el("pjs");
   const zona = el("acc");
   const panel = el("lobby");
@@ -223,12 +229,12 @@ export async function iniciar(vista) {
     if(id==="decision_arthur"){
       if(chip() || state.flags.documentos_revisados) accion("Contactar con CHAFRY",{choice:"chafry"});
       // Quickstart, Escena 2: el teléfono de Cinthia sale de las notas del bloc (Escena 3A).
-      if(Object.values(state.partyMembers).some(m=>m.conocimientos?.some(k=>k.startsWith("arthur.bloc."))))
+      if(grupoSabe(k=>k.startsWith("arthur.bloc.")))
         accion("Visitar a Cinthia Mollis",{choice:"cinthia"});
       // Escena 3B: Pitágoras descifra el chip; el encargo pagado sigue abierto aunque el chip se venda.
       if(chip() || state.flags.pitagoras_encargo) accion("Buscar a Pitágoras",{choice:"pitagoras"});
       // Escena 3D: la cita de Drake Street sale del bloc y solo tiene sentido con el chip.
-      if(chip() && Object.values(state.partyMembers).some(m=>m.conocimientos?.some(k=>k.startsWith("arthur.bloc."))))
+      if(chip() && grupoSabe(k=>k.startsWith("arthur.bloc.")))
         accion("Acudir a Drake Street",{choice:"drake"});
       // Escena 4: se llega por el pasaje de MORT o por lo averiguado (Pitágoras, Drake, combate).
       accion("Ir a los almacenes",{choice:"almacenes"});
@@ -277,14 +283,33 @@ export async function iniciar(vista) {
     vista.narr("Fin de la prueba",textoPlano(previo)+" La siguiente escena queda fuera de esta simulación. Se conserva el destino.",[],
       [{t:"Volver al selector",pri:true,fn:()=>location.reload()},...(desdeTeseo?[{t:"Volver al Teseo",fn:volverTeseo}]:[])]);
   }
-  function jugar(pj){
-    if(pj){
-      iniciarPartida(personajes,pj.id);
-      cambiarEscena(id);
-    } else if(!cargar() || !obtenerJugador()) {
-      el("lobP").textContent="No se ha podido recuperar la simulación.";
+  function empezar(pjId,companeros){
+    iniciarPartida(candidatos(),pjId,{companeros});
+    cambiarEscena(id);
+    const g=estadoGuardado();
+    if(!g.ok) throw new Error(g.motivo || "el navegador no permite guardar");
+    history.replaceState(null,"",location.pathname+(casa?"?zona=casa":"?zona=callejon"));
+    abrir();
+  }
+  function continuar(){
+    if(!cargar() || !obtenerJugador()) {
+      el("lobP").textContent="No se ha podido recuperar la partida. Sigue guardada tal como estaba.";
       return;
     }
+    if(state.grupo?.ajeno) return revisarAjeno();
+    abrir();
+  }
+  // Guardados anteriores al 30/12: pudieron recibir dinero u objetos de fichas que no jugaban. Lo decide el jugador.
+  function revisarAjeno(){
+    const {saldo,objetos}=state.grupo.ajeno;
+    el("lobH").textContent="Antes de seguir";
+    el("lobP").textContent="Esta partida recibió cosas de personajes que no están en ella: "+
+      [...saldo.map(s=>s.pc+" PC de "+s.nombre),...objetos.map(o=>o.item+" de "+o.nombre)].join("; ")+". Hay una copia de la partida original.";
+    menu.replaceChildren();
+    boton(menu,"Devolverlo y seguir",()=>{resolverAjeno(true);abrir();});
+    boton(menu,"Conservarlo y seguir",()=>{resolverAjeno(false);abrir();});
+  }
+  function abrir(){
     panel.style.display="none";
     titulo("Experimental · "+obtenerJugador().base.nombre);
     id=state.escena;
@@ -311,16 +336,27 @@ export async function iniciar(vista) {
   };
   el("breset").textContent="Selector";
   el("breset").onclick=()=>location.reload();
-  titulo("Experimental · Simulación individual");
-  el("lobH").textContent=escena.title;
-  el("lobP").textContent=(casa?"Prueba aislada del apartamento. ":"Ruta experimental: Sigilo, persecución y combate del QS. ")+"Elegir personaje inicia una simulación sin efectos oficiales.";
-  menu.replaceChildren();
-  if(hayPartidaGuardada()) boton(menu,"Continuar",()=>jugar());
-  for(const pj of personajes) boton(menu,pj.origen==="importado"?pj.nombre+" · tu biblioteca":pj.nombre,()=>{
-    if(!hayPartidaGuardada() || confirm("¿Sustituir la simulación de esta escena?")) jugar(pj);
+  titulo("Experimental · PREDATOR I");
+  // Aspecto y equipo son los del QS. El editor se abre desde el propio QS (mismo origen): allí están sus figuras.
+  const conEstilos=async fn=>{ estilosQS(true); try{ await fn(); } finally{ estilosQS(false); } };
+  const QS_WEB=new URL("../../../juego_qs/src/",import.meta.url);
+  const consulta=new URLSearchParams(location.search), nuevo=consulta.get("pj"), g=resumenGuardado();
+  montarPreparacion(menu,{
+    config:manifiestoActivo().companeros, candidatos, retratoDe,
+    titulo:(h,p)=>{ el("lobH").textContent=h; el("lobP").textContent=p; },
+    guardado:g && {...g,lugar:escenas.get(g.escena)?.title ?? "en curso"},
+    onContinuar:continuar, onEmpezar:empezar,
+    preseleccion:nuevo, avisoCreado:nuevo && consulta.has("creado") ? "Guardado en tu biblioteca." : null,
+    crear:()=>{ location.href="../ficha_v4.html?destino=predator"; },
+    onAspecto:pj=>conEstilos(async()=>{ const {abrirEditorAspecto}=await import(new URL("ui/personaje/editorAspecto.js",QS_WEB).href); await abrirEditorAspecto(pj); }),
+    onEquipo:pj=>conEstilos(async()=>{
+      const {mostrarGestorInventario}=await import("./ui/inventoryManager.js");
+      const gestion=prepararDotacionFueraDePartida(pj);
+      await new Promise(fin=>mostrarGestorInventario(pj.id,{fueraDePartida:true,onCambio:()=>guardarDotacion(pj.id,gestion.miembro),onCerrar:()=>{gestion.terminar();fin();}}));
+    }),
+    extras:[{t:casa?"Probar callejón 3D":"Probar apartamento",fn:()=>location.search=casa?"?zona=callejon":"?zona=casa"},
+      ...(desdeTeseo?[{t:"Volver al Teseo",fn:volverTeseo}]:[])]
   });
-  boton(menu,casa?"Probar callejón 3D":"Probar apartamento",()=>location.search=casa?"?zona=callejon":"?zona=casa");
-  if(desdeTeseo) boton(menu,"Volver al Teseo",volverTeseo);
   panel.style.display="block";
   el("load").remove();
   return ()=>acciones(vista.cerca());

@@ -56,7 +56,7 @@ function armaCCDesde(base) {
   };
 }
 
-function actorDesdeJugador(jugador, plaza) {
+function actorDesdeFicha(jugador, plaza) {
   const base = jugador.base;
   const agilidad = base.atributos?.AGI ?? 0;
   const habilidad = base.atributos?.HAB ?? 0;
@@ -137,34 +137,60 @@ export function aplicarEstadoDelGrupo(definition, obtenerMiembro, cargaDe = null
 }
 
 /**
- * Inserta el personaje que pilota la persona en la definición táctica sin
- * acoplar el motor a un módulo. Si ya existe, solo actualiza `esPJ`. Si no
- * existe, el módulo debe declarar `playerActorSlotId`: esa plaza aporta la
- * posición inicial y mantiene el tamaño/equilibrio del grupo del encuentro.
+ * Reparte el grupo real de la partida entre las plazas del encuentro, sin acoplar el motor a un módulo. Quien ya figura en
+ * la definición conserva su plaza y sus datos; los demás ocupan las que quedan libres (el protagonista, primero la que
+ * declara `playerActorSlotId`) con los datos de su ficha. Las plazas sin nadie se retiran: un ausente no combate.
+ * `companeros` son los runtime presentes; null (partidas sin grupo declarado) deja el reparto de la definición.
+ * Con menos gente, `enemigosPorGrupo` del encuentro ajusta los enemigos según la tabla del módulo; nunca añade.
  */
-export function integrarJugadorEnDefinicion(definition, jugador) {
-  const party = definition.actors.party;
-  const jugadorId = jugador?.base?.id;
-  const indiceExistente = party.findIndex(actor => actor.id === jugadorId);
-  let partyAdaptada = party.map(actor => ({ ...actor, esPJ: actor.id === jugadorId }));
-
-  if (jugadorId && indiceExistente < 0 && definition.playerActorSlotId) {
-    const indicePlaza = party.findIndex(actor => actor.id === definition.playerActorSlotId);
-    if (indicePlaza >= 0) partyAdaptada[indicePlaza] = actorDesdeJugador(jugador, party[indicePlaza]);
+export function integrarGrupoEnDefinicion(definition, jugador, companeros = null) {
+  const plazas = definition.actors.party, jugadorId = jugador?.base?.id;
+  const marcar = actor => ({ ...actor, esPJ: actor.id === jugadorId });
+  let party, enemies = definition.actors.enemies, battlefield = definition.battlefield;
+  if (companeros) {
+    const grupo = [jugador, ...companeros].filter(m => m?.base?.id);
+    const ocupa = new Map(plazas.map(a => [a.id, grupo.find(m => m.base.id === a.id) ?? null]));
+    for (const m of grupo.filter(m => !ocupa.has(m.base.id))) {
+      const libres = [...ocupa].filter(([, quien]) => !quien).map(([id]) => id);
+      const plaza = m === jugador && libres.includes(definition.playerActorSlotId) ? definition.playerActorSlotId : libres[0];
+      if (plaza) ocupa.set(plaza, m);
+    }
+    party = plazas.filter(a => ocupa.get(a.id)).map(a => {
+      const m = ocupa.get(a.id);
+      return marcar(m.base.id === a.id ? a : actorDesdeFicha(m, a));
+    });
+    const tope = definition.enemigosPorGrupo?.[party.length];
+    if (tope && tope < enemies.length) {
+      const fuera = new Set(enemies.slice(tope).map(e => e.id));
+      enemies = enemies.slice(0, tope);
+      if (battlefield?.terrainZones) battlefield = { ...battlefield, terrainZones: battlefield.terrainZones.map(z => z.occupantIds ? { ...z, occupantIds: z.occupantIds.filter(id => !fuera.has(id)) } : z) };
+    }
+  } else {
+    party = plazas.map(marcar);
+    const plaza = plazas.findIndex(a => a.id === definition.playerActorSlotId);
+    if (jugadorId && plaza >= 0 && !plazas.some(a => a.id === jugadorId)) party[plaza] = marcar(actorDesdeFicha(jugador, plazas[plaza]));
   }
 
   // Retrato y ficha del mapa: los sacados de su figura 3D si existen (figuraCache, con su aspecto y su equipo
   // puesto), si no los de su ficha y del módulo. La ficha del mapa solo tiene pose de reposo: herido o caído lo
   // dicen la vida y el estado, no otra imagen de otra persona.
-  const figura = figuraDe(jugadorId);
-  const retrato = figura?.retrato ?? jugador?.base?.retrato;
-  const actorId = jugador?.base?.id;
   let assets = definition.assets;
-  if (retrato) assets = { ...assets, portraits: { ...(assets?.portraits ?? {}), [jugadorId]: retrato } };
-  if (figura?.frente && actorId) assets = { ...assets, actors: { ...(assets?.actors ?? {}), [actorId]: { idle: figura.frente } } };
+  for (const m of [jugador, ...(companeros ?? [])]) {
+    const id = m?.base?.id;
+    if (!id) continue;
+    const figura = figuraDe(id), retrato = figura?.retrato ?? m.base.retrato;
+    if (retrato) assets = { ...assets, portraits: { ...(assets?.portraits ?? {}), [id]: retrato } };
+    if (figura?.frente) assets = { ...assets, actors: { ...(assets?.actors ?? {}), [id]: { idle: figura.frente } } };
+  }
   return {
     ...definition,
-    actors: { ...definition.actors, party: partyAdaptada },
+    ...(battlefield ? { battlefield } : {}),
+    // La plaza ya tiene dueño: si apuntase al ocupante anterior, el contrato la rechazaría.
+    ...(definition.playerActorSlotId && party.some(a => a.id === jugadorId) ? { playerActorSlotId: jugadorId } : {}),
+    actors: { ...definition.actors, party, enemies },
     assets
   };
 }
+
+/** Solo el protagonista (encuentros sin grupo declarado). */
+export function integrarJugadorEnDefinicion(definition, jugador) { return integrarGrupoEnDefinicion(definition, jugador, null); }

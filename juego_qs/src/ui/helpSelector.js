@@ -1,3 +1,5 @@
+import { ponerAyuda } from "./ayudaReglas.js";
+
 // Selector de ayudantes para una tirada colaborativa (Ayudar). Muestra el
 // resto de candidatos disponibles como casillas — "Nadie ayuda" es siempre
 // una opción válida y no cambia el comportamiento respecto a una tirada
@@ -30,6 +32,7 @@ export function elegirAyudantes({ titulo, primario, candidatos, onConfirmar }) {
     </div>
   `;
   document.body.appendChild(overlay);
+  ponerAyuda(overlay, "ayudantes");
   const confirmar = overlay.querySelector("#ayuda-confirmar");
   const cerrar = () => overlay.remove();
   overlay.querySelector(".delegar-cancelar").addEventListener("click", cerrar);

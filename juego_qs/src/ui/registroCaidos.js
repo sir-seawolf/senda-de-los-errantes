@@ -2,7 +2,7 @@
 // el plan sale de rules/reglas.js (planRegistro, vistaRegistro), el botín de rules/catalogoEquipo.js (botinDe) y lo que
 // se coge entra en el inventario de gameState (ejecutarRegistro → recogerBotin), donde quepa. Una tirada de Alerta como mucho.
 import R from "../rules/reglasComun.js";
-import { state, abrirRegistro, planDeRegistro, ejecutarRegistro, obtenerMiembro, miembrosDisponibles } from "../gameState.js";
+import { state, abrirRegistro, planDeRegistro, ejecutarRegistro, obtenerMiembro, miembrosDisponibles, integrantes } from "../gameState.js";
 import { valorDeHabilidad } from "../rules/skills.js";
 import { mostrarTirada } from "./rollDisplay.js";
 
@@ -32,7 +32,7 @@ export function mostrarRegistro({ caidoId, ficha, nombre, modo = "calma", miembr
 
   function renderPlan() {
     const plan = R.vistaRegistro(planDeRegistro(caidoId, quien, modo));
-    const companeros = enCombate ? [] : miembrosDisponibles(Object.keys(state.partyMembers ?? {}));
+    const companeros = enCombate ? [] : miembrosDisponibles(integrantes().map(m => m.baseId));
     overlay.innerHTML = `<section class="inventario-panel registro-panel">
       <header class="inventario-cabecera"><div><h2>Registrar · ${escapar(nombre)}</h2>
         <p>${enCombate ? "Acción completa, con prisa: lo que está a la vista pide Alerta −20 y lo escondido no se encuentra." : "Con calma: lo que está a la vista se coge; lo escondido pide Alerta."}</p></div>

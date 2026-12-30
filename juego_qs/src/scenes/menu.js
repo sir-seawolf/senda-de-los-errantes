@@ -1,7 +1,7 @@
 import { state, iniciarPartida, cambiarEscena, cargar, hayPartidaGuardada, borrarGuardado, prepararDotacionFueraDePartida } from "../gameState.js";
 import { guardarDotacion } from "../data/dotacionStore.js";
 import { manifiestoActivo, rutaDeManifiesto, rutaAsset } from "../engine/moduleLoader.js";
-import { normalizeCharacter, desdeExportFichaAutocalculada } from "../data/adapters/characterImport.js";
+import { normalizarArchivoPersonaje } from "../data/adapters/characterImport.js";
 import { listarPersonajesImportados, guardarPersonajeImportado, eliminarPersonajeImportado, renombrarPersonajeImportado, serializarPersonajeImportado } from "../data/characterVault.js";
 import { conApariencia } from "../data/aparienciaStore.js";
 import { puedeIniciarAventura } from "../data/continuidad.js";
@@ -134,7 +134,7 @@ async function montarSeleccion(container, aviso = "") {
     ${permiteImportar ? `
     <div class="importar-personaje">
       <div class="importar-copy"><strong>Tu biblioteca</strong><span>Importa una ficha JSON. Se conservará en este navegador junto con sus mejoras.</span></div>
-      <a class="btn-menu btn-importar btn-crear-ficha" href="../ficha_v4.html" target="_blank" rel="noopener" title="Rellena la ficha, pulsa «Guardar JSON» e impórtalo aquí">Crear ficha nueva</a>
+      <a class="btn-menu btn-importar btn-crear-ficha" href="../ficha_v4.html?destino=biblioteca" title="Se guarda sola en tu biblioteca y vuelves aquí">Crear ficha nueva</a>
       <label class="btn-menu btn-importar" for="input-importar-personaje">Importar JSON</label>
       <input id="input-importar-personaje" type="file" accept="application/json,.json" hidden>
       <p id="estado-importacion" role="status" aria-live="polite"></p>
@@ -344,12 +344,7 @@ async function montarSeleccion(container, aviso = "") {
   wrap.querySelector("#btn-volver").addEventListener("click", () => montarMenu(replace(container)));
 }
 
-export function normalizarArchivoPersonaje(datos) {
-  if (datos?.form && datos?.state && datos?.version !== undefined) {
-    return normalizeCharacter(desdeExportFichaAutocalculada(datos));
-  }
-  return normalizeCharacter(datos);
-}
+export { normalizarArchivoPersonaje };
 
 function montarComoJugar(container) {
   const wrap = document.createElement("div");

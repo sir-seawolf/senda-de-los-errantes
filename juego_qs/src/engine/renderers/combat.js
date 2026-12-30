@@ -200,7 +200,7 @@ export async function montarCombate(container, escenaId) {
   // cada generarOrden(), efectosDefensivos cuando ese actor arranca su
   // siguiente actuación) en vez de con un sistema de buffs genérico.
   const combateState = {
-    orden: [], log: [], modo: "manual", velocidad: 1, resolviendo: false, round: 0, activationCounter: 0, activation: null,
+    orden: [], log: [], modo: state.grupo ? "pj_manual_auto" : "manual", velocidad: 1, resolviendo: false, round: 0, activationCounter: 0, activation: null,
     contextoCC: { atacantesCC: {}, facingTargetId: {} },
     efectosDefensivos: {}
   };

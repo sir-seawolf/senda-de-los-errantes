@@ -5,6 +5,7 @@ import { ingresarEnFondo } from "./data/fondoComun.js";
 import { crearRuntimeEscena, leerRuntimeEscena, esRuntimeEscena } from "./engine/sceneRuntime.js";
 import R, { EQUIPO } from "./rules/reglasComun.js";
 import { dotacionPara } from "./data/dotacionStore.js";
+import * as Grupo from "./data/grupo.js";
 
 // Estado central del motor. Un único objeto mutable + suscriptores simples.
 //
@@ -60,7 +61,8 @@ export const state = {
   moduloId: null,           // id del módulo activo — ver src/engine/moduleLoader.js
   moduloVersion: null,
   playerCharacterId: null,
-  partyMembers: {},        // id -> runtime (ver crearRuntimeDesdeBase)
+  partyMembers: {},        // id -> runtime (ver crearRuntimeDesdeBase); solo quien se ha incorporado a la partida
+  grupo: null,             // quién acompaña al jugador y cómo entró — ver src/data/grupo.js
   posicion: "callejon",
   escena: "module_select",
   entrySpawnId: null,       // punto de llegada solicitado al cambiar entre localizaciones Tiled
@@ -94,10 +96,11 @@ function municionInicialDesdeArma(arma) {
 // Organizar la dotacion desde «Mis personajes» sin partida: un miembro temporal, sin tocar ni guardar la partida.
 let gestionFuera = null;
 export function prepararDotacionFueraDePartida(base) {
-  const previo = { partyMembers: state.partyMembers, playerCharacterId: state.playerCharacterId };
+  const previo = { partyMembers: state.partyMembers, playerCharacterId: state.playerCharacterId, grupo: state.grupo };
   const miembro = crearRuntimeDesdeBase(base);
   gestionFuera = previo;
   state.partyMembers = { [base.id]: miembro };
+  state.grupo = null;
   state.playerCharacterId = base.id;
   return { miembro, terminar() { if (gestionFuera !== previo) return; Object.assign(state, previo); gestionFuera = null; } };
 }
@@ -180,20 +183,27 @@ function migrarRecursosCombateSiFalta() {
   });
 }
 
-// Arranca una partida nueva: crea runtime para TODOS los pregenerados (barato, son
-// 5 objetos de datos) y marca cuál pilota el jugador. Qué otros miembros están
-// presentes en cada escena lo decide el JSON de la escena (`availableParty`), no
-// este arranque — "no asumir que los cinco están siempre juntos".
-export function iniciarPartida(pregenerados, playerBaseId, { modalidad = "aventura" } = {}) {
-  const jugador = pregenerados.find(p => p.id === playerBaseId);
+// Arranca una partida nueva. `candidatos` es el catálogo (pregenerados y biblioteca): solo el protagonista y sus
+// compañeros reciben estado; las demás fichas no aportan dinero, habilidades, conocimientos ni equipo.
+// Sin `companeros` se usa la pareja que propone el módulo; si el módulo no declara compañeros, entran todos los candidatos.
+// Todo se comprueba antes de tocar el estado: un reparto que no vale deja la partida como estaba.
+export function iniciarPartida(candidatos, playerBaseId, { modalidad = "aventura", companeros } = {}) {
+  const jugador = candidatos.find(p => p.id === playerBaseId);
   if (jugador && !puedeIniciarAventura(jugador)) throw new Error(`${jugador.nombre} ha fallecido: no puede iniciar aventuras.`);
   const manifest = manifiestoActivo();
+  const config = manifest?.companeros ?? null;
+  const elegidos = companeros ?? (jugador ? Grupo.parejaInicial(config, playerBaseId, candidatos) : null);
+  if (companeros) {
+    const error = Grupo.errorDeReparto(config, playerBaseId, companeros, candidatos);
+    if (error) throw new Error(error);
+  }
+  const reparto = elegidos ? [playerBaseId, ...elegidos].map(id => candidatos.find(c => c.id === id)) : candidatos;
+  const runtimes = Object.fromEntries(reparto.map(base => [base.id, crearRuntimeDesdeBase(base)]));
   state.moduloId = moduloIdActivo();
   state.moduloVersion = manifest?.version ?? null;
-  state.partyMembers = {};
-  pregenerados.forEach(base => {
-    state.partyMembers[base.id] = crearRuntimeDesdeBase(base);
-  });
+  state.partyMembers = runtimes;
+  state.grupo = elegidos ? Grupo.crearGrupo(elegidos) : null;
+  delete state.fichasApartadas;
   state.playerCharacterId = playerBaseId;
   state.modalidad = espacioSimulacion ? "simulacion" : modalidad === "oficial" && oficialesHabilitadas ? "oficial" : "aventura";
   state.flags = {};
@@ -569,10 +579,15 @@ export function transferirEquipo(origenId, destinoId, item, indiceOrigen = -1) {
 // ausente son los que bloquean la delegación.
 const ESTADOS_NO_DELEGABLES = new Set(["inconsciente", "ausente", "separado", "ocupado", "muerto"]);
 
+// Ids de quienes están en una escena según su lista (`availableParty` o `executors`): resuelve "player" y los puestos.
+function idsPresentes(lista) {
+  return Grupo.presentes(lista, state.grupo, manifiestoActivo()?.companeros?.puestos ?? [], state.playerCharacterId);
+}
+
 // Quiénes forman el grupo en la escena, aunque no puedan actuar (un inconsciente
-// viaja y paga su pasaje); solo quedan fuera los muertos.
+// viaja y paga su pasaje); solo quedan fuera los muertos y quien se ha marchado.
 export function miembrosDelGrupo(idsListaEscena = []) {
-  return [...new Set(idsListaEscena.map(id => (id === "player" ? state.playerCharacterId : id)))]
+  return idsPresentes(idsListaEscena)
     .map(id => state.partyMembers[id])
     .filter(m => m && m.estadoDisponibilidad !== "muerto");
 }
@@ -581,10 +596,104 @@ export function miembrosDelGrupo(idsListaEscena = []) {
 // deduplicada — "player" se resuelve al elegido) y mecánicamente disponibles
 // para ejecutar o recibir una acción delegada.
 export function miembrosDisponibles(idsListaEscena = []) {
-  const idsResueltos = [...new Set(idsListaEscena.map(id => (id === "player" ? state.playerCharacterId : id)))];
-  return idsResueltos
+  return idsPresentes(idsListaEscena)
     .map(id => state.partyMembers[id])
     .filter(m => m && !ESTADOS_NO_DELEGABLES.has(m.estadoDisponibilidad));
+}
+
+// Todos los que siguen en la partida (incluye heridos, inconscientes y caídos; excluye a quien se marchó).
+export function integrantes() {
+  return Object.values(state.partyMembers).filter(m => !Grupo.haSalido(state.grupo, m.baseId));
+}
+
+/** Lo sabe alguien que sigue en el grupo. Quien se ha marchado se lleva lo que sabe. */
+export function grupoSabe(prueba) {
+  const vale = typeof prueba === "function" ? prueba : k => k === prueba;
+  return integrantes().some(m => m.conocimientos?.some(vale));
+}
+
+const nombreDe = id => state.partyMembers[id]?.base?.nombre ?? id;
+
+/** Incorpora a un PNJ con su propia ficha. `op` hace que repetir la operación no dé otra alta. */
+export function incorporarCompanero(base, { op, via = "conocido", motivo = null } = {}) {
+  if (!state.grupo || !base?.id || base.fallecido) return { ok: false, motivo: "no puede incorporarse" };
+  if (base.id === state.playerCharacterId) return { ok: false, motivo: "es el protagonista" };
+  if (state.partyMembers[base.id]?.estadoDisponibilidad === "muerto") return { ok: false, motivo: "ha muerto" };
+  const r = Grupo.alta(state.grupo, { op, id: base.id, via, motivo });
+  if (!r.ok || r.repetida) return r;
+  // En un reencuentro se recupera el mismo individuo, con sus heridas y su memoria.
+  state.partyMembers[base.id] ??= crearRuntimeDesdeBase(base);
+  registrarAcontecimiento("grupo", { operacion: op, accion: "alta", actorId: base.id, via, motivo });
+  notificarFicha(); guardar();
+  return r;
+}
+
+/** Contrato de acompañamiento: alta y anticipo en la misma operación, o ninguna de las dos. */
+export function contratarCompanero(base, oferta, { rec = null, pot = null } = {}) {
+  if (state.grupo?.operaciones.some(o => o.id === oferta?.op)) return { ok: true, repetida: true };
+  const fondos = (Number(state.resources?.pc) || 0) + (obtenerJugador()?.base?.creditos ?? 0);
+  const v = Grupo.revisarContrato(oferta, { fondos, rec, pot });
+  if (!v.ok) return v;
+  if (oferta.id !== base?.id) return { ok: false, motivo: "la oferta es de otra persona" };
+  const r = incorporarCompanero(base, { op: oferta.op, via: "contratado", motivo: oferta.encargo });
+  if (!r.ok || r.repetida) return r;
+  state.grupo.compromisos.push({ op: oferta.op, id: base.id, encargo: oferta.encargo, coste: oferta.coste, pendiente: oferta.coste - oferta.anticipo, pagador: oferta.pagador, salida: oferta.salida, incluye: oferta.incluye });
+  if (oferta.anticipo) pagarDelGrupo(oferta.anticipo, `anticipo · ${nombreDe(base.id)}`);
+  notificarFicha(); guardar();
+  return { ...r, aviso: v.aviso };
+}
+
+function pagarDelGrupo(pc, motivo) {
+  state.resources ||= {};
+  state.resources.pc = (Number(state.resources.pc) || 0) - pc;
+  registrarAcontecimiento("economia", { recurso: "pc", delta: -pc, motivo, participantes: [state.playerCharacterId] });
+}
+
+/** Paga lo que queda de un contrato. Una sola vez. */
+export function liquidarContrato(op) {
+  const c = state.grupo?.compromisos.find(x => x.op === op);
+  if (!c) return { ok: false, motivo: "no hay contrato" };
+  if (!c.pendiente) return { ok: true, repetida: true };
+  if ((Number(state.resources?.pc) || 0) + (obtenerJugador()?.base?.creditos ?? 0) < c.pendiente) return { ok: false, motivo: "no hay fondos" };
+  const pc = c.pendiente; c.pendiente = 0;
+  pagarDelGrupo(pc, `pago final · ${nombreDe(c.id)}`);
+  notificarFicha(); guardar();
+  return { ok: true };
+}
+
+/** Sale del grupo con lo suyo: nada pasa al jugador y lo que se le deba queda anotado en compromisos. */
+export function despedirCompanero(id, { op, salida = "separado", motivo = null } = {}) {
+  if (!state.grupo) return { ok: false, motivo: "la partida no tiene grupo" };
+  const r = Grupo.baja(state.grupo, { op, id, salida, motivo });
+  if (!r.ok || r.repetida) return r;
+  registrarAcontecimiento("grupo", { operacion: op, accion: "baja", actorId: id, salida, motivo });
+  notificarFicha(); guardar();
+  return r;
+}
+
+/** Decisión del jugador sobre lo que un guardado antiguo recibió de fichas que no jugaban (src/data/grupo.js, migrarGrupo). */
+export function resolverAjeno(retirar) {
+  const ajeno = state.grupo?.ajeno;
+  if (!ajeno) return false;
+  if (retirar) {
+    for (const { pc, nombre } of ajeno.saldo) {
+      state.resources.pc = (Number(state.resources.pc) || 0) - pc;
+      registrarAcontecimiento("economia", { recurso: "pc", delta: -pc, motivo: `devolución · ${nombre} no juega esta partida`, participantes: [state.playerCharacterId] });
+    }
+    for (const { a, item } of ajeno.objetos) {
+      const m = state.partyMembers[a], i = m?.inventario.indexOf(item) ?? -1;
+      if (i < 0) continue;
+      asegurarEquipoEstado(m);
+      const instancia = m.inventarioInstancias[i];
+      for (const lista of [m.inventario, m.inventarioRefs, m.equipoEstados, m.inventarioInstancias]) lista.splice(i, 1);
+      delete m.recursosEquipo[instancia];
+      registrarAcontecimiento("equipo", { actorId: a, accion: "pierde", item, motivo: "devolución" });
+    }
+  }
+  state.grupo.ajenoResuelto = retirar ? "retirado" : "conservado";
+  delete state.grupo.ajeno;
+  notificarFicha(); guardar();
+  return true;
 }
 
 export function establecerDisponibilidad(miembroId, estado) {
@@ -874,6 +983,17 @@ export function hayPartidaGuardada() {
   }
 }
 
+/** Quién y dónde, para «Continuar». Solo lee. */
+export function resumenGuardado() {
+  try {
+    const d = JSON.parse(localStorage.getItem(claveGuardado(moduloIdActivo())));
+    if (!d?.partyMembers?.[d.playerCharacterId]) return null;
+    Grupo.migrarGrupo(d, manifiestoActivo()?.companeros?.puestos ?? []);
+    const nombre = id => d.partyMembers[id]?.base?.nombre;
+    return { protagonista: nombre(d.playerCharacterId), grupo: Grupo.idsActivos(d.grupo).map(nombre).filter(Boolean), escena: d.escena };
+  } catch { return null; }
+}
+
 export function cargar() {
   const moduleId = moduloIdActivo();
   if (!moduleId) return false;
@@ -881,6 +1001,11 @@ export function cargar() {
     const raw = localStorage.getItem(claveGuardado(moduleId));
     if (!raw) return false;
     const datos = JSON.parse(raw);
+    const migrado = Grupo.migrarGrupo(datos, manifiestoActivo()?.companeros?.puestos ?? []);
+    // Copia íntegra del guardado antiguo antes de que nadie lo sobrescriba. Si no cabe, no se continúa: se perdería.
+    if (migrado?.apartados.length && !localStorage.getItem(claveGuardado(moduleId) + "_antes_grupo")) localStorage.setItem(claveGuardado(moduleId) + "_antes_grupo", raw);
+    delete state.grupo;
+    delete state.fichasApartadas;
     delete state.reloj;
     delete state.pnj;
     delete state.tiradaPendiente;
@@ -914,6 +1039,8 @@ export function cerrarPartidaDefinitiva(destino = "menu") {
     try { localStorage.removeItem(claveGuardado(moduleId)); } catch (e) {}
   }
   state.partyMembers = {};
+  state.grupo = null;
+  delete state.fichasApartadas;
   state.playerCharacterId = null;
   state.finalTipo = null;
   state.escena = destino;

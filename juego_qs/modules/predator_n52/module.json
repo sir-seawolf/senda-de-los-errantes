@@ -12,6 +12,36 @@
     "Reglas, personajes y arte: fuente original del Kit de Inicio. Ver <code>docs/QS_RULE_MAP.md</code> para la trazabilidad completa de cada mecánica.",
     "Prototipo jugable — placeholders donde no hay arte original disponible (ver <code>modules/predator_n52/docs/ASSET_NEEDS.md</code>)."
   ],
+  "companeros": {
+    "nota": "Quien no protagoniza es un PNJ compañero (decisión de Miguel, 30/12/2026). Los puestos son los nombres con que se escribieron las escenas; ver src/data/grupo.js.",
+    "puestos": ["bishop", "salim"],
+    "parejas": {
+      "*": ["bishop", "salim"],
+      "kova": ["bishop", "salim"],
+      "bishop": ["kova", "salim"],
+      "salim": ["kova", "bishop"],
+      "reyes": ["drago", "bishop"],
+      "drago": ["reyes", "bishop"]
+    },
+    "club": {
+      "kova": "Trabaja como transportista. Hizo el servicio militar y practica artes marciales.",
+      "bishop": "Se dedica al mantenimiento técnico y repara aparatos por afición.",
+      "salim": "Trabaja en el ámbito sanitario y colabora como voluntario en emergencias.",
+      "reyes": "Se mueve en comercio, gestión o logística y conoce gente en toda la ciudad.",
+      "drago": "Trabaja en seguridad y practica deportes de combate."
+    },
+    "clubFuente": "Kit de inicio v2, «La noche del club».",
+    "entorno": { "soloHumanos": true, "profesionesIncompatibles": ["Iniciado"] },
+    "textos": {
+      "titulo": "PREDATOR I · Las guerras secretas",
+      "entrada": "Es martes. Sales del club con dos amigos. A la vuelta de la esquina suenan disparos.",
+      "nota": "Simulación experimental. El progreso se guarda aquí y tu ficha oficial queda intacta.",
+      "propio": "En esta aventura frecuentas el club de juegos de mesa y conoces a esta gente desde hace tiempo. Nadie sabe nada del Mosaico.",
+      "companeros": "Os conocéis del club de juegos de mesa. Tú llevas a tu personaje; ellos actúan por su cuenta y puedes pedirles ayuda.",
+      "salidaTitulo": "La noche del club",
+      "salir": "Salir del club"
+    }
+  },
   "allowImportedCharacters": true,
   "allowImportedCharactersNota": "El módulo mantiene sus 5 pregenerados canónicos y permite además jugar con personajes JSON guardados en la biblioteca local del navegador.",
   "paths": {

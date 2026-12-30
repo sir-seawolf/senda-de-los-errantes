@@ -68,6 +68,9 @@ export const predatorTacticalEncounter = {
   // en el reparto táctico base (Reyes, Drago o uno importado), el adaptador
   // genérico conserva esta posición y sustituye sus datos por los de la ficha.
   playerActorSlotId: "kova",
+  // Tabla del Kit (encuentro_perseguidores_01.json, ajusteEjecutores). Aquí hay plazas para tres: con 4–5 personas harían
+  // falta 6 ejecutores y más plazas; el grupo de PREDATOR I es de tres.
+  enemigosPorGrupo: { 1: 2, 2: 3, 3: 4 },
 
   // Battlefield: sin coordenadas en la fuente legacy (la cobertura real
   // es un nivel entero por combatiente, no un objeto en el mundo) --

@@ -29,14 +29,14 @@ import { resolverOutcomeTactico } from "./tacticalOutcomeResolver.js";
 import {
   actualizarRecursosEquipo, cambiarEscena, cargar as cargarUltimoPuntoGuardado,
   guardarRuntimeEscena, hayPartidaGuardada, limpiarRuntimeEscena,
-  obtenerJugador, obtenerRuntimeEscena, obtenerMiembro, registrarMejora,
+  state, miembrosDelGrupo, obtenerJugador, obtenerRuntimeEscena, obtenerMiembro, registrarMejora,
   gastarPuntoEpico, establecerDisponibilidad, guardar,
   cargaDe
 } from "../gameState.js";
 import { aplicarProgreso } from "../rules/progression.js";
 import { cargarCadencia } from "../combat/combat.js";
 import { cargarCatalogoEquipoActivo, hidratarPartyDesdeEquipo } from "./bridge/equipmentLoadoutAdapter.js";
-import { integrarJugadorEnDefinicion, aplicarEstadoDelGrupo } from "./bridge/playerCharacterAdapter.js";
+import { integrarGrupoEnDefinicion, aplicarEstadoDelGrupo } from "./bridge/playerCharacterAdapter.js";
 
 const TACTICAL_DEBUG = false; // punto 20 -- discreto, nunca ruidoso en producción normal
 function log(evento, ...datos) {
@@ -275,7 +275,16 @@ async function resolverPayloadTactico(escenaId, opts) {
   // figura en el reparto del encuentro, ocupa la plaza declarada por el módulo
   // (`playerActorSlotId`). El adaptador clona siempre: el registro devuelve la
   // misma referencia entre partidas y no debe contaminar la siguiente sesión.
-  const definicionConPJ = aplicarEstadoDelGrupo(integrarJugadorEnDefinicion(definition, obtenerJugador()), obtenerMiembro, cargaDe);
+  // Los compañeros son los que están en la escena. Un combate ya empezado (guardado antes de que existiera el grupo)
+  // conserva a sus combatientes: no se recalcula.
+  const jugador = obtenerJugador();
+  let companeros = state.grupo ? miembrosDelGrupo(escena.availableParty ?? ["player"]).filter(m => m !== jugador) : null;
+  const enCurso = obtenerRuntimeEscena(escenaId, "tactical-phaser");
+  if (companeros && enCurso?.encounterId === definition.id) {
+    const ids = new Set([jugador, ...companeros].map(m => m?.baseId));
+    if (enCurso.session?.party?.some(a => !ids.has(a.id))) companeros = null;
+  }
+  const definicionConPJ = aplicarEstadoDelGrupo(integrarGrupoEnDefinicion(definition, jugador, companeros), obtenerMiembro, cargaDe);
 
   let definicionConEquipo = definicionConPJ;
   try {

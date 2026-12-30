@@ -1,6 +1,7 @@
 import { rollD100, interpretarTirada, localizacionPorUnidad } from "../rules/dice.js";
 import { evaluarProgreso, aplicarProgreso } from "../rules/progression.js";
 import { penalizadorPorNivel } from "../rules/woundPenalty.js";
+import { ponerAyuda } from "./ayudaReglas.js";
 import { obtenerMiembro, gastarPuntoEpico, registrarTirada, registrarMejora, nivelHeridaDe, penalizadorCargaDe } from "../gameState.js";
 
 // Muestra una tirada de forma visible y comprensible: quién tira, con qué
@@ -67,6 +68,7 @@ export function mostrarTirada({ actorId = "player", actorNombre, etiquetaHabilid
     </div>
   `;
   document.body.appendChild(overlay);
+  ponerAyuda(overlay, "tirada", { nombre: nombreActor, objetivo: habilidadBase + dificultadTotal });
 
   // Estado local de este visor — nunca se duplica en otro sitio:
   //   peGastado    si ya se gastó el Punto Épico de este actor en esta tirada

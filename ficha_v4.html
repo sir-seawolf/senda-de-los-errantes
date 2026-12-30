@@ -109,6 +109,10 @@
     .ficha-blank-table th,.ficha-blank-table td{font-size:10px;padding:3px 3px;height:16px}
     .ficha-pv-boxes span{width:11px;height:11px}
   }
+  .crear-juego{position:sticky;top:0;z-index:30;display:grid;grid-template-columns:1fr auto;gap:6px 14px;align-items:center;padding:10px 14px;margin:0 0 10px;background:#0f172a;color:#e2e8f0;border-left:4px solid #f59e0b}
+  .crear-juego p{margin:2px 0;font:13px/1.4 system-ui,sans-serif;color:#e2e8f0}.crear-botones{display:flex;gap:8px;flex-wrap:wrap}.crear-botones a{text-decoration:none;font-size:13px}#crearAvisos{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;align-items:center}#crearAvisos:empty{display:none}
+  .para-juego #modeBtnVehiculo,.para-juego #modeBtnRefugio,.para-juego #modeBtnMaster{display:none}
+  @media(max-width:760px){.crear-juego{grid-template-columns:1fr;position:static}.para-juego .grid{grid-template-columns:repeat(2,minmax(0,1fr))}.para-juego .layout{grid-template-columns:minmax(0,1fr)}.para-juego .step{max-width:100%;overflow-x:auto}.para-juego h1{font-size:22px;overflow-wrap:anywhere}.para-juego input,.para-juego select{min-width:0;max-width:100%}}@media print{.crear-juego{display:none}}
 </style>
 <link rel="stylesheet" href="ficha_marco.css">
 </head>

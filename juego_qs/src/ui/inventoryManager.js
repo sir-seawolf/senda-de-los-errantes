@@ -1,4 +1,4 @@
-import { state, estadoEquipoDe, establecerEstadoEquipo, comprobarEstadoEquipo, referenciaEquipoDe, transferirEquipo, cargaDe, dejarEnSuelo, establecerApariencia } from "../gameState.js";
+import { state, integrantes, estadoEquipoDe, establecerEstadoEquipo, comprobarEstadoEquipo, referenciaEquipoDe, transferirEquipo, cargaDe, dejarEnSuelo, establecerApariencia } from "../gameState.js";
 import R, { EQUIPO } from "../rules/reglasComun.js";
 import { montarFigura, equipoVisible } from "./personaje/visorPersonaje.js";
 import "./personaje/visor3d.js"; // registra el visor 3D si hay WebGL; si no, se queda el retrato
@@ -101,7 +101,7 @@ export function mostrarGestorInventario(miembroInicialId = state.playerCharacter
 
   function render() {
     const avisoAhora = aviso; aviso = "";
-    const miembros = Object.entries(state.partyMembers).filter(([, miembro]) => miembro.estadoDisponibilidad !== "ausente");
+    const miembros = integrantes().map(m => [m.baseId, m]).filter(([, miembro]) => miembro.estadoDisponibilidad !== "ausente");
     if (!state.partyMembers[miembroId]) miembroId = miembros[0]?.[0];
     const miembro = state.partyMembers[miembroId];
     const items = miembro ? inventarioDetallado(miembroId, miembro) : [];

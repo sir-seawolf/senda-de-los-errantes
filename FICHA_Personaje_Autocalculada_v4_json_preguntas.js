@@ -1725,3 +1725,74 @@ function init(){
   qs('#specialMerDef')?.addEventListener('change', ()=>{ recalcAttr(); applyMerDefEffects(); rebuildEconomy(); buildFullSummary(); markDirty(6); });
 }
 document.addEventListener('DOMContentLoaded', init);
+
+// ===== Crear un personaje para el juego =====
+// Con ?destino=… la ficha viene del juego: el borrador se conserva solo, y al terminar se valida con el importador del juego, se
+// guarda en la biblioteca de este navegador y se vuelve a la aventura. Sin destino, la ficha funciona como siempre.
+// En la dirección solo viaja el identificador del personaje, nunca la ficha.
+const DESTINOS = {
+  predator: { nombre: 'PREDATOR I', url: id => `teseo/p1.html?zona=callejon&pj=${encodeURIComponent(id)}&creado=1`, salir: 'teseo/p1.html?zona=callejon', tipo: 'Madera de Héroe', raza: 'Humano',
+    nota: 'En esta aventura encaja un humano de tipo Madera de Héroe, sin saber nada del Mosaico. Es una recomendación: puedes elegir otra cosa.' },
+  biblioteca: { nombre: 'tu biblioteca', url: () => 'juego_qs/index.html?pantalla=personajes', salir: 'juego_qs/index.html?pantalla=personajes', nota: '' }
+};
+const CLAVE_BORRADOR = 'la_senda_ficha_borrador_v1', MODULOS_JUEGO = './teseo/p1/src/data/';
+function prepararCreacionParaJuego(){
+  const destino = DESTINOS[new URLSearchParams(location.search).get('destino')];
+  if(!destino) return;
+  document.body.classList.add('para-juego');
+  const barra = document.createElement('section'); barra.className = 'crear-juego'; barra.setAttribute('aria-label', 'Crear personaje para el juego');
+  barra.innerHTML = `<div><b>Personaje para ${destino.nombre}</b><p>${destino.nota}</p><p id="crearEstado" role="status" aria-live="polite"></p></div>
+    <div class="crear-botones"><button class="btn alt" type="button" id="crearGuardar">Guardar en mi biblioteca y seguir</button><button class="btn" type="button" id="crearNuevo">Empezar de cero</button><a class="btn" href="${destino.salir}">Volver sin guardar</a></div><div id="crearAvisos" role="alert"></div>`;
+  document.querySelector('.senda-sheet-nav').after(barra);
+  const estado = qs('#crearEstado'), avisos = qs('#crearAvisos');
+
+  // Borrador
+  let pendiente = null, borrando = false;
+  const guardarBorrador = () => { if(borrando) return; try { localStorage.setItem(CLAVE_BORRADOR, JSON.stringify(collectData())); estado.textContent = 'Borrador guardado en este navegador.'; } catch { estado.textContent = 'Este navegador no deja guardar el borrador. No cierres la página.'; } };
+  let previo = null; try { previo = JSON.parse(localStorage.getItem(CLAVE_BORRADOR) || 'null'); } catch { /* ilegible: se empieza de cero */ }
+  if(previo?.form){ applyData(previo); estado.textContent = 'Sigues con el borrador que dejaste a medias.'; }
+  else { if(destino.tipo) qs('#tipoPersonaje').value = destino.tipo; if(destino.raza) qs('#raza').value = destino.raza; for(const id of ['#tipoPersonaje', '#raza']) qs(id).dispatchEvent(new Event('change', { bubbles: true })); }
+  for(const ev of ['input', 'change', 'click']) document.addEventListener(ev, e => { if(barra.contains(e.target)) return; clearTimeout(pendiente); pendiente = setTimeout(guardarBorrador, 400); });
+  addEventListener('pagehide', () => { if(pendiente) guardarBorrador(); });
+  qs('#crearNuevo').addEventListener('click', () => { if(!confirm('¿Borrar este borrador y empezar de cero?')) return; borrando = true; localStorage.removeItem(CLAVE_BORRADOR); location.reload(); });
+
+  // Avisos con el paso donde se arreglan. Los errores impiden guardar; lo pendiente se puede dejar así.
+  function revisar(){
+    updateStepStatus(); recalcAttr(); calcSkills();
+    const errores = [], pendientes = [];
+    if(!(qs('#personaje').value || '').trim()) errores.push([1, 'Falta el nombre del personaje.']);
+    if(parseInt(qs('#pgRest').textContent || '0', 10) < 0) errores.push([2, 'Has gastado más puntos de generación de los que tienes.']);
+    else if(parseInt(qs('#pgRest').textContent || '0', 10) > 0) pendientes.push([2, `Quedan ${qs('#pgRest').textContent} puntos de generación por repartir.`]);
+    if(!effectiveProfs().length) errores.push([4, 'Falta elegir profesión.']);
+    Object.entries(poolUsage()).forEach(([r, u]) => { if(u > (state.pools[r] || 0)) errores.push([5, `Demasiados puntos de aprendizaje en habilidades (${r}).`]); });
+    if(parseInt(((qs('#peSummary').textContent || '').match(/final\s+(-?\d+)/) || [])[1] || '0', 10) < 0) errores.push([7, 'Los méritos cuestan más Puntos Épicos de los que tienes.']);
+    return { errores, pendientes };
+  }
+  function pintarAvisos(titulo, lista, botones = []){
+    avisos.replaceChildren();
+    if(!titulo) return;
+    const h = document.createElement('p'); h.textContent = titulo; avisos.append(h);
+    for(const [paso, texto] of lista){ const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = paso ? `${texto} Ir al paso ${paso}` : texto; if(paso) b.addEventListener('click', () => { showMode('personaje'); goStep(paso); document.querySelector('.step.active')?.scrollIntoView({ block: 'start' }); }); else b.disabled = true; avisos.append(b); }
+    for(const [texto, fn] of botones){ const b = document.createElement('button'); b.type = 'button'; b.className = 'btn alt'; b.textContent = texto; b.addEventListener('click', fn); avisos.append(b); }
+    avisos.querySelector('button:not(:disabled)')?.focus();
+  }
+  async function guardar({ aceptarPendientes = false, si = null } = {}){
+    const { errores, pendientes } = revisar();
+    if(errores.length) return pintarAvisos('Antes de guardar hay que arreglar esto:', errores);
+    if(pendientes.length && !aceptarPendientes) return pintarAvisos('Hay cosas sin terminar:', pendientes, [['Guardar así', () => guardar({ aceptarPendientes: true })]]);
+    try {
+      const [importador, boveda, propios] = await Promise.all([import(MODULOS_JUEGO + 'adapters/characterImport.js'), import(MODULOS_JUEGO + 'characterVault.js'),
+        fetch('./teseo/p1/modules/predator_n52/characters/characters.json').then(r => r.json()).then(d => d.pregenerados.map(p => p.id))]);
+      const ficha = importador.normalizarArchivoPersonaje(JSON.parse(JSON.stringify(collectData())));
+      while(propios.includes(ficha.id)) ficha.id += '_propio'; // el nombre coincide con el de un personaje del módulo
+      const guardados = boveda.listarPersonajesImportados();
+      if(guardados.some(p => p.id === ficha.id) && !si) return pintarAvisos(`Ya tienes a ${ficha.nombre} en la biblioteca.`, [], [['Sustituir su ficha', () => guardar({ aceptarPendientes: true, si: 'sustituir' })], ['Guardar como otro personaje', () => guardar({ aceptarPendientes: true, si: 'otro' })]]);
+      if(si === 'otro'){ const base = ficha.id.slice(0, 44); let n = 2; while(guardados.some(p => p.id === ficha.id)) ficha.id = `${base}-${n++}`; }
+      if(!boveda.guardarPersonajeImportado(ficha)) throw new Error('el navegador no permite guardar');
+      borrando = true; clearTimeout(pendiente); localStorage.removeItem(CLAVE_BORRADOR);
+      location.href = destino.url(ficha.id);
+    } catch(e){ pintarAvisos(`No se ha podido guardar: ${e.message} El borrador sigue aquí.`, (e.detalles || []).slice(0, 6).map(t => [0, t])); }
+  }
+  qs('#crearGuardar').addEventListener('click', () => guardar());
+}
+document.addEventListener('DOMContentLoaded', prepararCreacionParaJuego);

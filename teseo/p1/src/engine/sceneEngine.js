@@ -3,12 +3,13 @@
 // por nombre — todo lo que hace depende de lo que el JSON describe. Los
 // renderers (src/engine/renderers/*) solo se ocupan de layout por `type`.
 import {
-  state, obtenerMiembro, obtenerJugador, esJugador, miembrosDisponibles, miembrosDelGrupo,
+  state, obtenerMiembro, obtenerJugador, esJugador, miembrosDisponibles, miembrosDelGrupo, grupoSabe,
   establecerFlag, tieneFlag, descubrirObjeto, descubrirPista, actualizar, registrarAcontecimiento,
-  cambiarEscena, registrarDecision, registrarMejora
+  nivelHeridaDe, penalizadorCargaDe, cambiarEscena, registrarDecision, registrarMejora
 } from "../gameState.js";
 import { mostrarTirada } from "../ui/rollDisplay.js";
 import { rollD100, interpretarTirada } from "../rules/dice.js";
+import { penalizadorPorNivel } from "../rules/woundPenalty.js";
 import { aplicarProgreso } from "../rules/progression.js";
 import { recuperarNatural, aprendizajeColectivo } from "../rules/recovery.js";
 import { elegirEjecutor } from "../ui/delegation.js";
@@ -60,9 +61,9 @@ export async function prepararPnjEscena(escena) {
 
 export function cumpleRequisitos(interaccion) {
   for (const { actor, id } of interaccion.requiresKnowledge || []) {
-    // "party": basta con que lo sepa un miembro del grupo presente en la partida.
+    // "party": basta con que lo sepa un miembro del grupo que sigue en la partida.
     const sabe = actor === "party"
-      ? Object.values(state.partyMembers).some(m => m.conocimientos?.includes(id))
+      ? grupoSabe(id)
       : obtenerMiembro(actor)?.conocimientos?.includes(id);
     if (!sabe) return false;
   }
@@ -316,7 +317,9 @@ export function ejecutarInteraccion({ escenaId, escena, interaccion, onTexto, on
       nombre: m.base.nombre,
       esJugador: esJugador(m.baseId),
       habilidadNombre: info ? (info.etiqueta || info.skillId) : "",
-      habilidadValor: info ? info.valor : ""
+      habilidadValor: info ? info.valor : "",
+      // Lo que tiene que igualar o quedar por debajo: el mismo cálculo que hace la tirada (ui/rollDisplay.js).
+      objetivo: info ? info.valor + (interaccion.roll.difficulty ?? 0) + penalizadorPorNivel(nivelHeridaDe(m)) + (info.skillId ? penalizadorCargaDe(m.baseId, info.skillId) : 0) : null
     };
   });
 
