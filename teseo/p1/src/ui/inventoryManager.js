@@ -155,7 +155,7 @@ export function mostrarGestorInventario(miembroInicialId = state.playerCharacter
           <div class="inventario-acciones">
             ${accionesPara(seleccionado).map(([estado, texto]) => `<button type="button" data-accion-estado="${estado}">${texto}</button>`).join("")}
             ${seleccionado && !fuera ? `<button type="button" data-soltar>Soltar</button>` : ""}
-            ${seleccionado && !fuera && !opciones.enCombate && categoriaEquipo(seleccionado.referencia) === "ranged" ? `<button type="button" data-taller>Taller</button>` : ""}
+            ${seleccionado && !fuera && !opciones.enCombate && (categoriaEquipo(seleccionado.referencia) === "ranged" || !efectosOficiales() && (categoriaEquipo(seleccionado.referencia) === "melee" || categoriaEquipo(seleccionado.referencia) === "armor" && seleccionado.def.vol > 0)) ? `<button type="button" data-taller>Taller</button>` : ""}
             ${seleccionado && !fuera && !opciones.enCombate && !efectosOficiales() && categoriaEquipo(seleccionado.referencia) === "armor" && seleccionado.def.vol > 0 ? `<button type="button" data-piezas>Piezas</button>` : ""}
             ${seleccionado && !fuera && !opciones.enCombate && miembro.recursosEquipo?.[seleccionado.instanciaId]?.taller ? `<button type="button" data-cargador>Poner en el arma</button>` : ""}
           </div>

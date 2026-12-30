@@ -691,8 +691,8 @@
     },
     {
       "path": "src/data/adapters/characterImport.js",
-      "bytes": 14582,
-      "sha256": "5ba76c05e724e0061f527fdcf6abc35a38fb31578607c3f29eb544aab32bc62e"
+      "bytes": 16123,
+      "sha256": "2d44bd1bb722183b151a1df037eadf0227b60838bc8274147d50f6d17591a583"
     },
     {
       "path": "src/data/apariencia.js",
@@ -741,8 +741,8 @@
     },
     {
       "path": "src/data/tallerPartida.js",
-      "bytes": 10157,
-      "sha256": "90efd7d2c5d31dfe7fb0c3e680966994875e28b4c031a33b029674552ca52a71"
+      "bytes": 17920,
+      "sha256": "8f822f322a3bd6944e905d58513c130d4c3da10bf5ec568922e090847c133df5"
     },
     {
       "path": "src/engine/audioManager.js",
@@ -796,8 +796,8 @@
     },
     {
       "path": "src/gameState.js",
-      "bytes": 55891,
-      "sha256": "130f9ea4be6de8953db9546de002e3909b32bbb003d6db4b4b149b1458f156ca"
+      "bytes": 56063,
+      "sha256": "98f26ce6e0abe2111d7f60e8de629c11fcd46727cd09d2f5aae44fe837cdcd53"
     },
     {
       "path": "src/inicio.js",
@@ -871,8 +871,8 @@
     },
     {
       "path": "src/rules/taller.js",
-      "bytes": 40127,
-      "sha256": "09d4fb4bfb2c473c06360ebafce40d98f7bac814909cd34c74549b8a36fafc13"
+      "bytes": 48447,
+      "sha256": "b9955faaa33fcd82062036eadb15b36e6a7279a0a200b83e9e9d6469c98a0565"
     },
     {
       "path": "src/rules/woundPenalty.js",
@@ -1046,8 +1046,8 @@
     },
     {
       "path": "src/ui/inventoryManager.js",
-      "bytes": 19103,
-      "sha256": "e0f89c8fa9b3503dad04bbb4eae19417e96adff3fe3e2b6f754bfbae1f224f6e"
+      "bytes": 19270,
+      "sha256": "af30cfe5cfd4c61a278cfa8d88fd8f75eb146ae824adfcc3b5ee8bfb050887cf"
     },
     {
       "path": "src/ui/personaje/figuraCache.js",
@@ -1081,13 +1081,13 @@
     },
     {
       "path": "src/ui/style.css",
-      "bytes": 82985,
-      "sha256": "cfbd52be82793ec54c36f57e13a7f95915335e78457424555d48ae4c05c1917f"
+      "bytes": 83592,
+      "sha256": "e6dcf228df277872823f4c3732f9b8bcab3bc4d2e0b4457ef115ef697e9437e4"
     },
     {
       "path": "src/ui/tallerPanel.js",
-      "bytes": 4966,
-      "sha256": "f59bbfc9d75523511686e4bc6977ece7473a7126ece8d021dc82d7ef58aaccca"
+      "bytes": 8549,
+      "sha256": "bcc256bfc4b6ed91b50e53412d1ddbac8d467df28fd0d66ecca9b8292afa3d3b"
     },
     {
       "path": "src/ui/theme.css",

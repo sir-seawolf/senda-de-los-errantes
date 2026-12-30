@@ -31,7 +31,18 @@
       municion: { nombre: 'Fabricar munición normal (cargador)', que: 'fabricar', tipo: 'arma', habilidad: 'armeria', requisito: 35, piezas: 'basico', parte: 0.5, horas: 0.5, da: { ref: 'gear:cargador', nombre: 'cargador de munición normal', pen: 0 } },
       municion_pen1: { nombre: 'Fabricar munición Pen 1 (cargador)', que: 'fabricar', tipo: 'arma', habilidad: 'armeria', requisito: 45, piezas: 'basico', parte: 0.5, horas: 0.5, da: { ref: 'gear:cargador', nombre: 'cargador de munición Pen 1', pen: 1 } },
       municion_pen2: { nombre: 'Fabricar munición Pen 2 (cargador)', que: 'fabricar', tipo: 'arma', habilidad: 'armeria', requisito: 60, piezas: 'funcional', nt: 5, parte: 0.5, horas: 0.5, da: { ref: 'gear:cargador', nombre: 'cargador de munición Pen 2', pen: 2 } },
+      runa: { nombre: 'Inscribir una runa', que: 'inscribir', para: ['arma', 'armadura'], habilidad: 'herrero_runico', requisito: 0, piezas: 'basico', precio: 0 },   // horas y tinta salen de RUNA; el material es la tinta
       blindaje_nave: { nombre: 'Mejorar blindaje de nave (+1)', requisito: 70, piezas: 'raro', precio: 1500, horas: 40 } }, // «1 semana» = un turno de trabajo, no 168 h de reloj
+    /* Inscribir una runa básica en un objeto (CAP04b §5). Sin mínimo de habilidad: CAP04d §7 no trae fila para objetos. Lo que cambia de una a otra está en RUNAS */
+    RUNA: { horasNivel: 10, tinta: { 1: 1, 2: 5, 3: 25 }, tintero: 100,   // 10 h × nivel; usos por nivel y lo que da una perla pulverizada (CAP04d §5)
+      puntosVol: 3, ranuras: { pequena: 1, mediana: 2, grande: 3, especial: 4 },   // CAP04c: 1 volumen = 3 puntos y cada runa ocupa su nivel; CAP04d §5: runas que caben en un arma según su tamaño. Se cumplen las dos
+      pv: [[24, 4], [49, 3], [74, 2], [Infinity, 1]], pvNuevo: 4, pdNivel: 1, asaltos: 6, resuena: 3,   // PV por nivel según la habilidad del artesano; quien no resuena, 4; activaciones para resonar
+      recarga: 1440, favorita: 10, natural: 20, criticosNatural: 3 },                                  // minutos: 24 h, la mitad por cada éxito adicional
+    RUNAS: { filo: { nombre: 'Filo', efecto: { 1: '+1 penetración al arma o filo portado', 2: '+2 penetración' } }, impetu: { nombre: 'Ímpetu', efecto: { 1: '+1 daño al primer impacto del asalto', 2: '+2 daño al primer impacto' } },
+      resistencia: { nombre: 'Resistencia', efecto: { 1: 'Blindaje 1 en zona inscrita', 2: 'Blindaje 2 en zona inscrita' } }, luz: { nombre: 'Luz', efecto: { 1: 'Ilumina radio corto, luz fría', 2: 'Ilumina radio medio, controlable' } },
+      alerta: { nombre: 'Alerta', efecto: { 1: '+10 a Alerta y Vigilar/Rastrear', 2: '+20 a Alerta y Vigilar/Rastrear' } }, paso_ligero: { nombre: 'Paso Ligero', efecto: { 1: '+10 a Movimiento evasivo', 2: '+20 a Movimiento evasivo' } },
+      silencio: { nombre: 'Silencio', efecto: { 1: 'El portador no emite sonido al moverse', 2: 'Radio corto de silencio a su alrededor' } }, aguante: { nombre: 'Aguante', efecto: { 1: 'Ignora el penalizador del nivel Herido', 2: 'Ignora penalizadores de Herido y Tullido' } },
+      impulso: { nombre: 'Impulso', efecto: { 1: '+10 a una habilidad Atlética elegida al activar', 2: '+20 a esa misma habilidad Atlética' } } },
     HUECOS: { basura: 1, estandar: 2, buena: 3, excepcional: 4 },           // CAP04d, «Calidad y slots de modificación»: cuántas modificaciones admite un arma
     ESTADO_VEHICULO: [[0.25, 'chatarra'], [0.5, 'deteriorado'], [0.75, 'danado'], [1, 'funcional']],   // CAP05b §9: tramos de PDE restante
     /* Lo que COBRA un personaje al vender, en % del precio nuevo. general: CAP04d §5; vehiculo: CAP05b §11; implante: CAP04e (mismos números que vehículo) */
@@ -71,7 +82,7 @@
   function chatarra(d10) { if (!(d10 >= 1)) d10 = 1; return CANON.CHATARRA.filter(function (f) { return Math.min(10, d10) <= f[0]; })[0][1]; }
   var ORDEN = { inservible: 0, basico: 1, funcional: 2, raro: 3 };
   /** ¿Sirve esta pieza para lo que pide el trabajo? Misma clase o mejor, familia compatible y NT suficiente. */
-  function sirve(pieza, pide) { return !!pieza && !pieza.usada && (!pide.lugar || !pieza.ubicacion || pieza.ubicacion === pide.lugar) && ORDEN[pieza.clase] >= ORDEN[pide.clase] && ORDEN[pieza.clase] > 0 && (!pide.familias || !pieza.familia || pieza.familia === 'varios' || pide.familias.indexOf(pieza.familia) >= 0) && (pide.nt == null || pieza.nt == null || pieza.nt >= pide.nt); }
+  function sirve(pieza, pide) { return !!pieza && (pieza.familia === 'tinta') === !!pide.tinta && (!pide.tinta || pieza.usos === pide.tinta) && !pieza.usada && (!pide.lugar || !pieza.ubicacion || pieza.ubicacion === pide.lugar) && ORDEN[pieza.clase] >= ORDEN[pide.clase] && ORDEN[pieza.clase] > 0 && (!pide.familias || !pieza.familia || pieza.familia === 'varios' || pide.familias.indexOf(pieza.familia) >= 0) && (pide.nt == null || pieza.nt == null || pieza.nt >= pide.nt); }
 
   // ---------- la ficha de trabajo: diagnosticar → reunir piezas → trabajar → comprobar ----------
   /** d: {id, objeto, tipo, trabajo:'arma_rota'} con fila propia, o {id, objeto, tipo, perdidos, total, precio, clase}. Datos simples: se guarda tal cual en JSON. */
@@ -94,7 +105,7 @@
     if (t.pifia && !t.exito || t.resultado === 'pifia') { min = arriba(e.horas * 60); e.minutos += min; e.piezas = []; e.fase = e.pide.n ? 'diagnosticado' : 'listo'; anotar(e, { que: 'pifia' }); return { ok: true, hecho: false, pifia: true, minutos: min }; }
     if (!t.exito) { min = arriba(e.horas * 60); e.minutos += min; anotar(e, { que: 'fallo' }); return { ok: true, hecho: false, minutos: min }; }
     e.exitos += Math.max(1, t.grados); var extra = Math.max(0, e.exitos - e.necesarios), hecho = e.exitos >= e.necesarios;
-    min = hecho ? arriba(e.horas * 60 / (1 + DECIDIDO.VELOCIDAD_POR_EXITO * extra)) : 0; e.minutos += min; if (hecho) e.fase = 'reparado'; anotar(e, { que: 'exito', grados: e.exitos - antes });
+    min = hecho ? arriba(e.horas * 60 / (1 + (e.fijo ? 0 : DECIDIDO.VELOCIDAD_POR_EXITO * extra))) : 0; e.minutos += min; if (hecho) e.fase = 'reparado'; anotar(e, { que: 'exito', grados: e.exitos - antes });
     return { ok: true, hecho: hecho, adicionales: extra, minutos: min }; }
   function comprobar(e) { if (e.fase !== 'reparado') return false; e.fase = 'comprobado'; e.piezas.forEach(function (p) { p.usada = e.id; }); anotar(e, { que: 'comprobado' }); return true; }
 
@@ -112,7 +123,7 @@
   /* null: no consta. No se inventa de quién es una pieza ni quién la hizo. */
   function guardarPieza(D, p) { do { D.n++; } while (tienePieza(D, 'p' + D.n)); var q = Object.assign({ nt: null, fabricante: null, calidad: null, titular: null, ubicacion: null }, p, { id: 'p' + D.n }); delete q.usada; D.piezas.push(q); return q; }
   /** Lo que se puso en una ficha y no se llegó a gastar vuelve a estar suelto. Lo gastado, no. */
-  function soltar(D, e) { var L = e.fase === 'reparado' || e.fase === 'comprobado' ? [] : e.piezas.filter(function (p) { return !p.usada; }); e.piezas = e.piezas.filter(function (p) { return L.indexOf(p) < 0; }); L.forEach(function (p) { D.piezas.push(p); }); return L.length; }
+  function soltar(D, e) { var L = e.fase === 'reparado' || e.fase === 'comprobado' ? [] : e.piezas.filter(function (p) { return !p.usada; }); e.piezas = e.piezas.filter(function (p) { return L.indexOf(p) < 0; }); L.forEach(function (p) { if (p.familia === 'tinta') D.tinta = (D.tinta || 0) + p.usos; else D.piezas.push(p); }); return L.length; }
   /** La ficha de un trabajo: la abierta, o una nueva si es otra avería (`caso` distinto). */
   function ficha(D, clave, d) { var e = D.fichas[clave], caso = d.caso || ''; if (e && (e.caso || '') === caso) return e; if (e) soltar(D, e); e = D.fichas[clave] = encargo(d); e.caso = caso; return e; }
   function primera(D, e) { return D.piezas.filter(function (p) { return sirve(p, e.pide); }).sort(function (a, b) { return ORDEN[a.clase] - ORDEN[b.clase]; })[0] || null; }   // la peor que valga: no se gasta una rara donde basta una básica
@@ -132,6 +143,7 @@
   function huecos(o) { var n = CANON.HUECOS[o.calidad]; return { total: n || 0, libres: Math.max(0, (n || 0) - (o.mods || []).length) }; }
   /** Por qué no se puede empezar. Lista vacía: se puede. Un arma sin calidad anotada no tiene huecos conocidos y no se modifica. */
   function impedimentos(D, d) { var F = CANON.TRABAJOS[d.trabajo], L = []; if (!F || !F.que) return ['no es una mejora ni una fabricación']; var o = d.objeto ? D.objetos[d.objeto] : null;
+    if (F.que === 'inscribir') return impideRuna(D, d, F, o);
     if (F.que === 'fabricar') { if (!(d.precioComercial > 0)) L.push('no consta el precio comercial'); }
     else if (!o || o.desmontado) L.push('no existe ese objeto');
     else { if (F.para.indexOf(o.familia) < 0) L.push('no es de su clase'); if (o.pde < o.total) L.push('antes hay que repararlo'); if (!CANON.HUECOS[o.calidad]) L.push('no consta su calidad'); else if (!huecos(o).libres) L.push('no le quedan huecos');
@@ -140,17 +152,49 @@
     if (d.valor != null && d.valor < F.requisito) L.push('pide ' + F.requisito + ' en la habilidad'); return L; }
   /** d: {trabajo, objeto?, precioComercial?, para?, modo?, autor?, titular?, lugar?, valor?, familias?}. Devuelve el proyecto, o null si hay impedimentos. */
   function proyectar(D, d) { if (impedimentos(D, d).length) return null; var F = CANON.TRABAJOS[d.trabajo], id = 'y' + (++D.n), o = d.objeto ? D.objetos[d.objeto] : null;
-    var e = encargo({ id: id, objeto: d.objeto || F.da.nombre, tipo: F.tipo || o.familia, trabajo: d.trabajo, precioComercial: d.precioComercial, familias: d.familias }); if (d.lugar) e.pide.lugar = d.lugar;
-    return proyectos(D)[id] = { v: 1, id: id, que: F.que, trabajo: d.trabajo, objeto: d.objeto || null, para: d.para || null, modo: d.modo || null, autor: d.autor || null, titular: d.titular || d.autor || null, lugar: d.lugar || null, presupuesto: { piezas: e.pide.n, clase: e.pide.clase, pc: e.precio, minutos: arriba(e.horas * 60) }, tiradas: [], cancelado: false, resultado: null, e: e }; }
+    var e = encargo({ id: id, objeto: d.objeto || F.da.nombre, tipo: F.tipo || o.familia, trabajo: d.trabajo, precioComercial: d.precioComercial, familias: d.familias, horas: F.que === 'inscribir' ? CANON.RUNA.horasNivel * d.nivel : null }); if (d.lugar) e.pide.lugar = d.lugar;
+    if (F.que === 'inscribir') { e.pide.tinta = CANON.RUNA.tinta[d.nivel]; e.fijo = true; }   // los éxitos de más van a la recarga, no al tiempo
+    return proyectos(D)[id] = { v: 1, id: id, que: F.que, trabajo: d.trabajo, objeto: d.objeto || null, para: d.para || null, modo: d.modo || null, autor: d.autor || null, titular: d.titular || d.autor || null, lugar: d.lugar || null, presupuesto: { piezas: e.pide.n, clase: e.pide.clase, pc: e.precio, minutos: arriba(e.horas * 60) }, tiradas: [], cancelado: false, resultado: null, e: e, runa: F.que === 'inscribir' ? { runa: d.runa, nivel: d.nivel, valor: d.valor } : null }; }
   function reservar(D, p, pieza) { return vivo(p) && ponerPieza(p.e, D.piezas, pieza); }
   /** Un intento. La tirada queda anotada: recargar enseña la que salió, no la repite. */
   function avanzar(p, t, valor) { if (!vivo(p)) return { ok: false, motivo: 'el proyecto está cerrado' }; var r = trabajar(p.e, t, valor); if (r.ok) p.tiradas.push({ tirada: t.tirada == null ? null : t.tirada, contra: valor, exito: !!t.exito, grados: t.grados || 0, pifia: !!r.pifia, minutos: r.minutos }); return r; }
   /** Comprobar entrega el resultado, una sola vez: la mejora queda en el mismo objeto, que conserva su identificador; lo fabricado estrena el suyo. */
   function terminar(D, p) { if (p.cancelado || p.resultado || p.e.fase !== 'reparado') return null; var F = CANON.TRABAJOS[p.trabajo], de = p.e.piezas.map(function (q) { return q.id; });
+    if (F.que === 'inscribir') return grabar(D, p, de);
     if (F.que === 'mejorar') { var o = D.objetos[p.objeto]; if (!o || o.desmontado) return null; comprobar(p.e); (o.mods = o.mods || []).push({ grupo: F.grupo, nombre: F.pone, trabajo: p.trabajo, proyecto: p.id, autor: p.autor, piezas: de }); p.resultado = p.objeto; return o; }
     comprobar(p.e); var x = Object.assign({}, F.da, { id: 'f' + (++D.n), para: p.para, fabricante: p.autor, calidad: null, titular: p.titular, ubicacion: p.lugar, procedencia: p.id, piezas: de, en: null }); productos(D).push(x); p.resultado = x.id; return x; }
   /** Libera lo reservado. Lo ya gastado no vuelve y lo terminado no se deshace. */
   function cancelar(D, p) { if (!vivo(p) || p.e.fase === 'reparado') return false; soltar(D, p.e); p.cancelado = true; return true; }
+
+  // ---------- runas en objetos (CAP04b §5). Una runa es un dato del objeto, en o.runas: viaja con él ----------
+  function pvRuna(valor) { return CANON.RUNA.pv.filter(function (f) { return valor <= f[0]; })[0][1]; }
+  /** Cuántas runas más caben. Volumen y ranuras se cumplen a la vez; sin tamaño conocido (una armadura) solo cuenta el volumen. */
+  function sitioRuna(o) { var L = o.runas || [], usa = L.reduce(function (s, r) { return s + r.nivel; }, 0), n = CANON.RUNA.ranuras[o.tamano]; return { puntos: +((o.vol || 0) * CANON.RUNA.puntosVol).toFixed(2), usados: usa, ranuras: n || null, ocupadas: L.length }; }
+  function impideRuna(D, d, F, o) { var L = [], R = CANON.RUNAS[d.runa], s; if (!R || !R.efecto[d.nivel]) return ['no es una runa básica de ese nivel']; if (!o || o.desmontado) return ['no existe ese objeto'];
+    if (F.para.indexOf(o.familia) < 0) L.push('ese objeto no sirve de soporte'); if (o.pde < o.total) L.push('antes hay que repararlo');
+    s = sitioRuna(o); if (!(s.puntos > 0)) L.push('no consta su volumen'); else if (s.usados + d.nivel > s.puntos) L.push('no le caben más puntos rúnicos'); if (s.ranuras && s.ocupadas >= s.ranuras) L.push('no le quedan ranuras rúnicas');
+    if (Object.keys(proyectos(D)).some(function (k) { var p = D.proyectos[k]; return vivo(p) && p.objeto === d.objeto; })) L.push('ya hay un proyecto abierto con él');
+    if (d.valor != null && !(d.valor > 0)) L.push('pide Herrero Rúnico'); else if (d.conoce != null && d.conoce < d.nivel) L.push('quien inscribe no conoce esa runa a nivel ' + d.nivel); return L; }
+  /** Lo que costaría, sin tocar nada: ni tinta, ni horas, ni tirada. valor: Herrero Rúnico de quien inscribe. */
+  function previaRuna(d) { var C = CANON.RUNA, R = CANON.RUNAS[d.runa]; return { nombre: R.nombre + ' N' + d.nivel, efecto: R.efecto[d.nivel], tinta: C.tinta[d.nivel], minutos: C.horasNivel * d.nivel * 60, pvDueno: d.valor > 0 ? pvRuna(d.valor) * d.nivel : null, pvNuevo: C.pvNuevo * d.nivel, pd: C.pdNivel * d.nivel, asaltos: C.asaltos }; }
+  function pulverizar(D) { return D.tinta = (D.tinta || 0) + CANON.RUNA.tintero; }   // una perla de distorsión → un tintero (CAP04d §5)
+  /** Aparta la tinta del tintero para el trabajo. Si se deja, vuelve; la pifia la estropea. */
+  function entintar(D, p) { var n = p.e.pide.tinta; if (!vivo(p) || p.e.fase !== 'diagnosticado' || !n || (D.tinta || 0) < n) return false; var q = guardarPieza(D, { clase: 'basico', nombre: 'tinta rúnica', familia: 'tinta', usos: n, procedencia: 'tintero' }); D.tinta -= n; return ponerPieza(p.e, D.piezas, q.id); }
+  function grabar(D, p, de) { var o = D.objetos[p.objeto], C = CANON.RUNA, r = p.runa; if (!o || o.desmontado) return null; comprobar(p.e);
+    (o.runas = o.runas || []).push({ id: 'r' + (++D.n), runa: r.runa, nivel: r.nivel, pv: pvRuna(r.valor), pd: C.pdNivel * r.nivel, asaltos: C.asaltos, recarga: Math.max(1, Math.round(C.recarga / Math.pow(2, Math.max(0, p.e.exitos - p.e.necesarios)))), artesano: p.autor, propietario: p.titular, cerca: null, lista: 0, hasta: 0, proyecto: p.id, tinta: de }); p.resultado = p.objeto; return o; }
+  function resuena(r, quien) { return !!quien && r.propietario === quien; }
+  /** Lo que paga este portador. pd: niveles que paga con distorsión almacenada (CAP04b §1 deja combinar las dos vías); el resto, con el cuerpo. */
+  function costeRuna(r, quien, pd) { var n = lim(Math.floor(pd || 0), 0, r.nivel); return { pv: (resuena(r, quien) ? r.pv : CANON.RUNA.pvNuevo) * (r.nivel - n), pd: CANON.RUNA.pdNivel * n }; }
+  /** Activa. minuto: reloj de la partida. Quien llama comprueba que se puede pagar y lo cobra. A la tercera activación de un mismo portador nuevo, la runa resuena con él y deja de hacerlo con el anterior. */
+  function activarRuna(r, d) { if (d.minuto < r.lista) return { ok: false, motivo: 'se está recargando', falta: r.lista - d.minuto }; var c = costeRuna(r, d.quien, d.pd), nueva = false; r.lista = d.minuto + r.recarga; r.hasta = d.minuto + 1;   // seis asaltos son menos de un minuto: dura hasta que el reloj se mueva
+    if (!resuena(r, d.quien)) { r.cerca = r.cerca && r.cerca.quien === d.quien ? { quien: d.quien, n: r.cerca.n + 1 } : { quien: d.quien, n: 1 }; if (r.cerca.n >= CANON.RUNA.resuena) nueva = resonar(r, d.quien); } return { ok: true, pv: c.pv, pd: c.pd, resuena: nueva }; }
+  /** También se consigue con un turno de tiempo muerto dedicado. */
+  function resonar(r, quien) { r.propietario = quien; r.cerca = null; return true; }
+  /** Bono al inscribir una runa que el artesano domina. k: {criticos: {luz: 1}, favoritas: ['luz']}. */
+  function bonoRuna(k, runa) { if (!k || (k.favoritas || []).indexOf(runa) < 0) return 0; return (k.criticos || {})[runa] >= CANON.RUNA.criticosNatural ? CANON.RUNA.natural : CANON.RUNA.favorita; }
+  /** Anota un crítico. El primero la hace favorita si le queda sitio (INT ÷ 10); cambiar una favorita por otra no está hecho. */
+  function criticoRuna(k, runa, INT) { k.criticos = k.criticos || {}; k.favoritas = k.favoritas || []; k.criticos[runa] = (k.criticos[runa] || 0) + 1; if (k.favoritas.indexOf(runa) < 0 && k.favoritas.length < Math.floor((INT || 0) / 10)) k.favoritas.push(runa); return k; }
+
   /** El arma con lo que lleva montado. Quien no lleva mejoras recibe la misma definición. La óptica no suma daño: solo permite Apuntar, que ya tiene su +1 (CAP03).
    * arma: {danio, penetracion, sistemaPunteria}; mods: [{trabajo}]; pen: la de la munición cargada, que se suma a la del arma (CAP04d, PREDATOR N-5.2). */
   function armaMontada(arma, mods, pen) { if (!arma || !(mods && mods.length) && !pen) return arma; var a = Object.assign({}, arma, { penetracion: (arma.penetracion || 0) + (pen || 0) });
@@ -244,6 +288,6 @@
     /** Lo que vale cada pieza (un quinto del objeto) según la tirada de CAP04d §2: básica como chatarra, funcional y rara como pieza que funciona. */
     valorPieza: function (precio, clase) { var V = X.VENTA_PIEZA; return Math.floor((precio || 0) / 5 * (clase === 'raro' ? V.funcional[1] : clase === 'funcional' ? V.funcional[0] : V.chatarrero[0]) + 1e-9); } };
 
-  return { CANON: CANON, DECIDIDO: DECIDIDO, EXPERIMENTAL: X, HABILIDAD: HABILIDAD, habilidadPara: habilidadPara, habilidadTrabajo: habilidadTrabajo, proyectos: proyectos, productos: productos, faseProyecto: faseProyecto, vivo: vivo, huecos: huecos, impedimentos: impedimentos, armaMontada: armaMontada, puedeApuntar: puedeApuntar, exitosAlApuntar: exitosAlApuntar, proyectar: proyectar, reservar: reservar, avanzar: avanzar, terminar: terminar, cancelar: cancelar, cargar: cargar, exitosNecesarios: exitosNecesarios, minutos: minutos, coste: coste, chatarra: chatarra, sirve: sirve,
+  return { CANON: CANON, DECIDIDO: DECIDIDO, EXPERIMENTAL: X, HABILIDAD: HABILIDAD, habilidadPara: habilidadPara, habilidadTrabajo: habilidadTrabajo, proyectos: proyectos, productos: productos, faseProyecto: faseProyecto, vivo: vivo, huecos: huecos, impedimentos: impedimentos, armaMontada: armaMontada, puedeApuntar: puedeApuntar, exitosAlApuntar: exitosAlApuntar, proyectar: proyectar, reservar: reservar, avanzar: avanzar, terminar: terminar, cancelar: cancelar, cargar: cargar, pvRuna: pvRuna, sitioRuna: sitioRuna, previaRuna: previaRuna, pulverizar: pulverizar, entintar: entintar, costeRuna: costeRuna, activarRuna: activarRuna, resonar: resonar, resuena: resuena, bonoRuna: bonoRuna, criticoRuna: criticoRuna, exitosNecesarios: exitosNecesarios, minutos: minutos, coste: coste, chatarra: chatarra, sirve: sirve,
     encargo: encargo, diagnosticar: diagnosticar, ponerPieza: ponerPieza, trabajar: trabajar, comprobar: comprobar, deposito: deposito, guardarPieza: guardarPieza, tienePieza: tienePieza, soltar: soltar, ficha: ficha, primera: primera, resolverSolo: resolverSolo, objeto: objeto, estadoObjeto: estadoObjeto, desguazar: desguazar, obra: obra, semana: semana, estadoVehiculo: estadoVehiculo };
 });

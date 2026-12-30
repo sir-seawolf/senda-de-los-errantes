@@ -23,6 +23,7 @@
  *   cargaLibre, creditos, puntosEpicos,
  *   habilidades: { [nombreHabilidad]: valorTotal, ... },
  *   arma, armaCC, armadura, equipo: [...],
+ *   distorsion?: { runas: { luz: 1 | 2, ... }, perlas },
  *   raza?, tamano? ("Grande" | "Pequeño"), apariencia?: { ver src/data/apariencia.js }
  * }
  * raza y tamano son datos de la ficha (reglas); apariencia es solo aspecto y nunca cambia nada reglamentario.
@@ -67,6 +68,7 @@ export function normalizeCharacter(externalJson) {
     rasgoOpcional: externalJson.rasgoOpcional ?? null,
     fortaleza: externalJson.fortaleza ?? "",
     ...aspectoImportado(externalJson),
+    ...distorsionImportada(externalJson.distorsion),
     origen: "importado"
   };
   // Lo que trae de su última aventura (src/data/continuidad.js); ausente en fichas nuevas o antiguas.
@@ -75,6 +77,23 @@ export function normalizeCharacter(externalJson) {
   const fallecido = normalizarFallecido(externalJson.fallecido);
   if (fallecido) personaje.fallecido = fallecido;
   return personaje;
+}
+
+// Runas básicas que sabe inscribir en objetos y perlas blancas que lleva. Ausente si no tiene ninguna de las dos cosas.
+const RUNAS_BASICAS = { "Filo": "filo", "Ímpetu": "impetu", "Resistencia": "resistencia", "Luz": "luz", "Alerta": "alerta", "Paso Ligero": "paso_ligero", "Silencio": "silencio", "Aguante": "aguante", "Impulso": "impulso" };
+function distorsionImportada(d) {
+  if (!d || typeof d !== "object") return {};
+  const validas = new Set(Object.values(RUNAS_BASICAS)), runas = {};
+  for (const [k, v] of Object.entries(d.runas ?? {})) if (validas.has(k) && [1, 2].includes(v)) runas[k] = v;
+  const perlas = Number.isInteger(d.perlas) ? Math.max(0, Math.min(20, d.perlas)) : 0;
+  return Object.keys(runas).length || perlas ? { distorsion: { runas, perlas } } : {};
+}
+/** La ficha v4 apunta las runas elegidas en `state.runes` y las perlas como texto del equipo. Sin número («reserva de perlas»), las 3 del ejemplo de CAP02. */
+function distorsionDeFicha(runes, equipo) {
+  const runas = {};
+  for (const r of Array.isArray(runes) ? runes : []) { const k = RUNAS_BASICAS[r?.name]; if (k && r.tipo !== "Tatuaje") runas[k] = Math.max(runas[k] ?? 0, Number(r.level) || 1); }
+  const perlas = equipo.reduce((n, l) => /\bperlas?\b/i.test(l) ? n + (Number(l.match(/(\d+)\s*perlas?\b/i)?.[1]) || 3) : n, 0);
+  return { runas, perlas };
 }
 
 // Raza y tamaño (de la ficha) y apariencia (del jugador). Ausentes en fichas antiguas: entonces no se añaden y el
@@ -268,6 +287,7 @@ export function desdeExportFichaAutocalculada(exportCrudo) {
     habilidades,
     armadura: armaduraFuente ? { nombre: String(armaduraFuente.n || "Armadura"), blindaje: Number(armaduraFuente.bld) || 0, zonas: [] } : null,
     equipo,
+    ...(iniciado ? { distorsion: distorsionDeFicha(state.runes, equipo) } : {}),
     // Datos de reglas que acotan el aspecto (src/data/apariencia.js): la raza y el mérito/defecto especial de tamaño.
     ...(typeof form.raza === "string" && form.raza.trim() ? { raza: form.raza.trim() } : {}),
     ...(form.specialMerDef === "Grande" || form.specialMerDef === "Pequeño" ? { tamano: form.specialMerDef } : {})

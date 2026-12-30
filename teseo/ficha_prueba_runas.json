@@ -1,0 +1,15 @@
+{
+  "id": "prueba-runas",
+  "nombre": "Ficha de prueba (runas)",
+  "rol": "Iniciado · solo para probar el taller",
+  "atributos": { "AGI": 50, "CON": 50, "FUE": 50, "HAB": 50, "CAR": 40, "INT": 50, "PER": 50, "VOL": 60 },
+  "pvBase": 25,
+  "niveles": { "sano": 25, "herido": 25, "tullido": 25 },
+  "alma": { "actual": 10, "maxima": 10 },
+  "cargaLibre": 10,
+  "creditos": 3000,
+  "puntosEpicos": 3,
+  "habilidades": { "Académicas": 50, "Tecnológica": 50, "Atlética": 45, "Social": 45, "Iniciativa": 45, "Alerta": 45, "Esquivar": 45, "Distancia Corta": 40, "Distancia Media": 40, "Distancia Larga": 30, "Sin Armas": 40, "Arma CC Corta": 40, "Arma CC Media": 40, "Arma CC Larga": 30, "Herrero Rúnico": 60 },
+  "distorsion": { "runas": { "luz": 1, "silencio": 1 }, "perlas": 3 },
+  "equipo": ["Traje de Iniciado", "3 perlas básicas"]
+}
