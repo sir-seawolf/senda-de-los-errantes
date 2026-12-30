@@ -6,6 +6,11 @@
    alrededor de «eje», el gris que no cambia (0,3 si no se dice; más bajo en sitios oscuros, para no cerrar las sombras).
    ?et=0 lo apaga para comparar; ?et=<paleta> prueba otra. Un escenario nuevo solo necesita su fila y su página. */
 (function(){ if(!window.THREE) return;
+  /* LÁMPARAS FUERA DE ALCANCE. three.js calcula en cada píxel el brillo completo de todas las lámparas, aunque el punto quede fuera de su alcance y el resultado
+     sea cero (en el claro de la finca, las doce de la casa). Aquí se salta ese cálculo: la imagen es la misma. Va aquí porque este archivo se carga en todas las
+     páginas antes de crear el dibujante. ?lamp=0 vuelve a lo de siempre, para comparar. */
+  if(!/[?&]lamp=0/.test(location.search)){ const R='RE_Direct( directLight, geometry, material, reflectedLight );', C=THREE.ShaderChunk, q=C.lights_fragment_begin.split(R);
+    if(q.length===4) C.lights_fragment_begin=q[0]+'if ( directLight.visible ) { '+R+' }'+q[1]+'if ( directLight.visible ) { '+R+' }'+q[2]+R+q[3]; } /* puntuales y focos; la direccional, siempre */
   const P=window.SENDA_PALETAS={
     teseo:  {sombras:[0.90,1.00,1.10],luces:[1.07,1.00,0.88],sat:1.06,con:0.16,eje:0.16,lineal:1}, /* nave habitada: ámbar sobre sombra fría */
     ep7:    {sombras:[0.88,0.99,1.16],luces:[0.99,1.00,1.02],sat:0.94,con:0.09,eje:0.26,lineal:1}, /* estación: acero azulado, luz limpia */

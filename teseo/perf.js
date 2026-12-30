@@ -12,6 +12,26 @@
   const weak=matchMedia('(pointer:coarse)').matches&&((navigator.deviceMemory||4)<=4||(navigator.hardwareConcurrency||4)<=4);
   let Q=pick||(weak?'baja':'alta'), auto=!pick;
   const amb=new THREE.AmbientLight(0xfff1dc,0); scene.add(amb); let ambK=1, ambV=0; window.SENDA_RELLENO=k=>{ ambK=k; amb.intensity=ambV*k; }; /* una escena de noche puede pedir menos relleno; al salir, 1 */
+  /* Matrices: three.js recalcula en cada imagen la de todos los objetos, también los ocultos y los que no se mueven (en Oasis, 8.600 para dibujar unos cientos).
+     Aquí solo se recalcula lo visible que ha cambiado de sitio, de giro, de tamaño o de padre. Lo oculto se repasa por turnos (cada 32 imágenes) y lo que perf.js
+     deja fuera por lejano, cada 8: su posición nunca queda vieja más de medio segundo. ?matrices=0 vuelve a lo de siempre, para comparar. */
+  if(!/[?&]matrices=0/.test(location.search)){ const OM=THREE.Object3D.prototype.updateMatrixWorld, SM=THREE.SkinnedMesh.prototype.updateMatrixWorld; let F=0;
+    const paso=(o,f)=>{ const v=o.visible;
+      if(F>90&&(!v||o.layers.mask===2)&&((o.id+F)&(v?7:31))){ if(f) o._mz?o._mz.d=true:o.matrixWorldNeedsUpdate=true; return; }
+      const u=o.updateMatrixWorld; if(u!==OM&&u!==SM){ o.updateMatrixWorld(f); return; }
+      const P=o.parent; let c=o._mz, n1=false; /* n1: cambió de verdad. matrixWorldNeedsUpdate no sirve: getWorldPosition la deja puesta en todos los antepasados */
+      if(o.matrixAutoUpdate){ const p=o.position, q=o.quaternion, s=o.scale;
+        const e=o.matrixWorld.elements; if(!c) c=o._mz={p:null,m0:0,m1:0,m5:0,m10:0,m12:0,m13:0,m14:0,a:NaN,b:0,c:0,x:0,y:0,z:0,w:0,i:0,j:0,k:0,d:true};
+        if(c.a!==p.x||c.b!==p.y||c.c!==p.z||c.x!==q.x||c.y!==q.y||c.z!==q.z||c.w!==q.w||c.i!==s.x||c.j!==s.y||c.k!==s.z
+          ||c.m0!==e[0]||c.m1!==e[1]||c.m5!==e[5]||c.m10!==e[10]||c.m12!==e[12]||c.m13!==e[13]||c.m14!==e[14]){ /* otro código la movió, midió y la devolvió a su sitio: la matriz quedó a medias */
+          c.a=p.x; c.b=p.y; c.c=p.z; c.x=q.x; c.y=q.y; c.z=q.z; c.w=q.w; c.i=s.x; c.j=s.y; c.k=s.z; o.updateMatrix(); n1=true; } }
+      else { if(!c) c=o._mz={p:null}; n1=o.matrixWorldNeedsUpdate; }
+      if(f||n1||c.d||c.p!==P){ c.p=P; c.d=false; if(P) o.matrixWorld.multiplyMatrices(P.matrixWorld,o.matrix); else o.matrixWorld.copy(o.matrix); o.matrixWorldNeedsUpdate=false; f=true;
+        { const e=o.matrixWorld.elements; c.m0=e[0]; c.m1=e[1]; c.m5=e[5]; c.m10=e[10]; c.m12=e[12]; c.m13=e[13]; c.m14=e[14]; }
+        if(o.isSkinnedMesh) o.bindMatrixInverse.copy(o.bindMode==='detached'?o.bindMatrix:o.matrixWorld).invert(); }
+      const L=o.children; for(let i=0,n=L.length;i<n;i++) paso(L[i],f); };
+    scene.updateMatrixWorld=function(f){ if(f) return OM.call(this,true); F++; this.updateMatrixWorld=OM; paso(this,false); this.updateMatrixWorld=MIA; };
+    const MIA=scene.updateMatrixWorld; }
   const lay1=o=>o.traverse(c=>c.layers.set(1)), lay0=o=>o.traverse(c=>c.layers.set(0));
   let lastG=null, items=[], tAcc=0;
   // en baja se apagan las luces puntuales (el sombreador deja de calcularlas); en alta se devuelven solo las que apagamos nosotros
