@@ -755,7 +755,7 @@ function furniture(P){
    box(15.9,0.2,16.9,0.24,0.85,1.45,M.dark); box(15.93,0.24,16.87,0.245,0.88,1.42,M.screen); box(16.35,0.24,16.45,0.4,0.76,0.86,M.dark); box(16.1,0.45,16.7,0.65,0.76,0.78,M.dark);
    seat(16.4,1.25,0,0,M.blanket); cable([[16.4,0.85,0.18],[16.3,0.4,0.2],[16.0,0.04,0.5],[15.2,0.03,0.6],[14.95,0.25,0.62]],0.018,CAB[0]);
    const BK=[0x8e3b2f,0x2f5f8f,0xd9b35b,0x3f6b3a,0x6c3483,0xc8762f,0x34495e];
-   [1.45,1.8,2.15].forEach((y,r)=>{ box(15.1,0.12,17.85,0.42,y,y+0.03,M.bronze); for(let k=0;k<9;k++){ if((k+r)%4===3) continue; const x=15.2+k*0.28; box(x,0.16,x+0.05+(k%3)*0.02,0.38,y+0.03,y+0.25+((k*5+r)%3)*0.04,cm(BK[(k+r)%7])); } });
+   [1.45,1.8,2.15].forEach((y,r)=>{ box(15.1,0.12,17.85,0.42,y,y+0.03,M.bronze); let x=[15.2,15.9,15.75][r]; for(let k=0;k<[17,14,18][r];k++){ const w=0.028+((k*7+r*3)%5)*0.007, h=0.19+((k*5+r)%4)*0.022, d=0.17+((k*3+r)%3)*0.018; if(k===[7,9,11][r]) x+=0.22; /* un hueco entre tandas */ box(x,0.17,x+w,0.17+d,y+0.03,y+0.03+h,cm(BK[(k*3+r)%7])); box(x+0.004,0.172,x+w-0.004,0.166+d,y+0.03+h-0.004,y+0.0305+h,M.white); x+=w+0.002; } }); /* tandas de libros que no pisan la caja de recuerdos ni el cajón */
    box(17.2,0.16,17.5,0.38,1.48,1.56,cm(0x8a5a32)); crate(15.25,0.15,2.18,0.3,0.22,0.18,0xb07a2a);
    const plant=(x,z,y,k)=>{ cyl(x,z,0.12*k,y,y+0.25*k,cm(0xb8673f)); const lf=S(0x3f7a3a,0,0.8,{side:THREE.DoubleSide}); for(let i=0;i<12;i++){ const a=i*2.4, r=0.05+0.12*k*((i*7)%5)/4, l=new THREE.Mesh(new THREE.CircleGeometry(0.06*k,8),lf); l.scale.set(0.7,1.4,1); l.position.set(x+Math.cos(a)*r,y+0.3*k+((i*3)%5)*0.07*k,z+Math.sin(a)*r); l.rotation.set(-0.6,a,0); cur.add(l); } };
    plant(17.45,2.55,0,1.4); plant(15.35,0.3,2.18,0.6);
@@ -1094,7 +1094,7 @@ addEventListener('resize',resize); resize();
 const _build=build; build=function(v){ _build(v); const g=grp; if(window.SENDA_PROPS) catNave(g); else addEventListener('load',()=>{ if(grp===g&&window.SENDA_PROPS) catNave(g); },{once:true}); };
 /* un arma tumbada de lado sobre una superficie: el eje mas fino queda vertical y la cara de abajo, a la altura y */
 function tumbada(g,n,x,y,z,ry){ return SENDA_PROPS.poner('armas',n,0,0,0,0,{par:g}).then(o=>{ if(!o) return null; const e=new THREE.Group(); e.add(o); const s=new THREE.Box3().setFromObject(e).getSize(new THREE.Vector3()); if(s.x<=s.y&&s.x<=s.z) o.rotation.z=Math.PI/2; else if(s.z<=s.y) o.rotation.x=Math.PI/2; e.updateMatrixWorld(true); const b=new THREE.Box3().setFromObject(e), c=b.getCenter(new THREE.Vector3()); o.position.set(-c.x,-b.min.y,-c.z); e.position.set(x,y,z); e.rotation.y=ry; g.add(e); return e; }); }
-let MANOS=null; function catNave(g){ { const q=BANCO_G; tumbada(g,'pistola',22.0,0.941,6.95,1.9).then(e=>{ if(e&&q){ e.traverse(m=>{ m.userData.vivo=true; }); q.userData.arma=e; } }); } /* aparte: si se desmonta, desaparece (taller.js) */ tumbada(g,'rifle',28.75,0.951,0.55,1.5); tumbada(g,'rifle',13.0,FL[1]+0.801,0.45,1.67); const P=(n,l,x,y,z,ry,sol)=>SENDA_PROPS.poner('nave',n,x,FL[l]+y,z,ry,{par:g,solido:sol?obst[l]:null});
+let MANOS=null; function catNave(g){ { const q=BANCO_G; tumbada(g,'pistola',22.0,0.941,6.84,1.9).then(e=>{ if(e&&q){ e.traverse(m=>{ m.userData.vivo=true; }); q.userData.arma=e; } }); } /* aparte: si se desmonta, desaparece (taller.js) */ tumbada(g,'rifle',28.75,0.951,0.55,1.5); tumbada(g,'rifle',13.0,FL[1]+0.801,0.45,1.67); const P=(n,l,x,y,z,ry,sol)=>SENDA_PROPS.poner('nave',n,x,FL[l]+y,z,ry,{par:g,solido:sol?obst[l]:null});
   // camarote del Hacedor: libros de cuero de verdad en la balda (pilas de canto, una tumbada) y dos sobre la mesa, junto a la maqueta
   { const y=FL[1]+1.78, L=[], T=[[1,1,1],[1.8,0.85,0.65],[0.9,1.4,0.9],[1.9,1.55,1]]; let i=0; [[6.35,7.05],[7.5,8.3]].forEach(([a,b])=>{ for(let x=a;x+0.17<=b;x+=0.176,i++) L.push(i%4===2?[x+0.11,y,7.1,Math.PI+0.1,1,0,0,T[i%4]]:[x+0.085,y+0.114,7.1,Math.PI,1,Math.PI/2,0,T[i%4]]); });
     SENDA_PROPS.instancias('nave','libros_pila',L,g).then(r=>{ if(r&&r.length) HBK.forEach(m=>m.visible=false); });
@@ -1339,7 +1339,7 @@ addEventListener('DOMContentLoaded',()=>{ if(window.SENDA_BANCO) BANCO=SENDA_BAN
 }
 </script>
 
-<style>body>*:not(#c):not(#xrbar){display:none!important}
+<style>body>*:not(#c):not(#xrbar):not(#taller){display:none!important}
 #xrbar{position:fixed;top:10px;left:10px;z-index:99999;background:#10212eef;color:white;padding:12px;font:14px/1.6 system-ui;max-width:90vw;border-left:3px solid #ffca91}
 #xrbar button,#xrbar select{padding:9px;background:#ffca91;color:#162739}
 #xrbar a{color:#ffca91}</style>
