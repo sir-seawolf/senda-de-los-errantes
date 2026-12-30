@@ -56,7 +56,7 @@ button:focus-visible{outline:3px solid #6fd3ff;outline-offset:2px}
 <audio id="mus" src="audio/senda_game_zone.mp3" loop preload="none"></audio>
 <script src="registro.js"></script><script src="colision.js"></script><script src="percepcion.js"></script>
 <script src="carga.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="etalonaje.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="etalonaje.js"></script><script src="niebla.js"></script>
 <script src="nobles.js"></script><script src="mansion.js"></script><script src="accidentes.js"></script><script src="vida.js"></script><script src="poblacion.js"></script>
 <script>
 {
@@ -1046,18 +1046,27 @@ const CAP5=(()=>{ const G=new THREE.Group(); scene.add(G); const dk=cm(0x2a2218)
       const MS=(c,me,ro)=>new THREE.MeshStandardMaterial({color:c,metalness:me,roughness:ro}), pon=(g,m,x,y,z,rx,ry,rz)=>{ const o=new THREE.Mesh(g,m); o.position.set(x,y,z); o.rotation.set(rx||0,ry||0,rz||0); G.add(o); return o; };
       const gy=(x,z)=>groundY(x,z);
       // el Teseo, medio oculto bajo ramas y hojas, al borde del bosque
-      const TES=SENDA_ESCENA_CAP.teseo(); TES.position.set(68.6,gy(68.6,14.2),14.2); TES.rotation.y=0.25; G.add(TES);
-      const RAMA=[]; { const hoja=MS(0x2f4a22,0,0.95), hoja2=MS(0x3d5a2a,0,0.95), palo=MS(0x4a3424,0,0.9);
+      /* de noche, junto al fuego, el reflejo del cielo de día no puede alumbrar: se atenúa y al salir vuelve a su valor */
+      const entorno=k=>scene.traverse(o=>{ if(o.material) (Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{ if(m.envMapIntensity===undefined) return; if(k===1){ if(m.userData.env0!==undefined){ m.envMapIntensity=m.userData.env0; delete m.userData.env0; } } else { if(m.userData.env0===undefined) m.userData.env0=m.envMapIntensity; m.envMapIntensity=m.userData.env0*k; } }); }), relleno=k=>window.SENDA_RELLENO&&SENDA_RELLENO(k);
+      const TES=SENDA_ESCENA_CAP.teseo(); (TES.userData.toberas||[]).forEach(o=>o.material.color.setHex(0x04060a)); /* posado: motores parados */ TES.position.set(68.6,gy(68.6,14.2),14.2); TES.rotation.y=0.25; G.add(TES);
+      const RAMA=[]; { const ML=(c,ro)=>{ const m=MS(c,0,ro); m.color.convertSRGBToLinear(); return m; }, hoja=ML(0x2f4a22,0.95), hoja2=ML(0x3d5a2a,0.95), palo=ML(0x5a4230,0.9);
         for(let i=0;i<16;i++){ const a=i/16*Math.PI*2, r=1.2+Math.random()*2.4, x=68.6+Math.cos(a)*r*1.6, z=14.2+Math.sin(a)*r*0.8; const c=pon(new THREE.IcosahedronGeometry(0.7+Math.random()*0.5,0),i%2?hoja:hoja2,x,gy(68.6,14.2)+2.6+Math.random()*0.5,z); c.scale.set(1.6,0.5,1.1); RAMA.push(c); }
         for(let i=0;i<7;i++){ const r=pon(new THREE.CylinderGeometry(0.05,0.08,4.5,5),palo,66+i*0.9,gy(68.6,14.2)+2.7,13.2+(i%3)*0.9,Math.PI/2,0.4*(i%2?1:-1),0.12); RAMA.push(r); } }
       // el árbol contra el que se sienta Miguel y la hoguera de la última noche
-      pon(new THREE.CylinderGeometry(0.32,0.42,5,9),MS(0x4a3628,0,0.95),79.2,gy(79.2,12.4)+2.5,12.4); { const c=pon(new THREE.IcosahedronGeometry(2.4,1),MS(0x2e4a24,0,0.95),79.2,gy(79.2,12.4)+5.6,12.4); c.scale.y=0.8; }
+      const ARB=[pon(new THREE.CylinderGeometry(0.32,0.42,5,9),MS(0x4a3628,0,0.95),79.2,gy(79.2,12.4)+2.5,12.4),pon(new THREE.IcosahedronGeometry(2.4,1),MS(0x2e4a24,0,0.95),79.2,gy(79.2,12.4)+5.6,12.4)]; ARB[1].scale.y=0.8; ARB.forEach(o=>o.material.color.convertSRGBToLinear());
+      // con el catálogo cargado: ramaje de verdad sobre el casco y un árbol como los del bosque; lo sencillo queda de reserva
+      addEventListener('load',()=>{ if(!window.SENDA_PROPS) return; const y0=gy(68.6,14.2), Q=[[],[],[]]; for(let i=0;i<22;i++){ const a=i*2.4, r=Math.sqrt((i+0.5)/22), x=68.6+Math.cos(a)*r*4.3, z=14.2+Math.sin(a)*r*2.0; Q[i%3].push([x,y0+2.62+(i%4)*0.06,z,a*1.7,[0.95,1.5,1.05][i%3]*(0.85+(i*7%5)*0.08),(i%2?0.35:-0.3),(i%3-1)*0.3]); }
+        Promise.all([SENDA_PROPS.instancias('naturaleza','arbusto',Q[0],G),SENDA_PROPS.instancias('naturaleza','helecho',Q[1],G),SENDA_PROPS.instancias('naturaleza','planta_hojas',Q[2],G)]).then(rs=>{ if(rs.every(q=>q&&q.length)) RAMA.slice(0,16).forEach(o=>o.visible=false); }).catch(()=>{});
+        SENDA_PROPS.instancias('naturaleza','arbol_comun_2',[[79.2,gy(79.2,12.4),12.4,1.1,1.0]],G).then(q=>{ if(q&&q.length) ARB.forEach(o=>o.visible=false); }).catch(()=>{}); });
       const FUEGO=new THREE.Group(); FUEGO.position.set(75.6,gy(75.6,15.4),15.4); G.add(FUEGO); const LLAMA=[];
-      { const lena=MS(0x3a2a1e,0,0.9); for(let i=0;i<5;i++){ const l=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.07,0.9,6),lena); const a=i/5*Math.PI*2; l.rotation.order='YXZ'; l.rotation.set(1.18,a,0); l.scale.set(0.8,0.8,0.8); l.position.set(-Math.sin(a)*0.2,0.15,-Math.cos(a)*0.2); FUEGO.add(l); }
-        for(let i=0;i<9;i++){ const a=i/9*Math.PI*2, p=new THREE.Mesh(new THREE.DodecahedronGeometry(0.11+(i%3)*0.025,0),MS(i%2?0x6a6a66:0x55534e,0,0.95)); p.position.set(Math.cos(a)*0.55,0.04,Math.sin(a)*0.55); p.rotation.set(i,i*2,0); p.scale.y=0.75; FUEGO.add(p); }
+      { const lena=MS(0x4a3524,0,0.9); lena.color.convertSRGBToLinear(); for(let i=0;i<5;i++){ const l=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.07,0.9,6),lena); const a=i/5*Math.PI*2; l.rotation.order='YXZ'; l.rotation.set(1.18,a,0); l.scale.set(0.8,0.8,0.8); l.position.set(-Math.sin(a)*0.2,0.15,-Math.cos(a)*0.2); FUEGO.add(l); }
+        for(let i=0;i<9;i++){ const a=i/9*Math.PI*2, p=new THREE.Mesh(new THREE.DodecahedronGeometry(0.11+(i%3)*0.025,0),MS(i%2?0x26241f:0x1c1a17,0,0.95)); p.position.set(Math.cos(a)*0.55,0.04,Math.sin(a)*0.55); p.rotation.set(i,i*2,0); p.scale.y=0.75; FUEGO.add(p); }
         [0xffa040,0xff6020,0xffd070].forEach((c,i)=>{ const m=new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:0.85}); m.toneMapped=false; const f=new THREE.Mesh(new THREE.ConeGeometry(0.28-i*0.06,0.8-i*0.15,8),m); f.position.y=0.45; if(!window.SENDA_ACC){ FUEGO.add(f); LLAMA.push(f); } });
         if(window.SENDA_ACC) LLAMA.push(SENDA_ACC.fuego([[0,0.04,0,0.8],[0.12,0.04,0.06,0.55],[-0.1,0.04,-0.08,0.5]],FUEGO));
-        const L=new THREE.PointLight(0xff9a50,0,12,1.6); L.position.y=0.9; FUEGO.add(L); FUEGO.userData.luz=L; }
+        const L=new THREE.PointLight(0xff7a34,0,13,1.9); L.position.y=0.75; FUEGO.add(L); FUEGO.userData.luz=L; }
+      // niebla baja en el borde del claro: la lumbre tiñe la de cerca y la noche enfría la de lejos (niebla.js)
+      if(window.SENDA_NIEBLA){ const L=[], c=new THREE.Color(), P=new THREE.Vector3(75.6,gy(75.6,15.4)+0.7,15.4); for(let i=0;i<11;i++){ const a=i/11*Math.PI*2+0.2, r=6.2+(i*5%4)*1.7, x=75.6+Math.cos(a)*r, z=15.4+Math.sin(a)*r; L.push([x,gy(x,z)-0.15,z,7.5+(i%3)*1.4,1.7+(i%4)*0.35,0.62]); }
+        SENDA_NIEBLA.poner(G,L,{color:()=>c.set(0x24344c),luz:{p:P,color:0xff9a50,radio:6,fuerza:()=>FUEGO.visible?FUEGO.userData.luz.intensity*0.09:0},cerca:2.6,viento:0.01}); }
       // la nave militar: el transporte del cap. 7, que baja al claro, abre la rampa y se lleva a Totovía
       const NAVE=NAVE7.clone(true); NAVE.visible=false; scene.add(NAVE);
       let ocultos=[];
@@ -1079,13 +1088,14 @@ const CAP5=(()=>{ const G=new THREE.Group(); scene.add(G); const dk=cm(0x2a2218)
           sara:SENDA_POBLACION.reparto('sara',{uniforme:1}),samuel:SENDA_POBLACION.reparto('samuel',{uniforme:1})},
         jugar:p=>{ px=p.jug[0]; pz=p.jug[1]; py=groundY(px,pz); yaw=p.jug[2]; pitch=-0.05; },
         otraPagina:tr=>/^cap13_/.test(tr.id)?((tr.lugar&&tr.lugar.recorrido)==='torre'?'torre.html':null):undefined,
-        extra:{preparar(p){ dobles(true); G.visible=true; NAVE.visible=!!p.nave; p._e={}; FUEGO.visible=p.fuego!=null; FUEGO.userData.luz.intensity=0; if(typeof noche7==='function') noche7(!!p.noche);
+        extra:{preparar(p){ dobles(true); G.visible=true; NAVE.visible=!!p.nave; p._e={}; FUEGO.visible=p.fuego!=null; FUEGO.userData.luz.intensity=0; if(typeof noche7==='function') noche7(!!p.noche); if(p.noche&&p.fuego!=null){ /* junto al fuego: lo cálido, de la lumbre; lo frío, de las lunas, por detrás de los árboles y al fondo */ if(!FUEGO.userData.sol0) FUEGO.userData.sol0=sun.color.clone(); if(!FUEGO.userData.hemi0) FUEGO.userData.hemi0=hemi.color.clone(); sun.color.set(0x7f9cff); hemi.color.set(0x5f7fd0); entorno(0.12); relleno(0.15); window.__luz={h:0.13,s:0.5}; const f=0x0a1424; scene.background=new THREE.Color(f); scene.fog.color.set(f); }
             if(p.nave){ NAVE.position.set(75,30,25); NAVE.rotation.y=0.3; } },
           tick(p,dt,t,tr,D){ const u=t/D, e=p._e;
-            if(FUEGO.visible){ const on=p.fuego<=0||u>=p.fuego; /* t empieza en negativo durante la entrada: lo que ya arde, arde */ FUEGO.userData.luz.intensity=on?1.6+Math.sin(t*13)*0.3+Math.sin(t*7.3)*0.2:0; if(on&&window.SFX&&(FUEGO.userData.cr=(FUEGO.userData.cr||0)-dt)<0){ FUEGO.userData.cr=0.12+Math.random()*0.5; SFX('crepita',{pos:FUEGO.position.toArray()}); } LLAMA.forEach((f,i)=>{ f.visible=on; f.scale.y=1+Math.sin(t*(9+i*3))*0.15; }); }
+            if(FUEGO.userData.sol0&&(e.env=(e.env||0)-dt)<0){ e.env=0.7; entorno(0.12); } /* las figuras que llegan tarde */
+            if(FUEGO.visible){ const on=p.fuego<=0||u>=p.fuego; /* t empieza en negativo durante la entrada: lo que ya arde, arde */ { const L=FUEGO.userData.luz, w=Math.sin(t*9.1)*0.5+Math.sin(t*14.7+1.3)*0.3+Math.sin(t*23.9+4)*0.2, so=Math.max(0,Math.sin(t*0.83)*Math.sin(t*1.37+2)); /* la llama respira a golpes y, de cuando en cuando, cae y remonta; el foco se mueve con ella */ L.intensity=on?3.7+w*0.65-so*1.0:0; L.position.set(Math.sin(t*6.1)*0.05,0.75+w*0.05,Math.cos(t*5.3)*0.05); } if(on&&window.SFX&&(FUEGO.userData.cr=(FUEGO.userData.cr||0)-dt)<0){ FUEGO.userData.cr=0.12+Math.random()*0.5; SFX('crepita',{pos:FUEGO.position.toArray()}); } LLAMA.forEach((f,i)=>{ f.visible=on; f.scale.y=1+Math.sin(t*(9+i*3))*0.15; }); }
             if(p.nave){ const y=u<0.28?30-28.6*Math.pow(u/0.28,0.6):u<0.82?1.4:1.4+Math.pow((u-0.82)/0.18,2)*40; NAVE.position.y=y; if(!e.a&&u>0.02){ e.a=1; try{ window.SFX&&SFX('thrust'); }catch(_){} }
               if(u>0.8&&S.FIGS.totovia) S.FIGS.totovia.visible=false; if(u>0.8){ if(S.FIGS.sara) S.FIGS.sara.visible=false; if(S.FIGS.samuel) S.FIGS.samuel.visible=false; } } },
-          limpiar(){ dobles(false); G.visible=false; NAVE.visible=false; if(typeof noche7==='function') noche7(false); }},
+          limpiar(){ dobles(false); G.visible=false; NAVE.visible=false; if(FUEGO.userData.sol0){ sun.color.copy(FUEGO.userData.sol0); FUEGO.userData.sol0=null; hemi.color.copy(FUEGO.userData.hemi0); entorno(1); relleno(1); } if(typeof noche7==='function') noche7(false); }},
         alTerminar:c=>{ if(!c||c.capitulo!==13) return false; const d=document.createElement('div'); d.className='card'; d.setAttribute('role','dialog'); d.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:95;max-width:min(520px,92vw);padding:20px 22px;font:15px/1.5 Inter,sans-serif';
           d.innerHTML='<h2 style="margin:0 0 8px;font:700 22px \'Barlow Condensed\',Inter,sans-serif;color:var(--amb)">La fiesta orbital</h2><p style="margin:0 0 14px">El capítulo 14 empieza en la gala del palacio flotante, sobre Oasis.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" style="font:700 15px Inter,sans-serif;min-height:44px;padding:8px 16px;border-radius:8px;border:0;background:var(--amb);color:#1a1205;cursor:pointer" data-a="palacio">Ir al palacio (capítulo 14)</button><button type="button" style="font:700 15px Inter,sans-serif;min-height:44px;padding:8px 16px;border-radius:8px;border:0;background:var(--amb);color:#1a1205;cursor:pointer" data-a="quedar">Quedarse en la finca</button></div>';
           d.addEventListener('click',ev=>{ const b=ev.target.closest('button'); if(!b) return; d.remove(); if(b.dataset.a==='palacio'){ if(window.viajar) viajar('palacio.html#cap14'); else location.href='palacio.html#cap14'; } }); document.body.appendChild(d); const b0=d.querySelector('button'); if(b0) b0.focus(); return true; }});

@@ -11,12 +11,12 @@
   let pick=null; try{ pick=localStorage.getItem(KEY); }catch(e){}
   const weak=matchMedia('(pointer:coarse)').matches&&((navigator.deviceMemory||4)<=4||(navigator.hardwareConcurrency||4)<=4);
   let Q=pick||(weak?'baja':'alta'), auto=!pick;
-  const amb=new THREE.AmbientLight(0xfff1dc,0); scene.add(amb);
+  const amb=new THREE.AmbientLight(0xfff1dc,0); scene.add(amb); let ambK=1, ambV=0; window.SENDA_RELLENO=k=>{ ambK=k; amb.intensity=ambV*k; }; /* una escena de noche puede pedir menos relleno; al salir, 1 */
   const lay1=o=>o.traverse(c=>c.layers.set(1)), lay0=o=>o.traverse(c=>c.layers.set(0));
   let lastG=null, items=[], tAcc=0;
   // en baja se apagan las luces puntuales (el sombreador deja de calcularlas); en alta se devuelven solo las que apagamos nosotros
   function lightsOn(on){ const grp=G.grp(); if(!grp) return; grp.traverse(o=>{ if(!o.isPointLight||o.userData.clave) return; /* las luces clave (la que pinta la escena) siguen en baja */ if(!on){ if(o.visible){ o.visible=false; o.userData.qOff=true; } } else if(o.userData.qOff){ o.userData.qOff=false; o.visible=true; } });
-    if(on&&G.relight) G.relight(); amb.intensity=on||window.SENDA_LUZH?0:0.22; /* con las lámparas horneadas, en baja no se pierde ninguna */ }
+    if(on&&G.relight) G.relight(); ambV=on||window.SENDA_LUZH?0:0.22; amb.intensity=ambV*ambK; /* con las lámparas horneadas, en baja no se pierde ninguna */ }
   // fusionar piezas: todo lo que no se mueve y comparte material se junta en una sola malla por celda de 8 m,
   // así el móvil dibuja decenas de veces en vez de cientos. Lo que la página marca como vivo (puertas, Becky...) no se toca.
   // La página puede pedir una fusión más amplia con SENDA.fusion={celda:16}: celdas de ese lado sin cortar por altura (fachadas), y los materiales que solo

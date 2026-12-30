@@ -59,7 +59,7 @@ button:focus-visible{outline:3px solid #6fd3ff;outline-offset:2px}
 <audio id="mus" src="audio/senda_game_zone.mp3" loop preload="none"></audio>
 <script src="registro.js"></script><script src="colision.js"></script><script src="percepcion.js"></script>
 <script src="carga.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="etalonaje.js"></script><script src="viento.js"></script><script src="suelos.js"></script><script src="puestos.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="etalonaje.js"></script><script src="viento.js"></script><script src="niebla.js"></script><script src="suelos.js"></script><script src="puestos.js"></script>
 <script src="vida.js"></script><script src="poblacion.js"></script><script src="charlas.js"></script>
 <script>
 {
@@ -479,6 +479,9 @@ bmus.addEventListener('click',()=>{ audioInit(); if(mus.paused){ mus.play().catc
 bamb.addEventListener('click',()=>{ audioInit(); const on=bamb.getAttribute('aria-pressed')!=='true'; bamb.setAttribute('aria-pressed',String(on)); if(ambG) ambG.gain.value=on?1:0; });
 vol.addEventListener('input',()=>{ audioInit(); if(master) master.gain.value=+vol.value; try{ localStorage.setItem('teseoVol',vol.value); }catch(e){} });
 // ===== atardecer / noche («las luces de Oasis extendiéndose como un mar de estrellas artificiales») =====
+// niebla en láminas (niebla.js): el abismo entre torres, por debajo de la plataforma, y unos jirones bajos en la calle
+{ const L=[], c=new THREE.Color(); for(let i=0;i<11;i++){ const a=i/11*Math.PI*2+0.3, d=48+(i*37%5)*13; L.push([Math.cos(a)*d+4,-9+(i*7%4)*2.2,Math.sin(a)*d+4,58+(i%3)*12,19+(i%4)*3,0.78]); }
+  [[-16,26,15],[12,30,17],[30,20,13],[-26,8,13]].forEach(([x,z,w],i)=>L.push([x,-0.15,z,w,2.3+i*0.2,0.42])); SENDA_NIEBLA.poner(dyn,L,{color:()=>c.copy(scene.fog.color).multiplyScalar(NIGHT?2.6:1.75),cerca:5,viento:0.012}); }
 let NIGHT=false; const bnoche=document.getElementById('bnoche');
 function setNight(on){ NIGHT=on; bnoche.setAttribute('aria-pressed',String(on)); bnoche.textContent=on?'Al atardecer':'De noche'; skyM.map=skyTex(on?'noche':'dia'); skyM.needsUpdate=true;
   scene.fog.color.set(on?0x1a1424:0x8a6a70); scene.fog.density=on?0.0075:0.0085; hemi.intensity=on?0.32:0.75; hemi.color.set(on?0x6a5aa8:0xffc89a); sun.color.set(on?0xaab4f0:0xffa860); sun.intensity=on?0.3:1.1; NWIN.forEach(m=>m.emissiveIntensity=on?1.3:0.9); }
