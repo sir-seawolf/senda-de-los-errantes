@@ -29,7 +29,16 @@
     /* en primera persona con la espada fuera (p.katana y p.jug), se lleva en la mano como en los combates (en_mano.js). p.desenvaina: empieza siendo el bastón y la ilusión se deshace a los segundos que diga */
     let MN=null; const enMano=p=>{ const v=!!(p&&p.jug&&p.katana&&window.SENDA_EN_MANO&&cfg.figs.hacedor); if(!v){ MN&&MN.ver(false); return; } if(!MN){ if(!cam.parent) scene.add(cam); MN=SENDA_EN_MANO.crear({cam,modelo:cfg.figs.hacedor[0],arma:'vibroespada'}); } const c=MN.objeto.userData.catana; c.ocultar(); if(!p.desenvaina){ c.revelar(); c.paso(1); } MN.ver(true); };
     function ponerCam(k,off){ const c=P.cams[k]; cam.position.set(c[0][0]+off[0],c[0][1],c[0][2]+off[1]); cam.lookAt(c[1][0]+off[0],c[1][1],c[1][2]+off[1]); }
-    function limpiar(){ enMano(null); Object.values(FIGS).forEach(g=>g.visible=false); Object.values(SOBRE).forEach(s=>s.visible=false); try{ X.limpiar&&X.limpiar(); }catch(e){ console.warn('escena',e); } }
+    /* p.tomas=[{t, de:[x,y,z], a:[x,y,z], hasta:[x,y,z], fov}|{t, quien, ad, la, al, baja, acerca, fov}]: montaje por datos. La primera forma es un plano fijo (o que se desliza hasta «hasta»);
+       la segunda, el rostro de alguien: a ad metros por delante de su cabeza, la a su derecha y al más alto; acerca: metros que gana durante el plano. p.miran=[[t, quién o '*', a quién o [x,y,z] o null]]: miradas cuando nadie habla (si alguien habla, manda pelicula.js) */
+    let tomaK=-1, miraK=0, fovC=0; const _tc=new THREE.Vector3(), _tm=new THREE.Vector3(), _th=new THREE.Vector3(); const cabeza=k=>{ const g=FIGS[k], d=g&&g.visible&&g.userData.modelo; return d?d.m.getObjectByName('Head'):null; };
+    function sinTomas(){ tomaK=-1; miraK=0; if(fovC){ cam.fov=fovC; fovC=0; cam.updateProjectionMatrix(); } }
+    function tomas(p,t,dt,D){ const L=p.tomas; let k=0; while(k+1<L.length&&t>=L[k+1].t) k++; const c=L[k], fin=L[k+1]?L[k+1].t:D, q=Math.max(0,Math.min(1,(t-c.t)/Math.max(0.1,fin-c.t))), nuevo=k!==tomaK; let h=null;
+      if(c.quien){ h=cabeza(c.quien); if(!h){ if(nuevo&&tomaK>=0) return; } else { h.getWorldPosition(_th); const y=FIGS[c.quien].rotation.y, fx=-Math.sin(y), fz=-Math.cos(y), ad=c.ad-(c.acerca||0)*q; _tc.set(_th.x+fx*ad-fz*(c.la||0),_th.y+(c.al||0),_th.z+fz*ad+fx*(c.la||0)); _tm.set(_th.x,_th.y+0.06-(c.baja||0),_th.z); } }
+      if(!c.quien){ const e=q*q*(3-2*q), b=c.hasta||c.de; _tc.set(c.de[0]+(b[0]-c.de[0])*e,c.de[1]+(b[1]-c.de[1])*e,c.de[2]+(b[2]-c.de[2])*e); _tm.set(...c.a); } else if(!h) return;
+      if(nuevo){ tomaK=k; if(!fovC) fovC=cam.fov; cam.fov=fovC*(c.fov||1); cam.updateProjectionMatrix(); tomas.m=_tm.clone(); } else tomas.m.lerp(_tm,1-Math.exp(-dt*3)); cam.position.copy(_tc); cam.lookAt(tomas.m); }
+    function miradas(p,t){ const M=window.SENDA_MODELO; while(miraK<p.miran.length&&t>=p.miran[miraK][0]){ const [,q,o]=p.miran[miraK++], ob=o==null?null:typeof o==='string'?cabeza(o):new THREE.Vector3(...o); (q==='*'?Object.keys(p.f):[q]).forEach((k,i)=>{ if(k===o||!FIGS[k]) return; setTimeout(()=>{ if(P===p&&M&&M.mirar) M.mirar(FIGS[k],ob,{max:0.8,vel:1.5+Math.random()}); },i*170+Math.random()*350); }); } }
+    function limpiar(){ enMano(null); if(P&&P.miran&&window.SENDA_MODELO) Object.keys(P.f||{}).forEach(k=>FIGS[k]&&SENDA_MODELO.mirar(FIGS[k],null)); sinTomas(); Object.values(FIGS).forEach(g=>g.visible=false); Object.values(SOBRE).forEach(s=>s.visible=false); try{ X.limpiar&&X.limpiar(); }catch(e){ console.warn('escena',e); } }
     function preparar(tr,cap,o){ const p=cfg.PRE[tr.id]||null; if(E0.salir&&!P) try{ E0.salir(); }catch(e){} limpiar(); P=p; camK=-1; if(!p) return;
       p._re=0; p._ev=0; Object.values(p.f||{}).forEach(m=>delete m._an); try{ X.preparar&&X.preparar(p,tr,cap,o); }catch(e){ console.warn('escena',e); }
       if(p.movil){ p.movil.obj.visible=true; p.movil.obj.position.x=p.movil.de[0]; p.movil.obj.position.z=p.movil.de[1]; }
@@ -39,6 +48,7 @@
       window.__peliCam=true; if(p.cams) ponerCam(0,[0,0]); }
     function tick(dt,t,tr){ const p=P; if(!p) return; const D=tr.duracionS||30, mv=p.movil, off=mv?[mv.v[0]*t,mv.v[1]*t]:[0,0];
       if(p.cams&&!p.jug){ const k=Math.floor(t/(p.corte||7))%p.cams.length; if(k!==camK||mv){ camK=k; ponerCam(k,off); } }
+      if(p.tomas&&!p.jug) tomas(p,t,dt,D); if(p.miran) miradas(p,t);
       if(mv){ mv.obj.position.x=mv.de[0]+off[0]; mv.obj.position.z=mv.de[1]+off[1]; }
       if(MN&&MN.grupo.visible){ if(p.desenvaina&&t>=p.desenvaina&&!MN.objeto.userData.catana.revelada) MN.objeto.userData.catana.revelar(); MN.paso(dt); }
       if((p._re+=dt)>1){ p._re=0; Object.entries(p.f||{}).forEach(([k,m])=>{ const g=FIGS[k], d=g&&g.userData.modelo; if(!d||(m.a&&!m._fin&&!(m.tras&&t<D*m.tras))) return; const w=m._an||m.an||'Idle_Loop'; if(d.actual!==w||(/[A-Z]/.test(w)&&!d.acc[w])){ d.actual=null; SENDA_MODELO.anim(g,w); } }); }
