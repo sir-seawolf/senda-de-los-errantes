@@ -209,6 +209,7 @@ export function iniciarPartida(candidatos, playerBaseId, { modalidad = "aventura
   state.flags = {};
   delete state.reloj;
   delete state.pnj;
+  delete state.taller;
   state.objetosDescubiertos = [];
   state.pistasDescubiertas = [];
   state.decisiones = [];
@@ -315,7 +316,9 @@ export function actualizarRecursosEquipo(miembroId, instanciaId, recursos) {
   const miembro = obtenerMiembro(miembroId);
   if (!miembro || !instanciaId || !miembro.inventarioInstancias?.includes(instanciaId) || !recursos || typeof recursos !== "object") return false;
   asegurarEquipoEstado(miembro);
-  miembro.recursosEquipo[instanciaId] = structuredClone(recursos);
+  // Las mejoras del arma son suyas: quien solo actualiza la munición no las borra.
+  const mods = miembro.recursosEquipo[instanciaId]?.mods;
+  miembro.recursosEquipo[instanciaId] = { ...(mods ? { mods } : {}), ...structuredClone(recursos) };
   const referencia = miembro.inventarioRefs[miembro.inventarioInstancias.indexOf(instanciaId)];
   const mismaDefinicionBase = referencia?.split(":")[1] === miembro.base?.arma?.equipoId?.split(":")[1];
   if (mismaDefinicionBase && recursos.municion) {
@@ -809,6 +812,7 @@ export function recargarArma(miembroId) {
   const transferido = Math.min(hueco, m.municion.reserva);
   m.municion.cargador += transferido;
   m.municion.reserva -= transferido;
+  if (transferido) delete m.municion.pen; // la reserva es munición normal
   notificarFicha();
   guardar();
   return transferido;
@@ -1008,6 +1012,7 @@ export function cargar() {
     delete state.fichasApartadas;
     delete state.reloj;
     delete state.pnj;
+    delete state.taller;
     delete state.tiradaPendiente;
     Object.assign(state, datos);
     state.progresoEscenas ||= {};

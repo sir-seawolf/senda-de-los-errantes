@@ -1,4 +1,5 @@
 import { equipamientoActivoDe, obtenerMiembro } from "../../gameState.js";
+import { TALLER } from "../../rules/reglasComun.js";
 import { rutaDeManifiesto } from "../../engine/moduleLoader.js";
 
 const SIN_ARMA_DISTANCIA = Object.freeze({ nombre: "Sin arma a distancia", danioBase: 0, penetracion: 0, tamano: "pequena", cadenciaMax: "tiroATiro", noDisponible: true });
@@ -15,7 +16,8 @@ function armaTactica(definicion) {
     penetracion: definicion.penetracion ?? 0,
     tamano: definicion.tamano,
     cadenciaMax: definicion.cadenciaMax ?? "tiroATiro",
-    sistemaPunteria: definicion.sistemaPunteria === true
+    sistemaPunteria: definicion.sistemaPunteria === true,
+    ...(definicion.optica ? { optica: definicion.optica } : {})
   };
 }
 
@@ -60,7 +62,7 @@ export function hidratarPartyDesdeEquipo(definition, catalogo) {
 
         const seleccionDistancia = seleccionarArma(actor.id, "ranged", catalogo);
         const seleccionCC = seleccionarArma(actor.id, "melee", catalogo);
-        const armaPrimaria = seleccionDistancia ? armaTactica(seleccionDistancia.definicion) : { ...SIN_ARMA_DISTANCIA };
+        const armaPrimaria = seleccionDistancia ? armaTactica(TALLER.armaMontada(seleccionDistancia.definicion, seleccionDistancia.entrada.recursos?.mods)) : { ...SIN_ARMA_DISTANCIA };
         const armaCC = seleccionCC ? armaTactica(seleccionCC.definicion) : { ...SIN_ARMA_CC };
         const recursosGuardados = seleccionDistancia?.entrada.recursos?.municion;
         const esArmaBase = seleccionDistancia && claveDe(seleccionDistancia.entrada.referencia) === miembro.base?.arma?.equipoId?.split(":")[1];

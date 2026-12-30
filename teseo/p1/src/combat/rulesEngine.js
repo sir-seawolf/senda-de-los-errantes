@@ -394,8 +394,10 @@ export function resolveIntent(actor, target, intent, context = {}) {
   // FUE de Fase 4B (effectiveBaseDamage) -- no se suman +1 y +2 (Tiro
   // Certero sustituye, nunca se acumula con Apuntar normal).
   const danioBaseConPunteria = (intent.danioBase ?? 1) + bonusDanioPorPunteria({ apuntando: intent.apuntando, tiroCertero: intent.tiroCertero });
+  // Zoom inteligente (CAP04d §5): +1 éxito AL APUNTAR, antes del blindaje y solo si la tirada acierta.
+  const exitosPunteria = intent.apuntando && tiradaResultado.exito ? (intent.exitosPunteria ?? 0) : 0;
   const impactoResultado = resolverImpacto({
-    tirada: tiradaResultado.tirada, exito: tiradaResultado.exito, exitos: tiradaResultado.exitos, esCritico: tiradaResultado.esCritico,
+    tirada: tiradaResultado.tirada, exito: tiradaResultado.exito, exitos: tiradaResultado.exitos + exitosPunteria, esCritico: tiradaResultado.esCritico,
     penetracion: intent.penetracion ?? 0, blindajeObjetivo: intent.blindajeObjetivo ?? 0,
     coberturaObjetivo: intent.coberturaObjetivo ?? 0, cadenciaBonus, danioBase: danioBaseConPunteria,
     exitosDefensa: intent.exitosDefensa ?? 0,

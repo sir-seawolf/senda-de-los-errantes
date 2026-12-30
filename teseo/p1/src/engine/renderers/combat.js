@@ -25,7 +25,8 @@ import {
 import { valorCobertura, etiquetaCoberturaVisible, NIVELES_COBERTURA } from "../../rules/cover.js";
 import { mostrarTirada } from "../../ui/rollDisplay.js";
 import { mostrarRegistro } from "../../ui/registroCaidos.js";
-import { EQUIPO } from "../../rules/reglasComun.js";
+import { EQUIPO, TALLER } from "../../rules/reglasComun.js";
+import { armaEnUso } from "../../data/tallerPartida.js";
 import { cargarEscena, aplicarConsecuencias } from "../sceneEngine.js";
 import { rutaDeManifiesto, rutaAsset } from "../moduleLoader.js";
 import { config } from "../../config.js";
@@ -608,7 +609,7 @@ export async function montarCombate(container, escenaId) {
     const armaActivaEsDistancia = miembro.armaActiva === "distancia";
     const armaDistanciaEstado = miembro.armaEstado?.distancia ?? estadoArmaInicial();
     const menorDisponible = activation ? activation.minorActionAvailable : true;
-    const puedeApuntar = base.arma?.sistemaPunteria === true && principalDisponible && (activation?.movementSpent ?? 0) === 0;
+    const puedeApuntar = TALLER.puedeApuntar(armaEnUso(miembro)) && principalDisponible && (activation?.movementSpent ?? 0) === 0;
     const puedeTiroCertero = puedeApuntar && armaInfo.nombre === "Distancia Media" && (miembro.habilidades["Distancia Media"] ?? 0) >= 75;
 
     const acciones = [
@@ -976,7 +977,7 @@ export async function montarCombate(container, escenaId) {
     if (opts.apuntando) {
       const intentPunteria = {
         type: "ATTACK", apuntando: true, tiroCertero: opts.tiroCertero === true,
-        tieneSistemaPunteria: base.arma?.sistemaPunteria === true,
+        tieneSistemaPunteria: TALLER.puedeApuntar(armaEnUso(miembro)),
         distanciaMediaActor: miembro.habilidades["Distancia Media"] ?? 0
       };
       const validacion = validateIntent({ id: miembro.baseId, municion: miembro.municion }, intentPunteria, combateState.activation);
@@ -1021,7 +1022,7 @@ export async function montarCombate(container, escenaId) {
       if (!consumirMunicion(miembro.baseId, costo)) { log(`${base.nombre} no tiene munición suficiente.`); return siguienteTurno(); }
       skillId = armaInfo.nombre;
       habilidadBase = miembro.habilidades[skillId] ?? armaInfo.valor;
-      danioBase = base.arma.danio;
+      danioBase = armaEnUso(miembro).danio;
       etiqueta = `${base.arma.nombre} — ${armaInfo.nombre}`;
       if (opts.apuntando) etiqueta += ` (apunta a ${opts.localizacionElegida}${opts.tiroCertero ? ", tiro certero" : ""})`;
       if (id === "rafaga") {
@@ -1078,7 +1079,8 @@ export async function montarCombate(container, escenaId) {
   function aplicarResultadoAtaqueJugador(actorRuntime, objetivo, tirada, danioBase, cadenciaBonus, nombreAtacante, automatico, esCC, opcionesAtaque = {}) {
     const intentAtaque = {
       type: cadenciaBonus > 0 ? "BURST" : "ATTACK", tiradaYaResuelta: tirada,
-      penetracion: 0, blindajeObjetivo: objetivo.blindaje, coberturaObjetivo: objetivo.cobertura || 0,
+      penetracion: esCC ? 0 : armaEnUso(actorRuntime)?.penetracion ?? 0, blindajeObjetivo: objetivo.blindaje, coberturaObjetivo: objetivo.cobertura || 0,
+      exitosPunteria: esCC ? 0 : TALLER.exitosAlApuntar(armaEnUso(actorRuntime)),
       cadenciaBonus, danioBase, apuntando: opcionesAtaque.apuntando === true,
       tiroCertero: opcionesAtaque.tiroCertero === true, localizacionElegida: opcionesAtaque.localizacionElegida
     };

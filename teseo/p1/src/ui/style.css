@@ -1117,3 +1117,10 @@ button, input, select, textarea { font: inherit; }
 .fondo-comun input { width: 7rem; }
 .fondo-comun p { flex-basis: 100%; margin: 0; font-size: .8rem; }
 .cp-continuidad { display: block; margin-top: .35rem; font-size: .78rem; color: var(--texto-tenue, #b9b2a4); letter-spacing: .02em; }
+
+/* Taller desde el inventario */
+.taller-partida .inventario-panel { width: min(720px, 100%); grid-template-rows: auto minmax(0,1fr) auto; }
+.taller-cuerpo { padding: 12px 16px; overflow: auto; } .taller-cuerpo h3 { margin: 0 0 6px; } .taller-cuerpo p { margin: 2px 0 6px; }
+.taller-lista { list-style: none; margin: 0; padding: 0; } .taller-lista li { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--shell-linea); }
+.taller-lista button { min-height: 44px; min-width: 92px; border: 1px solid var(--shell-linea); background: var(--shell-metal); color: var(--color-texto); cursor: pointer; } .taller-lista button[disabled] { opacity: .4; cursor: not-allowed; }
+.taller-no { opacity: .75; font-style: italic; }

@@ -50,7 +50,8 @@ export function toQsAttackIntent(attackerConfig, targetConfig, { cc = false, mod
     type: modoFuego === "rafaga" ? "BURST" : "ATTACK",
     habilidadBase: attackerConfig.habilidadDisparo,
     cadenciaBonus,
-    penetracion: arma.penetracion ?? 0,
+    // La munición especial cargada suma su penetración a la del arma (CAP04d).
+    penetracion: (arma.penetracion ?? 0) + (municionArmaActivaDe(attackerConfig)?.pen ?? 0),
     blindajeObjetivo: targetConfig.blindaje,
     danioBase: arma.danioBase
   };

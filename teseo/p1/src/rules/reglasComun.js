@@ -4,5 +4,7 @@
 import * as modulo from "./reglas.js";
 import * as moduloEquipo from "./catalogoEquipo.js";
 const R = (modulo && modulo.default) || globalThis.SENDA_REGLAS;
+import * as moduloTaller from "./taller.js";
+export const TALLER = (moduloTaller && moduloTaller.default) || globalThis.SENDA_TALLER;
 export const EQUIPO = (moduloEquipo && moduloEquipo.default) || globalThis.SENDA_EQUIPO;
 export default R;
