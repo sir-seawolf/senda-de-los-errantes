@@ -711,8 +711,13 @@
     },
     {
       "path": "src/data/continuidad.js",
-      "bytes": 4917,
-      "sha256": "90264afd3c8267763cff838e142737388cd4edca6bd53067b2277d2e9d4f124a"
+      "bytes": 5451,
+      "sha256": "ddd27c5cf3efe89efe2637a626bbb7922cf3a07ac971a46033a518366cd28508"
+    },
+    {
+      "path": "src/data/dotacionStore.js",
+      "bytes": 1861,
+      "sha256": "1f7a5bad55c10ed7331819fbe2b06a11413af5b07d8013c66d417a976ccb9b7f"
     },
     {
       "path": "src/data/fondoComun.js",
@@ -771,13 +776,13 @@
     },
     {
       "path": "src/gameState.js",
-      "bytes": 47132,
-      "sha256": "67c25f988e335a80458f264a04c7a5816b3191558646c6cdee391284cbc38845"
+      "bytes": 47824,
+      "sha256": "631a56c26a91e415a1131628242fbe68d44c10a56481caa2d210045cdf627011"
     },
     {
       "path": "src/inicio.js",
-      "bytes": 17671,
-      "sha256": "72ed00b64ec2afece55e63f0c7b120b4457f8e7f851cb197a305896003dfadbf"
+      "bytes": 18341,
+      "sha256": "4c43ac4b4ee9c8d6b17295fad2d998732bc86c91f2d95dd8fdece255efd6454d"
     },
     {
       "path": "src/renderer/aspectoFigura.js",
@@ -786,8 +791,8 @@
     },
     {
       "path": "src/renderer/modelos.js",
-      "bytes": 8911,
-      "sha256": "86a6f9fe3547b7c4f69def04018f64d5faa5b95335a0905a67c8e061d52abe44"
+      "bytes": 9119,
+      "sha256": "efb2e16aaccf7ab7f5f3eb24190a2b585dd9f141e1a5262eea96cde967f4a279"
     },
     {
       "path": "src/renderer/raycaster.js",
@@ -1006,8 +1011,8 @@
     },
     {
       "path": "src/ui/inventoryManager.js",
-      "bytes": 16762,
-      "sha256": "5031debdf0418a12d986c2e74ca5a45f11e10456b476f7d05065497c0c348657"
+      "bytes": 17155,
+      "sha256": "6d0057f97de0deb206e491a7bcd3d2b260cc6dbdc642432590952ee404ca4b5a"
     },
     {
       "path": "src/ui/personaje/figuraCache.js",
@@ -1016,8 +1021,8 @@
     },
     {
       "path": "src/ui/personaje/visor3d.js",
-      "bytes": 18347,
-      "sha256": "5cc3ff72c5b0039ace53ff6e1514156f4e2c587a4b9fe416f04f15678f757c75"
+      "bytes": 18735,
+      "sha256": "af9e16e007a7890444359da1381056b49c108515eb7f2effa23a65a81254aa2d"
     },
     {
       "path": "src/ui/personaje/visorPersonaje.js",
@@ -1036,8 +1041,8 @@
     },
     {
       "path": "src/ui/style.css",
-      "bytes": 81866,
-      "sha256": "c0c2e4236cd0f4e56bed6984f4a96fe81a8e27e70a424c8dcf8ee74fa71cfc7e"
+      "bytes": 82578,
+      "sha256": "e807563b7503bc7d9fc5a61620fb8435fa8bf484d5c6d149b2cbe29184e0712f"
     },
     {
       "path": "src/ui/theme.css",

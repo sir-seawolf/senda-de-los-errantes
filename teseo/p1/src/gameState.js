@@ -4,6 +4,7 @@ import { normalizarContinuidad, diferenciaInventario, puedeIniciarAventura } fro
 import { ingresarEnFondo } from "./data/fondoComun.js";
 import { crearRuntimeEscena, leerRuntimeEscena, esRuntimeEscena } from "./engine/sceneRuntime.js";
 import R, { EQUIPO } from "./rules/reglasComun.js";
+import { dotacionPara } from "./data/dotacionStore.js";
 
 // Estado central del motor. Un único objeto mutable + suscriptores simples.
 //
@@ -90,6 +91,17 @@ function municionInicialDesdeArma(arma) {
   return { cargador: arma.magazineSize, reserva: arma.ammoReserve ?? 0 };
 }
 
+// Organizar la dotacion desde «Mis personajes» sin partida: un miembro temporal, sin tocar ni guardar la partida.
+let gestionFuera = null;
+export function prepararDotacionFueraDePartida(base) {
+  const previo = { partyMembers: state.partyMembers, playerCharacterId: state.playerCharacterId };
+  const miembro = crearRuntimeDesdeBase(base);
+  gestionFuera = previo;
+  state.partyMembers = { [base.id]: miembro };
+  state.playerCharacterId = base.id;
+  return { miembro, terminar() { if (gestionFuera !== previo) return; Object.assign(state, previo); gestionFuera = null; } };
+}
+
 function crearRuntimeDesdeBase(base) {
   // Un personaje importado que sobrevivió a otra aventura empieza como la terminó (src/data/continuidad.js).
   const previa = base.origen === "importado" ? normalizarContinuidad(base.continuidad, base) : null;
@@ -110,7 +122,7 @@ function crearRuntimeDesdeBase(base) {
     inventarioRefs,
     inventarioInstancias,
     recursosEquipo: {},
-    equipoEstados: inventario.map((item, i) => previa?.equipoEstados[i] ?? estadoInicialDeEquipo(base, item)),
+    equipoEstados: (dotacionPara(base.id, inventario) ?? inventario.map((item, i) => previa?.equipoEstados[i] ?? estadoInicialDeEquipo(base, item))),
     estadoDisponibilidad: "disponible",          // disponible | separado | herido | inconsciente | ocupado | ausente
     municion: previa?.municion ? { ...previa.municion } : municionInicialDesdeArma(base.arma),
     cobertura: 0                                 // nivel de cobertura activo (src/rules/cover.js) — por combatiente, no un booleano global de la escena (ver docs/COMBAT_UX.md)
@@ -833,7 +845,7 @@ export function estadoGuardado() {
 export function guardar() {
   // Sin módulo activo (pantalla de selección de módulos) no hay nada propio
   // de una partida que guardar todavía.
-  if (!state.moduloId) return false;
+  if (!state.moduloId || gestionFuera) return false;
   try {
     if (efectosOficiales()) Object.values(state.partyMembers).forEach(miembro => sincronizarRuntimeImportado(miembro));
     const enDisco = revisionEnDisco(state.moduloId);

@@ -46,7 +46,7 @@ body.min #tog,body.min #room span{display:none}
 #pjs button{text-align:left;min-height:84px;display:flex;flex-direction:column;gap:3px;align-items:flex-start;font-weight:400}
 #pjs button b{font:700 18px "Barlow Condensed",Inter,sans-serif}
 #pjs button.yo{border-color:var(--amb);box-shadow:0 0 0 2px var(--amb) inset}
-#pjs button small{color:var(--mut);font-size:12px}
+#pjs button small{color:var(--mut);font-size:12px}#pjs button:not([data-pj]){min-height:44px;justify-content:center;align-self:start}#pjs button:has(img){display:grid;grid-template-columns:64px 1fr;grid-template-rows:1fr auto auto 1fr;gap:2px 10px;padding:8px}#pjs button img{grid-row:1/5;width:64px;height:72px;object-fit:cover;object-position:50% 12%;border-radius:6px;background:#11161b}#pjs button img+b{grid-row:2}#pjs button img~small{grid-row:3}
 #lobbyB{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 #cbx{left:12px;bottom:12px;width:min(340px,calc(100% - 24px));max-height:52vh;overflow:auto;padding:10px 12px;display:none;z-index:12;font-size:13px}
 #cbx h3{margin:0 0 4px;font:700 18px "Barlow Condensed",Inter,sans-serif;color:var(--amb)}
@@ -199,8 +199,7 @@ addEventListener('load',()=>{ if(!window.SENDA_PROPS) return; const SP=SENDA_PRO
   for(let x=-24;x<=24;x+=2){ m('bajo_comercial',x,0,-12,0); m('ventana_ladrillo',x,3,-12,0); m((x/2)%3?'ventana_ladrillo':'pared_ladrillo',x,6,-12,0); m('cornisa',x,9,-12,0); }
   [-2,0,2].forEach(x=>{ m('pared_ladrillo',x,0,30,PI); m('pared_ladrillo',x,3,30,PI); });
   for(let x=-18;x<=18;x+=12) m('calle',x,0,-6,PI/2); for(let x=-22.5;x<=22.5;x+=3){ m('acera',x,0,-1.5,0); m('acera',x,0,-10.5,0); }
-  Object.entries(W).forEach(([n,L])=>SP.instancias('predator',n,L,grp,n==='ventana_ladrillo'&&window.SENDA_FACHADAS?{sin:['MI_FakeInterior','MI_Glass']}:undefined));
-  if(window.SENDA_FACHADAS) SENDA_FACHADAS.interiores(W.ventana_ladrillo.map(([x,y,z,ry])=>[x-Math.sin(ry)*0.09,y+1.4,z-Math.cos(ry)*0.09,ry]),grp,0.75); /* habitaciones simuladas tras las ventanas (fachadas.js) */
+  Object.entries(W).forEach(([n,L])=>SP.instancias('predator',n,L,grp,n==='ventana_ladrillo'&&window.SENDA_FACHADAS?{sin:['MI_FakeInterior','MI_Glass']}:undefined).then(()=>grp.traverse(o=>{ const q=o.material; if(q&&q.name==='MI_Trim_MetalConcrete'&&q.roughnessMap){ q.roughnessMap=null; q.roughness=0.95; q.metalness=0.05; q.color.multiplyScalar(0.8); q.needsUpdate=true; } /* chapa vieja: sin el brillo que quemaba el cierre */ }))); if(window.SENDA_FACHADAS) SENDA_FACHADAS.interiores(W.ventana_ladrillo.map(([x,y,z,ry])=>[x-Math.sin(ry)*0.09,y+1.4,z-Math.cos(ry)*0.09,ry]),grp,0.75); /* habitaciones simuladas tras las ventanas (fachadas.js) */
   const put=(a,n,x,y,z,ry,o)=>SP.poner(a,n,x,y,z,ry,Object.assign({par:grp},o||{}));
   put('predator','puerta_metal',3,0,16.5,-PI/2); put('predator','bolsas_basura',-2.2,0,5.7,0.4); put('predator','bolsa_basura',-1.35,0,6.75,1); put('predator','bolsa_basura',2.3,0,12,0.3);
   put('predator','cartones',-2.3,0,3.1,1.4); put('predator','cartones',1.9,0,22,0.2); put('predator','contenedor_basura',1.95,0,8.2,PI/2); put('predator','cubo_basura',2.4,0,14.5,0);
@@ -327,7 +326,6 @@ window.SENDA={estetica:()=>({ entorno:{base:0x3a3e44,mate:0.35,brillante:1.0,pan
     }
     </script>
     <script src="p1/GLTFLoader.js"></script><script src="p1/SkeletonUtils.js"></script><script src="modelos.js"></script>
-    <script src="fachadas.js"></script>
-<script src="props.js"></script>
+    <script src="fachadas.js"></script><script src="props.js"></script>
     </body></html>
     

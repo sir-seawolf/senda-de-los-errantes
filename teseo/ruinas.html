@@ -157,7 +157,7 @@ const HATCH=[], FLOOD=[]; function hatch(x,z,kind){ const g=new THREE.Group(); g
 hatch(24,62,'A'); hatch(46,61,'B'); hatch(86,66,'fed');
 // el campamento de los federales: tienda, cajas, generador, dos torres de focos y la trampilla vigilada
 { const tent=(x,z,ry)=>{ const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=ry; grp.add(g); g.add(SENDA_TIENDA(THREE)); /* ruinas_arte.js */
-    const t=ctex(128,64,(gg,w,h)=>{ gg.fillStyle='#6a6a48'; gg.fillRect(0,0,w,h); gg.fillStyle='#d8d0b0'; gg.font='700 34px "Barlow Condensed",Inter,sans-serif'; gg.textAlign='center'; gg.fillText('FED',w/2,44); }); const p=new THREE.Mesh(new THREE.PlaneGeometry(0.62,0.31),new THREE.MeshStandardMaterial({map:t,roughness:0.95})); p.position.set(1.32,0.92,2.62); g.add(p); };
+    const t=ctex(128,64,(gg,w,h)=>{ gg.fillStyle='#6a6a48'; gg.fillRect(0,0,w,h); gg.fillStyle='#d8d0b0'; gg.font='700 34px "Barlow Condensed",Inter,sans-serif'; gg.textAlign='center'; gg.fillText('FED',w/2,44); }); const p=new THREE.Mesh(new THREE.PlaneGeometry(0.62,0.31),new THREE.MeshStandardMaterial({map:t,roughness:0.95})); p.position.set(1.36,0.92,2.76); g.add(p); };
   tent(77,58,0); obst.push([74.5,55.5,79.5,60.5]); tent(92,60,Math.PI/2); obst.push([89.5,57.5,94.5,62.5]);
   SEED=61; for(let i=0;i<10;i++){ const x=74+rnd()*20, z=68+rnd()*7; if(Math.hypot(x-86,z-66)<3) continue; box(x,z,x+1,z+0.8,0,0.7+(i%3)*0.6,M.crate,true); }
   box(80,70,82,71.4,0,1.2,M.fed,true); add(C(0.15,0.15,1,8),M.dark,81,1.6,70.7);

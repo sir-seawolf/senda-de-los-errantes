@@ -1064,7 +1064,7 @@ button, input, select, textarea { font: inherit; }
 .visor3d-controles :focus-visible { outline: 2px solid var(--color-informacion); outline-offset: 1px; }
 
 /* Editor de aspecto (ui/personaje/editorAspecto.js): figura 3D a la izquierda, controles a la derecha; en vertical, apilados. */
-.editor-aspecto { position: fixed; inset: 0; z-index: 1100; display: grid; place-items: center; padding: 14px; background: rgba(1,4,6,.88); }
+.editor-aspecto { position: fixed; inset: 0; z-index: 1100; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; padding: 14px; background: rgba(1,4,6,.88); }
 .ea-panel { width: min(1100px, 100%); height: min(760px, 100%); display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(300px, .9fr); grid-template-rows: auto minmax(0, 1fr) auto; gap: 10px 16px; padding: 14px 16px; background: var(--color-superficie); border: 1px solid var(--color-borde); color: var(--color-texto); }
 .ea-panel header { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem 1rem; }
 .ea-panel header h2 { margin: 0; font-size: 1.15rem; letter-spacing: .04em; }
@@ -1090,7 +1090,9 @@ button, input, select, textarea { font: inherit; }
 .ea-panel button, .ea-form select { font: inherit; color: inherit; background: rgba(101,183,199,.12); border: 1px solid rgba(101,183,199,.35); border-radius: 4px; padding: .25rem .6rem; min-height: 2rem; }
 .ea-chips button[aria-pressed="false"] { opacity: .55; }
 .ea-chips button[aria-pressed="true"] { border-color: var(--color-seleccion); }
-.ea-panel .ea-muestra { min-height: 0; padding: 0; }
+.ea-panel .ea-muestra { min-height: 0; padding: 0; border-width: 2px; border-radius: 50%; }
+.ea-panel .ea-muestra:not(.ea-muestra-nada) { background: var(--muestra, transparent); }
+.ea-panel .ea-muestra[aria-pressed="true"] { border-color: var(--color-seleccion); }
 .ea-panel footer { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 8px; }
 .ea-panel .ea-guardar { background: rgba(201,162,39,.18); border-color: var(--color-seleccion); }
 .ea-panel :focus-visible { outline: 2px solid var(--color-seleccion); outline-offset: 2px; }
@@ -1103,6 +1105,12 @@ button, input, select, textarea { font: inherit; }
 
 .cp-fallecido { display: block; margin-top: .35rem; font-size: .78rem; color: #c98b7a; letter-spacing: .06em; text-transform: uppercase; }
 .card-pj-fallecido .card-pj { filter: grayscale(1); opacity: .6; cursor: not-allowed; }
+.interludio-pj { margin-top: .4rem; font-size: .82rem; }
+.interludio-pj form { display: grid; gap: .35rem; margin-top: .4rem; }
+.interludio-pj { padding: 0 .5rem .5rem; }
+.interludio-pj label { display: grid; gap: .15rem; }
+.interludio-pj label:has(input[type=checkbox]) { display: flex; gap: .4rem; align-items: center; }
+.interludio-pj select, .interludio-pj input:not([type=checkbox]) { width: 100%; min-width: 0; box-sizing: border-box; }
 .fondo-comun { display: flex; flex-wrap: wrap; gap: .5rem .9rem; align-items: center; max-width: 720px; margin: 14px auto 0; padding: .7rem 1rem; border: 1px solid rgba(200,180,140,.35); }
 .fondo-comun label { display: flex; gap: .4rem; align-items: center; font-size: .85rem; }
 .fondo-comun input { width: 7rem; }

@@ -24,18 +24,21 @@ const EJEMPLOS = "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/";
 const BASE_3D = new URL("../../../assets/3d/", import.meta.url).href;
 const APARIENCIA = new URL("../../data/shared/apariencia_equipo.json", import.meta.url).href;
 const CAMERA_CONTROLS = new URL("../../vendor/camera-controls/camera-controls.module.js", import.meta.url).href;
+// Los GLB del visor van con EXT_meshopt_compression (tools/comprimir_meshopt.mjs): decodificador de meshoptimizer (MIT).
+const MESHOPT = new URL("../../vendor/meshoptimizer/meshopt_decoder.module.js", import.meta.url).href;
 const PELO_POR_DEFECTO = "#3a2a1e";
 
 const script = src => new Promise((ok, ko) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => ko(new Error(`no carga ${src}`)); document.head.appendChild(s); });
-let preparado = null;
+let preparado = null, meshopt = null;
 function prepararThree() {
   return preparado ??= (async () => {
     if (!window.THREE) await script(THREE_URL);
     if (!THREE.GLTFLoader) await script(EJEMPLOS + "loaders/GLTFLoader.js");
     if (!THREE.SkeletonUtils) await script(EJEMPLOS + "utils/SkeletonUtils.js");
-    const [{ default: CameraControls }, ap] = await Promise.all([import(CAMERA_CONTROLS), fetch(APARIENCIA).then(r => r.json())]);
+    const [{ default: CameraControls }, ap, { MeshoptDecoder }] = await Promise.all([import(CAMERA_CONTROLS), fetch(APARIENCIA).then(r => r.json()), import(MESHOPT)]);
+    await MeshoptDecoder.ready; meshopt = MeshoptDecoder;
     CameraControls.install({ THREE: window.THREE });
-    return { THREE: window.THREE, CameraControls, ap, biblioteca: crearBibliotecaModelos({ THREE: window.THREE, GLTFLoader: THREE.GLTFLoader, SkeletonUtils: THREE.SkeletonUtils, base: BASE_3D }) };
+    return { THREE: window.THREE, CameraControls, ap, biblioteca: crearBibliotecaModelos({ THREE: window.THREE, GLTFLoader: THREE.GLTFLoader, SkeletonUtils: THREE.SkeletonUtils, meshoptDecoder: meshopt, base: BASE_3D }) };
   })();
 }
 
@@ -76,7 +79,7 @@ function crearEstudio({ THREE, CameraControls, ap, biblioteca }) {
     }
     return compuestas.get(clave);
   }
-  const glb = archivo => { if (!glbs.has(archivo)) glbs.set(archivo, new Promise((ok, ko) => new THREE.GLTFLoader().load(BASE_3D + archivo, g => ok(g.scene), undefined, ko))); return glbs.get(archivo); };
+  const glb = archivo => { if (!glbs.has(archivo)) glbs.set(archivo, new Promise((ok, ko) => new THREE.GLTFLoader().setMeshoptDecoder(meshopt).load(BASE_3D + archivo, g => ok(g.scene), undefined, ko))); return glbs.get(archivo); };
   async function figura(cuerpo) {
     if (!figuras.has(cuerpo)) figuras.set(cuerpo, (async () => {
       const p = await biblioteca.instanciar(`${cuerpo}.glb`); if (!p) throw new Error(`sin figura para ${cuerpo}`);

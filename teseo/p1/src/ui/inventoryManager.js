@@ -79,7 +79,7 @@ function renderCarga(carga) {
   </div>`;
 }
 
-// opciones: { enCombate, onAccion, onCambio(miembroId) } — en combate, sacar de la mochila avisa a quien lleva las acciones.
+// opciones: { enCombate, fueraDePartida, onAccion, onCambio(miembroId), onCerrar } — en combate, sacar de la mochila avisa a quien lleva las acciones.
 export function mostrarGestorInventario(miembroInicialId = state.playerCharacterId, opciones = {}) {
   overlayActivo?.remove();
   const overlay = document.createElement("div");
@@ -95,7 +95,9 @@ export function mostrarGestorInventario(miembroInicialId = state.playerCharacter
   let mensaje = "Elige un objeto para ponértelo, guardarlo, colgarlo, soltarlo o pasarlo a un compañero.";
 
   let figura = null;
-  const cerrar = () => { figura?.destruir(); overlay.remove(); if (overlayActivo === overlay) overlayActivo = null; };
+  const cerrar = () => { figura?.destruir(); overlay.remove(); if (overlayActivo === overlay) overlayActivo = null; opciones.onCerrar?.(); };
+  const fuera = !!opciones.fueraDePartida;
+  if (fuera) mensaje = "Fuera de partida: organiza lo que llevas puesto, a mano, colgado y en la mochila. La carga y las ubicaciones siguen el reglamento.";
 
   function render() {
     const avisoAhora = aviso; aviso = "";
@@ -115,7 +117,7 @@ export function mostrarGestorInventario(miembroInicialId = state.playerCharacter
     overlay.innerHTML = `
       <section class="inventario-panel">
         <header class="inventario-cabecera">
-          <div><h2>Dotación del grupo</h2><p>${opciones.enCombate ? "En combate: sacar algo de la mochila cuesta una acción." : "Lo que llevas puesto, a mano, colgado y en la mochila."}</p></div>
+          <div><h2>${fuera ? "Dotación" : "Dotación del grupo"}</h2><p>${opciones.enCombate ? "En combate: sacar algo de la mochila cuesta una acción." : fuera ? "Fuera de partida: así empezará equipado en la próxima aventura." : "Lo que llevas puesto, a mano, colgado y en la mochila."}</p></div>
           <button class="inventario-cerrar" type="button" aria-label="Cerrar"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4 4 16"/></svg></button>
         </header>
         <nav class="inventario-miembros" aria-label="Personajes">${miembros.map(([id, m]) => `<button type="button" data-miembro="${escapar(id)}" class="${id === miembroId ? "activo" : ""}" aria-current="${id === miembroId ? "true" : "false"}"><span>${escapar(m.base.nombre)}</span><small>${escapar(m.base.rol)}</small></button>`).join("")}</nav>
@@ -149,10 +151,10 @@ export function mostrarGestorInventario(miembroInicialId = state.playerCharacter
           <div class="inventario-seleccion"><strong>${seleccionado ? escapar(seleccionado.item) : "Ningún objeto seleccionado"}</strong>${avisoAhora ? `<span class="aviso">${escapar(avisoAhora)}</span>` : ""}<span class="${seleccionado ? (seleccionado.referencia ? "vinculado" : "no-vinculado") : "instruccion"}">${seleccionado ? (seleccionado.def.desconocido ? "Sin catalogar · su volumen no cuenta" : `${escapar(seleccionado.def.nombre)} · ${fmt(seleccionado.obj?.vol ?? seleccionado.def.vol ?? 0)} vol.${seleccionado.def.capacidad ? ` · caben ${seleccionado.def.capacidad}` : ""}`) : mensaje}</span></div>
           <div class="inventario-acciones">
             ${accionesPara(seleccionado).map(([estado, texto]) => `<button type="button" data-accion-estado="${estado}">${texto}</button>`).join("")}
-            ${seleccionado ? `<button type="button" data-soltar>Soltar</button>` : ""}
+            ${seleccionado && !fuera ? `<button type="button" data-soltar>Soltar</button>` : ""}
           </div>
-          ${(state.registros?.[`suelo:${state.escena ?? "aqui"}`]?.piezas.length ?? 0) ? `<div class="inventario-acciones"><button type="button" data-suelo>Recoger del suelo (${state.registros[`suelo:${state.escena ?? "aqui"}`].piezas.length})</button></div>` : ""}
-          <div class="inventario-transferencia"><span>Transferir a</span>${miembros.filter(([id]) => id !== miembroId).map(([id, m]) => `<button type="button" data-transferir-a="${escapar(id)}" ${seleccionado ? "" : "disabled"}>${escapar(m.base.nombre)}</button>`).join("") || '<span class="inventario-sin-companeros">Sin compañeros disponibles</span>'}</div>
+          ${!fuera && (state.registros?.[`suelo:${state.escena ?? "aqui"}`]?.piezas.length ?? 0) ? `<div class="inventario-acciones"><button type="button" data-suelo>Recoger del suelo (${state.registros[`suelo:${state.escena ?? "aqui"}`].piezas.length})</button></div>` : ""}
+          ${fuera ? "" : `<div class="inventario-transferencia"><span>Transferir a</span>${miembros.filter(([id]) => id !== miembroId).map(([id, m]) => `<button type="button" data-transferir-a="${escapar(id)}" ${seleccionado ? "" : "disabled"}>${escapar(m.base.nombre)}</button>`).join("") || '<span class="inventario-sin-companeros">Sin compañeros disponibles</span>'}</div>`}
           <div class="inventario-anuncio" aria-live="polite">${escapar(mensaje)}</div>
         </section>
       </section>`;
