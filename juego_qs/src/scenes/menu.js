@@ -121,7 +121,7 @@ export function montarMenu(container) {
   });
 }
 
-async function montarSeleccion(container) {
+async function montarSeleccion(container, aviso = "") {
   const pregenerados = await cargarPersonajes();
   const importados = listarPersonajesImportados();
   let personajes = [...pregenerados, ...importados.filter(p => !pregenerados.some(base => base.id === p.id))];
@@ -282,7 +282,10 @@ async function montarSeleccion(container) {
   const inputImportar = wrap.querySelector("#input-importar-personaje");
   const estadoImportacion = wrap.querySelector("#estado-importacion");
   const confirmarSustitucion = wrap.querySelector("#confirmar-sustitucion");
+  if (aviso && estadoImportacion) { estadoImportacion.textContent = aviso; estadoImportacion.dataset.ok = "1"; }
   let importadoPendiente = null;
+  // Desde «Mis personajes» (launcher del Teseo) importar solo guarda: después se personaliza, se equipa y se elige aventura.
+  const soloBiblioteca = new URLSearchParams(window.location.search).get("pantalla") === "personajes";
 
   function limpiarSustitucion() {
     importadoPendiente = null;
@@ -292,6 +295,10 @@ async function montarSeleccion(container) {
 
   function jugarConImportado(importado) {
     if (!guardarPersonajeImportado(importado)) throw new Error("El navegador no permitió guardar la ficha. Revisa el almacenamiento local e inténtalo de nuevo.");
+    if (soloBiblioteca) {
+      montarSeleccion(replace(container), `${importado.nombre} ya está en tu biblioteca. Ajusta su aspecto y su equipo; te espera en la próxima aventura.`);
+      return;
+    }
     personajes = [...personajes.filter(personaje => personaje.id !== importado.id), importado];
     iniciarPartida(conApariencia(personajes), importado.id);
     cambiarEscena(manifiestoActivo().startScene);
@@ -300,12 +307,13 @@ async function montarSeleccion(container) {
   inputImportar?.addEventListener("change", async (event) => {
     const archivo = event.target.files?.[0];
     if (!archivo) return;
+    delete estadoImportacion.dataset.ok;
     limpiarSustitucion();
     try {
       const importado = normalizarArchivoPersonaje(JSON.parse(await archivo.text()));
-      if (pregenerados.some(personaje => personaje.id === importado.id)) {
-        throw new Error(`El id "${importado.id}" está reservado por un personaje del módulo. Usa otro id en la ficha.`);
-      }
+      // El id sale del nombre: si coincide con el de un personaje del módulo (el generador aleatorio puede dar «Bishop»),
+      // se guarda con otro. Es estable, así que volver a importar la misma ficha sigue ofreciendo sustituirla.
+      while (pregenerados.some(personaje => personaje.id === importado.id)) importado.id += "_propio";
       if (importados.some(personaje => personaje.id === importado.id)) {
         importadoPendiente = importado;
         confirmarSustitucion.querySelector("span").textContent = `Ya existe ${importado.nombre} en la biblioteca. ¿Quieres sustituir su ficha guardada?`;

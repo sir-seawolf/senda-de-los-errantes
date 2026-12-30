@@ -1041,8 +1041,8 @@
     },
     {
       "path": "src/ui/style.css",
-      "bytes": 82578,
-      "sha256": "e807563b7503bc7d9fc5a61620fb8435fa8bf484d5c6d149b2cbe29184e0712f"
+      "bytes": 81526,
+      "sha256": "4b1bef318cea76bae28f5a658d9a27676fc0689759f8de2ce9509304dbc02105"
     },
     {
       "path": "src/ui/theme.css",

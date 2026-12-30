@@ -256,6 +256,7 @@ button, input, select, textarea { font: inherit; }
 .importar-copy span { color: var(--color-texto-tenue); font-size: .82rem; line-height: 1.4; }
 .btn-importar { margin: 0; min-width: 150px; }
 #estado-importacion { grid-column: 1 / -1; min-height: 1.2em; margin: 0; color: var(--color-peligro-texto); }
+#estado-importacion[data-ok] { color: var(--color-informacion); }
 .importar-confirmacion { grid-column: 1 / -1; border-top: 1px solid var(--shell-linea); padding-top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 14px; text-align: left; color: var(--color-texto); }
 .importar-confirmacion[hidden] { display: none; }
 .importar-confirmacion > span { min-width: 0; overflow-wrap: anywhere; }
