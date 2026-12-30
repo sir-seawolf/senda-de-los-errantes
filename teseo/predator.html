@@ -149,7 +149,7 @@ function figura(cuerpo,skin,alt){ const g=new THREE.Group(); const caps=new THRE
   return g; }
 const anim=(g,n,o)=>{ if(g&&g.userData.modelo&&window.SENDA_MODELO) SENDA_MODELO.anim(g,n,o); };
 const ENE=[]; // ejecutores corporativos (diseño propio)
-function ejecutor(i){ if(ENE[i]) return ENE[i]; const g=figura('cuerpo_hombre','ejecutor_mort.jpg',1.86); g.userData.arma='rifle'; g.userData.viste='mort_encubierto'; g.visible=false; g.name='ejecutor_'+i; ENE[i]=g; return g; }
+function ejecutor(i){ if(ENE[i]) return ENE[i]; const g=figura('cuerpo_hombre',i%2?'encubierto_2.jpg':'encubierto_1.jpg',1.86); g.userData.arma='rifle'; g.userData.viste=i%2?'mort_encubierto_b':'mort_encubierto'; g.visible=false; g.name='ejecutor_'+i; ENE[i]=g; return g; }
 for(let i=0;i<6;i++) ejecutor(i);
 const MUERTO=figura('cuerpo_hombre','civil.jpg',1.76); MUERTO.position.set(-2.05,0.42,2.7); MUERTO.rotation.y=1.9; MUERTO.userData.pose=()=>anim(MUERTO,'Death01',{congelar:-0.02});
 // ===== estado de la partida (lo lleva el anfitrión) =====

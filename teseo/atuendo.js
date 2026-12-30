@@ -16,7 +16,7 @@
   const DUR={blindaje:1,mecanica:1,acento:.6,correaje:.12,tela:0};
   /* Une las piezas pedidas. Cada una cuelga de un solo hueso, así que sus vértices se guardan en el sistema de ese hueso y la malla vale para cualquier cuerpo */
   function unir(sc,u,pal,clave){ if(GEO[clave]) return GEO[clave]; const P=[],N=[],C=[],D=[],S=[],I=[],vis={P:[],N:[],S:[],I:[]}, H=[], c=new THREE.Color(), v=new THREE.Vector3(), M=new THREE.Matrix4(), NM=new THREE.Matrix3(), puestas=new Set();
-    sc.traverse(o=>{ if(!o.isSkinnedMesh||!u.piezas.includes(o.parent.name)) return; puestas.add(o.parent.name); const k=o.material.name, A=o.geometry.attributes, vi=k==='visor', Q=vi?vis:{P,N,S,I}, b0=Q.P.length/3; c.set(u.tonos&&k!=='acento'&&!vi&&u.tonos[o.parent.name]||pal[k]||'#444').convertSRGBToLinear();
+    sc.traverse(o=>{ if(!o.isSkinnedMesh||!u.piezas.includes(o.parent.name)) return; puestas.add(o.parent.name); const k=o.material.name, A=o.geometry.attributes, vi=k==='visor', Q=vi?vis:{P,N,S,I}, b0=Q.P.length/3; c.set(u.tonos&&!vi&&(u.tonos[o.parent.name+'.'+k]||k!=='acento'&&u.tonos[o.parent.name])||pal[k]||'#444').convertSRGBToLinear();
       for(let i=0;i<A.position.count;i++){ const j=A.skinIndex.getX(i), n=o.skeleton.bones[j].name; let h=H.indexOf(n); if(h<0){ h=H.length; H.push(n); } M.multiplyMatrices(o.skeleton.boneInverses[j],o.bindMatrix); NM.getNormalMatrix(M);
         v.fromBufferAttribute(A.position,i).applyMatrix4(M); Q.P.push(v.x,v.y,v.z); v.fromBufferAttribute(A.normal,i).applyMatrix3(NM).normalize(); Q.N.push(v.x,v.y,v.z); Q.S.push(h,0,0,0); if(!vi){ C.push(c.r,c.g,c.b); D.push(DUR[k]==null?.5:DUR[k]); } }
       const g=o.geometry.index; for(let i=0,m=g?g.count:A.position.count;i<m;i++) Q.I.push(b0+(g?g.getX(i):i)); });
@@ -28,5 +28,6 @@
     const sc=await armadura(u.cuerpo.replace('cuerpo_','')), pal=Object.assign({},J.skins[u.paleta]||J.skins.ninguna,u.colores), K=unir(sc,u,pal,id); if(G.userData.modelo!==d) return null; (d.atuendo||[]).forEach(m=>m.parent&&m.parent.remove(m)); d.atuendo=[];
     let cuerpo=null; d.m.traverse(o=>{ if(!cuerpo&&o.isSkinnedMesh&&o.name==='cuerpo') cuerpo=o; }); if(!cuerpo) return null; const por=new Map(); d.m.traverse(o=>{ if(o.isBone) por.set(o.name,o); }); const hs=K.H.map(n=>{ const h=por.get(n); if(!h) throw new Error('sin hueso '+n); return h; });
     [[K.g,material()],[K.v,K.e]].forEach(([g,m])=>{ if(!g) return; const s=new THREE.SkinnedMesh(g,m); s.name='atuendo'; s.frustumCulled=false; s.castShadow=cuerpo.castShadow; cuerpo.parent.add(s); s.updateMatrixWorld(true); s.bind(new THREE.Skeleton(hs,hs.map(()=>new THREE.Matrix4())),new THREE.Matrix4()); s.bindMode='attached'; d.atuendo.push(s); });
+    if(u.piezas.some(p=>p.startsWith('casco'))) d.m.traverse(o=>{ if(/^pelo/.test(o.name)) o.visible=false; }); /* bajo el casco no hay pelo */
     d.nocmp=true; G.userData.atuendo=id; return {piezas:K.piezas,triangulos:K.triangulos}; };
 })();

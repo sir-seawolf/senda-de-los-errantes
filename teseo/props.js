@@ -51,7 +51,7 @@
   // armas en la mano: hijo del hueso montajeMano.hueso con posición × rigScale y rotación del manifiesto
   function enMano(G,arma){ return cargar('armas').then(m=>{ const d=G&&G.userData.modelo; if(!m||!m[arma]||!d) return null; const I=info('armas',arma), mm=I&&I.montajeMano; if(!mm) return null;
       let hueso=null, rs=1; d.m.traverse(k=>{ if(k.name===mm.hueso) hueso=k; if(k.userData&&k.userData.senda&&k.userData.senda.rigScale) rs=k.userData.senda.rigScale; }); if(!hueso) return null;
-      const a=new T.Group(); a.add(m[arma].clone(true)); a.position.fromArray(mm.posicion).multiplyScalar(rs); a.quaternion.fromArray(mm.rotacion); hueso.add(a); const prop=d.m.getObjectByName('arma'); if(prop) prop.visible=false; return a; }); }
+      const a=new T.Group(); a.add(m[arma].clone(true)); a.position.fromArray(mm.posicion).multiplyScalar(rs); a.quaternion.fromArray(mm.rotacion); hueso.add(a); const prop=d.m.getObjectByName('arma'); if(prop) prop.visible=false; if(/^(rifle|francotirador)$/.test(arma)&&window.SENDA_MODELO&&SENDA_MODELO.dosManos) SENDA_MODELO.dosManos(G,a); return a; }); }
   // muchas copias de un mismo objeto (filas de libros en estanterías…) en una sola llamada de dibujo: SENDA_PROPS.instancias(amb,n,[[x,y,z,ry,esc,rz,rx,color],…],par) → InstancedMesh(es)
   function instancias(amb,n,L,par,op){ return cargar(amb).then(m=>{ if(!m||!m[n]||!L.length) return null; const raiz=new T.Group(); raiz.add(pieza(amb,n,m).clone(true)); raiz.updateMatrixWorld(true); const res=[];
     if(op&&op.sin){ const q=[]; raiz.traverse(o=>{ if(o.isMesh&&[].concat(o.material).some(x=>op.sin.includes(x.name))) q.push(o); }); q.forEach(o=>o.parent.remove(o)); } /* op.sin: partes del modelo que no se quieren, por nombre de material */

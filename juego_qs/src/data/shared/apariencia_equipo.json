@@ -5,9 +5,9 @@
     "casco": "Casco con visor", "peto": "Peto", "espaldar": "Espaldar", "hombreras": "Hombreras", "brazales": "Brazales",
     "guantes": "Guantes", "rodilleras": "Rodilleras", "botas": "Botas", "chaleco": "Chaleco", "cinturon": "Cinturón con bolsas",
     "funda": "Funda", "mochila_pequena": "Mochila pequeña", "mochila_mediana": "Mochila mediana", "mochila_grande": "Mochila de acampada",
-    "casco_tactico": "Casco de campaña", "mascara": "Máscara lisa", "casco_craneal": "Casco craneal", "portaplacas": "Portaplacas", "gorguera": "Gorguera",
+    "casco_tactico": "Casco de campaña", "casco_craneal": "Casco craneal", "portaplacas": "Portaplacas", "gorguera": "Gorguera",
     "placas_brazo": "Placas de brazo", "musleras": "Musleras", "grebas": "Grebas", "brazalete": "Brazalete",
-    "casquete": "Casquete", "cuello_alto": "Cuello alto", "plaston": "Plastón", "charreteras": "Charreteras", "levita": "Levita", "perneras": "Pantalón de campaña", "mangas": "Mangas de campaña"
+    "cuello_alto": "Cuello alto", "plaston": "Plastón", "charreteras": "Charreteras", "levita": "Levita", "abrigo": "Abrigo corto", "faldones": "Faldones de gabardina", "perneras": "Pantalón de campaña", "mangas": "Mangas de campaña"
   },
   "skins": {
     "_nota": "Paletas por corporación (CAP10, «Estética»). Tiñen los materiales de las piezas, no el cuerpo. Serpent y Workhouse no tienen colores propios; Primus va por Orden y, sin Orden elegida, lleva el gris de los federales.",
@@ -21,14 +21,16 @@
   },
   "pieles": {
     "skins/civil.jpg": "Civil", "skins/soldado.jpg": "Uniforme", "skins/tripulante_teseo.jpg": "Tripulante", "skins/mecanico_contenedores.jpg": "Mono de trabajo",
-    "skins/ejecutor_mort.jpg": "Uniforme oscuro, cara cubierta", "skins/seguridad_chafry.jpg": "Seguridad de Chafry", "skins/kova.jpg": "Kova", "skins/bishop.jpg": "Bishop", "skins/salim.jpg": "Salim", "skins/reyes.jpg": "Reyes", "skins/drago.jpg": "Drago"
+    "skins/ejecutor_mort.jpg": "Uniforme oscuro, cara cubierta", "skins/seguridad_chafry.jpg": "Seguridad de Chafry", "skins/encubierto_1.jpg": "Ropa oscura", "skins/encubierto_2.jpg": "Ropa oscura, barba", "skins/kova.jpg": "Kova", "skins/bishop.jpg": "Bishop", "skins/salim.jpg": "Salim", "skins/reyes.jpg": "Reyes", "skins/drago.jpg": "Drago"
   },
   "uniformes": {
-    "_nota": "TALLER-02. Conjuntos completos para PNJ con las mismas piezas que viste un jugador. Solo aspecto: el blindaje sale de la ficha. «mort_encubierto» no lleva color, emblema ni nombre (LORE, operaciones encubiertas); «mort» solo se usa con identidad_mort_revelada. Sin emblemas: no hay dibujo oficial.",
-    "mort_encubierto": { "cuerpo": "cuerpo_hombre", "skin": "skins/ejecutor_mort.jpg", "piezas": ["casco_tactico", "mascara", "gorguera", "portaplacas", "placas_brazo", "mangas", "perneras", "guantes", "cinturon", "funda", "rodilleras", "botas"],
-      "colores": { "tela": "#34353a", "blindaje": "#3a3c41", "mecanica": "#1c1d20", "correaje": "#29292c", "visor": "#5fa9bd", "acento": "#29292c" } },
-    "mort": { "cuerpo": "cuerpo_hombre", "skin": "skins/ejecutor_mort.jpg", "piezas": ["casco_craneal", "gorguera", "portaplacas", "placas_brazo", "brazalete", "mangas", "brazales", "perneras", "guantes", "cinturon", "funda", "musleras", "rodilleras", "grebas", "botas"], "paleta": "mort", "colores": { "visor": "#0d0509", "tela": "#34353a", "blindaje": "#46474d", "acento": "#7d1f52" }, "revelarConFlag": "identidad_mort_revelada" },
-    "chafry_seguridad": { "cuerpo": "cuerpo_hombre", "skin": "skins/seguridad_chafry.jpg", "piezas": ["casquete", "cuello_alto", "levita", "plaston", "charreteras", "mangas", "perneras", "guantes", "botas"], "paleta": "chafry", "colores": { "tela": "#10301f", "mecanica": "#c9cac0", "correaje": "#18231c", "acento": "#7f6c40" }, "tonos": { "perneras": "#1b2620", "botas": "#141614" } }
+    "_nota": "TALLER-02. Conjuntos completos para PNJ con las mismas piezas que viste un jugador. Solo aspecto: el blindaje sale de la ficha. «mort_encubierto» viste como la gente del lugar y la época, sin casco ni nada que lo delate (Miguel, 30/12/2026; LORE, operaciones encubiertas); «mort» solo se usa con identidad_mort_revelada. Sin emblemas: no hay dibujo oficial.",
+    "mort_encubierto": { "cuerpo": "cuerpo_hombre", "skin": "skins/encubierto_1.jpg", "piezas": ["abrigo", "faldones", "mangas", "perneras", "guantes", "botas"],
+      "colores": { "tela": "#2a2b30", "mecanica": "#17181a", "correaje": "#1b1b1d" }, "tonos": { "perneras": "#2b2c32" } },
+    "mort_encubierto_b": { "cuerpo": "cuerpo_hombre", "skin": "skins/encubierto_2.jpg", "piezas": ["abrigo", "mangas", "perneras", "guantes", "botas"],
+      "colores": { "tela": "#3a322a", "mecanica": "#1c1a18", "correaje": "#241f1b" }, "tonos": { "perneras": "#25272d" } },
+    "mort": { "cuerpo": "cuerpo_hombre", "skin": "skins/ejecutor_mort.jpg", "piezas": ["casco_craneal", "gorguera", "portaplacas", "placas_brazo", "brazalete", "mangas", "brazales", "perneras", "guantes", "cinturon", "funda", "musleras", "rodilleras", "grebas", "botas"], "paleta": "mort", "colores": { "tela": "#34353a", "blindaje": "#33343a", "acento": "#7d1f52" }, "revelarConFlag": "identidad_mort_revelada" },
+    "chafry_seguridad": { "cuerpo": "cuerpo_hombre", "skin": "skins/seguridad_chafry.jpg", "piezas": ["cuello_alto", "levita", "plaston", "charreteras", "mangas", "perneras", "botas"], "paleta": "chafry", "colores": { "tela": "#10301f", "mecanica": "#c9cac0", "correaje": "#18231c", "acento": "#7f6c40" }, "tonos": { "perneras": "#b4b2a6", "botas": "#9d9a8c" } }
   },
   "personajes": {
     "_nota": "Cuerpo y skin de partida de los pregenerados (la ficha no lo dice: se toma del género gramatical de su texto). Se cambia aquí o en la pantalla de equipo, sin tocar sus reglas.",
