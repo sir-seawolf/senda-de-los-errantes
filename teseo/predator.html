@@ -484,7 +484,7 @@ addEventListener('load',()=>{ if(!window.SENDA_PROPS) return; const SP=SENDA_PRO
 requestAnimationFrame(loop); if(window.llegada) llegada();
 window.SENDA={estetica:()=>({ entorno:{base:0x3a3e44,mate:0.35,brillante:1.0,paneles:[[0xc8d0dc,2.2,0,10,0,14,14],[0xffe2b8,1.6,-7,5,-6,4,3],[0x8a96a6,1.2,8,3,6,6,4]]},
   brillo:{fuerza:0.5,radio:0.4,umbral:0.9}, sombras:()=>[...ENE.filter(g=>g.visible).map(g=>[g,0.45]),...[...FIG.values()].map(F=>[F.g,0.42]),[MUERTO,0.5]] }),
-  ren:()=>ren,paso:(x,z)=>libre(x,z)?0:null,yo:()=>[px,pz,0],scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>false,keep:()=>LUCES,audio:()=>({AC,master}),audioInit:()=>audioInit()};
+  ren:()=>ren,paso:(x,z)=>libre(x,z)?0:null,yo:()=>[px,pz,0],scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>false,fusion:{celda:16},keep:()=>LUCES,audio:()=>({AC,master}),audioInit:()=>audioInit()};
 window.SENDA_PREDATOR={partida:P};
 window.__C={ get s(){ return {px,pz,yaw,fase:FASE,zona:ZONA,lock:LOCK,flags:S.flags.slice(),final:S.final,anfitrion:P.anfitrion,yo:P.yo,jug:Object.keys(S.jug),usados:(S.usados||[]).slice(),caz:P.anfitrion?[CZ.x,CZ.z]:CAZ}; },
   set(x,z,y,p){ px=x; pz=z; if(y!=null) yaw=y; if(p!=null) pitch=p; }, elegir:pj=>P.pedir('elegir',{pj,nombre:'Prueba'}), empezar:()=>P.pedir('empezar',{}),
