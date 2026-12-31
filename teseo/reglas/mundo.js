@@ -67,7 +67,9 @@
   function haceAsunto(M, id, nave, lote) { var r = azar(M, id, 'asunto'); if (r() < PRESENTACION.CALMA) return null; var averia = r() < 0.5, x = lote.length && r() < 0.6 ? elige(r, lote) : null, clase = x ? x.clase : r() < 0.7 ? 'basico' : 'funcional';
     return { id: id + ':asunto', tipo: averia ? 'averia' : 'encargo', pide: { clase: clase, familias: [x ? x.familia : elige(r, FAMILIAS)], n: 1, nt: null }, motivo: averia ? null : elige(r, ['1', '5', '6']), fuente: averia ? 'CAP05b §9' : 'Aventuras Errantes: tabla 4 (5, conseguir), tabla 5 (4, bienes) y tabla 3 (motivo)' }; }
 
-  /** Esperar en el muelle hasta la próxima llegada. Es lo único que mueve este reloj. */
+  /** Pasa un rato de ficción: lo que tarda una máquina. Si cruza la salida de la nave, la siguiente visita ya está. */
+  function pasar(M, minutos) { if (!(minutos >= 0)) throw new RangeError('minutos'); M.minuto += Math.ceil(minutos); return M.minuto; }
+  /** Esperar en el muelle hasta la próxima llegada. Con pasar(), lo único que mueve este reloj. */
   function esperar(M) { M.minuto = (numero(M.minuto) + 1) * PRESENTACION.ESTANCIA; return M.minuto; }
 
   // ---------- lo que hace el jugador ----------
@@ -85,10 +87,12 @@
     M.cambios[v.asunto.id] = { estado: 'hecho', minuto: minuto }; if (pieza.mundo) M.cambios[pieza.mundo] = { en: 'piloto', minuto: minuto }; M.gente[v.piloto].recuerda.push({ que: 'ayuda', asunto: v.asunto.id, minuto: minuto }); suceso(M, v.asunto.id, { tipo: 'ayuda', minuto: minuto });
     return { ok: true, pago: PRESENTACION.PRECIO[v.asunto.pide.clase] }; }
   function gastar(M, pieza, minuto) { if (donde(M, pieza) !== 'jugador') return false; M.cambios[pieza] = { en: 'gastada', minuto: minuto }; return true; }
+  /** Vendida al comercio: no vuelve al escaparate. */
+  function vender(M, pieza, minuto) { if (donde(M, pieza) !== 'jugador') return false; M.cambios[pieza] = { en: 'fuera', minuto: minuto }; return true; }
   /** Lo que puede saber el jugador. Sin tiradas, sin rasgo ni presencia de su origen, y sin adelantar nada: el motivo se cuenta si se pregunta. */
   function publico(M, v, minuto) { var o = M.hallado['lugar:' + v.origen], g = M.gente[v.piloto], of = OFICIOS.filter(function (x) { return x.id === v.nave.oficio; })[0]; return { nave: v.nave.casco, oficio: of.nombre, origen: o.tipo, piloto: g.id, conocido: g.recuerda.length > 0, asunto: v.asunto ? { tipo: v.asunto.tipo, pide: v.asunto.pide, estado: estadoAsunto(M, v, minuto) } : null }; }
   /** Diagnóstico del autor: de qué tabla salió cada cosa. Nunca en pantalla de juego. */
   function explica(M, v) { return { semilla: M.semilla, version: v.version, origen: M.hallado['lugar:' + v.origen], asunto: v.asunto, motivo: v.asunto && v.asunto.motivo ? TB.aventuras.motivacion[v.asunto.motivo] : null, nave: v.nave }; }
 
-  return { VERSION: VERSION, PRESENTACION: PRESENTACION, OFICIOS: OFICIOS, crear: crear, cargar: cargar, asentamiento: asentamiento, visita: visita, esperar: esperar, oferta: oferta, donde: donde, comprar: comprar, gastar: gastar, aceptar: aceptar, entregar: entregar, estadoAsunto: estadoAsunto, publico: publico, explica: explica, suceso: suceso };
+  return { VERSION: VERSION, PRESENTACION: PRESENTACION, OFICIOS: OFICIOS, crear: crear, cargar: cargar, asentamiento: asentamiento, visita: visita, esperar: esperar, pasar: pasar, azar: azar, vender: vender, oferta: oferta, donde: donde, comprar: comprar, gastar: gastar, aceptar: aceptar, entregar: entregar, estadoAsunto: estadoAsunto, publico: publico, explica: explica, suceso: suceso };
 });
