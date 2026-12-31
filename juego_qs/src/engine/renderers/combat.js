@@ -20,13 +20,13 @@ import {
   applyResourceCost, MOVIMIENTO_BASE_METROS,
   costeAccionesPorTamano, avanzarProgreso, effectiveBaseDamage,
   isFlanking, FLANQUEO_BONUS, penalizadorMultiplesAdversarios, limitarModificadorSituacional,
-  aplicarSorpresaSiDisponible, estadoArmaInicial, resolverConsecuenciaPifiaAtaque
+  aplicarSorpresaSiDisponible, penalizadorOscuridad, estadoArmaInicial, resolverConsecuenciaPifiaAtaque
 } from "../../combat/rulesEngine.js";
 import { valorCobertura, etiquetaCoberturaVisible, NIVELES_COBERTURA } from "../../rules/cover.js";
 import { mostrarTirada } from "../../ui/rollDisplay.js";
 import { mostrarRegistro } from "../../ui/registroCaidos.js";
 import { EQUIPO, TALLER } from "../../rules/reglasComun.js";
-import { armaEnUso } from "../../data/tallerPartida.js";
+import { armaEnUso, runasDeCombate, efectoEnCombate, activarRuna } from "../../data/tallerPartida.js";
 import { cargarEscena, aplicarConsecuencias } from "../sceneEngine.js";
 import { rutaDeManifiesto, rutaAsset } from "../moduleLoader.js";
 import { config } from "../../config.js";
@@ -203,11 +203,15 @@ export async function montarCombate(container, escenaId) {
   const combateState = {
     orden: [], log: [], modo: state.grupo ? "pj_manual_auto" : "manual", velocidad: 1, resolviendo: false, round: 0, activationCounter: 0, activation: null,
     contextoCC: { atacantesCC: {}, facingTargetId: {} },
-    efectosDefensivos: {}
+    efectosDefensivos: {},
+    runas: {},      // idRuna -> último asalto en que sigue encendida (6 asaltos, CAP04b §5)
+    impetu: {}      // baseId -> último asalto en que ya gastó su «primer impacto» (CAP04c §1)
   };
   const combateRestaurado = restaurarSnapshotCombate(
     obtenerRuntimeEscena(escenaId, "combat"), combateState, enemigos, party
   );
+  // Runas ya pagadas que el combate no conoce: encendida desde el inventario justo antes, o en una actuación que se recargó a medias.
+  for (const m of party) for (const r of runasDeCombate(m.baseId)) if (r.activa && !(r.id in combateState.runas)) combateState.runas[r.id] = Math.max(1, combateState.round) + r.asaltos - 1;
 
   function persistirLimiteTurno() {
     guardarRuntimeEscena(escenaId, "combat", crearSnapshotCombate(combateState, enemigos, party));
@@ -631,6 +635,7 @@ export async function montarCombate(container, escenaId) {
       { id: "defensa_dividida", etiqueta: "División defensiva (CC)", visible: tieneArmaCC && !armaActivaEsDistancia && principalDisponible, rol: "secundaria" },
       { id: "esquiva_total", etiqueta: "Esquiva total (CC)", visible: tieneArmaCC && !armaActivaEsDistancia && principalDisponible, rol: "secundaria" },
       { id: "movimiento_evasivo", etiqueta: "Movimiento evasivo", visible: principalDisponible, rol: "secundaria" },
+      ...accionesRuna(miembro, menorDisponible).map(a => ({ ...a, rol: "secundaria" })),
       { id: "cubrirse", etiqueta: "Cubrirse", visible: true, rol: "secundaria" },
       { id: "mover", etiqueta: `Mover (${Math.min(TRAMO_MOVIMIENTO_METROS, movRestante)}m)`, visible: movRestante > 0, rol: "secundaria" },
       { id: "finalizar", etiqueta: "Finalizar actuación", visible: true, rol: "secundaria" },
@@ -660,6 +665,17 @@ export async function montarCombate(container, escenaId) {
       accionesEl.appendChild(btn);
     });
   }
+
+  // Encender una runa del arma o de lo que lleva puesto. El manual no dice qué acción cuesta: aquí, una menor (REPARACION §12, por confirmar).
+  // Se paga con el cuerpo o, si hay perlas con carga, con distorsión.
+  function accionesRuna(miembro, menorDisponible) {
+    const pd = (miembro.distorsion?.perlas ?? []).reduce((s, n) => s + n, 0);
+    return runasDeCombate(miembro.baseId).filter(r => !r.falta).flatMap(r => [
+      { id: `runa|${r.inst}|${r.id}|0`, etiqueta: `Encender ${r.nombre} (${r.coste.pv} PV)`, visible: menorDisponible },
+      { id: `runa|${r.inst}|${r.id}|${r.nivel}`, etiqueta: `Encender ${r.nombre} (${r.conPd.pd} PD)`, visible: menorDisponible && pd >= r.conPd.pd }
+    ]);
+  }
+  const runasAhora = (miembro, esCC) => efectoEnCombate(miembro.baseId, esCC ? "cc" : "distancia", combateState.runas, combateState.round);
 
   // Turno de un compañero de grupo (no el jugador): menú reducido, más
   // "Automático" para no obligar a microgestionar a todo el grupo. Sin IA
@@ -697,6 +713,7 @@ export async function montarCombate(container, escenaId) {
       { id: "cambiar_arma", etiqueta: armaActivaEsDistancia ? `Cambiar a ${base.armaCC?.nombre}` : `Cambiar a ${base.arma?.nombre}`, visible: puedeCambiarArma && menorDisponible },
       { id: "recargar", etiqueta: reglaMuestraRecarga(miembro), visible: !!(base.arma && miembro.municion) && armaActivaEsDistancia && (cargador < magSize || miembro.recarga), disabled: (miembro.municion?.reserva ?? 0) <= 0 && !miembro.recarga },
       { id: "movimiento_evasivo", etiqueta: "Movimiento evasivo", visible: principalDisponible },
+      ...accionesRuna(miembro, menorDisponible),
       { id: "cubrirse", etiqueta: "Cubrirse", visible: true },
       { id: "mover", etiqueta: `Mover (${Math.min(TRAMO_MOVIMIENTO_METROS, movRestante)}m)`, visible: movRestante > 0 },
       { id: "finalizar", etiqueta: "Finalizar actuación", visible: true },
@@ -795,6 +812,16 @@ export async function montarCombate(container, escenaId) {
       combateState.activation = nuevaActivation;
       estado.jammed = false;
       log(`${base.nombre} desencasquilla su arma.`);
+      return continuarOFinalizarActuacion(miembro);
+    }
+
+    if (id.startsWith("runa|")) {
+      const [, inst, runaId, pd] = id.split("|"), runa = runasDeCombate(miembro.baseId).find(r => r.id === runaId);
+      const r = activarRuna(miembro.baseId, inst, runaId, Number(pd));
+      if (!r.ok) { log(`${base.nombre} no puede encender la runa: ${r.motivo}.`); return continuarOFinalizarActuacion(miembro); }
+      combateState.activation = { ...combateState.activation, minorActionAvailable: false };
+      combateState.runas[runaId] = combateState.round + runa.asaltos - 1;
+      log(r.texto);
       return continuarOFinalizarActuacion(miembro);
     }
 
@@ -927,17 +954,17 @@ export async function montarCombate(container, escenaId) {
   }
 
   function declararMovimientoEvasivo(miembro) {
-    const base = miembro.base;
+    const base = miembro.base, ligero = efectoEnCombate(miembro.baseId, "puesto", combateState.runas, combateState.round).evasivo;
     const { activation: nuevaActivation } = applyResourceCost(combateState.activation, { type: "EVASIVE_MOVEMENT" });
     combateState.activation = nuevaActivation;
     combateState.resolviendo = true;
     mostrarTirada({
       actorId: miembro.baseId,
-      etiquetaHabilidad: "Movimiento evasivo",
+      etiquetaHabilidad: ligero ? `Movimiento evasivo (Paso Ligero +${ligero})` : "Movimiento evasivo",
       skillId: "Esquivar",
       habilidadBase: miembro.habilidades["Esquivar"] ?? 30,
-      dificultad: 0,
-      dificultadTexto: "Normal",
+      dificultad: ligero,
+      dificultadTexto: ligero ? `+${ligero}` : "Normal",
       escenaId,
       onResuelto: (resultado) => {
         const penalizador = modificadorMovimientoEvasivo(resultado.exito ? resultado.exitos : 0);
@@ -1039,7 +1066,9 @@ export async function montarCombate(container, escenaId) {
     // adversarios (Fase 4B) bajo el mismo límite situacional ±20
     // (COMBAT_CANON_MATRIX.md punto 9: nunca se aplica a Pen/Blindaje).
     const conSorpresa = aplicarSorpresaSiDisponible(dificultadSituacional, miembro.sorpresaDisponible);
-    const dificultadFinal = limitarModificadorSituacional(conSorpresa);
+    const oscuridad = penalizadorOscuridad({ iluminacion: escena.iluminacion, conEquipo: id !== "cc" && armaEnUso(miembro)?.nocturno });
+    const dificultadFinal = limitarModificadorSituacional(conSorpresa) + oscuridad;
+    if (oscuridad) etiqueta += ` (a oscuras ${oscuridad})`;
     if (miembro.sorpresaDisponible) etiqueta += " (sorpresa +20)";
 
     combateState.resolviendo = true;
@@ -1077,9 +1106,11 @@ export async function montarCombate(container, escenaId) {
   // vez de ofrecer mover/finalizar. Un jugador manual, si le queda
   // movimiento, sigue teniendo el control (continuarOFinalizarActuacion).
   function aplicarResultadoAtaqueJugador(actorRuntime, objetivo, tirada, danioBase, cadenciaBonus, nombreAtacante, automatico, esCC, opcionesAtaque = {}) {
+    const runas = runasAhora(actorRuntime, esCC), conImpetu = runas.primerImpacto > 0 && combateState.impetu[actorRuntime.baseId] !== combateState.round;
+    if (conImpetu) danioBase += runas.primerImpacto;
     const intentAtaque = {
       type: cadenciaBonus > 0 ? "BURST" : "ATTACK", tiradaYaResuelta: tirada,
-      penetracion: esCC ? 0 : armaEnUso(actorRuntime)?.penetracion ?? 0, blindajeObjetivo: objetivo.blindaje, coberturaObjetivo: objetivo.cobertura || 0,
+      penetracion: (esCC ? 0 : armaEnUso(actorRuntime)?.penetracion ?? 0) + runas.penetracion, blindajeObjetivo: objetivo.blindaje, coberturaObjetivo: objetivo.cobertura || 0,
       exitosPunteria: esCC ? 0 : TALLER.exitosAlApuntar(armaEnUso(actorRuntime)),
       cadenciaBonus, danioBase, apuntando: opcionesAtaque.apuntando === true,
       tiroCertero: opcionesAtaque.tiroCertero === true, localizacionElegida: opcionesAtaque.localizacionElegida
@@ -1105,6 +1136,7 @@ export async function montarCombate(container, escenaId) {
       { id: objetivo.id },
       { ...intentAtaque, exitosDefensa }
     );
+    if (conImpetu && result.impacto) combateState.impetu[actorRuntime.baseId] = combateState.round;
     const { activation: nuevaActivation } = applyResourceCost(combateState.activation, intentAtaque);
     combateState.activation = nuevaActivation;
 
@@ -1240,7 +1272,7 @@ export async function montarCombate(container, escenaId) {
     // de sorpresaDisponible más arriba) + límite situacional ±20.
     const dificultadSituacional = limitarModificadorSituacional(
       aplicarSorpresaSiDisponible(penalizadorEvasivo, enemigo.sorpresaDisponible)
-    );
+    ) + penalizadorOscuridad({ iluminacion: escena.iluminacion, conEquipo: enemigo.arma?.nocturno });
     enemigo.sorpresaDisponible = false;
 
     // Fase 2: mismo resolveIntent() que usa el jugador (aplicarResultadoAtaqueJugador)

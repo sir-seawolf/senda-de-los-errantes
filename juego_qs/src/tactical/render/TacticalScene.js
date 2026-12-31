@@ -49,6 +49,7 @@ export class TacticalScene extends Phaser.Scene {
     this._definitionEntrante = data?.definition;
     this._cadenciaDataEntrante = data?.cadenciaData ?? {};
     this._cargaDe = data?.cargaDe ?? null; // carga en vivo (gameState); sin ella, la del momento de entrar
+    this._pagarRuna = data?.pagarRuna ?? null;
     this._sessionSnapshotEntrante = data?.sessionSnapshot ?? null;
     this._onSessionSnapshot = typeof data?.onSessionSnapshot === "function" ? data.onSessionSnapshot : null;
   }
@@ -124,6 +125,8 @@ export class TacticalScene extends Phaser.Scene {
       session: this.session, adapter: this.adapter, rng: (...args) => this.rng(...args),
       cadenciaData: this._cadenciaDataEntrante,
       cargaDe: this._cargaDe,
+      pagarRuna: this._pagarRuna,
+      iluminacion: definition.battlefield.iluminacion ?? null,
       terrainZones: definition.battlefield.terrainZones,
       terrainConfig: definition.battlefield.terrainConfig,
       callbacks: {

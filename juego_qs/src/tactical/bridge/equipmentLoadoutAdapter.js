@@ -1,6 +1,7 @@
 import { equipamientoActivoDe, obtenerMiembro } from "../../gameState.js";
 import { TALLER } from "../../rules/reglasComun.js";
 import { rutaDeManifiesto } from "../../engine/moduleLoader.js";
+import { runasDeCombate, pdDe } from "../../data/tallerPartida.js";
 
 const SIN_ARMA_DISTANCIA = Object.freeze({ nombre: "Sin arma a distancia", danioBase: 0, penetracion: 0, tamano: "pequena", cadenciaMax: "tiroATiro", noDisponible: true });
 const SIN_ARMA_CC = Object.freeze({ nombre: "Sin arma cuerpo a cuerpo", danioBase: 0, fuerzaMinima: 0, tamano: "pequena", noDisponible: true });
@@ -17,6 +18,7 @@ function armaTactica(definicion) {
     tamano: definicion.tamano,
     cadenciaMax: definicion.cadenciaMax ?? "tiroATiro",
     sistemaPunteria: definicion.sistemaPunteria === true,
+    ...(definicion.nocturno ? { nocturno: true } : {}),
     ...(definicion.optica ? { optica: definicion.optica } : {})
   };
 }
@@ -41,6 +43,14 @@ function seleccionarArma(miembroId, tipo, catalogo) {
   const definicion = catalogo.armas?.[claveDe(entrada.referencia)];
   if (!definicion) return null;
   return { entrada, definicion };
+}
+
+// Runas del equipo con efecto en combate. Una encendida justo antes de entrar cuenta desde el primer asalto.
+function runasTacticas(miembro) {
+  const usosDe = id => ["distancia", "cc", "puesto"].filter(uso => runasDeCombate(miembro.baseId, uso).some(r => r.id === id));
+  const runas = runasDeCombate(miembro.baseId).map(r => ({ id: r.id, inst: r.inst, runa: r.runa, nivel: r.nivel, nombre: r.nombre, asaltos: r.asaltos, usos: usosDe(r.id), pv: r.coste.pv, pd: r.conPd.pd, activa: r.activa, falta: r.falta }));
+  if (!runas.length) return {};
+  return { runas, pdRunas: pdDe(miembro), runasEncendidas: Object.fromEntries(runas.filter(r => r.activa).map(r => [r.id, r.asaltos])) };
 }
 
 export async function cargarCatalogoEquipoActivo() {
@@ -78,6 +88,7 @@ export function hidratarPartyDesdeEquipo(definition, catalogo) {
           armaPrimaria,
           armaCC,
           municion: { primaria: { ...municion } },
+          ...runasTacticas(miembro),
           equipoInstancias: { primaria: seleccionDistancia?.entrada.instanciaId ?? null, cc: seleccionCC?.entrada.instanciaId ?? null }
         };
       })

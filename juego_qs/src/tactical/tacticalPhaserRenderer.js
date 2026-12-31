@@ -36,7 +36,19 @@ import {
 import { aplicarProgreso } from "../rules/progression.js";
 import { cargarCadencia } from "../combat/combat.js";
 import { cargarCatalogoEquipoActivo, hidratarPartyDesdeEquipo } from "./bridge/equipmentLoadoutAdapter.js";
+import { activarRuna, pdDe } from "../data/tallerPartida.js";
 import { integrarGrupoEnDefinicion, aplicarEstadoDelGrupo } from "./bridge/playerCharacterAdapter.js";
+
+// La runa la cobra la partida. Las heridas de este combate aún no están en ella (se vuelcan al terminar): se llevan antes y se traen después.
+export function pagarRuna(actorId, inst, runaId, pd, vidaActual) {
+  const miembro = obtenerMiembro(actorId);
+  if (!miembro) return { ok: false, motivo: "no está en la partida" };
+  const previa = miembro.vidaActual;
+  miembro.vidaActual = { ...vidaActual };
+  const r = activarRuna(actorId, inst, runaId, pd);
+  if (!r.ok) miembro.vidaActual = previa;
+  return { ...r, vidaActual: { ...miembro.vidaActual }, pd: pdDe(miembro) };
+}
 
 const TACTICAL_DEBUG = false; // punto 20 -- discreto, nunca ruidoso en producción normal
 function log(evento, ...datos) {
@@ -205,6 +217,7 @@ export function crearTacticalRuntime() {
         definition: ctx.definition,
         cadenciaData,
         cargaDe,
+        pagarRuna,
         sessionSnapshot: ctx.sessionSnapshot,
         onSessionSnapshot: ctx.onSessionSnapshot
       }));

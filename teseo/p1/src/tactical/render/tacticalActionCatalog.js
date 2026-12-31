@@ -21,7 +21,7 @@
 import R, { EQUIPO, TALLER } from "../../rules/reglasComun.js";
 export const ALCANCE_REGISTRO = R.REGISTRO.alcance + 0.6;
 import {
-  movementRemaining, cambiarArma as accionCambiarArmaLegal, validateIntent, modificadorCadencia
+  penalizadorOscuridad, movementRemaining, cambiarArma as accionCambiarArmaLegal, validateIntent, modificadorCadencia
 } from "../bridge/qsRulesBridge.js";
 import { toQsActor, toQsAttackIntent, armaActivaDe, municionArmaActivaDe } from "../bridge/qsDataAdapter.js";
 import { calcularVistaPreviaDisparo } from "./tacticalAimPreview.js";
@@ -33,7 +33,8 @@ export const FAMILIA = Object.freeze({
   CONTEXTUAL: "contextual" // fuera de las tres familias -- ver nota arriba
 });
 
-function evaluarObjetivoAtaque(atacanteConfig, objetivoConfig, activation, adapter, actorId, targetId, cc, bonusRafaga) {
+function evaluarObjetivoAtaque(atacanteConfig, objetivoConfig, activation, adapter, actorId, targetId, cc, bonusRafaga, asalto, iluminacion) {
+  const dificultad = penalizadorOscuridad({ iluminacion, conEquipo: !cc && armaActivaDe(atacanteConfig)?.nocturno });
   const qsActor = toQsActor(atacanteConfig);
   const spatialContext = cc ? null : adapter.getCover(actorId, targetId);
   const intentBase = toQsAttackIntent(atacanteConfig, objetivoConfig, { cc });
@@ -52,9 +53,9 @@ function evaluarObjetivoAtaque(atacanteConfig, objetivoConfig, activation, adapt
     canAttack: spatialContext?.canAttack ?? true,
     coverSource: spatialContext?.source ?? null,
     distance: Number(adapter.getDistance(actorId, targetId).toFixed(1)),
-    baseHitChance: cc ? null : calcularVistaPreviaDisparo({ atacante: atacanteConfig, objetivo: objetivoConfig }),
-    hitChance: cc ? null : calcularVistaPreviaDisparo({ atacante: atacanteConfig, objetivo: objetivoConfig, spatialContext }),
-    burstHitChance: cc ? null : calcularVistaPreviaDisparo({ atacante: atacanteConfig, objetivo: objetivoConfig, spatialContext, cadenciaBonus: bonusRafaga })
+    baseHitChance: cc ? null : calcularVistaPreviaDisparo({ atacante: atacanteConfig, objetivo: objetivoConfig, asalto, dificultad }),
+    hitChance: cc ? null : calcularVistaPreviaDisparo({ atacante: atacanteConfig, objetivo: objetivoConfig, spatialContext, asalto, dificultad }),
+    burstHitChance: cc ? null : calcularVistaPreviaDisparo({ atacante: atacanteConfig, objetivo: objetivoConfig, spatialContext, cadenciaBonus: bonusRafaga, asalto, dificultad })
   };
 }
 
@@ -63,7 +64,7 @@ function evaluarObjetivoAtaque(atacanteConfig, objetivoConfig, activation, adapt
 // ninguno lo es, el motivo mostrado es el del primer objetivo
 // evaluado (consistente, no arbitrario -- mismo orden que session.enemies/party).
 function evaluarAtaque(session, adapter, actorId, actorConfig, activation, objetivosPosibles, cc, bonusRafaga) {
-  const evaluaciones = objetivosPosibles.map(t => evaluarObjetivoAtaque(actorConfig, session.configDe(t.id), activation, adapter, actorId, t.id, cc, bonusRafaga));
+  const evaluaciones = objetivosPosibles.map(t => evaluarObjetivoAtaque(actorConfig, session.configDe(t.id), activation, adapter, actorId, t.id, cc, bonusRafaga, session.round, session.iluminacion));
   const objetivoValido = evaluaciones.find(e => e.valid);
   if (objetivoValido) return { legal: true, reasons: [], objetivosValidos: evaluaciones.filter(e => e.valid).map(e => e.targetId), objetivos: evaluaciones };
   const motivo = evaluaciones[0]?.reasons ?? ["NO_TARGETS"];
@@ -171,6 +172,15 @@ export function construirCatalogoAcciones({ session, adapter, actorId = session.
     id: "cambiarArma", label: "Cambiar arma", familia: FAMILIA.TACTICAS, legal: puedeCambiarArma,
     reasons: puedeCambiarArma ? [] : (!actor.armaSecundaria ? ["NO_SECONDARY_WEAPON"] : ["MINOR_ACTION_SPENT"])
   });
+
+  // Runas del equipo (CAP04c): se encienden con la acción menor y se pagan con PV o, si hay perlas con carga, con PD.
+  const vida = Object.values(actor.vidaActual ?? {}).reduce((t, n) => t + n, 0);
+  for (const r of (actor.runas ?? []).filter(x => !x.falta)) {
+    const sinMenor = activation.minorActionAvailable === false ? ["MINOR_ACTION_SPENT"] : [];
+    const conPv = sinMenor.length ? sinMenor : r.pv >= vida ? ["RUNE_WOULD_KILL"] : [];
+    acciones.push({ id: `runa|${r.id}|0`, label: `Encender ${r.nombre} (${r.pv} PV)`, familia: FAMILIA.TACTICAS, legal: !conPv.length, reasons: conPv });
+    if ((actor.pdRunas ?? 0) >= r.pd) acciones.push({ id: `runa|${r.id}|${r.nivel}`, label: `Encender ${r.nombre} (${r.pd} PD)`, familia: FAMILIA.TACTICAS, legal: !sinMenor.length, reasons: sinMenor });
+  }
 
   // Defensivas -- requieren habilidadEsquivar (guard P5/6, ver
   // docs/TACTICAL_PRODUCTION_PHASE5_AUDIT.md); si el actor no la tiene

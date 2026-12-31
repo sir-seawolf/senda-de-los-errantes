@@ -200,3 +200,17 @@ export function activarRuna(miembroId, inst, runaId, pd = 0) {
   registrarAcontecimiento("runa", { actorId: m.baseId, accion: "activa", runa: r.runa, nivel: r.nivel, pv: x.pv, pd: x.pd }); actualizar();
   return { ok: true, texto: `${T.CANON.RUNAS[r.runa].nombre} se enciende seis asaltos. ${m.base.nombre} paga ${x.pv ? `${x.pv} PV` : `${x.pd} PD`}.${x.resuena ? " Desde ahora la runa resuena con " + m.base.nombre + "." : ""}` };
 }
+
+// ---------- runas en combate ----------
+/** Las que hoy cambian una tirada o un daño, y dónde tienen que estar: en el arma con la que se ataca, o en algo que se lleva puesto. */
+const EN_COMBATE = { filo: "arma", impetu: "arma", paso_ligero: "puesto" };
+export const cuentaEnCombate = runa => runa in EN_COMBATE;
+const deUso = { distancia: ["ranged"], cc: ["melee", "weapon"], puesto: ["ranged", "melee", "weapon", "armor"] };
+/** Runas con efecto en combate de lo que este personaje lleva equipado. uso: "puesto", todo; "distancia" o "cc", solo las del arma con que ataca. */
+export function runasDeCombate(miembroId, uso = "puesto") {
+  if (efectosOficiales()) return [];
+  return deUso[uso].flatMap(p => equipamientoActivoDe(miembroId, p)).flatMap(e => runasDe(miembroId, e.instanciaId)
+    .filter(r => EN_COMBATE[r.runa] && (EN_COMBATE[r.runa] === "arma" ? !e.referencia.startsWith("armor:") : uso === "puesto")).map(r => ({ ...r, inst: e.instanciaId, item: e.item })));
+}
+/** Efecto de las que siguen encendidas en este asalto. encendidas: {idRuna: último asalto}, del combate en curso. */
+export const efectoEnCombate = (miembroId, uso, encendidas, asalto) => T.efectoRunas(runasDeCombate(miembroId, uso).filter(r => (encendidas?.[r.id] ?? 0) >= asalto));

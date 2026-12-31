@@ -241,7 +241,7 @@ function asegurarEstilos() {
 const LABEL_FAMILIA = { ofensivas: "Ofensivas", tacticas: "Tácticas", defensivas: "Defensivas" };
 const MOTIVO_LEGIBLE = {
   NO_AMMO: "sin munición", NO_RESERVE: "sin reserva", MAIN_ACTION_SPENT: "acción ya gastada",
-  MINOR_ACTION_SPENT: "acción menor ya gastada", NOT_ENOUGH_MOVEMENT: "sin movimiento suficiente",
+  MINOR_ACTION_SPENT: "acción menor ya gastada", RUNE_NOT_READY: "runa sin recargar", RUNE_WOULD_KILL: "le costaría la vida", NOT_ENOUGH_MOVEMENT: "sin movimiento suficiente",
   NO_MOVEMENT_REMAINING: "sin movimiento restante", TARGET_FULLY_COVERED: "objetivo sin línea de tiro",
   NO_SECONDARY_WEAPON: "sin arma secundaria", NO_DODGE_CAPABILITY: "sin capacidad de esquiva",
   NO_RANGED_WEAPON: "sin arma a distancia equipada", NO_MELEE_WEAPON: "sin arma cuerpo a cuerpo equipada",
@@ -370,6 +370,7 @@ export function montarInterfazResponsive(rootEl, scene) {
 
   function ejecutarAccionSimple(id) {
     const c = scene.controlador;
+    if (id.startsWith("runa|")) { const [, runaId, pd] = id.split("|"); c.encenderRuna(runaId, Number(pd)); cerrarTray(); return; }
     if (id === "mover") { scene.alternarModoMover(); cerrarTray(); return; }
     if (id === "recargar") c.recargar();
     else if (id === "desencasquillar") c.desencasquillar();
@@ -486,7 +487,7 @@ export function montarInterfazResponsive(rootEl, scene) {
         <dt>Disparo</dt><dd>${f.habilidadDisparo ?? "--"}</dd>
         <dt>CaC</dt><dd>${f.habilidadCC ?? "--"}</dd>
         <dt>Esquiva</dt><dd>${f.habilidadEsquivar ?? "sin esquiva"}</dd>
-        <dt>Arma activa</dt><dd>${f.armaActiva}</dd>`;
+        <dt>Arma activa</dt><dd>${f.armaActiva}</dd>${(f.runas ?? []).map(r => `<dt>${r.nombre}</dt><dd>${r.quedan ? `encendida, ${r.quedan} asaltos` : r.falta ? "recargando" : "lista"}</dd>`).join("")}`;
       sheet.appendChild(dl);
     }
     sheet.querySelector(".tui-close").addEventListener("click", cerrarFicha);

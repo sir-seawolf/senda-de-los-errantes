@@ -516,6 +516,13 @@ export function limitarModificadorSituacional(valor) {
   return Math.max(-20, Math.min(20, valor));
 }
 
+// CAP03, «Modificadores externos al combate»: oscuridad total sin equipo, -30. La tabla da la cifra cerrada, así que se suma
+// después del tope de +-20, que es para lo que decide el DJ. La penumbra no lleva cifra en el manual: no se aplica nada.
+export const PENALIZADOR_OSCURIDAD_TOTAL = -30;
+export function penalizadorOscuridad({ iluminacion, conEquipo } = {}) {
+  return iluminacion === "oscuridad_total" && !conEquipo ? PENALIZADOR_OSCURIDAD_TOTAL : 0;
+}
+
 // ===== Fase 4B: CaC/espacial (docs/COMBAT_PHASE4_RESULT.md) =====
 
 // CAP03:872-883 -- "Múltiples adversarios", solo aplica a CC, nunca a

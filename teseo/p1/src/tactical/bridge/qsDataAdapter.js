@@ -4,6 +4,17 @@
 // forma que el Rules Engine real espera. Evita mantener dos esquemas de
 // actor divergentes sin necesidad de tocar ningún dato productivo.
 
+import { TALLER } from "../../rules/reglasComun.js";
+
+// Runas encendidas que cuentan ahora: las del arma con que se ataca ("distancia", "cc") o las de lo que lleva puesto ("puesto").
+// El efecto sale del reglamento común; aquí solo se mira cuáles siguen encendidas en este asalto.
+export function efectoRunasActor(actorConfig, uso, asalto) {
+  if (uso === "distancia" && actorConfig.armaActiva === "secundaria") return TALLER.efectoRunas([]);
+  const encendidas = actorConfig.runasEncendidas ?? {};
+  const efecto = TALLER.efectoRunas((actorConfig.runas ?? []).filter(r => r.usos.includes(uso) && (encendidas[r.id] ?? 0) >= asalto));
+  return actorConfig.impetuAsalto === asalto ? { ...efecto, primerImpacto: 0 } : efecto;
+}
+
 // Arma actualmente empuñada (primaria/secundaria) -- CHANGE_WEAPON solo
 // cambia `armaActiva`, nunca duplica el objeto arma.
 export function armaActivaDe(actorConfig) {
@@ -35,14 +46,15 @@ export function toQsActor(actorConfig) {
 // nunca se calcula aquí (punto 23: no restar cobertura manualmente en
 // Phaser). exitosDefensa se inyecta aparte por el caller (defensa activa
 // CC del objetivo, si la declaró en su actuación anterior).
-export function toQsAttackIntent(attackerConfig, targetConfig, { cc = false, modoFuego = "tiroATiro", cadenciaBonus = 0 } = {}) {
+export function toQsAttackIntent(attackerConfig, targetConfig, { cc = false, modoFuego = "tiroATiro", cadenciaBonus = 0, asalto = 0 } = {}) {
+  const runas = efectoRunasActor(attackerConfig, cc ? "cc" : "distancia", asalto);
   if (cc) {
     return {
       type: "ATTACK", cc: true,
       habilidadBase: attackerConfig.habilidadCC,
-      penetracion: 0,
+      penetracion: runas.penetracion,
       blindajeObjetivo: targetConfig.blindaje,
-      danioBase: attackerConfig.armaCC.danioBase
+      danioBase: attackerConfig.armaCC.danioBase + runas.primerImpacto
     };
   }
   const arma = armaActivaDe(attackerConfig);
@@ -51,8 +63,8 @@ export function toQsAttackIntent(attackerConfig, targetConfig, { cc = false, mod
     habilidadBase: attackerConfig.habilidadDisparo,
     cadenciaBonus,
     // La munición especial cargada suma su penetración a la del arma (CAP04d).
-    penetracion: (arma.penetracion ?? 0) + (municionArmaActivaDe(attackerConfig)?.pen ?? 0),
+    penetracion: (arma.penetracion ?? 0) + (municionArmaActivaDe(attackerConfig)?.pen ?? 0) + runas.penetracion,
     blindajeObjetivo: targetConfig.blindaje,
-    danioBase: arma.danioBase
+    danioBase: arma.danioBase + runas.primerImpacto
   };
 }

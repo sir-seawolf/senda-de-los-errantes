@@ -983,7 +983,7 @@ button, input, select, textarea { font: inherit; }
 
 /* ---------- Combate ---------- */
 .combate-wrap { flex: 1; display: flex; flex-direction: column; }
-.combate-escena { flex: 1; background-size: cover; background-position: center; position: relative; display: flex; align-items: flex-end; padding: 12px; }
+.combate-escena { flex: 1; background-size: cover; background-position: center; position: relative; display: flex; flex-wrap: wrap; align-content: space-between; gap: 6px; padding: 8px 12px; }
 .combate-log { background: rgba(0,0,0,.5); padding: 8px; font-size: .78em; max-height: 90px; overflow-y: auto; width: 100%; }
 .combate-acciones { display: flex; gap: 8px; padding: 10px 14px; background: #08090b; flex-wrap: wrap; align-items: center; }
 /* Jerarquía de acciones (§10): la ofensiva disponible domina; cubrirse/
@@ -995,8 +995,8 @@ button, input, select, textarea { font: inherit; }
 .btn-accion-salida { margin-left: auto; border-color: var(--color-texto-tenue); color: var(--color-texto-tenue); background: transparent; }
 .btn-accion-salida:hover { border-color: var(--color-informacion); color: var(--color-informacion); }
 .combate-prob { font-size: .75em; color: var(--muted); }
-.combate-turno-indicador { position: absolute; top: 8px; left: 12px; background: rgba(0,0,0,.6); padding: 4px 10px; font-size: .8em; }
-.combate-orden { position: absolute; top: 8px; right: 12px; background: rgba(0,0,0,.6); padding: 4px 10px; font-size: .7em; color: var(--muted); letter-spacing: .5px; max-width: 60%; text-align: right; }
+.combate-turno-indicador { background: rgba(0,0,0,.6); padding: 4px 10px; font-size: .8em; }
+.combate-orden { margin-left: auto; background: rgba(0,0,0,.6); padding: 4px 10px; font-size: .7em; color: var(--muted); letter-spacing: .5px; max-width: 60%; text-align: right; }
 .combate-companero-aviso { width: 100%; color: var(--accent-2); font-size: .82em; margin-bottom: 4px; letter-spacing: .5px; }
 .combate-tag { font-size: .72em; color: var(--muted); }
 
@@ -1008,7 +1008,7 @@ button, input, select, textarea { font: inherit; }
 /* Estado táctico persistente (punto 9-11, 23): vida/cobertura/munición de
    todo el grupo, visible en todo momento — no solo en el turno de cada
    uno, para no tener que recordar qué se hizo dos turnos antes. */
-.combate-tactico { position: absolute; bottom: 8px; left: 12px; right: 12px; display: flex; flex-wrap: wrap; gap: 4px 14px; background: rgba(0,0,0,.55); padding: 6px 10px; font-size: .72em; }
+.combate-tactico { width: 100%; display: flex; flex-wrap: wrap; gap: 4px 14px; background: rgba(0,0,0,.55); padding: 6px 10px; font-size: .72em; }
 .tactico-fila { display: flex; align-items: center; gap: 6px; opacity: .95; }
 .tactico-fila.caido { opacity: .4; text-decoration: line-through; }
 .tactico-nombre { color: var(--ink); letter-spacing: .3px; }

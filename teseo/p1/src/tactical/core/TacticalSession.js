@@ -54,6 +54,7 @@ export function crearTacticalSession(definicion) {
     aiDef: def.ai,
     battlefieldMeters: { width: def.battlefield.widthMeters, height: def.battlefield.heightMeters },
     coverRadiusMeters: def.battlefield.coverRadiusMeters,
+    iluminacion: def.battlefield.iluminacion ?? null,
     obstacles: def.battlefield.obstacles,
     party, enemies,
     positions,
@@ -155,6 +156,8 @@ export function crearTacticalSession(definicion) {
         aiDef: this.aiDef,
         battlefieldMeters: this.battlefieldMeters,
         coverRadiusMeters: this.coverRadiusMeters,
+        iluminacion: this.iluminacion,
+        progresion: this.progresion,
         obstacles: this.obstacles,
         party: this.party,
         enemies: this.enemies,
@@ -195,6 +198,8 @@ export function deserializeTacticalSession(datos) {
     actor.armaEstado.secundaria ||= { jammed: false, broken: false };
     actor.armaEstado.cc ||= { jammed: false, broken: false };
   }
+  session.iluminacion = datos.iluminacion ?? null;
+  session.iluminacion = datos.iluminacion ?? null;
   session.positions = structuredClone(datos.positions);
   session.activations = new Map(Object.entries(datos.activations));
   session.round = datos.round;

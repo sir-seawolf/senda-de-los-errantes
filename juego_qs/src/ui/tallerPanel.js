@@ -6,9 +6,10 @@ import { mostrarTirada } from "./rollDisplay.js";
 
 const EFECTO = {
   mira: "Permite Apuntar hasta 50 m.", teleobjetivo: "Permite Apuntar a más de 50 m.", zoom: "Permite Apuntar hasta 50 m, con +1 éxito al hacerlo.",
-  visor: "Quita el penalizador por oscuridad. Aún no se nota: los combates de esta aventura no aplican oscuridad.", arma_dano: "+1 al daño base.", municion: "Un cargador lleno para esta arma."
+  visor: "Quita el −30 de la oscuridad total. En PREDATOR I ningún combate es a oscuras.", arma_dano: "+1 al daño base.", municion: "Un cargador lleno para esta arma."
 };
-const SIN_EFECTO = "Experimental: se graba, se paga y se recarga, pero su efecto aún no cuenta en las escenas ni en el combate.";
+const SIN_EFECTO = "Experimental: se graba, se paga y se recarga, pero su efecto aún no cuenta.", CON_EFECTO = "Experimental. Cuenta en combate mientras está encendida.";
+const efectoDe = runa => P.cuentaEnCombate(runa) ? CON_EFECTO : SIN_EFECTO;
 const rato = m => m < 60 ? `${m} min` : m % 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m / 60} h`;
 const nodo = (tipo, texto, clase) => { const e = document.createElement(tipo); if (texto != null) e.textContent = texto; if (clase) e.className = clase; return e; };
 
@@ -27,7 +28,7 @@ export function mostrarTaller(miembroId, inst, alCerrar) {
     const cuerpo = nodo("div", null, "taller-cuerpo"), acciones = nodo("div", null, "inventario-acciones"), boton = (texto, fn) => { const b = nodo("button", texto); b.type = "button"; b.onclick = fn; acciones.append(b); return b; };
     const di = r => { mensaje = r?.ok === false ? `No se puede: ${r.motivo ?? r.motivos.join("; ")}.` : r?.texto ?? ""; pinta(); };
     if (p) {
-      cuerpo.append(nodo("h3", `${T.CANON.TRABAJOS[p.trabajo].nombre} · ${T.faseProyecto(p)}`), nodo("p", p.runa ? `${T.previaRuna(p.runa).nombre}: ${T.previaRuna(p.runa).efecto}. ${SIN_EFECTO}` : EFECTO[p.trabajo]));
+      cuerpo.append(nodo("h3", `${T.CANON.TRABAJOS[p.trabajo].nombre} · ${T.faseProyecto(p)}`), nodo("p", p.runa ? `${T.previaRuna(p.runa).nombre}: ${T.previaRuna(p.runa).efecto}. ${efectoDe(p.runa.runa)}` : EFECTO[p.trabajo]));
       if (p.tiradas.length) cuerpo.append(nodo("p", `Tiradas: ${p.tiradas.map(q => `${q.tirada} contra ${q.contra}${q.exito ? " ✓" : ""}`).join(" · ")}`));
       if (p.e.fase === "diagnosticado") boton(p.runa ? "Poner más tinta" : "Poner otros materiales", () => di(P.reponer(p)));
       if (p.e.fase === "listo") boton(`Trabajar (${rato(p.presupuesto.minutos)} de juego)`, () => { capa.hidden = true; const d = P.tiradaDe(p);
@@ -50,7 +51,7 @@ export function mostrarTaller(miembroId, inst, alCerrar) {
     const m = obtenerMiembro(miembroId), L = P.runasDe(miembroId, inst), lista = nodo("ul", null, "taller-lista taller-runas"), fila = (titulo, textos, clase) => { const li = nodo("li", null, clase), d = nodo("div"); d.append(nodo("strong", titulo), ...textos.filter(Boolean).map(t => t.nodeType ? t : nodo("p", t))); li.append(d); lista.append(li); return li; };
     const b = (texto, fn, no) => { const x = nodo("button", texto); x.type = "button"; x.disabled = !!no; x.onclick = fn; return x; };
     for (const r of L) {
-      const li = fila(r.nombre, [r.efecto + ".", r.suya ? `Resuena con ${m.base.nombre}: ${r.coste.pv} PV o ${r.conPd.pd} PD.` : `Resuena con ${r.dueno ?? "otra persona"}. A ${m.base.nombre} le cuesta ${r.coste.pv} PV o ${r.conPd.pd} PD; lleva ${r.van} de 3 activaciones para hacerla suya.`,
+      const li = fila(r.nombre, [`${r.efecto}. ${efectoDe(r.runa)}`, r.suya ? `Resuena con ${m.base.nombre}: ${r.coste.pv} PV o ${r.conPd.pd} PD.` : `Resuena con ${r.dueno ?? "otra persona"}. A ${m.base.nombre} le cuesta ${r.coste.pv} PV o ${r.conPd.pd} PD; lleva ${r.van} de 3 activaciones para hacerla suya.`,
         r.activa ? "Encendida: seis asaltos." : r.falta ? `Se recarga en ${rato(r.falta)}.` : `Lista. Recarga: ${rato(r.recarga)}.`], r.activa ? "taller-runa-activa" : null), bs = nodo("div", null, "taller-doble");
       bs.append(b(`Activar (${r.coste.pv} PV)`, () => di(P.activarRuna(miembroId, inst, r.id)), r.falta)); if (P.pdDe(m) >= r.conPd.pd) bs.append(b(`Activar (${r.conPd.pd} PD)`, () => di(P.activarRuna(miembroId, inst, r.id, r.nivel)), r.falta)); li.append(bs);
     }
@@ -60,7 +61,7 @@ export function mostrarTaller(miembroId, inst, alCerrar) {
         `Al activarla: ${v.pvDueno ? `${m.base.nombre} pagará ${v.pvDueno} PV` : "su dueño, según quien la grabe"}; otra persona, ${v.pvNuevo} PV hasta que resuene. O ${v.pd} PD.`, no.length ? nodo("p", `No se puede: ${no.join("; ")}.`, "taller-no") : null]);
       li.append(falta && !no.length ? b("Moler una perla", () => di(P.hacerTinta())) : b("Inscribir", () => di(P.empezarRuna(miembroId, inst, runa, nivel)), no.length));
     }
-    cuerpo.append(nodo("h3", "Runas"), nodo("p", `${SIN_EFECTO}${P.tintaTaller() ? ` Tinta: ${P.tintaTaller()} usos.` : ""}${P.pdDe(m) ? ` ${m.base.nombre} lleva ${P.pdDe(m)} PD en perlas.` : ""}`), lista);
+    cuerpo.append(nodo("h3", "Runas"), nodo("p", `Experimental. Filo, Ímpetu y Paso Ligero cuentan en combate; se encienden también desde allí. Las demás se graban, se pagan y se recargan, pero aún no tienen efecto.${P.tintaTaller() ? ` Tinta: ${P.tintaTaller()} usos.` : ""}${P.pdDe(m) ? ` ${m.base.nombre} lleva ${P.pdDe(m)} PD en perlas.` : ""}`), lista);
   }
   pinta();
 }

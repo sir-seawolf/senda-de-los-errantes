@@ -19,9 +19,9 @@ import {
   resolverEsquivaTotal, resolverMovimientoEvasivo, penalizadorPorNivel, nivelHeridaDe,
   COSTO_MUNICION, modificadorCadencia,
   resolverConsecuenciaPifiaAtaque, estadoArmaInicial, resolveMultiAttack,
-  cadenciaPorProyectilesRepartidos, penalizadorSeparacionObjetivos, valorCoberturaSpatial
+  penalizadorOscuridad, cadenciaPorProyectilesRepartidos, penalizadorSeparacionObjetivos, valorCoberturaSpatial
 } from "../bridge/qsRulesBridge.js";
-import { toQsActor, toQsAttackIntent, armaActivaDe, municionArmaActivaDe } from "../bridge/qsDataAdapter.js";
+import { toQsActor, toQsAttackIntent, efectoRunasActor, armaActivaDe, municionArmaActivaDe } from "../bridge/qsDataAdapter.js";
 import { puntoAlcanzable } from "../spatial/terrainZones.js";
 import { evaluarProgreso } from "../../rules/progression.js";
 import { TALLER } from "../../rules/reglasComun.js";
@@ -75,12 +75,22 @@ function distanciaClampeadaPorOcupacion(origenX, origenY, dx, dy, distanciaMax, 
   return limite;
 }
 
-export function crearControladorAcciones({ session, adapter, rng = Math.random, callbacks = {}, cadenciaData = {}, terrainZones = [], terrainConfig = {}, cargaDe = null }) {
+export function crearControladorAcciones({ session, adapter, rng = Math.random, callbacks = {}, cadenciaData = {}, terrainZones = [], terrainConfig = {}, cargaDe = null, iluminacion = null, pagarRuna = null }) {
   const s = session;
   const log = callbacks.log ?? (() => {});
   const onAtaqueResuelto = callbacks.onAtaqueResuelto ?? (() => {});
   const onRechazo = callbacks.onRechazo ?? (() => {});
   const onEstadoCambiado = callbacks.onEstadoCambiado ?? (() => {});
+
+  // A oscuras: -30 para los dos bandos, salvo con visor nocturno en el arma con que se dispara.
+  const oscuridadDe = (actor, cc) => penalizadorOscuridad({ iluminacion, conEquipo: !cc && armaActivaDe(actor)?.nocturno });
+
+  // Ímpetu: el daño de más es del primer impacto del asalto. Se gasta al acertar.
+  function sumarImpetu(actor, uso, result) {
+    const extra = result.impacto ? efectoRunasActor(actor, uso, s.round).primerImpacto : 0;
+    if (extra) actor.impetuAsalto = s.round;
+    return extra * (result.exitosNetos ?? 0);
+  }
 
   function estadoArmaDe(actor, cc = false) {
     actor.armaEstado ||= {};
@@ -139,7 +149,8 @@ export function crearControladorAcciones({ session, adapter, rng = Math.random, 
     const spatialContext = cc ? null : adapter.getCover(actorId, targetId);
     const modoReal = cc ? "tiroATiro" : modoFuego;
     const cadenciaBonus = cc ? 0 : modificadorCadencia(modoReal, cadenciaData);
-    const intentBase = toQsAttackIntent(atacanteConfig, objetivoConfig, { cc, modoFuego: modoReal, cadenciaBonus });
+    const intentBase = toQsAttackIntent(atacanteConfig, objetivoConfig, { cc, modoFuego: modoReal, cadenciaBonus, asalto: s.round });
+    intentBase.dificultad = oscuridadDe(atacanteConfig, cc);
     if (!cc && apuntando) {
       intentBase.apuntando = true;
       intentBase.tiroCertero = tiroCertero;
@@ -201,6 +212,7 @@ export function crearControladorAcciones({ session, adapter, rng = Math.random, 
     }
     if (cc && objetivoConfig.exitosDefensaPendiente) objetivoConfig.exitosDefensaPendiente = 0;
 
+    if (impacto) sumarImpetu(atacanteConfig, cc ? "cc" : "distancia", result); // el daño ya iba en el intent: aquí solo se gasta
     let downOcurrido = false;
     if (impacto) downOcurrido = s.aplicarDanioLocal(targetId, danioFinal);
 
@@ -257,7 +269,8 @@ export function crearControladorAcciones({ session, adapter, rng = Math.random, 
       return {
         targetId,
         habilidadAsignada: reparto[i],
-        penetracion: 0,
+        dificultad: oscuridadDe(atacanteConfig, true),
+        penetracion: efectoRunasActor(atacanteConfig, "cc", s.round).penetracion,
         blindajeObjetivo: objetivo.blindaje,
         danioBase: atacanteConfig.armaCC.danioBase,
         exitosDefensa: objetivo.exitosDefensaPendiente ?? 0
@@ -277,6 +290,7 @@ export function crearControladorAcciones({ session, adapter, rng = Math.random, 
         objetivo.esquivaTotalActiva = false;
       }
       if (objetivo.exitosDefensaPendiente) objetivo.exitosDefensaPendiente = 0;
+      if (impacto) danioFinal += sumarImpetu(atacanteConfig, "cc", result);
       const downOcurrido = impacto ? s.aplicarDanioLocal(result.targetId, danioFinal) : false;
 
       let consecuenciaPifia = null;
@@ -348,8 +362,8 @@ export function crearControladorAcciones({ session, adapter, rng = Math.random, 
     const parts = objetivos.map((targetId, i) => ({
       targetId,
       habilidadAsignada: reparto[i],
-      dificultad: i === 0 ? 0 : penalizadorSeparacionObjetivos(adapter.getDistance(principalId, targetId)),
-      penetracion: arma.penetracion ?? 0,
+      dificultad: (i === 0 ? 0 : penalizadorSeparacionObjetivos(adapter.getDistance(principalId, targetId))) + oscuridadDe(atacanteConfig, false),
+      penetracion: (arma.penetracion ?? 0) + (municionArmaActivaDe(atacanteConfig)?.pen ?? 0) + efectoRunasActor(atacanteConfig, "distancia", s.round).penetracion,
       blindajeObjetivo: s.configDe(targetId).blindaje,
       coberturaObjetivo: valorCoberturaSpatial(contexts[i]),
       cadenciaBonus: cadenciaPorProyectilesRepartidos(balas[i]),
@@ -362,6 +376,7 @@ export function crearControladorAcciones({ session, adapter, rng = Math.random, 
     const { results, events } = resolveMultiAttack(toQsActor(atacanteConfig), parts, { rng });
 
     const detalles = results.map((result, i) => {
+      result.danioFinal += sumarImpetu(atacanteConfig, "distancia", result);
       const downOcurrido = result.impacto ? s.aplicarDanioLocal(result.targetId, result.danioFinal) : false;
       let consecuenciaPifia = null;
       if (result.esPifia) {
@@ -472,7 +487,7 @@ export function crearControladorAcciones({ session, adapter, rng = Math.random, 
     const validacion = validateIntent(toQsActor(actor), { type: "EVASIVE_MOVEMENT" }, activation);
     if (!validacion.valid) { log(`EVASIVE_MOVEMENT rechazado: ${validacion.reasons.join(", ")}.`); return { ok: false, reasons: validacion.reasons }; }
 
-    const resultado = resolverMovimientoEvasivo({ habilidadEsquivar: actor.habilidadEsquivar, dificultad: penalizadorPorNivel(nivelHeridaDe(actor)), rng });
+    const resultado = resolverMovimientoEvasivo({ habilidadEsquivar: actor.habilidadEsquivar, dificultad: penalizadorPorNivel(nivelHeridaDe(actor)) + efectoRunasActor(actor, "puesto", s.round).evasivo, rng });
     actor.efectoEvasivo = { penalizadorAtacantes: resultado.penalizadorAtacantes };
     ({ activation } = applyResourceCost(activation, { type: "EVASIVE_MOVEMENT" }));
     s.activations.set(actorId, activation);
@@ -496,6 +511,26 @@ export function crearControladorAcciones({ session, adapter, rng = Math.random, 
     log(`${actorId}: esquiva total (tirada=${resultado.tiradaTexto}) -- ${resultado.cancelaDanioCC ? "cancelará el próximo golpe CC recibido" : "no logró activarse"}.`);
     onEstadoCambiado();
     return { ok: true, ...resultado };
+  }
+
+  // Encender una runa del equipo. El manual no dice qué acción cuesta: aquí, la menor (REPARACION §12, por confirmar).
+  // Cobra la partida (pagarRuna), con las heridas de este combate, y devuelve cómo queda.
+  function encenderRuna(runaId, pd = 0) {
+    const actorId = s.currentActorId, actor = s.configDe(actorId);
+    const runa = actor.runas?.find(r => r.id === runaId);
+    let activation = s.activations.get(actorId);
+    if (!runa || runa.falta || !pagarRuna || !s.esParty(actorId)) return { ok: false, reasons: ["RUNE_NOT_READY"] };
+    if (activation.minorActionAvailable === false) return { ok: false, reasons: ["MINOR_ACTION_SPENT"] };
+    const pago = pagarRuna(actorId, runa.inst, runaId, pd, { ...actor.vidaActual });
+    if (!pago.ok) { log(`${actor.nombre ?? actorId} no puede encender la runa: ${pago.motivo}.`); return { ok: false, reasons: ["RUNE_NOT_READY"], motivo: pago.motivo }; }
+    ({ activation } = applyResourceCost(activation, { type: "CHANGE_WEAPON" })); // mismo coste: una acción menor
+    s.activations.set(actorId, activation);
+    actor.vidaActual = { ...pago.vidaActual }; actor.pdRunas = pago.pd;
+    runa.falta = 1; runa.activa = true;
+    (actor.runasEncendidas ||= {})[runaId] = s.round + runa.asaltos - 1;
+    log(pago.texto);
+    onEstadoCambiado();
+    return { ok: true };
   }
 
   function terminarActuacion() {
@@ -547,7 +582,7 @@ export function crearControladorAcciones({ session, adapter, rng = Math.random, 
     return { ok: true };
   }
 
-  return { moverA, atacar, ataqueMultipleCC, fuegoRepartido, recargar, desencasquillar, cambiarArma: cambiarArmaActiva, evadir, defender, terminarActuacion, registrar, sacarDeMochila, actualizarCarga };
+  return { encenderRuna, moverA, atacar, ataqueMultipleCC, fuegoRepartido, recargar, desencasquillar, cambiarArma: cambiarArmaActiva, evadir, defender, terminarActuacion, registrar, sacarDeMochila, actualizarCarga };
 }
 
 export { createActivation };

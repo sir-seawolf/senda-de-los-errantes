@@ -30,7 +30,7 @@ function resumenCompacto(session, actor, activation) {
   };
 }
 
-function fichaCompleta(actor) {
+function fichaCompleta(actor, asalto) {
   if (!actor) return null;
   return {
     actorId: actor.id,
@@ -46,7 +46,8 @@ function fichaCompleta(actor) {
     armaActiva: actor.armaActiva ?? "primaria",
     recargaProgreso: actor.recargaProgreso ?? null,
     efectoEvasivo: actor.efectoEvasivo ?? null,
-    esquivaTotalActiva: !!actor.esquivaTotalActiva
+    esquivaTotalActiva: !!actor.esquivaTotalActiva,
+    runas: (actor.runas ?? []).map(r => ({ nombre: r.nombre, quedan: Math.max(0, (actor.runasEncendidas?.[r.id] ?? 0) - Math.max(1, asalto) + 1), falta: !!r.falta }))
   };
 }
 
@@ -69,7 +70,7 @@ export function construirSnapshotUI(session, adapter, actorIdParaFicha = session
     targetActorId: session.targetActorId ?? null,
     modoMoverActivo: !!extra.modoMoverActivo,
     resumen: resumenCompacto(session, actorActivo, activation),
-    ficha: fichaCompleta(actorFicha),
+    ficha: fichaCompleta(actorFicha, session.round),
     catalogo: session.currentActorId ? construirCatalogoAcciones({ session, adapter, actorId: session.currentActorId, cadenciaData: extra.cadenciaData }) : { familias: { ofensivas: [], tacticas: [], defensivas: [] }, contextuales: [] }
   };
 }

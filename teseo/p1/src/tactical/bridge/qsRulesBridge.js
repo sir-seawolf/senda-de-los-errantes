@@ -24,6 +24,7 @@ import {
   TAMANO_ACCIONES,
   costeAccionesPorTamano,
   avanzarProgreso,
+  penalizadorOscuridad,
   cambiarArma,
   validarDivisionDefensiva,
   resolverDefensaDividida,
@@ -53,7 +54,7 @@ import { claveQsDeNivelSpatial } from "./coverTranslation.js";
 // sección "Reutilización de gameState.js", para el detalle de esta
 // decisión.
 export {
-  createActivation, movementRemaining, actuacionAgotada, applyResourceCost,
+  penalizadorOscuridad, createActivation, movementRemaining, actuacionAgotada, applyResourceCost,
   COSTO_MUNICION, TAMANO_ACCIONES, costeAccionesPorTamano, avanzarProgreso, cambiarArma,
   validarDivisionDefensiva, resolverDefensaDividida, resolverEsquivaTotal, resolverMovimientoEvasivo,
   resolverConsecuenciaPifiaAtaque, estadoArmaInicial,

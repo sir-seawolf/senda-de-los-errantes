@@ -1,6 +1,6 @@
 // Snapshot JSON-safe del combate narrativo. No contiene DOM, temporizadores,
 // callbacks ni datos de un módulo concreto.
-const CAMPOS_ESTADO = ["orden", "log", "modo", "velocidad", "round", "activationCounter", "contextoCC", "efectosDefensivos"];
+const CAMPOS_ESTADO = ["orden", "log", "modo", "velocidad", "round", "activationCounter", "contextoCC", "efectosDefensivos", "runas", "impetu"];
 const CAMPOS_ACTOR = ["armaActiva", "recarga", "sorpresaDisponible", "armaEstado"];
 
 export function crearSnapshotCombate(combateState, enemigos, party) {
