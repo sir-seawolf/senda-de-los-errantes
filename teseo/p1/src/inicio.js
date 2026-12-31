@@ -365,7 +365,7 @@ export async function iniciar(vista) {
       await new Promise(fin=>mostrarGestorInventario(pj.id,{fueraDePartida:true,onCambio:()=>guardarDotacion(pj.id,gestion.miembro),onCerrar:()=>{gestion.terminar();fin();}}));
     }),
     extras:[{t:casa?"Probar callejón 3D":"Probar apartamento",fn:()=>location.search=casa?"?zona=callejon":"?zona=casa"},
-      ...(desdeTeseo?[{t:"Volver al Teseo",fn:volverTeseo}]:[])]
+      {t:"Jugar juntos · primera escena",fn:()=>{location.href="predator.html";}},{t:desdeTeseo?"Volver al Teseo":"Volver al inicio",fn:volverTeseo}]
   });
   panel.style.display="block";
   el("load").remove();

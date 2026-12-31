@@ -48,7 +48,7 @@ body.min #tog,body.min #room span{display:none}
 #pjs button{text-align:left;min-height:84px;display:flex;flex-direction:column;gap:3px;align-items:flex-start;font-weight:400}
 #pjs button b{font:700 18px "Barlow Condensed",Inter,sans-serif}
 #pjs button.yo{border-color:var(--amb);box-shadow:0 0 0 2px var(--amb) inset}
-#pjs button small{color:var(--mut);font-size:12px}
+#pjs button small{color:var(--mut);font-size:12px}#pjs button:not([data-pj]){min-height:44px;justify-content:center;align-self:start}#pjs button:has(img){display:grid;grid-template-columns:64px 1fr;grid-template-rows:1fr auto auto 1fr;gap:2px 10px;padding:8px}#pjs button img{grid-row:1/5;width:64px;height:72px;object-fit:cover;object-position:50% 12%;border-radius:6px;background:#11161b}#pjs button img+b{grid-row:2}#pjs button img~small{grid-row:3}
 #lobbyB{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 #cbx{left:12px;bottom:12px;width:min(340px,calc(100% - 24px));max-height:52vh;overflow:auto;padding:10px 12px;display:none;z-index:12;font-size:13px}
 #cbx h3{margin:0 0 4px;font:700 18px "Barlow Condensed",Inter,sans-serif;color:var(--amb)}
@@ -144,7 +144,7 @@ const META={};
 // ===== figuras =====
 const FIG=new Map(); // id de jugador → {g,pj}
 function figura(cuerpo,skin,alt){ const g=new THREE.Group(); const caps=new THREE.Mesh(new THREE.CylinderGeometry(0.26,0.26,1.5,10),S_(0x6a6a70,0.2,0.8)); caps.position.y=0.75; g.add(caps); dyn.add(g);
-  const cargar=()=>{ if(!window.SENDA_MODELO) return; SENDA_MODELO.poner('modelos/'+cuerpo+'.glb',[g],{altura:alt||1.78,skin:'modelos/skins/'+skin,anim:'idle',ms:20000}).then(ok=>{ if(ok&&SENDA_MODELO.biblioteca) SENDA_MODELO.biblioteca('modelos/anim_teseo.glb'); g.userData.listo=!!ok; if(ok&&g.userData.viste&&window.SENDA_ATUENDO) SENDA_ATUENDO(g,g.userData.viste).catch(e=>console.info('Atuendo:',e.message)); if(ok&&g.userData.arma&&window.SENDA_PROPS) SENDA_PROPS.enMano(g,g.userData.arma); if(ok&&g.userData.pose) g.userData.pose(); if(ok&&g.userData.an){ const a=g.userData.an; g.userData.an=null; anim(g,a); g.userData.an=a; } }); };
+  const cargar=()=>{ if(!window.SENDA_MODELO) return; SENDA_MODELO.poner('modelos/'+cuerpo+'.glb',[g],{altura:alt||1.78,skin:'modelos/skins/'+skin,anim:'idle',ms:20000}).then(ok=>{ if(ok&&SENDA_MODELO.biblioteca) SENDA_MODELO.biblioteca('modelos/anim_teseo.glb').then(()=>{ /* lo pedido antes de cargar la biblioteca cayó a idle y quedó dado por aplicado: se repite */ const d=g.userData.modelo, n=d&&d.actual; if(!n||d.acc[n]) return; d.actual=null; if(g.userData.pose&&n==='Death01') g.userData.pose(); else anim(g,n); }); g.userData.listo=!!ok; if(ok&&g.userData.viste&&window.SENDA_ATUENDO) SENDA_ATUENDO(g,g.userData.viste).catch(e=>console.info('Atuendo:',e.message)); if(ok&&g.userData.arma&&window.SENDA_PROPS) SENDA_PROPS.enMano(g,g.userData.arma); if(ok&&g.userData.pose) g.userData.pose(); if(ok&&g.userData.an){ const a=g.userData.an; g.userData.an=null; anim(g,a); g.userData.an=a; } }); };
   if(document.readyState==='complete') cargar(); else addEventListener('load',cargar); /* modelos.js se carga después de este guion */
   return g; }
 const anim=(g,n,o)=>{ if(g&&g.userData.modelo&&window.SENDA_MODELO) SENDA_MODELO.anim(g,n,o); };
@@ -165,7 +165,7 @@ const nombreDe=id=>{ const f=fichaDe(id); return f?f.nombre:'Alguien'; };
 let px=0.2, pz=15, yaw=0, pitch=0, LOCK=true, AGR=false, EYE=1.62; window.SENDA_IR=(x,y,z)=>{ if(!LOCK&&libre(x,z)){ px=x; pz=z; } };
 const R=0.28; let CALLE=false;
 function libreLab(x,z){ const c=MZ.c; for(const [dx,dz] of [[-R,-R],[R,-R],[-R,R],[R,R]]){ const k=Math.floor((x+dx-MZ.x)/c), r=Math.floor((z+dz-MZ.z)/c); const v=MAPA&&MAPA[r]&&MAPA[r][k]; if(v==null||v===1||v===2||v===5) return false; }
-  return !OBM.some(([a,b,cc,d])=>x>a-R&&x<cc+R&&z>b-R&&z<d+R); }
+  return !OBM.some(([a,b,cc,d])=>x>a-R&&x<cc+R&&z>b-R&&z<d+R)&&!(window.SENDA_COL&&SENDA_COL.choca(x,z,0)); }
 function libre(x,z){ if(ZONA==='laberinto') return libreLab(x,z);
   if(z<0.35){ if(!CALLE) return false; if(x<-24||x>24||z<-11.6) return false; if(z>-0.05&&(x<-3+R||x>3-R)) return false; }
   else { if(x<-3+R||x>3-R||z>23.7) return false; }
@@ -388,9 +388,9 @@ function pintarLobby(){ const L=$('pjs'); L.innerHTML=''; const n=presentesJug()
     const b=document.createElement('button'); b.type='button'; if(mio_) b.className='yo'; b.disabled=!!de&&!mio_;
     b.innerHTML=`<b>${esc(f.nombre)}</b><span>${esc(f.armas.map(a=>a.nombre).join(' y '))}</span><small>Sigilo ${h.sigilo||0} · Percepción ${h.percepcion||0} · Tecnológica ${h.tecnologica||0}${f.objetos&&f.objetos.medikit?' · medikit':''}</small>${de&&!mio_?'<small>Lo lleva '+esc(S.jug[de].nombre)+'</small>':''}`;
     b.onclick=()=>{ audioInit(); picked=id; let nm='Errante'; try{ nm=localStorage.getItem('senda_nombre')||nm; }catch(e){} P.pedir('elegir',{pj:id,nombre:nm}); }; L.appendChild(b); });
-  const B=$('lobbyB'); B.innerHTML='';
+  const B=$('lobbyB'); B.innerHTML=''; { const a=document.createElement('button'); a.textContent='Aventura completa, sin conexión'; a.onclick=()=>{ location.href='p1.html'; }; B.appendChild(a); } /* las dos son PREDATOR I */
   if(S.fase==='lobby'&&mio()&&red){ if(P.anfitrion){ const b=document.createElement('button'); b.className='pri'; b.textContent='Empezar la escena ('+Object.keys(S.jug).length+(n>1?' de '+n:'')+')'; b.onclick=()=>P.pedir('empezar',{}); B.appendChild(b); }
-    else B.textContent='Esperando a que empiece quien abrió la partida…'; } }
+    else B.append(' Esperando a que empiece quien abrió la partida…'); } }
 // estado nuevo del anfitrión
 P.on('estado',st=>{ S=st; if(st.fase!==FASE||(!!mio()!==YA_DENTRO)) entrarFase(st.fase,FASE);
   else { if(S.fase==='lobby') pintarLobby(); if(S.fase==='decision') pintarDecision(); if(S.fase==='esconder'&&narrE.style.display==='block') pintarEsconder(); CALLE=!!S.calle||S.fase==='combate'; } });
@@ -461,9 +461,7 @@ addEventListener('load',()=>{ if(!window.SENDA_PROPS) return; const SP=SENDA_PRO
   for(let x=-24;x<=24;x+=2){ m('bajo_comercial',x,0,-12,0); m('ventana_ladrillo',x,3,-12,0); m((x/2)%3?'ventana_ladrillo':'pared_ladrillo',x,6,-12,0); m('cornisa',x,9,-12,0); }
   [-2,0,2].forEach(x=>{ m('pared_ladrillo',x,0,30,PI); m('pared_ladrillo',x,3,30,PI); });
   for(let x=-18;x<=18;x+=12) m('calle',x,0,-6,PI/2); for(let x=-22.5;x<=22.5;x+=3){ m('acera',x,0,-1.5,0); m('acera',x,0,-10.5,0); }
-  Object.entries(W).forEach(([n,L])=>SP.instancias('predator',n,L,grp,n==='ventana_ladrillo'&&window.SENDA_FACHADAS?{sin:['MI_FakeInterior','MI_Glass']}:undefined).then(()=>grp.traverse(o=>{ const q=o.material; if(q&&q.name==='MI_Trim_MetalConcrete'&&q.roughness<0.9){ q.roughness=0.92; q.metalness=0.2; } /* chapa vieja: sin el brillo que quemaba el cierre */ })));
-  /* detrás de cada ventana, una habitación simulada con luz, muebles y cortinas (fachadas.js), como en los arrabales */
-  if(window.SENDA_FACHADAS) SENDA_FACHADAS.interiores(W.ventana_ladrillo.map(([x,y,z,ry])=>[x-Math.sin(ry)*0.09,y+1.4,z-Math.cos(ry)*0.09,ry]),grp,0.75);
+  Object.entries(W).forEach(([n,L])=>SP.instancias('predator',n,L,grp,n==='ventana_ladrillo'&&window.SENDA_FACHADAS?{sin:['MI_FakeInterior','MI_Glass']}:undefined).then(()=>grp.traverse(o=>{ const q=o.material; if(q&&q.name==='MI_Trim_MetalConcrete'&&q.roughness<0.9){ q.roughness=0.92; q.metalness=0.2; } /* chapa vieja: sin el brillo que quemaba el cierre */ }))); if(window.SENDA_FACHADAS) SENDA_FACHADAS.interiores(W.ventana_ladrillo.map(([x,y,z,ry])=>[x-Math.sin(ry)*0.09,y+1.4,z-Math.cos(ry)*0.09,ry]),grp,0.75); /* habitaciones simuladas tras las ventanas (fachadas.js) */
   const put=(a,n,x,y,z,ry,o)=>SP.poner(a,n,x,y,z,ry,Object.assign({par:grp},o||{}));
   put('predator','puerta_metal',3,0,16.5,-PI/2); put('predator','bolsas_basura',-2.15,0,2.6,0.4); put('predator','bolsa_basura',-1.3,0,3.7,1); put('predator','bolsa_basura',2.3,0,12,0.3);
   put('predator','cartones',-2.2,0,6,1.4); put('predator','cartones',1.9,0,22,0.2); put('predator','contenedor_basura',1.95,0,8.2,PI/2); put('predator','cubo_basura',2.4,0,14.5,0);
@@ -497,8 +495,7 @@ window.__C={ get s(){ return {px,pz,yaw,fase:FASE,zona:ZONA,lock:LOCK,flags:S.fl
 <script src="viaje.js"></script>
 <script src="sfx.js"></script>
 <script src="modelos.js"></script><script src="atuendo.js"></script>
-<script src="fachadas.js"></script>
-<script src="props.js"></script>
+<script src="fachadas.js"></script><script src="props.js"></script>
 <script src="estetica.js"></script>
 <script src="perf.js"></script>
 <script src="movil.js"></script>

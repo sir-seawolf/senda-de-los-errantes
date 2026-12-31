@@ -205,14 +205,14 @@
    "id": "rol",
    "nombre": "El juego de rol",
    "epoca": "",
-   "texto": "El motor de partidas con reglas d100: funciona por su cuenta.",
+   "texto": "Aventuras con reglas d100, con tu propia ficha.",
    "destinos": [
     {
      "id": "predator",
      "tipo": "juego",
      "nombre": "Predator N-5.2 · Las guerras secretas",
      "caps": "",
-     "url": "../juego_qs/index.html",
+     "url": "p1.html?origen=portada",
      "estado": "disponible",
      "texto": "El módulo de ejemplo del Kit de Inicio."
     }
@@ -337,13 +337,31 @@
   {
    "id": "predator1",
    "nombre": "PREDATOR I",
+   "corto": "Aventura completa · tu personaje o un pregenerado, con compañeros",
    "texto": "Primera aventura del sistema de rol oficial, con tu personaje, uno pregenerado o uno nuevo. Experimental: sin efectos oficiales.",
    "url": "p1.html?origen=portada",
    "estado": "disponible"
   },
   {
+   "id": "predator1.juntos",
+   "nombre": "PREDATOR I · jugar juntos",
+   "corto": "De 2 a 6 personas · primera escena",
+   "texto": "La primera escena entre varias personas: quien abre la partida tira los dados y cada cual decide por su personaje.",
+   "url": "predator.html",
+   "estado": "disponible"
+  },
+  {
+   "id": "predator1.2d",
+   "nombre": "PREDATOR I · modo ligero 2D",
+   "corto": "Sin 3D · conserva sus partidas guardadas",
+   "texto": "La misma aventura sin escenario 3D, para equipos modestos. Sus partidas guardadas son las del modo 2D.",
+   "url": "../juego_qs/index.html",
+   "estado": "disponible"
+  },
+  {
    "id": "oficiales",
    "nombre": "Partidas oficiales",
+   "corto": "Se abrirán tras la validación del autor",
    "texto": "Se abrirán tras la validación del autor.",
    "url": null,
    "estado": "cerrado"

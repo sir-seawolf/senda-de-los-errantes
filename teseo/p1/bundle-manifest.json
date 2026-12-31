@@ -801,8 +801,8 @@
     },
     {
       "path": "src/inicio.js",
-      "bytes": 20611,
-      "sha256": "89a6d47f17dbaad6d7f417c442bb08a7c2f3a1e2262ce7bfb8b10bf5f84e3dd5"
+      "bytes": 20697,
+      "sha256": "3256f6223dea02265f68a5c57898984c9d9f01a0c3018dedbb0563d455c496d7"
     },
     {
       "path": "src/renderer/aspectoFigura.js",
