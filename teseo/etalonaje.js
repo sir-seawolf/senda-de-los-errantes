@@ -26,7 +26,7 @@
     ruinas: {sombras:[0.84,0.99,1.24],luces:[1.05,1.00,0.92],sat:0.90,con:0.20,eje:0.18}, /* luna fría, focos cálidos */
     tierra: {sombras:[0.96,1.00,1.06],luces:[1.02,1.00,0.98],sat:0.98,con:0.08,eje:0.40}  /* la Tierra: casi neutra, su cielo es una foto */
   };
-  const PAG={index:'teseo',xr:'teseo','':'teseo',ep7:'ep7',ep9:'ep9',contenedores:'oasis',experimental:'teseo',torre:'torre',palacio:'palacio',finca:'finca',ruinas:'ruinas',tierra:'tierra'};
+  const PAG={index:'teseo',nave:'teseo',xr:'teseo','':'teseo',ep7:'ep7',ep9:'ep9',contenedores:'oasis',experimental:'teseo',torre:'torre',palacio:'palacio',finca:'finca',ruinas:'ruinas',tierra:'tierra'};
   const pag=(location.pathname.split('/').pop()||'').replace(/\.html$/,''), q=(/[?&]et=(\w+)/.exec(location.search)||[])[1], base=P[PAG[pag]], p=q==='0'?null:P[q]||base;
   if(!base) return;
   const S=THREE.ShaderChunk, f=v=>v.toFixed(4), v3=a=>{ const l=a[0]*0.2126+a[1]*0.7152+a[2]*0.0722; return 'vec3('+a.map(x=>f(x/l)).join(',')+')'; };

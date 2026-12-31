@@ -33,7 +33,7 @@ export async function iniciar(vista) {
   function volverTeseo(){
     let r=null;
     try{r=JSON.parse(localStorage.getItem("teseo.retorno.1"));}catch{}
-    location.href = r?.modalidad==="aventura" && r.origen==="nave" ? "experimental.html?zona=retorno" : "experimental.html";
+    location.href = r?.modalidad==="aventura" && r.origen==="nave" ? "nave.html?zona=retorno" : "index.html";
   }
   const rutas=["callejon","decision","esconderse","persecucion","combate_inicial","finales",parking,"rastrear_tarjeta","mapa_investigacion",piso,"decision_arthur","contacto_chafry","dialogo_cinthia",
     "pitagoras","drake_street","drake_street_trato","drake_street_combate",

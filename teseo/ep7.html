@@ -765,7 +765,7 @@ function warpFX(dir,done){ const w=document.createElement('canvas'); w.style.css
     g.lineCap='round'; st.forEach(s=>{ const r0=s.r*D*(0.3+p*0.9), len=p*p*D*0.9*s.s+2; g.strokeStyle=`rgba(${170+s.s*50|0},${210+s.s*30|0},255,${Math.min(1,p*1.5)})`; g.lineWidth=1+s.s*1.6*p; g.beginPath(); g.moveTo(W/2+Math.cos(s.a)*r0,H/2+Math.sin(s.a)*r0); g.lineTo(W/2+Math.cos(s.a)*(r0+len),H/2+Math.sin(s.a)*(r0+len)); g.stroke(); });
     if(p>0.82){ g.fillStyle=`rgba(220,240,255,${(p-0.82)/0.18*0.95})`; g.fillRect(0,0,W,H); }
     if(k<1) requestAnimationFrame(f); else { if(dir<0) w.remove(); if(done) done(); } })(t0); }
-function goTeseo(){ warpFX(1,()=>{ location.href='./#hangar'; }); }
+function goTeseo(){ warpFX(1,()=>{ location.href='nave.html#hangar'; }); }
 // ===== interfaz =====
 const rn=document.getElementById('rn'), ra=document.getElementById('ra'), lad=document.getElementById('lad'), liftUI=document.getElementById('lift');
 function whereAmI(){ const r=curRoom(); return r?[r[1],r[2],r[8],r[0]]:[0,'','','']; }

@@ -380,7 +380,7 @@ function pintarEsconder(){ const E_=ESC.esconder, ya=P.yo in (S.esc.ok||{});
 function pintarFin(){ const F=ESC.finales[S.final]||{titulo:'Fin',texto:''}; LOCK=true; $('fadeH').textContent=F.titulo; $('fadeT').textContent=F.texto;
   $('fadeS').textContent=(F.sigue?'Sigue: '+F.sigue+' (próximamente).':'')+(S.decisiones.length?'\nDecisiones: '+S.decisiones.join(' · '):'')+(S.objetos.length?'\nLlevas: '+S.objetos.join(', '):'');
   const B=$('fadeB'); B.innerHTML=''; const b=document.createElement('button'); b.className='pri'; b.textContent=P.anfitrion?'Volver a empezar':'Esperando a quien abrió la partida…'; b.disabled=!P.anfitrion; b.onclick=()=>P.pedir('reiniciar',{}); B.appendChild(b);
-  const a=document.createElement('button'); a.textContent='Volver al Teseo'; a.onclick=()=>{ location.href='index.html'; }; B.appendChild(a); fade.style.display='grid';
+  const a=document.createElement('button'); a.textContent='Volver al Teseo'; a.onclick=()=>{ location.href='nave.html'; }; B.appendChild(a); fade.style.display='grid';
   window.SFX&&SFX(S.final==='muerte'?'lose':'win'); emitir('final',{final:S.final,decisiones:S.decisiones.slice()}); }
 function pintarLobby(){ const L=$('pjs'); L.innerHTML=''; const n=presentesJug().length, red=P.enRed();
   $('lobP').textContent=(S.fase==='lobby'?'':'La partida ya ha empezado: elige un personaje libre para unirte. ')+'Pregenerados del módulo. Con «Jugar juntos» (botón 👥) podéis ir de 2 a 6: quien abrió la partida tira los dados y cada uno decide por su personaje.';

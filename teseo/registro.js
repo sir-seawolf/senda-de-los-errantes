@@ -1,5 +1,5 @@
 /* registro.js — registro único del juego: mundos y destinos, capítulos de las Crónicas del Hacedor y aventuras de rol.
-   Lo leen el launcher (experimental.html), el lanzador de viajes (viajes.html), el panel de aventura de cada escenario
+   Lo leen el launcher (index.html), el lanzador de viajes (viajes.html), el panel de aventura de cada escenario
    (SENDA_CAPITULOS) y el aerobús de Oasis. Un cambio aquí se ve en todos los accesos. Cárguese con <script> antes del script de la página.
    Además anota el último escenario visitado para «Continuar» (localStorage 'sendaUltimo'). */
 (function(){
@@ -15,7 +15,7 @@
      "id": "a_bordo",
      "tipo": "zona",
      "nombre": "A bordo del Teseo",
-     "url": "experimental.html?zona=comedor",
+     "url": "nave.html?zona=comedor",
      "estado": "disponible",
      "texto": "Recorre las cubiertas, el comedor, el puente y el hangar."
     },
@@ -23,7 +23,7 @@
      "id": "simulaciones",
      "tipo": "zona",
      "nombre": "Simulaciones",
-     "url": "experimental.html?zona=hangar",
+     "url": "nave.html?zona=hangar",
      "estado": "disponible",
      "texto": "Steelfang atracado en EP-7: viaje simulado, sin efectos oficiales."
     },
@@ -31,7 +31,7 @@
      "id": "entrenamiento",
      "tipo": "zona",
      "nombre": "Entrenamiento",
-     "url": "experimental.html?zona=entrenamiento",
+     "url": "nave.html?zona=entrenamiento",
      "estado": "disponible",
      "texto": "Simulación voluntaria contra drones y Arcanitas."
     }
@@ -225,7 +225,7 @@
    "titulo": "Encontrando el camino desde casa",
    "url": "capitulos/cap_01.json",
    "modo": "pelicula",
-   "pagina": "experimental.html",
+   "pagina": "nave.html",
    "lugar": "El Teseo"
   },
   {
@@ -326,7 +326,7 @@
   },
   {
    "n": 14,
-   "titulo": "La fiesta orbital",
+   "titulo": "Recepción en las nubes",
    "url": "capitulos/cap_14.json",
    "modo": "mixto",
    "pagina": "palacio.html",
@@ -337,7 +337,7 @@
   {
    "id": "predator1",
    "nombre": "PREDATOR I",
-   "texto": "Primera aventura del sistema de rol oficial, con tu personaje, uno pregenerado o uno nuevo. Canal experimental: sin efectos oficiales.",
+   "texto": "Primera aventura del sistema de rol oficial, con tu personaje, uno pregenerado o uno nuevo. Experimental: sin efectos oficiales.",
    "url": "p1.html?origen=portada",
    "estado": "disponible"
   },
@@ -353,9 +353,20 @@
   const pag=()=>location.pathname.split('/').pop()||'index.html';
   R.capitulo=n=>R.capitulos.find(c=>c.n===+n)||null;
   R.destino=id=>{ for(const m of R.mundos) for(const d of m.destinos) if(d.id===id) return d; return null; };
-  /* siguiente capítulo de la partida: el primero sin hitos en 'sendaPartida' (aventura.js) */
-  R.siguiente=()=>{ let h=[]; try{ h=(JSON.parse(localStorage.getItem('sendaPartida')||'{}').hitos||[]).map(x=>x.id||''); }catch(e){} return R.capitulos.find(c=>!h.some(id=>id.startsWith('cap'+String(c.n).padStart(2,'0')+'_')))||null; };
-  R.ultimo=()=>{ try{ return JSON.parse(localStorage.getItem('sendaUltimo')||'null'); }catch(e){ return null; } };
+  /* CONTINUIDAD. Son cuatro cosas distintas:
+     visto (se llegó al final, viéndolo o jugándolo) · empezado (tiene hitos o es donde va la partida, pero no se ha terminado) ·
+     punto (el tramo exacto en que se dejó un capítulo, 'sendaPunto') · último lugar visitado ('sendaUltimo').
+     Partidas antiguas sin «vistos»: un capítulo con hitos se da por terminado solo si la partida ya va más allá. */
+  const lee=k=>{ try{ return JSON.parse(localStorage.getItem(k)||'null'); }catch(e){ return null; } };
+  R.progreso=()=>{ const S=lee('sendaPartida')||{}, V=new Set((Array.isArray(S.vistos)?S.vistos:[]).map(Number)), H=new Set((Array.isArray(S.hitos)?S.hitos:[]).map(x=>+(/^cap(\d+)_/.exec(x&&x.id||'')||[])[1]).filter(Boolean));
+    const va=Math.max(1,S.capitulo|0,...H); H.forEach(n=>{ if(n<va) V.add(n); }); return {va,vistos:V,empezados:new Set([...H].filter(n=>!V.has(n)))}; };
+  R.siguiente=()=>{ const P=R.progreso(), C=R.capitulos; return C.find(c=>c.n>=P.va&&!P.vistos.has(c.n))||C.find(c=>!P.vistos.has(c.n))||null; };
+  /* direcciones de cuando la nave era index.html o experimental.html (guardados anteriores al 31/12/2026) */
+  R.direccion=u=>{ u=String(u||''); const m=/^(?:\.\/)?(?:index|experimental)\.html(.*)$/.exec(u); return m?'nave.html'+m[1]:u; };
+  R.ultimo=()=>{ const u=lee('sendaUltimo'); if(!u||!u.url) return null; u.url=R.direccion(u.url); const D=R.mundos.flatMap(m=>m.destinos), g=u.url.split(/[?#]/)[0], d=D.find(d=>d.url===u.url)||D.find(d=>d.url.split(/[?#]/)[0]===g); if(d) u.titulo=d.nombre; return /^(viajes|acceso)\.html/.test(u.url)?null:u; };
+  /* el punto en que se dejó un capítulo; retomar() vuelve a ese tramo con el mismo modo (película o jugado) */
+  R.punto=()=>{ const p=lee('sendaPunto'); return p&&R.capitulo(p.n)&&p.url&&p.pagina?p:null; };
+  R.retomar=p=>{ p=p||R.punto(); if(!p) return ''; try{ sessionStorage.setItem('sendaPeli',JSON.stringify({url:p.url,i:p.i|0,comoPeli:!!p.comoPeli,n:p.n})); }catch(e){} return R.direccion(p.pagina)+'#cap'+p.n+'@'+(p.i|0); };
   /* abrir un capítulo: la página de su escenario con #capN; modo 'peli' o 'jugar' salta la pregunta de pelicula.js */
   R.abrirCapitulo=(n,modo)=>{ const c=R.capitulo(n); if(!c) return; try{ if(modo) sessionStorage.setItem('sendaModo',modo); }catch(e){} location.href=c.pagina+'#cap'+c.n; };
   /* PRECARGA DE LO PREVISIBLE: con el escenario ya en marcha, trae a la caché los modelos y texturas del siguiente que toca por orden de capítulo.
@@ -369,7 +380,7 @@
      la aventura y cada campaña, las suyas. Se decide al entrar en la página: cambiar de modo a mitad de una visita vale desde la siguiente */
   const MODO=(()=>{ try{ const c=JSON.parse(sessionStorage.getItem('sendaCampana')||'null'); if(c&&c.campaignId&&!(c.expiresAt&&c.expiresAt<Date.now())) return '@campana.'+c.campaignId; return JSON.parse(localStorage.getItem('sendaPartida')||'{}').modo==='aventura'?'@aventura':''; }catch(e){ return ''; } })();
   window.SENDA_CLAVE=k=>k+MODO;
-  if(!/experimental\.html$|viajes\.html$|acceso\.html$/.test(pag())||location.search||location.hash){ /* un escenario (o el Teseo ya dentro): es lo que retoma «Continuar» */
+  if(!/^(index|experimental|viajes|acceso)\.html$/.test(pag())){ /* un escenario: es lo que retoma «Continuar»; el launcher no lo es */
     const anotar=()=>{ try{ const m=/^#cap(\d+)/.exec(location.hash); localStorage.setItem('sendaUltimo',JSON.stringify({url:pag()+location.search+(m?'':location.hash),titulo:(document.title||'').split('·')[0].trim(),t:Date.now()})); }catch(e){} };
     if(document.readyState==='loading') addEventListener('DOMContentLoaded',anotar); else anotar(); }
 })();
