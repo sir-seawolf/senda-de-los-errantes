@@ -19,16 +19,19 @@
     const horas=n=>n.toLocaleString('es-ES',{maximumFractionDigits:1})+' h', EST={destruido:'destruido',chatarra:'chatarra',deteriorado:'deteriorado',danado:'dañado',funcional:'funciona, gastado',intacto:'intacto'}, ORI={nuevas:'nueva',segunda_mano:'de segunda mano',chatarra:'improvisada',recuperado:'recuperada',materia:'hecha con tu chatarra',fabrica:'de fábrica',servicio:'nueva'}, clasePieza=q=>VH.NIVEL[q.nivel].nombre.toLowerCase()+', '+VH.PROPULSION[q.propulsion].nombre.toLowerCase()+', '+VH.CALIDAD[q.calidad].nombre.toLowerCase();
     const mio=v=>v.titular==='grupo'?'del grupo':'tuyo', paga=pc=>{ if((window.SENDA_TIENDA.bolsa()||0)>=pc) return true; aviso='No te llega.'; return false; };
     const lee=()=>{ try{ return localStorage.getItem(CL); }catch(e){ return null; } };
-    function carga(){ ULT=lee(); try{ M=W.cargar(ULT?JSON.parse(ULT):null); }catch(e){ console.warn('mundo',e); roto=true; } if(!M) M=W.crear(PRUEBA||azarosa()); }
+    function carga(){ ULT=lee(); try{ M=W.cargar(ULT?JSON.parse(ULT):null); }catch(e){ console.warn('mundo',e); roto=true; } if(!M){ M=W.crear(PRUEBA||azarosa()); W.ponerAlDia(M,B.deposito().minutos); M.minuto=0; } sincroniza(); }
     function guarda(){ if(roto) return true; try{ const g=JSON.stringify(M); localStorage.setItem(CL,g); ULT=g; return true; }catch(e){ aviso='No queda sitio para guardar en este navegador: no se ha hecho.'; return false; } }
+    /* un solo reloj de exploración: lo trabajado en el banco del Teseo también pasa aquí */
+    let tarde=''; function sincroniza(){ const d=W.ponerAlDia(M,B.deposito().minutos); if(d) tarde='Con lo que has trabajado en el Teseo han pasado '+(d<60?d+' min':Math.floor(d/60)+' h'+(d%60?' '+d%60+' min':''))+'.'; return d; }
     /* dos pestañas: si la otra ha escrito, manda lo guardado y no se hace nada hasta verlo */
     const fresco=()=>{ if(roto||lee()===ULT) return true; carga(); o.alCambiar&&o.alCambiar(visita()); return false; };
     const visita=()=>W.visita(M,L,M.minuto), pub=()=>W.publico(M,visita(),M.minuto);
-    carga(); visita(); guarda();
+    carga(); visita(); guarda(); { const D=B.deposito(), F=window.SENDA_FABRICA; if(tarde&&F&&D.maquinas&&D.maquinas[L]){ tarde+=cuenta(F.alDia(D,L,M.minuto)); B.guardar(); } }
     /* una acción: comprueba que nadie haya escrito, cambia el mundo y lo guarda; solo entonces mueve piezas y dinero (lo que devuelve f). Si no se puede guardar, vuelve a lo que había */
-    function hacer(f){ aviso=''; if(!fresco()||!B.fresco()){ aviso='Esto ha cambiado en otra pestaña. Aquí tienes lo que hay ahora.'; return pinta(); } if(roto){ aviso=''; return pinta(); } const antes=JSON.stringify(M), luego=f(); if(guarda()){ luego&&luego(); alDia(); } else M=JSON.parse(antes); pinta(); }
+    function hacer(f){ aviso=''; if(!fresco()||!B.fresco()){ if(sincroniza()){ const n=visita(); guarda(); alDia(); o.alCambiar&&o.alCambiar(n); } tarde=''; aviso='Esto ha cambiado en otra pestaña. Aquí tienes lo que hay ahora.'; return pinta(); } if(roto){ aviso=''; return pinta(); } const antes=JSON.stringify(M), luego=f(); if(guarda()){ luego&&luego(); alDia(); } else M=JSON.parse(antes); pinta(); }
     /* la fábrica trabaja sola con el reloj del muelle, se haga lo que se haga mientras tanto */
-    function alDia(){ const F=window.SENDA_FABRICA, D=B.deposito(); if(!F||!D.maquinas||!D.maquinas[L]) return; const S=F.alDia(D,L,M.minuto); B.guardar(); if(!S.length) return; aviso=(aviso+' '+S.map(s=>({preparar:'La materia ya está lista y la impresora ha empezado.',imprimir:'La impresora ha terminado: '+(s.panel?s.panel.nombre:'tu pieza')+'.',averia:'El replicador se ha averiado y el servicio lo está arreglando.',arreglo:'El replicador vuelve a funcionar.'}[s.que])).join(' ')).trim(); o.taller&&o.taller({}); }
+    function alDia(){ const F=window.SENDA_FABRICA, D=B.deposito(); if(!F||!D.maquinas||!D.maquinas[L]) return; const S=F.alDia(D,L,M.minuto); B.guardar(); if(!S.length) return; aviso=(aviso+cuenta(S)).trim(); o.taller&&o.taller({}); }
+    function cuenta(S){ return S.map(s=>({preparar:'La materia ya está lista y la impresora ha empezado.',imprimir:'La impresora ha terminado: '+(s.panel?s.panel.nombre:'tu pieza')+'.',averia:'El replicador se ha averiado y el servicio lo está arreglando.',arreglo:'El replicador vuelve a funcionar.'}[s.que])).map(t=>' '+t).join(''); }
     const suena=n=>{ try{ window.SFX&&SFX(n,{v:0.4}); }catch(e){} };
 
     /* vender: la parte mínima de su precio según los canales de CAP05b §11. Los raros no tienen precio y no se venden */
@@ -103,7 +106,7 @@
       if(AUTOR&&(quien==='operario'||quien==='llegadas')){ const k=el('button','','Diagnóstico del autor (revela el contenido)'); k.onclick=()=>c.append(el('pre','',JSON.stringify(W.explica(M,visita()),null,1))); A.append(k); }
       const x=el('button','','Cerrar'); x.onclick=()=>dlg.close(); A.append(x); c.append(A); const y=dlg.firstChild?dlg.firstChild.scrollTop:0; dlg.replaceChildren(c); c.scrollTop=y; if(!dlg.open) dlg.showModal(); if(foco){ const k=[...c.querySelectorAll('button')].find(b=>b.textContent===foco&&!b.disabled)||c.querySelector('button:not(:disabled)'); k&&k.focus(); } }
     function cerrar(){ if(dlg&&dlg.open) dlg.close(); quien=null; }
-    function hablar(q){ if(!VISTAS[q]) return; if(!fresco()) aviso='Esto ha cambiado en otra pestaña. Aquí tienes lo que hay ahora.'; else aviso=''; dicho=''; seguro=null; quien=q; $T.listo().then(()=>{ B.fresco(); pinta(); }); }
+    function hablar(q){ if(!VISTAS[q]) return; if(!fresco()) aviso='Esto ha cambiado en otra pestaña. Aquí tienes lo que hay ahora.'; else aviso=''; if(tarde){ aviso=(aviso+' '+tarde).trim(); tarde=''; } dicho=''; seguro=null; quien=q; $T.listo().then(()=>{ if(!B.fresco()&&sincroniza()){ const n=visita(); guarda(); aviso=tarde; tarde=''; alDia(); o.alCambiar&&o.alCambiar(n); } pinta(); }); }
     addEventListener('storage',e=>{ if(e.key===CL&&!fresco()&&quien) pinta(); });
     return {visita,pecio:()=>W.pecioLibre?W.pecioLibre(M,visita()):null,publico:pub,hablar,esperar,cerrar,abierto:()=>!!(dlg&&dlg.open),persona:id=>M.gente[id]}; }
   window.SENDA_SERVICIO={crear};

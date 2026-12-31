@@ -84,7 +84,9 @@
 
   /** Pasa un rato de ficción: lo que tarda una máquina. Si cruza la salida de la nave, la siguiente visita ya está. */
   function pasar(M, minutos) { if (!(minutos >= 0)) throw new RangeError('minutos'); M.minuto += Math.ceil(minutos); return M.minuto; }
-  /** Esperar en el muelle hasta la próxima llegada. Con pasar(), lo único que mueve este reloj. */
+  /** Los minutos trabajados fuera del muelle (el banco del Teseo los suma en su depósito) entran aquí una sola vez: `total` es el acumulado y el mundo recuerda hasta dónde ha contado. Un solo reloj, sin que dos páginas escriban el mismo guardado. */
+  function ponerAlDia(M, total) { total = Math.max(0, Math.ceil(total || 0)); var d = Math.max(0, total - (M.fuera || 0)); M.fuera = total; if (d) pasar(M, d); return d; }
+  /** Esperar en el muelle hasta la próxima llegada. Con pasar() y ponerAlDia(), lo único que mueve este reloj. */
   function esperar(M) { M.minuto = (numero(M.minuto) + 1) * PRESENTACION.ESTANCIA; return M.minuto; }
 
   // ---------- lo que hace el jugador ----------
@@ -109,5 +111,5 @@
   /** Diagnóstico del autor: de qué tabla salió cada cosa. Nunca en pantalla de juego. */
   function explica(M, v) { return { semilla: M.semilla, version: v.version, origen: M.hallado['lugar:' + v.origen], asunto: v.asunto, motivo: v.asunto && v.asunto.motivo ? TB.aventuras.motivacion[v.asunto.motivo] : null, nave: v.nave }; }
 
-  return { VERSION: VERSION, PRESENTACION: PRESENTACION, OFICIOS: OFICIOS, crear: crear, cargar: cargar, asentamiento: asentamiento, visita: visita, esperar: esperar, pasar: pasar, azar: azar, vender: vender, oferta: oferta, pecio: pecio, pecioLibre: pecioLibre, comprarPecio: comprarPecio, usadasLibres: usadasLibres, comprarUsada: comprarUsada, donde: donde, comprar: comprar, gastar: gastar, aceptar: aceptar, entregar: entregar, estadoAsunto: estadoAsunto, publico: publico, explica: explica, suceso: suceso };
+  return { VERSION: VERSION, PRESENTACION: PRESENTACION, OFICIOS: OFICIOS, crear: crear, cargar: cargar, asentamiento: asentamiento, visita: visita, esperar: esperar, pasar: pasar, ponerAlDia: ponerAlDia, azar: azar, vender: vender, oferta: oferta, pecio: pecio, pecioLibre: pecioLibre, comprarPecio: comprarPecio, usadasLibres: usadasLibres, comprarUsada: comprarUsada, donde: donde, comprar: comprar, gastar: gastar, aceptar: aceptar, entregar: entregar, estadoAsunto: estadoAsunto, publico: publico, explica: explica, suceso: suceso };
 });
