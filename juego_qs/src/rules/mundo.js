@@ -66,10 +66,10 @@
   /* CAP04d §2: 1d10 dice qué componente es. Las casillas de «inservible» no se venden: se vuelve a tirar. Con escasez en origen no sobra nada */
   function haceLote(M, id, of, origen) { var r = azar(M, id, 'lote'), L = []; if (/^Escasez/.test(origen.suministros.nombre)) return L; var n = entre(r, PRESENTACION.LOTE[0], PRESENTACION.LOTE[1]);
     for (var i = 0; i < n; i++) { var x = { id: id + ':lote:' + i, clase: elige(r, of.lleva), familia: elige(r, FAMILIAS), nt: origen.nt, procedencia: origen.id, vendedor: 'norton', visita: id }; M.hallado[x.id] = x; L.push(x); } return L; }
-  /** El vehículo para desguace que trae esa visita, o null. Se fija al verlo, con las mismas reglas que un vehículo del jugador: quien lo hizo no consta. Una lanzadera no puede traerlo. */
+  /** El vehículo para desguace que trae esa visita, o null. Se fija al verlo, con las mismas reglas que un vehículo del jugador: quien lo hizo no consta. Una lanzadera no puede traerlo; las demás, solo si cabe en su carga (CAP05 §3). */
   function pecio(M, v) { if (!VH || v.nave.casco === 'Lanzadera individual') return null; var id = v.id + ':pecio', h = M.hallado[id], o = M.hallado['lugar:' + v.origen], r; if (h) return h.nada ? null : h;
     r = azar(M, id); if (r() >= (/^Escasez/.test(o.suministros.nombre) ? PRESENTACION.PECIO_ESCASEZ : PRESENTACION.PECIO[v.nave.oficio])) { M.hallado[id] = { nada: true }; return null; }
-    var q = VH.pecio(r, { nt: o.nt, semilla: id, procedencia: 'desguace', lugar: v.lugar }); q.origen = v.origen; q.mundo = id; M.hallado[id] = { id: id, vehiculo: q, precio: VH.precioDesguace(q), vendedor: 'desguace' }; return M.hallado[id]; }
+    var q, i = 0; do q = VH.pecio(r, { nt: o.nt, semilla: id, procedencia: 'desguace', lugar: v.lugar }); while (v.nave.carga && VH.peso(q) > v.nave.carga * 1000 && ++i < 12); if (i === 12) { M.hallado[id] = { nada: true }; return null; } q.origen = v.origen; q.mundo = id; M.hallado[id] = { id: id, vehiculo: q, precio: VH.precioDesguace(q), vendedor: 'desguace' }; return M.hallado[id]; }
   function pecioLibre(M, v) { var p = pecio(M, v); return p && !M.cambios[p.id] ? p : null; }
   /** Se compra uno y una vez. Devuelve el vehículo para VEHICULOS.adquirir; quien llama cobra. */
   function comprarPecio(M, v, minuto) { var p = pecioLibre(M, v); if (!p || minuto >= v.sale) return null; M.cambios[p.id] = { en: 'jugador', minuto: minuto }; return p; }
