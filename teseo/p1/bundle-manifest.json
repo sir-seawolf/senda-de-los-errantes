@@ -871,8 +871,8 @@
     },
     {
       "path": "src/rules/taller.js",
-      "bytes": 48447,
-      "sha256": "b9955faaa33fcd82062036eadb15b36e6a7279a0a200b83e9e9d6469c98a0565"
+      "bytes": 48370,
+      "sha256": "64c4ab84d1ba29f430f76fd407b9d6234dc092eb764d3e342278a5c11ebb2d9a"
     },
     {
       "path": "src/rules/woundPenalty.js",
