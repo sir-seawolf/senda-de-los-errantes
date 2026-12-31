@@ -103,7 +103,7 @@ const DRON=A.dron(); grp.add(DRON); const RUTA=[[8,4.2,13],[16,3.4,10.5],[A.EMB,
 const VOCES={ operario:{nombre:'Operario del muelle C-12',saluda:'—Atraque limpio. Bienvenida la visita. La raya azul lleva a recepción y al servicio de fabricación. De ahí no se pasa.',servicio:'—Pesar lo que traigas, mirar qué vende Norton y ver las máquinas. El anillo comercial y la ciudad están cerrados desde este muelle. No es cosa mía.',tasas:'—Hoy, nada. Tengo la casilla de la tarifa en blanco y no me la voy a inventar.'},
   taller:'Dos máquinas que se necesitan. Si el replicador se para, la impresora también.' };
 const velo=document.getElementById('velo'); let SERV=null; const nuevaVisita=(v,salto)=>{ const f=()=>{ atraca(v); vistePiloto(v); }; if(!salto) return f(); LOCK=true; velo.style.opacity=1; window.SFX&&SFX('thrust'); setTimeout(()=>{ f(); velo.style.opacity=0; LOCK=false; say('Has esperado en el muelle. Ha atracado otra nave.'); },1100); };
-let LOCK=false; try{ SERV=SENDA_SERVICIO.crear({lugar:'ep9',voces:VOCES,alCambiar:nuevaVisita,seguir:()=>{ LOCK=false; cv.focus&&cv.focus(); }}); }catch(e){ console.error('servicio',e); }
+let LOCK=false; try{ SERV=SENDA_SERVICIO.crear({lugar:'ep9',voces:VOCES,alCambiar:nuevaVisita,seguir:()=>{ LOCK=!!(window.SENDA_PLANO&&SENDA_PLANO.abierto()); /* del servicio se pasa al editor de planos */ cv.focus&&cv.focus(); }}); }catch(e){ console.error('servicio',e); }
 if(SERV) atraca(SERV.visita());
 const abre=q=>{ if(!SERV) return say('El servicio no responde.'); const p={operario:OPER,piloto:PIL}[q]; if(p) p.mira=R2(p.x,p.z,px,pz); /* quien te habla se vuelve hacia ti */ LOCK=true; for(const k in keys) keys[k]=false; SERV.hablar(q); };
 
