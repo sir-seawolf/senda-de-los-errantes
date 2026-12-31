@@ -4,8 +4,8 @@
  * El mundo es un dato simple: { v, semilla, version, minuto, hallado, cambios, gente, sucesos }. minuto = tiempo de ficción fuera de una aventura: solo pasa si el jugador espera. Lo hallado se fija la primera vez que se ve; después solo se apuntan cambios.
  * PRESENTACION = parámetros de ritmo que el manual no da. No son reglas. */
 (function (raiz, fabrica) {
-  if (typeof module === 'object' && module.exports) module.exports = fabrica(require('./reglas.js'), require('./tablasMundo.js')); else raiz.SENDA_VISITAS = fabrica(raiz.SENDA_REGLAS, raiz.SENDA_TABLAS);
-})(typeof globalThis !== 'undefined' ? globalThis : this, function (R, TB) {
+  if (typeof module === 'object' && module.exports) module.exports = fabrica(require('./reglas.js'), require('./tablasMundo.js'), require('./vehiculos.js')); else raiz.SENDA_VISITAS = fabrica(raiz.SENDA_REGLAS, raiz.SENDA_TABLAS, raiz.SENDA_VEHICULOS);
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (R, TB, VH) {
   'use strict';
   var VERSION = 1, A = TB.a11;
   var PRESENTACION = {
@@ -13,6 +13,9 @@
     CALMA: 0.4,          // visitas en las que no pasa nada
     VUELVE: 0.35,        // visitas de alguien que ya se conoce, si puede volver
     LOTE: [1, 3],        // piezas sueltas de excedente por carguero
+    /* Cargueros que traen un vehículo para desguace: sale del oficio y de los suministros de origen, no de un cupo al mes (D30) */
+    USADAS: [1, 4],      // piezas de vehículo de segunda mano por carguero
+    PECIO: { chatarra: 0.9, mineral: 0.35, comercio: 0.3, suministro: 0.15 }, PECIO_ESCASEZ: 0,
     /* Precio de componentes sueltos: los de teseo/tiendas.json, provisionales. El manual no los publica. Los raros no se venden */
     PRECIO: { basico: 50, funcional: 250 } };
   var FAMILIAS = ['mecanismo', 'electronica', 'circuito', 'propulsion'];
@@ -63,6 +66,18 @@
   /* CAP04d §2: 1d10 dice qué componente es. Las casillas de «inservible» no se venden: se vuelve a tirar. Con escasez en origen no sobra nada */
   function haceLote(M, id, of, origen) { var r = azar(M, id, 'lote'), L = []; if (/^Escasez/.test(origen.suministros.nombre)) return L; var n = entre(r, PRESENTACION.LOTE[0], PRESENTACION.LOTE[1]);
     for (var i = 0; i < n; i++) { var x = { id: id + ':lote:' + i, clase: elige(r, of.lleva), familia: elige(r, FAMILIAS), nt: origen.nt, procedencia: origen.id, vendedor: 'norton', visita: id }; M.hallado[x.id] = x; L.push(x); } return L; }
+  /** El vehículo para desguace que trae esa visita, o null. Se fija al verlo, con las mismas reglas que un vehículo del jugador: quien lo hizo no consta. Una lanzadera no puede traerlo. */
+  function pecio(M, v) { if (!VH || v.nave.casco === 'Lanzadera individual') return null; var id = v.id + ':pecio', h = M.hallado[id], o = M.hallado['lugar:' + v.origen], r; if (h) return h.nada ? null : h;
+    r = azar(M, id); if (r() >= (/^Escasez/.test(o.suministros.nombre) ? PRESENTACION.PECIO_ESCASEZ : PRESENTACION.PECIO[v.nave.oficio])) { M.hallado[id] = { nada: true }; return null; }
+    var q = VH.pecio(r, { nt: o.nt, semilla: id, procedencia: 'desguace', lugar: v.lugar }); q.origen = v.origen; q.mundo = id; M.hallado[id] = { id: id, vehiculo: q, precio: VH.precioDesguace(q), vendedor: 'desguace' }; return M.hallado[id]; }
+  function pecioLibre(M, v) { var p = pecio(M, v); return p && !M.cambios[p.id] ? p : null; }
+  /** Se compra uno y una vez. Devuelve el vehículo para VEHICULOS.adquirir; quien llama cobra. */
+  function comprarPecio(M, v, minuto) { var p = pecioLibre(M, v); if (!p || minuto >= v.sale) return null; M.cambios[p.id] = { en: 'jugador', minuto: minuto }; return p; }
+  /** Piezas de vehículo de segunda mano que Norton tiene con esa visita: de lo que circula por el mundo de origen, con su NT. Con escasez no hay. */
+  function usadas(M, v) { if (!VH || M.hallado[v.id + ':usadas']) return VH ? M.hallado[v.id + ':usadas'].map(function (k) { return M.hallado[k]; }) : []; var o = M.hallado['lugar:' + v.origen], r = azar(M, v.id, 'usadas'), n = /^Escasez/.test(o.suministros.nombre) ? 0 : entre(r, PRESENTACION.USADAS[0], PRESENTACION.USADAS[1]), L = [];
+    for (var i = 0; i < n; i++) { var id = v.id + ':usada:' + i; M.hallado[id] = Object.assign(VH.usada(azar(M, id), { nt: o.nt }), { id: id, procedencia: v.origen, vendedor: 'norton-vehiculos' }); L.push(id); } M.hallado[v.id + ':usadas'] = L; return usadas(M, v); }
+  function comprarUsada(M, id, minuto) { var u = M.hallado[id]; if (!u || u.vendedor !== 'norton-vehiculos' || M.cambios[id]) return null; M.cambios[id] = { en: 'jugador', minuto: minuto }; return u; }
+  function usadasLibres(M, v) { return usadas(M, v).filter(function (u) { return !M.cambios[u.id]; }); }
   /* Un asunto se puede resolver siempre con piezas: o están en el lote, o las trae el jugador, o se dejan pasar. Los objetivos que piden otro lugar no se ofrecen */
   function haceAsunto(M, id, nave, lote) { var r = azar(M, id, 'asunto'); if (r() < PRESENTACION.CALMA) return null; var averia = r() < 0.5, x = lote.length && r() < 0.6 ? elige(r, lote) : null, clase = x ? x.clase : r() < 0.7 ? 'basico' : 'funcional';
     return { id: id + ':asunto', tipo: averia ? 'averia' : 'encargo', pide: { clase: clase, familias: [x ? x.familia : elige(r, FAMILIAS)], n: 1, nt: null }, motivo: averia ? null : elige(r, ['1', '5', '6']), fuente: averia ? 'CAP05b §9' : 'Aventuras Errantes: tabla 4 (5, conseguir), tabla 5 (4, bienes) y tabla 3 (motivo)' }; }
@@ -94,5 +109,5 @@
   /** Diagnóstico del autor: de qué tabla salió cada cosa. Nunca en pantalla de juego. */
   function explica(M, v) { return { semilla: M.semilla, version: v.version, origen: M.hallado['lugar:' + v.origen], asunto: v.asunto, motivo: v.asunto && v.asunto.motivo ? TB.aventuras.motivacion[v.asunto.motivo] : null, nave: v.nave }; }
 
-  return { VERSION: VERSION, PRESENTACION: PRESENTACION, OFICIOS: OFICIOS, crear: crear, cargar: cargar, asentamiento: asentamiento, visita: visita, esperar: esperar, pasar: pasar, azar: azar, vender: vender, oferta: oferta, donde: donde, comprar: comprar, gastar: gastar, aceptar: aceptar, entregar: entregar, estadoAsunto: estadoAsunto, publico: publico, explica: explica, suceso: suceso };
+  return { VERSION: VERSION, PRESENTACION: PRESENTACION, OFICIOS: OFICIOS, crear: crear, cargar: cargar, asentamiento: asentamiento, visita: visita, esperar: esperar, pasar: pasar, azar: azar, vender: vender, oferta: oferta, pecio: pecio, pecioLibre: pecioLibre, comprarPecio: comprarPecio, usadasLibres: usadasLibres, comprarUsada: comprarUsada, donde: donde, comprar: comprar, gastar: gastar, aceptar: aceptar, entregar: entregar, estadoAsunto: estadoAsunto, publico: publico, explica: explica, suceso: suceso };
 });

@@ -41,7 +41,8 @@
     const M={k,E,ex,ey,ez,nz:nz.clone(),ment,My,mw,labZ,J,cy,hi};
     /* campos: desplazamiento de un punto (m, en la pose de enlace) con la forma al máximo */
     const u=v=>v/k, ant=q=>S(J.z+0.02*k,J.z+0.06*k,q.z), cj=q=>G2(u(q.y-cy),0.0105)*(1-S(0.05,0.072,Math.abs(u(q.x))))*S(ez-0.03*k,ez,q.z), com=(q,s,sx)=>G2(Math.hypot(u(q.x)-sx*u(mw),u(q.y-My)),s)*ant(q), boca=q=>Math.exp(-((u(q.x)/u(mw)/1.35)**2+(u(q.y-My)/0.016)**2)*1.5)*ant(q);
-    const wm=(q,l)=>{ const g=1-S(My-0.012*k,My+0.012*k,q.y), f=1-S(mw*0.95,mw*1.5,Math.abs(q.x)); return (l==null?g:S(-0.16,0.3,l)*f+g*(1-f))*S(ment-0.03*k,ment-0.004*k,q.y)*ant(q)*(1-S(0.05,0.085,Math.abs(u(q.x)))); };
+    /* cuánto baja cada punto con la mandíbula. La comisura acompaña un 40 %; el labio de arriba se queda en el centro y el de abajo cae más en el centro. Si la comisura baja casi como el labio, la boca abierta parece puesta del revés */
+    const wm=(q,l)=>{ const g=1-S(My-0.012*k,My+0.012*k,q.y), t=Math.min(1,Math.abs(q.x)/mw), f=1-S(mw*0.95,mw*1.5,Math.abs(q.x)), d=u(q.y-My), c=0.02+0.2*t*t, b=0.4+0.6*S(0.003,0.024,-d), lip=l==null?g:(()=>{ const z=S(c-0.06,c+0.06,l); return (1-z)*0.4*t*t*(1-S(0.003,0.016,d))+z*(1-(1-b)*t*t*t); })(); return (lip*f+g*(1-f))*S(ment-0.03*k,ment-0.004*k,q.y)*ant(q)*(1-S(0.05,0.085,Math.abs(u(q.x)))); };
     const jaw=(q,l,a)=>{ const w=wm(q,l); if(w<1e-4) return V(); const y=q.y-J.y, z=q.z-J.z, c=Math.cos(a*w), s=Math.sin(a*w); return V(0,y*c-z*s-y,y*s+z*c-z); };
     /* párpados: se deslizan sobre el globo, nunca lo cruzan */
     const parp=(q,e,sube,baja)=>{ const {c,r}=e, dx=Math.abs(q.x-c.x), dy=q.y-c.y; if(q.z<c.z-0.2*r||dx>r*1.8||Math.abs(dy)>r*2.2) return V(); const la=1-S(r*1.0,r*1.65,dx), ci=c.y-0.32*r, n=q.clone();
