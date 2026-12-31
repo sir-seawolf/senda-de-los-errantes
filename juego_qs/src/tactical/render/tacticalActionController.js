@@ -85,6 +85,9 @@ export function crearControladorAcciones({ session, adapter, rng = Math.random, 
   // A oscuras: -30 para los dos bandos, salvo con visor nocturno en el arma con que se dispara.
   const oscuridadDe = (actor, cc) => penalizadorOscuridad({ iluminacion, conEquipo: !cc && armaActivaDe(actor)?.nocturno });
 
+  // Heridas: -10 herido, -20 tullido a todas las habilidades (CAP03), salvo Aguante encendida. Los enemigos del QS no tienen niveles.
+  const heridaDe = actor => penalizadorPorNivel(nivelHeridaDe(actor), efectoRunasActor(actor, "puesto", s.round).aguante);
+
   // Ímpetu: el daño de más es del primer impacto del asalto. Se gasta al acertar.
   function sumarImpetu(actor, uso, result) {
     const extra = result.impacto ? efectoRunasActor(actor, uso, s.round).primerImpacto : 0;
@@ -150,7 +153,7 @@ export function crearControladorAcciones({ session, adapter, rng = Math.random, 
     const modoReal = cc ? "tiroATiro" : modoFuego;
     const cadenciaBonus = cc ? 0 : modificadorCadencia(modoReal, cadenciaData);
     const intentBase = toQsAttackIntent(atacanteConfig, objetivoConfig, { cc, modoFuego: modoReal, cadenciaBonus, asalto: s.round });
-    intentBase.dificultad = oscuridadDe(atacanteConfig, cc);
+    intentBase.dificultad = oscuridadDe(atacanteConfig, cc) + heridaDe(atacanteConfig);
     if (!cc && apuntando) {
       intentBase.apuntando = true;
       intentBase.tiroCertero = tiroCertero;
@@ -269,7 +272,7 @@ export function crearControladorAcciones({ session, adapter, rng = Math.random, 
       return {
         targetId,
         habilidadAsignada: reparto[i],
-        dificultad: oscuridadDe(atacanteConfig, true),
+        dificultad: oscuridadDe(atacanteConfig, true) + heridaDe(atacanteConfig),
         penetracion: efectoRunasActor(atacanteConfig, "cc", s.round).penetracion,
         blindajeObjetivo: objetivo.blindaje,
         danioBase: atacanteConfig.armaCC.danioBase,
@@ -362,7 +365,7 @@ export function crearControladorAcciones({ session, adapter, rng = Math.random, 
     const parts = objetivos.map((targetId, i) => ({
       targetId,
       habilidadAsignada: reparto[i],
-      dificultad: (i === 0 ? 0 : penalizadorSeparacionObjetivos(adapter.getDistance(principalId, targetId))) + oscuridadDe(atacanteConfig, false),
+      dificultad: (i === 0 ? 0 : penalizadorSeparacionObjetivos(adapter.getDistance(principalId, targetId))) + oscuridadDe(atacanteConfig, false) + heridaDe(atacanteConfig),
       penetracion: (arma.penetracion ?? 0) + (municionArmaActivaDe(atacanteConfig)?.pen ?? 0) + efectoRunasActor(atacanteConfig, "distancia", s.round).penetracion,
       blindajeObjetivo: s.configDe(targetId).blindaje,
       coberturaObjetivo: valorCoberturaSpatial(contexts[i]),
@@ -487,7 +490,7 @@ export function crearControladorAcciones({ session, adapter, rng = Math.random, 
     const validacion = validateIntent(toQsActor(actor), { type: "EVASIVE_MOVEMENT" }, activation);
     if (!validacion.valid) { log(`EVASIVE_MOVEMENT rechazado: ${validacion.reasons.join(", ")}.`); return { ok: false, reasons: validacion.reasons }; }
 
-    const resultado = resolverMovimientoEvasivo({ habilidadEsquivar: actor.habilidadEsquivar, dificultad: penalizadorPorNivel(nivelHeridaDe(actor)) + efectoRunasActor(actor, "puesto", s.round).evasivo, rng });
+    const resultado = resolverMovimientoEvasivo({ habilidadEsquivar: actor.habilidadEsquivar, dificultad: heridaDe(actor) + efectoRunasActor(actor, "puesto", s.round).evasivo, rng });
     actor.efectoEvasivo = { penalizadorAtacantes: resultado.penalizadorAtacantes };
     ({ activation } = applyResourceCost(activation, { type: "EVASIVE_MOVEMENT" }));
     s.activations.set(actorId, activation);
@@ -504,7 +507,7 @@ export function crearControladorAcciones({ session, adapter, rng = Math.random, 
     const validacion = validateIntent(toQsActor(actor), { type: "DODGE_TOTAL", cc: true }, activation);
     if (!validacion.valid) { log(`DODGE_TOTAL rechazado: ${validacion.reasons.join(", ")}.`); return { ok: false, reasons: validacion.reasons }; }
 
-    const resultado = resolverEsquivaTotal({ habilidadEsquivar: actor.habilidadEsquivar, dificultad: penalizadorPorNivel(nivelHeridaDe(actor)), rng });
+    const resultado = resolverEsquivaTotal({ habilidadEsquivar: actor.habilidadEsquivar, dificultad: heridaDe(actor), rng });
     actor.esquivaTotalActiva = resultado.cancelaDanioCC;
     ({ activation } = applyResourceCost(activation, { type: "DODGE_TOTAL", cc: true }));
     s.activations.set(actorId, activation);

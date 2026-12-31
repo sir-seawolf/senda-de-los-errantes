@@ -695,6 +695,11 @@
       "sha256": "2d44bd1bb722183b151a1df037eadf0227b60838bc8274147d50f6d17591a583"
     },
     {
+      "path": "src/data/ajusteTirada.js",
+      "bytes": 1196,
+      "sha256": "b06297ffb99430cebea9f70411f210b03a62cf023a03e41ac479190e6c11986a"
+    },
+    {
       "path": "src/data/apariencia.js",
       "bytes": 5904,
       "sha256": "d7250e94c7ce49967e0d82beb60ecb84918b976c7fd7fac7a25eed0578da51fe"
@@ -741,8 +746,8 @@
     },
     {
       "path": "src/data/tallerPartida.js",
-      "bytes": 19189,
-      "sha256": "43bb1be4e1d9bed005f1e3bbc118919b82f975ae7985dea811665bf230234c00"
+      "bytes": 20090,
+      "sha256": "bf1dc6632778ed6a9a1cd26510db7084ff8b5cd1cce024c005ec9b9cc7082049"
     },
     {
       "path": "src/engine/audioManager.js",
@@ -766,8 +771,8 @@
     },
     {
       "path": "src/engine/renderers/combat.js",
-      "bytes": 76925,
-      "sha256": "b30cbe2a8e55913341a2fc8ed8738c2ae20c5723f2c79b544d04d3c281605ac9"
+      "bytes": 77226,
+      "sha256": "5ac60a95de7abbc2d3061a86661595a8274260a765c7f82c177522d624daa334"
     },
     {
       "path": "src/engine/renderers/dialogue.js",
@@ -786,8 +791,8 @@
     },
     {
       "path": "src/engine/sceneEngine.js",
-      "bytes": 21167,
-      "sha256": "013de6ffdbd780f5ca60d962da9246635c9b2bc566dc971cd77eeb977bf21984"
+      "bytes": 21075,
+      "sha256": "a9d2097dbea29ad40a203684de28f9922cd6b4604eb602a9361b8498cbc69d9a"
     },
     {
       "path": "src/engine/sceneRuntime.js",
@@ -871,13 +876,13 @@
     },
     {
       "path": "src/rules/taller.js",
-      "bytes": 48808,
-      "sha256": "a7d55553995aceeeb790877c6204fc2c0defcef920fba1945aea8a95aecacdb0"
+      "bytes": 49030,
+      "sha256": "88a516f450d07846b66f67cd1f23d0f6b0fd8eae2119eab0ab9c802f48030616"
     },
     {
       "path": "src/rules/woundPenalty.js",
-      "bytes": 511,
-      "sha256": "0f8b2597e8070349b204c77b01f0ac042abc6b1909342bfb2237cd92c81981c1"
+      "bytes": 711,
+      "sha256": "d020c901f131f62fc21a372764a2a5d23c300ec2911913664faf0222e82d7cdd"
     },
     {
       "path": "src/tactical/ai/aiProfiles.js",
@@ -956,13 +961,13 @@
     },
     {
       "path": "src/tactical/render/tacticalActionCatalog.js",
-      "bytes": 14330,
-      "sha256": "1758a494192c883afefac5038154ae0b880331e8e1ba55a31d48bbf454a36ec1"
+      "bytes": 14497,
+      "sha256": "bd1eac3392054e22c4e528877ff017501760f92b1aa57471aa848cdc327086c8"
     },
     {
       "path": "src/tactical/render/tacticalActionController.js",
-      "bytes": 33244,
-      "sha256": "f58acadcce60e86def576b421981d2f8acf77e72abaac70937a3f7b7b07d67dc"
+      "bytes": 33532,
+      "sha256": "16e2ebea757acefe97815eb27e15cfecad749e6fbc0dec8da23ded16f0f68610"
     },
     {
       "path": "src/tactical/render/tacticalAimPreview.js",
@@ -1076,8 +1081,8 @@
     },
     {
       "path": "src/ui/rollDisplay.js",
-      "bytes": 10517,
-      "sha256": "57b70f05baa030ced754a0fd894832325a2d8f4d274354bc38084d046bb02af1"
+      "bytes": 10631,
+      "sha256": "7fc5687485537db97f6e7500ac9d9425e9a551bec3240284b5f32dc817d0c52f"
     },
     {
       "path": "src/ui/style.css",
@@ -1086,8 +1091,8 @@
     },
     {
       "path": "src/ui/tallerPanel.js",
-      "bytes": 8832,
-      "sha256": "0b89d488de4b7e3d34e8ca0dccb61b6fac05f15d119c2ed41d6437e5a06f43ec"
+      "bytes": 9285,
+      "sha256": "64c560577bf15e1468b43624cda6d9eeef8fb4e2af0d5b5663c87770a1fee7f9"
     },
     {
       "path": "src/ui/theme.css",

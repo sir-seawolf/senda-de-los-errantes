@@ -5,11 +5,11 @@
 import {
   state, obtenerMiembro, obtenerJugador, esJugador, miembrosDisponibles, miembrosDelGrupo, grupoSabe,
   establecerFlag, tieneFlag, descubrirObjeto, descubrirPista, actualizar, registrarAcontecimiento,
-  nivelHeridaDe, penalizadorCargaDe, cambiarEscena, registrarDecision, registrarMejora
+  cambiarEscena, registrarDecision, registrarMejora
 } from "../gameState.js";
 import { mostrarTirada } from "../ui/rollDisplay.js";
 import { rollD100, interpretarTirada } from "../rules/dice.js";
-import { penalizadorPorNivel } from "../rules/woundPenalty.js";
+import { ajusteDeTirada } from "../data/ajusteTirada.js";
 import { aplicarProgreso } from "../rules/progression.js";
 import { recuperarNatural, aprendizajeColectivo } from "../rules/recovery.js";
 import { elegirEjecutor } from "../ui/delegation.js";
@@ -319,7 +319,7 @@ export function ejecutarInteraccion({ escenaId, escena, interaccion, onTexto, on
       habilidadNombre: info ? (info.etiqueta || info.skillId) : "",
       habilidadValor: info ? info.valor : "",
       // Lo que tiene que igualar o quedar por debajo: el mismo cálculo que hace la tirada (ui/rollDisplay.js).
-      objetivo: info ? info.valor + (interaccion.roll.difficulty ?? 0) + penalizadorPorNivel(nivelHeridaDe(m)) + (info.skillId ? penalizadorCargaDe(m.baseId, info.skillId) : 0) : null
+      objetivo: info ? info.valor + (interaccion.roll.difficulty ?? 0) + ajusteDeTirada(m.baseId, info.skillId ?? null).total : null
     };
   });
 

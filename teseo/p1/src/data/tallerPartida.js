@@ -189,12 +189,13 @@ export function runasDe(miembroId, inst) {
     coste: T.costeRuna(r, m.baseId), conPd: T.costeRuna(r, m.baseId, r.nivel), van: r.cerca?.quien === m.baseId ? r.cerca.n : 0, activa: ahora < r.hasta, falta: Math.max(0, r.lista - ahora) }));
 }
 /** Activa y cobra. pd: niveles que se pagan con perla. No deja matarse: forzarla sin PV es la Sobrecarga, que no está hecha. */
-export function activarRuna(miembroId, inst, runaId, pd = 0) {
+export function activarRuna(miembroId, inst, runaId, pd = 0, con = null) {
   const m = obtenerMiembro(miembroId), r = recursosDe(m, inst).runas?.find(x => x.id === runaId); if (!r) return { ok: false, motivo: "esa runa no está" };
   if (efectosOficiales()) return { ok: false, motivo: "las partidas oficiales no usan todavía el taller" };
+  if (r.runa === "impulso" && !ATLETICAS.includes(con)) return { ok: false, motivo: "hay que elegir una habilidad Atlética" };
   const c = T.costeRuna(r, m.baseId, pd); if (c.pd > pdDe(m)) return { ok: false, motivo: "no tiene perlas con carga" };
   if (c.pv >= vida(m)) return { ok: false, motivo: "le costaría la vida" };
-  const x = T.activarRuna(r, { quien: m.baseId, minuto: reloj(state).minutos, pd }); if (!x.ok) return x;
+  const x = T.activarRuna(r, { quien: m.baseId, minuto: reloj(state).minutos, pd, con }); if (!x.ok) return x;
   const d = distorsionDe(m); for (let falta = x.pd; falta > 0;) { const min = Math.min(...d.perlas.filter(n => n > 0)), k = d.perlas.indexOf(min), usa = Math.min(falta, min); d.perlas[k] -= usa; falta -= usa; }   // primero la perla más gastada
   if (x.pv) aplicarDanio(m.baseId, null, x.pv);
   registrarAcontecimiento("runa", { actorId: m.baseId, accion: "activa", runa: r.runa, nivel: r.nivel, pv: x.pv, pd: x.pd }); actualizar();
@@ -203,8 +204,18 @@ export function activarRuna(miembroId, inst, runaId, pd = 0) {
 
 // ---------- runas en combate ----------
 /** Las que hoy cambian una tirada o un daño, y dónde tienen que estar: en el arma con la que se ataca, o en algo que se lleva puesto. */
-const EN_COMBATE = { filo: "arma", impetu: "arma", paso_ligero: "puesto" };
+const EN_COMBATE = { filo: "arma", impetu: "arma", paso_ligero: "puesto", aguante: "puesto" };
+/** Las que cuentan en cualquier tirada hecha antes de que el reloj se mueva. */
+const FUERA = ["aguante", "alerta", "impulso"];
 export const cuentaEnCombate = runa => runa in EN_COMBATE;
+export const tieneEfecto = runa => cuentaEnCombate(runa) || FUERA.includes(runa);
+/** Habilidades que puede reforzar Impulso (ANEXO A2, rama Atlética). */
+export const ATLETICAS = ["Atlética", "Acrobacias", "Proezas", "Resistir"];
+/** Efecto en una escena de lo que lleva equipado y sigue encendido según el reloj. */
+export function efectoFueraDeCombate(miembroId) {
+  if (efectosOficiales()) return T.efectoRunas([]);
+  return T.efectoRunas(deUso.puesto.flatMap(p => equipamientoActivoDe(miembroId, p)).flatMap(e => runasDe(miembroId, e.instanciaId)).filter(r => r.activa && FUERA.includes(r.runa)));
+}
 const deUso = { distancia: ["ranged"], cc: ["melee", "weapon"], puesto: ["ranged", "melee", "weapon", "armor"] };
 /** Runas con efecto en combate de lo que este personaje lleva equipado. uso: "puesto", todo; "distancia" o "cc", solo las del arma con que ataca. */
 export function runasDeCombate(miembroId, uso = "puesto") {

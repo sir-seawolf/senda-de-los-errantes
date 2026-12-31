@@ -8,8 +8,8 @@ const EFECTO = {
   mira: "Permite Apuntar hasta 50 m.", teleobjetivo: "Permite Apuntar a más de 50 m.", zoom: "Permite Apuntar hasta 50 m, con +1 éxito al hacerlo.",
   visor: "Quita el −30 de la oscuridad total. En PREDATOR I ningún combate es a oscuras.", arma_dano: "+1 al daño base.", municion: "Un cargador lleno para esta arma."
 };
-const SIN_EFECTO = "Experimental: se graba, se paga y se recarga, pero su efecto aún no cuenta.", CON_EFECTO = "Experimental. Cuenta en combate mientras está encendida.";
-const efectoDe = runa => P.cuentaEnCombate(runa) ? CON_EFECTO : SIN_EFECTO;
+const SIN_EFECTO = "Experimental: se graba, se paga y se recarga, pero su efecto aún no cuenta.", CON_EFECTO = "Experimental. Cuenta en combate mientras está encendida.", EN_ESCENA = "Experimental. Cuenta en las tiradas que hagas antes de que pase el tiempo.";
+const efectoDe = runa => P.cuentaEnCombate(runa) ? CON_EFECTO : P.tieneEfecto(runa) ? EN_ESCENA : SIN_EFECTO;
 const rato = m => m < 60 ? `${m} min` : m % 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m / 60} h`;
 const nodo = (tipo, texto, clase) => { const e = document.createElement(tipo); if (texto != null) e.textContent = texto; if (clase) e.className = clase; return e; };
 
@@ -53,7 +53,8 @@ export function mostrarTaller(miembroId, inst, alCerrar) {
     for (const r of L) {
       const li = fila(r.nombre, [`${r.efecto}. ${efectoDe(r.runa)}`, r.suya ? `Resuena con ${m.base.nombre}: ${r.coste.pv} PV o ${r.conPd.pd} PD.` : `Resuena con ${r.dueno ?? "otra persona"}. A ${m.base.nombre} le cuesta ${r.coste.pv} PV o ${r.conPd.pd} PD; lleva ${r.van} de 3 activaciones para hacerla suya.`,
         r.activa ? "Encendida: seis asaltos." : r.falta ? `Se recarga en ${rato(r.falta)}.` : `Lista. Recarga: ${rato(r.recarga)}.`], r.activa ? "taller-runa-activa" : null), bs = nodo("div", null, "taller-doble");
-      bs.append(b(`Activar (${r.coste.pv} PV)`, () => di(P.activarRuna(miembroId, inst, r.id)), r.falta)); if (P.pdDe(m) >= r.conPd.pd) bs.append(b(`Activar (${r.conPd.pd} PD)`, () => di(P.activarRuna(miembroId, inst, r.id, r.nivel)), r.falta)); li.append(bs);
+      const con = r.runa === "impulso" ? document.createElement("select") : null; if (con) { con.setAttribute("aria-label", "Habilidad Atlética que refuerza"); for (const h of P.ATLETICAS) con.append(new Option(h)); bs.append(con); }
+      bs.append(b(`Activar (${r.coste.pv} PV)`, () => di(P.activarRuna(miembroId, inst, r.id, 0, con?.value)), r.falta)); if (P.pdDe(m) >= r.conPd.pd) bs.append(b(`Activar (${r.conPd.pd} PD)`, () => di(P.activarRuna(miembroId, inst, r.id, r.nivel, con?.value)), r.falta)); li.append(bs);
     }
     for (const { runa, nivel } of P.runasOfrecidas()) {
       const v = P.previaRuna(runa, nivel), no = P.impedimentosRuna(miembroId, inst, runa, nivel), q = P.herreroRunico(runa, nivel), falta = P.tintaTaller() < v.tinta;
@@ -61,7 +62,7 @@ export function mostrarTaller(miembroId, inst, alCerrar) {
         `Al activarla: ${v.pvDueno ? `${m.base.nombre} pagará ${v.pvDueno} PV` : "su dueño, según quien la grabe"}; otra persona, ${v.pvNuevo} PV hasta que resuene. O ${v.pd} PD.`, no.length ? nodo("p", `No se puede: ${no.join("; ")}.`, "taller-no") : null]);
       li.append(falta && !no.length ? b("Moler una perla", () => di(P.hacerTinta())) : b("Inscribir", () => di(P.empezarRuna(miembroId, inst, runa, nivel)), no.length));
     }
-    cuerpo.append(nodo("h3", "Runas"), nodo("p", `Experimental. Filo, Ímpetu y Paso Ligero cuentan en combate; se encienden también desde allí. Las demás se graban, se pagan y se recargan, pero aún no tienen efecto.${P.tintaTaller() ? ` Tinta: ${P.tintaTaller()} usos.` : ""}${P.pdDe(m) ? ` ${m.base.nombre} lleva ${P.pdDe(m)} PD en perlas.` : ""}`), lista);
+    cuerpo.append(nodo("h3", "Runas"), nodo("p", `Experimental. Filo, Ímpetu, Paso Ligero y Aguante cuentan en combate; se encienden también desde allí. Alerta, Impulso y Aguante, en las tiradas que hagas antes de que pase el tiempo. Resistencia, Luz y Silencio aún no tienen efecto.${P.tintaTaller() ? ` Tinta: ${P.tintaTaller()} usos.` : ""}${P.pdDe(m) ? ` ${m.base.nombre} lleva ${P.pdDe(m)} PD en perlas.` : ""}`), lista);
   }
   pinta();
 }

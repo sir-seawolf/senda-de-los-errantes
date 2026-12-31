@@ -675,6 +675,7 @@ export async function montarCombate(container, escenaId) {
       { id: `runa|${r.inst}|${r.id}|${r.nivel}`, etiqueta: `Encender ${r.nombre} (${r.conPd.pd} PD)`, visible: menorDisponible && pd >= r.conPd.pd }
     ]);
   }
+  const runasPuestas = miembro => efectoEnCombate(miembro.baseId, "puesto", combateState.runas, combateState.round);
   const runasAhora = (miembro, esCC) => efectoEnCombate(miembro.baseId, esCC ? "cc" : "distancia", combateState.runas, combateState.round);
 
   // Turno de un compañero de grupo (no el jugador): menú reducido, más
@@ -916,7 +917,7 @@ export async function montarCombate(container, escenaId) {
     combateState.activation = nuevaActivation;
     combateState.resolviendo = true;
     mostrarTirada({
-      actorId: miembro.baseId,
+      actorId: miembro.baseId, runas: runasPuestas(miembro),
       etiquetaHabilidad: `División defensiva (${ataque} ataque / ${defensa} defensa)`,
       skillId: "Arma CC Corta",
       habilidadBase: defensa,
@@ -938,7 +939,7 @@ export async function montarCombate(container, escenaId) {
     combateState.activation = nuevaActivation;
     combateState.resolviendo = true;
     mostrarTirada({
-      actorId: miembro.baseId,
+      actorId: miembro.baseId, runas: runasPuestas(miembro),
       etiquetaHabilidad: "Esquiva total (cuerpo a cuerpo)",
       skillId: "Esquivar",
       habilidadBase: miembro.habilidades["Esquivar"] ?? 30,
@@ -954,12 +955,12 @@ export async function montarCombate(container, escenaId) {
   }
 
   function declararMovimientoEvasivo(miembro) {
-    const base = miembro.base, ligero = efectoEnCombate(miembro.baseId, "puesto", combateState.runas, combateState.round).evasivo;
+    const base = miembro.base, ligero = runasPuestas(miembro).evasivo;
     const { activation: nuevaActivation } = applyResourceCost(combateState.activation, { type: "EVASIVE_MOVEMENT" });
     combateState.activation = nuevaActivation;
     combateState.resolviendo = true;
     mostrarTirada({
-      actorId: miembro.baseId,
+      actorId: miembro.baseId, runas: runasPuestas(miembro),
       etiquetaHabilidad: ligero ? `Movimiento evasivo (Paso Ligero +${ligero})` : "Movimiento evasivo",
       skillId: "Esquivar",
       habilidadBase: miembro.habilidades["Esquivar"] ?? 30,
@@ -1073,7 +1074,7 @@ export async function montarCombate(container, escenaId) {
 
     combateState.resolviendo = true;
     mostrarTirada({
-      actorId: miembro.baseId,
+      actorId: miembro.baseId, runas: runasPuestas(miembro),
       etiquetaHabilidad: etiqueta,
       skillId,
       habilidadBase,
@@ -1173,12 +1174,12 @@ export async function montarCombate(container, escenaId) {
   function intentarHuir(miembro) {
     combateState.resolviendo = true;
     mostrarTirada({
-      actorId: miembro.baseId,
+      actorId: miembro.baseId, runas: runasPuestas(miembro),
       etiquetaHabilidad: "Movimiento evasivo para huir",
       skillId: "Esquivar",
       habilidadBase: miembro.habilidades["Esquivar"] ?? 30,
-      dificultad: -10,
-      dificultadTexto: "Difícil",
+      dificultad: -10 + runasPuestas(miembro).evasivo,
+      dificultadTexto: runasPuestas(miembro).evasivo ? "Difícil, con Paso Ligero" : "Difícil",
       escenaId,
       onResuelto: (resultado) => {
         if (resultado.exito) {

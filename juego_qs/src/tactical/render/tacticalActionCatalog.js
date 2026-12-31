@@ -21,9 +21,9 @@
 import R, { EQUIPO, TALLER } from "../../rules/reglasComun.js";
 export const ALCANCE_REGISTRO = R.REGISTRO.alcance + 0.6;
 import {
-  penalizadorOscuridad, movementRemaining, cambiarArma as accionCambiarArmaLegal, validateIntent, modificadorCadencia
+  penalizadorOscuridad, penalizadorPorNivel, nivelHeridaDe, movementRemaining, cambiarArma as accionCambiarArmaLegal, validateIntent, modificadorCadencia
 } from "../bridge/qsRulesBridge.js";
-import { toQsActor, toQsAttackIntent, armaActivaDe, municionArmaActivaDe } from "../bridge/qsDataAdapter.js";
+import { efectoRunasActor, toQsActor, toQsAttackIntent, armaActivaDe, municionArmaActivaDe } from "../bridge/qsDataAdapter.js";
 import { calcularVistaPreviaDisparo } from "./tacticalAimPreview.js";
 
 export const FAMILIA = Object.freeze({
@@ -34,7 +34,7 @@ export const FAMILIA = Object.freeze({
 });
 
 function evaluarObjetivoAtaque(atacanteConfig, objetivoConfig, activation, adapter, actorId, targetId, cc, bonusRafaga, asalto, iluminacion) {
-  const dificultad = penalizadorOscuridad({ iluminacion, conEquipo: !cc && armaActivaDe(atacanteConfig)?.nocturno });
+  const dificultad = penalizadorOscuridad({ iluminacion, conEquipo: !cc && armaActivaDe(atacanteConfig)?.nocturno }) + penalizadorPorNivel(nivelHeridaDe(atacanteConfig), efectoRunasActor(atacanteConfig, "puesto", asalto).aguante);
   const qsActor = toQsActor(atacanteConfig);
   const spatialContext = cc ? null : adapter.getCover(actorId, targetId);
   const intentBase = toQsAttackIntent(atacanteConfig, objetivoConfig, { cc });
