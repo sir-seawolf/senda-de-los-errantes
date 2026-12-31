@@ -209,6 +209,7 @@ export function iniciarPartida(candidatos, playerBaseId, { modalidad = "aventura
   state.flags = {};
   delete state.reloj;
   delete state.pnj;
+  delete state.taller;
   state.objetosDescubiertos = [];
   state.pistasDescubiertas = [];
   state.decisiones = [];
@@ -315,7 +316,9 @@ export function actualizarRecursosEquipo(miembroId, instanciaId, recursos) {
   const miembro = obtenerMiembro(miembroId);
   if (!miembro || !instanciaId || !miembro.inventarioInstancias?.includes(instanciaId) || !recursos || typeof recursos !== "object") return false;
   asegurarEquipoEstado(miembro);
-  miembro.recursosEquipo[instanciaId] = structuredClone(recursos);
+  // Las mejoras del arma son suyas: quien solo actualiza la munición no las borra.
+  const { mods, origen, piezas, runas } = miembro.recursosEquipo[instanciaId] ?? {};
+  miembro.recursosEquipo[instanciaId] = { ...(mods ? { mods } : {}), ...(origen ? { origen } : {}), ...(piezas ? { piezas } : {}), ...(runas ? { runas } : {}), ...structuredClone(recursos) };
   const referencia = miembro.inventarioRefs[miembro.inventarioInstancias.indexOf(instanciaId)];
   const mismaDefinicionBase = referencia?.split(":")[1] === miembro.base?.arma?.equipoId?.split(":")[1];
   if (mismaDefinicionBase && recursos.municion) {
@@ -443,6 +446,9 @@ export function recogerBotin(miembroId, pieza, origen = null) {
   miembro.inventarioRefs.push(pieza.ref ?? null);
   miembro.inventarioInstancias.push(instanciaId);
   if (pieza.municion || volPropio !== undefined) miembro.recursosEquipo[instanciaId] = { ...(pieza.municion ? { municion: { reserva: pieza.municion.balas, cargador: 0 }, para: pieza.municion.arma, cargas: pieza.municion.cargas } : {}), ...(volPropio !== undefined ? { vol: volPropio } : {}) };
+  // De quién era la armadura, sus piezas cambiadas, las mejoras y las runas viajan con el objeto.
+  const suyo = { ...(pieza.recursos?.origen ? { origen: pieza.recursos.origen } : pieza.dotacion ? { origen: { ...pieza.dotacion, procedencia: origen ? `registro de ${origen}` : null } } : {}), ...(pieza.recursos?.piezas ? { piezas: pieza.recursos.piezas } : {}), ...(pieza.recursos?.mods?.length ? { mods: pieza.recursos.mods } : {}), ...(pieza.recursos?.runas?.length ? { runas: pieza.recursos.runas } : {}) };
+  if (Object.keys(suyo).length) miembro.recursosEquipo[instanciaId] = { ...miembro.recursosEquipo[instanciaId], ...structuredClone(suyo) };
   registrarAcontecimiento("equipo", { actorId: miembro.baseId, accion: "adquiere", item: pieza.nombre, origen: origen ? `registro de ${origen}` : "registro" });
   notificarFicha(); guardar();
   return { ok: true, estado: cabe.estado, motivos: [], carga: cabe.carga };
@@ -809,6 +815,7 @@ export function recargarArma(miembroId) {
   const transferido = Math.min(hueco, m.municion.reserva);
   m.municion.cargador += transferido;
   m.municion.reserva -= transferido;
+  if (transferido) delete m.municion.pen; // la reserva es munición normal
   notificarFicha();
   guardar();
   return transferido;
@@ -1008,6 +1015,7 @@ export function cargar() {
     delete state.fichasApartadas;
     delete state.reloj;
     delete state.pnj;
+    delete state.taller;
     delete state.tiradaPendiente;
     Object.assign(state, datos);
     state.progresoEscenas ||= {};

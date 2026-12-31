@@ -148,7 +148,7 @@ export function vestirPiezas(THREE, escenaCuerpo, escenaArmadura) {
   let cuerpo = null; escenaCuerpo.traverse(o => { if (!cuerpo && o.isSkinnedMesh && o.name === 'cuerpo') cuerpo = o; });
   if (!cuerpo) throw new Error('el cuerpo no tiene malla «cuerpo»');
   const porNombre = new Map(cuerpo.skeleton.bones.map(b => [b.name, b]));
-  const raiz = cuerpo.parent, grupos = new Map(), materiales = new Map();
+  const raiz = cuerpo.parent, grupos = new Map(), materiales = new Map(), propios = new Map();
   escenaArmadura.traverse(o => {
     if (!o.isSkinnedMesh) return;
     const nombreGrupo = o.parent?.name; if (!nombreGrupo) return;
@@ -164,6 +164,15 @@ export function vestirPiezas(THREE, escenaCuerpo, escenaArmadura) {
     ver(nombres) { const s = new Set(nombres); grupos.forEach((g, n) => { g.visible = s.has(n); }); },
     /** paleta: { blindaje: '#rrggbb', mecanica, correaje, visor } por nombre de material; lo que falte no cambia. */
     // Los #rrggbb son sRGB y three r128 trabaja en lineal (outputEncoding sRGB): sin convertir, los oscuros salían grises.
-    tintar(paleta = {}) { materiales.forEach((mat, n) => { if (paleta[n]) mat.color.set(paleta[n]).convertSRGBToLinear(); if (n === 'visor' && paleta.visor) mat.emissive.set(paleta.visor).convertSRGBToLinear(); }); },
+    // porGrupo: { nombre de pieza: paleta }: esas piezas estrenan material propio; las demás siguen compartiéndolo.
+    tintar(paleta = {}, porGrupo = {}) {
+      const tenir = (mat, n, p) => { if (p[n]) mat.color.set(p[n]).convertSRGBToLinear(); if (n === 'visor' && p.visor) mat.emissive.set(p.visor).convertSRGBToLinear(); };
+      materiales.forEach((mat, n) => tenir(mat, n, paleta));
+      grupos.forEach((g, grupo) => g.children.forEach(m => {
+        const n = m.material.name, p = porGrupo[grupo]; if (!p) { m.material = materiales.get(n); return; }
+        const clave = grupo + '|' + n; if (!propios.has(clave)) propios.set(clave, materiales.get(n).clone());
+        m.material = propios.get(clave); tenir(m.material, n, { ...paleta, ...p });
+      }));
+    },
   };
 }

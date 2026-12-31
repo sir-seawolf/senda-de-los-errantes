@@ -334,6 +334,16 @@ export async function iniciar(vista) {
     const r=reloj(state);
     mensaje([...(yo.memoria||[]).flatMap(m=>m.pistas),"Inventario · "+yo.inventario.join(", "),r.minutos+" min de ficción · "+r.pulsos+" pulsos de acción"].join("\n"),yo.base.nombre);
   };
+  // Equipo del grupo durante la exploración: el inventario del QS, y desde él el taller (experimental).
+  const beq=document.createElement("button"); beq.type="button"; beq.id="beq"; beq.textContent="Equipo"; el("bpj").after(beq);
+  beq.onclick=()=>{
+    if(!activo || ocupado() || transicion || vista.leyendo()) return;
+    transicion=true; vista.bloquear(true); beq.blur();
+    conEstilos(async()=>{
+      const {mostrarGestorInventario}=await import("./ui/inventoryManager.js");
+      await new Promise(fin=>mostrarGestorInventario(state.playerCharacterId,{onCerrar:fin}));
+    }).catch(e=>mensaje("No se puede abrir el equipo: "+e.message)).finally(()=>{ transicion=false; if(activo) acciones(vista.cerca()); });
+  };
   el("breset").textContent="Selector";
   el("breset").onclick=()=>location.reload();
   titulo("Experimental · PREDATOR I");

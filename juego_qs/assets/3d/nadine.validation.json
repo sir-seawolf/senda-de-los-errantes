@@ -1,9 +1,9 @@
 {
   "file": "D:\\SendaErrantesDev\\JUEGO_QS\\assets\\3d\\nadine.glb",
-  "bytes": 680860,
-  "triangles": 9296,
-  "height": 1.7238,
-  "skinnedMeshes": 24,
+  "bytes": 749208,
+  "triangles": 9860,
+  "height": 1.7955,
+  "skinnedMeshes": 34,
   "animations": [
     "idle",
     "walk",
@@ -35,18 +35,14 @@
     ],
     "equipo": [
       "equipo"
-    ],
-    "arma": [
-      "armature",
-      "arma"
     ]
   },
   "groundContact": {
-    "idle": "2.4 mm",
-    "walk": "13.8 mm",
-    "Walk_Loop (biblioteca adaptada)": "13.8 mm"
+    "idle": "2.7 mm",
+    "walk": "13.2 mm",
+    "Walk_Loop (biblioteca adaptada)": "13.2 mm"
   },
-  "rigScale": 0.9183,
+  "rigScale": 1.03808,
   "biblioteca": {
     "paquetes": 8,
     "clips": 84,

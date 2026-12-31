@@ -22,18 +22,18 @@
       "muestras": 48,
       "comprobados": 912,
       "fuera": 0,
-      "holguraMinMm": 40.7,
+      "holguraMinMm": 40.2,
       "enS": 0,
-      "donde": "thigh_l, 109° desde atrás, 3 cm bajo la cadera"
+      "donde": "thigh_l, 95° desde atrás, 2 cm bajo la cadera"
     },
     {
       "clip": "Idle_Talking_Loop",
       "muestras": 48,
       "comprobados": 10565,
       "fuera": 0,
-      "holguraMinMm": 30.4,
-      "enS": 0.61,
-      "donde": "thigh_r, -93° desde atrás, 6 cm bajo la cadera"
+      "holguraMinMm": 28.4,
+      "enS": 0.55,
+      "donde": "thigh_r, -86° desde atrás, 3 cm bajo la cadera"
     }
   ]
 }

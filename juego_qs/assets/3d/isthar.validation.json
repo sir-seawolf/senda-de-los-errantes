@@ -1,9 +1,9 @@
 {
   "file": "D:\\SendaErrantesDev\\JUEGO_QS\\assets\\3d\\isthar.glb",
-  "bytes": 701200,
-  "triangles": 9400,
-  "height": 1.67,
-  "skinnedMeshes": 22,
+  "bytes": 739756,
+  "triangles": 9594,
+  "height": 1.6958,
+  "skinnedMeshes": 24,
   "animations": [
     "idle",
     "walk",
@@ -36,11 +36,11 @@
     ]
   },
   "groundContact": {
-    "idle": "2.5 mm",
-    "walk": "13.4 mm",
-    "Walk_Loop (biblioteca adaptada)": "13.4 mm"
+    "idle": "2.6 mm",
+    "walk": "12.5 mm",
+    "Walk_Loop (biblioteca adaptada)": "12.5 mm"
   },
-  "rigScale": 0.95253,
+  "rigScale": 0.98048,
   "biblioteca": {
     "paquetes": 8,
     "clips": 84,

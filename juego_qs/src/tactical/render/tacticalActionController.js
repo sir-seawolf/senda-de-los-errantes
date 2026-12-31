@@ -24,6 +24,7 @@ import {
 import { toQsActor, toQsAttackIntent, armaActivaDe, municionArmaActivaDe } from "../bridge/qsDataAdapter.js";
 import { puntoAlcanzable } from "../spatial/terrainZones.js";
 import { evaluarProgreso } from "../../rules/progression.js";
+import { TALLER } from "../../rules/reglasComun.js";
 import { ALCANCE_REGISTRO } from "./tacticalActionCatalog.js";
 import { actualizarCargaActor } from "../bridge/playerCharacterAdapter.js";
 
@@ -143,7 +144,9 @@ export function crearControladorAcciones({ session, adapter, rng = Math.random, 
       intentBase.apuntando = true;
       intentBase.tiroCertero = tiroCertero;
       intentBase.localizacionElegida = localizacionElegida;
-      intentBase.tieneSistemaPunteria = armaActivaDe(atacanteConfig).sistemaPunteria === true;
+      const metros = adapter.getDistance?.(actorId, targetId);
+      intentBase.tieneSistemaPunteria = TALLER.puedeApuntar(armaActivaDe(atacanteConfig), metros);
+      intentBase.exitosPunteria = TALLER.exitosAlApuntar(armaActivaDe(atacanteConfig), metros);
       intentBase.distanciaMediaActor = atacanteConfig.habilidadDisparoId === "Distancia Media" ? atacanteConfig.habilidadDisparo : 0;
     }
     const armaRuntime = estadoArmaDe(atacanteConfig, cc);
@@ -415,6 +418,7 @@ export function crearControladorAcciones({ session, adapter, rng = Math.random, 
       const transferido = Math.min(hueco, municion.reserva);
       municion.cargador += transferido;
       municion.reserva -= transferido;
+      if (transferido) delete municion.pen; // la reserva es munición normal
       actor.recargaProgreso = null;
       resultado = { completo: true };
       log(`${actorId}: recarga completa (${progreso.progress}/${progreso.required} acciones) -- cargador=${municion.cargador}, reserva=${municion.reserva}.`);

@@ -18,7 +18,7 @@
 // "Defensivas" (esquiva/protección). `terminar` queda fuera de las
 // tres familias a propósito (§5: "acción contextual" como acceso
 // rápido, no forma parte del selector de familias).
-import R, { EQUIPO } from "../../rules/reglasComun.js";
+import R, { EQUIPO, TALLER } from "../../rules/reglasComun.js";
 export const ALCANCE_REGISTRO = R.REGISTRO.alcance + 0.6;
 import {
   movementRemaining, cambiarArma as accionCambiarArmaLegal, validateIntent, modificadorCadencia
@@ -98,7 +98,7 @@ export function construirCatalogoAcciones({ session, adapter, actorId = session.
     ? { legal: false, reasons: ["NO_RANGED_WEAPON"], objetivosValidos: [], objetivos: [] }
     : evaluarAtaque(session, adapter, actorId, actor, activation, objetivosVivos, false, bonusRafaga);
   const permiteRafaga = ["rafaga", "fuegoSostenido"].includes(armaActiva.cadenciaMax);
-  const razonesApuntar = armaActiva.sistemaPunteria !== true ? ["NO_SIGHT_SYSTEM"]
+  const razonesApuntar = !TALLER.puedeApuntar(armaActiva) && !objetivosVivos.some(o => TALLER.puedeApuntar(armaActiva, adapter.getDistance(actorId, o.id))) ? ["NO_SIGHT_SYSTEM"]
     : activation.movementSpent > 0 ? ["AIM_REQUIRES_NO_PRIOR_MOVEMENT"]
       : !activation.mainActionAvailable ? ["MAIN_ACTION_SPENT"] : [];
   const razonesTiroCertero = actor.habilidadDisparoId !== "Distancia Media" || actor.habilidadDisparo < 75

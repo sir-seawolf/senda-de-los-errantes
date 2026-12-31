@@ -148,7 +148,7 @@
     }
     [ficha.armaSecundaria, ficha.armaCCEquipo, ficha.armaCC].forEach(function (a) { var p = piezaDeArma(a); if (p && !piezas.some(function (q) { return q.nombre === p.nombre; })) { p.visibilidad = 'a_la_vista'; piezas.push(p); } });
     var b = ficha.armadura && ficha.armadura.nombre ? (ficha.armadura.equipoId ? objeto(ficha.armadura.equipoId) : armaduraDeBlindaje(ficha.armadura.blindaje || 0, ficha.armadura.zonas)) : (ficha.blindaje > 0 ? armaduraDeBlindaje(ficha.blindaje, ficha.blindajeZonas) : null);
-    if (b && !b.desconocido) piezas.push({ ref: b.id, nombre: b.nombre, tipo: 'armadura', vol: b.vol, recursos: null, visibilidad: 'evidente', lento: true });
+    if (b && !b.desconocido) piezas.push({ ref: b.id, nombre: b.nombre, tipo: 'armadura', vol: b.vol, recursos: null, visibilidad: 'evidente', lento: true, dotacion: ficha.corporacion ? { corporacion: ficha.corporacion, revelarConFlag: ficha.revelarConFlag || null } : undefined });
     (ficha.botin || []).forEach(function (x) { var ref = CATALOGO[x] ? x : refPorNombre(x), d = ref ? objeto(ref) : null; piezas.push({ ref: ref, nombre: d ? d.nombre : String(x), tipo: d ? d.tipo : 'objeto', vol: d ? d.vol : null, desconocido: !d, visibilidad: 'a_la_vista' }); });
     // `oculto`: [{ id o nombre, dificultad, nombre? }] — lo que lleva escondido (forro, bota, compartimento): con calma y tirada.
     (ficha.oculto || []).forEach(function (x) { var o = typeof x === 'string' ? { id: x } : x, ref = CATALOGO[o.id] ? o.id : refPorNombre(o.id || o.nombre), d = ref ? objeto(ref) : null;

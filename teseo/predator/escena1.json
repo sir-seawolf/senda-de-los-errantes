@@ -17,10 +17,10 @@
           "fallo": { "flags": ["cuerpo_examinado"],
             "texto": "La sangre y la confusión no dejan ver mucho más: hay una herida en la cabeza y otra en el pecho, nada más claro. Aun así, se ve que aprieta algo pequeño en el puño." } },
         { "id": "mirar_otra", "texto": "Mirarlo otra vez", "si": { "todos": ["cuerpo_examinado"] },
-          "siempre": { "texto": "Ya lo has examinado. Un disparo limpio, colocado. Le han ejecutado." } },
+          "siempre": { "texto": "El hombre sigue inmóvil. Ves heridas en la cabeza y en el pecho." } },
         { "id": "coger", "texto": "Registrarle", "si": { "todos": ["cuerpo_examinado"], "no": ["chip_cogido"] },
-          "siempre": { "flags": ["chip_cogido"], "objetos": ["Chip (logo CHAFRY CORP)", "Cartera con documentación de Arthur Dicking", "Tarjeta con 940 PC", "Tarjeta-llave electrónica"],
-            "texto": "Le abres la mano con cuidado. Un chip pequeño, con el logo de CHAFRY CORP grabado. Junto al cuerpo: una cartera a nombre de Arthur Dicking, una tarjeta con 940 PC y una tarjeta-llave electrónica." } },
+          "siempre": { "flags": ["chip_cogido"], "objetos": ["Chip (logo CHAFRY CORP)", "Cartera con documentación de Arthur Dicking", "Tarjeta con 860 PC", "Tarjeta-llave electrónica"],
+            "texto": "Le abres la mano con cuidado. Un chip pequeño, con el logo de CHAFRY CORP grabado. Junto al cuerpo: una cartera a nombre de Arthur Dicking, una tarjeta con 860 PC y una tarjeta-llave electrónica." } },
         { "id": "coger_antes", "texto": "Registrarle", "si": { "no": ["cuerpo_examinado"] },
           "siempre": { "texto": "Prefieres mirar antes de tocar nada: podría haber algo que se te escape." } },
         { "id": "hablar", "texto": "Hablarle", "siempre": { "texto": "No responde. Está muerto." } }

@@ -277,8 +277,10 @@ export function fiscalizarPartida(guardado, catalogo, opciones = {}) {
     if (base.arma?.magazineSize !== undefined && m.municion) {
       const inicial = base.arma.magazineSize + (base.arma.ammoReserve ?? 0);
       const consumida = registro.filter(a => a.tipo === "municion" && a.actorId === base.id).reduce((t, a) => t + a.consumo, 0);
-      const total = (m.municion.cargador ?? 0) + (m.municion.reserva ?? 0);
-      if (total !== inicial - consumida) h(base.id, "Munición", `${total} balas; catálogo ${inicial} − ${consumida} consumidas acreditadas = ${inicial - consumida}`);
+      // Cargadores fabricados en el taller y puestos en el arma (src/data/tallerPartida.js).
+      const hecha = registro.filter(a => a.tipo === "municion_taller" && a.actorId === base.id && a.balas > 0 && a.proyecto).reduce((t, a) => t + a.balas, 0);
+      const total = (m.municion.cargador ?? 0) + (m.municion.reserva ?? 0), debe = inicial - consumida + hecha;
+      if (total !== debe) h(base.id, "Munición", `${total} balas; catálogo ${inicial} − ${consumida} consumidas acreditadas${hecha ? ` + ${hecha} del taller` : ""} = ${debe}`);
     }
     if (!ESTADOS.has(m.estadoDisponibilidad)) h(base.id, "Estado", `Estado desconocido: ${m.estadoDisponibilidad}`);
   }
