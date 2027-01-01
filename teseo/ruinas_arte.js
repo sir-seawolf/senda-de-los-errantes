@@ -4,8 +4,8 @@
    Procedural con nobles.js (sin licencias). Lee los muros que ya ha levantado ruin(): no mueve nada; lo nuevo que estorba el paso se apunta en obst.
      const R=SENDA_RUINAS({THREE,scene,grp,obst,M,plaza})  → {desgaste(material), tick(cam)} */
 /* tienda de campaña militar de 5 × 5 m: lona con comba entre postes, faldones, entrada abierta con las hojas recogidas, vientos, piquetas y un catre.
-   La boca mira a +Z. Dos dibujos, compartidos: SENDA_TIENDA(THREE) → grupo */
-window.SENDA_TIENDA=(()=>{ let CA=null; return function(T){ if(!CA){
+   La boca mira a +Z. Dos dibujos, compartidos: SENDA_TOLDO(THREE) → grupo */
+window.SENDA_TOLDO=(()=>{ let CA=null; return function(T){ if(!CA){
   const tela=()=>({P:[],N:[],U:[],C:[],I:[]}), sup=(q,nu,nv,f,k)=>{ const b=q.P.length/3; for(let j=0;j<=nv;j++) for(let i=0;i<=nu;i++){ const r=f(i/nu,j/nv); q.P.push(r[0],r[1],r[2]); q.U.push(r[3],r[4]); q.C.push(k,k,k); } for(let j=0;j<nv;j++) for(let i=0;i<nu;i++){ const a=b+j*(nu+1)+i; q.I.push(a,a+1,a+nu+2,a,a+nu+2,a+nu+1); } };
   const geo=q=>{ const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(q.P,3)); g.setAttribute('uv',new T.Float32BufferAttribute(q.U,2)); g.setAttribute('color',new T.Float32BufferAttribute(q.C,3)); g.setIndex(q.I); g.computeVertexNormals(); return g; };
   const L=tela(), AL=0.85, CU=2.6, X=2.3, comba=v=>Math.sin((v*2%1)*Math.PI)*0.09;

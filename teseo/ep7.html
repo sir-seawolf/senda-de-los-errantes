@@ -756,6 +756,8 @@ function sensorLights(dt){ const r=curRoom(), L=lightsL[lvl]; if(!L) return;
     if(u.on){ const e=t0-u.st; u.k=e<0.45?((Math.sin(e*90)>0.2||e>0.38)?Math.min(1,0.4+e*1.5):0.05):Math.min(1,u.k+dt*3); } else u.k=Math.max(0.08,u.k-dt*0.7);
     p.intensity=u.i0*u.k; plafon(p,Math.round(u.k*20)/20); }); }
 const nearBoard=()=>lvl===0&&Math.hypot(px-BOARD[0],pz-BOARD[1])<2.6;
+/* la mesa del taller de ciber: implantes menores (tiendas.json, portador.js) */
+const nearCiber=()=>{ const r=RR('cib'); return !!window.SENDA_TIENDA&&lvl===r.l&&px>r.x0+.3&&px<r.x1-.3&&pz>32.6&&pz<34.8; };
 const nearBecky=()=>lvl===0&&BK&&Math.hypot(px-50.6,pz-20.3)<4.6&&!nearBoard();
 function transform(){ if(BK&&BK.p==null){ BK.p=0; sfx('transform'); sendaEv('personaje','becky',{estado:BK.mode?'moto':'mecha'}); } }
 // ===== viaje rápido (salto con estelas) =====
@@ -776,9 +778,9 @@ function ui(){ let [n,nm,note,id]=whereAmI(); if(lvl===2&&pz<ZR&&Math.hypot(px-4
   if(nearBecky()) note=BK.mode?'Becky en modo mecha · unos 3,5 m · Kais la pilota montada, tras el pico blindado · no confundir con la Mecha de Juanda, que está en el Teseo':'Becky: moto aerosustentada en triciclo: tres propulsores donde irían las ruedas · piloto, dos plazas detrás, maletero con soporte vital y hueco propio para Robogato · se transforma en un mecha humanoide · la pilota Kais';
   const key=n+nm+lvl+note; if(key!==lastRoom){ if(nm&&nm!==ep7Zona){ ep7Zona=nm; sendaEv('zona',nm,{nivel:lvl}); } lastRoom=key; rn.innerHTML=''; const i=document.createElement('i'); i.textContent=n||'·'; rn.append(i,document.createTextNode(nm)); ra.textContent=LVLN[lvl]+' · '+note; drawMap();
     document.querySelectorAll('[data-lv]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.lv===lvl))); liftUI.querySelectorAll('[data-go]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.go===lvl))); document.getElementById('liftT').textContent='Ascensor · ahora en el '+LVLN[lvl].split(' · ')[0].toLowerCase(); }
-  const nb=nearBoard(), nk=nearBecky(); cab.style.display=(nk||SEAT)&&!EXT?'block':'none'; cGo.style.display=SEAT&&!EXT&&BK&&BK.p==null?'block':'none'; if(SEAT&&BK) cGo.textContent=BK.mode?'🚀 Salir al espacio en modo mecha':'🚀 Despegar: el ataque de la fragata'; cab.textContent=SEAT?'Bajar de Becky':'Subir a la cabina de Becky'; const nd=!nb&&!nk&&!SEAT?nearDoor():null; lad.style.display=(nb||nk||nd)&&!EXT?'block':'none'; if(nd) lad.textContent=nd.want?'🚪 Cerrar puerta':'🚪 Abrir puerta'; if(nb) lad.textContent='Subir al Teseo'; else if(nk) lad.textContent=BK.mode?'Plegar en vehículo':'Transformar en mecha';
+  const nb=nearBoard(), nk=nearBecky(); cab.style.display=(nk||SEAT)&&!EXT?'block':'none'; cGo.style.display=SEAT&&!EXT&&BK&&BK.p==null?'block':'none'; if(SEAT&&BK) cGo.textContent=BK.mode?'🚀 Salir al espacio en modo mecha':'🚀 Despegar: el ataque de la fragata'; cab.textContent=SEAT?'Bajar de Becky':'Subir a la cabina de Becky'; const nd=!nb&&!nk&&!SEAT?nearDoor():null; const nc=!nb&&!nk&&!SEAT&&nearCiber(); lad.style.display=(nb||nk||nd||nc)&&!EXT?'block':'none'; if(nd) lad.textContent=nd.want?'🚪 Cerrar puerta':'🚪 Abrir puerta'; if(nb) lad.textContent='Subir al Teseo'; else if(nk) lad.textContent=BK.mode?'Plegar en vehículo':'Transformar en mecha'; else if(nc) lad.textContent='🦾 Ver los implantes';
   liftUI.style.display=(!EXT&&id&&id.startsWith('as'))?'flex':'none'; }
-lad.addEventListener('click',()=>{ if(nearBoard()) goTeseo(); else if(nearBecky()) transform(); else useDoor(); });
+lad.addEventListener('click',()=>{ if(nearBoard()) goTeseo(); else if(nearBecky()) transform(); else if(nearCiber()) SENDA_TIENDA.abrir('ciber_ep7'); else useDoor(); });
 // ir dentro de Becky: la cámara se sienta en el puesto del piloto (el mismo asiento en moto y en mecha) y puedes mirar alrededor; si la transformas estando dentro, subes con ella
 function seatBK(on){ SEAT=on; sfx('hatch'); if(BK) BK.b.piloto.visible=!on; if(on){ yaw=Math.PI/2-0.35; pitch=-0.08; } }
 cab.addEventListener('click',()=>{ if(SEAT) seatBK(false); else if(nearBecky()) seatBK(true); });
@@ -881,7 +883,7 @@ function drawBP(){ const W=bp.clientWidth, H=bp.clientHeight, dpr=Math.min(devic
 bbp.addEventListener('click',()=>{ bp.style.display='block'; bp.scrollTop=0; bbp.setAttribute('aria-pressed','true'); drawBP(); document.getElementById('bpx').focus(); });
 document.getElementById('bpx').addEventListener('click',()=>{ bp.style.display='none'; bbp.setAttribute('aria-pressed','false'); });
 // ===== controles =====
-const keys={}; addEventListener('keydown',e=>{ keys[e.code]=true; if(e.code==='KeyE'){ if(nearBoard()) goTeseo(); else if(nearBecky()) transform(); else useDoor(); } if(e.code==='KeyC'){ if(SEAT) seatBK(false); else if(nearBecky()) seatBK(true); } if(e.code==='Escape'&&bp.style.display==='block') document.getElementById('bpx').click(); }); addEventListener('keyup',e=>keys[e.code]=false);
+const keys={}; addEventListener('keydown',e=>{ keys[e.code]=true; if(e.code==='KeyE'){ if(nearBoard()) goTeseo(); else if(nearBecky()) transform(); else if(nearCiber()) SENDA_TIENDA.abrir('ciber_ep7'); else useDoor(); } if(e.code==='KeyC'){ if(SEAT) seatBK(false); else if(nearBecky()) seatBK(true); } if(e.code==='Escape'&&bp.style.display==='block') document.getElementById('bpx').click(); }); addEventListener('keyup',e=>keys[e.code]=false);
 const ptrs=new Map(); let pinch=0; cv.addEventListener('pointerdown',e=>{ ptrs.set(e.pointerId,[e.clientX,e.clientY]); }); cv.addEventListener('pointerup',e=>{ ptrs.delete(e.pointerId); pinch=0; }); cv.addEventListener('pointercancel',e=>{ ptrs.delete(e.pointerId); pinch=0; });
 let drag=null; cv.addEventListener('pointerdown',e=>{ drag={x:e.clientX,y:e.clientY,id:e.pointerId}; cv.setPointerCapture(e.pointerId); cv.style.cursor='grabbing'; });
 cv.addEventListener('pointermove',e=>{ if(ptrs.has(e.pointerId)) ptrs.set(e.pointerId,[e.clientX,e.clientY]); if(EXT&&ptrs.size===2){ const [a,b]=[...ptrs.values()], dd=Math.hypot(a[0]-b[0],a[1]-b[1]); if(pinch) er=Math.max(110,Math.min(1100,er*pinch/dd)); pinch=dd; return; } if(!drag||drag.id!==e.pointerId) return; if(EXT){ eth-=(e.clientX-drag.x)*0.006; eph=Math.max(-1.2,Math.min(1.3,eph+(e.clientY-drag.y)*0.004)); drag.x=e.clientX; drag.y=e.clientY; return; } yaw-=(e.clientX-drag.x)*0.005; pitch=Math.max(-1.2,Math.min(1.2,pitch-(e.clientY-drag.y)*0.004)); drag.x=e.clientX; drag.y=e.clientY; });
@@ -1110,6 +1112,7 @@ window.SENDA={sectores:()=>{ const enSala=(l,x,z)=>(ROOMS.find(r=>r[3]===l&&x>r[
 <script src="props.js"></script><script>if(window.SENDA_PROPS) SENDA_PROPS.compacto=true;</script>
 <script src="perf.js"></script>
 <script src="particulas.js"></script>
+<script src="reglas/personal.js"></script><script src="tienda.js"></script><script src="portador.js"></script>
 <script src="movil.js"></script>
 <script src="multi.js"></script>
 <script src="vineta.js"></script>

@@ -57,12 +57,17 @@
       caer(c){ const G=c.obj&&porObj.get(c.obj); if(G) caer(G); },
       herido(c,r,golpe){ if(!c.jugador) return AN.reaccion(c,r,golpe); { const a=document.getElementById('alarm'); if(a){ a.style.opacity='0.9'; setTimeout(()=>a.style.opacity='0',400); } window.SFX&&SFX('impact'); } } };
     let i=0;
-    const cmb=[{ficha:D.hac,bando:'pj',jugador:true,canon:true,arma:'uzi'}].concat(enem.map(G=>({id:'f'+(++i),nombre:'Federal '+i,corto:'F'+i,ficha:D.fed,perfil:Object.assign({},D.pf),bando:'enemigo',obj:G.g})));
+    /* lo que llevas en la mochila y en el cuerpo: fármacos, medikits comprados y, si hay adicción sin dosis, su penalizador (portador.js) */
+    const PO=window.SENDA_PORTADOR, TI=window.SENDA_TIENDA, saco=TI&&TI.mochila?TI.mochila():{}, yoF=Object.assign({},D.hac,{objetos:Object.assign({},D.hac.objetos)}), FA=window.SENDA_PERSONAL?Object.keys(SENDA_PERSONAL.CANON.FARMACOS):[];
+    FA.concat('medikit').forEach(k=>{ if(saco[k]>0) yoF.objetos[k]=(yoF.objetos[k]||0)+saco[k]; }); if(PO) yoF.sindrome=PO.sindrome();
+    E.usa=(c,k)=>{ if(!c.jugador) return; if(D.hac.objetos[k]>0){ D.hac.objetos[k]--; return; } TI.gastar(k); if(PO) PO.dosis(k); };
+    const cmb=[{ficha:yoF,bando:'pj',jugador:true,canon:true,arma:'uzi'}].concat(enem.map(G=>({id:'f'+(++i),nombre:'Federal '+i,corto:'F'+i,ficha:D.fed,perfil:Object.assign({},D.pf),bando:'enemigo',obj:G.g})));
+    const mochi=v=>{ const b=document.getElementById('tdaMoch'); if(b) b.style.visibility=v?'':'hidden'; }; if(TI&&TI.cerrar) TI.cerrar(); mochi(false); /* en combate se usa desde el menú */
     let salida='victoria';
     CB=SC.iniciar({ escena:E, combatientes:cmb, puestos, velocidad:VEL, canon:{suelo:true,eventos:[]}, finSinEnemigos:true, guardarEnAventura:false, maxRondas:20,
       alInicioRonda:(r,api)=>{ const f=api.combatientes.filter(c=>c.bando==='enemigo'); if(f.filter(c=>c.muerto).length*2>=f.length) f.forEach(c=>{ if(!c.muerto&&c.perfil.base!=='defensive'){ c.perfil=Object.assign({},c.perfil,{base:'defensive',noAvanza:true}); api.log(c.corto+' se repliega: han caído la mitad.','mov'); } }); },
       accionesEscena:()=>[{id:'huir',texto:'Huir a la jungla',nota:'Dejas el combate: vuelves al sendero y los federales siguen en su sitio.',fn:async api=>{ salida='huida'; api.terminar('huida'); }}],
-      alTerminar:res=>{ const i=T.HOOKS.indexOf(hook); if(i>=0) T.HOOKS.splice(i,1); CB=null; CAM.fin=true; MANO.quitar(); removeEventListener('keydown',teclaCam); T.lock(false);
+      alTerminar:res=>{ const i=T.HOOKS.indexOf(hook); if(i>=0) T.HOOKS.splice(i,1); CB=null; mochi(true); CAM.fin=true; MANO.quitar(); removeEventListener('keydown',teclaCam); T.lock(false);
         if(res.motivo==='victoria'){ T.sigilo(true); T.say('Los federales caen. Silencio otra vez… ¿cuánto tardarán en echarlos de menos?'); }
         else { // huida voluntaria o suelo sin nadie que te cubra: como antes, a la jungla
           T.sigilo(true); T.huir(res.motivo==='huida'?'Te escabulles entre los escombros y vuelves al sendero.':''+(res.motivo==='limite'?'Llegan refuerzos federales: te escabulles entre los escombros y vuelves al sendero.':'Caes, te arrastras a cubierto y huyes a la jungla. Vuelves a intentarlo desde el sendero.')); }

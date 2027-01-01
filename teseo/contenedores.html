@@ -673,6 +673,7 @@ function parada(){ let d=document.getElementById('parada'); if(!d){ d=document.c
 // y un lote de componentes sustituye la pieza que te falte en el taller del vendedor
 const PVT=48;
 addEventListener('load',()=>{ if(!window.SENDA_TIENDA) return; const curar=()=>{ if(EP!==1||VIT>=100) return false; VIT=Math.min(100,VIT+Math.round(1500/PVT)); const v=document.getElementById('vit'); if(v) v.style.setProperty('--v',VIT+'%'); return 'El medikit zumba contra la piel: +15 PV (vitalidad '+VIT+'%). Con tres usos estás casi como nuevo.'; };
+  SENDA_TIENDA.alUsar('suero_rapido',()=>{ if(EP!==1||VIT>=100) return false; const n=1+Math.floor(Math.random()*6); VIT=Math.min(100,VIT+Math.round(100*n/PVT)); const v=document.getElementById('vit'); if(v) v.style.setProperty('--v',VIT+'%'); return 'Un pinchazo frío: +'+n+' PV (vitalidad '+VIT+'%).'; });
   SENDA_TIENDA.alUsar('medikit',curar); SENDA_TIENDA.alUsar('medikit_avanzado',curar);
   const pieza=()=>{ if(EP!==2||!UNDER||ST!==1) return false; const p=PARTS.find(p=>!p.taken); if(!p) return false; p.taken=true; p.m.visible=false; LUISU.visible=true; if(PARTS.every(q=>q.taken)) ST=2; setObj();
     say('Luis revisa tu lote, gruñe y lo da por bueno: «No es lo que pedía, pero servirá. Una pieza menos que buscar entre… esto.»'); return 'Tus componentes sustituyen '+p.n+' (un lote por pieza).'; };
@@ -1108,7 +1109,7 @@ SENDA_FACHADAS.interiores(HUECOS,dyn,HORAS[HORA].win);
 <script src="sfx.js"></script><script src="fisica.js"></script>
 <script src="modelos.js"></script><script>if(window.SENDA_MODELO) SENDA_MODELO.fondo(!/^#cap/.test(location.hash)); /* explorando, la gente va llegando sin retener la entrada; en una escena de capítulo se espera a los actores */</script>
 <script src="props.js"></script><script>if(window.SENDA_PROPS) SENDA_PROPS.compacto=true;</script>
-<script src="tienda.js"></script>
+<script src="reglas/personal.js"></script><script src="tienda.js"></script><script src="portador.js"></script>
 <script src="horizonte.js"></script><script src="estetica.js"></script><script src="sectores.js"></script>
 <script src="perf.js"></script>
 <script src="movil.js"></script>

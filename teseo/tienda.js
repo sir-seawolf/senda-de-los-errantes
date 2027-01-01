@@ -2,7 +2,8 @@
    La bolsa (PC + mochila) se guarda en el navegador y, si el servidor de salas responde, también allí bajo un código
    de 16 caracteres: con ese código tienes la misma bolsa en el PC y en el móvil.
    API: SENDA_TIENDA.abrir(id) · .mochilaPanel() · .bolsa() · .mochila() · .tiene(id) · .gastar(id,n) · .alUsar(id,fn)
-   alUsar: la página dice qué hace un objeto al usarlo; fn() devuelve un texto (se gasta uno) o false (no se puede ahora). */
+   alUsar: la página dice qué hace un objeto al usarlo; fn() devuelve un texto (se gasta uno), false (no se puede ahora) o {no:motivo} (no se gasta y se dice por qué).
+   Un artículo con «retirado» ya no se vende, pero conserva su nombre en la mochila de quien lo tenga. */
 (function(){
   const K={b:'senda_bolsa',m:'senda_mochila',c:'senda_bolsa_codigo',v:'senda_bolsa_v'};
   const get=(k,d)=>{ try{ const v=localStorage.getItem(k); return v==null?d:JSON.parse(v); }catch(e){ return d; } }, set=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} };
@@ -39,7 +40,7 @@
   // ---- uso de objetos ----
   function tiene(id){ return (mochila()[id]|0)>0; }
   function gastar(id,n){ n=n||1; const m=mochila(); if((m[id]|0)<n) return false; m[id]-=n; if(!m[id]) delete m[id]; cambia(bolsa()||0,m); return true; }
-  function usar(id){ const f=USOS[id]; if(!f||!tiene(id)) return; const r=f(); if(r===false||r==null){ msg='Ahora no tiene sentido usarlo.'; } else { gastar(id); msg=String(r); window.SFX&&SFX('beep'); } repinta(); }
+  function usar(id){ const f=USOS[id]; if(!f||!tiene(id)) return; const r=f(); if(r===false||r==null){ msg='Ahora no tiene sentido usarlo.'; } else if(r.no){ msg=r.no; } else { gastar(id); msg=String(r); window.SFX&&SFX('beep'); } repinta(); }
 
   // ---- paneles ----
   function nombres(D){ const n={}; Object.values(D.tiendas).forEach(t=>t.articulos.forEach(a=>n[a.id]=a.nombre)); return n; }
@@ -51,7 +52,7 @@
     if(vista==='mochila'){ pan.innerHTML=`<span class="bolsa">${b} PC</span><h3>🎒 Mochila</h3>${listaMoch(D)}<div class="msg">${esc(msg)}</div>${pieSync()}<button class="sec" id="tdaX" style="margin-top:10px">Cerrar</button>`; engancha(); return; }
     const T=D.tiendas[vista]; if(!T){ cerrar(); return; }
     pan.innerHTML=`<span class="bolsa">${b} PC</span><h3>${esc(T.nombre)}</h3><div class="lema">${esc(T.lema||'')}</div>`+
-      T.articulos.map(a=>`<div class="art"><div><b>${esc(a.nombre)}</b><small>${esc(a.desc||'')}</small>${a.provisional?'<div class="prov">precio provisional</div>':''}</div><button data-id="${esc(a.id)}"${a.precio>b?' disabled':''}>${a.precio} PC</button></div>`).join('')+
+      T.articulos.filter(a=>!a.retirado).map(a=>`<div class="art"><div><b>${esc(a.nombre)}</b><small>${esc(a.desc||'')}</small>${a.provisional?'<div class="prov">precio provisional</div>':''}</div><button data-id="${esc(a.id)}"${a.precio>b?' disabled':''}>${a.precio} PC</button></div>`).join('')+
       `<h3 style="font-size:15px;margin-top:12px">🎒 Tu mochila</h3>${listaMoch(D)}<div class="msg">${esc(msg)}</div>${pieSync()}<button class="sec" id="tdaX" style="margin-top:10px">Salir de la tienda</button>`;
     pan.querySelectorAll('[data-id]').forEach(bt=>bt.onclick=()=>{ const a=T.articulos.find(x=>x.id===bt.dataset.id); const b2=bolsa(); if(!a||a.precio>b2) return; const m=mochila(); m[a.id]=(m[a.id]|0)+1; msg='Compras: '+a.nombre+'.'; window.SFX&&SFX('beep'); cambia(b2-a.precio,m); repinta(); });
     engancha(); }

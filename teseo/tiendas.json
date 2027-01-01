@@ -9,12 +9,21 @@
     "repuestos": { "nombre": "Repuestos", "lema": "Piezas de segunda mano. No preguntes de dónde salen.", "articulos": [
       { "id": "componentes_basicos", "nombre": "Componentes básicos (lote)", "precio": 50, "provisional": true, "desc": "Tornillos, cables y plásticos (CAP04d Taller, §2)." },
       { "id": "componentes_funcionales", "nombre": "Componentes funcionales (lote)", "precio": 250, "provisional": true, "desc": "Módulos de arma, piezas de motor (CAP04d Taller, §2)." },
-      { "id": "cargador", "nombre": "Cargador", "precio": 40, "provisional": true, "desc": "Lleno. Calibre estándar de Oasis." } ] },
+      { "id": "cargador", "nombre": "Cargador", "precio": 40, "provisional": true, "desc": "Lleno. Calibre estándar de Oasis." },
+      { "id": "gabardina_blindada", "nombre": "Gabardina blindada", "precio": 1500, "fuente": "CAP02 Creación", "desc": "De paseo parece ropa. Admite camuflaje. Úsala desde la mochila para ponértela." },
+      { "id": "camuflaje_n1", "nombre": "Camuflaje N1", "precio": 3000, "fuente": "CAP03 y CAP04d, mejoras de armadura", "desc": "+5 a Sigilo. Solo para armadura ligera o gabardina." },
+      { "id": "camuflaje_n2", "nombre": "Camuflaje N2", "precio": 8000, "fuente": "CAP03 y CAP04d, mejoras de armadura", "desc": "+10 a Sigilo. Solo para armadura ligera o gabardina." } ] },
     "farmacia": { "nombre": "Farmacia", "lema": "Abierta toda la noche. La cruz verde parpadea.", "articulos": [
       { "id": "medikit", "nombre": "Medikit básico (MKB)", "precio": 200, "fuente": "CAP03 Mecánicas, Curación", "desc": "Nanotecnología de usar y tirar: un uso, 15 PV en un asalto. Cura Sano y Herido (Tullido, la mitad). Con tres te recuperas casi del todo." },
       { "id": "medikit_avanzado", "nombre": "Medikit avanzado (MKG)", "precio": 500, "fuente": "CAP03 Mecánicas, Curación", "desc": "Un uso, 15 PV. Cura Herido y Tullido (Sano, la mitad)." },
       { "id": "medikit_droide", "nombre": "Medikit droide (MD)", "precio": 300, "fuente": "CAP03 Mecánicas, Curación", "desc": "Solo droides y androides: un uso, 15 PV." },
-      { "id": "dosis", "nombre": "Dosis de la Farmacopea", "precio": 60, "provisional": true, "desc": "Del Anexo Farmacopea del Mosaico." } ] },
+      { "id": "dosis", "nombre": "Dosis de la Farmacopea", "precio": 60, "provisional": true, "retirado": true, "desc": "Del Anexo Farmacopea del Mosaico." },
+      { "id": "suero_rapido", "nombre": "Suero Rápido", "precio": 200, "fuente": "Anexo A7 Farmacopea", "desc": "Una dosis: cura 1d6 PV al momento. En combate, acción menor. No engancha." },
+      { "id": "adrenax", "nombre": "Adrenax", "precio": 300, "fuente": "Anexo A7 Farmacopea", "desc": "Cinco asaltos: +10 a Combate y Atlética y no notas el primer nivel de Herida. Luego, bajón: −10 a todo el resto de la escena. Adicción 1." },
+      { "id": "matadolor", "nombre": "Matadolor Skreen", "precio": 500, "fuente": "Anexo A7 Farmacopea", "desc": "Tres asaltos sin notar ninguna Herida. No cura: después vuelven de golpe. Adicción 2." } ] },
+    "ciber_ep7": { "nombre": "Taller de ciber", "lema": "Piezas Ibis por encargo. Hestia acerca la bandeja y un PD sujeta la lámpara.", "articulos": [
+      { "id": "night_eye_1", "nombre": "Ibis Night-Eye Mk1 (ojos)", "precio": 10000, "fuente": "CAP04e Carne y Metal", "desc": "Visión nocturna: sin penalizador en oscuridad parcial; −10 a oscuras del todo en vez de −30. Humanidad −5. Se instala al usarlo desde la mochila." },
+      { "id": "audio_amp", "nombre": "Ibis Audio-Amp (oídos)", "precio": 8000, "fuente": "CAP04e Carne y Metal", "desc": "Sin penalizador por ruido de fondo y +5 a las tiradas de escucha. Humanidad −5. Se instala al usarlo desde la mochila." } ] },
     "24h": { "nombre": "24 H", "lema": "De todo un poco, a cualquier hora, a precio de madrugada.", "articulos": [
       { "id": "sobres_azucar", "nombre": "Sobres de azúcar (puñado)", "precio": 5, "provisional": true, "desc": "Para endulzar… o para dibujar runas." },
       { "id": "linterna", "nombre": "Linterna", "precio": 25, "provisional": true, "desc": "Dinamo de manivela. Dura lo que dura tu brazo." },
