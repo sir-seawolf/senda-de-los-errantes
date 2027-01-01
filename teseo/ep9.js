@@ -99,7 +99,7 @@ const LUZN=new THREE.PointLight(0xffc68a,0.5,7,1.8); LUZN.position.set(A.EMB,1.6
 
 // ===== gente: puesto fijo, vestida con poblacion.js. Quien pilota cambia con la visita =====
 const GENTE=[]; const R2=(x,z,tx,tz)=>Math.atan2(-(tx-x),-(tz-z)); function persona(x,z,tx,tz,sem,i,o){ const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=R2(x,z,tx,tz); scene.add(g); const p={g,x,z,sem,i,o}; GENTE.push(p); solido(x-0.12,z-0.12,x+0.12,z+0.12,1.8); return p; }
-TAL.trabaja.slice(0,1).forEach(([x,z,ry])=>persona(x,z,x-Math.sin(ry),z-Math.cos(ry),'ep9.muelle',31,{oficio:'tecnico',anim:'Idle_Loop',mira:0}));
+TAL.trabaja.slice(0,1).forEach(([x,z,ry,faena])=>persona(x,z,x-Math.sin(ry),z-Math.cos(ry),'ep9.muelle',31,{oficio:'tecnico',anim:'Idle_Loop',mira:0,faena}));
 const OPER=persona(9.4,11.6,7.4,13,'ep9.muelle',3,{oficio:'tecnico',anim:'Idle_Loop',mira:0}), PIL=persona(A.EMB+2.2,10.6,A.EMB+1.2,12.4,'',0,{oficio:'obrero',anim:'Idle_FoldArms_Loop',sin:['chaleco','casco']});
 persona(50.8,18.4,50.8,16,'ep9.muelle',8,{oficio:'civil',anim:'Idle_Loop',sin:['mochila','bandolera']}); persona(73.9,10.45,73.4,9.2,'ep9.muelle',12,{oficio:'tecnico',anim:'Idle_Loop'}); persona(20.3,15.2,20.6,17,'ep9.muelle',21,{oficio:'obrero',anim:'Idle_FoldArms_Loop'}); persona(21.5,15.9,20.6,15,'ep9.muelle',22,{oficio:'obrero',anim:'Idle_Talking_Loop'});
 function vistePiloto(v){ const P=window.SENDA_POBLACION, M2=window.SENDA_MODELO; if(!P||!M2) return; const s=SERV&&SERV.persona(v.piloto); if(!s||PIL.quien===s.id) return; PIL.quien=s.id; const g=new THREE.Group(); g.position.copy(PIL.g.position); g.rotation.copy(PIL.g.rotation); scene.remove(PIL.g); PIL.g=g; scene.add(g); P.vestir(g,'piloto.'+s.aspecto,s.aspecto%97,'calle',PIL.o); }

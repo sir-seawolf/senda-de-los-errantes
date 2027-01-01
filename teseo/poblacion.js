@@ -7,7 +7,7 @@
    sin oficio pedido, la calle reparte los suyos. Las mismas figuras (gente_*) sirven para todos.
    Uso: SENDA_POBLACION.cuerpo(semilla, i, ambiente, {oficio, sexo, sin:['mochila']}) → {cuerpo, alto, tinte, piezas, escala} para VIDA.persona
         SENDA_POBLACION.poblar({semilla:'palacio.gala', ambiente:'gala', puestos:[[x,z,ry,{sexo,anim,mira}],…], par:scene}) → [Group]
-        SENDA_POBLACION.vestir(grupo, semilla, i, ambiente, {sexo,anim,mira,extra}) → viste un grupo que la página ya ha colocado
+        SENDA_POBLACION.vestir(grupo, semilla, i, ambiente, {sexo,anim,mira,extra,faena}) → viste un grupo que la página ya ha colocado
         SENDA_POBLACION.ficha(semilla, i, ambiente) → la elección (para pruebas y para quien necesite saber quién es quién). */
 (function(){
   if(!window.THREE) return;
@@ -75,7 +75,7 @@
   function vestir(g,semilla,i,ambiente,o){ o=o||{}; const f=ficha(semilla,i,ambiente,o); g.userData.poblacion=f; g.userData.edad=f.edad==='mayor'?0.7:0; /* la piel de cerca (rostro.js) */
     if(o.extra&&flojo()){ g.visible=false; return Promise.resolve(false); }
     const M=window.SENDA_MODELO; if(!M) return Promise.resolve(false);
-    return M.poner(f.modelo,[g],{altura:f.altura,anim:'idle',ms:o.ms||30000}).then(ok=>{ if(!ok) return false; M.tinte(g,f.tinte,{propio:true}); if(M.constitucion) M.constitucion(g,f.constitucion); if(f.piezas&&M.piezas) M.piezas(g,f.piezas); if(M.facciones) M.facciones(g,f.cara,/mujer/.test(f.modelo)); if(M.unir) M.unir(g); if(f.porte) M.porte(g,f.porte); if(g.userData.modelo) g.userData.modelo.mixer.timeScale=(0.92+0.16*((f.fase*7.3)%1))*(f.edad==='mayor'?0.88:1); /* ritmo propio: dos con el mismo gesto se separan enseguida */
+    return M.poner(f.modelo,[g],{altura:f.altura,anim:'idle',ms:o.ms||30000}).then(ok=>{ if(!ok) return false; M.tinte(g,f.tinte,{propio:true}); if(M.constitucion) M.constitucion(g,f.constitucion); if(f.piezas&&M.piezas) M.piezas(g,f.piezas); if(M.facciones) M.facciones(g,f.cara,/mujer/.test(f.modelo)); if(o.faena&&M.faena) M.faena(g,o.faena); if(M.unir) M.unir(g); if(f.porte) M.porte(g,f.porte); if(g.userData.modelo) g.userData.modelo.mixer.timeScale=(0.92+0.16*((f.fase*7.3)%1))*(f.edad==='mayor'?0.88:1); /* ritmo propio: dos con el mismo gesto se separan enseguida */
       g.scale.setScalar(f.estatura);
       setTimeout(()=>M.anim(g,f.anim),200+f.fase*1800); if(o.mira&&M.mirar) M.mirar(g,o.mira,{max:0.8}); return true; }); }
   /* REPARTO SECUNDARIO: gente con nombre o papel en los capítulos que no tiene modelo propio. Cada cual es la misma persona en todas las páginas; `uniforme`
