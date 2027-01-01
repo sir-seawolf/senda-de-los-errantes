@@ -11,7 +11,7 @@
   /* ===== movimiento ===== */
   const FIRME={asfalto:{n:'Carretera vieja',v:1,agarre:7.5,freno:7,roce:.4,bache:.3},camino:{n:'Camino viejo',v:.5,agarre:5.6,freno:6,roce:.9,bache:.8}, campo:{n:'Campo',v:.5,agarre:4.4,freno:4.8,roce:1.6,bache:1}}, ATRAS=3.5;
   /** Lo que el dibujo necesita de la ficha. */
-  function rasgos(v){ const d=V.limpio(v.diseno), c=V.calcular(d), kg=V.peso(v)||1, n2=d.nivel===2, at=d.cuerpo==='compacto', sx=n2?1:.62, sy=n2?1:.68, sz=n2?1:.74, an=1.9*sz;
+  function rasgos(v){ const d=V.limpio(v.diseno), c=V.calcular(d), kg=(V.peso(v)||1)+V.lleva(B.deposito(),v), n2=d.nivel===2, at=d.cuerpo==='compacto', sx=n2?1:.62, sy=n2?1:.68, sz=n2?1:.74, an=1.9*sz;
     return {max:c.kmh/3.6, acel:lim(35*c.fue/kg,1.1,4), agarre:lim(1+(c.maniobra||0)/100,.6,1.3), kg, largo:5.3*sx, ancho:an+(n2?.76:.63), batalla:3.24*sx, techo:(at?2.12:2.36)*sy, asiento:(at?(n2?.25:-.25):.75)*sx, lado:.44*sz, tablero:((at?1.4:1.75)-.42)*sx, mesa:1.46*sy, n2, sy, ojos:Math.min((at?2.12:2.36)*sy-.17,1.88*sy)}; }
   /** Un paso. s:{x,z,r,vx,vz,d} (r: rumbo, 0 mira a −z; d: dirección) · m:{gas,freno,giro,mano} de 0 a 1, giro de −1 a 1 (derecha +). toca(x,z,r) dice si ahí no cabe. Devuelve {v,golpe,patina}. */
   function paso(s,m,c,firme,dt,toca){ const F=FIRME[firme]||FIRME.campo, ax=-Math.sin(s.r), az=-Math.cos(s.r), lx=Math.cos(s.r), lz=-Math.sin(s.r), tope=c.max*F.v, ag=F.agarre*c.agarre; let u=s.vx*ax+s.vz*az, w=s.vx*lx+s.vz*lz;
@@ -28,7 +28,7 @@
 
   /* ===== el vehículo en el escenario ===== */
   const G=new K.Group(), C=new K.Group(); G.name='vehiculo_propio'; G.visible=false; G.add(C); S().scene().add(G); const keep0=S().keep; S().keep=()=>[...(keep0?keep0():[]),G]; /* se mueve: no se funde con el decorado */
-  let id=null, v=null, c=null, s=null, M=null, RU=[], foco=null, faro=null, luces=false, dentro=false, interior=false, libre=false, mir=0, mirP=0, arr=null, cab=0, bal=0, bot=0, uAnt=0, km=0, guardaT=0, cuadroT=0, cuadro=null, hud=null, fig=null, tG=0, cue=0, lad=0, ult=null, gas=0, subeT=0;
+  let id=null, v=null, c=null, s=null, M=null, RU=[], foco=null, faro=null, luces=false, dentro=false, interior=false, libre=false, mir=0, mirP=0, arr=null, cab=0, bal=0, bot=0, uAnt=0, km=0, guardaT=0, cuadroT=0, cuadro=null, hud=null, fig=null, tG=0, cue=0, lad=0, ult=null, gas=0, subeT=0, CG=null;
   const mias=()=>Object.values(V.vehiculos(B.deposito())).filter(q=>V.enSitio(q,P.lugar)&&V.conducible(q).ok);
   const toca=(x,z,r)=>{ const a=c.largo/2-.3, b=c.ancho/2-.3, fx=-Math.sin(r), fz=-Math.cos(r), lx=Math.cos(r), lz=-Math.sin(r), cabe=P.cabe||P.libre, mal=(i,j)=>!cabe(x+fx*i+lx*j,z+fz*i+lz*j); for(let k=0;k<=6;k++){ const i=-a+2*a*k/6; if(mal(i,b)||mal(i,-b)) return true; } return mal(a,0)||mal(-a,0); };
   function hueco(x,z,r){ if(!toca(x,z,r)) return [x,z,r]; for(let d=1;d<26;d+=1) for(let k=0;k<12;k++){ const a=k/12*6.283, X=x+Math.cos(a)*d, Z=z+Math.sin(a)*d; for(const q of [r,r+Math.PI/2]) if(!toca(X,Z,q)) return [X,Z,q]; } return [x,z,r]; }
@@ -38,7 +38,9 @@
     const D=B.deposito(), o=DIB.vista(D,v); o.ruedas=true; M=DIB.malla(v.diseno,o); C.add(M); RU=[0,1,2,3].map(i=>M.getObjectByName('rueda'+i)).filter(Boolean); RU.forEach(q=>{ q.rotation.order='YXZ'; });
     const e=v.plaza||{x:P.entrada[0],z:P.entrada[1],r:P.entrada[2]}; s={x:e.x,z:e.z,r:e.r,vx:0,vz:0,d:0}; const h=hueco(e.x,e.z,e.r); s.x=h[0]; s.z=h[1]; s.r=h[2]; suelo(0); coloca(0);
     if(!foco){ foco=new K.SpotLight(0xffe2b0,0,42,.52,.7,1.2); faro=new K.Object3D(); foco.target=faro; C.add(foco,faro); } const n=c.n2?1:.65; foco.position.set(c.largo/2+.05,1.02*n,0); faro.position.set(c.largo/2+9,-.9,0);
-    if(!cuadro){ const q=document.createElement('canvas'); q.width=256; q.height=96; const t=new K.CanvasTexture(q); t.encoding=K.sRGBEncoding; cuadro=new K.Mesh(new K.PlaneGeometry(.3,.1125),new K.MeshBasicMaterial({map:t,toneMapped:false})); cuadro.userData={q,t}; cuadro.rotation.set(0,-Math.PI/2,0); } C.add(cuadro); cuadro.position.set(c.tablero-.14,c.mesa+.3*c.sy,c.lado-.325); cuadro.visible=false; return true; }
+    if(!cuadro){ const q=document.createElement('canvas'); q.width=256; q.height=96; const t=new K.CanvasTexture(q); t.encoding=K.sRGBEncoding; cuadro=new K.Mesh(new K.PlaneGeometry(.3,.1125),new K.MeshBasicMaterial({map:t,toneMapped:false})); cuadro.userData={q,t}; cuadro.rotation.set(0,-Math.PI/2,0); } C.add(cuadro); cuadro.position.set(c.tablero-.14,c.mesa+.3*c.sy,c.lado-.325); cuadro.visible=false; llevar(); return true; }
+  /* lo que lleva a bordo: se ve encima y pesa al acelerar y al girar */
+  function llevar(){ if(CG){ DIB.libera(CG); C.remove(CG); CG=null; } if(!v||!M) return; v=V.vehiculos(B.deposito())[id]||v; c=rasgos(v); const L=V.aBordo(B.deposito(),v), U=window.SENDA_BULTOS; if(!L.length||!U) return; CG=U.cargamento(M,v.diseno,L); C.add(CG); }
   /* inclinación del suelo bajo las ruedas */
   function suelo(dt){ const a=c.batalla/2, b=c.ancho/2-.2, fx=-Math.sin(s.r), fz=-Math.cos(s.r), lx=Math.cos(s.r), lz=-Math.sin(s.r), h=(i,j)=>P.alto(s.x+fx*i+lx*j,s.z+fz*i+lz*j), k=(h(a,0)-h(-a,0))/(2*a), l=(h(0,b)-h(0,-b))/(2*b), t=dt?Math.min(1,dt*9):1; cue+=(Math.atan(k)-cue)*t; lad+=(-Math.atan(l)-lad)*t; return k; }
   function coloca(dt){ G.position.set(s.x,P.alto(s.x,s.z)+bot,s.z); G.rotation.y=s.r+Math.PI/2; C.rotation.set(bal+lad,0,cab+cue); RU.forEach((q,i)=>{ q.rotation.z-=uAnt*dt/(c.n2?.54:.4); q.rotation.y=i>1?-s.d:0; }); }
@@ -97,5 +99,5 @@
     if(!window.__peliCam&&!/cap/i.test(location.hash)){ modo(true); P.say('Recorrido libre, sin patrullas. «'+v.diseno.nombre+'» está '+(v.km?'donde lo dejaste.':'al final del sendero.')); } }
   document.readyState==='complete'?arranca():addEventListener('load',arranca);
 
-  window.SENDA_CONDUCCION={ocupa,mirar:a=>{ mir=a; },accion(){ return v&&libre&&!dentro&&!window.__peliCam&&dist()<1.3?['Subir a «'+v.diseno.nombre+'»',sube]:null; },plaza:()=>v&&libre?[s.x,s.z,s.r]:null,modo,sube,baja,camara,luz,recoloca,paso,rasgos,FIRME,get conduce(){ return dentro; },get estado(){ return v?{id,x:s.x,z:s.z,r:s.r,v:ult?ult.v:0,firme:ult&&ult.f,golpe:ult&&ult.golpe,km,dentro,interior,libre,luces,ruedas:RU.length,figura:!!fig}:null; },poner(o){ Object.assign(s,o); suelo(0); coloca(0); },toca:(x,z,r)=>toca(x,z,r),malla:()=>M};
+  window.SENDA_CONDUCCION={ocupa,llevar,get carga(){ return CG; },mirar:a=>{ mir=a; },accion(){ return v&&libre&&!dentro&&!window.__peliCam&&dist()<1.3?['Subir a «'+v.diseno.nombre+'»',sube]:null; },plaza:()=>v&&libre?[s.x,s.z,s.r]:null,modo,sube,baja,camara,luz,recoloca,paso,rasgos,FIRME,get conduce(){ return dentro; },get estado(){ return v?{id,x:s.x,z:s.z,r:s.r,v:ult?ult.v:0,firme:ult&&ult.f,golpe:ult&&ult.golpe,km,dentro,interior,libre,luces,ruedas:RU.length,figura:!!fig}:null; },poner(o){ Object.assign(s,o); suelo(0); coloca(0); },toca:(x,z,r)=>toca(x,z,r),malla:()=>M};
 })();
