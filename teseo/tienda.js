@@ -67,5 +67,7 @@
   window.SENDA_TIENDA={ abrir:abre, mochilaPanel:()=>abre('mochila'), cerrar, abierta:()=>!!pan, bolsa, mochila, tiene, gastar,
     /* mover(±PC): paga o cobra fuera de una tienda. Devuelve la bolsa que queda, o null si no llega (y entonces no toca nada) */
     listo:()=>datos().then(D=>{ if(bolsa()==null) guardaLocal(D.bolsaInicial||500,mochila()); return bolsa(); }), mover:n=>{ const b=bolsa(); if(b==null||!Number.isFinite(n)||b+n<0) return null; cambia(b+n,mochila()); return b+n; },
+    /* artículos de todas las tiendas, para quien venda lo mismo en otro sitio; comprar(a): paga y mete uno en la mochila */
+    articulos:()=>datos().then(D=>{ const o={}; Object.values(D.tiendas).forEach(t=>t.articulos.forEach(a=>{ if(!a.retirado) o[a.id]=a; })); return o; }), comprar:a=>{ const b=bolsa(); if(b==null||!a||a.precio>b) return false; const m=mochila(); m[a.id]=(m[a.id]|0)+1; cambia(b-a.precio,m); return true; },
     alUsar:(id,fn)=>{ USOS[id]=fn; }, alCambiar:f=>cambios.push(f), codigo };
 })();

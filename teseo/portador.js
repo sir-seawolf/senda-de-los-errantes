@@ -12,6 +12,8 @@
   Object.keys(C.IMPLANTES).forEach(k=>T.alUsar(k,()=>{ const r=pon(x=>P.implantar(x,k)); return r.ok?C.IMPLANTES[k].nombre+' instalado. '+C.IMPLANTES[k].efecto+' Humanidad: '+r.humanidad+'.':{no:no(r)}; }));
   T.alUsar('gabardina_blindada',()=>{ const r=pon(x=>P.vestir(x,'gabardina')); return r.ok?'Te pones la gabardina. Admite camuflaje.':{no:no(r)}; });
   [1,2].forEach(n=>T.alUsar('camuflaje_n'+n,()=>{ const r=pon(x=>P.camuflar(x,n)); return r.ok?'La tela de la gabardina copia lo que tiene detrás: +'+C.CAMUFLAJE[n].sigilo+' a Sigilo.':{no:no(r)}; }));
+  /** Recubre de Tron una parte de la armadura. El dinero lo cobra quien lo vende. */
+  const recubrir=(parte,grado)=>pon(x=>P.recubrir(x,parte,grado));
   /** Una dosis tomada. Si toca, tira Constitución para no quedarse enganchado. */
   function dosis(k){ if(!C.FARMACOS[k]) return null; q=Q(); const d=P.dosis(q,k,minuto()); let m=null; if(d.tira){ const t=SENDA_REGLAS.tirar({habilidad:YO.con}), a=P.resistir(q,k,t.exito); m=a?'El cuerpo pide más '+C.FARMACOS[k].nombre+' (Constitución '+t.tiradaTexto+' contra '+YO.con+'): dependencia de grado '+C.FARMACOS[k].grado+'.':'El cuerpo aguanta sin engancharse (Constitución '+t.tiradaTexto+' contra '+YO.con+').'; if(window.SENDA&&SENDA.ruinas) SENDA.ruinas.say(m); } guarda(q); return m; }
   /* ---- oído ---- */
@@ -23,5 +25,5 @@
     const L=R.GUARDS.filter(G=>!G.down&&!(ya-(dicho.get(G)||-1e9)<25000)).map(G=>({G,d:Math.hypot(G.g.position.x-p.px,G.g.position.z-p.pz)})).filter(x=>{ if(x.d>P.PRESENTACION.OIDO) return false; const g=x.G.g.position, a=Math.atan2(-(g.x-p.px),-(g.z-p.pz))-p.yaw; return Math.cos(a)<.5||!R.ve(g.x,g.z); }).sort((a,b)=>a.d-b.d)[0]; /* solo a quien no se tiene a la vista */
     if(!L) return; const r=SENDA_REGLAS.tirar({habilidad:alerta(),fijos:[{origen:'Audio-Amp',valor:P.escucha(q)}]}); if(r.exito){ dicho.set(L.G,ya); avisa(L.G,R); } }
   const engancha=()=>{ const R=window.SENDA&&SENDA.ruinas; if(R&&R.HOOKS&&R.ve&&window.SENDA_REGLAS) R.HOOKS.push(escucha); if(R&&R.luz&&q.implantes.length) R.luz(); }; document.readyState==='complete'?engancha():addEventListener('load',engancha);
-  window.SENDA_PORTADOR={Q:()=>q=Q(),alcance:()=>P.alcance(q),get nocturna(){ return P.lleva(q,'night_eye_1')&&!/^#cap/.test(location.hash); },sindrome:()=>P.sindrome(q=Q(),minuto()),dosis,escucha:()=>P.escucha(q),get oye(){ return oye; },ya:()=>{ t=0; dicho=new Map(); }};
+  window.SENDA_PORTADOR={Q:()=>q=Q(),alcance:()=>P.alcance(q),get nocturna(){ return P.lleva(q,'night_eye_1')&&!/^#cap/.test(location.hash); },/* en los capítulos manda lo que pasó en la partida: allí no cuenta lo comprado */ get tron(){ return /^#cap/.test(location.hash)?{}:P.tron(q=Q()); },recubrir,sindrome:()=>P.sindrome(q=Q(),minuto()),dosis,escucha:()=>P.escucha(q),get oye(){ return oye; },ya:()=>{ t=0; dicho=new Map(); }};
 })();

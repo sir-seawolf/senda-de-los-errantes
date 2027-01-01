@@ -115,7 +115,7 @@
     var out = { tirada: res.tirada, tiradaTexto: res.tiradaTexto, efectiva: h.efectiva, desglose: h.desglose, avisos: h.avisos, resultado: res.resultado, exito: res.exito, impacto: false, danio: 0, localizacion: null, netos: 0 };
     if (!res.exito) { if (res.pifia) out.pifia = efectoPifia(res.tirada, o.tipo); return out; }
     var e = exitosDe(res), loc = o.apuntado && o.apuntado.loc ? o.apuntado.loc : localizacion(res.tirada);
-    var bl = typeof o.blindaje === 'number' ? o.blindaje : ((o.blindaje || {})[ZONA[loc]] || 0);
+    var tr = tronEn(o.tron, loc), bl = (typeof o.blindaje === 'number' ? o.blindaje : ((o.blindaje || {})[ZONA[loc]] || 0)) + tr; if (tr) out.tron = tr;
     var cbv = typeof o.cobertura === 'function' ? o.cobertura(loc) : o.cobertura || 0; // por un boquete, la protección depende de por dónde pase el disparo
     var total = bl + cbv, efectivo = Math.max(0, total - (o.pen || 0));
     var cad = (CADENCIA[o.cadencia || 'tiro'] || CADENCIA.tiro).exitos;
@@ -125,6 +125,9 @@
     out.netos = netos; out.impacto = netos > 0; out.danioBase = base; out.danio = netos > 0 ? base * netos : 0;
     return out;
   }
+
+  /** Recubrimiento de Tron de una localización (CAP04d, Catálogo §7): se suma a la armadura. T = { cabeza, torso, brazo_d, brazo_i, pierna_d, pierna_i }. */
+  function tronEn(T, loc) { return T && (T[loc] || T[ZONA[loc]]) || 0; }
 
   /** Cuántos éxitos normales hacen falta para hacer daño (para el desglose antes de disparar). */
   function exitosNecesarios(blindajeTotal, pen, cadencia) { return Math.max(1, Math.max(0, blindajeTotal - (pen || 0)) + 1 - ((CADENCIA[cadencia || 'tiro'] || CADENCIA.tiro).exitos)); }
@@ -468,7 +471,7 @@
       if (o.apuntado) { var tc = (at.ficha.habilidades || {}).distancia_media >= 75 && arma.habilidad === 'distancia_media'; apunt = { loc: o.apuntado, bono: tc ? 2 : 1 }; }
       var def = 0, defTxt = '';
       if (tipo === 'cc' && bl.esquivaTotal) { var te = Rg.tirar({ habilidad: bl.ficha.esquivar || 0, herida: herida(bl), fijos: fijosDe(bl, 'atletica'), rng: rng }); defTxt = bl.corto + ' esquiva: ' + te.tiradaTexto + (te.exito ? ' ✓' : ' ✗'); if (te.exito) def = 99; }
-      bl.ultimoAtacante = at; var r = resolverAtaque({ habilidad: habilidadArma(at, arma), situacionales: sit, fijos: fijosDe(at, 'combate'), herida: herida(at), rng: rng, tipo: tipo, danio: arma.danio, pen: arma.pen || 0, blindaje: arma.ignoraBlindaje ? 0 : blindajeDe(bl), cobertura: cb.blindajeEn || cb.blindaje || 0, cadencia: modo || 'tiro', apuntado: apunt, exitosDefensa: def, tirada: o.tirada });
+      bl.ultimoAtacante = at; var r = resolverAtaque({ habilidad: habilidadArma(at, arma), situacionales: sit, fijos: fijosDe(at, 'combate'), herida: herida(at), rng: rng, tipo: tipo, danio: arma.danio, pen: arma.pen || 0, blindaje: arma.ignoraBlindaje ? 0 : blindajeDe(bl), tron: arma.ignoraBlindaje ? null : bl.ficha.tron, cobertura: cb.blindajeEn || cb.blindaje || 0, cadencia: modo || 'tiro', apuntado: apunt, exitosDefensa: def, tirada: o.tirada });
       if (cb.abertura && r.localizacion) { var kl = MISMA[r.localizacion] || r.localizacion, tr = cb.abertura.abiertas[kl]; r.porHueco = !!tr; if (tr) r.trayecto = tr; cb = { blindaje: cb.blindajeEn(kl), pieza: tr ? null : cb.frenaEn(kl), nombre: tr ? 'pasa por el hueco' : 'da en ' + ((cb.frenaEn(kl) || {}).nombre || 'la cobertura') + ', no en el hueco' }; }
       if (cad) { arma.balas -= cad.balas; at.municionGastada += cad.balas; }
       var pa = pos(at), pb = pos(bl);
@@ -672,7 +675,7 @@
         var dist = d2(pos(c), pos(b)), cb = arma.tipo === 'cc' ? { lineaDeTiro: dist <= (arma.alcance || 1.8) + 0.2, blindaje: 0, nombre: 'cuerpo a cuerpo', visibilidad: 'ninguna' } : cob(c, b);
         var sit = []; if (arma.tipo === 'distancia' && b.evasivo) sit.push({ origen: 'evasivo', valor: b.evasivo }); if (b.iluminado) sit.push({ origen: 'Becky', valor: 10 }); sit = sit.concat(sitAgachado(c, b, arma.tipo));
         var h = Rg.habilidadEfectiva({ habilidad: habilidadArma(c, arma), situacionales: sit, fijos: fijosDe(c, 'combate'), herida: herida(c) });
-        var bz = blindajeDe(b).torso;
+        var bz = blindajeDe(b).torso + tronEn(b.ficha.tron, 'torso');
         var alcance = arma.tipo === 'cc' ? (arma.alcance || 1.8) + 0.2 : (arma.alcance || 60);
         var ok = cb.lineaDeTiro && dist <= alcance;
         return { c: b, dist: dist, cob: cb, efectiva: h.efectiva, desglose: h.desglose, sit: sit, blindajeTorso: bz, necesita: exitosNecesarios(bz + (cb.blindaje || 0), arma.pen, arma.tipo === 'cc' ? 'tiro' : modo), ok: ok, motivo: !cb.lineaDeTiro ? (arma.tipo === 'cc' ? 'fuera de alcance' : 'sin línea de tiro') : dist > alcance ? 'fuera de alcance' : '' };

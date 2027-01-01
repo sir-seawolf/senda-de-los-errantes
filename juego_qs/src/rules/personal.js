@@ -23,7 +23,11 @@
     },
     OSCURIDAD_TOTAL: -30,                                                // CAP03
     CAMUFLAJE: { 1: { precio: 3000, sigilo: 5 }, 2: { precio: 8000, sigilo: 10 } },   // CAP03 y CAP04d, tabla de mejoras de armadura
-    PRENDA_CAMUFLAJE: ['ligera', 'gabardina']                            // «Solo en ligeras y gabardina»
+    PRENDA_CAMUFLAJE: ['ligera', 'gabardina'],                           // «Solo en ligeras y gabardina»
+    /* CAP04d, Catálogo Norton §7, y CAP04b, «Sublimar la Distorsión»: Blindaje adicional y precio; 100 g por localización y 500 g el torso. Los grados 25 y superiores no los vende un Norton corriente.
+       INTERPRETA: la tabla dice «Precio/vol»; aquí la unidad es la de 100 g, que es como se mide el resto del apartado. El manual no da tirada ni horas para aplicarlo: se vende puesto. */
+    TRON: { 5: { nombre: 'Tron-5', blindaje: 1, precio: 10000 }, 15: { nombre: 'Tron-15', blindaje: 2, precio: 100000 } },
+    PARTES: { cabeza: { nombre: 'Cabeza', unidades: 1 }, torso: { nombre: 'Torso', unidades: 5 }, brazo_d: { nombre: 'Brazo derecho', unidades: 1 }, brazo_i: { nombre: 'Brazo izquierdo', unidades: 1 }, pierna_d: { nombre: 'Pierna derecha', unidades: 1 }, pierna_i: { nombre: 'Pierna izquierda', unidades: 1 } }
   };
   var PRESENTACION = { OIDO: 18, CADA: 9 };   // metros a los que se intenta oír a alguien y segundos entre una tirada y la siguiente
 
@@ -41,6 +45,11 @@
   function camuflar(Q, nivel) { if (!CANON.CAMUFLAJE[nivel]) return { ok: false, motivo: 'no existe ese nivel' }; if (!Q.prenda || CANON.PRENDA_CAMUFLAJE.indexOf(Q.prenda.tipo) < 0) return { ok: false, motivo: 'hace falta una armadura ligera o una gabardina' };
     if (Q.prenda.camuflaje >= nivel) return { ok: false, motivo: 'ya lleva uno igual o mejor' }; Q.prenda.camuflaje = nivel; return { ok: true }; }
   function sigilo(Q) { var c = Q.prenda && CANON.CAMUFLAJE[Q.prenda.camuflaje]; return c ? c.sigilo : 0; }
+  /** Recubrimiento de Tron sobre la armadura que se lleva. El grado mejor sustituye al anterior; no se suman. */
+  function precioTron(parte, grado) { var p = CANON.PARTES[parte], g = CANON.TRON[grado]; return p && g ? p.unidades * g.precio : null; }
+  function recubrir(Q, parte, grado) { if (precioTron(parte, grado) == null) return { ok: false, motivo: 'no existe ese recubrimiento' }; var T = Q.tron || (Q.tron = {}); if ((T[parte] || 0) >= grado) return { ok: false, motivo: 'esa parte ya lleva uno igual o mejor' }; T[parte] = +grado; return { ok: true }; }
+  /** Blindaje que añade, por partes: { torso: 1 }. */
+  function tron(Q) { var o = {}; Object.keys(Q.tron || {}).forEach(function (k) { if (CANON.PARTES[k] && CANON.TRON[Q.tron[k]]) o[k] = CANON.TRON[Q.tron[k]].blindaje; }); return o; }
   /** Lo que se acorta la distancia a la que te ven: un punto de Sigilo, una centésima. PRESENTACION. */
   function alcance(Q) { return 1 - sigilo(Q) / 100; }
 
@@ -60,6 +69,6 @@
   function resistir(Q, id, exito) { var d = Q.dosis[id]; if (!d) return false; if (exito) d.usos = 0; else d.adicto = true; return d.adicto; }
   function sindrome(Q, minuto) { return Object.keys(Q.dosis).reduce(function (p, id) { var d = Q.dosis[id], A = CANON.ADICCION[CANON.FARMACOS[id].grado]; return d.adicto && minuto - d.ultima > A.cada ? Math.min(p, A.pen) : p; }, 0); }
 
-  return { CANON: CANON, PRESENTACION: PRESENTACION, portador: portador, implantar: implantar, lleva: lleva, oscuridad: oscuridad, escucha: escucha, vestir: vestir, camuflar: camuflar, sigilo: sigilo, alcance: alcance,
+  return { CANON: CANON, PRESENTACION: PRESENTACION, portador: portador, implantar: implantar, lleva: lleva, oscuridad: oscuridad, escucha: escucha, vestir: vestir, camuflar: camuflar, precioTron: precioTron, recubrir: recubrir, tron: tron, sigilo: sigilo, alcance: alcance,
     sangre: sangre, tomar: tomar, quedan: quedan, pasar: pasar, herida: herida, fijos: fijos, dosis: dosis, resistir: resistir, sindrome: sindrome };
 });

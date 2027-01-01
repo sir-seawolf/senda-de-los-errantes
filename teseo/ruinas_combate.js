@@ -67,7 +67,7 @@
       herido(c,r,golpe){ const k=deC(c); if(k&&k.cri){ k.cri.herir(r.danio/20); if(golpe&&golpe.inutiliza&&golpe.zona) k.cri.rompe(PATAS[golpe.zona.slice(5)]); window.SFX&&SFX('hit'); return; } if(!c.jugador) return AN.reaccion(c,r,golpe); { const a=document.getElementById('alarm'); if(a){ a.style.opacity='0.9'; setTimeout(()=>a.style.opacity='0',400); } window.SFX&&SFX('impact'); } } };
     /* lo que llevas en la mochila y en el cuerpo: fármacos, medikits comprados y, si hay adicción sin dosis, su penalizador (portador.js) */
     const PO=window.SENDA_PORTADOR, TI=window.SENDA_TIENDA, saco=TI&&TI.mochila?TI.mochila():{}, yoF=Object.assign({},D.hac,{objetos:Object.assign({},D.hac.objetos)}), FA=window.SENDA_PERSONAL?Object.keys(SENDA_PERSONAL.CANON.FARMACOS):[];
-    FA.concat('medikit').forEach(k=>{ if(saco[k]>0) yoF.objetos[k]=(yoF.objetos[k]||0)+saco[k]; }); if(PO) yoF.sindrome=PO.sindrome();
+    FA.concat('medikit').forEach(k=>{ if(saco[k]>0) yoF.objetos[k]=(yoF.objetos[k]||0)+saco[k]; }); if(PO){ yoF.sindrome=PO.sindrome(); yoF.tron=PO.tron; }
     E.usa=(c,k)=>{ if(!c.jugador) return; if(D.hac.objetos[k]>0){ D.hac.objetos[k]--; return; } TI.gastar(k); if(PO) PO.dosis(k); };
     const cmb=[{ficha:yoF,bando:'pj',jugador:true,canon:true,arma:'uzi'}].concat(enem.map(G=>({id:G.id,nombre:G.nombre,corto:G.corto,ficha:G.ficha,perfil:G.perfil,sorpresa:G.sorpresa,bando:'enemigo',obj:G.g})));
     const mochi=v=>{ const b=document.getElementById('tdaMoch'); if(b) b.style.visibility=v?'':'hidden'; }; if(TI&&TI.cerrar) TI.cerrar(); mochi(false); /* en combate se usa desde el menú */
