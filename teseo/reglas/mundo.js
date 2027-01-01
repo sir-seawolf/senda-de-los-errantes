@@ -4,8 +4,8 @@
  * El mundo es un dato simple: { v, semilla, version, minuto, hallado, cambios, gente, sucesos }. minuto = tiempo de ficción fuera de una aventura: solo pasa si el jugador espera. Lo hallado se fija la primera vez que se ve; después solo se apuntan cambios.
  * PRESENTACION = parámetros de ritmo que el manual no da. No son reglas. */
 (function (raiz, fabrica) {
-  if (typeof module === 'object' && module.exports) module.exports = fabrica(require('./reglas.js'), require('./tablasMundo.js'), require('./vehiculos.js')); else raiz.SENDA_VISITAS = fabrica(raiz.SENDA_REGLAS, raiz.SENDA_TABLAS, raiz.SENDA_VEHICULOS);
-})(typeof globalThis !== 'undefined' ? globalThis : this, function (R, TB, VH) {
+  if (typeof module === 'object' && module.exports) module.exports = fabrica(require('./reglas.js'), require('./tablasMundo.js'), require('./vehiculos.js'), require('./robots.js')); else raiz.SENDA_VISITAS = fabrica(raiz.SENDA_REGLAS, raiz.SENDA_TABLAS, raiz.SENDA_VEHICULOS, raiz.SENDA_ROBOTICA);
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (R, TB, VH, RB) {
   'use strict';
   var VERSION = 1, A = TB.a11;
   var PRESENTACION = {
@@ -21,6 +21,7 @@
     /* Demanda de piezas de vehículo en un mismo sitio (D35): absorbe 8 al mes; cada una de más se paga un 10 % menos */
     AMENAZA: ['arana_pecio', 'sabandija_pecio', 'mimic_chatarra', null], // qué ronda un pecio, a partes iguales. El manual no da tabla
     PARTE: 10,           // % de lo que se vende de un pecio que se lleva quien dio la pista. El manual dice «un porcentaje justo»
+    COMPRADOR: 0.5,      // visitas en las que vuelve quien compra tecnología recuperada, una vez hecho el trato. La primera vez aparece en cuanto hay un hallazgo que enseñar
     MERCADO: { mes: 8, baja: 0.9, minutosMes: 43200 } };
   var FAMILIAS = ['mecanismo', 'electronica', 'circuito', 'propulsion'];
   /* Oficio de la nave según de dónde viene, y con qué cascos del catálogo (CAP05 §3) puede hacerse. Datos: otro oficio es otra línea */
@@ -82,6 +83,19 @@
     { lugar: 'ruinas', id: 'camino-1', donde: 'junto al camino viejo, en la curva del fondo', sabido: true, mod: -2, niveles: [1, 2], propulsiones: ['terrestre'] },
     { lugar: 'ruinas', id: 'camino-2', donde: 'al este del camino viejo, entre los árboles, antes de volver a la calle', mod: [-2, 1], niveles: [1, 2], propulsiones: ['terrestre', 'aerodeslizador'], nt: 6 },
     { lugar: 'ruinas', id: 'camino-3', donde: 'pasado el fondo del camino viejo, fuera de la pista, hacia el este', mod: [-2, 1], niveles: [1], propulsiones: ['terrestre', 'aerodeslizador', 'av'], nt: 6 } ];
+  /* Sitios con un robot parado. Mismo trato que los pecios: el escenario dice dónde está; aquí, qué puede ser */
+  var ROBOTS = [
+    { lugar: 'ruinas', id: 'robot-1', tipos: ['bot_basico', 'bot_basico', 'droideum_db1'] },
+    { lugar: 'ruinas', id: 'robot-2', tipos: ['bot_basico', 'droideum_db1', 'soporte_tecnico'] } ];
+  /** El robot abandonado de un sitio. El mismo mundo da siempre el mismo. */
+  function robot(M, lugar, sitio, o) { var id = 'hallazgo:' + lugar + '/' + sitio; o = o || ROBOTS.filter(function (q) { return q.lugar === lugar && q.id === sitio; })[0] || {}; return fija(M, id, function () { return { id: id, robot: RB.encontrado(azar(M, id), { tipos: o.tipos, id: id }) }; }); }
+  function tomarRobot(M, id, minuto) { var h = M.hallado[id]; if (!h || !h.robot || M.cambios[id]) return null; M.cambios[id] = { en: 'jugador', minuto: minuto }; return h.robot; }
+  /* Quien compra tecnología recuperada (arquetipo «Comprador de TecnoStealer», DLC del Mundo Chatarra): paga más a cambio de exclusividad. El trato va en M.trato: {desde, compras, roto}. Nadie dice para quién trabaja */
+  /** ¿Está en el muelle en esta visita? trae: si quien juega tiene algo que enseñarle. Si se rompió el trato, no vuelve en un mes (SUPUESTO, el mismo mes que el mercado). */
+  function comprador(M, v, trae) { var t = M.trato, id = v.id + ':comprador', h = M.hallado[id]; if (t && t.roto != null && v.llega < t.roto + PRESENTACION.MERCADO.minutosMes) return null; if (!h) { if (!trae && !t) return null; h = M.hallado[id] = { esta: !t || t.roto != null || azar(M, id)() < PRESENTACION.COMPRADOR }; } return h.esta ? { conocido: !!t && t.roto == null } : null; }
+  function pactar(M, minuto) { if (M.trato && M.trato.roto == null) return false; M.trato = { desde: minuto, compras: M.trato && M.trato.compras || 0, roto: null }; return true; }
+  function enTrato(M) { return !!M.trato && M.trato.roto == null; }
+  function romper(M, minuto) { if (!enTrato(M)) return false; M.trato.roto = minuto; return true; }
   function pecioDe(lugar, sitio) { return PECIOS.filter(function (p) { return p.lugar === lugar && p.id === sitio; })[0] || null; }
   /** Pecios que siguen ahí y de los que nadie ha hablado todavía. Los `sabido` los cuenta cualquiera; los demás, quien vive de ello. */
   function sinPista(M, lugar, comun) { return PECIOS.filter(function (p) { var id = 'hallazgo:' + p.lugar + '/' + p.id; return p.lugar === lugar && !!p.sabido === !!comun && !M.cambios[id] && !(M.pistas || {})[id]; }); }
@@ -143,5 +157,5 @@
   /** Diagnóstico del autor: de qué tabla salió cada cosa. Nunca en pantalla de juego. */
   function explica(M, v) { return { semilla: M.semilla, version: v.version, origen: M.hallado['lugar:' + v.origen], asunto: v.asunto, motivo: v.asunto && v.asunto.motivo ? TB.aventuras.motivacion[v.asunto.motivo] : null, nave: v.nave }; }
 
-  return { VERSION: VERSION, PRESENTACION: PRESENTACION, OFICIOS: OFICIOS, crear: crear, cargar: cargar, asentamiento: asentamiento, visita: visita, esperar: esperar, pasar: pasar, ponerAlDia: ponerAlDia, azar: azar, vender: vender, oferta: oferta, pecio: pecio, hallazgo: hallazgo, tomarHallazgo: tomarHallazgo, pecioLibre: pecioLibre, amenaza: amenaza, anotaAmenaza: anotaAmenaza, comprarPecio: comprarPecio, usadasLibres: usadasLibres, comprarUsada: comprarUsada, donde: donde, comprar: comprar, gastar: gastar, aceptar: aceptar, entregar: entregar, estadoAsunto: estadoAsunto, publico: publico, explica: explica, suceso: suceso, demanda: demanda, anotaVenta: anotaVenta, lleno: lleno, precioPecio: precioPecio, PECIOS: PECIOS, pecioDe: pecioDe, sinPista: sinPista, pista: pista, pistas: pistas, parte: parte };
+  return { VERSION: VERSION, PRESENTACION: PRESENTACION, OFICIOS: OFICIOS, crear: crear, cargar: cargar, asentamiento: asentamiento, visita: visita, esperar: esperar, pasar: pasar, ponerAlDia: ponerAlDia, azar: azar, vender: vender, oferta: oferta, pecio: pecio, hallazgo: hallazgo, tomarHallazgo: tomarHallazgo, pecioLibre: pecioLibre, ROBOTS: ROBOTS, robot: robot, tomarRobot: tomarRobot, comprador: comprador, pactar: pactar, enTrato: enTrato, romper: romper, amenaza: amenaza, anotaAmenaza: anotaAmenaza, comprarPecio: comprarPecio, usadasLibres: usadasLibres, comprarUsada: comprarUsada, donde: donde, comprar: comprar, gastar: gastar, aceptar: aceptar, entregar: entregar, estadoAsunto: estadoAsunto, publico: publico, explica: explica, suceso: suceso, demanda: demanda, anotaVenta: anotaVenta, lleno: lleno, precioPecio: precioPecio, PECIOS: PECIOS, pecioDe: pecioDe, sinPista: sinPista, pista: pista, pistas: pistas, parte: parte };
 });

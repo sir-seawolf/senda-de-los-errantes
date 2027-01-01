@@ -337,7 +337,7 @@ let holdT=0; const say=(t,keep)=>{ note.style.display='block'; note.textContent=
 const go=url=>{ if(window.viajar) viajar(url); else location.href=url; };
 function ui(){ if(!SIGILO||CONDUCE){ if(ladAct){ ladAct=null; lad.style.display='none'; } return; } const z=zoneAt(px,pz), name=z?z[0]:inArea(px,pz)?'Las ruinas':'El camino viejo'; if(name!==lastZ){ lastZ=name; rn.textContent=name; ra.textContent='Antiguo Oasis · '+(LIBRE?'recorrido libre':'cap. 7'); if(holdT<=0){ if(z&&z[5]) say(z[5],1); else note.style.display='none'; } window.dispatchEvent(new CustomEvent('senda:evento',{detail:{lugar:'ruinas',tipo:'zona',id:name}})); }
   let act=null, txt='';
-  const G=!LIBRE&&GUARDS.find(g=>!g.down&&behind(g)), VP=!UNDER&&(window.SENDA_CONDUCCION&&SENDA_CONDUCCION.accion()||window.SENDA_BULTOS&&SENDA_BULTOS.accion()||window.SENDA_AMENAZAS&&SENDA_AMENAZAS.accion()||window.SENDA_HALLAZGOS&&SENDA_HALLAZGOS.accion());
+  const G=!LIBRE&&GUARDS.find(g=>!g.down&&behind(g)), VP=!UNDER&&(window.SENDA_CONDUCCION&&SENDA_CONDUCCION.accion()||window.SENDA_BULTOS&&SENDA_BULTOS.accion()||window.SENDA_ROBOTS&&SENDA_ROBOTS.accion()||window.SENDA_AMENAZAS&&SENDA_AMENAZAS.accion()||window.SENDA_HALLAZGOS&&SENDA_HALLAZGOS.accion());
   if(VP){ txt=VP[0]; act=VP[1]; }
   else if(G){ txt='Derribar al federal'; act=()=>takedown(G); }
   else if(UNDER){ const near=BK.loot.find(l=>!l.taken&&Math.hypot(px-l.x,pz-l.z)<1.3), l=near&&BAG[near.it]<NEED[near.it]?near:null;
@@ -499,7 +499,7 @@ window.SENDA.ruinas={ THREE, scene, grp, cam, M, obst, GUARDS, HOOKS, say, libre
 window.SENDA.pista={lugar:'ruinas',entrada:[114,46,Math.PI/2],firme:(x,z)=>x>10&&x<118&&z>40&&z<48||x>58&&x<66&&z>8&&z<88||Math.hypot(x-62,z-44)<10?'asfalto':VIEJO.dist(x,z)<2.7?'camino':'campo',cabe:(x,z)=>free(x,z)&&!(x>29.7&&x<46.3&&z>75.7&&z<87.3)/* los escalones del templo */,
   actividades:[{id:'circuito',nombre:'Contrarreloj',tipo:'contrarreloj',puntos:[[36,44],[12,44.2],[-24,54],[-26,94],[16,112],[56,102],[64,61],[46,44.5]],radio:5,condicion:'vehiculo',limite:null,premio:null,aviso:'Contrarreloj: avenida, camino viejo y vuelta por la calle. El reloj empieza en los primeros postes.'}],
   envejece:g=>{ if(!ARTE) return; const C=new Map(); g.traverse(o=>{ if(!o.isMesh||!o.material.color||/vidrio/.test(o.name)) return; let m=C.get(o.material); if(!m){ m=o.material.clone(); if(m.isMeshStandardMaterial){ m.color.multiplyScalar(.72); m.emissive.setScalar(0); m.emissiveMap=null; Object.assign(m.userData,{oxido:.8,musgo:.2}); ARTE.desgaste(m); } C.set(o.material,m); } o.material=m; }); },
-  hallazgos:[{id:'camino-1',r:1.15,hunde:.16,vuelca:.1,cabecea:-.05},{id:'camino-2',r:2.5,hunde:.1,vuelca:-.07,cabecea:.04},{id:'camino-3',r:-.7,hunde:.12,vuelca:.05,cabecea:.07}].map((h,i)=>Object.assign(h,PECIOS[i])),libre:(x,z)=>free(x,z),alto:(x,z)=>ALTO(x,z),obst,hooks:HOOKS,get p(){ return {px,pz,yaw,pitch}; },setP(o){ if(o.px!=null) px=o.px; if(o.pz!=null) pz=o.pz; if(o.yaw!=null) yaw=o.yaw; if(o.pitch!=null) pitch=o.pitch; },lock(v){ LOCK=!!v; },conduce(v){ CONDUCE=!!v; },libreDeMision,mando:()=>[jv[0],jv[1]],dia:()=>DAY,conductor:()=>{ const f=window.SENDA_AVENTURA&&SENDA_AVENTURA.ficha; return fig4ok&&(!f||/hacedor/i.test(f.nombre||''))?FIG4:null; },say};
+  hallazgos:[{id:'camino-1',r:1.15,hunde:.16,vuelca:.1,cabecea:-.05},{id:'camino-2',r:2.5,hunde:.1,vuelca:-.07,cabecea:.04},{id:'camino-3',r:-.7,hunde:.12,vuelca:.05,cabecea:.07}].map((h,i)=>Object.assign(h,PECIOS[i])),robots:[{id:'robot-1',x:-32.6,z:82,r:-1.2},{id:'robot-2',x:45.2,z:30.4,r:2.6}],libre:(x,z)=>free(x,z),alto:(x,z)=>ALTO(x,z),obst,hooks:HOOKS,get p(){ return {px,pz,yaw,pitch}; },setP(o){ if(o.px!=null) px=o.px; if(o.pz!=null) pz=o.pz; if(o.yaw!=null) yaw=o.yaw; if(o.pitch!=null) pitch=o.pitch; },lock(v){ LOCK=!!v; },conduce(v){ CONDUCE=!!v; },libreDeMision,mando:()=>[jv[0],jv[1]],dia:()=>DAY,conductor:()=>{ const f=window.SENDA_AVENTURA&&SENDA_AVENTURA.ficha; return fig4ok&&(!f||/hacedor/i.test(f.nombre||''))?FIG4:null; },say};
 window.__R={set(x,z,y,p){ px=x; pz=z; if(y!=null) yaw=y; if(p!=null) pitch=p; }, get s(){ return {px,pz,yaw,UNDER,SUSP,BAG,DONE,CAUGHT,guards:GUARDS.map(G=>({x:G.g.position.x,z:G.g.position.z,down:G.down}))}; }, enter, leave, act:()=>ladAct&&ladAct(), get lad(){ return lad.style.display==='block'?lad.textContent:''; }, day:setDay, G:GUARDS};
 }
 </script>
@@ -509,11 +509,11 @@ window.__R={set(x,z,y,p){ px=x; pz=z; if(y!=null) yaw=y; if(p!=null) pitch=p; },
 <script src="modelos.js"></script>
 <script src="props.js"></script><script>if(window.SENDA_PROPS) SENDA_PROPS.compacto=true;</script>
 <script src="perf.js"></script>
-<script src="reglas/reglas.js"></script><script src="reglas/taller.js"></script><script src="reglas/vehiculos.js"></script><script src="reglas/tablasMundo.js"></script><script src="reglas/mundo.js"></script><script src="reglas/personal.js"></script><script src="taller.js"></script><script src="mundo_guardado.js"></script><script src="vehiculos.js"></script>
+<script src="reglas/reglas.js"></script><script src="reglas/taller.js"></script><script src="reglas/vehiculos.js"></script><script src="reglas/robots.js"></script><script src="reglas/tablasMundo.js"></script><script src="reglas/mundo.js"></script><script src="reglas/personal.js"></script><script src="taller.js"></script><script src="mundo_guardado.js"></script><script src="vehiculos.js"></script>
 <script src="aventura.js"></script><script src="runas.js"></script><script src="tienda.js"></script><script src="portador.js"></script><script src="conduccion.js"></script><script src="bultos.js"></script><script src="hallazgos.js"></script><script src="actividad.js"></script>
 <script src="pelicula.js"></script>
 <script src="combate.js"></script>
-<script src="deterioro.js"></script><script src="catana.js"></script><script src="en_mano.js"></script><script src="ruinas_combate.js"></script><script src="criaturas.js"></script><script src="amenazas.js"></script>
+<script src="deterioro.js"></script><script src="catana.js"></script><script src="en_mano.js"></script><script src="ruinas_combate.js"></script><script src="criaturas.js"></script><script src="robots.js"></script><script src="amenazas.js"></script>
 <script src="movil.js"></script>
 <script src="multi.js"></script>
 <script src="vineta.js"></script>

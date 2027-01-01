@@ -23,6 +23,8 @@
     puestero:{ gestos:['Interact','Interact',null,'Idle_FoldArms_Loop'], peso:0, prendas:['chaqueta','mono'], acc:[['delantal',0.8],['gorra',0.35],['bufanda',0.2]] },
     tendero:{ gestos:['Interact',null,'Idle_FoldArms_Loop'], peso:0, prendas:['chaqueta'], acc:[['delantal',1]] },
     seguridad:{ peso:0, prendas:['chaqueta'], acc:[['gafas',0.7],['cinturon',1]], gestos:['Idle_FoldArms_Loop','Idle_FoldArms_Loop',null], tonos:{ ropa:[0x17181b,0x1e2126,0x24201e], ropa2:[0x141518,0x1c1e22], camisa:[0x2a2c30], calzado:[0x0c0c0e], cuero:[0x15130f] } },
+    /* compra tecnología recuperada: negro y plata, sin distintivos (lámina 01 de corporaciones, CAP10) */
+    recuperador:{ peso:0, prendas:['abrigo'], acc:[['gafas',1],['bandolera',1]], gestos:['Idle_FoldArms_Loop',null], tonos:{ ropa:[0x131418,0x17181c], ropa2:[0x1a1b1f,0x202226], acento:[0x8d949b], solapa:[0x6d747b], camisa:[0x3a3d42,0x2c2e33], calzado:[0x0c0c0e], cuero:[0x1a1a1c] } },
     policia:{ peso:0, prendas:['chaqueta'], acc:[['gorra',1],['chaleco',1],['cinturon',1]], gestos:['Idle_FoldArms_Loop',null,null], tonos:{ ropa:[0x1c2634], ropa2:[0x161c26], acento:[0x141b26], camisa:[0x3a4452], calzado:[0x0e0e10] } } };
   /* figuras propias de un ambiente (JUEGO_QS/tools/build_gente.mjs): trajes y vestidos largos con anatomía corriente, no los civiles teñidos */
   const FIGA={ gala:{ h:[['gala_hombre_1',1.79],['gala_hombre_2',1.74]], m:[['gala_mujer_1',1.67],['gala_mujer_2',1.63]] } };
