@@ -17,7 +17,9 @@
     USADAS: [1, 4],      // piezas de vehículo de segunda mano por carguero
     PECIO: { chatarra: 0.9, mineral: 0.35, comercio: 0.3, suministro: 0.15 }, PECIO_ESCASEZ: 0,
     /* Precio de componentes sueltos: los de teseo/tiendas.json, provisionales. El manual no los publica. Los raros no se venden */
-    PRECIO: { basico: 50, funcional: 250 } };
+    PRECIO: { basico: 50, funcional: 250 },
+    /* Demanda de piezas de vehículo en un mismo sitio (D35): absorbe 8 al mes; cada una de más se paga un 10 % menos */
+    MERCADO: { mes: 8, baja: 0.9, minutosMes: 43200 } };
   var FAMILIAS = ['mecanismo', 'electronica', 'circuito', 'propulsion'];
   /* Oficio de la nave según de dónde viene, y con qué cascos del catálogo (CAP05 §3) puede hacerse. Datos: otro oficio es otra línea */
   var OFICIOS = [
@@ -75,13 +77,20 @@
     do q = VH.pecio(r, { nt: o.nt, mod: o.mod, niveles: o.niveles, propulsiones: o.propulsiones, semilla: id, procedencia: 'desguace', lugar: lugar }); while (!sirve(q) && ++i < 80); q.origen = lugar; q.mundo = id; return { id: id, vehiculo: q }; }); }
   /** Se coge una vez. Devuelve el vehículo para VEHICULOS.adquirir, o null si ya no está. */
   function tomarHallazgo(M, id, minuto) { var h = M.hallado[id]; if (!h || !h.vehiculo || M.cambios[id]) return null; M.cambios[id] = { en: 'jugador', minuto: minuto }; return h.vehiculo; }
+  /** Lo que pide hoy: menos a ciegas que si ya se ha mirado bien (D35). */
+  function precioPecio(M, p) { var q = M.cambios[p.id + ':visto']; return VH.precioDesguace(p.vehiculo, !!(q && q.exito)); }
   function pecioLibre(M, v) { var p = pecio(M, v); return p && !M.cambios[p.id] ? p : null; }
   /** Se compra uno y una vez. Devuelve el vehículo para VEHICULOS.adquirir; quien llama cobra. */
-  function comprarPecio(M, v, minuto) { var p = pecioLibre(M, v); if (!p || minuto >= v.sale) return null; M.cambios[p.id] = { en: 'jugador', minuto: minuto }; return p; }
+  function comprarPecio(M, v, minuto) { var p = pecioLibre(M, v); if (!p || minuto >= v.sale) return null; var pc = precioPecio(M, p); M.cambios[p.id] = { en: 'jugador', minuto: minuto }; return Object.assign({}, p, { precio: pc }); }
   /** Piezas de vehículo de segunda mano que Norton tiene con esa visita: de lo que circula por el mundo de origen, con su NT. Con escasez no hay. */
   function usadas(M, v) { if (!VH || M.hallado[v.id + ':usadas']) return VH ? M.hallado[v.id + ':usadas'].map(function (k) { return M.hallado[k]; }) : []; var o = M.hallado['lugar:' + v.origen], r = azar(M, v.id, 'usadas'), n = /^Escasez/.test(o.suministros.nombre) ? 0 : entre(r, PRESENTACION.USADAS[0], PRESENTACION.USADAS[1]), L = [];
     for (var i = 0; i < n; i++) { var id = v.id + ':usada:' + i; M.hallado[id] = Object.assign(VH.usada(azar(M, id), { nt: o.nt }), { id: id, procedencia: v.origen, vendedor: 'norton-vehiculos' }); L.push(id); } M.hallado[v.id + ':usadas'] = L; return usadas(M, v); }
   function comprarUsada(M, id, minuto) { var u = M.hallado[id]; if (!u || u.vendedor !== 'norton-vehiculos' || M.cambios[id]) return null; M.cambios[id] = { en: 'jugador', minuto: minuto }; return u; }
+  /** Piezas de más que ya tiene ese mercado. Se vacía solo con el tiempo de ficción. */
+  function lleno(M, lugar, minuto) { var q = (M.mercado || {})[lugar], K = PRESENTACION.MERCADO; return q ? Math.max(0, q.n - Math.max(0, minuto - q.minuto) * K.mes / K.minutosMes) : 0; }
+  /** Por cuánto se multiplica la venta número i+1 de una tanda. */
+  function demanda(M, lugar, minuto, i) { var K = PRESENTACION.MERCADO; return Math.pow(K.baja, Math.max(0, Math.floor(lleno(M, lugar, minuto)) + (i || 0) + 1 - K.mes)); }
+  function anotaVenta(M, lugar, minuto, n) { var l = lleno(M, lugar, minuto); (M.mercado || (M.mercado = {}))[lugar] = { n: +(l + n).toFixed(4), minuto: minuto }; }
   function usadasLibres(M, v) { return usadas(M, v).filter(function (u) { return !M.cambios[u.id]; }); }
   /* Un asunto se puede resolver siempre con piezas: o están en el lote, o las trae el jugador, o se dejan pasar. Los objetivos que piden otro lugar no se ofrecen */
   function haceAsunto(M, id, nave, lote) { var r = azar(M, id, 'asunto'); if (r() < PRESENTACION.CALMA) return null; var averia = r() < 0.5, x = lote.length && r() < 0.6 ? elige(r, lote) : null, clase = x ? x.clase : r() < 0.7 ? 'basico' : 'funcional';
@@ -116,5 +125,5 @@
   /** Diagnóstico del autor: de qué tabla salió cada cosa. Nunca en pantalla de juego. */
   function explica(M, v) { return { semilla: M.semilla, version: v.version, origen: M.hallado['lugar:' + v.origen], asunto: v.asunto, motivo: v.asunto && v.asunto.motivo ? TB.aventuras.motivacion[v.asunto.motivo] : null, nave: v.nave }; }
 
-  return { VERSION: VERSION, PRESENTACION: PRESENTACION, OFICIOS: OFICIOS, crear: crear, cargar: cargar, asentamiento: asentamiento, visita: visita, esperar: esperar, pasar: pasar, ponerAlDia: ponerAlDia, azar: azar, vender: vender, oferta: oferta, pecio: pecio, hallazgo: hallazgo, tomarHallazgo: tomarHallazgo, pecioLibre: pecioLibre, comprarPecio: comprarPecio, usadasLibres: usadasLibres, comprarUsada: comprarUsada, donde: donde, comprar: comprar, gastar: gastar, aceptar: aceptar, entregar: entregar, estadoAsunto: estadoAsunto, publico: publico, explica: explica, suceso: suceso };
+  return { VERSION: VERSION, PRESENTACION: PRESENTACION, OFICIOS: OFICIOS, crear: crear, cargar: cargar, asentamiento: asentamiento, visita: visita, esperar: esperar, pasar: pasar, ponerAlDia: ponerAlDia, azar: azar, vender: vender, oferta: oferta, pecio: pecio, hallazgo: hallazgo, tomarHallazgo: tomarHallazgo, pecioLibre: pecioLibre, comprarPecio: comprarPecio, usadasLibres: usadasLibres, comprarUsada: comprarUsada, donde: donde, comprar: comprar, gastar: gastar, aceptar: aceptar, entregar: entregar, estadoAsunto: estadoAsunto, publico: publico, explica: explica, suceso: suceso, demanda: demanda, anotaVenta: anotaVenta, lleno: lleno, precioPecio: precioPecio };
 });
