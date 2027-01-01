@@ -57,6 +57,8 @@
   const BAR={}; function baraja(semilla,a,k){ const c=semilla+k; if(!BAR[c]){ const r=rng(c), q=a.map((_,j)=>j); for(let j=q.length-1;j>0;j--){ const t=Math.floor(r()*(j+1)); [q[j],q[t]]=[q[t],q[j]]; } BAR[c]=q; } return BAR[c]; }
   /* de flaco a corpulento y de más hombro a más cadera: abunda lo corriente y hay pocos extremos (modelos.js, CONSTI). Con su propio azar, para que nadie cambie de cara ni de ropa */
   function constitucion(u,semilla,i,sexo){ const r=rng(semilla+'#cuerpo'+i), v=Math.sign(u)*Math.pow(Math.abs(u),1.4)*2; return {volumen:+Math.max(-1.2,v).toFixed(2),reparto:+((r()+r()-1)*1.2+(sexo==='m'?0.25:-0.25)).toFixed(2)}; }
+  /* qué semblante le toca (modelos.js, facciones): con su propio azar. De siete en siete salen los siete, y el primero de una tanda no repite el último de la anterior */
+  const CARAS=7; function cara(semilla,i){ const r=rng(semilla+'#cara'), q=[0,1,2,3,4,5,6], b=Math.floor(i/CARAS); for(let j=CARAS-1;j>0;j--){ const t=Math.floor(r()*(j+1)); [q[j],q[t]]=[q[t],q[j]]; } return q[(((i*(1+((b%3)+3)%3)+b)%CARAS)+CARAS)%CARAS]; }
   function ficha(semilla,i,ambiente,o){ o=o||{}; const r=rng(semilla+'#'+i), A=AMB[ambiente]||AMB.calle;
     const sexo=o.sexo||(r()<0.5?'h':'m'), V=A[sexo]||A;
     let oficio=null, O=null, piezas=null; if(!FIGA[ambiente]){ oficio=o.oficio; const u=r(); if(!oficio){ let s=0; oficio='civil'; for(const k in OFICIO){ s+=OFICIO[k].peso; if(u<s){ oficio=k; break; } } } O=OFICIO[oficio]||OFICIO.civil; }
@@ -65,7 +67,7 @@
     r(); const TR=tono('ropa'), T2=tono('ropa2'), B=baraja(semilla,TR,sexo+(oficio||'')), ropa=TR[B[i%B.length]]; let ropa2=T2?de(r,T2):ropa; if(T2&&ropa2===ropa) ropa2=de(r,T2); /* sin ropa2: el traje entero del mismo paño */
     const mas={}; ['camisa','solapa','corbata','acento','cuero'].forEach(k=>{ const t=tono(k); if(t) mas[k]=de(r,t); });
     if(O){ const acc=[]; O.acc.forEach(([n,p])=>{ const u=r(), v=r(); if(u<p){ const k=Array.isArray(n)?n[v<0.5?0:1]:n; if(!(o.sin||[]).includes(k)) acc.push(k); } }); if(sexo==='h'&&r()<0.5) acc.push('barba'); piezas={acc,pelo:acc.includes('gorra')||acc.includes('casco')?corto:r()<0.6?0:1}; }
-    return edad({ modelo:'modelos/'+mod+'.glb', altura:alt, estatura, constitucion:constitucion(uc,semilla,i,sexo), anim:o.anim||de(r,A.anim), fase:r(), oficio, piezas,
+    return edad({ modelo:'modelos/'+mod+'.glb', altura:alt, estatura, constitucion:constitucion(uc,semilla,i,sexo), cara:cara(semilla,i), anim:o.anim||de(r,A.anim), fase:r(), oficio, piezas,
       tinte:Object.assign({ piel:de(r,PIEL), pelo:de(r,PELO), ropa, ropa2, calzado:de(r,tono('calzado')) },mas) },semilla,i,sexo,corto||0,o,!!FIGA[ambiente]); }
   // perfil: en dispositivos flojos o en calidad baja, los puestos marcados como extra no se visten (la escena sigue con los esenciales)
   const PF=window.SENDA_PERFIL, flojo=()=>!!PF&&!PF.v('extras');
@@ -73,7 +75,7 @@
   function vestir(g,semilla,i,ambiente,o){ o=o||{}; const f=ficha(semilla,i,ambiente,o); g.userData.poblacion=f; g.userData.edad=f.edad==='mayor'?0.7:0; /* la piel de cerca (rostro.js) */
     if(o.extra&&flojo()){ g.visible=false; return Promise.resolve(false); }
     const M=window.SENDA_MODELO; if(!M) return Promise.resolve(false);
-    return M.poner(f.modelo,[g],{altura:f.altura,anim:'idle',ms:o.ms||30000}).then(ok=>{ if(!ok) return false; M.tinte(g,f.tinte,{propio:true}); if(M.constitucion) M.constitucion(g,f.constitucion); if(f.piezas&&M.piezas) M.piezas(g,f.piezas); if(M.unir) M.unir(g); if(f.porte) M.porte(g,f.porte); if(g.userData.modelo) g.userData.modelo.mixer.timeScale=(0.92+0.16*((f.fase*7.3)%1))*(f.edad==='mayor'?0.88:1); /* ritmo propio: dos con el mismo gesto se separan enseguida */
+    return M.poner(f.modelo,[g],{altura:f.altura,anim:'idle',ms:o.ms||30000}).then(ok=>{ if(!ok) return false; M.tinte(g,f.tinte,{propio:true}); if(M.constitucion) M.constitucion(g,f.constitucion); if(f.piezas&&M.piezas) M.piezas(g,f.piezas); if(M.facciones) M.facciones(g,f.cara,/mujer/.test(f.modelo)); if(M.unir) M.unir(g); if(f.porte) M.porte(g,f.porte); if(g.userData.modelo) g.userData.modelo.mixer.timeScale=(0.92+0.16*((f.fase*7.3)%1))*(f.edad==='mayor'?0.88:1); /* ritmo propio: dos con el mismo gesto se separan enseguida */
       g.scale.setScalar(f.estatura);
       setTimeout(()=>M.anim(g,f.anim),200+f.fase*1800); if(o.mira&&M.mirar) M.mirar(g,o.mira,{max:0.8}); return true; }); }
   /* REPARTO SECUNDARIO: gente con nombre o papel en los capítulos que no tiene modelo propio. Cada cual es la misma persona en todas las páginas; `uniforme`
@@ -96,7 +98,7 @@
   function ponerReparto(g,n,o){ const M=window.SENDA_MODELO, [u,alt,k]=reparto(n,o); if(!M) return Promise.resolve(false); return M.poner(u,[g],{altura:alt,anim:(o&&o.anim)||'idle'}).then(ok=>{ if(!ok) return false; M.tinte(g,k.tinte,{propio:true}); M.piezas(g,k.piezas); M.unir(g); if(k.porte) M.porte(g,k.porte); return true; }); }
   /* cuerpo(): la misma elección, en el formato de VIDA.persona. En calidad baja, nada: se quedan las figuras sencillas */
   function cuerpo(semilla,i,ambiente,o){ if(PF&&PF.elegido==='baja') return {id:semilla+'#'+i}; const f=ficha(semilla,i,ambiente,o);
-    return {id:semilla+'#'+i,cuerpo:f.modelo,alto:f.altura,tinte:f.tinte,piezas:f.piezas,escala:[f.estatura,f.estatura],constitucion:f.constitucion,oficio:f.oficio,edad:f.edad,porte:f.porte,ritmo:f.ritmo,gestos:(OFICIO[f.oficio]||{}).gestos}; }
+    return {id:semilla+'#'+i,cuerpo:f.modelo,alto:f.altura,tinte:f.tinte,piezas:f.piezas,escala:[f.estatura,f.estatura],constitucion:f.constitucion,cara:f.cara,oficio:f.oficio,edad:f.edad,porte:f.porte,ritmo:f.ritmo,gestos:(OFICIO[f.oficio]||{}).gestos}; }
   function poblar(cfg){ const par=cfg.par||(window.SENDA&&SENDA.scene&&SENDA.scene());
     return cfg.puestos.map((p,i)=>{ const [x,z,ry,o]=p, g=new THREE.Group(); g.position.set(x,(o&&o.y)||0,z); g.rotation.y=ry||0; par.add(g); vestir(g,cfg.semilla,i,cfg.ambiente,o); return g; }); }
   /* corros(figuras, {radio, semilla}): quienes están juntos conversan por turnos. Uno habla y reparte la mirada; los demás le miran y a veces asienten; quien
