@@ -64,9 +64,14 @@
     if(j.form){ const F=j.form, h={}; Object.entries(ORDEN).forEach(([r,L])=>L.forEach((n,i)=>{ const v=parseInt(F['sktot-'+r+'-'+i],10); if(v>0) h[n]=Math.max(h[n]||0,v); }));
       if(!Object.keys(h).length) throw new Error('La ficha no trae habilidades (¿es el «Guardar JSON» de la ficha?)');
       const pc=parseInt(String(F.dineroFinal||'').replace(/[^\d-]/g,''),10);
-      return {nombre:F.personaje||'Sin nombre',concepto:F.tipoPersonaje||'',habilidades:h,provisional:false,pc:isNaN(pc)?null:Math.max(0,pc),pe:PE[F.tipoPersonaje]||1}; }
+      return {nombre:F.personaje||'Sin nombre',concepto:F.tipoPersonaje||'',habilidades:h,provisional:false,pc:isNaN(pc)?null:Math.max(0,pc),pe:PE[F.tipoPersonaje]||1,distorsion:distorsion(j)}; }
     const f=j.ficha||j, h=f.habilidades||{}; if(!Object.keys(h).length) throw new Error('La ficha no trae habilidades');
-    return {nombre:f.nombre||'Sin nombre',concepto:f.concepto||'',habilidades:h,provisional:!!f.provisional}; }
+    return {nombre:f.nombre||'Sin nombre',concepto:f.concepto||'',habilidades:h,provisional:!!f.provisional,distorsion:distorsion(f)}; }
+  /* runas básicas que sabe inscribir y perlas que lleva: el mismo criterio que la importación de PREDATOR I (characterImport.js) */
+  function distorsion(j){ const N={'Filo':'filo','Ímpetu':'impetu','Resistencia':'resistencia','Luz':'luz','Alerta':'alerta','Paso Ligero':'paso_ligero','Silencio':'silencio','Aguante':'aguante','Impulso':'impulso'}, V=Object.values(N), d=j.distorsion, runas={}; let perlas=0;
+    if(d&&typeof d==='object'){ Object.entries(d.runas||{}).forEach(([k,v])=>{ if(V.includes(k)&&(v===1||v===2)) runas[k]=v; }); perlas=Number.isInteger(d.perlas)?Math.max(0,Math.min(20,d.perlas)):0; }
+    else if(j.state&&Array.isArray(j.state.runes)){ j.state.runes.forEach(r=>{ const k=N[r&&r.name]; if(k&&r.tipo!=='Tatuaje') runas[k]=Math.max(runas[k]||0,Number(r.level)||1); }); const m=String((j.form||{}).equipoInicial||''); if(/\bperlas?\b/i.test(m)) perlas=Number((m.match(/(\d+)\s*perlas?\b/i)||[])[1])||3; }
+    return Object.keys(runas).length||perlas?{runas,perlas}:null; }
   // tirada con reglas.js: o = {dificultad, situacionales, fijos, fallo:{modo,tiempo,recursos}} (ver reglas/LEEME.md); el coste del fallo se aplica solo
   function tirada(hab,o){ o=o||{}; const f=S.ficha||PJ_RAPIDO, R=window.SENDA_REGLAS; const base=(f.habilidades||{})[hab]||0;
     if(!R){ aviso('Faltan las reglas (reglas.js)'); return null; }

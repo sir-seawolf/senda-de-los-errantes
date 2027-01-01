@@ -23,7 +23,7 @@ export const ALCANCE_REGISTRO = R.REGISTRO.alcance + 0.6;
 import {
   penalizadorOscuridad, penalizadorPorNivel, nivelHeridaDe, movementRemaining, cambiarArma as accionCambiarArmaLegal, validateIntent, modificadorCadencia
 } from "../bridge/qsRulesBridge.js";
-import { efectoRunasActor, toQsActor, toQsAttackIntent, armaActivaDe, municionArmaActivaDe } from "../bridge/qsDataAdapter.js";
+import { efectoRunasActor, iluminadoPorRuna, toQsActor, toQsAttackIntent, armaActivaDe, municionArmaActivaDe } from "../bridge/qsDataAdapter.js";
 import { calcularVistaPreviaDisparo } from "./tacticalAimPreview.js";
 
 export const FAMILIA = Object.freeze({
@@ -33,8 +33,8 @@ export const FAMILIA = Object.freeze({
   CONTEXTUAL: "contextual" // fuera de las tres familias -- ver nota arriba
 });
 
-function evaluarObjetivoAtaque(atacanteConfig, objetivoConfig, activation, adapter, actorId, targetId, cc, bonusRafaga, asalto, iluminacion) {
-  const dificultad = penalizadorOscuridad({ iluminacion, conEquipo: !cc && armaActivaDe(atacanteConfig)?.nocturno }) + penalizadorPorNivel(nivelHeridaDe(atacanteConfig), efectoRunasActor(atacanteConfig, "puesto", asalto).aguante);
+function evaluarObjetivoAtaque(atacanteConfig, objetivoConfig, activation, adapter, actorId, targetId, cc, bonusRafaga, asalto, iluminacion, iluminado) {
+  const dificultad = penalizadorOscuridad({ iluminacion, iluminado, conEquipo: !cc && armaActivaDe(atacanteConfig)?.nocturno }) + penalizadorPorNivel(nivelHeridaDe(atacanteConfig), efectoRunasActor(atacanteConfig, "puesto", asalto).aguante);
   const qsActor = toQsActor(atacanteConfig);
   const spatialContext = cc ? null : adapter.getCover(actorId, targetId);
   const intentBase = toQsAttackIntent(atacanteConfig, objetivoConfig, { cc });
@@ -64,7 +64,7 @@ function evaluarObjetivoAtaque(atacanteConfig, objetivoConfig, activation, adapt
 // ninguno lo es, el motivo mostrado es el del primer objetivo
 // evaluado (consistente, no arbitrario -- mismo orden que session.enemies/party).
 function evaluarAtaque(session, adapter, actorId, actorConfig, activation, objetivosPosibles, cc, bonusRafaga) {
-  const evaluaciones = objetivosPosibles.map(t => evaluarObjetivoAtaque(actorConfig, session.configDe(t.id), activation, adapter, actorId, t.id, cc, bonusRafaga, session.round, session.iluminacion));
+  const evaluaciones = objetivosPosibles.map(t => evaluarObjetivoAtaque(actorConfig, session.configDe(t.id), activation, adapter, actorId, t.id, cc, bonusRafaga, session.round, session.iluminacion, !!session.iluminacion && iluminadoPorRuna(session, adapter, t.id)));
   const objetivoValido = evaluaciones.find(e => e.valid);
   if (objetivoValido) return { legal: true, reasons: [], objetivosValidos: evaluaciones.filter(e => e.valid).map(e => e.targetId), objetivos: evaluaciones };
   const motivo = evaluaciones[0]?.reasons ?? ["NO_TARGETS"];
@@ -175,7 +175,7 @@ export function construirCatalogoAcciones({ session, adapter, actorId = session.
 
   // Runas del equipo (CAP04c): se encienden con la acción menor y se pagan con PV o, si hay perlas con carga, con PD.
   const vida = Object.values(actor.vidaActual ?? {}).reduce((t, n) => t + n, 0);
-  for (const r of (actor.runas ?? []).filter(x => !x.falta)) {
+  for (const r of (actor.runas ?? []).filter(x => !x.falta && (x.runa !== "luz" || session.iluminacion === "oscuridad_total"))) { // la Luz solo se ofrece a oscuras
     const sinMenor = activation.minorActionAvailable === false ? ["MINOR_ACTION_SPENT"] : [];
     const conPv = sinMenor.length ? sinMenor : r.pv >= vida ? ["RUNE_WOULD_KILL"] : [];
     acciones.push({ id: `runa|${r.id}|0`, label: `Encender ${r.nombre} (${r.pv} PV)`, familia: FAMILIA.TACTICAS, legal: !conPv.length, reasons: conPv });

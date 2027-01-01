@@ -21,7 +21,7 @@ import {
   resolverConsecuenciaPifiaAtaque, estadoArmaInicial, resolveMultiAttack,
   penalizadorOscuridad, cadenciaPorProyectilesRepartidos, penalizadorSeparacionObjetivos, valorCoberturaSpatial
 } from "../bridge/qsRulesBridge.js";
-import { toQsActor, toQsAttackIntent, efectoRunasActor, armaActivaDe, municionArmaActivaDe } from "../bridge/qsDataAdapter.js";
+import { toQsActor, toQsAttackIntent, efectoRunasActor, blindajeZonasDe, iluminadoPorRuna, armaActivaDe, municionArmaActivaDe } from "../bridge/qsDataAdapter.js";
 import { puntoAlcanzable } from "../spatial/terrainZones.js";
 import { evaluarProgreso } from "../../rules/progression.js";
 import { TALLER } from "../../rules/reglasComun.js";
@@ -82,8 +82,8 @@ export function crearControladorAcciones({ session, adapter, rng = Math.random, 
   const onRechazo = callbacks.onRechazo ?? (() => {});
   const onEstadoCambiado = callbacks.onEstadoCambiado ?? (() => {});
 
-  // A oscuras: -30 para los dos bandos, salvo con visor nocturno en el arma con que se dispara.
-  const oscuridadDe = (actor, cc) => penalizadorOscuridad({ iluminacion, conEquipo: !cc && armaActivaDe(actor)?.nocturno });
+  // A oscuras: -30 para los dos bandos, salvo con visor nocturno en el arma con que se dispara o si al blanco le da la luz de una runa.
+  const oscuridadDe = (actor, cc, targetId) => penalizadorOscuridad({ iluminacion, iluminado: !!iluminacion && iluminadoPorRuna(s, adapter, targetId), conEquipo: !cc && armaActivaDe(actor)?.nocturno });
 
   // Heridas: -10 herido, -20 tullido a todas las habilidades (CAP03), salvo Aguante encendida. Los enemigos del QS no tienen niveles.
   const heridaDe = actor => penalizadorPorNivel(nivelHeridaDe(actor), efectoRunasActor(actor, "puesto", s.round).aguante);
@@ -153,7 +153,7 @@ export function crearControladorAcciones({ session, adapter, rng = Math.random, 
     const modoReal = cc ? "tiroATiro" : modoFuego;
     const cadenciaBonus = cc ? 0 : modificadorCadencia(modoReal, cadenciaData);
     const intentBase = toQsAttackIntent(atacanteConfig, objetivoConfig, { cc, modoFuego: modoReal, cadenciaBonus, asalto: s.round });
-    intentBase.dificultad = oscuridadDe(atacanteConfig, cc) + heridaDe(atacanteConfig);
+    intentBase.dificultad = oscuridadDe(atacanteConfig, cc, targetId) + heridaDe(atacanteConfig);
     if (!cc && apuntando) {
       intentBase.apuntando = true;
       intentBase.tiroCertero = tiroCertero;
@@ -222,12 +222,13 @@ export function crearControladorAcciones({ session, adapter, rng = Math.random, 
     const detalle = {
       attacker: actorId, target: targetId, rechazado: false,
       tirada: result.tiradaTexto, exito: result.exito, esCritico: result.esCritico, esPifia: result.esPifia,
-      impacto, danioFinal, localizacion: result.localizacion, downOcurrido, cobertura: spatialContext?.level ?? null,
+      impacto, danioFinal, localizacion: result.localizacion, blindajeRunico: result.blindajeRunico ?? 0, downOcurrido, cobertura: spatialContext?.level ?? null,
       modoFuego: modoReal, municionConsumida: cc ? 0 : COSTO_MUNICION[intentBase.type],
       apuntando, tiroCertero, localizacionElegida: apuntando ? localizacionElegida : null,
       consecuenciaPifia,
       progreso
     };
+    if (detalle.blindajeRunico) log(`La runa de Resistencia de ${objetivoConfig.nombre ?? targetId} se enciende en ${result.localizacion.toLowerCase()}: blindaje +${detalle.blindajeRunico}.`);
     log(`ATTACK${cc ? " CC" : ""} (${actorId} -> ${targetId}${spatialContext ? `, cobertura=${spatialContext.level}` : ""}): tirada=${result.tiradaTexto} ${result.exito ? "éxito" : "fallo"}${result.esCritico ? " CRIT" : ""}${result.esPifia ? " PIFIA" : ""} · ${impacto ? `impacto en ${result.localizacion}, daño=${danioFinal}${downOcurrido ? " -- ¡ABAJO!" : ""}` : "sin impacto"}. Eventos: ${events.map(e => e.type).join(", ")}.`);
     onAtaqueResuelto(detalle);
     onEstadoCambiado();
@@ -272,9 +273,9 @@ export function crearControladorAcciones({ session, adapter, rng = Math.random, 
       return {
         targetId,
         habilidadAsignada: reparto[i],
-        dificultad: oscuridadDe(atacanteConfig, true) + heridaDe(atacanteConfig),
+        dificultad: oscuridadDe(atacanteConfig, true, targetId) + heridaDe(atacanteConfig),
         penetracion: efectoRunasActor(atacanteConfig, "cc", s.round).penetracion,
-        blindajeObjetivo: objetivo.blindaje,
+        blindajeObjetivo: objetivo.blindaje, blindajeZonas: blindajeZonasDe(objetivo, s.round),
         danioBase: atacanteConfig.armaCC.danioBase,
         exitosDefensa: objetivo.exitosDefensaPendiente ?? 0
       };
@@ -317,7 +318,7 @@ export function crearControladorAcciones({ session, adapter, rng = Math.random, 
           s.progresion.push(progreso);
         }
       }
-      const detalle = { attacker: actorId, target: result.targetId, tirada: result.tiradaTexto, exito: result.exito, esCritico: result.esCritico, esPifia: result.esPifia, impacto, danioFinal, localizacion: result.localizacion, downOcurrido, consecuenciaPifia, progreso };
+      const detalle = { attacker: actorId, target: result.targetId, tirada: result.tiradaTexto, exito: result.exito, esCritico: result.esCritico, esPifia: result.esPifia, impacto, danioFinal, localizacion: result.localizacion, blindajeRunico: result.blindajeRunico ?? 0, downOcurrido, consecuenciaPifia, progreso };
       onAtaqueResuelto(detalle);
       return detalle;
     });
@@ -365,9 +366,9 @@ export function crearControladorAcciones({ session, adapter, rng = Math.random, 
     const parts = objetivos.map((targetId, i) => ({
       targetId,
       habilidadAsignada: reparto[i],
-      dificultad: (i === 0 ? 0 : penalizadorSeparacionObjetivos(adapter.getDistance(principalId, targetId))) + oscuridadDe(atacanteConfig, false) + heridaDe(atacanteConfig),
+      dificultad: (i === 0 ? 0 : penalizadorSeparacionObjetivos(adapter.getDistance(principalId, targetId))) + oscuridadDe(atacanteConfig, false, targetId) + heridaDe(atacanteConfig),
       penetracion: (arma.penetracion ?? 0) + (municionArmaActivaDe(atacanteConfig)?.pen ?? 0) + efectoRunasActor(atacanteConfig, "distancia", s.round).penetracion,
-      blindajeObjetivo: s.configDe(targetId).blindaje,
+      blindajeObjetivo: s.configDe(targetId).blindaje, blindajeZonas: blindajeZonasDe(s.configDe(targetId), s.round),
       coberturaObjetivo: valorCoberturaSpatial(contexts[i]),
       cadenciaBonus: cadenciaPorProyectilesRepartidos(balas[i]),
       danioBase: arma.danioBase
@@ -403,7 +404,7 @@ export function crearControladorAcciones({ session, adapter, rng = Math.random, 
       const detalle = {
         attacker: actorId, target: result.targetId, tirada: result.tiradaTexto, exito: result.exito,
         esCritico: result.esCritico, esPifia: result.esPifia, impacto: result.impacto,
-        danioFinal: result.danioFinal, localizacion: result.localizacion, downOcurrido,
+        danioFinal: result.danioFinal, localizacion: result.localizacion, blindajeRunico: result.blindajeRunico ?? 0, downOcurrido,
         cobertura: contexts[i].level, proyectiles: balas[i], consecuenciaPifia, progreso
       };
       onAtaqueResuelto(detalle);

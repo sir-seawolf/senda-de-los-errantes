@@ -9,14 +9,15 @@ const EFECTO = {
   visor: "Quita el −30 de la oscuridad total. En PREDATOR I ningún combate es a oscuras.", arma_dano: "+1 al daño base.", municion: "Un cargador lleno para esta arma."
 };
 const SIN_EFECTO = "Experimental: se graba, se paga y se recarga, pero su efecto aún no cuenta.", CON_EFECTO = "Experimental. Cuenta en combate mientras está encendida.", EN_ESCENA = "Experimental. Cuenta en las tiradas que hagas antes de que pase el tiempo.";
-const efectoDe = runa => P.cuentaEnCombate(runa) ? CON_EFECTO : P.tieneEfecto(runa) ? EN_ESCENA : SIN_EFECTO;
+const PROPIO = { luz: "Experimental. En combate solo cuenta a oscuras: quita el −30 contra quien esté dentro de la luz, y también contra quien la lleva.", silencio: "Experimental. En PREDATOR I nadie se guía por el oído y todavía no cambia nada.", resistencia: "Experimental. En combate se suma a la armadura, solo en esa zona." };
+const efectoDe = runa => PROPIO[runa] ?? efectoComun(runa), efectoComun = runa => P.cuentaEnCombate(runa) ? CON_EFECTO : P.tieneEfecto(runa) ? EN_ESCENA : SIN_EFECTO;
 const rato = m => m < 60 ? `${m} min` : m % 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m / 60} h`;
 const nodo = (tipo, texto, clase) => { const e = document.createElement(tipo); if (texto != null) e.textContent = texto; if (clase) e.className = clase; return e; };
 
 export function mostrarTaller(miembroId, inst, alCerrar) {
   const capa = nodo("div", null, "inventario-overlay taller-partida"), caja = nodo("section", null, "inventario-panel"); capa.append(caja); document.body.append(capa);
   capa.setAttribute("role", "dialog"); capa.setAttribute("aria-modal", "true"); capa.setAttribute("aria-label", "Taller");
-  let mensaje = "", estado = null;
+  let mensaje = "", estado = null, zonaElegida = "Pecho";
   const cerrar = () => { capa.remove(); document.removeEventListener("keydown", tecla, true); alCerrar?.(); };
   const tecla = e => { if (capa.hidden) return; if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); cerrar(); } };
   document.addEventListener("keydown", tecla, true);
@@ -28,7 +29,7 @@ export function mostrarTaller(miembroId, inst, alCerrar) {
     const cuerpo = nodo("div", null, "taller-cuerpo"), acciones = nodo("div", null, "inventario-acciones"), boton = (texto, fn) => { const b = nodo("button", texto); b.type = "button"; b.onclick = fn; acciones.append(b); return b; };
     const di = r => { mensaje = r?.ok === false ? `No se puede: ${r.motivo ?? r.motivos.join("; ")}.` : r?.texto ?? ""; pinta(); };
     if (p) {
-      cuerpo.append(nodo("h3", `${T.CANON.TRABAJOS[p.trabajo].nombre} · ${T.faseProyecto(p)}`), nodo("p", p.runa ? `${T.previaRuna(p.runa).nombre}: ${T.previaRuna(p.runa).efecto}. ${efectoDe(p.runa.runa)}` : EFECTO[p.trabajo]));
+      cuerpo.append(nodo("h3", `${T.CANON.TRABAJOS[p.trabajo].nombre} · ${T.faseProyecto(p)}`), nodo("p", p.runa ? `${T.previaRuna(p.runa).nombre}${p.runa.zona ? ` · ${p.runa.zona.toLowerCase()}` : ""}: ${T.previaRuna(p.runa).efecto}. ${efectoDe(p.runa.runa)}` : EFECTO[p.trabajo]));
       if (p.tiradas.length) cuerpo.append(nodo("p", `Tiradas: ${p.tiradas.map(q => `${q.tirada} contra ${q.contra}${q.exito ? " ✓" : ""}`).join(" · ")}`));
       if (p.e.fase === "diagnosticado") boton(p.runa ? "Poner más tinta" : "Poner otros materiales", () => di(P.reponer(p)));
       if (p.e.fase === "listo") boton(`Trabajar (${rato(p.presupuesto.minutos)} de juego)`, () => { capa.hidden = true; const d = P.tiradaDe(p);
@@ -57,12 +58,14 @@ export function mostrarTaller(miembroId, inst, alCerrar) {
       bs.append(b(`Activar (${r.coste.pv} PV)`, () => di(P.activarRuna(miembroId, inst, r.id, 0, con?.value)), r.falta)); if (P.pdDe(m) >= r.conPd.pd) bs.append(b(`Activar (${r.conPd.pd} PD)`, () => di(P.activarRuna(miembroId, inst, r.id, r.nivel, con?.value)), r.falta)); li.append(bs);
     }
     for (const { runa, nivel } of P.runasOfrecidas()) {
-      const v = P.previaRuna(runa, nivel), no = P.impedimentosRuna(miembroId, inst, runa, nivel), q = P.herreroRunico(runa, nivel), falta = P.tintaTaller() < v.tinta;
+      const v = P.previaRuna(runa, nivel), no = P.impedimentosRuna(miembroId, inst, runa, nivel, zonaElegida), q = P.herreroRunico(runa, nivel), falta = P.tintaTaller() < v.tinta;
       const li = fila(`Inscribir ${v.nombre}`, [`${v.efecto}. ${q ? `La graba ${q.nombre}, Herrero Rúnico ${q.valor}. ` : ""}${v.tinta} ${v.tinta === 1 ? "uso" : "usos"} de tinta · ${rato(v.minutos)}.`,
         `Al activarla: ${v.pvDueno ? `${m.base.nombre} pagará ${v.pvDueno} PV` : "su dueño, según quien la grabe"}; otra persona, ${v.pvNuevo} PV hasta que resuene. O ${v.pd} PD.`, no.length ? nodo("p", `No se puede: ${no.join("; ")}.`, "taller-no") : null]);
-      li.append(falta && !no.length ? b("Moler una perla", () => di(P.hacerTinta())) : b("Inscribir", () => di(P.empezarRuna(miembroId, inst, runa, nivel)), no.length));
+      const zona = runa === "resistencia" ? document.createElement("select") : null;
+      if (zona) { zona.setAttribute("aria-label", "Zona de la armadura en la que se graba"); for (const z of P.ZONAS_RUNA) zona.append(new Option(z)); zona.value = zonaElegida; zona.onchange = () => { zonaElegida = zona.value; di({ texto: "" }); }; li.append(zona); }
+      li.append(falta && !no.length ? b("Moler una perla", () => di(P.hacerTinta())) : b("Inscribir", () => di(P.empezarRuna(miembroId, inst, runa, nivel, zonaElegida)), no.length));
     }
-    cuerpo.append(nodo("h3", "Runas"), nodo("p", `Experimental. Filo, Ímpetu, Paso Ligero y Aguante cuentan en combate; se encienden también desde allí. Alerta, Impulso y Aguante, en las tiradas que hagas antes de que pase el tiempo. Resistencia, Luz y Silencio aún no tienen efecto.${P.tintaTaller() ? ` Tinta: ${P.tintaTaller()} usos.` : ""}${P.pdDe(m) ? ` ${m.base.nombre} lleva ${P.pdDe(m)} PD en perlas.` : ""}`), lista);
+    cuerpo.append(nodo("h3", "Runas"), nodo("p", `Experimental. Filo, Ímpetu, Paso Ligero, Aguante, Resistencia y, a oscuras, Luz cuentan en combate; se encienden también desde allí. Alerta, Impulso y Aguante, en las tiradas que hagas antes de que pase el tiempo. Silencio aún no tiene efecto aquí.${P.tintaTaller() ? ` Tinta: ${P.tintaTaller()} usos.` : ""}${P.pdDe(m) ? ` ${m.base.nombre} lleva ${P.pdDe(m)} PD en perlas.` : ""}`), lista);
   }
   pinta();
 }

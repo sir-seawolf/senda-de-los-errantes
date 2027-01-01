@@ -671,8 +671,8 @@
     },
     {
       "path": "src/combat/combat.js",
-      "bytes": 5718,
-      "sha256": "9bb67b8e1b7c98a42f5cb62b5577d4139705f9f13f39308555a9aa5302df1908"
+      "bytes": 6003,
+      "sha256": "e738ff3490e0dbd3c485bbc5f1050654b7002518a61ac0e7306214474139d0eb"
     },
     {
       "path": "src/combat/combatRuntime.js",
@@ -681,8 +681,8 @@
     },
     {
       "path": "src/combat/rulesEngine.js",
-      "bytes": 53353,
-      "sha256": "f501b052eacc8233c16e6d4ac7afc0035e1c1a7f5bf0b181a202df5630f0cfa3"
+      "bytes": 53672,
+      "sha256": "9bbf31f6a8d40a5c7c9a6d38fab253065c4692c57829c3206f084e08b528bc53"
     },
     {
       "path": "src/config.js",
@@ -746,8 +746,8 @@
     },
     {
       "path": "src/data/tallerPartida.js",
-      "bytes": 20090,
-      "sha256": "bf1dc6632778ed6a9a1cd26510db7084ff8b5cd1cce024c005ec9b9cc7082049"
+      "bytes": 20475,
+      "sha256": "232e7324b88d74db4f7f41c3d9340d6c6018535b0e2c1362ba41c50c738a0075"
     },
     {
       "path": "src/engine/audioManager.js",
@@ -771,8 +771,8 @@
     },
     {
       "path": "src/engine/renderers/combat.js",
-      "bytes": 77226,
-      "sha256": "5ac60a95de7abbc2d3061a86661595a8274260a765c7f82c177522d624daa334"
+      "bytes": 77846,
+      "sha256": "f66253f27f493f16611ee060bf3e8dab7c64da81c844f4a6a3252af6e2d80a04"
     },
     {
       "path": "src/engine/renderers/dialogue.js",
@@ -876,8 +876,8 @@
     },
     {
       "path": "src/rules/taller.js",
-      "bytes": 49030,
-      "sha256": "88a516f450d07846b66f67cd1f23d0f6b0fd8eae2119eab0ab9c802f48030616"
+      "bytes": 50584,
+      "sha256": "48dfcc5af7880b9fa1019d7c37dc634e7495b290bc7150f496e693e83251e634"
     },
     {
       "path": "src/rules/woundPenalty.js",
@@ -911,8 +911,8 @@
     },
     {
       "path": "src/tactical/bridge/qsDataAdapter.js",
-      "bytes": 3490,
-      "sha256": "95d630c083f0e5f356d6bc7017ce6e7046f1619229976a2783c0ae677a5e35b8"
+      "bytes": 4275,
+      "sha256": "e710e7fc5217fe87ff14735de08d8b8d4790414e32aca90fc3bfa5889d7dfbf3"
     },
     {
       "path": "src/tactical/bridge/qsRulesBridge.js",
@@ -961,18 +961,18 @@
     },
     {
       "path": "src/tactical/render/tacticalActionCatalog.js",
-      "bytes": 14497,
-      "sha256": "bd1eac3392054e22c4e528877ff017501760f92b1aa57471aa848cdc327086c8"
+      "bytes": 14706,
+      "sha256": "decbc0198c1adb7e43330ac6eaab4f272e41f557f8c7e51783b43f66f9afbf2f"
     },
     {
       "path": "src/tactical/render/tacticalActionController.js",
-      "bytes": 33532,
-      "sha256": "16e2ebea757acefe97815eb27e15cfecad749e6fbc0dec8da23ded16f0f68610"
+      "bytes": 34154,
+      "sha256": "0e24fbdb66d8bb64afa2f5491a6325e76f53d14c58eb45f268c4f778101f605b"
     },
     {
       "path": "src/tactical/render/tacticalAimPreview.js",
-      "bytes": 1416,
-      "sha256": "adcb8aba71bb2ceba43ddb8ed31dc38336f98c6dd85e4981327a27f44116507a"
+      "bytes": 1489,
+      "sha256": "04135a66ffb068d5a903fc1f90366f6b6fe07c2789795d035c9b16e9fd302efb"
     },
     {
       "path": "src/tactical/render/tacticalResponsiveUI.js",
@@ -986,8 +986,8 @@
     },
     {
       "path": "src/tactical/render/TacticalSceneOblicua.js",
-      "bytes": 34337,
-      "sha256": "32c115bdafd4271fd8764d35e89365336d58a47ae6dac557e871780774490a15"
+      "bytes": 34721,
+      "sha256": "b2b7b5ab51811df79dcb946ce9670bfc6e0be31070c5276bb166b6d809a7612e"
     },
     {
       "path": "src/tactical/render/tacticalSpatialPresentation.js",
@@ -1086,13 +1086,13 @@
     },
     {
       "path": "src/ui/style.css",
-      "bytes": 83519,
-      "sha256": "5232cb8c1c7e9dbb844b73517d531832e07ce8e8498bb9b8abe6d2cadbc5cac3"
+      "bytes": 83712,
+      "sha256": "28b5e95bab79e36684e21aa600a1234104b575f0be3d504996926c9cdca4305e"
     },
     {
       "path": "src/ui/tallerPanel.js",
-      "bytes": 9285,
-      "sha256": "64c560577bf15e1468b43624cda6d9eeef8fb4e2af0d5b5663c87770a1fee7f9"
+      "bytes": 10155,
+      "sha256": "80eb680976ba8a63b2a2e7257e4470d94369cf3e10abf06ddee113e179234c5d"
     },
     {
       "path": "src/ui/theme.css",

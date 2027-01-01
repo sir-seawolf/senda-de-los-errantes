@@ -952,6 +952,8 @@ button, input, select, textarea { font: inherit; }
 .fx-impact.activo { opacity: 1; animation: fx-fade .25s ease-out; }
 .fx-danio { background: rgba(120,0,0,.35); }
 .fx-danio.activo { opacity: 1; animation: fx-fade .4s ease-out; }
+.fx-runa { background: radial-gradient(circle at 50% 78%, rgba(170,232,255,.6), rgba(120,200,255,.18) 32%, transparent 58%); }
+.fx-runa.activo { opacity: 1; animation: fx-fade .45s ease-out; }
 @keyframes fx-fade { from { opacity: 1; } to { opacity: 0; } }
 
 /* ---------- Fundido entre escenas ---------- */

@@ -288,16 +288,18 @@ let MOM='noche'; function setDay(on){ DAY=on; MOM=on?'dia':'noche'; bday.setAttr
   hemi.intensity=on?0.8:0.32; moon.intensity=on?1.1:0.45; moon.color.set(on?0xfff2d8:0xa8c0ff); GUARDS.forEach(G=>{ G.lamp.visible=G.pool.visible=!on&&!G.down; G.sp.intensity=on?0:2.4; }); FLOOD.forEach(m=>m.visible=!on); }
 bday.addEventListener('click',()=>setDay(!DAY));
 // ===== sigilo: conos de visión, sospecha, alarma; derribo por la espalda =====
-const HALF=0.55, VR=()=>(DAY?17:11)*(keys.ControlLeft||keys.KeyC?0.6:1);
+const HALF=0.55, RUN=()=>window.SENDA_RUNAS, CLARO=()=>DAY||!!(RUN()&&RUN().luz), VR=()=>(CLARO()?17:11)*(!(RUN()&&RUN().luz&&!DAY)&&(keys.ControlLeft||keys.KeyC)?0.6:1); /* con una luz encendida de noche se te ve como de día, y agacharse no la esconde */
+/* oído: un paso del jugador llega a las patrullas por percepcion.js. Se vuelven a mirar; no dan la alarma por oír */
+let oyeT=0; function pisada(f){ if(UNDER||!SIGILO||!window.SENDA_SUCESOS) return; const s={tipo:'paso',pos:[px,0.1,pz],fuerza:f,autor:'jugador'}; if(RUN()&&RUN().mudo(s)) return; let n=0; GUARDS.forEach(G=>{ if(G.down) return; const p=G.g.position; if(!SENDA_SUCESOS.percibir({id:'fed',x:p.x,y:0,z:p.z,ry:G.g.rotation.y},s)) return; G.oye=Math.atan2(-(px-p.x),-(pz-p.z)); G.wait=Math.max(G.wait,2.2); n++; }); if(n&&t0-oyeT>20){ oyeT=t0; say('Un federal ha oído tus pasos y se vuelve. Despacio y agachado no suenas.'); } }
 function los(ax,az,bx,bz){ const d=Math.hypot(bx-ax,bz-az), n=Math.ceil(d/0.4); for(let i=1;i<n;i++){ const x=ax+(bx-ax)*i/n, z=az+(bz-az)*i/n; if(obst.some(([a,b,c,e])=>x>a&&x<c&&z>b&&z<e)) return false; } return true; }
 function sees(G){ if(G.down||UNDER) return false; const gx=G.g.position.x, gz=G.g.position.z, dx=px-gx, dz=pz-gz, d=Math.hypot(dx,dz); if(d<0.7) return true; if(d>VR()) return false;
   const fx=-Math.sin(G.g.rotation.y), fz=-Math.cos(G.g.rotation.y); if((dx*fx+dz*fz)/d<Math.cos(HALF)) return false; return los(gx,gz,px,pz); }
 let SUSP=0, CAUGHT=0; const alarm=document.getElementById('alarm');
 const FA=(G,n)=>window.SENDA_MODELO&&G.g.userData.modelo&&SENDA_MODELO.anim(G.g,n);
 function updGuards(dt){ GUARDS.forEach(G=>{ if(G.down) return; FA(G,G.wait>0?'Pistol_Idle_Loop':'walk'); const p=G.path, a=p[G.seg], b=p[(G.seg+1)%p.length], L=Math.hypot(b[0]-a[0],b[1]-a[1]);
-    if(G.wait>0){ G.wait-=dt; G.g.rotation.y+=Math.sin(t0*1.3)*dt*0.9; } else { G.t+=G.speed*dt/L; if(G.t>=1){ G.t=0; G.seg=(G.seg+1)%p.length; G.wait=1.5+Math.random()*1.5; } const x=a[0]+(b[0]-a[0])*G.t, z=a[1]+(b[1]-a[1])*G.t;
+    if(G.wait>0){ G.wait-=dt; if(G.oye!=null){ let d=G.oye-G.g.rotation.y; d=Math.atan2(Math.sin(d),Math.cos(d)); G.g.rotation.y+=d*Math.min(1,dt*3); if(G.wait<=0) G.oye=null; } else G.g.rotation.y+=Math.sin(t0*1.3)*dt*0.9; } else { G.t+=G.speed*dt/L; if(G.t>=1){ G.t=0; G.seg=(G.seg+1)%p.length; G.wait=1.5+Math.random()*1.5; } const x=a[0]+(b[0]-a[0])*G.t, z=a[1]+(b[1]-a[1])*G.t;
       const ty=Math.atan2(-(b[0]-a[0]),-(b[1]-a[1])); let dy=ty-G.g.rotation.y; dy=Math.atan2(Math.sin(dy),Math.cos(dy)); G.g.rotation.y+=dy*Math.min(1,dt*4); G.g.position.set(x,0,z); } });
-  const seen=GUARDS.some(sees); SUSP=Math.max(0,Math.min(1,SUSP+(seen?dt*(DAY?1.3:0.9):-dt*0.35))); alarm.style.opacity=String(SUSP*0.9);
+  const seen=GUARDS.some(sees); SUSP=Math.max(0,Math.min(1,SUSP+(seen?dt*(CLARO()?1.3:0.9):-dt*0.35))); alarm.style.opacity=String(SUSP*0.9);
   if(seen&&SUSP>0.25&&Math.random()<dt*2) window.SFX&&SFX('beep');
   if(SUSP>=1){ SUSP=0; if(window.SENDA_RUINAS_COMBATE&&SENDA_RUINAS_COMBATE.visto(GUARDS.filter(sees))){ alarm.style.opacity='0'; return; } huir(); } }
 function huir(t){ SUSP=0; CAUGHT++; window.SFX&&SFX('alarm'); say(t||'¡Alto! ¡Federales! Te han visto. Huyes a la jungla y vuelves a intentarlo desde el sendero.'); px=126; pz=44; yaw=Math.PI/2; }
@@ -440,7 +442,7 @@ function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt;
   let f=0,s=0; if(keys.KeyW||keys.ArrowUp)f+=1; if(keys.KeyS||keys.ArrowDown)f-=1; if(keys.KeyA)s-=1; if(keys.KeyD)s+=1; if(keys.ArrowLeft)yaw+=1.8*dt; if(keys.ArrowRight)yaw-=1.8*dt;
   f-=jv[1]; s+=jv[0]; const crouch=keys.ControlLeft||keys.KeyC, sp=(crouch?1.3:keys.ShiftLeft?4.0:2.2)*dt, L=Math.hypot(f,s); if(L>1){f/=L;s/=L;}
   if(LOCK||window.__peliCam){ f=0; s=0; }
-  if(f||s){ const fx=-Math.sin(yaw), fz=-Math.cos(yaw), rx=Math.cos(yaw), rz=-Math.sin(yaw); tryMove((fx*f+rx*s)*sp,(fz*f+rz*s)*sp); stepT+=sp; if(stepT>(crouch?1.4:0.8)){ stepT=0; window.SFX&&SFX('step'); } }
+  if(f||s){ const fx=-Math.sin(yaw), fz=-Math.cos(yaw), rx=Math.cos(yaw), rz=-Math.sin(yaw); tryMove((fx*f+rx*s)*sp,(fz*f+rz*s)*sp); stepT+=sp; if(stepT>(crouch?1.4:0.8)){ stepT=0; window.SFX&&SFX('step'); pisada(crouch?0.15:keys.ShiftLeft?1.8:1); } }
   if(!window.__peliCam){ pasoY+=(ALTO(px,pz)-pasoY)*Math.min(1,dt*12); cam.position.set(px,(crouch?1.05:1.62)+pasoY+(window.SENDA_SALTO?SENDA_SALTO.paso(dt,!LOCK&&!crouch):0),pz); cam.rotation.set(pitch,yaw,0); }
   if((flT+=dt)>0.09){ flT=0; FLICK.forEach(m=>{ m.visible=Math.random()>0.12; }); }
   skyDome.position.copy(cam.position); skyDome.visible=!UNDER&&!!(window.SENDA_ESTETICA&&SENDA_ESTETICA.cielo); holdT-=dt; if(SIGILO&&!window.__peliCam) updGuards(dt); if(window.__peli4) __peli4(dt); HOOKS.forEach(h=>h(dt)); if(ARTE) ARTE.tick(cam); night(dt); ui(); if((mapT+=dt)>0.15){ mapT=0; drawMap(); } ren.render(scene,cam); requestAnimationFrame(loop); }
@@ -488,8 +490,8 @@ window.__R={set(x,z,y,p){ px=x; pz=z; if(y!=null) yaw=y; if(p!=null) pitch=p; },
 <script src="modelos.js"></script>
 <script src="props.js"></script><script>if(window.SENDA_PROPS) SENDA_PROPS.compacto=true;</script>
 <script src="perf.js"></script>
-<script src="reglas/reglas.js"></script>
-<script src="aventura.js"></script>
+<script src="reglas/reglas.js"></script><script src="reglas/taller.js"></script><script src="reglas/vehiculos.js"></script><script src="taller.js"></script>
+<script src="aventura.js"></script><script src="runas.js"></script>
 <script src="pelicula.js"></script>
 <script src="combate.js"></script>
 <script src="deterioro.js"></script><script src="catana.js"></script><script src="en_mano.js"></script><script src="ruinas_combate.js"></script>

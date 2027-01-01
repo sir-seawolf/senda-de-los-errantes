@@ -127,7 +127,7 @@ export function usarCargador(miembroId, inst) {
 
 export function descripcionMontada(miembroId, inst) { const L = recursosDe(obtenerMiembro(miembroId), inst).mods ?? []; return L.length ? `Lleva ${L.map(x => x.nombre).join(" y ")}.` : ""; }
 
-// ---------- runas en objetos (CAP04b §5). El efecto de cada runa todavía no entra en las escenas ni en el combate ----------
+// ---------- runas en objetos (CAP04b §5). Lo que hace cada una, más abajo ----------
 /** Lo que un personaje tiene de distorsión: perlas (PD que le quedan a cada una) y runas que domina. */
 export function distorsionDe(m) { return m.distorsion ??= { perlas: Array(m.base?.distorsion?.perlas ?? 0).fill(PERLA), criticos: {}, favoritas: [] }; }
 const PERLA = 100;   // CAP04b §4: una perla blanca, 100 PD
@@ -152,7 +152,9 @@ export function runasOfrecidas() {
 /** Qué haría y qué costaría. No gasta nada. */
 export const previaRuna = (runa, nivel) => T.previaRuna({ runa, nivel, valor: herreroRunico(runa, nivel)?.valor ?? 0 });
 
-export function impedimentosRuna(miembroId, inst, runa, nivel) {
+/** zona: solo para Resistencia, que blinda la localización en la que se graba. */
+export const ZONAS_RUNA = T.CANON.RUNA.zonas;
+export function impedimentosRuna(miembroId, inst, runa, nivel, zona = "Pecho") {
   const m = obtenerMiembro(miembroId), i = indiceDe(m, inst), quien = herreroRunico(runa, nivel);
   if (efectosOficiales()) return ["las partidas oficiales no usan todavía el taller"];
   if (i < 0) return ["ese objeto no está aquí"];
@@ -160,7 +162,7 @@ export function impedimentosRuna(miembroId, inst, runa, nivel) {
   const L = []; if (!quien) L.push("nadie del grupo sabe Herrería Rúnica");
   if (!armero()?.kit) L.push("hace falta un kit de herramientas");
   const D = deposito(); objetoDe(D, m, inst);
-  L.push(...T.impedimentos(D, { trabajo: "runa", runa, nivel, objeto: inst, ...(quien ? { valor: quien.valor, conoce: quien.conoce } : {}) }));
+  L.push(...T.impedimentos(D, { trabajo: "runa", runa, nivel, zona, objeto: inst, ...(quien ? { valor: quien.valor, conoce: quien.conoce } : {}) }));
   const n = T.CANON.RUNA.tinta[nivel]; if (tintaTaller() < n && !perlaEntera()) L.push(`pide ${n} ${n === 1 ? "uso" : "usos"} de tinta rúnica y no hay tinta ni perlas`);
   return [...new Set(L)];
 }
@@ -172,11 +174,11 @@ export function hacerTinta() {
   return { ok: true, texto: `${m.base.nombre} muele una perla. Hay ${tintaTaller()} usos de tinta.` };
 }
 /** Reserva la tinta. La runa se hace para quien lleva el objeto: resonará con esa persona. */
-export function empezarRuna(miembroId, inst, runa, nivel) {
-  const no = impedimentosRuna(miembroId, inst, runa, nivel); if (no.length) return { ok: false, motivos: no };
+export function empezarRuna(miembroId, inst, runa, nivel, zona = "Pecho") {
+  const no = impedimentosRuna(miembroId, inst, runa, nivel, zona); if (no.length) return { ok: false, motivos: no };
   if (tintaTaller() < T.CANON.RUNA.tinta[nivel]) return { ok: false, motivos: ["antes hay que moler una perla"] };
   const D = deposito(), quien = herreroRunico(runa, nivel);
-  const p = T.proyectar(D, { trabajo: "runa", runa, nivel, objeto: inst, para: inst, modo: state.modalidad ?? "aventura", autor: quien.id, titular: obtenerMiembro(miembroId).baseId, valor: quien.valor, conoce: quien.conoce });
+  const p = T.proyectar(D, { trabajo: "runa", runa, nivel, zona, objeto: inst, para: inst, modo: state.modalidad ?? "aventura", autor: quien.id, titular: obtenerMiembro(miembroId).baseId, valor: quien.valor, conoce: quien.conoce });
   T.entintar(D, p); actualizar(); return { ok: true, p };
 }
 function tiradaRuna(p) { const m = obtenerMiembro(p.autor); return { actorId: p.autor, skillId: "Herrero Rúnico", habilidadBase: herrero(m), dificultad: PORTATIL + T.bonoRuna(distorsionDe(m), p.runa.runa) }; }
@@ -185,7 +187,7 @@ const vida = m => Object.values(m.vidaActual).reduce((s, n) => s + n, 0);
 /** Las runas del objeto con lo que le cuestan a quien lo lleva ahora. */
 export function runasDe(miembroId, inst) {
   const m = obtenerMiembro(miembroId), ahora = state.reloj?.minutos ?? 0;
-  return (recursosDe(m, inst).runas ?? []).map(r => ({ ...r, nombre: `${T.CANON.RUNAS[r.runa].nombre} N${r.nivel}`, efecto: T.CANON.RUNAS[r.runa].efecto[r.nivel], suya: T.resuena(r, m.baseId), dueno: obtenerMiembro(r.propietario)?.base.nombre ?? null,
+  return (recursosDe(m, inst).runas ?? []).map(r => ({ ...r, nombre: `${T.CANON.RUNAS[r.runa].nombre} N${r.nivel}${r.runa === "resistencia" ? ` · ${T.zonaRuna(r).toLowerCase()}` : ""}`, efecto: T.CANON.RUNAS[r.runa].efecto[r.nivel], suya: T.resuena(r, m.baseId), dueno: obtenerMiembro(r.propietario)?.base.nombre ?? null,
     coste: T.costeRuna(r, m.baseId), conPd: T.costeRuna(r, m.baseId, r.nivel), van: r.cerca?.quien === m.baseId ? r.cerca.n : 0, activa: ahora < r.hasta, falta: Math.max(0, r.lista - ahora) }));
 }
 /** Activa y cobra. pd: niveles que se pagan con perla. No deja matarse: forzarla sin PV es la Sobrecarga, que no está hecha. */
@@ -203,8 +205,9 @@ export function activarRuna(miembroId, inst, runaId, pd = 0, con = null) {
 }
 
 // ---------- runas en combate ----------
-/** Las que hoy cambian una tirada o un daño, y dónde tienen que estar: en el arma con la que se ataca, o en algo que se lleva puesto. */
-const EN_COMBATE = { filo: "arma", impetu: "arma", paso_ligero: "puesto", aguante: "puesto" };
+/** Las que hoy cambian una tirada o un daño, y dónde tienen que estar: en el arma con la que se ataca, en algo que se lleva puesto o en la armadura. */
+const EN_COMBATE = { filo: "arma", impetu: "arma", paso_ligero: "puesto", aguante: "puesto", luz: "puesto", resistencia: "armadura" };
+const cuentaAqui = (donde, esArmadura, uso) => donde === "arma" ? !esArmadura : uso === "puesto" && (donde === "puesto" || esArmadura);
 /** Las que cuentan en cualquier tirada hecha antes de que el reloj se mueva. */
 const FUERA = ["aguante", "alerta", "impulso"];
 export const cuentaEnCombate = runa => runa in EN_COMBATE;
@@ -221,7 +224,7 @@ const deUso = { distancia: ["ranged"], cc: ["melee", "weapon"], puesto: ["ranged
 export function runasDeCombate(miembroId, uso = "puesto") {
   if (efectosOficiales()) return [];
   return deUso[uso].flatMap(p => equipamientoActivoDe(miembroId, p)).flatMap(e => runasDe(miembroId, e.instanciaId)
-    .filter(r => EN_COMBATE[r.runa] && (EN_COMBATE[r.runa] === "arma" ? !e.referencia.startsWith("armor:") : uso === "puesto")).map(r => ({ ...r, inst: e.instanciaId, item: e.item })));
+    .filter(r => EN_COMBATE[r.runa] && cuentaAqui(EN_COMBATE[r.runa], e.referencia.startsWith("armor:"), uso)).map(r => ({ ...r, inst: e.instanciaId, item: e.item })));
 }
 /** Efecto de las que siguen encendidas en este asalto. encendidas: {idRuna: último asalto}, del combate en curso. */
 export const efectoEnCombate = (miembroId, uso, encendidas, asalto) => T.efectoRunas(runasDeCombate(miembroId, uso).filter(r => (encendidas?.[r.id] ?? 0) >= asalto));

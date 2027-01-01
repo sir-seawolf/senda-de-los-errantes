@@ -491,6 +491,10 @@ export class TacticalSceneOblicua extends TacticalScene {
     const marca = this.add.circle(pt.x, pt.y, 8, impacto ? 0xff4d4d : 0x8a8a8a, 0.85).setDepth(depth);
     const chispas = Array.from({ length: impacto ? 5 : 2 }, (_, i) => this.add.circle(pt.x, pt.y, 1.5, impacto ? 0xffc56b : 0x9ba8ac, .9).setDepth(depth + 1));
     chispas.forEach((chispa, i) => this.tweens.add({ targets: chispa, x: pt.x + Math.cos(i * 1.7) * (12 + i * 2), y: pt.y + Math.sin(i * 1.7) * (8 + i), alpha: 0, duration: 320, ease: "Quad.out", onComplete: () => chispa.destroy() }));
+    if (detalle.blindajeRunico) { // runa de Resistencia: un aro frío, breve, donde para el golpe
+      const aro = this.add.circle(pt.x, pt.y, 9, 0x9fe3ff, .18).setStrokeStyle(2, 0xbdefff, .95).setDepth(depth + 2);
+      this.tweens.add({ targets: aro, scale: this._movimientoReducido ? 1 : 2.1, alpha: 0, duration: 420, ease: "Cubic.out", onComplete: () => aro.destroy() });
+    }
     if (!this._movimientoReducido) this.cameras.main.shake(detalle.modoFuego === "rafaga" ? 110 : 65, detalle.modoFuego === "rafaga" ? .0018 : .0009);
     this.tweens.add({ targets: [...lineas, flash, marca], alpha: 0, duration: 260, onComplete: () => { lineas.forEach(linea => linea.destroy()); flash.destroy(); marca.destroy(); } });
   }

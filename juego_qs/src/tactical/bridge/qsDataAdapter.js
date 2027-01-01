@@ -15,6 +15,15 @@ export function efectoRunasActor(actorConfig, uso, asalto) {
   return actorConfig.impetuAsalto === asalto ? { ...efecto, primerImpacto: 0 } : efecto;
 }
 
+// Blindaje rúnico del objetivo por localización: {Pecho: 1}. Solo el de las runas que siguen encendidas.
+export const blindajeZonasDe = (objetivo, asalto) => efectoRunasActor(objetivo, "puesto", asalto).resistencia;
+
+// ¿Le llega al blanco la luz de alguna runa encendida? Vale para los dos bandos: la luz también delata a quien la lleva.
+export const iluminadoPorRuna = (session, adapter, targetId) => [...session.party, ...session.enemies].some(a => {
+  const nivel = efectoRunasActor(session.configDe(a.id), "puesto", session.round).luz;
+  return nivel > 0 && (a.id === targetId || adapter.getDistance(a.id, targetId) <= TALLER.radioRuna("luz", nivel));
+});
+
 // Arma actualmente empuñada (primaria/secundaria) -- CHANGE_WEAPON solo
 // cambia `armaActiva`, nunca duplica el objeto arma.
 export function armaActivaDe(actorConfig) {
@@ -54,6 +63,7 @@ export function toQsAttackIntent(attackerConfig, targetConfig, { cc = false, mod
       habilidadBase: attackerConfig.habilidadCC,
       penetracion: runas.penetracion,
       blindajeObjetivo: targetConfig.blindaje,
+      blindajeZonas: blindajeZonasDe(targetConfig, asalto),
       danioBase: attackerConfig.armaCC.danioBase + runas.primerImpacto
     };
   }
@@ -65,6 +75,7 @@ export function toQsAttackIntent(attackerConfig, targetConfig, { cc = false, mod
     // La munición especial cargada suma su penetración a la del arma (CAP04d).
     penetracion: (arma.penetracion ?? 0) + (municionArmaActivaDe(attackerConfig)?.pen ?? 0) + runas.penetracion,
     blindajeObjetivo: targetConfig.blindaje,
+    blindajeZonas: blindajeZonasDe(targetConfig, asalto),
     danioBase: arma.danioBase + runas.primerImpacto
   };
 }

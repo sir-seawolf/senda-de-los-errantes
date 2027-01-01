@@ -39,22 +39,24 @@ export async function cargarCadencia() {
 // localizacionPorUnidad(), nunca una segunda tabla. Si se pasa, sustituye
 // el resultado de la tabla por unidad del d100; si no (por defecto,
 // undefined), comportamiento exactamente igual que antes de Fase 5B.
-export function resolverImpacto({ tirada, exito, exitos, esCritico = false, penetracion = 0, blindajeObjetivo = 0, coberturaObjetivo = 0, cadenciaBonus = 0, danioBase = 1, exitosDefensa = 0, localizacionForzada }) {
+export function resolverImpacto({ tirada, exito, exitos, esCritico = false, penetracion = 0, blindajeObjetivo = 0, coberturaObjetivo = 0, cadenciaBonus = 0, danioBase = 1, exitosDefensa = 0, localizacionForzada, blindajeZonas }) {
   if (!exito) {
     return { impacto: false, danioFinal: 0, localizacion: null };
   }
 
   const exitosTrasDefensa = Math.max(0, exitos - Math.max(0, exitosDefensa));
-  const blindajeTotal = blindajeObjetivo + coberturaObjetivo;
+  const localizacion = localizacionForzada ?? localizacionPorUnidad(tirada);
+  // Runa de Resistencia (CAP04c §1, D34): blinda solo la localización inscrita y se suma a la armadura física.
+  const blindajeRunico = blindajeZonas?.[localizacion] ?? 0;
+  const blindajeTotal = blindajeObjetivo + coberturaObjetivo + blindajeRunico;
   const blindajeEfectivo = Math.max(0, blindajeTotal - penetracion);
   let exitosNetos = exitosTrasDefensa - blindajeEfectivo;
   exitosNetos += cadenciaBonus; // se suma después del blindaje (regla de cadencia)
 
-  const localizacion = localizacionForzada ?? localizacionPorUnidad(tirada);
   const impacto = exitosNetos > 0;
   const danioFinal = impacto ? danioBase * exitosNetos : 0;
 
-  return { impacto, blindajeTotal, blindajeEfectivo, exitosNetos, localizacion, danioFinal };
+  return { impacto, blindajeTotal, blindajeEfectivo, exitosNetos, localizacion, danioFinal, ...(blindajeRunico ? { blindajeRunico } : {}) };
 }
 
 // Orden de resolución de un ataque completo, fiel a QS PARTE 1 "Penetración y
@@ -62,11 +64,11 @@ export function resolverImpacto({ tirada, exito, exitos, esCritico = false, pene
 // fuera de alcance de este helper) 4) penetración total 5) blindaje total/
 // efectivo 6) resta blindaje 7) suma cadencia/crítico 8) daño final.
 // rng inyectable (Fase 1/2) -- por defecto Math.random, sustituible en tests.
-export function resolverAtaque({ habilidadBase, dificultad = 0, puntoEpicoGastado = false, penetracion = 0, blindajeObjetivo = 0, coberturaObjetivo = 0, cadenciaBonus = 0, danioBase = 1, exitosDefensa = 0, localizacionForzada, rng = Math.random }) {
+export function resolverAtaque({ habilidadBase, dificultad = 0, puntoEpicoGastado = false, penetracion = 0, blindajeObjetivo = 0, coberturaObjetivo = 0, cadenciaBonus = 0, danioBase = 1, exitosDefensa = 0, localizacionForzada, blindajeZonas, rng = Math.random }) {
   const tirada = resolverTirada({ habilidadBase, dificultad, puntoEpicoGastado, rng });
   const impacto = resolverImpacto({
     tirada: tirada.tirada, exito: tirada.exito, exitos: tirada.exitos, esCritico: tirada.esCritico,
-    penetracion, blindajeObjetivo, coberturaObjetivo, cadenciaBonus, danioBase, exitosDefensa, localizacionForzada
+    penetracion, blindajeObjetivo, coberturaObjetivo, cadenciaBonus, danioBase, exitosDefensa, localizacionForzada, blindajeZonas
   });
   return { ...tirada, ...impacto };
 }

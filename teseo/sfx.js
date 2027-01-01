@@ -56,7 +56,7 @@
     win(){ [523,659,784,1046].forEach((f,i)=>osc('triangle',f,f,0.25,0.12,i*0.12)); },
     lose(){ [392,330,262,196].forEach((f,i)=>osc('triangle',f,f*0.97,0.3,0.12,i*0.16)); },
     beep(){ osc('square',1200,1200,0.05,0.05); } };
-  function SFX(name,o){ if(!LIB[name]) return; const now=performance.now(), gap={step:180,mstep:300,fluo:250,laser:60,hit:40}[name]||30; if(last[name]&&now-last[name]<gap) return; last[name]=now;
+  function SFX(name,o){ if(!LIB[name]||window.SENDA_RUNAS&&SENDA_RUNAS.calla(name,o)) return; /* runa de Silencio (runas.js) */ const now=performance.now(), gap={step:180,mstep:300,fluo:250,laser:60,hit:40}[name]||30; if(last[name]&&now-last[name]<gap) return; last[name]=now;
     try{ if(!ctx()) return; if(o&&o.pos){ const z=voz(name,o); if(z===false) return; if(z){ sal=z.g; dt0=z.ret; } } LIB[name](o); }catch(e){} finally{ sal=null; dt0=0; } }
   // zumbido continuo de propulsores (moto/caza): nivel 0 lo apaga
   SFX.engine=function(level,turbo){ try{ if(!level){ if(eng){ eng.g.gain.setTargetAtTime(0,A.currentTime,0.15); } return; } if(!ctx()) return;

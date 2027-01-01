@@ -37,7 +37,8 @@
     RUNA: { horasNivel: 10, tinta: { 1: 1, 2: 5, 3: 25 }, tintero: 100,   // 10 h × nivel; usos por nivel y lo que da una perla pulverizada (CAP04d §5)
       puntosVol: 3, ranuras: { pequena: 1, mediana: 2, grande: 3, especial: 4 },   // CAP04c: 1 volumen = 3 puntos y cada runa ocupa su nivel; CAP04d §5: runas que caben en un arma según su tamaño. Se cumplen las dos
       pv: [[24, 4], [49, 3], [74, 2], [Infinity, 1]], pvNuevo: 4, pdNivel: 1, asaltos: 6, resuena: 3,   // PV por nivel según la habilidad del artesano; quien no resuena, 4; activaciones para resonar
-      recarga: 1440, favorita: 10, natural: 20, criticosNatural: 3 },                                  // minutos: 24 h, la mitad por cada éxito adicional
+      recarga: 1440, favorita: 10, natural: 20, criticosNatural: 3,
+      topeZona: 2, zonas: ['Cabeza', 'Pecho', 'Espalda', 'Brazo derecho', 'Brazo izquierdo', 'Pierna derecha', 'Pierna izquierda'] },   // D34: blindaje rúnico máximo por localización, como Piel de Hierro y Protección (CAP04c); zonas de la tabla de CAP03 que una armadura puede llevar grabadas (INTERPRETA: sin ojos, oídos ni lengua)
     RUNAS: { filo: { nombre: 'Filo', efecto: { 1: '+1 penetración al arma o filo portado', 2: '+2 penetración' } }, impetu: { nombre: 'Ímpetu', efecto: { 1: '+1 daño al primer impacto del asalto', 2: '+2 daño al primer impacto' } },
       resistencia: { nombre: 'Resistencia', efecto: { 1: 'Blindaje 1 en zona inscrita', 2: 'Blindaje 2 en zona inscrita' } }, luz: { nombre: 'Luz', efecto: { 1: 'Ilumina radio corto, luz fría', 2: 'Ilumina radio medio, controlable' } },
       alerta: { nombre: 'Alerta', efecto: { 1: '+10 a Alerta y Vigilar/Rastrear', 2: '+20 a Alerta y Vigilar/Rastrear' } }, paso_ligero: { nombre: 'Paso Ligero', efecto: { 1: '+10 a Movimiento evasivo', 2: '+20 a Movimiento evasivo' } },
@@ -154,7 +155,7 @@
   function proyectar(D, d) { if (impedimentos(D, d).length) return null; var F = CANON.TRABAJOS[d.trabajo], id = 'y' + (++D.n), o = d.objeto ? D.objetos[d.objeto] : null;
     var e = encargo({ id: id, objeto: d.objeto || F.da.nombre, tipo: F.tipo || o.familia, trabajo: d.trabajo, precioComercial: d.precioComercial, familias: d.familias, horas: F.que === 'inscribir' ? CANON.RUNA.horasNivel * d.nivel : null }); if (d.lugar) e.pide.lugar = d.lugar;
     if (F.que === 'inscribir') { e.pide.tinta = CANON.RUNA.tinta[d.nivel]; e.fijo = true; }   // los éxitos de más van a la recarga, no al tiempo
-    return proyectos(D)[id] = { v: 1, id: id, que: F.que, trabajo: d.trabajo, objeto: d.objeto || null, para: d.para || null, modo: d.modo || null, autor: d.autor || null, titular: d.titular || d.autor || null, lugar: d.lugar || null, presupuesto: { piezas: e.pide.n, clase: e.pide.clase, pc: e.precio, minutos: arriba(e.horas * 60) }, tiradas: [], cancelado: false, resultado: null, e: e, runa: F.que === 'inscribir' ? { runa: d.runa, nivel: d.nivel, valor: d.valor } : null }; }
+    return proyectos(D)[id] = { v: 1, id: id, que: F.que, trabajo: d.trabajo, objeto: d.objeto || null, para: d.para || null, modo: d.modo || null, autor: d.autor || null, titular: d.titular || d.autor || null, lugar: d.lugar || null, presupuesto: { piezas: e.pide.n, clase: e.pide.clase, pc: e.precio, minutos: arriba(e.horas * 60) }, tiradas: [], cancelado: false, resultado: null, e: e, runa: F.que === 'inscribir' ? Object.assign({ runa: d.runa, nivel: d.nivel, valor: d.valor }, d.runa === 'resistencia' ? { zona: d.zona } : {}) : null }; }
   function reservar(D, p, pieza) { return vivo(p) && ponerPieza(p.e, D.piezas, pieza); }
   /** Un intento. La tirada queda anotada: recargar enseña la que salió, no la repite. */
   function avanzar(p, t, valor) { if (!vivo(p)) return { ok: false, motivo: 'el proyecto está cerrado' }; var r = trabajar(p.e, t, valor); if (r.ok) p.tiradas.push({ tirada: t.tirada == null ? null : t.tirada, contra: valor, exito: !!t.exito, grados: t.grados || 0, pifia: !!r.pifia, minutos: r.minutos }); return r; }
@@ -167,6 +168,7 @@
   function cancelar(D, p) { if (!vivo(p) || p.e.fase === 'reparado') return false; soltar(D, p.e); p.cancelado = true; return true; }
 
   // ---------- runas en objetos (CAP04b §5). Una runa es un dato del objeto, en o.runas: viaja con él ----------
+  function zonaRuna(r) { return r.zona || 'Pecho'; }   // las grabadas antes de D34 no llevan zona
   function pvRuna(valor) { return CANON.RUNA.pv.filter(function (f) { return valor <= f[0]; })[0][1]; }
   /** Cuántas runas más caben. Volumen y ranuras se cumplen a la vez; sin tamaño conocido (una armadura) solo cuenta el volumen. */
   function sitioRuna(o) { var L = o.runas || [], usa = L.reduce(function (s, r) { return s + r.nivel; }, 0), n = CANON.RUNA.ranuras[o.tamano]; return { puntos: +((o.vol || 0) * CANON.RUNA.puntosVol).toFixed(2), usados: usa, ranuras: n || null, ocupadas: L.length }; }
@@ -174,6 +176,7 @@
     if (F.para.indexOf(o.familia) < 0) L.push('ese objeto no sirve de soporte'); if (o.pde < o.total) L.push('antes hay que repararlo');
     s = sitioRuna(o); if (!(s.puntos > 0)) L.push('no consta su volumen'); else if (s.usados + d.nivel > s.puntos) L.push('no le caben más puntos rúnicos'); if (s.ranuras && s.ocupadas >= s.ranuras) L.push('no le quedan ranuras rúnicas');
     if (Object.keys(proyectos(D)).some(function (k) { var p = D.proyectos[k]; return vivo(p) && p.objeto === d.objeto; })) L.push('ya hay un proyecto abierto con él');
+    if (d.runa === 'resistencia') { if (o.familia !== 'armadura') L.push('Resistencia se graba en una armadura'); else if (CANON.RUNA.zonas.indexOf(d.zona) < 0) L.push('hay que elegir la zona'); else if ((o.runas || []).some(function (r) { return r.runa === 'resistencia' && zonaRuna(r) === d.zona && r.nivel >= d.nivel; })) L.push('esa zona ya lleva una Resistencia igual o mejor'); }
     if (d.valor != null && !(d.valor > 0)) L.push('pide Herrero Rúnico'); else if (d.conoce != null && d.conoce < d.nivel) L.push('quien inscribe no conoce esa runa a nivel ' + d.nivel); return L; }
   /** Lo que costaría, sin tocar nada: ni tinta, ni horas, ni tirada. valor: Herrero Rúnico de quien inscribe. */
   function previaRuna(d) { var C = CANON.RUNA, R = CANON.RUNAS[d.runa]; return { nombre: R.nombre + ' N' + d.nivel, efecto: R.efecto[d.nivel], tinta: C.tinta[d.nivel], minutos: C.horasNivel * d.nivel * 60, pvDueno: d.valor > 0 ? pvRuna(d.valor) * d.nivel : null, pvNuevo: C.pvNuevo * d.nivel, pd: C.pdNivel * d.nivel, asaltos: C.asaltos }; }
@@ -181,7 +184,7 @@
   /** Aparta la tinta del tintero para el trabajo. Si se deja, vuelve; la pifia la estropea. */
   function entintar(D, p) { var n = p.e.pide.tinta; if (!vivo(p) || p.e.fase !== 'diagnosticado' || !n || (D.tinta || 0) < n) return false; var q = guardarPieza(D, { clase: 'basico', nombre: 'tinta rúnica', familia: 'tinta', usos: n, procedencia: 'tintero' }); D.tinta -= n; return ponerPieza(p.e, D.piezas, q.id); }
   function grabar(D, p, de) { var o = D.objetos[p.objeto], C = CANON.RUNA, r = p.runa; if (!o || o.desmontado) return null; comprobar(p.e);
-    (o.runas = o.runas || []).push({ id: 'r' + (++D.n), runa: r.runa, nivel: r.nivel, pv: pvRuna(r.valor), pd: C.pdNivel * r.nivel, asaltos: C.asaltos, recarga: Math.max(1, Math.round(C.recarga / Math.pow(2, Math.max(0, p.e.exitos - p.e.necesarios)))), artesano: p.autor, propietario: p.titular, cerca: null, lista: 0, hasta: 0, proyecto: p.id, tinta: de }); p.resultado = p.objeto; return o; }
+    (o.runas = o.runas || []).push({ id: 'r' + (++D.n), runa: r.runa, nivel: r.nivel, pv: pvRuna(r.valor), pd: C.pdNivel * r.nivel, asaltos: C.asaltos, recarga: Math.max(1, Math.round(C.recarga / Math.pow(2, Math.max(0, p.e.exitos - p.e.necesarios)))), artesano: p.autor, propietario: p.titular, cerca: null, lista: 0, hasta: 0, proyecto: p.id, tinta: de }); if (r.zona) o.runas[o.runas.length - 1].zona = r.zona; p.resultado = p.objeto; return o; }
   function resuena(r, quien) { return !!quien && r.propietario === quien; }
   /** Lo que paga este portador. pd: niveles que paga con distorsión almacenada (CAP04b §1 deja combinar las dos vías); el resto, con el cuerpo. */
   function costeRuna(r, quien, pd) { var n = lim(Math.floor(pd || 0), 0, r.nivel); return { pv: (resuena(r, quien) ? r.pv : CANON.RUNA.pvNuevo) * (r.nivel - n), pd: CANON.RUNA.pdNivel * n }; }
@@ -189,9 +192,11 @@
   function activarRuna(r, d) { if (d.minuto < r.lista) return { ok: false, motivo: 'se está recargando', falta: r.lista - d.minuto }; var c = costeRuna(r, d.quien, d.pd), nueva = false; r.lista = d.minuto + r.recarga; r.hasta = d.minuto + 1; if (d.con) r.con = d.con;   // seis asaltos son menos de un minuto: dura hasta que el reloj se mueva
     if (!resuena(r, d.quien)) { r.cerca = r.cerca && r.cerca.quien === d.quien ? { quien: d.quien, n: r.cerca.n + 1 } : { quien: d.quien, n: 1 }; if (r.cerca.n >= CANON.RUNA.resuena) nueva = resonar(r, d.quien); } return { ok: true, pv: c.pv, pd: c.pd, resuena: nueva }; }
   /** Lo que aportan en combate las runas encendidas de un objeto (CAP04c §1). L: [{runa, nivel}]. Dos iguales no se suman: vale la de más nivel (INTERPRETA). */
-  function efectoRunas(L) { var n = function (k) { return (L || []).reduce(function (m, r) { return r.runa === k ? Math.max(m, r.nivel) : m; }, 0); }; return { penetracion: n('filo'), primerImpacto: n('impetu'), evasivo: 10 * n('paso_ligero'), aguante: n('aguante'), alerta: 10 * n('alerta'), impulso: (L || []).reduce(function (o, r) { if (r.runa === 'impulso' && r.con) o[r.con] = Math.max(o[r.con] || 0, 10 * r.nivel); return o; }, {}) }; }
+  function efectoRunas(L) { var n = function (k) { return (L || []).reduce(function (m, r) { return r.runa === k ? Math.max(m, r.nivel) : m; }, 0); }; return { penetracion: n('filo'), primerImpacto: n('impetu'), evasivo: 10 * n('paso_ligero'), aguante: n('aguante'), luz: n('luz'), silencio: n('silencio'), resistencia: (L || []).reduce(function (o, r) { if (r.runa === 'resistencia') o[zonaRuna(r)] = Math.min(CANON.RUNA.topeZona, Math.max(o[zonaRuna(r)] || 0, r.nivel)); return o; }, {}), alerta: 10 * n('alerta'), impulso: (L || []).reduce(function (o, r) { if (r.runa === 'impulso' && r.con) o[r.con] = Math.max(o[r.con] || 0, 10 * r.nivel); return o; }, {}) }; }
   /** También se consigue con un turno de tiempo muerto dedicado. */
   function resonar(r, quien) { r.propietario = quien; r.cerca = null; return true; }
+  /** Metros a los que llega una runa de radio corto o medio. Luz: corto en N1 y medio en N2; Silencio: solo el portador en N1 y corto en N2. */
+  function radioRuna(runa, nivel) { var R = X.RADIO_RUNA; return !(nivel > 0) ? 0 : runa === 'luz' ? (nivel > 1 ? R.medio : R.corto) : runa === 'silencio' && nivel > 1 ? R.corto : 0; }
   /** Bono al inscribir una runa que el artesano domina. k: {criticos: {luz: 1}, favoritas: ['luz']}. */
   function bonoRuna(k, runa) { if (!k || (k.favoritas || []).indexOf(runa) < 0) return 0; return (k.criticos || {})[runa] >= CANON.RUNA.criticosNatural ? CANON.RUNA.natural : CANON.RUNA.favorita; }
   /** Anota un crítico. El primero la hace favorita si le queda sitio (INT ÷ 10); cambiar una favorita por otra no está hecho. */
@@ -220,6 +225,7 @@
   // ---------- PROPUESTAS ----------
   var X = {
     AVISO: 'Propuesta experimental sin validar por el autor: no es una regla del manual.',
+    RADIO_RUNA: { corto: 5, medio: 10 },   // metros. CAP04b §5 dice «corto» y «medio» sin cifra
     /* PDE por familia: valores de trabajo del autor. bld: Blindaje propio propuesto frente a un ataque dirigido al objeto (escala de la cobertura, CAP03) */
     PDE: { fragil: 1, cristal: 2, electronica: 3, herramienta: 5, pistola: 8, arma_larga: 12, arma_pesada: 18, armadura_ligera: 10, armadura_media: 15, armadura_pesada: 25, puerta: 15, puerta_metalica: 30 },
     pde: function (familia, propio) { var v = propio != null ? propio : X.PDE[familia]; if (!(v > 0)) throw new RangeError('sin PDE: ' + familia); return v; },
@@ -290,6 +296,6 @@
     /** Lo que vale cada pieza (un quinto del objeto) según la tirada de CAP04d §2: básica como chatarra, funcional y rara como pieza que funciona. */
     valorPieza: function (precio, clase) { var V = X.VENTA_PIEZA; return Math.floor((precio || 0) / 5 * (clase === 'raro' ? V.funcional[1] : clase === 'funcional' ? V.funcional[0] : V.chatarrero[0]) + 1e-9); } };
 
-  return { CANON: CANON, DECIDIDO: DECIDIDO, EXPERIMENTAL: X, HABILIDAD: HABILIDAD, habilidadPara: habilidadPara, habilidadTrabajo: habilidadTrabajo, proyectos: proyectos, productos: productos, faseProyecto: faseProyecto, vivo: vivo, huecos: huecos, impedimentos: impedimentos, armaMontada: armaMontada, puedeApuntar: puedeApuntar, exitosAlApuntar: exitosAlApuntar, proyectar: proyectar, reservar: reservar, avanzar: avanzar, terminar: terminar, cancelar: cancelar, cargar: cargar, pvRuna: pvRuna, sitioRuna: sitioRuna, previaRuna: previaRuna, pulverizar: pulverizar, entintar: entintar, costeRuna: costeRuna, activarRuna: activarRuna, efectoRunas: efectoRunas, resonar: resonar, resuena: resuena, bonoRuna: bonoRuna, criticoRuna: criticoRuna, exitosNecesarios: exitosNecesarios, minutos: minutos, coste: coste, chatarra: chatarra, sirve: sirve,
+  return { CANON: CANON, DECIDIDO: DECIDIDO, EXPERIMENTAL: X, HABILIDAD: HABILIDAD, habilidadPara: habilidadPara, habilidadTrabajo: habilidadTrabajo, proyectos: proyectos, productos: productos, faseProyecto: faseProyecto, vivo: vivo, huecos: huecos, impedimentos: impedimentos, armaMontada: armaMontada, puedeApuntar: puedeApuntar, exitosAlApuntar: exitosAlApuntar, proyectar: proyectar, reservar: reservar, avanzar: avanzar, terminar: terminar, cancelar: cancelar, cargar: cargar, pvRuna: pvRuna, sitioRuna: sitioRuna, previaRuna: previaRuna, pulverizar: pulverizar, entintar: entintar, costeRuna: costeRuna, activarRuna: activarRuna, efectoRunas: efectoRunas, radioRuna: radioRuna, zonaRuna: zonaRuna, resonar: resonar, resuena: resuena, bonoRuna: bonoRuna, criticoRuna: criticoRuna, exitosNecesarios: exitosNecesarios, minutos: minutos, coste: coste, chatarra: chatarra, sirve: sirve,
     encargo: encargo, diagnosticar: diagnosticar, ponerPieza: ponerPieza, trabajar: trabajar, comprobar: comprobar, deposito: deposito, guardarPieza: guardarPieza, tienePieza: tienePieza, soltar: soltar, ficha: ficha, primera: primera, resolverSolo: resolverSolo, objeto: objeto, estadoObjeto: estadoObjeto, desguazar: desguazar, obra: obra, semana: semana, estadoVehiculo: estadoVehiculo };
 });

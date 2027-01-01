@@ -15,6 +15,7 @@
   'use strict';
   /* oido: metros a los que se distingue en silencio y campo abierto · vista: metros a los que llama la atención · peso: cuánto importa (0–1) · dura: s que sigue ocurriendo */
   const TIPOS={
+    paso:     {clase:'cotidiano',oido:7,  vista:0,  peso:0.1, dura:0.2},   // andando; correr suena más y agachado, casi nada (fuerza)
     golpe:    {clase:'cotidiano',oido:13, vista:7,  peso:0.24,dura:0.3},
     rotura:   {clase:'cotidiano',oido:20, vista:9,  peso:0.36,dura:0.6},
     impacto:  {clase:'cotidiano',oido:32, vista:14, peso:0.46,dura:0.6},   // algo pesado
@@ -104,7 +105,7 @@
   const POB=[], ULT=[]; let n=0, G=null, tension=0, tT=0; const reloj=()=>(G&&G.performance?G.performance.now():Date.now())/1000;
   function poblacion(o){ POB.push(o); return ()=>{ const i=POB.indexOf(o); if(i>=0) POB.splice(i,1); }; }
   function calma(){ return 1-tension*Math.pow(0.5,(reloj()-tT)/14); }
-  function emitir(s){ const T=TIPOS[s&&s.tipo]; if(!T||!Array.isArray(s.pos)) return null; s=Object.assign({fuerza:1,gen:0},s); s.n=++n; s.t=reloj(); s.lugar=s.lugar||MAPA.lugar; if(G){ const r=G.SENDA_MUNDO&&G.SENDA_MUNDO.reloj&&G.SENDA_MUNDO.listo&&G.SENDA_MUNDO.reloj(); if(r) s.minuto=Math.round((r.dia*24+r.hora)*60);
+  function emitir(s){ const T=TIPOS[s&&s.tipo]; if(!T||!Array.isArray(s.pos)) return null; s=Object.assign({fuerza:1,gen:0},s); if(G&&G.SENDA_RUNAS&&G.SENDA_RUNAS.mudo(s)){ s.mudo=true; s.sonido=null; } /* dentro del Silencio no sale ningún sonido: lo que se ve, se sigue viendo */ s.n=++n; s.t=reloj(); s.lugar=s.lugar||MAPA.lugar; if(G){ const r=G.SENDA_MUNDO&&G.SENDA_MUNDO.reloj&&G.SENDA_MUNDO.listo&&G.SENDA_MUNDO.reloj(); if(r) s.minuto=Math.round((r.dia*24+r.hora)*60);
       if(s.sonido&&G.SFX) try{ G.SFX(s.sonido[0],Object.assign({pos:s.pos},s.sonido[1])); }catch(e){}
       G.dispatchEvent(new G.CustomEvent('senda:evento',{detail:{tipo:'suceso',id:s.tipo,n:s.n,lugar:s.lugar||null,posicion:s.pos.slice(),fuerza:s.fuerza,autor:s.autor||null,gen:s.gen}})); if(G.__peliCam) return s; } /* en una escena de capítulo manda el guion: suena, pero la gente hace lo escrito */
     ULT.push(s); if(ULT.length>12) ULT.shift(); if(T.clase==='amenaza'){ tension=Math.max(1-calma(),0.9*Math.min(1,s.fuerza)); tT=s.t; } else if(s.tipo==='rotura'||s.tipo==='alarma'){ tension=Math.max(1-calma(),0.4); tT=s.t; }

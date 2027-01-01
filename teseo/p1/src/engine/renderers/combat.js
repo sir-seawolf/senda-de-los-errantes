@@ -231,6 +231,7 @@ export async function montarCombate(container, escenaId) {
       <div class="fx-overlay fx-muzzle"></div>
       <div class="fx-overlay fx-impact"></div>
       <div class="fx-overlay fx-danio"></div>
+      <div class="fx-overlay fx-runa"></div>
       <div class="combate-turno-indicador" id="turno-indicador">Iniciativa...</div>
       <div class="combate-orden" id="combate-orden"></div>
       <div class="combate-tactico" id="combate-tactico"></div>
@@ -670,7 +671,7 @@ export async function montarCombate(container, escenaId) {
   // Se paga con el cuerpo o, si hay perlas con carga, con distorsión.
   function accionesRuna(miembro, menorDisponible) {
     const pd = (miembro.distorsion?.perlas ?? []).reduce((s, n) => s + n, 0);
-    return runasDeCombate(miembro.baseId).filter(r => !r.falta).flatMap(r => [
+    return runasDeCombate(miembro.baseId).filter(r => !r.falta && (r.runa !== "luz" || escena.iluminacion === "oscuridad_total")).flatMap(r => [
       { id: `runa|${r.inst}|${r.id}|0`, etiqueta: `Encender ${r.nombre} (${r.coste.pv} PV)`, visible: menorDisponible },
       { id: `runa|${r.inst}|${r.id}|${r.nivel}`, etiqueta: `Encender ${r.nombre} (${r.conPd.pd} PD)`, visible: menorDisponible && pd >= r.conPd.pd }
     ]);
@@ -1067,7 +1068,7 @@ export async function montarCombate(container, escenaId) {
     // adversarios (Fase 4B) bajo el mismo límite situacional ±20
     // (COMBAT_CANON_MATRIX.md punto 9: nunca se aplica a Pen/Blindaje).
     const conSorpresa = aplicarSorpresaSiDisponible(dificultadSituacional, miembro.sorpresaDisponible);
-    const oscuridad = penalizadorOscuridad({ iluminacion: escena.iluminacion, conEquipo: id !== "cc" && armaEnUso(miembro)?.nocturno });
+    const oscuridad = penalizadorOscuridad({ iluminacion: escena.iluminacion, conEquipo: id !== "cc" && armaEnUso(miembro)?.nocturno, iluminado: id === "cc" && runasPuestas(miembro).luz > 0 }); // sin distancias: la luz propia solo alcanza con seguridad a quien está cuerpo a cuerpo
     const dificultadFinal = limitarModificadorSituacional(conSorpresa) + oscuridad;
     if (oscuridad) etiqueta += ` (a oscuras ${oscuridad})`;
     if (miembro.sorpresaDisponible) etiqueta += " (sorpresa +20)";
@@ -1273,7 +1274,7 @@ export async function montarCombate(container, escenaId) {
     // de sorpresaDisponible más arriba) + límite situacional ±20.
     const dificultadSituacional = limitarModificadorSituacional(
       aplicarSorpresaSiDisponible(penalizadorEvasivo, enemigo.sorpresaDisponible)
-    ) + penalizadorOscuridad({ iluminacion: escena.iluminacion, conEquipo: enemigo.arma?.nocturno });
+    ) + penalizadorOscuridad({ iluminacion: escena.iluminacion, conEquipo: enemigo.arma?.nocturno, iluminado: runasPuestas(objetivo).luz > 0 }); // quien lleva la luz se ve
     enemigo.sorpresaDisponible = false;
 
     // Fase 2: mismo resolveIntent() que usa el jugador (aplicarResultadoAtaqueJugador)
@@ -1286,6 +1287,7 @@ export async function montarCombate(container, escenaId) {
         dificultad: dificultadSituacional,
         penetracion: 0,
         blindajeObjetivo: objetivo.base.armadura?.blindaje ?? 0,
+        blindajeZonas: runasPuestas(objetivo).resistencia,
         coberturaObjetivo: cobertura,
         cadenciaBonus,
         danioBase: danioBaseEnemigo,
@@ -1305,6 +1307,10 @@ export async function montarCombate(container, escenaId) {
     if (!resultado.exito) {
       log(`${enemigo.nombre} ${verboAccion} ${objetivo.base.nombre} (tirada ${resultado.tiradaTexto} vs ${enemigo.distancia}) y falla.`);
       return siguienteTurno();
+    }
+    if (resultado.blindajeRunico) {
+      log(`La runa de Resistencia de ${objetivo.base.nombre} brilla en ${resultado.localizacion.toLowerCase()}: blindaje +${resultado.blindajeRunico}.`);
+      flashEfecto(wrap, "fx-runa");
     }
     if (resultado.exitosNetos <= 0) {
       log(`${enemigo.nombre} impacta a ${objetivo.base.nombre} (tirada ${resultado.tiradaTexto}) pero su protección absorbe ${verboImpacto}.`);

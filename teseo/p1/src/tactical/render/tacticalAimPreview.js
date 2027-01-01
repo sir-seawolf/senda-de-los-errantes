@@ -2,7 +2,7 @@ import { interpretarTirada } from "../../rules/dice.js";
 import { resolverImpacto } from "../../combat/combat.js";
 import { valorCobertura } from "../../rules/cover.js";
 import { claveQsDeNivelSpatial } from "../bridge/coverTranslation.js";
-import { armaActivaDe, municionArmaActivaDe, efectoRunasActor } from "../bridge/qsDataAdapter.js";
+import { armaActivaDe, municionArmaActivaDe, efectoRunasActor, blindajeZonasDe } from "../bridge/qsDataAdapter.js";
 
 // Vista previa derivada de las mismas funciones que resuelven el ataque.
 // Enumera los cien resultados del d100 sin tirar ni alterar la sesión.
@@ -20,6 +20,7 @@ export function calcularVistaPreviaDisparo({ atacante, objetivo, spatialContext,
       penetracion: (arma.penetracion ?? 0) + extra,
       blindajeObjetivo: objetivo.blindaje ?? 0,
       coberturaObjetivo,
+      blindajeZonas: blindajeZonasDe(objetivo, asalto),
       cadenciaBonus,
       danioBase: arma.danioBase
     });

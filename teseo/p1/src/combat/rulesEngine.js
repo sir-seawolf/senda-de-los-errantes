@@ -400,7 +400,7 @@ export function resolveIntent(actor, target, intent, context = {}) {
     tirada: tiradaResultado.tirada, exito: tiradaResultado.exito, exitos: tiradaResultado.exitos + exitosPunteria, esCritico: tiradaResultado.esCritico,
     penetracion: intent.penetracion ?? 0, blindajeObjetivo: intent.blindajeObjetivo ?? 0,
     coberturaObjetivo: intent.coberturaObjetivo ?? 0, cadenciaBonus, danioBase: danioBaseConPunteria,
-    exitosDefensa: intent.exitosDefensa ?? 0,
+    exitosDefensa: intent.exitosDefensa ?? 0, blindajeZonas: intent.blindajeZonas,
     localizacionForzada: intent.apuntando ? intent.localizacionElegida : undefined
   });
 
@@ -519,8 +519,9 @@ export function limitarModificadorSituacional(valor) {
 // CAP03, «Modificadores externos al combate»: oscuridad total sin equipo, -30. La tabla da la cifra cerrada, así que se suma
 // después del tope de +-20, que es para lo que decide el DJ. La penumbra no lleva cifra en el manual: no se aplica nada.
 export const PENALIZADOR_OSCURIDAD_TOTAL = -30;
-export function penalizadorOscuridad({ iluminacion, conEquipo } = {}) {
-  return iluminacion === "oscuridad_total" && !conEquipo ? PENALIZADOR_OSCURIDAD_TOTAL : 0;
+// iluminado: el blanco está dentro de la luz de una runa (D34); quien dispara lo ve sin equipo.
+export function penalizadorOscuridad({ iluminacion, conEquipo, iluminado } = {}) {
+  return iluminacion === "oscuridad_total" && !conEquipo && !iluminado ? PENALIZADOR_OSCURIDAD_TOTAL : 0;
 }
 
 // ===== Fase 4B: CaC/espacial (docs/COMBAT_PHASE4_RESULT.md) =====
@@ -684,7 +685,7 @@ export function resolveMultiAttack(actor, parts, context = {}) {
       tirada: tiradaResultado.tirada, exito: tiradaResultado.exito, exitos: tiradaResultado.exitos, esCritico: tiradaResultado.esCritico,
       penetracion: parte.penetracion ?? 0, blindajeObjetivo: parte.blindajeObjetivo ?? 0,
       coberturaObjetivo: parte.coberturaObjetivo ?? 0, cadenciaBonus: parte.cadenciaBonus ?? 0,
-      danioBase: parte.danioBase ?? 1, exitosDefensa: parte.exitosDefensa ?? 0
+      danioBase: parte.danioBase ?? 1, exitosDefensa: parte.exitosDefensa ?? 0, blindajeZonas: parte.blindajeZonas
     });
     events.push({
       type: "ATTACK_PART_RESOLVED", actorId: actor.id, targetId: parte.targetId,
@@ -758,7 +759,7 @@ export function resolveAtravesar(actor, { primero, segundo }, context = {}) {
     type: primero.cadenciaBonus > 0 ? "BURST" : "ATTACK", ...primero
   }, { rng });
 
-  const blindajeTotalPrimerObjetivo = (primero.blindajeObjetivo ?? 0) + (primero.coberturaObjetivo ?? 0);
+  const blindajeTotalPrimerObjetivo = (primero.blindajeObjetivo ?? 0) + (primero.coberturaObjetivo ?? 0) + (resultadoPrimero.result.blindajeRunico ?? 0);
   const puede = puedeAtravesar({
     penetracionTotal: primero.penetracion ?? 0,
     blindajeTotalPrimerObjetivo,
@@ -779,7 +780,7 @@ export function resolveAtravesar(actor, { primero, segundo }, context = {}) {
     habilidadBase: segundo.habilidadBase,
     dificultad: (segundo.dificultad ?? 0) + ATRAVESAR_PENALIZADOR_SEGUNDO_ATAQUE,
     penetracion: penResidual,
-    blindajeObjetivo: segundo.blindajeObjetivo ?? 0,
+    blindajeObjetivo: segundo.blindajeObjetivo ?? 0, blindajeZonas: segundo.blindajeZonas,
     coberturaObjetivo: segundo.coberturaObjetivo ?? 0,
     danioBase: segundo.danioBase ?? primero.danioBase
   }, { rng });
@@ -843,7 +844,7 @@ export function resolveGroupAttack(actor, units, context = {}) {
     const impactoResultado = resolverImpacto({
       tirada: tiradaResultado.tirada, exito: tiradaResultado.exito, exitos: tiradaResultado.exitos, esCritico: tiradaResultado.esCritico,
       penetracion, blindajeObjetivo: unidad.blindajeObjetivo ?? 0, coberturaObjetivo: unidad.coberturaObjetivo ?? 0,
-      danioBase: unidad.danioBase ?? 1
+      danioBase: unidad.danioBase ?? 1, blindajeZonas: unidad.blindajeZonas
     });
     events.push({
       type: "GROUP_PARTICIPANT_RESOLVED", actorId: actor.id, unidadIndice: indice, penetracion,
