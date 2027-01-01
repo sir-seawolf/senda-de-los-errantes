@@ -381,7 +381,7 @@
   R.siguiente=()=>{ const P=R.progreso(), C=R.capitulos; return C.find(c=>c.n>=P.va&&!P.vistos.has(c.n))||C.find(c=>!P.vistos.has(c.n))||null; };
   /* direcciones de cuando la nave era index.html o experimental.html (guardados anteriores al 31/12/2026) */
   R.direccion=u=>{ u=String(u||''); const m=/^(?:\.\/)?(?:index|experimental)\.html(.*)$/.exec(u); return m?'nave.html'+m[1]:u; };
-  R.ultimo=()=>{ const u=lee('sendaUltimo'); if(!u||!u.url) return null; u.url=R.direccion(u.url); const D=R.mundos.flatMap(m=>m.destinos), g=u.url.split(/[?#]/)[0], d=D.find(d=>d.url===u.url)||D.find(d=>d.url.split(/[?#]/)[0]===g); if(d) u.titulo=d.nombre; return /^(viajes|acceso)\.html/.test(u.url)?null:u; };
+  R.ultimo=()=>{ const u=lee('sendaUltimo'); if(!u||!u.url) return null; u.url=R.direccion(u.url); const D=R.mundos.flatMap(m=>m.destinos), g=u.url.split(/[?#]/)[0], d=D.find(d=>d.url===u.url)||D.find(d=>d.url.split(/[?#]/)[0]===g); if(d) u.titulo=d.nombre; if(u.url==='nave.html?zona=comedor'&&R.sitio.leer()) u.url='nave.html?zona=retorno'; /* al sitio en que se dejó, no a la entrada */ return /^(viajes|acceso)\.html/.test(u.url)?null:u; };
   /* el punto en que se dejó un capítulo; retomar() vuelve a ese tramo con el mismo modo (película o jugado) */
   R.punto=()=>{ const p=lee('sendaPunto'); return p&&R.capitulo(p.n)&&p.url&&p.pagina?p:null; };
   R.retomar=p=>{ p=p||R.punto(); if(!p) return ''; try{ sessionStorage.setItem('sendaPeli',JSON.stringify({url:p.url,i:p.i|0,comoPeli:!!p.comoPeli,n:p.n})); }catch(e){} return R.direccion(p.pagina)+'#cap'+p.n+'@'+(p.i|0); };
@@ -398,6 +398,12 @@
      la aventura y cada campaña, las suyas. Se decide al entrar en la página: cambiar de modo a mitad de una visita vale desde la siguiente */
   const MODO=(()=>{ try{ const c=JSON.parse(sessionStorage.getItem('sendaCampana')||'null'); if(c&&c.campaignId&&!(c.expiresAt&&c.expiresAt<Date.now())) return '@campana.'+c.campaignId; return JSON.parse(localStorage.getItem('sendaPartida')||'{}').modo==='aventura'?'@aventura':''; }catch(e){ return ''; } })();
   window.SENDA_CLAVE=k=>k+MODO;
+  /* PUNTO DE RETORNO A BORDO: dónde se dejó el Teseo, el mismo para el paseo libre y para la visita con visor o mando, y uno por partida.
+     {zona, pos:[x,z], rot} y, si se salió desde la ficha de un objeto, cuál. Al entrar en una aventura cambia el modo: a la vuelta se acepta el que se dejó antes de entrar. */
+  const RET='teseo.retorno.1', aBordo=v=>v&&v.zona&&Array.isArray(v.pos)&&v.pos.length===2&&v.pos.every(Number.isFinite)&&Number.isFinite(v.rot)?v:null;
+  R.sitio={leer(){ const v=aBordo(lee(RET+MODO)); if(v||!MODO) return v; const b=aBordo(lee(RET)); return b&&/^(aventura|personajes)$/.test(b.modalidad)?b:null; },
+    guardar(v){ const a=aBordo(lee(RET+MODO)), cerca=a&&a.zona===v.zona&&Math.hypot(a.pos[0]-v.pos[0],a.pos[1]-v.pos[1])<1;
+      try{ localStorage.setItem(RET+MODO,JSON.stringify({v:1,origen:'nave',...(cerca?a:{}),...v,pos:v.pos.map(n=>+n.toFixed(2)),rot:+v.rot.toFixed(3)})); }catch(e){} }};
   if(!/^(index|experimental|viajes|acceso)\.html$/.test(pag())){ /* un escenario: es lo que retoma «Continuar»; el launcher no lo es */
     const anotar=()=>{ try{ const m=/^#cap(\d+)/.exec(location.hash); localStorage.setItem('sendaUltimo',JSON.stringify({url:pag()+location.search+(m?'':location.hash),titulo:(document.title||'').split('·')[0].trim(),t:Date.now()})); }catch(e){} };
     if(document.readyState==='loading') addEventListener('DOMContentLoaded',anotar); else anotar(); }

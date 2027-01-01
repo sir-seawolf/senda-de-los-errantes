@@ -951,114 +951,6 @@ function rutaHangar(){
  return {boarding,near,update,aim}
 }
 
-// Un agente recorre un grafo de puntos transitables. La ficha aporta clips, límites y reacciones.
-function habitante({model,mixer,clips,points,valid,speed=.66,react,animation}){
- const actions=new Map(clips.map(c=>[c.name,mixer.clipAction(c)]))
- let state='',current,remaining=0,next=1,follow=false,step=0,noticed=false,face=null,urgent=null,foco=null
- const p=model.position
- function play(key,seconds=Infinity,once=false){
-  if(state===key)return
-  const a=actions.get(animation[key])||actions.get(animation.idle)
-  if(current!==a){
-   current?.fadeOut(.17)
-   a.reset().setLoop(once?T.LoopOnce:T.LoopRepeat,once?1:Infinity)
-   a.clampWhenFinished=once;a.fadeIn(.17).play();current=a
-  }
-  state=key;remaining=once?a.getClip().duration:seconds
- }
- function turn(x,z,dt){
-  const delta=Math.atan2(x-p.x,z-p.z)-model.rotation.y
-  const a=Math.atan2(Math.sin(delta),Math.cos(delta))
-  model.rotation.y+=T.MathUtils.clamp(a,-dt*3.8,dt*3.8)
-  return Math.abs(a)<.43
- }
- function clear(x,z){
-  const n=Math.ceil(Math.hypot(x-p.x,z-p.z)/.09)
-  for(let i=1;i<=n;i++)if(!valid(p.x+(x-p.x)*i/n,p.z+(z-p.z)*i/n))return false
-  return true
- }
- function tick(dt,eye){
-  const d=Math.hypot(p.x-eye.x,p.z-eye.z)
-  const near=d<1.38&&Math.abs(eye.y-p.y)<2.6
-  if(near&&!noticed)react('saludo',p)
-  noticed=near
-  remaining-=dt
-  if(state==='enter'||state==='exit'){
-   if(remaining<=0)state==='enter'?play('sit',3.6):play('idle',.6)
-   return
-  }
-  if(state==='sit'){
-   if(near||follow||urgent||foco||remaining<=0)play('exit',0,true)
-   return
-  }
-  // Un suceso (percepcion.js): se para, se vuelve hacia él y, si procede, se acerca. Después sigue la ruta donde la dejó.
-  if(foco&&!urgent){
-   play('look',Infinity);turn(foco.x,foco.z,dt)
-   if((foco.t-=dt)<=0){if(foco.ir)urgent={...foco.ir,face:{x:foco.x,z:foco.z},wait:2.6};foco=null;remaining=0}
-   return
-  }
-  if(near&&!urgent?.suceso){play('look',1);turn(eye.x,eye.z,dt);return}
-  if(state!=='walk'&&state!=='turn'&&remaining>0&&!follow&&!urgent){
-   if(face)turn(face.x,face.z,dt)
-   return
-  }
-  let target=urgent||points[next]
-  if(follow){
-   if(d<1.45){play('look',1);turn(eye.x,eye.z,dt);return}
-   // Elegir el punto visible más cercano al jugador si la mesa corta el trayecto.
-   const candidates=points.filter(q=>clear(q.x,q.z)).sort((a,b)=>Math.hypot(a.x-eye.x,a.z-eye.z)-Math.hypot(b.x-eye.x,b.z-eye.z))
-   target=clear(eye.x,eye.z)?eye:candidates[0]
-   if(!target){play('look');return}
-  }
-  if(!clear(target.x,target.z)){
-   urgent=null
-   next=points.findIndex(q=>clear(q.x,q.z))
-   if(next<0)next=0
-   play('idle',.5);return
-  }
-  const len=Math.hypot(target.x-p.x,target.z-p.z)
-  if(len<.05){
-   if(follow){play('look');turn(eye.x,eye.z,dt);return}
-   // Iniciativa: tras un encargo vuelve a su ruta donde la dejó.
-   if(target===urgent){urgent=null;face=target.face||null;if(target.action)react(target.action,p);play('idle',target.wait||1.7);return}
-   if(target.rest){
-    p.x=target.x;p.z=target.z
-    if(!turn(target.face.x,target.face.z,dt)){play('turn');return}
-    model.rotation.y=Math.atan2(target.face.x-p.x,target.face.z-p.z)
-   }
-   next=(next+1)%points.length
-   if(target.action)react(target.action,p)
-   face=target.face||null
-   play(target.rest?'enter':'idle',target.wait||1.7,!!target.rest)
-   return
-  }
-  if(!turn(target.x,target.z,dt)){play('turn');return}
-  play('walk')
-  const advance=Math.min(dt*speed,len)
-  p.x+=(target.x-p.x)*advance/len;p.z+=(target.z-p.z)*advance/len
-  step+=advance
-  if(step>.31){react('paso',p);step=0}
- }
- play('idle',2)
- return {tick,encargo(accion){const q=points.find(q=>q.action===accion);if(q){urgent=q;remaining=0}return !!q},atender(x,z,t,acercarse){
-  let ir=null
-  if(acercarse){const d=Math.hypot(p.x-x,p.z-z),a=Math.atan2(p.x-x,p.z-z)
-   if(d>.95)for(const k of [0,.6,-.6,1.2,-1.2,2,-2]){const q={x:x+Math.sin(a+k)*.62,z:z+Math.cos(a+k)*.62,suceso:true};if(valid(q.x,q.z)&&clear(q.x,q.z)){ir=q;break}}}
-  foco={x,z,t,ir}
- },get foco(){return foco},get urgent(){return urgent},get state(){return state},get follow(){return follow},toggle(){
-  follow=!follow;remaining=0
-  if(!follow){next=points.findIndex(q=>clear(q.x,q.z));if(next<0)next=0}
- }}
-}
-function rutinaComedor(h){
- const points=[{x:4.35,z:1.22,rest:!!h.perch,face:{x:4.35,z:2}},{x:4.86,z:2.6,action:'consulta',face:{x:5.68,z:2.77},wait:2.4},
-  {x:4.61,z:1.56},{x:2.64,z:1.54,wait:2},{x:1.26,z:1.54},{x:2.8,z:1.54},{x:4.35,z:1.55,wait:.1}]
- const valid=(x,z)=>x>1&&x<5.13&&z>1.18&&z<3.05&&free(x,z,0)
- return habitante({model:h.robot,mixer:h.mix,clips:h.clips,points,valid,
-  animation:{idle:'idle',walk:'walk',enter:'sit_enter',sit:'sit',exit:'sit_exit',look:'idle',turn:'idle'},
-  react:(accion,pos)=>window.dispatchEvent(new CustomEvent('senda:evento',{detail:{tipo:'habitante',id:'luis',accion,posicion:pos.toArray()}}))})
-}
-
 // Solo mobiliario inmóvil. No tocar puertas, personajes, pantallas ni objetos interactivos.
 function zonasVisita(){
  const portal=portalesVisita()
@@ -1256,37 +1148,8 @@ const presets=[
  ['Nocturno',0xff904d,.7,0x5495ff,.95,.23,.06],
  ['Emergencia',0xff3926,2.55,0xff9834,.56,.27,.078],
  ['Combate',0xff8138,2.25,0x36dbff,1.9,.45,.045]]
-const masters={
- acero_pulido:[0xb6b8af,.88,.29],junta_goma:[0x302f2b,.01,.88],
- carcasa_marfil:[0xb6a789,.09,.63],metal_expuesto:[0x96948d,.77,.44],
- mecanica:[0x434851,.68,.57],marcas_rojas:[0xbc4e2c,.32,.6],oxido:[0x9b4421,.14,.86]}
-// Las recetas y el shader aged se importan de arte.js en el generador del piloto.
 function estancias(){
-function aged(src){
- if(variants.has(src))return variants.get(src)
- const m=src.clone(),recipe=masters[src.name]
- if(recipe){
- const [color,metalness,roughness]=recipe
- m.envMapIntensity=.38;m.color.setHex(color).convertSRGBToLinear();m.metalness=metalness;m.roughness=roughness
- m.onBeforeCompile=s=>{
- s.vertexShader='varying vec3 rest;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nrest=position;')
- s.fragmentShader=`varying vec3 rest;
- float grain(vec3 p){
- vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
- vec4 d=dot(i,vec3(1.,57.,113.))+vec4(0.,1.,57.,58.);
- vec4 a=mix(fract(sin(d)*43758.55),fract(sin(d+113.)*43758.55),f.z);
- return mix(mix(a.x,a.y,f.x),mix(a.z,a.w,f.x),f.y);}
- `+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
- float fine=grain(rest*310.);
- float wear=smoothstep(.64,.82,grain(rest*36.)*.61+fine*.39);
- diffuseColor.rgb*=.79+.26*fine;
- diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.21,.062,.019),wear*.86);`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+.3*(fine-.5)+wear*.2,.27,.96);')
- }
- }else if(src.name==='ojos'){m.color.setHex(0x54f792);m.emissive.setHex(0x03cd45)}
- variants.set(src,m);return m
-}
-
- const variants=new Map()
+ const {acabados:masters,envejecer:aged,variantes:variants}=window.SENDA_COLMENA
  const group=new T.Group(),changed=[],cache=new Map(),assets=new T.TextureLoader()
  scene.add(group)
  const finish=new T.MeshStandardMaterial({color:0x587383,roughness:.58,metalness:.55})
@@ -1348,10 +1211,10 @@ function aged(src){
  contact(2.8,0,3.65,4.25,3.5)
  for(const z of [2.33,4.98])contact(2.8,0,z,3.8,1.1)
  const contacts=[]
- let profile=-1,robot,mix,clips=[],time=0,zone=false,routine,foot
+ let sigue=false,profile=-1,robot,mix,clips=[],time=0,zone=false,routine,foot
  const follow=document.createElement('button')
  follow.disabled=true;follow.textContent='Luis · seguir'
- follow.onclick=()=>{routine.toggle();follow.textContent=routine.follow?'Luis · volver a rutina':'Luis · seguir'}
+ follow.onclick=()=>routine.toggle()
  $('xrbar').append(follow)
  const path=new T.GLTFLoader()
  function apply(i){
@@ -1405,17 +1268,9 @@ function aged(src){
    s.traverse(o=>{if(o.isMesh){o.material=finish;o.castShadow=o.receiveShadow=true}})
    holder.add(s);group.add(holder)
   }),
-  path.loadAsync('a3/luis.glb').then(async ({scene:s,animations})=>{
-   const perch=await window.SENDA_PROPS?.poner('nave','caja_metal',4.35,0,1.02,0,{par:group}).catch(()=>null)
-   if(perch)perch.scale.set(.6,.345,.46)
-   robot=s;clips=animations
-   const box=new T.Box3().setFromObject(s)
-   robot.position.set(4.35,-box.min.y,1.52);robot.rotation.y=.07
-   robot.traverse(o=>{if(o.isMesh){
-    o.material=aged(o.material);o.material.envMap=probe.texture;o.castShadow=o.receiveShadow=true
-   }})
-   group.add(robot);foot=contact(4.35,0,1.52,.88,.62)
-   mix=new T.AnimationMixer(robot);routine=rutinaComedor({robot,mix,clips,perch});follow.disabled=false
+  window.SENDA_COLMENA.luis({T,par:group,free,contacto:contact}).then(h=>{
+   robot=h.robot;clips=h.clips;mix=h.mix;routine=h.routine;foot=h.pie;follow.disabled=false
+   robot.traverse(o=>{if(o.isMesh)o.material.envMap=probe.texture})
   })
  ]).then(results=>{
   failed=results.some(v=>v.status==='rejected')
@@ -1437,6 +1292,7 @@ function aged(src){
    if(mix){
     const dt=Math.min(.09,(t-time)/1000)
     if(mix.timeScale)routine.tick(dt,p)
+    if(sigue!==routine.follow){sigue=routine.follow;follow.textContent=sigue?'Luis · volver a rutina':'Luis · seguir'}
     foot.position.x=robot.position.x;foot.position.z=robot.position.z
     mix.update(dt)
     for(const m of variants.values())if(m.name==='ojos')m.emissiveIntensity=.9+.1*Math.sin(t*.002)
@@ -1717,7 +1573,7 @@ function conectarContexto(api,door,consoleModel){
   if(!web&&!c.texto){evento('ausente');say('Destino no disponible · '+c.titulo);return}
   if(web&&session){say(aventura?'Sal de VR para empezar la aventura':enSitio?'Sal de VR para abrir tus personajes':'Sal de VR para leer en el navegador');return}
   const p=head()
-  try{localStorage.setItem('teseo.retorno.1',JSON.stringify({v:1,modalidad,origen:'nave',objeto:focus,[modalidad]:c.id,zona:rooms[index][0],pos:[+p.x.toFixed(2),+p.z.toFixed(2)],rot:+rig.rotation.y.toFixed(3)}))}catch{}
+  SITIO?.guardar({modalidad,objeto:focus,[modalidad]:c.id,zona:rooms[index][0],pos:[p.x,p.z],rot:rumbo()})
   evento('entrar')
   if(enSitio)salirA(c.url)
   else if(web)window.open(c.url,'_blank','noopener,noreferrer')
@@ -1775,15 +1631,10 @@ function conectarContexto(api,door,consoleModel){
   rig.updateMatrixWorld(true);cam.lookAt(6,1,3.15);mostrar('consola')
  }
  button.after(shortcut)
- // Volver de un recuerdo al mismo lugar, con la ficha del objeto delante.
- if(new URLSearchParams(location.search).get('zona')==='retorno'&&!session){
-  try{
-   const v=JSON.parse(localStorage.getItem('teseo.retorno.1'))
-   const i=rooms.findIndex(a=>a[0]===v?.zona)
-   if(i>=0){visit(i);move(v.pos[0],v.pos[1]);rig.rotation.set(0,v.rot,0);rig.updateMatrixWorld(true);if(fichasA12[v.objeto])mostrar(v.objeto)}
-  }catch{}
- }
- if(new URLSearchParams(location.search).get('zona')==='comedor'&&!session){
+ // De vuelta (volver() ya ha dejado al visitante en su sitio): si se fue desde la ficha de un objeto, se le enseña una vez.
+ const zonaIni=new URLSearchParams(location.search).get('zona'),vuelta=zonaIni==='retorno'?SITIO?.leer():null
+ if(vuelta&&!session&&fichasA12[vuelta.objeto]){mostrar(vuelta.objeto);SITIO.guardar({...vuelta,objeto:null})}
+ if((zonaIni==='comedor'||zonaIni==='retorno'&&!vuelta)&&!session){
   visit(rooms.findIndex(a=>a[0]==='com'));rig.rotation.set(0,0,0);move(5.04,5.97)
   rig.updateMatrixWorld(true);cam.lookAt(2.4,1,2.55)
  }
@@ -2154,6 +2005,8 @@ const ray=new T.Raycaster(), point=new T.Vector3(), axis=new T.Vector3(0,1,0)
 function head(){
  return cam.getWorldPosition(new T.Vector3())
 }
+const SITIO=window.SENDA_REGISTRO?.sitio
+function rumbo(){const d=cam.getWorldDirection(new T.Vector3());return Math.atan2(-d.x,-d.z)}
 function move(x,z){
  const p=head()
  rig.position.x+=x-p.x
@@ -2637,6 +2490,21 @@ if(entryPoint==='hangar'||entryPoint==='entrenamiento'||entryPoint==='continuar'
 if(entryPoint==='entrenamiento'&&ruta.boarding.enter())ruta.boarding.train()
 if(entryPoint==='ajustes')entrada.display(true)
 if(entryPoint==='continuar')ruta.boarding.reanudar()
+// Punto de retorno a bordo (registro.js): el mismo para el paseo libre y para esta capa, uno por partida.
+if(entryPoint==='retorno'){
+ const v=SITIO?.leer(),i=rooms.findIndex(a=>a[0]===v?.zona)
+ if(i>=0){
+  visit(i)
+  if(free(v.pos[0],v.pos[1],rooms[i][3])&&!inStair(v.pos[0],v.pos[1]))move(v.pos[0],v.pos[1])
+  rig.rotation.set(0,v.rot,0);if(!session)cam.rotation.y=0
+  rig.updateMatrixWorld(true)
+ }
+}
+const anotarSitio=()=>{
+ if(ruta.boarding.perfil!=='exploracion'||rooms[index][0]==='cab')return
+ const p=head();if(!inStair(p.x,p.z))SITIO?.guardar({zona:rooms[index][0],pos:[p.x,p.z],rot:rumbo()})
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)anotarSitio()})
 const colmenaA4=colmenaVisita({T,scene,doorObjs,eye:()=>head(),habitat})
 if(new URLSearchParams(location.search).has('test'))window.testColmena=colmenaA4
 const clock=new T.Clock()
@@ -2660,6 +2528,7 @@ r.setAnimationLoop((time,frame)=>{
  sample(time)
 })
 window.addEventListener('pagehide',e=>{
+ anotarSitio()
  if(e.persisted)return
  active=false
  session?.end()

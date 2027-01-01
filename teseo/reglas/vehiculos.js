@@ -1,7 +1,7 @@
 /* vehiculos.js — un solo constructor de vehículos: diseñar, comprobar, presupuestar, levantar, restaurar y desguazar. Solo cuentas: no guarda, no dibuja, no cobra y no mueve el reloj.
  * Lo usan el jugador, los PNJ, Norton, los abandonados y los desguaces (D27, D30). Ámbito: N1 ligero y N2 medio. El Teseo no se toca: es un personaje de la historia, no una propiedad.
  * REGLAS: SENDA_ERRANTES/01_MANUAL_CAPITULOS/CAP05b_Vehiculos_DEFINITIVO.md (§ al lado de cada tabla). El precio es base × multiplicador de propulsión, como en los tres ejemplos de §8; la frase de §2 «× (1 + suma)» no da sus cifras.
- * El valor de una pieza suelta es su parte del precio del vehículo entero (§9). §11 calcula el motor de un AV sobre la base sin propulsión: 4.800 PC y no 38.400. Hasta que el autor decida, aquí no se venden sistemas sueltos.
+ * El valor de una pieza suelta es su parte del precio del vehículo entero (§9). El sistema motor vale el 40 % del precio CON su propulsión: 38.400 PC en un AV-6 (D34); el ejemplo de §11, 4.800, está por corregir. Aún no se venden sistemas sueltos: faltan por aprobar las demás propuestas de §13.4.
  * INTERPRETA: lo que el manual deja abierto y aquí se lee de una manera. SUPUESTO: cifra a prueba que el manual no da.
  * Levantar un vehículo es lo mismo que reparar uno al que le falta todo: cada sistema tiene `pct` (0 a 1) y las cuentas son las de CAP05b §9, en taller.js. Una obra vive en D.vehiculos; los diseños, en D.disenos. */
 (function (raiz, fabrica) {

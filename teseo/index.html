@@ -68,11 +68,10 @@ else document.addEventListener('DOMContentLoaded',()=>{
   b.setAttribute('aria-expanded',String(ab)); s.classList.toggle('ab',ab); if(ab&&s.id==='creditos') verCreditos()
  }))
  document.querySelectorAll('[data-modo]').forEach(a=>a.addEventListener('click',()=>{try{sessionStorage.setItem('sendaModo',a.dataset.modo)}catch{}}))
- // Aventuras: del registro. La entrada desde la portada vuelve a la portada (sin posición en la nave).
+ // Aventuras: del registro.
  ;(R?R.aventuras:[]).forEach(v=>{
   if(!v.url||v.estado!=='disponible') return $('#aventuras').append(el('button',{disabled:true},v.nombre+' ',span(v.corto||v.texto)))
   const a=fila(v.url,v.nombre,v.corto||v.texto,v.id==='predator1'?'aventura':'')
-  a.addEventListener('click',()=>{try{localStorage.setItem('teseo.retorno.1',JSON.stringify({v:1,modalidad:'aventura',origen:'portada',aventura:'aventura.predator1'}))}catch{}})
   $('#aventuras').append(a)
  })
  const foco=()=>[...document.querySelectorAll('main a,main button:not(:disabled)')].filter(e=>e.offsetParent)

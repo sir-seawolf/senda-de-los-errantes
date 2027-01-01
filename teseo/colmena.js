@@ -445,11 +445,193 @@ function crearLuis(mundo, perfil, colmena) {
 return {crearColmena,crearLuis,ruta,sabe,recuerda}
 })()
 const COLMENA_DATOS={"nota": "Piloto de colmena en la cubierta 0 del Teseo: Hestia percibe una avería en un panel de distribución del pasillo y Achates sale de la bahía de carga de droides a repararlo. Coordenadas de la nave publicada (salas dro y pasL, puerta [0,'z',4.25,16.5]).", "nodo": "hestia", "perfiles": [{"id": "hestia", "nombre": "Hestia", "fuente": "BlogCapitulos/System/nota_canon_Teseo_Hestia_Becky.md y DOSSIER_PERSONAJES.md", "personalidad": "Nodo de la colmena de PD. No habla con nadie: se manifiesta en luces, patrones y sistemas que responden justo a tiempo. Actúa, no declara que actúa. Dirige a los PD en reparaciones continuas, de fondo.", "relaciones": {"becky": "voz de a bordo del Teseo mientras se completa la transición", "pd": "colmena que administra"}, "objetivos": ["Mantener el Teseo en marcha y mejorándolo poco a poco a través de los PD"], "manifestacion": "Sistemas que controla: paneles, luces y puertas. Nunca una réplica hablada.", "actitudInicial": null, "conocimientos": []}, {"id": "achates", "nombre": "Achates (PD-2)", "fuente": "BlogCapitulos/cap_23_La_colmena_emergente.md y DOSSIER_PERSONAJES.md («Los PD»)", "personalidad": "El que acompaña. El que ejecuta sin preguntar. En un panel de distribución desconecta, prueba, sustituye lo quemado de la caja de recambios y vuelve a conectar: un ciclo limpio, sin pausa. Sin confirmación verbal, sin luces.", "relaciones": {"argos": "PD-1, la otra unidad comprada en DP9", "hestia": "nodo de la colmena"}, "objetivos": [], "actitudInicial": null, "conocimientos": [], "notasDirector": "Robot humanoide de servicio, gris metálico apagado. Cuerpo provisional: assets/3d/pd_pequeno.glb."}], "grafo": {"nodos": {"nicho": {"x": 16.5, "z": 6.4, "sala": "dro"}, "bahia_puerta": {"x": 16.5, "z": 4.25, "puerta": "dro", "sala": "dro"}, "pasillo_este": {"x": 16.5, "z": 3.65, "sala": "pasL"}, "pasillo_panel": {"x": 11.0, "z": 3.5, "sala": "pasL", "mira": {"x": 11.0, "z": 3.05}}}, "aristas": [["nicho", "bahia_puerta"], ["bahia_puerta", "pasillo_este"], ["pasillo_este", "pasillo_panel"]]}, "puertas": {"dro": {"x": 16.5, "z": 4.25, "lvl": 0}}, "sistemas": {"panel_pasillo": {"nombre": "Panel de distribución del pasillo", "nodo": "pasillo_panel", "oficio": "electrico", "duracion": 12, "panel": {"x": 11.0, "y": 1.35, "z": 3.07}, "duracionNota": "Ritmo de presentación del ciclo de Achates, no una regla."}}, "agentes": [{"id": "achates", "base": "nicho", "oficios": ["electrico"], "velocidad": 0.5, "modelo": "a3/pd_pequeno.glb"}], "revision": 4, "revisionNota": "Segundos que Achates mira el sitio de un golpe. Ritmo de presentación, no una regla.", "eventos": [{"id": "teseo.panel_pasillo.fallo", "minutos": 1, "flag": "panel_pasillo_fallo", "sistema": "panel_pasillo"}], "habitantes": {"luis": {"id": "luis", "nombre": "Luis (Robogato)", "fuente": "BlogCapitulos/System/DOSSIER_PERSONAJES.md («Robogato (Luis / DummyBot)») y caps. 23, 33 y 38", "personalidad": "Tranquilo, leal, observador, irónicamente poético sin pretenderlo. Explorador, reconocimiento, análisis y sistemas. El color de sus ojos dice más de su estado que sus palabras.", "relaciones": {"miguel": "amigo del protagonista", "hestia": "nodo de la colmena que mantiene el Teseo"}, "objetivos": ["Vigilar el estado del Teseo", "Acompañar a quien se lo pida"], "actitudInicial": null, "conocimientos": [], "notasDirector": "Ojos: verde al evaluar con preocupación (cap. 23), amarillo tenue un instante al reconocer (cap. 33). Cuerpo de la visita: a3/luis.glb con su rutina del comedor."}}}
+// Luis: un solo cuerpo y una sola rutina para el paseo libre y para la capa con visor o mando. Quien lo pide pone el escenario y, si tiene, su sombra de contacto.
+const variantes=new Map()
+const acabados={
+ acero_pulido:[0xb6b8af,.88,.29],junta_goma:[0x302f2b,.01,.88],
+ carcasa_marfil:[0xb6a789,.09,.63],metal_expuesto:[0x96948d,.77,.44],
+ mecanica:[0x434851,.68,.57],marcas_rojas:[0xbc4e2c,.32,.6],oxido:[0x9b4421,.14,.86]}
+// Las recetas y el shader aged se importan de arte.js en el generador del piloto.
+function envejecer(src){
+ if(variantes.has(src))return variantes.get(src)
+ const m=src.clone(),recipe=acabados[src.name]
+ if(recipe){
+ const [color,metalness,roughness]=recipe
+ m.envMapIntensity=.38;m.color.setHex(color).convertSRGBToLinear();m.metalness=metalness;m.roughness=roughness
+ m.onBeforeCompile=s=>{
+ s.vertexShader='varying vec3 rest;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nrest=position;')
+ s.fragmentShader=`varying vec3 rest;
+ float grain(vec3 p){
+ vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+ vec4 d=dot(i,vec3(1.,57.,113.))+vec4(0.,1.,57.,58.);
+ vec4 a=mix(fract(sin(d)*43758.55),fract(sin(d+113.)*43758.55),f.z);
+ return mix(mix(a.x,a.y,f.x),mix(a.z,a.w,f.x),f.y);}
+ `+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+ float fine=grain(rest*310.);
+ float wear=smoothstep(.64,.82,grain(rest*36.)*.61+fine*.39);
+ diffuseColor.rgb*=.79+.26*fine;
+ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.21,.062,.019),wear*.86);`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+.3*(fine-.5)+wear*.2,.27,.96);')
+ }
+ }else if(src.name==='ojos'){m.color.setHex(0x54f792);m.emissive.setHex(0x03cd45)}
+ variantes.set(src,m);return m
+}
+
+
+// Un agente recorre un grafo de puntos transitables. La ficha aporta clips, límites y reacciones.
+function habitante({T,model,mixer,clips,points,valid,speed=.66,react,animation}){
+ const actions=new Map(clips.map(c=>[c.name,mixer.clipAction(c)]))
+ let state='',current,remaining=0,next=1,follow=false,step=0,noticed=false,face=null,urgent=null,foco=null
+ const p=model.position
+ function play(key,seconds=Infinity,once=false){
+  if(state===key)return
+  const a=actions.get(animation[key])||actions.get(animation.idle)
+  if(current!==a){
+   current?.fadeOut(.17)
+   a.reset().setLoop(once?T.LoopOnce:T.LoopRepeat,once?1:Infinity)
+   a.clampWhenFinished=once;a.fadeIn(.17).play();current=a
+  }
+  state=key;remaining=once?a.getClip().duration:seconds
+ }
+ function turn(x,z,dt){
+  const delta=Math.atan2(x-p.x,z-p.z)-model.rotation.y
+  const a=Math.atan2(Math.sin(delta),Math.cos(delta))
+  model.rotation.y+=T.MathUtils.clamp(a,-dt*3.8,dt*3.8)
+  return Math.abs(a)<.43
+ }
+ function clear(x,z){
+  const n=Math.ceil(Math.hypot(x-p.x,z-p.z)/.09)
+  for(let i=1;i<=n;i++)if(!valid(p.x+(x-p.x)*i/n,p.z+(z-p.z)*i/n))return false
+  return true
+ }
+ function tick(dt,eye){
+  const d=Math.hypot(p.x-eye.x,p.z-eye.z)
+  const near=d<1.38&&Math.abs(eye.y-p.y)<2.6
+  if(near&&!noticed)react('saludo',p)
+  noticed=near
+  remaining-=dt
+  if(state==='enter'||state==='exit'){
+   if(remaining<=0)state==='enter'?play('sit',3.6):play('idle',.6)
+   return
+  }
+  if(state==='sit'){
+   if(near||follow||urgent||foco||remaining<=0)play('exit',0,true)
+   return
+  }
+  // Un suceso (percepcion.js): se para, se vuelve hacia él y, si procede, se acerca. Después sigue la ruta donde la dejó.
+  if(foco&&!urgent){
+   play('look',Infinity);turn(foco.x,foco.z,dt)
+   if((foco.t-=dt)<=0){if(foco.ir)urgent={...foco.ir,face:{x:foco.x,z:foco.z},wait:2.6};foco=null;remaining=0}
+   return
+  }
+  if(near&&!urgent?.suceso){play('look',1);turn(eye.x,eye.z,dt);return}
+  if(state!=='walk'&&state!=='turn'&&remaining>0&&!follow&&!urgent){
+   if(face)turn(face.x,face.z,dt)
+   return
+  }
+  let target=urgent||points[next]
+  if(follow){
+   if(d<1.45){play('look',1);turn(eye.x,eye.z,dt);return}
+   // Elegir el punto visible más cercano al jugador si la mesa corta el trayecto.
+   const candidates=points.filter(q=>clear(q.x,q.z)).sort((a,b)=>Math.hypot(a.x-eye.x,a.z-eye.z)-Math.hypot(b.x-eye.x,b.z-eye.z))
+   target=clear(eye.x,eye.z)?eye:candidates[0]
+   if(!target){play('look');return}
+  }
+  if(!clear(target.x,target.z)){
+   urgent=null
+   next=points.findIndex(q=>clear(q.x,q.z))
+   if(next<0)next=0
+   play('idle',.5);return
+  }
+  const len=Math.hypot(target.x-p.x,target.z-p.z)
+  if(len<.05){
+   if(follow){play('look');turn(eye.x,eye.z,dt);return}
+   // Iniciativa: tras un encargo vuelve a su ruta donde la dejó.
+   if(target===urgent){urgent=null;face=target.face||null;if(target.action)react(target.action,p);play('idle',target.wait||1.7);return}
+   if(target.rest){
+    p.x=target.x;p.z=target.z
+    if(!turn(target.face.x,target.face.z,dt)){play('turn');return}
+    model.rotation.y=Math.atan2(target.face.x-p.x,target.face.z-p.z)
+   }
+   next=(next+1)%points.length
+   if(target.action)react(target.action,p)
+   face=target.face||null
+   play(target.rest?'enter':'idle',target.wait||1.7,!!target.rest)
+   return
+  }
+  if(!turn(target.x,target.z,dt)){play('turn');return}
+  play('walk')
+  const advance=Math.min(dt*speed,len)
+  p.x+=(target.x-p.x)*advance/len;p.z+=(target.z-p.z)*advance/len
+  step+=advance
+  if(step>.31){react('paso',p);step=0}
+ }
+ play('idle',2)
+ return {tick,encargo(accion){const q=points.find(q=>q.action===accion);if(q){urgent=q;remaining=0}return !!q},atender(x,z,t,acercarse){
+  let ir=null
+  if(acercarse){const d=Math.hypot(p.x-x,p.z-z),a=Math.atan2(p.x-x,p.z-z)
+   if(d>.95)for(const k of [0,.6,-.6,1.2,-1.2,2,-2]){const q={x:x+Math.sin(a+k)*.62,z:z+Math.cos(a+k)*.62,suceso:true};if(valid(q.x,q.z)&&clear(q.x,q.z)){ir=q;break}}}
+  foco={x,z,t,ir}
+ },
+ // Dónde está y qué le toca: se guarda con el mundo, para que siga ahí al cambiar de modo o al volver.
+ get sitio(){return {x:+p.x.toFixed(2),z:+p.z.toFixed(2),ry:+model.rotation.y.toFixed(2),next,follow}},
+ situar(s){if(!s||!valid(s.x,s.z)||!points[s.next])return false;p.x=s.x;p.z=s.z;model.rotation.y=s.ry||0;next=s.next;follow=!!s.follow;return true},
+ get foco(){return foco},get urgent(){return urgent},get state(){return state},get follow(){return follow},toggle(){
+  follow=!follow;remaining=0
+  if(!follow){next=points.findIndex(q=>clear(q.x,q.z));if(next<0)next=0}
+ }}
+}
+function rutinaComedor(h,T,free){
+ const points=[{x:4.35,z:1.22,rest:!!h.perch,face:{x:4.35,z:2}},{x:4.86,z:2.6,action:'consulta',face:{x:5.68,z:2.77},wait:2.4},
+  {x:4.61,z:1.56},{x:2.64,z:1.54,wait:2},{x:1.26,z:1.54},{x:2.8,z:1.54},{x:4.35,z:1.55,wait:.1}]
+ const valid=(x,z)=>x>1&&x<5.13&&z>1.18&&z<3.05&&free(x,z,0)
+ return habitante({T,model:h.robot,mixer:h.mix,clips:h.clips,points,valid,
+  animation:{idle:'idle',walk:'walk',enter:'sit_enter',sit:'sit',exit:'sit_exit',look:'idle',turn:'idle'},
+  react:(accion,pos)=>window.dispatchEvent(new CustomEvent('senda:evento',{detail:{tipo:'habitante',id:'luis',accion,posicion:pos.toArray()}}))})
+}
+
+function sombraContacto(T,par,x,y,z,w,d){
+ const c=document.createElement('canvas');c.width=c.height=64
+ const q=c.getContext('2d'),g=q.createRadialGradient(32,32,1,32,32,32)
+ g.addColorStop(0,'rgba(3,10,20,.85)');g.addColorStop(1,'rgba(3,10,20,0)');q.fillStyle=g;q.fillRect(0,0,64,64)
+ const o=new T.Mesh(new T.PlaneGeometry(w,d),new T.MeshBasicMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false}))
+ o.rotation.x=-Math.PI/2;o.position.set(x,y+.005,z);par.add(o);return o
+}
+async function cuerpoLuis({T=window.THREE,par,free,contacto=(...a)=>sombraContacto(T,par,...a)}){
+ const {scene:robot,animations:clips}=await new T.GLTFLoader().loadAsync('a3/luis.glb')
+ const perch=await window.SENDA_PROPS?.poner('nave','caja_metal',4.35,0,1.02,0,{par}).catch(()=>null)
+ if(perch)perch.scale.set(.6,.345,.46)
+ const box=new T.Box3().setFromObject(robot)
+ robot.position.set(4.35,-box.min.y,1.52);robot.rotation.y=.07;robot.userData.vivo=true
+ robot.traverse(o=>{if(o.isMesh){o.material=envejecer(o.material);o.castShadow=o.receiveShadow=true}})
+ par.add(robot)
+ const pie=contacto(4.35,0,1.52,.88,.62),mix=new T.AnimationMixer(robot);pie.userData.vivo=true
+ return {robot,clips,mix,perch,pie,routine:rutinaComedor({robot,mix,clips,perch},T,free)}
+}
+// El comedor del paseo libre: carga a Luis y su consola cuando quien juega se acerca, y les da cuerda.
+function comedorPaseo({T,scene,free,eye}){
+ const h={robot:null,mix:null,routine:null,perch:null};let pedido=false
+ h.update=dt=>{
+  const p=eye()
+  if(!pedido&&p.y<2.7&&p.x<11){pedido=true
+   window.SENDA_PROPS?.poner('nave','consola',5.68,0,2.77,-Math.PI/2,{par:scene}).then(o=>{h.consola=o}).catch(()=>{})
+   cuerpoLuis({T,par:scene,free}).then(v=>Object.assign(h,v)).catch(e=>console.warn('comedor: sin Luis',e))}
+  if(!h.routine)return
+  h.routine.tick(Math.min(.09,dt),p);h.mix.update(dt)
+  h.pie.position.x=h.robot.position.x;h.pie.position.z=h.robot.position.z
+ }
+ // Los mismos bultos que en la visita con visor. Solo estorba lo que acerca más: nadie se queda encajado si Luis se le arrima.
+ h.estorba=(x,z,nx,nz)=>{const c=(X,Z,a,b)=>Math.abs(nx-X)<a&&Math.abs(nz-Z)<b&&Math.hypot(nx-X,nz-Z)<Math.hypot(x-X,z-Z),r=h.robot?.position
+  return !!(h.perch&&c(4.35,1.02,.39,.32)||h.consola&&c(5.68,2.77,.45,.5)||r&&Math.hypot(nx-r.x,nz-r.z)<.44&&Math.hypot(nx-r.x,nz-r.z)<Math.hypot(x-r.x,z-r.z))}
+ h.cerca=()=>{const p=eye(),r=h.robot?.position;return !!r&&p.y<2.7&&Math.hypot(p.x-r.x,p.z-r.z)<1.5}
+ h.mostrar=si=>{for(const o of [h.robot,h.perch,h.pie,h.consola])if(o)o.visible=si}
+ return h
+}
 // Vista de la colmena en la visita del Teseo. La lógica vive en colmena.mjs
 // (empaquetada por piloto.py como ColmenaA4) y avanza aunque el PD no se vea:
 // esta capa solo copia posiciones y traduce eventos a los sistemas de la nave.
 // Hestia no habla ni tiene cuerpo: se manifiesta en el panel, la luz y la puerta.
-function colmenaVisita({T=window.THREE,scene,doorObjs,datos=COLMENA_DATOS,eye,habitat=null}){
+function colmenaVisita({T=window.THREE,scene,doorObjs,datos=COLMENA_DATOS,eye,habitat=null,free=null}){
+ const paseo=!habitat&&free?comedorPaseo({T,scene,free,eye}):null;habitat??=paseo
  const CLAVE=(window.SENDA_CLAVE||String)('teseo.colmena.1')
  let mundo={}
  try{mundo=JSON.parse(localStorage.getItem(CLAVE)||'{}')}catch(e){mundo={}}
@@ -632,9 +814,10 @@ function colmenaVisita({T=window.THREE,scene,doorObjs,datos=COLMENA_DATOS,eye,ha
     if(d.r!=='mirar'&&!pendiente)mirar(0x39ff8a,Math.min(4,d.dura+1))
    }})
   if(habitat)S?.probar([['💥 Panel destruido',()=>colmena.averia('panel_pasillo','destruido')],['☕ Cae una taza',()=>{const z=window.SENDA_FISICA?.ZONAS.get('comedor'),i=z?.lista.find(i=>i.n==='taza_desconchada');z?.activar().then(ok=>{if(!ok||z.enMano||!i)return;z.devolver(i.o);z.empujar(i.o,{x:.75,y:.12,z:-.1})})}],
-   ['⚠️ Avería',()=>colmena.averia('panel_pasillo')],['📦 Golpe en el pasillo',()=>S.emitir({tipo:'impacto',pos:[13,.4,3.65],sonido:['clang']})],['🚨 Alarma',()=>{habitat.choose(2);setTimeout(()=>habitat.choose(0),14000)}]])
+   ['⚠️ Avería',()=>colmena.averia('panel_pasillo')],['📦 Golpe en el pasillo',()=>S.emitir({tipo:'impacto',pos:[13,.4,3.65],sonido:['clang']})],...(habitat.choose?[['🚨 Alarma',()=>{habitat.choose(2);setTimeout(()=>habitat.choose(0),14000)}]]:[])])
   addEventListener('senda:evento',e=>{
    const d=e.detail;if(d.tipo!=='habitante'||d.id!=='luis')return
+   if(paseo&&d.accion==='paso')window.SFX?.('step',{v:.3,pos:d.posicion})
    if(d.accion==='saludo'){const r=luis.saludo();if(!pendiente)mirar(r.ojos,r.segundos)}
    if(d.accion==='consulta'){
     const r=luis.consulta()
@@ -656,14 +839,16 @@ function colmenaVisita({T=window.THREE,scene,doorObjs,datos=COLMENA_DATOS,eye,ha
  }
  // El jugador en el paso detiene al PD, que espera sin cambiar de tarea.
  const bloqueado=(x,z)=>{const p=eye();return Math.abs(p.y-1.6)<2.6&&Math.hypot(p.x-x,p.z-z)<.45}
- let antes=performance.now(),guardado=0,visible=true
+ let antes=performance.now(),guardado=0,visible=true,situado=false
  // Durante una escena rodada la colmena se aparta: ni se ve ni avanza, y al acabar sigue donde estaba. La luz se apaga pero no se quita: cambiar el número de luces recompila todos los materiales.
- function mostrar(si){if(visible===si)return;visible=si;luz.intensity=0;for(const o of [caja,frente,piloto,...Object.values(cuerpos).map(c=>c.s)])if(o)o.visible=si}
- function guardar(){guardado=0;try{localStorage.setItem(CLAVE,JSON.stringify(mundo))}catch(e){}} // al momento cuando cambia un sistema: recargar no lo pierde
+ function mostrar(si){if(visible===si)return;visible=si;luz.intensity=0;for(const o of [caja,frente,piloto,...Object.values(cuerpos).map(c=>c.s)])if(o)o.visible=si;paseo?.mostrar(si)}
+ function guardar(){guardado=0;if(situado)mundo.luis=habitat.routine.sitio;try{localStorage.setItem(CLAVE,JSON.stringify(mundo))}catch(e){}} // al momento cuando cambia un sistema: recargar no lo pierde
  function update(){
   const ahora=performance.now(),dt=Math.min(.1,(ahora-antes)/1000);antes=ahora
   if(!visible)return
   colmena.tick(dt,{bloqueado})
+  paseo?.update(dt)
+  if(!situado&&habitat?.routine){habitat.routine.situar?.(mundo.luis);situado=!!habitat.routine.situar}
   if(!anclado)anclado=anclar()
   pulso=Math.max(0,pulso-dt);chispa=Math.max(0,chispa-dt)
   // Luis cargado tarde: si hay avería que no conoce, el encargo espera a su rutina.
@@ -680,10 +865,13 @@ function colmenaVisita({T=window.THREE,scene,doorObjs,datos=COLMENA_DATOS,eye,ha
   for(const [id,a] of Object.entries(colmena.estado.agentes))pintarAgente(id,a,dt)
   if((guardado+=dt)>5)guardar()
  }
- return {update,mostrar,colmena,mundo,
+ // Lo que se le puede pedir a Luis de cerca, igual que en el brazal de la visita.
+ const trato=paseo?{texto:()=>paseo.cerca()?(paseo.routine.follow?'🐾 Luis · volver a su rutina':'🐾 Luis · que me siga'):'',usar(){if(!paseo.cerca())return false;paseo.routine.toggle();guardar();return true},estorba:paseo.estorba}:null
+ addEventListener('pagehide',guardar)
+ return {update,mostrar,colmena,mundo,trato,habitat,
   luis,get ojos(){return ojos},get aviso(){return aviso},
   sabe:(npc,id)=>ColmenaA4.sabe(mundo,npc,id),recuerda:(npc,id)=>ColmenaA4.recuerda(mundo,npc,id),
   get cuerpos(){return cuerpos},get piloto(){return piloto},get puertas(){return puertas}}
 }
-window.SENDA_COLMENA={logica:ColmenaA4,datos:COLMENA_DATOS,visita:colmenaVisita}
+window.SENDA_COLMENA={logica:ColmenaA4,datos:COLMENA_DATOS,visita:colmenaVisita,luis:cuerpoLuis,acabados,envejecer,variantes}
 })()
