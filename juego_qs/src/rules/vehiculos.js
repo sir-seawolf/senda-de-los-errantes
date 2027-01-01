@@ -152,5 +152,18 @@
   /** Reparte bultos [{kg}] por orden en una carga en kg. Un bulto no se parte: lo que no cabe se queda. */
   function reparte(kg, bultos) { var r = { va: [], queda: [], libre: kg }; bultos.forEach(function (b) { if (b.kg <= r.libre + 1e-9) { r.va.push(b); r.libre = +(r.libre - b.kg).toFixed(3); } else r.queda.push(b); }); return r; }
 
-  return { peso: peso, carga: carga, reparte: reparte, NIVEL: NIVEL, PROPULSION: PROPULSION, CALIDAD: CALIDAD, BLINDAJE: BLINDAJE, CLASE: CLASE, EXTRA: EXTRA, ARMA: ARMA, BASE: BASE, CUERPO: CUERPO, PINTURA: PINTURA, SUPUESTO: SUPUESTO, OMITIDO: OMITIDO, limpio: limpio, calcular: calcular, disenos: disenos, diseno: diseno, guardar: guardar, borrar: borrar, igual: igual, vehiculos: vehiculos, ficha: ficha, ceder: ceder, desgaste: desgaste, usada: usada, comprada: comprada, aspecto: aspecto, CAMPO: CAMPO, empezar: empezar, sistemas: lista2, acabado: acabado, avance: avance, falta: falta, materiaCasco: materiaCasco, valen: valen, opciones: opciones, surtir: surtir, retirar: retirar, trabajar: trabajar, saldar: saldar, servicio: servicio, salvar: salvar, estado: estado, pideTirada: pideTirada, extraer: extraer, generar: generar, pecio: pecio, precioDesguace: precioDesguace, adquirir: adquirir };
+  /* ---- dónde está (VEH-01). Un vehículo está en un solo sitio; plaza: dónde quedó aparcado allí. Sin lugar anotado, en el muelle donde se hizo ---- */
+  var MUELLE = 'ep9', RUEDA = ['terrestre'];
+  /** EXPERIMENTAL (D34): porte contratado de 100 a 500 PC según distancia, volumen y dificultad. o: {otroMundo, sinMuelle}. */
+  var PORTE = { base: 100, volumen: 100, distancia: 200, dificultad: 100, max: 500 };
+  function porte(v, o) { o = o || {}; return Math.min(PORTE.max, PORTE.base + (v.diseno.nivel - 1) * PORTE.volumen + (o.otroMundo ? PORTE.distancia : 0) + (o.sinMuelle ? PORTE.dificultad : 0)); }
+  function enSitio(v, lugar) { return (v.lugar || MUELLE) === lugar; }
+  /** Por qué no se puede conducir todavía: 'obra' si no está terminado, 'propulsion' si no es de ruedas. */
+  function conducible(v) { return !acabado(v) ? { ok: false, por: 'obra' } : RUEDA.indexOf(v.diseno.propulsion) < 0 ? { ok: false, por: 'propulsion' } : { ok: true }; }
+  /** Lo lleva a otro sitio con todo lo montado, esté terminado o no: a medio montar va como carga. */
+  function trasladar(v, lugar, minuto) { if (enSitio(v, lugar)) return false; var de = v.lugar || MUELLE; v.lugar = lugar; v.plaza = null; lista2(v).forEach(function (s) { if (s.pieza) s.pieza.ubicacion = lugar; }); anota(v, { que: 'trasladado', de: de, a: lugar, minuto: minuto == null ? null : minuto }); return true; }
+  /** Dónde queda aparcado y los metros que lleva hechos. */
+  function estacionar(v, plaza, metros) { v.plaza = { x: +plaza.x, z: +plaza.z, r: +plaza.r }; if (metros >= (v.km || 0)) v.km = metros; return v; }
+
+  return { PORTE: PORTE, porte: porte, enSitio: enSitio, conducible: conducible, trasladar: trasladar, estacionar: estacionar, peso: peso, carga: carga, reparte: reparte, NIVEL: NIVEL, PROPULSION: PROPULSION, CALIDAD: CALIDAD, BLINDAJE: BLINDAJE, CLASE: CLASE, EXTRA: EXTRA, ARMA: ARMA, BASE: BASE, CUERPO: CUERPO, PINTURA: PINTURA, SUPUESTO: SUPUESTO, OMITIDO: OMITIDO, limpio: limpio, calcular: calcular, disenos: disenos, diseno: diseno, guardar: guardar, borrar: borrar, igual: igual, vehiculos: vehiculos, ficha: ficha, ceder: ceder, desgaste: desgaste, usada: usada, comprada: comprada, aspecto: aspecto, CAMPO: CAMPO, empezar: empezar, sistemas: lista2, acabado: acabado, avance: avance, falta: falta, materiaCasco: materiaCasco, valen: valen, opciones: opciones, surtir: surtir, retirar: retirar, trabajar: trabajar, saldar: saldar, servicio: servicio, salvar: salvar, estado: estado, pideTirada: pideTirada, extraer: extraer, generar: generar, pecio: pecio, precioDesguace: precioDesguace, adquirir: adquirir };
 });

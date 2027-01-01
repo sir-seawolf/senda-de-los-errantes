@@ -70,6 +70,11 @@
   function pecio(M, v) { if (!VH || v.nave.casco === 'Lanzadera individual') return null; var id = v.id + ':pecio', h = M.hallado[id], o = M.hallado['lugar:' + v.origen], r; if (h) return h.nada ? null : h;
     r = azar(M, id); if (r() >= (/^Escasez/.test(o.suministros.nombre) ? PRESENTACION.PECIO_ESCASEZ : PRESENTACION.PECIO[v.nave.oficio])) { M.hallado[id] = { nada: true }; return null; }
     var q, i = 0; do q = VH.pecio(r, { nt: o.nt, semilla: id, procedencia: 'desguace', lugar: v.lugar }); while (v.nave.carga && VH.peso(q) > v.nave.carga * 1000 && ++i < 12); if (i === 12) { M.hallado[id] = { nada: true }; return null; } q.origen = v.origen; q.mundo = id; M.hallado[id] = { id: id, vehiculo: q, precio: VH.precioDesguace(q), vendedor: 'desguace' }; return M.hallado[id]; }
+  /** Un vehículo abandonado en un sitio fijo de un lugar. o: {nt, mod, niveles, propulsiones}; mod, el de §10 (−2, pecio antiguo). El mismo mundo da siempre el mismo. */
+  function hallazgo(M, lugar, sitio, o) { var id = 'hallazgo:' + lugar + '/' + sitio; o = o || {}; return fija(M, id, function () { var r = azar(M, id), q, i = 0, sirve = function (v) { var S = v.sistemas; return S.casco.pct > 0 && Object.keys(VH.BASE).filter(function (k) { return S[k].pct > 0.25; }).length >= 2; };   // recuperable: con casco y dos sistemas aprovechables; si no, se repite con la misma semilla
+    do q = VH.pecio(r, { nt: o.nt, mod: o.mod, niveles: o.niveles, propulsiones: o.propulsiones, semilla: id, procedencia: 'desguace', lugar: lugar }); while (!sirve(q) && ++i < 80); q.origen = lugar; q.mundo = id; return { id: id, vehiculo: q }; }); }
+  /** Se coge una vez. Devuelve el vehículo para VEHICULOS.adquirir, o null si ya no está. */
+  function tomarHallazgo(M, id, minuto) { var h = M.hallado[id]; if (!h || !h.vehiculo || M.cambios[id]) return null; M.cambios[id] = { en: 'jugador', minuto: minuto }; return h.vehiculo; }
   function pecioLibre(M, v) { var p = pecio(M, v); return p && !M.cambios[p.id] ? p : null; }
   /** Se compra uno y una vez. Devuelve el vehículo para VEHICULOS.adquirir; quien llama cobra. */
   function comprarPecio(M, v, minuto) { var p = pecioLibre(M, v); if (!p || minuto >= v.sale) return null; M.cambios[p.id] = { en: 'jugador', minuto: minuto }; return p; }
@@ -111,5 +116,5 @@
   /** Diagnóstico del autor: de qué tabla salió cada cosa. Nunca en pantalla de juego. */
   function explica(M, v) { return { semilla: M.semilla, version: v.version, origen: M.hallado['lugar:' + v.origen], asunto: v.asunto, motivo: v.asunto && v.asunto.motivo ? TB.aventuras.motivacion[v.asunto.motivo] : null, nave: v.nave }; }
 
-  return { VERSION: VERSION, PRESENTACION: PRESENTACION, OFICIOS: OFICIOS, crear: crear, cargar: cargar, asentamiento: asentamiento, visita: visita, esperar: esperar, pasar: pasar, ponerAlDia: ponerAlDia, azar: azar, vender: vender, oferta: oferta, pecio: pecio, pecioLibre: pecioLibre, comprarPecio: comprarPecio, usadasLibres: usadasLibres, comprarUsada: comprarUsada, donde: donde, comprar: comprar, gastar: gastar, aceptar: aceptar, entregar: entregar, estadoAsunto: estadoAsunto, publico: publico, explica: explica, suceso: suceso };
+  return { VERSION: VERSION, PRESENTACION: PRESENTACION, OFICIOS: OFICIOS, crear: crear, cargar: cargar, asentamiento: asentamiento, visita: visita, esperar: esperar, pasar: pasar, ponerAlDia: ponerAlDia, azar: azar, vender: vender, oferta: oferta, pecio: pecio, hallazgo: hallazgo, tomarHallazgo: tomarHallazgo, pecioLibre: pecioLibre, comprarPecio: comprarPecio, usadasLibres: usadasLibres, comprarUsada: comprarUsada, donde: donde, comprar: comprar, gastar: gastar, aceptar: aceptar, entregar: entregar, estadoAsunto: estadoAsunto, publico: publico, explica: explica, suceso: suceso };
 });

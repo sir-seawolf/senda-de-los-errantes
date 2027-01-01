@@ -56,7 +56,7 @@ button:focus-visible{outline:3px solid #6fd3ff;outline-offset:2px}
 <button id="lad" type="button">Acción</button>
 <div id="joy"><div id="knob"></div></div>
 <audio id="mus" src="audio/senda_game_zone.mp3" loop preload="none"></audio>
-<script src="registro.js"></script><script src="colision.js"></script><script src="salto.js"></script><script src="percepcion.js"></script>
+<script src="registro.js"></script><script src="colision.js"></script><script src="camino.js"></script><script src="salto.js"></script><script src="percepcion.js"></script>
 <script src="carga.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="etalonaje.js"></script><script src="nobles.js"></script><script src="accidentes.js"></script><script src="ruinas_arte.js"></script>
 <script>
@@ -93,17 +93,24 @@ const M={ conc:S(0xb0aca4,0,0.95,{map:tx('concrete_wall_008_diff',[1,1]),normalM
   rebar:S(0x6a4a30,0.6,0.6), rust:S(0x7a4a2e,0.5,0.7), metal:S(0x7a8088,0.7,0.45), dark:cm(0x1e1f22), screen:S(0x111418,0.3,0.4,{map:tScreen}), glow:new THREE.MeshBasicMaterial({color:0x5fd3ff}), glowR:new THREE.MeshBasicMaterial({color:0xff4a3a}),
   leaf:cm(0x2f4a22), khaki:cm(0x6a6a48), fed:S(0x1c1e22,0.55,0.45), fedA:S(0xc8902a,0.7,0.35,{emissive:0x3a2400}), cable:cm(0x151515), lamp:new THREE.MeshBasicMaterial({color:0xfff0c8}), crate:cm(0x55553c) };
 // ===== terreno y selva =====
-{ const g=new THREE.Mesh(new THREE.PlaneGeometry(320,280),S(0x9a9a80,0,1,{map:tx('forest_leaves_02_diff',[60,52]),normalMap:tx('forest_leaves_02_nor',[60,52],1)})); g.rotation.x=-Math.PI/2; g.position.set(65,0,48); scene.add(g);
+{ const g=new THREE.Mesh(new THREE.PlaneGeometry(320,280),S(0x9a9a80,0,1,{map:tx('forest_leaves_02_diff',[60,52]),normalMap:tx('forest_leaves_02_nor',[60,52],1)})); g.rotation.x=-Math.PI/2; g.position.set(65,0,48); scene.add(g); window.__SUELO=g.material;
   const av=new THREE.Mesh(new THREE.PlaneGeometry(108,8),M.asph); av.rotation.x=-Math.PI/2; av.position.set(64,0.03,44); scene.add(av); AVP=av;
   const ca=new THREE.Mesh(new THREE.PlaneGeometry(8,80),M.asphV); ca.rotation.x=-Math.PI/2; ca.position.set(62,0.045,48); scene.add(ca); CAP=ca;
   const pl=new THREE.Mesh(new THREE.CircleGeometry(10,32),S(0x8a8478,0,0.95,{map:rep(tConc,4,4)})); pl.rotation.x=-Math.PI/2; pl.position.set(62,0.06,44); scene.add(pl); pl.name='plaza';
   const se=new THREE.Mesh(new THREE.PlaneGeometry(14,2.4),S(0x7a7264,0,1,{map:tx('concrete_wall_008_diff',[4,0.7]),normalMap:tx('concrete_wall_008_nor',[4,0.7],1)})); se.rotation.x=-Math.PI/2; se.position.set(125,0.03,44); scene.add(se); }
 const inArea=(x,z)=>x>3&&x<131&&z>3&&z<93;
+/* el camino viejo: sale del extremo oeste de la avenida, sube la loma, rodea las ruinas por el sur y entra por la calle. Cierra el circuito (D34) */
+const VIEJO=SENDA_CAMINO.crear({puntos:[[9,44],[-8,45],[-24,54],[-32,72],[-26,94],[-8,108],[16,112],[40,110],[56,102],[62,92],[62,84]],ancho:4.8,borde:10,colinas:[[-40,74,17,5],[12,124,17,4.6],[48,122,13,3.2],[-22,112,12,1.6]],llano:[1,1,133,95]}), PECIO={x:-9,z:116.5}, fueraOk=(x,z)=>!inArea(x,z)&&x<100&&VIEJO.dentro(x,z);
 { const N=700, tr=new THREE.InstancedMesh(C(0.35,0.55,1,7),cm(0x2e2418),N), cp=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),cm(0x1f3a1a),N), o=new THREE.Object3D(); let n=0; SEED=17;
-  for(let i=0;i<6000&&n<N;i++){ const x=-70+rnd()*270, z=-60+rnd()*220; if(x>1&&x<133&&z>1&&z<95) continue; if(x>120&&Math.abs(z-44)<3) continue; const h=9+rnd()*14, s=0.8+rnd()*0.7;
-    const dr=Math.max(1-x,x-133,1-z,z-95,0); const ry=rnd()*6, k=3+rnd()*4; if(dr<30&&VSIM.length<700){ VSIM.push([x,z,h,s,ry,k]); vr(['arbol_comun_2','pino_2','arbol_comun_1','arbol_seco_1','arbol_comun_3'][VSIM.length%5],x,0,z,VSIM.length%5===1?(h+2)/10.2:VSIM.length%5===3?(h+1)/8:(h+2)/8.3); continue; } /* los de cerca, del catálogo */
-    o.position.set(x,h/2,z); o.scale.set(s,h,s); o.rotation.set(0,ry,0); o.updateMatrix(); tr.setMatrixAt(n,o.matrix); o.position.set(x,h+1,z); o.scale.set(k,k*0.8,k); o.updateMatrix(); cp.setMatrixAt(n,o.matrix); n++; }
+  for(let i=0;i<6000&&n<N;i++){ let x=-70+rnd()*270, z=-60+rnd()*220; if(x>1&&x<133&&z>1&&z<95) continue; if(x>120&&Math.abs(z-44)<3) continue; const h=9+rnd()*14, s=0.8+rnd()*0.7;
+    const dr=Math.max(1-x,x-133,1-z,z-95,0); const ry=rnd()*6, k=3+rnd()*4; [x,z]=VIEJO.aparta(x,z,6.4,[[PECIO.x,PECIO.z,4.6]]); const ya=VIEJO.alto(x,z); if(x<100&&VIEJO.dist(x,z)<13) obst.push([x-.55,z-.55,x+.55,z+.55]); if(dr<30&&VSIM.length<700){ VSIM.push([x,z,h,s,ry,k,ya]); vr(['arbol_comun_2','pino_2','arbol_comun_1','arbol_seco_1','arbol_comun_3'][VSIM.length%5],x,ya,z,VSIM.length%5===1?(h+2)/10.2:VSIM.length%5===3?(h+1)/8:(h+2)/8.3); continue; }
+    if(x<100&&VIEJO.dist(x,z)<30){ vr(['arbol_comun_2','pino_2','arbol_comun_1','arbol_comun_3'][i%4],x,ya,z,i%4===1?(h+2)/10.2:(h+2)/8.3); o.scale.set(0,0,0); o.updateMatrix(); tr.setMatrixAt(n,o.matrix); cp.setMatrixAt(n++,o.matrix); continue; } /* junto al camino también se ven de cerca */ /* los de cerca, del catálogo */
+    o.position.set(x,ya+h/2,z); o.scale.set(s,h,s); o.rotation.set(0,ry,0); o.updateMatrix(); tr.setMatrixAt(n,o.matrix); o.position.set(x,ya+h+1,z); o.scale.set(k,k*0.8,k); o.updateMatrix(); cp.setMatrixAt(n,o.matrix); n++; }
   tr.count=cp.count=n; scene.add(tr,cp);
+  /* lomas, firme y orillas del camino. Azar propio: no mueve lo demás */
+  { scene.add(VIEJO.suelo(window.__SUELO,[-95,-92,320,280])); const fm=S(0x7d6f58,0,1,{map:tx('asphalt_02_diff',[1,1]),normalMap:tx('asphalt_02_nor',[1,1],1)}); scene.add(VIEJO.firme(fm)); const g0=SEED; SEED=97; VIEJO.eje.forEach(([x,z],i)=>{ if(inArea(x,z)) return; const [lx,lz]=VIEJO.lado(i); [-1,1].forEach(k=>{ for(let j=0;j<3;j++){ const d=2.5+rnd()*6.5, a=(rnd()-.5)*1.4, X=x+lx*k*d+lz*a, Z=z+lz*k*d-lx*a, q=rnd(); if(inArea(X,Z)||VIEJO.dist(X,Z)<2.5||Math.hypot(X-PECIO.x,Z-PECIO.z)<2.6&&q>.5) continue; vr(q<.62?'hierba_alta':q<.8?'helecho':q<.95?'planta_hojas':'arbusto',X,VIEJO.alto(X,Z),Z,q<.95?.3+rnd()*.5:.6+rnd()*.5); } }); });
+    /* paso estrecho entre peñas, y piedras sueltas en la bajada */
+    [[.43,3.1,1],[.43,3.2,-1],[.46,3.3,1],[.455,3.4,-1],[.7,2.5,1],[.77,2.5,-1]].forEach(([t,d,k],j)=>{ const i=Math.round(t*(VIEJO.eje.length-1)), [x,z]=VIEJO.eje[i], [lx,lz]=VIEJO.lado(i), e=j<4?1:.5, X=x+lx*k*d, Z=z+lz*k*d; vr('roca_'+(1+j%3),X,VIEJO.alto(X,Z)-.1,Z,j<4?1.5:.7); obst.push([X-e*.9,Z-e*.9,X+e*.9,Z+e*.9]); }); SEED=g0; }
   // árboles que ya crecen entre las ruinas
   [[8,8],[34,36],[56,72],[100,40],[120,30],[10,80],[68,90],[34,88],[122,70]].forEach(([x,z],i)=>{ vr(i%2?'arbol_retorcido':'arbol_comun_2',x,0,z,i%2?0.62:1.25); VSIM.push([x,z,9,1,0,3.2]); obst.push([x-0.5,z-0.5,x+0.5,z+0.5]); }); }
 // ===== ruinas: muros de hormigón con huecos, forjados rotos, varillas, cables y pantallas reventadas =====
@@ -238,11 +245,13 @@ const zoneAt=(x,z)=>ZONES.find(q=>x>=q[1]&&x<=q[3]&&z>=q[2]&&z<=q[4]);
 // ===== jugador =====
 let px=126, pz=44, yaw=Math.PI/2, pitch=0, UNDER=false; window.SENDA_IR=(x,y,z)=>{ px=x; pz=z; }; /* «ir a donde está» de jugar juntos */ const R=0.3;
 /* altura del suelo: los dos escalones y la plataforma del Ágora; lo demás es llano */
-function ALTO(x,z){ return UNDER?0:x>31&&x<45&&z>77&&z<86?0.6:x>30&&x<46&&z>76&&z<87?0.35:0; } let pasoY=0;
-function free(x,z){ if(UNDER){ if(x<BK.x+0.3||x>BK.x+23.7||z<BK.z+0.3||z>BK.z+29.7) return false; } else if(!inArea(x,z)||(window.SENDA_COL&&SENDA_COL.choca(x,z,ALTO(x,z)))) return false; return !obst.some(([a,b,c,d])=>x>a-R&&x<c+R&&z>b-R&&z<d+R); }
+function ALTO(x,z){ return UNDER?0:x>31&&x<45&&z>77&&z<86?0.6:x>30&&x<46&&z>76&&z<87?0.35:VIEJO.alto(x,z); } let pasoY=0;
+function free(x,z){ if(UNDER){ if(x<BK.x+0.3||x>BK.x+23.7||z<BK.z+0.3||z>BK.z+29.7) return false; } else if(!inArea(x,z)&&!fueraOk(x,z)||(window.SENDA_COL&&SENDA_COL.choca(x,z,ALTO(x,z)))||(window.SENDA_CONDUCCION&&SENDA_CONDUCCION.ocupa(x,z,R))) return false; return !obst.some(([a,b,c,d])=>x>a-R&&x<c+R&&z>b-R&&z<d+R); }
 function tryMove(dx,dz){ if(free(px+dx,pz)) px+=dx; if(free(px,pz+dz)) pz+=dz; }
 // ===== controles =====
 let ladAct=null; const keys={}; addEventListener('keydown',e=>{ keys[e.code]=true; if(e.code==='KeyE'&&ladAct) ladAct(); }); addEventListener('keyup',e=>{ keys[e.code]=false; });
+/* recorrido libre con el vehículo propio (conduccion.js): sin patrullas ni incursión; los capítulos siguen igual */
+let LIBRE=false, CONDUCE=false; function libreDeMision(v){ LIBRE=!!v; if(v){ if(UNDER) leave(); SUSP=0; alarm.style.opacity='0'; } GUARDS.forEach(G=>{ G.g.visible=!v; }); lastZ=''; const H=document.getElementById('help'); H.dataset.t=H.dataset.t||H.textContent; H.textContent=v?'W A S D para andar · Espacio para saltar · Mayús para correr · arrastra para mirar · junto al vehículo, E para subir':H.dataset.t; setDay(DAY); }
 let drag=null; cv.addEventListener('pointerdown',e=>{ drag={x:e.clientX,y:e.clientY,id:e.pointerId}; cv.setPointerCapture(e.pointerId); cv.style.cursor='grabbing'; audioInit(); });
 cv.addEventListener('pointermove',e=>{ if(!drag||drag.id!==e.pointerId) return; yaw-=(e.clientX-drag.x)*0.005; pitch=Math.max(-1.2,Math.min(1.2,pitch-(e.clientY-drag.y)*0.004)); drag.x=e.clientX; drag.y=e.clientY; });
 const endDrag=()=>{ drag=null; cv.style.cursor='grab'; }; cv.addEventListener('pointerup',endDrag); cv.addEventListener('pointercancel',endDrag);
@@ -252,18 +261,19 @@ joy.addEventListener('pointerdown',e=>{ jid=e.pointerId; joy.setPointerCapture(j
 ['pointerup','pointercancel'].forEach(t=>joy.addEventListener(t,()=>{ jid=null; jv=[0,0]; knob.style.transform=''; }));
 document.getElementById('bmenu').addEventListener('click',e=>{ const m=document.body.classList.toggle('min'); e.currentTarget.textContent=m?'»':'«'; e.currentTarget.setAttribute('aria-expanded',String(!m)); });
 // ===== plano =====
-const mc=document.getElementById('mc'), mg=mc.getContext('2d'), MS=2;
+const mc=document.getElementById('mc'), mg=mc.getContext('2d'), MS=2; let MX=0, MZ=0; /* el plano se corre cuando se sale de las ruinas */
 function drawMap(){ mg.fillStyle='#14201a'; mg.fillRect(0,0,260,192);
   if(UNDER){ const k=6, ox=60, oy=6; mg.fillStyle='#2a2a26'; mg.fillRect(ox,oy,24*k*0.95,30*k*0.95); mg.fillStyle='#55554c'; for(let r=0;r<3;r++) for(let s=0;s<2;s++) mg.fillRect(ox+(2+r*7)*k*0.95,oy+(6+s*5)*k*0.95,5*k*0.95,0.8*k*0.95);
     mg.fillStyle='#5fd3ff'; BK.loot.forEach(l=>{ if(!l.taken) mg.fillRect(ox+(l.x-BK.x)*k*0.95-1.5,oy+(l.z-BK.z)*k*0.95-1.5,3,3); }); mg.save(); mg.translate(ox+(px-BK.x)*k*0.95,oy+(pz-BK.z)*k*0.95); }
-  else { mg.fillStyle='#2b2d30'; mg.fillRect(10*MS,40*MS,108*MS,8*MS); mg.fillRect(58*MS,8*MS,8*MS,80*MS); mg.fillStyle='rgba(200,196,180,.8)'; [[14,12,18,22],[36,14,16,16],[70,12,22,18],[96,14,20,16],[38,54,16,14]].forEach(([x,z,w,d])=>mg.fillRect(x*MS,z*MS,w*MS,d*MS));
+  else { mg.save(); mg.translate(MX=Math.max(0,14-px*MS),MZ=Math.min(0,178-pz*MS)); mg.strokeStyle='#4a4636'; mg.lineWidth=4; mg.beginPath(); VIEJO.eje.forEach(([x,z],i)=>i?mg.lineTo(x*MS,z*MS):mg.moveTo(x*MS,z*MS)); mg.stroke(); mg.fillStyle='#2b2d30'; mg.fillRect(10*MS,40*MS,108*MS,8*MS); mg.fillRect(58*MS,8*MS,8*MS,80*MS); mg.fillStyle='rgba(200,196,180,.8)'; [[14,12,18,22],[36,14,16,16],[70,12,22,18],[96,14,20,16],[38,54,16,14]].forEach(([x,z,w,d])=>mg.fillRect(x*MS,z*MS,w*MS,d*MS));
     mg.fillStyle='#6a6a4a'; mg.fillRect(14*MS,52*MS,20*MS,18*MS); mg.strokeStyle='#c84a3a'; mg.lineWidth=1; mg.strokeRect(72*MS,54*MS,24*MS,22*MS);
-    GUARDS.forEach(G=>{ if(G.down){ mg.fillStyle='#666'; mg.fillRect(G.g.position.x*MS-2,G.g.position.z*MS-2,4,4); return; } mg.fillStyle='rgba(255,240,170,.25)'; const a=G.g.rotation.y; mg.beginPath(); mg.moveTo(G.g.position.x*MS,G.g.position.z*MS);
+    { const Q=window.SENDA_CONDUCCION&&SENDA_CONDUCCION.plaza(); if(Q){ mg.save(); mg.translate(Q[0]*MS,Q[1]*MS); mg.rotate(-Q[2]); mg.fillStyle='#6fd3ff'; mg.fillRect(-2.5,-4.5,5,9); mg.restore(); } }
+    if(!LIBRE) GUARDS.forEach(G=>{ if(G.down){ mg.fillStyle='#666'; mg.fillRect(G.g.position.x*MS-2,G.g.position.z*MS-2,4,4); return; } mg.fillStyle='rgba(255,240,170,.25)'; const a=G.g.rotation.y; mg.beginPath(); mg.moveTo(G.g.position.x*MS,G.g.position.z*MS);
       mg.arc(G.g.position.x*MS,G.g.position.z*MS,VR()*MS,-Math.PI/2-a-HALF,-Math.PI/2-a+HALF); mg.fill(); mg.fillStyle='#ff5a3a'; mg.fillRect(G.g.position.x*MS-2,G.g.position.z*MS-2,4,4); });
-    mg.save(); mg.translate(px*MS,pz*MS); }
+    mg.restore(); mg.save(); mg.translate(MX+px*MS,MZ+pz*MS); }
   mg.rotate(-yaw); mg.fillStyle='#ffb648'; mg.beginPath(); mg.moveTo(0,-7); mg.lineTo(5,5); mg.lineTo(-5,5); mg.fill(); mg.restore(); }
 const JUMP=[['La torre caída',22,37],['La tienda',44,32],['El bloque',80,36],['El centro de datos',106,37],['La plaza',62,51],['La escombrera',28,60],['El garaje',46,52],['El parque',110,88],['El sendero',126,44]];
-mc.addEventListener('click',e=>{ if(UNDER) return; const r=mc.getBoundingClientRect(), x=(e.clientX-r.left)/r.width*260/MS, z=(e.clientY-r.top)/r.height*192/MS; let best=null, bd=1e9; JUMP.forEach(j=>{ const d=Math.hypot(j[1]-x,j[2]-z); if(d<bd){ bd=d; best=j; } }); if(best){ px=best[1]; pz=best[2]; } });
+mc.addEventListener('click',e=>{ if(UNDER||CONDUCE) return; const r=mc.getBoundingClientRect(), x=((e.clientX-r.left)/r.width*260-MX)/MS, z=((e.clientY-r.top)/r.height*192-MZ)/MS; let best=null, bd=1e9; JUMP.forEach(j=>{ const d=Math.hypot(j[1]-x,j[2]-z); if(d<bd){ bd=d; best=j; } }); if(best){ px=best[1]; pz=best[2]; } });
 // ===== sonido: viento y selva nocturna (grillos, ranas, algún aullido lejano) =====
 const mus=document.getElementById('mus'), bmus=document.getElementById('bmus'), bamb=document.getElementById('bamb'), vol=document.getElementById('vol');
 try{ const v=localStorage.getItem('teseoVol'); if(v!==null) vol.value=v; }catch(e){}
@@ -285,12 +295,12 @@ vol.addEventListener('input',()=>{ audioInit(); if(master) master.gain.value=+vo
 // ===== día / noche =====
 let DAY=false; const bday=document.getElementById('bday');
 let MOM='noche'; function setDay(on){ DAY=on; MOM=on?'dia':'noche'; bday.setAttribute('aria-pressed',String(on)); bday.textContent=on?'De noche':'De día'; scene.background.set(on?0x9fb4b8:0x0b1424); scene.fog.color.set(on?0x8fa4a4:0x0d1828); scene.fog.density=on?0.016:0.028;
-  hemi.intensity=on?0.8:0.32; moon.intensity=on?1.1:0.45; moon.color.set(on?0xfff2d8:0xa8c0ff); GUARDS.forEach(G=>{ G.lamp.visible=G.pool.visible=!on&&!G.down; G.sp.intensity=on?0:2.4; }); FLOOD.forEach(m=>m.visible=!on); }
+  hemi.intensity=on?0.8:0.32; moon.intensity=on?1.1:0.45; moon.color.set(on?0xfff2d8:0xa8c0ff); GUARDS.forEach(G=>{ G.lamp.visible=G.pool.visible=!on&&!G.down&&!LIBRE; G.sp.intensity=on||LIBRE?0:2.4; }); FLOOD.forEach(m=>m.visible=!on); }
 bday.addEventListener('click',()=>setDay(!DAY));
 // ===== sigilo: conos de visión, sospecha, alarma; derribo por la espalda =====
 const HALF=0.55, RUN=()=>window.SENDA_RUNAS, CLARO=()=>DAY||!!(RUN()&&RUN().luz), VR=()=>(CLARO()?17:11)*(!(RUN()&&RUN().luz&&!DAY)&&(keys.ControlLeft||keys.KeyC)?0.6:1); /* con una luz encendida de noche se te ve como de día, y agacharse no la esconde */
 /* oído: un paso del jugador llega a las patrullas por percepcion.js. Se vuelven a mirar; no dan la alarma por oír */
-let oyeT=0; function pisada(f){ if(UNDER||!SIGILO||!window.SENDA_SUCESOS) return; const s={tipo:'paso',pos:[px,0.1,pz],fuerza:f,autor:'jugador'}; if(RUN()&&RUN().mudo(s)) return; let n=0; GUARDS.forEach(G=>{ if(G.down) return; const p=G.g.position; if(!SENDA_SUCESOS.percibir({id:'fed',x:p.x,y:0,z:p.z,ry:G.g.rotation.y},s)) return; G.oye=Math.atan2(-(px-p.x),-(pz-p.z)); G.wait=Math.max(G.wait,2.2); n++; }); if(n&&t0-oyeT>20){ oyeT=t0; say('Un federal ha oído tus pasos y se vuelve. Despacio y agachado no suenas.'); } }
+let oyeT=0; function pisada(f){ if(UNDER||!SIGILO||LIBRE||!window.SENDA_SUCESOS) return; const s={tipo:'paso',pos:[px,0.1,pz],fuerza:f,autor:'jugador'}; if(RUN()&&RUN().mudo(s)) return; let n=0; GUARDS.forEach(G=>{ if(G.down) return; const p=G.g.position; if(!SENDA_SUCESOS.percibir({id:'fed',x:p.x,y:0,z:p.z,ry:G.g.rotation.y},s)) return; G.oye=Math.atan2(-(px-p.x),-(pz-p.z)); G.wait=Math.max(G.wait,2.2); n++; }); if(n&&t0-oyeT>20){ oyeT=t0; say('Un federal ha oído tus pasos y se vuelve. Despacio y agachado no suenas.'); } }
 function los(ax,az,bx,bz){ const d=Math.hypot(bx-ax,bz-az), n=Math.ceil(d/0.4); for(let i=1;i<n;i++){ const x=ax+(bx-ax)*i/n, z=az+(bz-az)*i/n; if(obst.some(([a,b,c,e])=>x>a&&x<c&&z>b&&z<e)) return false; } return true; }
 function sees(G){ if(G.down||UNDER) return false; const gx=G.g.position.x, gz=G.g.position.z, dx=px-gx, dz=pz-gz, d=Math.hypot(dx,dz); if(d<0.7) return true; if(d>VR()) return false;
   const fx=-Math.sin(G.g.rotation.y), fz=-Math.cos(G.g.rotation.y); if((dx*fx+dz*fz)/d<Math.cos(HALF)) return false; return los(gx,gz,px,pz); }
@@ -317,23 +327,24 @@ function leave(){ UNDER=false; px=87.6; pz=66; yaw=-Math.PI/2; setDay(DAY); wind
   else say('Vuelves a la superficie. Ojo con las linternas.'); }
 function reset(){ GUARDS.forEach((G,i)=>{ G.down=false; if(G.g.userData.modelo) G.g.userData.modelo.actual=null, FA(G,'walk'); G.seg=0; G.t=0; G.wait=0; G.g.rotation.set(0,0,0); G.g.position.set(G.path[0][0],0,G.path[0][1]); G.lamp.visible=G.pool.visible=!DAY; G.sp.intensity=DAY?0:2.4; });
   BK.loot.forEach(l=>{ l.taken=false; l.m.visible=true; }); BAG.energía=BAG.comunicaciones=0; DONE=false; CAUGHT=0; SUSP=0; UNDER=false; setDay(DAY); px=126; pz=44; yaw=Math.PI/2; drawBag(); say('El sendero de la finca desemboca en las ruinas. Al fondo, las luces del campamento federal.'); }
-document.getElementById('breset').addEventListener('click',reset);
+document.getElementById('breset').addEventListener('click',()=>{ if(LIBRE) SENDA_CONDUCCION.modo(false); reset(); });
 // ===== interfaz =====
 const rn=document.getElementById('rn'), ra=document.getElementById('ra'), note=document.getElementById('note'), lad=document.getElementById('lad'); let lastZ='';
 lad.addEventListener('click',()=>{ if(ladAct) ladAct(); });
 let holdT=0; const say=(t,keep)=>{ note.style.display='block'; note.textContent=t; if(!keep) holdT=6; };
 const go=url=>{ if(window.viajar) viajar(url); else location.href=url; };
-function ui(){ if(!SIGILO){ if(ladAct){ ladAct=null; lad.style.display='none'; } return; } const z=zoneAt(px,pz), name=z?z[0]:'Las ruinas'; if(name!==lastZ){ lastZ=name; rn.textContent=name; ra.textContent='Antiguo Oasis · cap. 7'; if(holdT<=0){ if(z&&z[5]) say(z[5],1); else note.style.display='none'; } window.dispatchEvent(new CustomEvent('senda:evento',{detail:{lugar:'ruinas',tipo:'zona',id:name}})); }
+function ui(){ if(!SIGILO||CONDUCE){ if(ladAct){ ladAct=null; lad.style.display='none'; } return; } const z=zoneAt(px,pz), name=z?z[0]:inArea(px,pz)?'Las ruinas':'El camino viejo'; if(name!==lastZ){ lastZ=name; rn.textContent=name; ra.textContent='Antiguo Oasis · '+(LIBRE?'recorrido libre':'cap. 7'); if(holdT<=0){ if(z&&z[5]) say(z[5],1); else note.style.display='none'; } window.dispatchEvent(new CustomEvent('senda:evento',{detail:{lugar:'ruinas',tipo:'zona',id:name}})); }
   let act=null, txt='';
-  const G=GUARDS.find(g=>!g.down&&behind(g));
-  if(G){ txt='Derribar al federal'; act=()=>takedown(G); }
+  const G=!LIBRE&&GUARDS.find(g=>!g.down&&behind(g)), VP=!UNDER&&(window.SENDA_CONDUCCION&&SENDA_CONDUCCION.accion()||window.SENDA_HALLAZGOS&&SENDA_HALLAZGOS.accion());
+  if(VP){ txt=VP[0]; act=VP[1]; }
+  else if(G){ txt='Derribar al federal'; act=()=>takedown(G); }
   else if(UNDER){ const near=BK.loot.find(l=>!l.taken&&Math.hypot(px-l.x,pz-l.z)<1.3), l=near&&BAG[near.it]<NEED[near.it]?near:null;
     if(l){ txt='Coger '+(l.it==='energía'?'una célula de energía':'un módulo de comunicaciones'); act=()=>{ l.taken=true; l.m.visible=false; BAG[l.it]++; window.SFX&&SFX('beep'); drawBag(); if(full()) say('La mochila ya pesa. Hora de subir antes de que amanezca.'); }; }
     else if(near){ txt=near.it==='energía'?'Ya llevas las células que necesitas':'Ya llevas los módulos que necesitas'; act=()=>say('No cabe más en la mochila: llevas justo lo que hace falta. '+(full()?'Hora de subir.':'Te falta '+(BAG.energía<NEED.energía?'energía':'comunicaciones')+'.')); }
     else if(Math.hypot(px-(BK.x+12),pz-(BK.z+2))<2.4){ txt='Subir a la superficie'; act=leave; }
     else if(px<BK.x+4&&pz>BK.z+18){ txt='Mirar las consolas'; act=()=>say('Las consolas registran frecuencias federales y un mensaje en bucle: «Refugio 3 operativo. Que nadie conecte nada a la red.»'); } }
   else { const h=HATCH.find(h=>Math.hypot(px-h.x,pz-h.z)<1.6);
-    if(h&&h.kind==='fed'){ txt='Bajar al búnker'; act=enter; }
+    if(h&&h.kind==='fed'){ txt='Bajar al búnker'; act=LIBRE?()=>say('Está cerrado. Se entra en la incursión: «Reiniciar la incursión».'):enter; }
     else if(h&&h.kind==='A'){ txt='Abrir la trampilla'; act=()=>{ window.SFX&&SFX('hatch'); say('Un refugio pequeño: mantas, latas y dibujos infantiles en la pared. Aquí sobrevivió alguien cuando cayó la red. Nada que llevarse.'); }; }
     else if(h&&h.kind==='B'){ txt='Forzar la trampilla'; act=()=>{ window.SFX&&SFX('clang'); say('Está soldada desde dentro. Quien la cerró no quería visitas.'); }; }
     else if(px>120&&Math.abs(pz-44)<4){ txt='🧭 Volver a la finca'; act=()=>go('finca.html#ruinas'); }
@@ -445,7 +456,7 @@ function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt;
   if(f||s){ const fx=-Math.sin(yaw), fz=-Math.cos(yaw), rx=Math.cos(yaw), rz=-Math.sin(yaw); tryMove((fx*f+rx*s)*sp,(fz*f+rz*s)*sp); stepT+=sp; if(stepT>(crouch?1.4:0.8)){ stepT=0; window.SFX&&SFX('step'); pisada(crouch?0.15:keys.ShiftLeft?1.8:1); } }
   if(!window.__peliCam){ pasoY+=(ALTO(px,pz)-pasoY)*Math.min(1,dt*12); cam.position.set(px,(crouch?1.05:1.62)+pasoY+(window.SENDA_SALTO?SENDA_SALTO.paso(dt,!LOCK&&!crouch):0),pz); cam.rotation.set(pitch,yaw,0); }
   if((flT+=dt)>0.09){ flT=0; FLICK.forEach(m=>{ m.visible=Math.random()>0.12; }); }
-  skyDome.position.copy(cam.position); skyDome.visible=!UNDER&&!!(window.SENDA_ESTETICA&&SENDA_ESTETICA.cielo); holdT-=dt; if(SIGILO&&!window.__peliCam) updGuards(dt); if(window.__peli4) __peli4(dt); HOOKS.forEach(h=>h(dt)); if(ARTE) ARTE.tick(cam); night(dt); ui(); if((mapT+=dt)>0.15){ mapT=0; drawMap(); } ren.render(scene,cam); requestAnimationFrame(loop); }
+  skyDome.position.copy(cam.position); skyDome.visible=!UNDER&&!!(window.SENDA_ESTETICA&&SENDA_ESTETICA.cielo); holdT-=dt; if(SIGILO&&!LIBRE&&!window.__peliCam) updGuards(dt); if(window.__peli4) __peli4(dt); HOOKS.forEach(h=>h(dt)); if(ARTE) ARTE.tick(cam); night(dt); ui(); if((mapT+=dt)>0.15){ mapT=0; drawMap(); } ren.render(scene,cam); requestAnimationFrame(loop); }
 document.getElementById('load').remove(); setDay(false); reset(); addEventListener('load',()=>{ const M=window.SENDA_MUNDO; if(M) M.pronto.then(()=>{ if(!window.__peliCam&&M.ambiente({dia:'dia',noche:'noche'})==='dia') setDay(true); }); }); /* exploración libre: se llega a la hora de la partida */ requestAnimationFrame(loop); if(window.llegada) llegada();
 // los federales con el soldado GLB de la línea QS: negro con ribetes y visor ámbar (canon); la linterna y su luz siguen siendo suyas
 addEventListener('load',()=>{ if(!window.SENDA_PROPS){ cochesSencillos(); return; } const P=SENDA_PROPS, T=[0.78,0.76,0.72];
@@ -470,7 +481,7 @@ addEventListener('load',()=>{ if(!window.SENDA_PROPS){ cochesSencillos(); return
   const ent=Object.entries(porTipo); Promise.all(ent.map(([t,L])=>P.instancias('vehiculos',t,L,scene))).then(rs=>{ if(!rs.every(r=>r&&r.length)){ cochesSencillos(); return; }
     rs.forEach((ms,i)=>{ const c=ent[i][1][0][7]; ms.forEach(m=>{ m.material=m.material.clone(); m.material.color.multiply(new THREE.Color(c[0]*2.6,c[1]*2.6,c[2]*2.6)); m.material.roughness=0.95; m.material.metalness=0.15; if(ARTE&&!/glass|window|cristal|tire|wheel|rueda|black/i.test(m.material.name||'')){ m.material.userData.oxido=0.9; m.material.userData.musgo=0.17; ARTE.desgaste(m.material); } }); }); }).catch(cochesSencillos); }); /* óxido y hollín: el tono va en el material (three r128 no aplica bien el color por instancia aquí) */
 addEventListener('load',()=>{ const sim=()=>{ const tr=new THREE.InstancedMesh(C(0.35,0.55,1,7),cm(0x2e2418),VSIM.length), cp=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),cm(0x1f3a1a),VSIM.length), o=new THREE.Object3D();
-    VSIM.forEach(([x,z,h,s,ry,k],i)=>{ o.position.set(x,h/2,z); o.scale.set(s,h,s); o.rotation.set(0,ry,0); o.updateMatrix(); tr.setMatrixAt(i,o.matrix); o.position.set(x,h+1,z); o.scale.set(k,k*0.8,k); o.updateMatrix(); cp.setMatrixAt(i,o.matrix); }); scene.add(tr,cp); };
+    VSIM.forEach(([x,z,h,s,ry,k,ya],i)=>{ ya=ya||0; o.position.set(x,ya+h/2,z); o.scale.set(s,h,s); o.rotation.set(0,ry,0); o.updateMatrix(); tr.setMatrixAt(i,o.matrix); o.position.set(x,ya+h+1,z); o.scale.set(k,k*0.8,k); o.updateMatrix(); cp.setMatrixAt(i,o.matrix); }); scene.add(tr,cp); };
   if(!window.SENDA_PROPS){ sim(); return; } Promise.all(Object.entries(VEGR).map(([n,L])=>SENDA_PROPS.instancias('naturaleza',n,L,scene))).then(rs=>{ if(!rs.every(r=>r&&r.length)) sim(); const H=new Set(), TV={Grass:[0.5,0.72,0.42],Leaves:[0.6,0.66,0.5],Flowers:[0.6,0.55,0.55]}; /* de noche y a la sombra del bosque: hierba verde apagada, no paja; helechos y flores sin brillo de escaparate */ rs.flat().forEach(m=>{ const q=m&&m.material; if(!q||!q.color||H.has(q)) return; H.add(q); const t=TV[q.name]||(/^Leaves_/.test(q.name)?[0.8,0.82,0.74]:/flor|flower/i.test(q.name)?TV.Flowers:null); if(t) q.color.multiply(new THREE.Color(...t)); }); }).catch(sim); }); /* si no llega el catálogo, los árboles cercanos sencillos */
 addEventListener('load',()=>{ if(!window.SENDA_MODELO) return; const FED={uniforme:0x1c1e22,blindaje:0x26282c,mecanica:0x141518,correaje:0x5a3a14,ojos:{color:0xffb648,emissive:0xffa020}};
   GUARDS.forEach(G=>SENDA_MODELO.poner('modelos/soldado_prueba.glb',[G.g],{altura:1.85,anim:'walk',conservar:[G.lamp,G.pool,G.sp]}).then(ok=>{ if(ok) SENDA_MODELO.tinte(G.g,FED); })); });
@@ -481,6 +492,11 @@ window.SENDA={estetica:()=>({ // Antiguo Oasis de noche: luna fría, selva, foco
   fusion:{celda:16},
   ren:()=>ren,paso:(x,z)=>free(x,z)?ALTO(x,z):null,yo:()=>[px,pz,ALTO(px,pz)],scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>false,keep:()=>[...GUARDS.map(G=>G.g),...HATCH.map(h=>h.lid),...BK.loot.map(l=>l.m),...FLICK,...(window.__FL||[]),...FLOOD],audio:()=>({AC,master,amb:ambG}),audioInit:()=>audioInit()};
 window.SENDA.ruinas={ THREE, scene, grp, cam, M, obst, GUARDS, HOOKS, say, libre:(x,z)=>free(x,z), get UNDER(){ return UNDER; }, get p(){ return {px,pz,yaw,pitch}; }, setP(o){ if(o.px!=null) px=o.px; if(o.pz!=null) pz=o.pz; if(o.yaw!=null) yaw=o.yaw; }, lock(v){ LOCK=!!v; }, sigilo(v){ SIGILO=!!v; if(!v){ SUSP=0; alarm.style.opacity='0'; } }, huir };
+/* terreno para conducir: la avenida, la calle y la plaza son firme viejo; lo demás, campo (plano de este archivo) */
+window.SENDA.pista={lugar:'ruinas',entrada:[114,46,Math.PI/2],firme:(x,z)=>x>10&&x<118&&z>40&&z<48||x>58&&x<66&&z>8&&z<88||Math.hypot(x-62,z-44)<10?'asfalto':VIEJO.dist(x,z)<2.7?'camino':'campo',cabe:(x,z)=>free(x,z)&&!(x>29.7&&x<46.3&&z>75.7&&z<87.3)/* los escalones del templo */,
+  actividades:[{id:'circuito',nombre:'Contrarreloj',tipo:'contrarreloj',puntos:[[36,44],[12,44.2],[-24,54],[-26,94],[16,112],[56,102],[64,61],[46,44.5]],radio:5,condicion:'vehiculo',limite:null,premio:null,aviso:'Contrarreloj: avenida, camino viejo y vuelta por la calle. El reloj empieza en los primeros postes.'}],
+  envejece:g=>{ if(!ARTE) return; const C=new Map(); g.traverse(o=>{ if(!o.isMesh||!o.material.color||/vidrio/.test(o.name)) return; let m=C.get(o.material); if(!m){ m=o.material.clone(); if(m.isMeshStandardMaterial){ m.color.multiplyScalar(.72); m.emissive.setScalar(0); m.emissiveMap=null; Object.assign(m.userData,{oxido:.8,musgo:.2}); ARTE.desgaste(m); } C.set(o.material,m); } o.material=m; }); },
+  hallazgos:[{id:'camino-1',x:PECIO.x,z:PECIO.z,r:1.15,hunde:.16,vuelca:.1,cabecea:-.05,mod:-2,niveles:[1,2],propulsiones:['terrestre']}],libre:(x,z)=>free(x,z),alto:(x,z)=>ALTO(x,z),obst,hooks:HOOKS,get p(){ return {px,pz,yaw,pitch}; },setP(o){ if(o.px!=null) px=o.px; if(o.pz!=null) pz=o.pz; if(o.yaw!=null) yaw=o.yaw; if(o.pitch!=null) pitch=o.pitch; },lock(v){ LOCK=!!v; },conduce(v){ CONDUCE=!!v; },libreDeMision,mando:()=>[jv[0],jv[1]],dia:()=>DAY,conductor:()=>{ const f=window.SENDA_AVENTURA&&SENDA_AVENTURA.ficha; return fig4ok&&(!f||/hacedor/i.test(f.nombre||''))?FIG4:null; },say};
 window.__R={set(x,z,y,p){ px=x; pz=z; if(y!=null) yaw=y; if(p!=null) pitch=p; }, get s(){ return {px,pz,yaw,UNDER,SUSP,BAG,DONE,CAUGHT,guards:GUARDS.map(G=>({x:G.g.position.x,z:G.g.position.z,down:G.down}))}; }, enter, leave, act:()=>ladAct&&ladAct(), get lad(){ return lad.style.display==='block'?lad.textContent:''; }, day:setDay, G:GUARDS};
 }
 </script>
@@ -490,8 +506,8 @@ window.__R={set(x,z,y,p){ px=x; pz=z; if(y!=null) yaw=y; if(p!=null) pitch=p; },
 <script src="modelos.js"></script>
 <script src="props.js"></script><script>if(window.SENDA_PROPS) SENDA_PROPS.compacto=true;</script>
 <script src="perf.js"></script>
-<script src="reglas/reglas.js"></script><script src="reglas/taller.js"></script><script src="reglas/vehiculos.js"></script><script src="taller.js"></script>
-<script src="aventura.js"></script><script src="runas.js"></script>
+<script src="reglas/reglas.js"></script><script src="reglas/taller.js"></script><script src="reglas/vehiculos.js"></script><script src="reglas/tablasMundo.js"></script><script src="reglas/mundo.js"></script><script src="taller.js"></script><script src="mundo_guardado.js"></script><script src="vehiculos.js"></script>
+<script src="aventura.js"></script><script src="runas.js"></script><script src="conduccion.js"></script><script src="hallazgos.js"></script><script src="actividad.js"></script>
 <script src="pelicula.js"></script>
 <script src="combate.js"></script>
 <script src="deterioro.js"></script><script src="catana.js"></script><script src="en_mano.js"></script><script src="ruinas_combate.js"></script>
