@@ -55,7 +55,7 @@ button:focus-visible{outline:3px solid #6fd3ff;outline-offset:2px}
 <audio id="mus" src="audio/senda_game_zone.mp3" loop preload="none"></audio>
 <script src="registro.js"></script><script src="colision.js"></script><script src="materiales.js"></script><script src="salto.js"></script><script src="sentarse.js"></script><script src="percepcion.js"></script>
 <script src="carga.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="etalonaje.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="perfiles.js"></script><script src="etalonaje.js"></script>
 <script src="nobles.js"></script><script src="gala.js"></script>
 <script>
 {
@@ -282,8 +282,7 @@ addEventListener('load',()=>{ const P=window.SENDA_PROPS; if(!P) return;
 const CTXG={fuegos:()=>FW.map(f=>f.p),lamparas:()=>LUCES,scene,M,H1,H2,XS1,ZS,ZP,obst,GENTE,MESAS,persona,HOOKS}; let GALAM=null; try{ GENTE.forEach((q,i)=>{ if(q.pob&&!q.serv&&!q.sent&&[1,3,5,7,8].includes(i%10)) q.copa=true; }); GALAM=SENDA_GALA(CTXG); }catch(e){ console.error('gala',e); }
 addEventListener('load',()=>{ [3500,9000].forEach(t=>setTimeout(()=>{ try{ GALAM&&GALAM.reflejar(ren); }catch(e){ console.warn('reflejo',e); } },t)); const W=window.SENDA_MUNDO; if(W) W.pronto.then(()=>{ if(window.__peliCam) return; const h=W.ambiente({dia:'dia',atardecer:'atardecer',noche:'noche'}); if(h&&h!==HORA){ LIBRE=true; setHora(h); } }); }); /* el suelo pulido refleja la sala ya montada; en exploración libre se llega a la hora de la partida */
 window.SENDA={sectores:()=>({salas:[{id:'salon',x0:0,z0:0,x1:XS1,z1:ZS,y0:0,y1:H2},{id:'servicio',x0:XS1+0.2,z0:0,x1:XS,z1:ZS,y0:0,y1:H2}],puertas:[{a:'salon',b:'servicio',p:[[XS1+0.1,0,7],[XS1+0.1,0,9],[XS1+0.1,2.6,9],[XS1+0.1,2.6,7]],abierta:()=>true}]}), /* para sectores.js: el muro del servicio no deja ver el otro lado más que por el paso */ estetica:()=>({ // la gala: luz cálida dentro, azul fuera; el servicio, frío
-  entorno:{base:0x14100c,mate:0.16,brillante:1.0,paneles:[[0xffd6a0,1.8,0,9,0,14,14],[0x35556b,1.2,0,3,12,8,2],[0xdce7e5,0.8,8,4,-6,4,2]]},
-  brillo:{fuerza:0.55,radio:0.4,umbral:0.86}, sombras:()=>[],
+  sombras:()=>[],
   ao:{volumen:'ao/palacio',fuerza:0.8,luz:true,raiz:()=>scene}, /* rincones y lámparas fijas del salón y del servicio, horneados (hornear_ao.py); la alarma y la explosión siguen vivas */
     cielo:{malla:skyDome,estado:()=>{ const H=HORAS[HORA]; return {clave:HORA,momento:HORA,arriba:H.cielo[0],medio:H.cielo[1],horizonte:H.cielo[2],niebla:H.nieblaCielo,nubes:H.nubes,luzNubes:H.luzN,estrellas:H.est,luna:H.luna}; }} }),
   ren:()=>ren,paso:(x,z,y)=>{ const h=heightAt(x,z,y); return h!=null&&free(x,z,h)?h:null; },yo:()=>[px,pz,py],scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>false,fusion:{celda:16},keep:()=>[...OJOS.map(o=>o.b),...VENT,...CAMPOS.map(c=>c.f),ASCL,...GENTE.map(p=>p.g)],audio:()=>({AC,master,amb:ambG}),audioInit:()=>audioInit()};

@@ -58,7 +58,7 @@ button:focus-visible{outline:3px solid #6fd3ff;outline-offset:2px}
 <audio id="mus" src="audio/senda_game_zone.mp3" loop preload="none"></audio>
 <script src="registro.js"></script><script src="colision.js"></script><script src="camino.js"></script><script src="salto.js"></script><script src="percepcion.js"></script>
 <script src="carga.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="etalonaje.js"></script><script src="nobles.js"></script><script src="accidentes.js"></script><script src="ruinas_arte.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="perfiles.js"></script><script src="etalonaje.js"></script><script src="nobles.js"></script><script src="accidentes.js"></script><script src="ruinas_arte.js"></script>
 <script>
 {
 // ===== base (como la finca) =====
@@ -489,8 +489,7 @@ addEventListener('load',()=>{ if(!window.SENDA_MODELO) return; const FED={unifor
   GUARDS.forEach(G=>SENDA_MODELO.poner('modelos/soldado_prueba.glb',[G.g],{altura:1.85,anim:'walk',conservar:[G.lamp,G.pool,G.sp]}).then(ok=>{ if(ok) SENDA_MODELO.tinte(G.g,FED); })); });
 window.SENDA={estetica:()=>({ // Antiguo Oasis de noche: luna fría, selva, focos cálidos del campamento federal
   cielo:{malla:skyDome,luz:()=>moon,hemi:()=>hemi,estado:()=>{ if(UNDER) return null; const f=scene.fog.color, n=MOM==='noche', am=MOM==='amanecer', ll=!!(typeof RAIN4!=='undefined'&&RAIN4.visible); return {clave:MOM+ll+f.getHexString(),momento:MOM,lluvia:ll,niebla:f,horizonte:am?0xf2bc8c:n?0x182438:f,medio:am?0xc09a90:n?0x0c1424:0x8caab0,arriba:am?0x6880a0:n?0x050912:0x5080a2,nubes:ll?0.9:n?0.34:0.46,luzNubes:am?0xffc69a:n?0x243048:0xe6ece4,estrellas:n&&!ll?0.75:0}; }},
-  entorno:{base:0x0a1018,mate:0.12,brillante:1.0,paneles:[[0x6a80b0,1.8,0,9,0,14,14],[0x2a4a2a,1.0,8,1,0,6,2],[0xffe8c0,2.2,-7,3,5,2,1]]},
-  brillo:{fuerza:0.6,radio:0.45,umbral:0.86}, sombras:()=>GUARDS.map(G=>[G.g,0.45]) }),
+  sombras:()=>GUARDS.map(G=>[G.g,0.45]) }),
   fusion:{celda:16},
   ren:()=>ren,paso:(x,z)=>free(x,z)?ALTO(x,z):null,yo:()=>[px,pz,ALTO(px,pz)],scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>false,keep:()=>[...GUARDS.map(G=>G.g),...HATCH.map(h=>h.lid),...BK.loot.map(l=>l.m),...FLICK,...(window.__FL||[]),...FLOOD],audio:()=>({AC,master,amb:ambG}),audioInit:()=>audioInit()};
 window.SENDA.ruinas={ THREE, scene, grp, cam, M, obst, GUARDS, HOOKS, say, libre:(x,z)=>free(x,z), get UNDER(){ return UNDER; }, get p(){ return {px,pz,yaw,pitch}; }, setP(o){ if(o.px!=null) px=o.px; if(o.pz!=null) pz=o.pz; if(o.yaw!=null) yaw=o.yaw; }, lock(v){ LOCK=!!v; }, sigilo(v){ SIGILO=!!v; if(!v){ SUSP=0; alarm.style.opacity='0'; } }, huir,

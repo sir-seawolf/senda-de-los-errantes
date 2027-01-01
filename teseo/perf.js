@@ -7,10 +7,9 @@
    · Caché: un service worker guarda imágenes, modelos, música y three.js; la segunda visita carga casi al instante.
    La página expone window.SENDA con ren, scene, cam, grp, EXT y, si existen, FLY y TURM. */
 (function(){ const G=window.SENDA; if(!G) return; const ren=G.ren(), scene=G.scene(), cam=G.cam(), on=k=>!!(G[k]&&G[k]());
-  const KEY='teseoCalidad', $=id=>document.getElementById(id);
-  let pick=null; try{ pick=localStorage.getItem(KEY); }catch(e){}
-  const weak=matchMedia('(pointer:coarse)').matches&&((navigator.deviceMemory||4)<=4||(navigator.hardwareConcurrency||4)<=4);
-  let Q=pick||(weak?'baja':'alta'), auto=!pick;
+  const PF=window.SENDA_PERFIL, KEY='teseoCalidad', $=id=>document.getElementById(id);
+  let pick=PF.elegido;
+  let Q=PF.nivel==='baja'?'baja':'alta', auto=!pick; /* «media» es alta sin resplandor ni recompilar: el primer escalón */
   const amb=new THREE.AmbientLight(0xfff1dc,0); scene.add(amb); let ambK=1, ambV=0; window.SENDA_RELLENO=k=>{ ambK=k; amb.intensity=ambV*k; }; /* una escena de noche puede pedir menos relleno; al salir, 1 */
   /* Matrices: three.js recalcula en cada imagen la de todos los objetos, también los ocultos y los que no se mueven (en Oasis, 8.600 para dibujar unos cientos).
      Aquí solo se recalcula lo visible que ha cambiado de sitio, de giro, de tamaño o de padre. Lo oculto se repasa por turnos (cada 32 imágenes) y lo que perf.js
@@ -84,18 +83,18 @@
     if(!grp.userData.zf){ grp.userData.zf=true; try{ const n=dezf(grp); grp.userData.zfN=n; console.info('Caras despegadas: '+n); }catch(e){ console.warn('dezf',e); } }
     if(G.keep&&!grp.userData.merged){ grp.userData.merged=true; try{ const r=merge(grp,G.keep()); console.info('Fusionadas '+r[0]+' piezas en '+r[1]+' mallas'); }catch(e){ console.warn('fusión',e); } }
     grp.updateMatrixWorld(true); const MV=new Set(); (G.keep?G.keep():[]).forEach(k=>k&&k.traverse&&k.traverse(o=>MV.add(o))); grp.traverse(o=>{ if(!o.isMesh) return; const g=o.geometry; if(!g.boundingSphere) g.computeBoundingSphere(); const sp=g.boundingSphere.clone().applyMatrix4(o.matrixWorld); items.push({o,c:sp.center,r:sp.radius,f:true,mv:MV.has(o)&&g.boundingSphere,big:o.isInstancedMesh||o.userData.merged||(sp.radius>2.5&&!o.userData.menuda)}); }); } // las instancias (repartidas por toda la escena) y lo grande (paredes, suelos, casco) siempre se dibuja
-  let ligero=false; /* primer escalón: alta sin resplandor, a resolución 1 y con menos distancia para lo menudo */
-  function cull(){ const R=Q==='alta'?(ligero?28:40):22, p=cam.getWorldPosition(new THREE.Vector3());
+  let ligero=pick==='media'; /* primer escalón: alta sin resplandor, a resolución 1 y con menos distancia para lo menudo */
+  function cull(){ const R=PF.v('lejos'), p=cam.getWorldPosition(new THREE.Vector3());
     items.forEach(it=>{ if(it.mv&&!it.big) it.c.copy(it.mv.center).applyMatrix4(it.o.matrixWorld); /* lo que se mueve (aves, puertas): donde está ahora, no donde estaba al cargar */ const near=it.big||p.distanceTo(it.c)-it.r<R; if(near!==it.f){ it.f=near; it.o.layers.set(near?0:1); } }); }
   function uncullAll(){ items.forEach(it=>{ if(!it.f){ it.f=true; it.o.layers.set(0); } }); }
-  function apply(){ ren.setPixelRatio(Math.min(devicePixelRatio,Q==='alta'&&!ligero?2:1)); dispatchEvent(new Event('resize')); lightsOn(Q==='alta');
-    const b=$('bq'); if(b){ b.textContent='Calidad: '+Q; b.setAttribute('aria-pressed',String(Q==='alta')); } try{ dispatchEvent(new CustomEvent('teseo-calidad',{detail:Q})); }catch(e){} }
+  function apply(){ PF.nivel=Q==='alta'&&ligero?'media':Q; if(!(ren.xr&&ren.xr.isPresenting)){ ren.setPixelRatio(Math.min(devicePixelRatio,PF.v('resolucion'))); dispatchEvent(new Event('resize')); } lightsOn(Q==='alta');
+    const b=$('bq'); if(b){ b.textContent='Calidad: '+PF.nivel; b.setAttribute('aria-pressed',String(PF.nivel==='alta')); } try{ dispatchEvent(new CustomEvent('teseo-calidad',{detail:Q})); }catch(e){} }
   /* PREPARAR LA CALIDAD BAJA: three.js escribe en cada sombreador el número de luces y la salida de color, así que al bajar se recompilaba todo en un
      solo fotograma. Aquí se compilan antes, unos pocos por fotograma, en una escena aparte con las luces que quedarán; al cambiar ya están hechos. */
   let preparando=false;
   function preparar(fin){ if(preparando) return; preparando=true; const mini=new THREE.Scene(), grp=G.grp(), LU=window.SENDA_LUCES; let np=0; mini.fog=scene.fog; mini.environment=scene.environment;
     const enGrp=o=>{ while(o){ if(o===grp) return true; o=o.parent; } return false; };
-    scene.traverseVisible(o=>{ if(!o.isLight) return; if(o.isPointLight){ if(LU&&LU.NB){ return; } if(!o.layers.test(cam.layers)||(enGrp(o)&&!o.userData.clave&&!o.userData.qOff)||o.userData.qOff) return; np++; return; } if(o.layers.test(cam.layers)) mini.add(o.clone(false)); });
+    scene.traverseVisible(o=>{ if(!o.isLight) return; if(o.isPointLight){ if(LU&&LU.NB){ return; } if(!o.layers.test(cam.layers)||(enGrp(o)&&!o.userData.clave&&!o.userData.qOff)||o.userData.qOff) return; np++; return; } if(o.layers.test(cam.layers)){ const l=o.clone(false); if(!PF.calcula(PF.dispositivo,'baja',PF.escenario).sombras) l.castShadow=false; mini.add(l); } });
     if(LU&&LU.NB) np=LU.NB; for(let i=0;i<np;i++) mini.add(new THREE.PointLight(0,0,1,1)); mini.children.forEach(l=>l.layers.set(0));
     const vis=new Set(), L=[]; scene.traverse(o=>{ if(!(o.isMesh||o.isPoints||o.isLine||o.isSprite)||!o.material||!o.geometry) return; (Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{ if(!m||!m.visible) return; const k=m.uuid+(o.isSkinnedMesh?'s'+o.skeleton.bones.length:'')+(o.isInstancedMesh?'i'+!!o.instanceColor:''); if(vis.has(k)) return; vis.add(k); L.push([o,m]); }); });
     const una=([o,m])=>{ const c=m.clone(); c.onBeforeCompile=m.onBeforeCompile; c.customProgramCacheKey=m.customProgramCacheKey; let q; if(o.isSkinnedMesh){ q=new THREE.SkinnedMesh(o.geometry,c); q.skeleton=o.skeleton; q.bindMatrix=o.bindMatrix; } else if(o.isInstancedMesh){ q=new THREE.InstancedMesh(o.geometry,c,1); if(o.instanceColor) q.instanceColor=o.instanceColor; } else q=o.isSprite?new THREE.Sprite(c):o.isPoints?new THREE.Points(o.geometry,c):o.isLineSegments?new THREE.LineSegments(o.geometry,c):o.isLine?new THREE.Line(o.geometry,c):new THREE.Mesh(o.geometry,c); q.receiveShadow=o.receiveShadow; q.frustumCulled=false; return q; };
@@ -104,7 +103,7 @@
   const aBaja=msg=>preparar(()=>{ Q='baja'; ligero=false; apply(); if(msg) toast(msg); });
   // botón en el menú, junto a «Por fuera»
   const be=$('bext')||$('bamb'); if(be&&!$('bq')){ const b=document.createElement('button'); b.id='bq'; b.type='button'; be.parentNode.appendChild(b);
-    b.addEventListener('click',()=>{ if(preparando) return; auto=false; ligero=false; if(window.SENDA_PINTA) SENDA_PINTA.ligero=false; const N=Q==='alta'?'baja':'alta'; try{ localStorage.setItem(KEY,N); }catch(e){} if(N==='baja'){ toast('Preparando la calidad baja…'); aBaja('Calidad baja: más fluido en móviles modestos'); } else { Q=N; apply(); toast('Calidad alta: más luces y más distancia de dibujo'); } }); }
+    b.addEventListener('click',()=>{ if(preparando) return; auto=false; const N=PF.NIVELES[(PF.NIVELES.indexOf(PF.nivel)+1)%3]; try{ localStorage.setItem(KEY,N); }catch(e){} if(N==='baja'){ toast('Preparando la calidad baja…'); aBaja('Calidad baja: más fluido en móviles modestos'); } else { Q='alta'; ligero=N==='media'; apply(); toast(ligero?'Calidad media: mismas luces, sin resplandor y con menos resolución':'Calidad alta: más luces y más distancia de dibujo'); } }); }
   function toast(t){ let d=$('qtoast'); if(!d){ d=document.createElement('div'); d.id='qtoast'; d.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:60;background:rgba(14,18,22,.88);color:#f0e6d2;padding:8px 14px;border-radius:10px;font:600 13px Inter,system-ui,sans-serif;pointer-events:none;transition:opacity .4s'; document.body.appendChild(d); }
     d.textContent=t; d.style.opacity=1; clearTimeout(d._t); d._t=setTimeout(()=>d.style.opacity=0,3200); }
   // medir la fluidez: de 3 a 8 s tras empezar a moverse por la nave
@@ -113,7 +112,7 @@
     if(G.grp()!==lastG){ lastG=G.grp(); scan(); lightsOn(Q==='alta'); }
     const out=on('EXT')||on('FLY')||on('TURM'), st=$('start'), waiting=st&&!st.hidden&&getComputedStyle(st).display!=='none';
     if(out) uncullAll(); else if((tAcc+=dt)>0.25){ tAcc=0; cull(); if(Q==='baja') lightsOn(false); }
-    if(auto&&!measured&&!waiting&&!out&&!document.hidden){ ft+=dt; if(ft>3){ fr++; if(ft>8){ measured=true; const fps=fr/(ft-3); if(fps<30&&Q==='alta'){ if(!ligero){ /* primero, lo que no obliga a recompilar; si no basta, la calidad baja */ ligero=true; if(window.SENDA_PINTA) SENDA_PINTA.ligero=true; ren.setPixelRatio(1); dispatchEvent(new Event('resize')); fr=0; ft=0; measured=false; } else aBaja('Iba a '+Math.round(fps)+' imágenes por segundo: paso a calidad baja (puedes cambiarlo en el menú)'); } } } }
+    if(auto&&!measured&&!waiting&&!out&&!document.hidden){ ft+=dt; if(ft>3){ fr++; if(ft>8){ measured=true; const fps=fr/(ft-3); if(fps<30&&Q==='alta'){ if(!ligero){ /* primero, lo que no obliga a recompilar; si no basta, la calidad baja */ ligero=true; apply(); fr=0; ft=0; measured=false; } else aBaja('Iba a '+Math.round(fps)+' imágenes por segundo: paso a calidad baja (puedes cambiarlo en el menú)'); } } } }
     requestAnimationFrame(tick); }
   /* TEXTURAS REPETIDAS: three.js sube a la tarjeta una copia por cada textura, aunque salgan del mismo archivo y solo cambie su repetición. Aquí las que
      comparten archivo y ajustes de muestreo pasan a usar una sola copia. Los lienzos no se tocan: un mismo lienzo puede haberse redibujado entre dos subidas. */

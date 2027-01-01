@@ -87,7 +87,7 @@ body.cbt #lad,body.cbt #cab,body.cbt #cgo,body.cbt #lift,body.cbt #help,body.cbt
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <div id="bp" role="dialog" aria-label="Plano tipo blueprint de los tres niveles de EP-7"><canvas id="bpc"></canvas><button id="bpx" type="button">Volver al recorrido</button></div>
 <script src="colision.js"></script><script src="materiales.js"></script><script src="salto.js"></script><script src="sentarse.js"></script><script src="percepcion.js"></script><script src="carga.js"></script><script src="teseo_comun.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="etalonaje.js"></script><script src="becky_ep7.js"></script><script src="enseres.js"></script><script src="ep7_salas.js"></script><script src="pantallas_ep7.js"></script><script src="maniquies.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="perfiles.js"></script><script src="etalonaje.js"></script><script src="becky_ep7.js"></script><script src="enseres.js"></script><script src="ep7_salas.js"></script><script src="pantallas_ep7.js"></script><script src="maniquies.js"></script>
 <script>
 {
 // ===== three =====
@@ -1099,9 +1099,7 @@ window.SENDA={sectores:()=>{ const enSala=(l,x,z)=>(ROOMS.find(r=>r[3]===l&&x>r[
     return {activo:()=>!EXT&&!CMB&&!SEAT,salas:ROOMS.map(r=>({id:r[0],x0:r[4],z0:r[5],x1:r[6],z1:r[7],y0:FL[r[3]],y1:r[0]==='han'?HH:FL[r[3]]+CHR})),
       puertas:DOORS.filter(d=>!SEALED(d)).map(([l,,at,c])=>{ const y=FL[l]; return {a:at===ZC?'han':'c'+l,b:at===ZC?'c'+l:enSala(l,c,at+1),p:[[c-0.65,y,at],[c+0.65,y,at],[c+0.65,y+2.2,at],[c-0.65,y+2.2,at]],abierta:()=>{ const d=doorObjs.find(d=>d.lvl===l&&Math.abs(d.x-c)<0.1&&Math.abs(d.z-at)<0.1); return !d||d.open>0.005; }}; })
         .concat(WINS.filter(w=>w[2]===ZC&&w[1]==='z').map(([l,,at,a,b,h0,h1])=>({a:'han',b:'c'+l,p:[[a,FL[l]+h0,at],[b,FL[l]+h0,at],[b,FL[l]+h1,at],[a,FL[l]+h1,at]],abierta:han})))}; },particulas:()=>({polvo:{color:0xd8e4ec},chispas:[[0.6,1.0,31.0]]}),estetica:()=>({ // EP-7: estación médica centenaria reconvertida en hangar; acero frío y blanco clínico envejecido (ESTILO.md)
-  entorno:{base:0x0c1016,mate:0.2,brillante:1.0,paneles:[[0xd8e8f0,2.0,0,8,0,10,2],[0x5fd3ff,1.6,-8,3,4,3,1],[0xffb060,1.2,8,2,-5,2,1]]},
-  ao:{volumen:'ao/ep7',fuerza:0.85},
-  brillo:{fuerza:0.6,radio:0.4,umbral:0.85,gamma:false} }),
+  ao:{volumen:'ao/ep7',fuerza:0.85} }),
   ren:()=>ren,paso:(x,z,y)=>{ let l=0; FL.forEach((h,i)=>{ if(Math.abs(h-y)<Math.abs(FL[l]-y)) l=i; }); return free(x,z,l)?FL[l]:null; },yo:()=>[px,pz,py],scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>EXT,relight:()=>setLevelLights(),audio:()=>({AC,master,amb:ambG}),audioInit:()=>audioInit(),fusion:{celda:16},materialesVivos:()=>breath.map(b=>b.m),keep:()=>[...doorObjs.map(d=>d.leaf),...spin.map(q=>q[0]),...hover,...PDS.map(p=>p.g) /* los PD: el GLB sustituye a la figura de cajas */,BK&&BK.b.g]}; // para perf.js (calidad, distancia de dibujo y caché)
 }
 </script>

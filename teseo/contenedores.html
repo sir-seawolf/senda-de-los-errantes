@@ -59,7 +59,7 @@ button:focus-visible{outline:3px solid #6fd3ff;outline-offset:2px}
 <audio id="mus" src="audio/senda_game_zone.mp3" loop preload="none"></audio>
 <script src="registro.js"></script><script src="colision.js"></script><script src="materiales.js"></script><script src="salto.js"></script><script src="sentarse.js"></script><script src="percepcion.js"></script>
 <script src="carga.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="etalonaje.js"></script><script src="viento.js"></script><script src="puestos.js"></script><script src="enseres.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="perfiles.js"></script><script src="etalonaje.js"></script><script src="viento.js"></script><script src="puestos.js"></script><script src="enseres.js"></script>
 <script src="luces.js"></script><script src="nobles.js"></script><script src="arrabales.js"></script><script src="barrio.js"></script><script src="fachadas.js"></script>
 <script src="vida.js"></script><script src="poblacion.js"></script><script src="charlas.js"></script>
 <script>
@@ -748,8 +748,6 @@ addEventListener('load',()=>{ if(!window.SENDA_PROPS) return; [['deportivo',39.1
 obst.push([38.1,70.9,40.1,75.2],[44.1,70.8,46.1,75.1]);
 window.SENDA={reparto:{MIGUEL,ILLU,ISTHAR,LUIS,NAD2,KAISF,VAN,GUARD,MIGV,AGENTS},estetica:()=>({
   // Oasis (DLC Oasis §12–13): neón difuminado por niebla y lluvia fina; niveles bajos con niebla, humedad y generadores
-  entorno:{base:0x0b0b12,mate:0.25,brillante:1.4,paneles:[[0xe884b0,1.3,-8,3,-6,6,1.2],[0x8fd4e6,2,8,4,5,5,1],[0xffb258,3,0,2,9,8,2],[0xffb258,1.8,-3,1.6,-9,5,1.4],[0x585a82,0.7,0,9,0,14,14],[0x9ae0b0,0.7,-9,1.5,6,3,0.8]]} /* lo que refleja el metal: ámbar de los puestos y cielo gris violáceo; con los neones puros, bidones y postes salían rosas */,
-  brillo:{fuerza:0.85,radio:0.45,umbral:0.86},
   cielo:{malla:skyDome,luz:()=>sky,hemi:()=>hemi,estado:()=>{ const H=HORAS[HORA], d=sky.position.clone().normalize(); return {clave:HORA,momento:HORA,lluvia:rainM.visible,arriba:H.cielo[2],medio:H.cielo[1],horizonte:H.cielo[0],niebla:H.fog,nubes:H.nubes,luzNubes:H.luzN,estrellas:H.est,luna:H.luna?[d.x,d.y,d.z]:null}; }},
   luzSombras:{luz:()=>sky,radio:34}, /* la luna (o el sol bajo del anochecer) proyecta sombras de verdad */
   sombras:()=>[...RUNES.map(r=>[r.g,1.3]),[VAN,3.2],...AGENTS.map(a=>[a,0.45]),[MIGUEL,0.45],[NAD2,0.45],[ISTHAR,0.42],[LUIS,0.35],[KAISF,0.38],[CRIX,0.45,0.075],[NADINE,0.5,0.075],[KAIS,0.4],[LUISU,0.35],[CAP,0.7],[ILLU,0.45]] }),

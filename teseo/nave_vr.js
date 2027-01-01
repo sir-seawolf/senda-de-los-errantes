@@ -1985,7 +1985,7 @@ hit=function(){
  const result=originalHit()
  return result&&clearPath(head(),point)?result:undefined
 }
-r.xr.addEventListener('sessionstart',()=>{firstPose=true})
+r.xr.addEventListener('sessionstart',()=>{firstPose=true;window.SENDA_PERFIL&&SENDA_PERFIL.visor(true)});r.xr.addEventListener('sessionend',()=>window.SENDA_PERFIL&&SENDA_PERFIL.visor(false))
 navigate=function(){
  if(r.xr.isPresenting&&anchor&&rooms[index][0]!=='cab'){
   if(firstPose){

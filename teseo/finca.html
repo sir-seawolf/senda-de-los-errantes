@@ -56,7 +56,7 @@ button:focus-visible{outline:3px solid #6fd3ff;outline-offset:2px}
 <audio id="mus" src="audio/senda_game_zone.mp3" loop preload="none"></audio>
 <script src="registro.js"></script><script src="colision.js"></script><script src="materiales.js"></script><script src="nave_federal.js"></script><script src="enseres.js"></script><script src="salto.js"></script><script src="sentarse.js"></script><script src="percepcion.js"></script>
 <script src="carga.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="etalonaje.js"></script><script src="niebla.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="perfiles.js"></script><script src="etalonaje.js"></script><script src="niebla.js"></script>
 <script src="nobles.js"></script><script src="mansion.js"></script><script src="accidentes.js"></script><script src="vida.js"></script><script src="poblacion.js"></script>
 <script>
 {
@@ -796,8 +796,7 @@ addEventListener('load',()=>{ if(!window.SENDA_PROPS) return; const P=(n,x,y,z,r
 addEventListener('load',()=>{ const M=window.SENDA_MUNDO; if(M) M.pronto.then(()=>{ if(!window.__peliCam&&M.ambiente({dia:'dia',noche:'noche'})==='noche') __noche(true); }); }); if(window.llegada) llegada(); /* exploración libre: se llega a la hora de la partida */
 plantar(); window.SENDA={estetica:()=>({ // la finca: claro en la selva de Oasis, luz cálida de casa habitada (ESTILO.md)
   cielo:{malla:skyDome,luz:()=>sun,hemi:()=>hemi,estado:()=>{ skyDome.visible=true; const m=window.__momento||'dia', b=scene.background, f=scene.fog.color, n=m==='noche', t=m==='atardecer'; VENTM.emissiveIntensity=n?0.95:t?0.5:RAIN?0.4:0.08; FAROM.color.setScalar(n?1.15:t||RAIN?0.9:0.5); VIDIN.color.setHex(n?0x0e1622:t?0xd8a070:RAIN?0x5a6a68:0x9fb2aa); if(!b||!b.isColor) return null; return {clave:m+RAIN+f.getHexString(),momento:m,lluvia:RAIN,niebla:f,horizonte:t?0xf0b080:n?0x1a2636:f,medio:t?0xb98a80:n?0x0e1626:RAIN?0x4c5a58:0x86a6b0,arriba:t?0x566a8a:n?0x060a14:RAIN?0x39454a:0x4c7ea4,nubes:RAIN?0.95:n?0.34:0.46,luzNubes:t?0xffb488:n?0x26344a:RAIN?0x60706c:0xe6ece4,estrellas:n&&!RAIN?0.75:0}; }},
-  entorno:{base:0x1a2414,mate:0.3,brillante:1.0,paneles:[[0xbfd8e8,1.6,0,9,0,14,14],[0xffe0b0,2.4,-8,4,-4,6,3],[0x4a7a3a,1.2,6,1,6,10,2]]},
-  brillo:{fuerza:0.5,radio:0.4,umbral:0.92}, sombras:()=>CASA.gente.map(p=>[p.g,0.38,0.37]),
+  sombras:()=>CASA.gente.map(p=>[p.g,0.38,0.37]),
   ao:{volumen:'ao/finca',fuerza:0.92} }), /* rincones de las cuatro casas y, en casita, taller y cuadra, la luz que entra por puertas y ventanas (hornear_ao.py) */
   halos:()=>FAROLES.map(([w,h,x,y,z])=>({en:[x,y,z],color:0xffb868,tam:2.4,op:0.42,vis:()=>window.__momento==='noche'})),
   fusion:{celda:16},

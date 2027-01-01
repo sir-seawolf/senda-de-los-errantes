@@ -3,18 +3,19 @@
      polvo:   motas suspendidas alrededor de la cámara (interiores). true o {color, n}
      vapor:   columnas de vapor que suben y se deshacen (alcantarillas, generadores)
      chispas: soldadura: ráfagas de chispas cada pocos segundos, con destello
-   Solo se animan los emisores a menos de 30 m; en calidad baja se reduce todo a la mitad. Si la página no declara nada, no hace nada. */
+   Solo se animan los emisores a menos de 30 m; cuántas se dibujan lo dice perfiles.js. Si la página no declara nada, no hace nada. */
 (function(){
   const G=window.SENDA; if(!G||!G.particulas||!window.THREE) return; let C; try{ C=G.particulas()||{}; }catch(e){ return; }
-  const scene=G.scene(), cam=G.cam(); const baja=()=>{ try{ return localStorage.getItem('teseoCalidad')==='baja'; }catch(e){ return false; } };
+  const scene=G.scene(), cam=G.cam(); const PF=window.SENDA_PERFIL, K=()=>PF?PF.v('particulas'):1; let TODAS=[]; /* cuántas: perfiles.js */
   const disco=(()=>{ const c=document.createElement('canvas'); c.width=c.height=32; const g=c.getContext('2d'), gr=g.createRadialGradient(16,16,0,16,16,16); gr.addColorStop(0,'rgba(255,255,255,1)'); gr.addColorStop(0.4,'rgba(255,255,255,.5)'); gr.addColorStop(1,'rgba(255,255,255,0)'); g.fillStyle=gr; g.fillRect(0,0,32,32); return new THREE.CanvasTexture(c); })();
-  const pts=(n,col,size,op,add)=>{ const geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*3),3)); const m=new THREE.PointsMaterial({color:col,size,map:disco,transparent:true,opacity:op,depthWrite:false,blending:add?THREE.AdditiveBlending:THREE.NormalBlending}); const p=new THREE.Points(geo,m); p.frustumCulled=false; scene.add(p); return p; };
+  const pts=(n,col,size,op,add)=>{ const geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*3),3)); const m=new THREE.PointsMaterial({color:col,size,map:disco,transparent:true,opacity:op,depthWrite:false,blending:add?THREE.AdditiveBlending:THREE.NormalBlending}); const p=new THREE.Points(geo,m); p.frustumCulled=false; TODAS.push([p,n]); geo.setDrawRange(0,Math.round(n*K())); scene.add(p); return p; };
+  addEventListener('senda-perfil',()=>TODAS.forEach(([p,n])=>p.geometry.setDrawRange(0,Math.round(n*K()))));
   const vp=new THREE.Vector3(); const R=Math.random;
   // polvo
-  let polvo=null; if(C.polvo){ const o=C.polvo===true?{}:C.polvo, n=Math.round((o.n||260)*(baja()?0.5:1)); polvo={p:pts(n,o.color||0xe8dcc8,0.03,0.4,true),n,v:[]};
+  let polvo=null; if(C.polvo){ const o=C.polvo===true?{}:C.polvo, n=o.n||260; polvo={p:pts(n,o.color||0xe8dcc8,0.03,0.4,true),n,v:[]};
     const a=polvo.p.geometry.attributes.position.array; for(let i=0;i<n;i++){ a.set([(R()-0.5)*12,R()*4,(R()-0.5)*12],i*3); polvo.v.push([(R()-0.5)*0.05,(R()-0.5)*0.03,(R()-0.5)*0.05]); } }
   // vapor
-  const VA=(C.vapor||[]).map(([x,y,z])=>{ const n=Math.round(48*(baja()?0.5:1)), p=pts(n,0xc8c8d0,0.55,0.13,false), a=p.geometry.attributes.position.array, life=[]; for(let i=0;i<n;i++){ life.push(R()); a.set([x,y+R()*3,z],i*3); } return {x,y,z,p,n,life}; });
+  const VA=(C.vapor||[]).map(([x,y,z])=>{ const n=48, p=pts(n,0xc8c8d0,0.55,0.13,false), a=p.geometry.attributes.position.array, life=[]; for(let i=0;i<n;i++){ life.push(R()); a.set([x,y+R()*3,z],i*3); } return {x,y,z,p,n,life}; });
   // chispas
   const CH=(C.chispas||[]).map(([x,y,z])=>{ const n=30, p=pts(n,0xffb040,0.09,1,true), v=[]; p.material.toneMapped=false; for(let i=0;i<n;i++) v.push([0,0,0]); const l=new THREE.PointLight(0xffa040,0,6,2); l.position.set(x,y,z); scene.add(l); return {x,y,z,p,n,v,t:R()*3,on:0,l}; });
   const dentro=()=>!(G.EXT&&G.EXT())&&!(G.FLY&&G.FLY());

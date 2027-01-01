@@ -5,9 +5,8 @@
    Se carga justo después de three.js. Uso: const L=SENDA_LUCES(scene,cam,12);  y  L(dt)  antes de cada dibujo. */
 (function(){ if(!window.THREE) return; const P=THREE.PointLight, TODAS=[], FUERA=30;
   function Luz(...a){ const l=new P(...a); l.layers.set(FUERA); TODAS.push(l); return l; } Luz.prototype=P.prototype; let puesto=false;
-  window.SENDA_LUCES=function(scene,cam,NA,NB){ NB=NB||3; window.SENDA_LUCES.NB=NB; let N=NA; /* NA en calidad alta, NB en baja: fijos los dos */ const act=[], neg=[], v=new THREE.Vector3(), c=new THREE.Vector3(), ult=new THREE.Vector3(1e9,0,0); let t=1, baja=false;
-    try{ baja=localStorage.getItem('teseoCalidad')==='baja'; }catch(e){} addEventListener('teseo-calidad',e=>{ baja=e.detail==='baja'; t=1; ajusta(); });
-    function ajusta(){ N=baja?NB:NA; while(act.length>N) quita(act.length-1); }
+  window.SENDA_LUCES=function(scene,cam,NA,NB){ NB=NB||3; window.SENDA_LUCES.NB=NB; let N=NA; /* NA en calidad alta, NB en baja: fijos los dos */ const act=[], neg=[], v=new THREE.Vector3(), c=new THREE.Vector3(), ult=new THREE.Vector3(1e9,0,0); let t=1; const PF=window.SENDA_PERFIL; addEventListener('senda-perfil',()=>{ const a=N; ajusta(); if(N!==a) t=1; });
+    function ajusta(){ const k=PF?PF.v('luces'):1; N=k?Math.max(NB,Math.round(NA*k)):NB; /* perfiles.js */ while(act.length>N) quita(act.length-1); }
     for(let i=0;i<NA;i++){ const l=new P(0,0,1,1); l.position.set(0,-500,0); l.layers.set(FUERA); l.userData.clave=true; scene.add(l); neg.push(l); }
     const viva=l=>{ let p=l; while(p){ if(!p.visible) return false; if(p===scene) return true; p=p.parent; } return false; };
     const pon=(e,k)=>{ e.k=k; if(e.D>0) e.l.distance=Math.max(0.01,e.D*k); };

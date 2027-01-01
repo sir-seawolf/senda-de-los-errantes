@@ -59,7 +59,7 @@ button:focus-visible{outline:3px solid #6fd3ff;outline-offset:2px}
 <audio id="mus" src="audio/senda_game_zone.mp3" loop preload="none"></audio>
 <script src="registro.js"></script><script src="colision.js"></script><script src="materiales.js"></script><script src="salto.js"></script><script src="sentarse.js"></script><script src="percepcion.js"></script>
 <script src="carga.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="etalonaje.js"></script><script src="viento.js"></script><script src="fachadas.js"></script><script src="niebla.js"></script><script src="cable.js"></script><script src="cine_asedio.js"></script><script src="suelos.js"></script><script src="puestos.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="perfiles.js"></script><script src="etalonaje.js"></script><script src="viento.js"></script><script src="fachadas.js"></script><script src="niebla.js"></script><script src="cable.js"></script><script src="cine_asedio.js"></script><script src="suelos.js"></script><script src="puestos.js"></script>
 <script src="vida.js"></script><script src="poblacion.js"></script><script src="charlas.js"></script>
 <script>
 {
@@ -290,7 +290,7 @@ const MC=S(0xffffff,0.35,0.72,{map:tCorr,normalMap:CNOR}), MW=new THREE.MeshBasi
 // 3) la ciudad alrededor: las torres cercanas se rehacen como pilas de contenedores sobre un núcleo oscuro, con celosía amarilla,
 //    voladizos apuntalados, ventanas encendidas, grúas en lo alto y pasarelas de celosía entre vecinas
 { const PAL=[0x8a3a2a,0x2a5a7a,0x3a6a3a,0xb8862a,0x7a7a78,0x5a2a3a,0xa85a2a,0x2a3a5a,0xc8c0b0,0x4a6a6a,0x9a4a3a,0x3a4a3a], WC=[0xffd9a0,0xffc070,0xf6e0b8,0xbfe8ff,0xff8ad0];
-  let baja=false; try{ baja=localStorage.getItem('teseoCalidad')==='baja'; }catch(e){}
+  const baja=SENDA_PERFIL.elegido==='baja';
   const near=TOWERS.filter(t=>t[5]); SEED=91;
   near.forEach(([x,z,w,dd,top])=>{ const y0=baja?-24:-46;
     for(let y=y0;y<top-1.5;y+=2.6){
@@ -529,8 +529,6 @@ document.getElementById('load').remove(); requestAnimationFrame(loop); if(window
 say('Los niveles superiores de Oasis: aquí el viento silba entre las torres y la vieja antena sigue en pie. La caseta de control está arriba, por la escalera del lateral.');
 window.SENDA={estetica:()=>({
   // atardecer de Oasis (imagen de la torre): bruma cálida, neones lejanos, cielo violeta arriba
-  entorno:{base:0x2a1e26,mate:0.3,brillante:1.3,paneles:[[0xffa050,3.2,-9,1.5,-2,9,3],[0xc07090,1.6,0,6,6,12,6],[0x3a3060,1.2,0,9,0,14,14],[0xff5ab4,2.5,7,2,-6,3,0.8],[0x5fe0ff,2.5,-6,2.5,8,3,0.8]]},
-  brillo:{fuerza:0.7,radio:0.5,umbral:0.88},
   cielo:{malla:skyDome,luz:()=>sun,hemi:()=>hemi,estado:()=>NIGHT?{clave:'n',momento:'noche',arriba:SKY.noche[2],medio:SKY.noche[1],horizonte:SKY.noche[0],niebla:0x1a1424,nubes:0.45,luzNubes:0x6a3060,estrellas:0.5}:{clave:'d',momento:'atardecer',arriba:SKY.dia[2],medio:SKY.dia[1],horizonte:SKY.dia[0],niebla:0xb07a70,nubes:0.42,luzNubes:0xffb080,estrellas:0.05}}, /* mismos colores que su cielo pintado, ahora con nubes y lunas */
   sombras:()=>[...Object.values(PEOPLE).map(o=>[o,0.45,o.position.y+0.025])] }),
   ren:()=>ren,paso:(x,z,y)=>{ const a=py; py=y; const h=free(x,z); py=a; return h; },yo:()=>[px,pz,py],scene:()=>scene,cam:()=>cam,grp:()=>grp,EXT:()=>false,fusion:{celda:16},keep:()=>[...rompibles(),CRISTAL.m,...FIRES.map(f=>f.f),...NEON,TL.v,...MAST.lights,...TOPF,BECKY.halo&&BECKY.halo.parent],audio:()=>({AC,master,amb:ambG}),audioInit:()=>audioInit()};

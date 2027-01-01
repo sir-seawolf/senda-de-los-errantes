@@ -68,8 +68,7 @@
     return edad({ modelo:'modelos/'+mod+'.glb', altura:alt, estatura, constitucion:constitucion(uc,semilla,i,sexo), anim:o.anim||de(r,A.anim), fase:r(), oficio, piezas,
       tinte:Object.assign({ piel:de(r,PIEL), pelo:de(r,PELO), ropa, ropa2, calzado:de(r,tono('calzado')) },mas) },semilla,i,sexo,corto||0,o,!!FIGA[ambiente]); }
   // perfil: en dispositivos flojos o en calidad baja, los puestos marcados como extra no se visten (la escena sigue con los esenciales)
-  const flojo=()=>{ let q=null; try{ q=localStorage.getItem('teseoCalidad'); }catch(e){} if(q) return q==='baja';
-    return matchMedia('(pointer:coarse)').matches&&((navigator.deviceMemory||4)<=4||(navigator.hardwareConcurrency||4)<=4); };
+  const PF=window.SENDA_PERFIL, flojo=()=>!!PF&&!PF.v('extras');
   /* vestir(g, semilla, i, ambiente, o): pone en un grupo ya colocado la persona que toca a ese puesto. o: {sexo, anim, mira, extra} */
   function vestir(g,semilla,i,ambiente,o){ o=o||{}; const f=ficha(semilla,i,ambiente,o); g.userData.poblacion=f; g.userData.edad=f.edad==='mayor'?0.7:0; /* la piel de cerca (rostro.js) */
     if(o.extra&&flojo()){ g.visible=false; return Promise.resolve(false); }
@@ -96,7 +95,7 @@
   function reparto(n,o){ const [m,alt,piezas,tinte,uni,porte]=REPARTO[n]; return ['modelos/'+m+'.glb',alt,{tinte:Object.assign({},tinte,uni||(o&&o.uniforme)?FEDERAL:{}),piezas,porte}]; }
   function ponerReparto(g,n,o){ const M=window.SENDA_MODELO, [u,alt,k]=reparto(n,o); if(!M) return Promise.resolve(false); return M.poner(u,[g],{altura:alt,anim:(o&&o.anim)||'idle'}).then(ok=>{ if(!ok) return false; M.tinte(g,k.tinte,{propio:true}); M.piezas(g,k.piezas); M.unir(g); if(k.porte) M.porte(g,k.porte); return true; }); }
   /* cuerpo(): la misma elección, en el formato de VIDA.persona. En calidad baja, nada: se quedan las figuras sencillas */
-  function cuerpo(semilla,i,ambiente,o){ let baja=false; try{ baja=localStorage.getItem('teseoCalidad')==='baja'; }catch(e){} if(baja) return {id:semilla+'#'+i}; const f=ficha(semilla,i,ambiente,o);
+  function cuerpo(semilla,i,ambiente,o){ if(PF&&PF.elegido==='baja') return {id:semilla+'#'+i}; const f=ficha(semilla,i,ambiente,o);
     return {id:semilla+'#'+i,cuerpo:f.modelo,alto:f.altura,tinte:f.tinte,piezas:f.piezas,escala:[f.estatura,f.estatura],constitucion:f.constitucion,oficio:f.oficio,edad:f.edad,porte:f.porte,ritmo:f.ritmo,gestos:(OFICIO[f.oficio]||{}).gestos}; }
   function poblar(cfg){ const par=cfg.par||(window.SENDA&&SENDA.scene&&SENDA.scene());
     return cfg.puestos.map((p,i)=>{ const [x,z,ry,o]=p, g=new THREE.Group(); g.position.set(x,(o&&o.y)||0,z); g.rotation.y=ry||0; par.add(g); vestir(g,cfg.semilla,i,cfg.ambiente,o); return g; }); }

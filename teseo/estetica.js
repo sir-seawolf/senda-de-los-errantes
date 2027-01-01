@@ -28,10 +28,8 @@
    Si la página no declara nada, este archivo no hace nada. */
 (function(){
   const G=window.SENDA; if(!G||!G.estetica||!window.THREE) return;
-  let C; try{ C=G.estetica()||{}; }catch(e){ return; }
-  const ren=G.ren(), scene=G.scene(), cam=G.cam(), KEY='teseoCalidad';
-  const calidad=()=>{ try{ return localStorage.getItem(KEY)||'alta'; }catch(e){ return 'alta'; } };
-  const tactil=matchMedia('(pointer:coarse)').matches;
+  const PF=window.SENDA_PERFIL; let C; try{ C=G.estetica()||{}; }catch(e){ return; } ['entorno','brillo'].forEach(k=>{ if(!C[k]&&PF.aspecto[k]) C[k]=PF.aspecto[k]; }); /* la identidad del escenario y cuánto se pone de cada efecto: perfiles.js */
+  const ren=G.ren(), scene=G.scene(), cam=G.cam();
 
   // ---------- 1. luz por imagen ----------
   function entorno(E){ try{
@@ -48,28 +46,36 @@
   const SOM=[]; function sombras(lista){ const t=(()=>{ const c=document.createElement('canvas'); c.width=c.height=64; const g=c.getContext('2d'), gr=g.createRadialGradient(32,32,2,32,32,31); gr.addColorStop(0,'rgba(0,0,0,.55)'); gr.addColorStop(0.6,'rgba(0,0,0,.25)'); gr.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=gr; g.fillRect(0,0,64,64); return new THREE.CanvasTexture(c); })();
     const mat=new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}), geo=new THREE.PlaneGeometry(1,1), v=new THREE.Vector3();
     (lista||[]).forEach(([o,r,y])=>{ if(!o) return; const m=new THREE.Mesh(geo,mat); m.rotation.x=-Math.PI/2; m.scale.set(r*2,r*2,1); m.renderOrder=1; scene.add(m); SOM.push({o,m,y:y||0.025,v}); }); }
-  function seguir(){ SOM.forEach(s=>{ let vis=s.o.visible, p=s.o; while(vis&&p.parent){ p=p.parent; vis=p.visible; } s.m.visible=vis; if(!vis) return; s.o.getWorldPosition(s.v); s.m.position.set(s.v.x,s.y,s.v.z); }); }
+  function seguir(){ const con=PF.v('contacto')>0; SOM.forEach(s=>{ let vis=con&&s.o.visible, p=s.o; while(vis&&p.parent){ p=p.parent; vis=p.visible; } s.m.visible=vis; if(!vis) return; s.o.getWorldPosition(s.v); s.m.position.set(s.v.x,s.y,s.v.z); }); }
 
   // ---------- 3. resplandor (bloom) ----------
-  /* esperaComp: el compositor está en camino. Mientras la pantalla de carga tape la escena no se dibuja: hacerlo antes compilaba todos los materiales
-     dos veces (la salida directa y la del compositor usan sombreadores distintos). SENDA_CARGA espera a la primera imagen con SENDA_PINTA.espera. */
-  let comp=null, BP=null, activo=false, cargando=null, esperaComp=false; const PINTA=window.SENDA_PINTA=window.SENDA_PINTA||{espera:false}, tapada=()=>!!(window.SENDA_CARGA&&SENDA_CARGA.lista&&!SENDA_CARGA.lista());
-  const CDN='https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/';
-  const script=src=>new Promise((ok,ko)=>{ const s=document.createElement('script'); s.src=CDN+src; s.onload=ok; s.onerror=ko; document.head.appendChild(s); });
-  function cargarBrillo(B){ if(cargando) return cargando;
-    esperaComp=true; PINTA.espera=true; return cargando=script('shaders/CopyShader.js').then(()=>Promise.all([script('shaders/LuminosityHighPassShader.js'),script('shaders/GammaCorrectionShader.js'),script('postprocessing/EffectComposer.js')]))
-      .then(()=>Promise.all([script('postprocessing/RenderPass.js'),script('postprocessing/ShaderPass.js'),script('postprocessing/UnrealBloomPass.js')]))
-      .then(()=>{ const w=innerWidth, h=innerHeight; /* destino propio: 24 bits de profundidad (three.js da 16 y las superficies juntas parpadean) y bordes suavizados, que el compositor no traía */ const op={minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,format:THREE.RGBAFormat,stencilBuffer:true}, MS=ren.capabilities.isWebGL2&&THREE.WebGLMultisampleRenderTarget&&!/[?&]ms=0/.test(location.search), rt=new (MS?THREE.WebGLMultisampleRenderTarget:THREE.WebGLRenderTarget)(w,h,op); if(MS) rt.samples=4; comp=new THREE.EffectComposer(ren,rt); comp.addPass(new THREE.RenderPass(scene,cam));
-        if(B.gamma!==false){ BP=new THREE.UnrealBloomPass(new THREE.Vector2(w/2,h/2),B.fuerza||0.8,B.radio||0.5,B.umbral!=null?B.umbral:0.8); comp.addPass(BP); } else comp.addPass(new THREE.UnrealBloomPass(new THREE.Vector2(w/2,h/2),B.fuerza||0.8,B.radio||0.5,B.umbral!=null?B.umbral:0.8));
-        if(B.gamma!==false) comp.addPass(new THREE.ShaderPass(THREE.GammaCorrectionShader)); ajustar(); esperaComp=false; return true; })
-      .catch(e=>{ console.info('Resplandor no disponible; sigue sin él.'); comp=null; esperaComp=false; return false; }); }
-  function ajustar(){ if(!comp) return; comp.setPixelRatio(Math.min(ren.getPixelRatio(),1)); comp.setSize(innerWidth,innerHeight); }
-  addEventListener('resize',()=>setTimeout(ajustar,0));
+  /* Propio (01/01/2027), en lugar del compositor de three.js: aquel suavizaba a 4x todas sus pasadas y gastaba dos tercios del fotograma. Aquí solo se suaviza la escena;
+     lo luminoso se reduce en seis pasos (de un cuarto a 1/128), se vuelve a sumar y un único dibujo final lo junta con la imagen y pone la salida sRGB. Sin descargas. */
+  const PINTA=window.SENDA_PINTA=window.SENDA_PINTA||{espera:false}, tapada=()=>!!(window.SENDA_CARGA&&SENDA_CARGA.lista&&!SENDA_CARGA.lista());
+  let RS=null, activo=false;
+  function resplandor(B){ const T=THREE, gam=B.gamma!==false, N=6, PESO=[0.45,0.5,0.6,0.6,0.58,0.56], q=new T.Mesh(new T.PlaneGeometry(2,2)), es=new T.Scene(), ca=new T.Camera(); q.frustumCulled=false; es.add(q); es.matrixAutoUpdate=false;
+    const VS='varying vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,0.0,1.0); }', mat=(U,f,mez)=>new T.ShaderMaterial({uniforms:U,vertexShader:VS,fragmentShader:'varying vec2 v; uniform sampler2D t; uniform vec2 p;\n'+f,depthTest:false,depthWrite:false,toneMapped:false,...(mez?{blending:T.CustomBlending,blendEquation:T.AddEquation,blendSrc:T.OneFactor,blendDst:T.OneFactor,transparent:true}:{})});
+    const alto=mat({t:{value:null},p:{value:new T.Vector2()},u:{value:0.8}},'uniform float u; vec3 b(vec2 d){ vec3 c=texture2D(t,v+d*p).rgb; return c*smoothstep(u,u+0.02,dot(c,vec3(0.299,0.587,0.114))); } void main(){ gl_FragColor=vec4((b(vec2(-1.0))+b(vec2(1.0))+b(vec2(1.0,-1.0))+b(vec2(-1.0,1.0)))*0.25,1.0); }'),
+      baja=mat({t:{value:null},p:{value:new T.Vector2()}},'void main(){ vec3 c=texture2D(t,v).rgb*4.0; c+=texture2D(t,v-p).rgb+texture2D(t,v+p).rgb+texture2D(t,v+vec2(p.x,-p.y)).rgb+texture2D(t,v+vec2(-p.x,p.y)).rgb; gl_FragColor=vec4(c*0.125,1.0); }'),
+      sube=mat({t:{value:null},p:{value:new T.Vector2()},k:{value:1}},'uniform float k; void main(){ vec2 a=vec2(p.x,0.0), b=vec2(0.0,p.y); vec3 c=(texture2D(t,v-p).rgb+texture2D(t,v+p).rgb+texture2D(t,v+a-b).rgb+texture2D(t,v-a+b).rgb)+(texture2D(t,v-a).rgb+texture2D(t,v+a).rgb+texture2D(t,v-b).rgb+texture2D(t,v+b).rgb)*2.0+texture2D(t,v).rgb*4.0; gl_FragColor=vec4(c*k*0.0625,1.0); }',true),
+      fin=mat({t:{value:null},p:{value:new T.Vector2()},g:{value:null},k:{value:0}},'uniform sampler2D g; uniform float k; void main(){ vec3 c=texture2D(t,v).rgb; if(k>0.0) c+=texture2D(g,v).rgb*k;'+(gam?' c=mix(pow(max(c,vec3(0.0)),vec3(0.41666))*1.055-0.055,c*12.92,vec3(lessThanEqual(c,vec3(0.0031308))));':'')+' gl_FragColor=vec4(c,1.0); }');
+    const op={minFilter:T.LinearFilter,magFilter:T.LinearFilter,format:T.RGBAFormat}, MS=ren.capabilities.isWebGL2&&T.WebGLMultisampleRenderTarget&&!/[?&]ms=0/.test(location.search);
+    const E=new (MS?T.WebGLMultisampleRenderTarget:T.WebGLRenderTarget)(4,4,{...op,stencilBuffer:true}), R=[]; for(let i=0;i<N;i++) R.push(new T.WebGLRenderTarget(4,4,{...op,type:ren.capabilities.isWebGL2&&ren.extensions.has('EXT_color_buffer_float')?T.HalfFloatType:T.UnsignedByteType,depthBuffer:false})); if(MS) E.samples=4; /* profundidad de 24 bits: con 16 las superficies juntas parpadean */
+    let hecho=false; /* al resolver el suavizado, three.js copia también profundidad y plantilla, que aquí no lee nadie: 11 ms por fotograma en la Iris Xe. Se declaran para crear el lienzo y después se retiran */
+    const pinta=(m,rt)=>{ q.material=m; ren.setRenderTarget(rt); orig(es,ca); };
+    return {E,R,tam(){ const k=Math.min(ren.getPixelRatio(),1), w=Math.round(innerWidth*k), h=Math.round(innerHeight*k); hecho=false; E.setSize(w,h); R.forEach((r,i)=>r.setSize(Math.max(2,w>>(i+2)),Math.max(2,h>>(i+2)))); },
+      dibuja(s,c){ E.depthBuffer=E.stencilBuffer=!hecho; hecho=true; ren.setRenderTarget(E); orig(s,c); const k=(B.fuerza||0.8)*PF.v('brillo'), ac=ren.autoClear, sa=ren.shadowMap.autoUpdate, nu=ren.shadowMap.needsUpdate; ren.shadowMap.autoUpdate=ren.shadowMap.needsUpdate=false; ren.autoClear=false;
+        if(k>0){ alto.uniforms.t.value=E.texture; alto.uniforms.p.value.set(1/E.width,1/E.height); alto.uniforms.u.value=B.umbral!=null?B.umbral:0.8; pinta(alto,R[0]);
+          for(let i=1;i<N;i++){ baja.uniforms.t.value=R[i-1].texture; baja.uniforms.p.value.set(1/R[i-1].width,1/R[i-1].height); pinta(baja,R[i]); }
+          const r=B.radio||0.5, w=i=>PESO[i]*(0.55+r); for(let i=N-1;i>0;i--){ sube.uniforms.t.value=R[i].texture; sube.uniforms.p.value.set(1/R[i].width,1/R[i].height); sube.uniforms.k.value=i===N-1?w(i)/w(i-1):w(i)/w(i-1); pinta(sube,R[i-1]); } fin.uniforms.k.value=k*w(0); }
+        else fin.uniforms.k.value=0; fin.uniforms.t.value=E.texture; fin.uniforms.g.value=R[0].texture; pinta(fin,null); ren.autoClear=ac; ren.shadowMap.autoUpdate=sa; ren.shadowMap.needsUpdate=nu; }}; }
+  addEventListener('resize',()=>setTimeout(()=>RS&&RS.tam(),0));
   // la página sigue llamando a ren.render(scene, cam) como siempre; si el resplandor está activo, se dibuja a través de él
   const orig=ren.render.bind(ren); let dentro=false;
-  ren.render=function(s,c){ if(s===scene&&!dentro&&!ren.getRenderTarget()){ if((esperaComp&&activo||PINTA.luz)&&tapada()) return; PINTA.espera=false; /* con destino propio (monitores de seguridad) se dibuja directo: el compositor lo mandaría a la pantalla */ voPaso(); seguir(); if(HZ.length||HL.length) volTick(); if(CI) CI.tick(); if(SR) SR.tick(); if(comp&&activo){ if(BP) BP.enabled=!PINTA.ligero; /* primer escalón de calidad: sin resplandor pero por el mismo camino, así no se recompila nada */ dentro=true; try{ comp.render(); } finally{ dentro=false; } return; } } return orig(s,c); };
-  let Qp=null; function decidir(e){ if(e&&e.detail) Qp=e.detail; activo=!!C.brillo&&!tactil&&(Qp||calidad())==='alta'; if(activo&&!comp) cargarBrillo(C.brillo); }
-  addEventListener('teseo-calidad',decidir); addEventListener('storage',decidir);
+  ren.render=function(s,c){ if(s===scene&&!dentro&&!ren.getRenderTarget()){ if(PINTA.luz&&tapada()) return; /* la luz horneada está en camino: dibujar antes compilaría todo dos veces. Con destino propio (monitores de seguridad) se dibuja directo */ voPaso(); seguir(); if(HZ.length||HL.length) volTick(); if(CI) CI.tick(); if(SR) SR.tick();
+      if(RS&&activo&&!(ren.xr&&ren.xr.isPresenting)){ dentro=true; try{ RS.dibuja(s,c); } finally{ dentro=false; } return; } } return orig(s,c); };
+  function decidir(){ const k=C.brillo?PF.v('brillo'):0; activo=k>0||!!(RS&&PF.nivel==='media'&&PF.dispositivo==='pc'); /* en «media», sin resplandor pero por el mismo camino: así no se recompila nada */ if(k>0&&!RS){ RS=resplandor(C.brillo); RS.tam(); } }
+  addEventListener('senda-perfil',decidir);
 
   // ---------- 4. cielo generado ----------
   const VS='varying vec3 vD; void main(){ vD=(modelMatrix*vec4(position,0.0)).xyz; gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.0); gl_Position.z=gl_Position.w*0.99999; }';
@@ -106,8 +112,8 @@
 
   // ---------- 5. sombras de verdad ----------
   let SR=null;
-  function luzSombras(Q){ try{ const q=calidad(); if(q==='baja'||!Q||!Q.luz) return; const L=Q.luz(); if(!L) return;
-    ren.shadowMap.enabled=true; ren.shadowMap.type=THREE.PCFSoftShadowMap; L.castShadow=true; const n=q==='alta'?2048:1024; L.shadow.mapSize.set(n,n);
+  function luzSombras(Q){ try{ let n=PF.v('sombras'); if(SR||!n||!Q||!Q.luz) return; const L=Q.luz(); if(!L) return;
+    ren.shadowMap.enabled=true; ren.shadowMap.type=THREE.PCFSoftShadowMap; L.castShadow=true; L.shadow.mapSize.set(n,n);
     const r=Q.radio||32, sc=L.shadow.camera; sc.left=-r; sc.right=r; sc.top=r; sc.bottom=-r; sc.near=1; sc.far=420; sc.updateProjectionMatrix(); L.shadow.bias=-0.0005; L.shadow.normalBias=0.03;
     if(!L.target.parent) scene.add(L.target); const dir=L.position.clone().sub(L.target.position).normalize(), v=new THREE.Vector3(); let tm=0;
     const marcar=()=>scene.traverse(o=>{ if(!o.isMesh||o.userData.sr) return; o.userData.sr=1; const ms=Array.isArray(o.material)?o.material:[o.material], m=ms[0];
@@ -127,7 +133,7 @@
         if(!mal) return; const R=q.L.filter(k=>!mal.has(k.o)).map(k=>k.o); mal.forEach(o=>o.castShadow=true); scene.remove(q.m); q.m.geometry.dispose(); SOM.P.splice(SOM.P.indexOf(q),1); if(R.length>1) SOM.malla(R); else R.forEach(o=>o.castShadow=true); }); }};
     { const M=ren.shadowMap, r0=M.render; let tr=0; M.render=function(...a){ if(!SOM.P.length||!M.needsUpdate) return r0.apply(this,a); if(tr++%8===0) SOM.revisa(); /* unas cuatro veces por segundo */ SOM.P.forEach(q=>q.m.visible=true); try{ return r0.apply(this,a); } finally{ SOM.P.forEach(q=>q.m.visible=false); } }; }
     ren.shadowMap.autoUpdate=false; let par=0, tSom=0, cielo0=true; const vSom=new THREE.Vector3(); /* el mapa se redibuja un fotograma sí y otro no: en Oasis era un tercio de las llamadas. Su matriz solo cambia al redibujarlo, así que no se desalinea */
-    SR={SOM,tick(){ if(L.userData.dir) dir.copy(L.userData.dir); /* la página puede cambiar de astro con la hora */ cam.getWorldPosition(v); { const SE=window.SENDA_SECTORES, a=performance.now(); if(SE&&!SE.cielo){ if(a-tSom>1000||v.distanceToSquared(vSom)>16){ tSom=a; vSom.copy(v); ren.shadowMap.needsUpdate=true; } else return; } /* bajo techo y sin ver la calle: el mapa se queda como estaba */ else { tSom=0; if(par++%2===0||!cielo0) ren.shadowMap.needsUpdate=true; } cielo0=!SE||SE.cielo; } const k=r*2/n; v.x=Math.round(v.x/k)*k; v.z=Math.round(v.z/k)*k; /* sin parpadeo al andar */
+    SR={SOM,perfil(){ const k=PF.v('sombras'); L.castShadow=k>0; if(k>0&&k!==n){ n=k; L.shadow.mapSize.set(n,n); if(L.shadow.map){ L.shadow.map.dispose(); L.shadow.map=null; } } ren.shadowMap.needsUpdate=true; },tick(){ if(!L.castShadow) return; if(L.userData.dir) dir.copy(L.userData.dir); /* la página puede cambiar de astro con la hora */ cam.getWorldPosition(v); { const SE=window.SENDA_SECTORES, a=performance.now(); if(SE&&!SE.cielo){ if(a-tSom>1000||v.distanceToSquared(vSom)>16){ tSom=a; vSom.copy(v); ren.shadowMap.needsUpdate=true; } else return; } /* bajo techo y sin ver la calle: el mapa se queda como estaba */ else { tSom=0; if(par++%2===0||!cielo0) ren.shadowMap.needsUpdate=true; } cielo0=!SE||SE.cielo; } const k=r*2/n; v.x=Math.round(v.x/k)*k; v.z=Math.round(v.z/k)*k; /* sin parpadeo al andar */
       L.target.position.set(v.x,0,v.z); L.position.copy(L.target.position).addScaledVector(dir,200); const t=performance.now(); if(t-tm>2000){ tm=t; marcar(); if(!SOM.hecho&&t-t00>7000) SOM.funde(); } }};
   }catch(e){ console.warn('sombras',e); } }
 
@@ -184,16 +190,16 @@
     s.scale.setScalar(D.tam||0.8); s.renderOrder=5; s.userData.halo=D; scene.add(s); HL.push(s); return s; }catch(e){ return null; } }
   const _a=new THREE.Vector3(), _b=new THREE.Vector3(), _d=new THREE.Vector3();
   const _Yn=new THREE.Vector3(0,-1,0);
-  function volTick(){ HZ.forEach(m=>{ const D=m.userData.haz; const ok=(!D.vis||D.vis())&&pos(D.de,_a)&&pos(D.a,_b); m.visible=!!ok; if(!ok) return; _d.subVectors(_b,_a); const L=_d.length(); if(L<0.01){ m.visible=false; return; }
+  function volTick(){ const con=PF.v('haces')>0; HZ.forEach(m=>{ const D=m.userData.haz; const ok=con&&(!D.vis||D.vis())&&pos(D.de,_a)&&pos(D.a,_b); m.visible=!!ok; if(!ok) return; _d.subVectors(_b,_a); const L=_d.length(); if(L<0.01){ m.visible=false; return; }
       m.position.copy(_a); m.quaternion.setFromUnitVectors(_Yn,_d.divideScalar(L)); m.scale.set(1,L,1); const U=m.material.uniforms; if(U&&U.uO) U.uO.value=D.op==null?0.18:(typeof D.op==='function'?D.op():D.op); });
-    HL.forEach(s=>{ const D=s.userData.halo; const ok=(!D.vis||D.vis())&&pos(D.en,_a); s.visible=!!ok; if(ok) s.position.copy(_a); }); }
+    HL.forEach(s=>{ const D=s.userData.halo; const ok=con&&(!D.vis||D.vis())&&pos(D.en,_a); s.visible=!!ok; if(ok) s.position.copy(_a); }); }
   if(C.entorno) entorno(C.entorno);
   if(C.cielo) cielo(C.cielo);
-  if(C.luzSombras) luzSombras(C.luzSombras);
+  if(C.luzSombras){ luzSombras(C.luzSombras); addEventListener('senda-perfil',()=>{ if(SR) SR.perfil(); else luzSombras(C.luzSombras); }); }
   if(C.sombras) sombras(typeof C.sombras==='function'?C.sombras():C.sombras);
   if(C.ao) ao(C.ao);
   if(C.haces) (C.haces()||[]).forEach(haz);
   if(C.halos) (C.halos()||[]).forEach(halo);
   decidir();
-  window.SENDA_ESTETICA={haz,halo,aoU:AOU,voU:VOU,get brillo(){ return activo&&!!comp; }, decidir, get cielo(){ return !!CI; }, get sombrasReales(){ return !!SR; }};
+  window.SENDA_ESTETICA={haz,halo,aoU:AOU,voU:VOU,get resplandor(){ return RS; },get brillo(){ return activo&&!!RS; }, decidir, get cielo(){ return !!CI; }, get sombrasReales(){ return !!SR&&PF.v('sombras')>0; }};
 })();
