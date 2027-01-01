@@ -44,6 +44,20 @@
   const _X=new THREE.Vector3(1,0,0), _pq=new THREE.Quaternion(), _pr=new THREE.Quaternion();
   function porte(G,a){ const d=G&&G.userData.modelo; if(!d) return; if(!a){ d.porte=null; return; } d.porte={a,g:G,h:['spine_01','spine_02'].map(n=>d.m.getObjectByName(n)).filter(Boolean).map(b=>({b,q:b.quaternion.clone(),u:new THREE.Quaternion()}))}; }
   function portePaso(d){ const P=d.porte; P.g.getWorldQuaternion(_pq); _pr.copy(_pq).multiply(_qd.setFromAxisAngle(_X,-P.a)).multiply(_pq.invert()); _qd.copy(_pr); P.h.forEach(e=>girar(e.b,0.5,_qd,e.q,e.u)); }
+  /* CONSTITUCIÓN: cuerpos distintos con la misma malla, el mismo esqueleto y las mismas animaciones. volumen y reparto son desviaciones típicas (0 = como está modelado): volumen, de flaco a corpulento;
+     reparto, de más hombro (−) a más cadera (+). Cuánto cambia cada zona con cada uno sale de medir 1.200 cuerpos al azar de MHR (Meta, Apache 2.0): esos dos ejes explican el 96 % de la variación.
+     Se aplica una vez en la pose de enlace, hueso a hueso y a lo ancho del hueso: la ropa y el cinturón se ensanchan con el cuerpo, la cabeza, las manos y los pies no cambian. Ni triángulos, ni llamadas, ni coste por fotograma. */
+  const CONSTI={ /* [volumen, reparto]; en el tronco, a lo ancho y a lo hondo */
+    upperarm:[.094,.005], lowerarm:[.064,-.007], thigh:[.101,.042], calf:[.057,.012], neck_01:[.02,-.008], clavicle:[.045,-.02],
+    pelvis:[.085,.047,.15,.028], spine_01:[.127,.025,.18,.016], spine_02:[.11,-.005,.18,-.01], spine_03:[.07,-.03,.155,-.03] };
+  function constitucion(G,c){ const d=G&&G.userData.modelo; if(!d||!c) return false; const ya=new Map(), p=(M,v)=>v.setFromMatrixPosition(M.clone().invert()); let n=0;
+    d.m.traverse(o=>{ if(!o.isSkinnedMesh||o.userData.compacta) return; const S=o.skeleton, orig=S.enlace||(S.enlace=S.boneInverses); let N=ya.get(orig);
+      if(!N){ const ix={}; S.bones.forEach((b,i)=>ix[b.name]=i); if(ix.pelvis==null||ix.neck_01==null||ix.thigh_l==null||ix.thigh_r==null) return; const P=k=>p(orig[ix[k]],new THREE.Vector3()), up=P('neck_01').sub(P('pelvis')).normalize(), la=P('thigh_l').sub(P('thigh_r')); la.addScaledVector(up,-la.dot(up)).normalize(); const fr=new THREE.Vector3().crossVectors(la,up);
+        N=S.bones.map((b,i)=>{ const q=CONSTI[b.name]||CONSTI[b.name.replace(/_[lr]$/,'')]; if(!q) return orig[i]; const f=(a,z)=>Math.max(.72,1+a*(c.volumen||0)+z*(c.reparto||0)), o0=p(orig[i],new THREE.Vector3()), A=new THREE.Matrix4(); let ejes;
+          if(q.length===4) ejes=[[la,f(q[0],q[1])],[fr,f(q[2],q[3])]]; else { const hijo=S.bones.findIndex(h=>h.parent===b&&!/leaf/.test(h.name)), e=hijo<0?up.clone():p(orig[hijo],new THREE.Vector3()).sub(o0).normalize(), u=new THREE.Vector3().crossVectors(e,Math.abs(e.dot(fr))<.9?fr:la).normalize(), k=f(q[0],q[1]); ejes=[[u,k],[new THREE.Vector3().crossVectors(e,u),k]]; }
+          const m=[1,0,0,0,1,0,0,0,1]; ejes.forEach(([v,k])=>{ const a=v.toArray(); for(let r=0;r<3;r++) for(let s=0;s<3;s++) m[r*3+s]+=(k-1)*a[r]*a[s]; }); A.set(m[0],m[1],m[2],0,m[3],m[4],m[5],0,m[6],m[7],m[8],0,0,0,0,1); const t=o0.clone().sub(o0.clone().applyMatrix4(A)); A.setPosition(t); return orig[i].clone().multiply(A); }); ya.set(orig,N); }
+      S.boneInverses=N; n++; });
+    if(n){ d.consti=c; if(d.cmp&&d.cmp.on) expandir(d); if(d.cmp) d.cmp.firma=''; } return n>0; }
   function unir(G){ const d=G&&G.userData.modelo; if(d) d.unida=true; }
   const camara=()=>{ const S=window.SENDA; return S&&S.cam?S.cam():null; };
   function lejania(d,cam){ cam.getWorldPosition(_pc); d.m.getWorldPosition(_pg); const t=cam.isPerspectiveCamera?Math.tan((cam.fov||60)*Math.PI/360)/0.7:1; d.lej=_pc.distanceTo(_pg)*Math.min(1,t);
@@ -362,5 +376,5 @@
     quita.forEach(q=>q.parent.remove(q)); L.name='niveles'; L.nivel=0; L.turno=0; const p=new THREE.Vector3(), c=new THREE.Vector3(), H=L.children.slice(); L.levels=H.map((g,i)=>({distance:i,object:g}));
     L.update=function(cam){ L.turno=performance.now(); p.setFromMatrixPosition(L.matrixWorld); c.setFromMatrixPosition(cam.matrixWorld); const e=L.matrixWorld.elements, t=R*Math.hypot(e[0],e[1],e[2])*cam.projectionMatrix.elements[5]/Math.max(0.01,p.distanceTo(c)), n=L.nivel; let k=n; if(t<UMB[1]*(n>1?1.12:1)) k=2; else if(t<UMB[0]*(n>0?1.12:1)) k=1; else k=0; if(o.fijo!=null) k=o.fijo; if(k!==n||!H[k].visible){ L.nivel=k; H.forEach((g,i)=>g.visible=i===k); } };
     L.raycast=()=>{}; L.fijo=k=>{ o.fijo=k; }; sc.add(L); return L; }
-  window.SENDA_MODELO={niveles,monta,pose,compacta:COMPACTA,postura:POSTURA,relajar,fondo,cola:()=>COLA.length,poner,estado,anclajes:ANCLAJES,anim,ojos:verOjos,paneles,cargar,tinte,porte,piezas,unir,skin,biblioteca,ampliar,ruta,mirar,sostener,dosManos,colisiones,PASO};
+  window.SENDA_MODELO={niveles,monta,pose,compacta:COMPACTA,postura:POSTURA,relajar,fondo,cola:()=>COLA.length,poner,estado,anclajes:ANCLAJES,anim,ojos:verOjos,paneles,cargar,tinte,porte,constitucion,piezas,unir,skin,biblioteca,ampliar,ruta,mirar,sostener,dosManos,colisiones,PASO};
 })();

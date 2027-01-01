@@ -46,7 +46,7 @@
            anim:['Idle_Loop','Idle_Talking_Loop','Idle_Talking_Loop','Idle_Loop','Idle_FoldArms_Loop'] },
     calle:{ ropa:[0x6a6a5c,0x8a7650,0x4a627c,0x9a7a58,0x74503e,0xa89472,0x484c52,0x6c8468,0xa04e36,0x84848e,0x5c7f80,0x7c5670],
            ropa2:[0x3a3a3c,0x54463a,0x62625a,0x304254,0x6e5240], calzado:[0x1a1612,0x2a2218,0x3a2e22,0x111111],
-           camisa:[0xa09a8c,0x6a6a68,0xb09a7a,0x7c8a90,0x484c4c,0x8e6252], solapa:[0x1c1a18,0x2c2824,0x24282c], acento:[0xa65232,0x97823e,0x4a7878,0x7a4a64,0x64784a,0xb89658,0x566c84], cuero:[0x2a221c,0x3a2c20,0x1c1c1e],
+           camisa:[0xa09a8c,0x6a6a68,0xb09a7a,0x7c8a90,0x484c4c,0x6a3f42], solapa:[0x1c1a18,0x2c2824,0x24282c], acento:[0xa65232,0x97823e,0x4a7878,0x7a4a64,0x64784a,0xb89658,0x566c84], cuero:[0x2a221c,0x3a2c20,0x1c1c1e],
            anim:['Idle_Loop','Idle_Loop','Idle_Talking_Loop','Idle_FoldArms_Loop'] }
   };
   // xorshift con semilla de texto: determinista y sin dependencias
@@ -55,15 +55,17 @@
   const de=(r,a)=>a[Math.floor(r()*a.length)%a.length];
   /* la ropa se reparte barajada, no al azar: dos puestos seguidos (los del mismo corro) nunca llevan el mismo color */
   const BAR={}; function baraja(semilla,a,k){ const c=semilla+k; if(!BAR[c]){ const r=rng(c), q=a.map((_,j)=>j); for(let j=q.length-1;j>0;j--){ const t=Math.floor(r()*(j+1)); [q[j],q[t]]=[q[t],q[j]]; } BAR[c]=q; } return BAR[c]; }
+  /* de flaco a corpulento y de más hombro a más cadera: abunda lo corriente y hay pocos extremos (modelos.js, CONSTI). Con su propio azar, para que nadie cambie de cara ni de ropa */
+  function constitucion(u,semilla,i,sexo){ const r=rng(semilla+'#cuerpo'+i), v=Math.sign(u)*Math.pow(Math.abs(u),1.4)*2; return {volumen:+Math.max(-1.2,v).toFixed(2),reparto:+((r()+r()-1)*1.2+(sexo==='m'?0.25:-0.25)).toFixed(2)}; }
   function ficha(semilla,i,ambiente,o){ o=o||{}; const r=rng(semilla+'#'+i), A=AMB[ambiente]||AMB.calle;
     const sexo=o.sexo||(r()<0.5?'h':'m'), V=A[sexo]||A;
     let oficio=null, O=null, piezas=null; if(!FIGA[ambiente]){ oficio=o.oficio; const u=r(); if(!oficio){ let s=0; oficio='civil'; for(const k in OFICIO){ s+=OFICIO[k].peso; if(u<s){ oficio=k; break; } } } O=OFICIO[oficio]||OFICIO.civil; }
     const L=(FIGA[ambiente]||FIG)[sexo], pr=O&&O.prendas[baraja(semilla,O.prendas,oficio)[i%O.prendas.length]], [mod,alt,corto]=O?L.find(f=>f[3]===pr):de(r,L), tono=k=>(O&&O.tonos&&O.tonos[k])||V[k];
-    const estatura=1+(r()-0.5)*0.12+(ambiente==='gala'&&sexo==='m'?0.04:0) /* de gala, con tacón */, complexion=1+(r()-0.5)*0.12; /* ±6 %: de 1,60 a 1,90 m en ellos, de 1,55 a 1,76 m en ellas */
+    const estatura=1+(r()-0.5)*0.12+(ambiente==='gala'&&sexo==='m'?0.04:0) /* de gala, con tacón */, uc=(r()-0.5)*2; /* ±6 %: de 1,60 a 1,90 m en ellos, de 1,55 a 1,76 m en ellas */
     r(); const TR=tono('ropa'), T2=tono('ropa2'), B=baraja(semilla,TR,sexo+(oficio||'')), ropa=TR[B[i%B.length]]; let ropa2=T2?de(r,T2):ropa; if(T2&&ropa2===ropa) ropa2=de(r,T2); /* sin ropa2: el traje entero del mismo paño */
     const mas={}; ['camisa','solapa','corbata','acento','cuero'].forEach(k=>{ const t=tono(k); if(t) mas[k]=de(r,t); });
     if(O){ const acc=[]; O.acc.forEach(([n,p])=>{ const u=r(), v=r(); if(u<p){ const k=Array.isArray(n)?n[v<0.5?0:1]:n; if(!(o.sin||[]).includes(k)) acc.push(k); } }); if(sexo==='h'&&r()<0.5) acc.push('barba'); piezas={acc,pelo:acc.includes('gorra')||acc.includes('casco')?corto:r()<0.6?0:1}; }
-    return edad({ modelo:'modelos/'+mod+'.glb', altura:alt, estatura, complexion, anim:o.anim||de(r,A.anim), fase:r(), oficio, piezas,
+    return edad({ modelo:'modelos/'+mod+'.glb', altura:alt, estatura, constitucion:constitucion(uc,semilla,i,sexo), anim:o.anim||de(r,A.anim), fase:r(), oficio, piezas,
       tinte:Object.assign({ piel:de(r,PIEL), pelo:de(r,PELO), ropa, ropa2, calzado:de(r,tono('calzado')) },mas) },semilla,i,sexo,corto||0,o,!!FIGA[ambiente]); }
   // perfil: en dispositivos flojos o en calidad baja, los puestos marcados como extra no se visten (la escena sigue con los esenciales)
   const flojo=()=>{ let q=null; try{ q=localStorage.getItem('teseoCalidad'); }catch(e){} if(q) return q==='baja';
@@ -72,8 +74,8 @@
   function vestir(g,semilla,i,ambiente,o){ o=o||{}; const f=ficha(semilla,i,ambiente,o); g.userData.poblacion=f; g.userData.edad=f.edad==='mayor'?0.7:0; /* la piel de cerca (rostro.js) */
     if(o.extra&&flojo()){ g.visible=false; return Promise.resolve(false); }
     const M=window.SENDA_MODELO; if(!M) return Promise.resolve(false);
-    return M.poner(f.modelo,[g],{altura:f.altura,anim:'idle',ms:o.ms||30000}).then(ok=>{ if(!ok) return false; M.tinte(g,f.tinte,{propio:true}); if(f.piezas&&M.piezas) M.piezas(g,f.piezas); if(M.unir) M.unir(g); if(f.porte) M.porte(g,f.porte); if(g.userData.modelo) g.userData.modelo.mixer.timeScale=(0.92+0.16*((f.fase*7.3)%1))*(f.edad==='mayor'?0.88:1); /* ritmo propio: dos con el mismo gesto se separan enseguida */
-      g.scale.set(f.estatura*f.complexion,f.estatura,f.estatura*f.complexion); /* complexión: más o menos ancho, misma estatura */
+    return M.poner(f.modelo,[g],{altura:f.altura,anim:'idle',ms:o.ms||30000}).then(ok=>{ if(!ok) return false; M.tinte(g,f.tinte,{propio:true}); if(M.constitucion) M.constitucion(g,f.constitucion); if(f.piezas&&M.piezas) M.piezas(g,f.piezas); if(M.unir) M.unir(g); if(f.porte) M.porte(g,f.porte); if(g.userData.modelo) g.userData.modelo.mixer.timeScale=(0.92+0.16*((f.fase*7.3)%1))*(f.edad==='mayor'?0.88:1); /* ritmo propio: dos con el mismo gesto se separan enseguida */
+      g.scale.setScalar(f.estatura);
       setTimeout(()=>M.anim(g,f.anim),200+f.fase*1800); if(o.mira&&M.mirar) M.mirar(g,o.mira,{max:0.8}); return true; }); }
   /* REPARTO SECUNDARIO: gente con nombre o papel en los capítulos que no tiene modelo propio. Cada cual es la misma persona en todas las páginas; `uniforme`
      le cambia la ropa, no la cara. Aspecto propuesto: el blog apenas los describe (Marcus lleva chaqueta; Sara y Samuel son hermanos). */
@@ -95,7 +97,7 @@
   function ponerReparto(g,n,o){ const M=window.SENDA_MODELO, [u,alt,k]=reparto(n,o); if(!M) return Promise.resolve(false); return M.poner(u,[g],{altura:alt,anim:(o&&o.anim)||'idle'}).then(ok=>{ if(!ok) return false; M.tinte(g,k.tinte,{propio:true}); M.piezas(g,k.piezas); M.unir(g); if(k.porte) M.porte(g,k.porte); return true; }); }
   /* cuerpo(): la misma elección, en el formato de VIDA.persona. En calidad baja, nada: se quedan las figuras sencillas */
   function cuerpo(semilla,i,ambiente,o){ let baja=false; try{ baja=localStorage.getItem('teseoCalidad')==='baja'; }catch(e){} if(baja) return {id:semilla+'#'+i}; const f=ficha(semilla,i,ambiente,o);
-    return {id:semilla+'#'+i,cuerpo:f.modelo,alto:f.altura,tinte:f.tinte,piezas:f.piezas,escala:[f.estatura*f.complexion,f.estatura],oficio:f.oficio,edad:f.edad,porte:f.porte,ritmo:f.ritmo,gestos:(OFICIO[f.oficio]||{}).gestos}; }
+    return {id:semilla+'#'+i,cuerpo:f.modelo,alto:f.altura,tinte:f.tinte,piezas:f.piezas,escala:[f.estatura,f.estatura],constitucion:f.constitucion,oficio:f.oficio,edad:f.edad,porte:f.porte,ritmo:f.ritmo,gestos:(OFICIO[f.oficio]||{}).gestos}; }
   function poblar(cfg){ const par=cfg.par||(window.SENDA&&SENDA.scene&&SENDA.scene());
     return cfg.puestos.map((p,i)=>{ const [x,z,ry,o]=p, g=new THREE.Group(); g.position.set(x,(o&&o.y)||0,z); g.rotation.y=ry||0; par.add(g); vestir(g,cfg.semilla,i,cfg.ambiente,o); return g; }); }
   /* corros(figuras, {radio, semilla}): quienes están juntos conversan por turnos. Uno habla y reparte la mirada; los demás le miran y a veces asienten; quien

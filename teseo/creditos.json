@@ -82,6 +82,16 @@
       "modificaciones": "Sin cambios de geometría; servidos como glTF con su licencia (teseo/models/LICENSE-kenney.md)"
     },
     {
+      "autor": "Meta",
+      "recurso": "Momentum Human Rig (MHR) 1.2.2",
+      "enlace": "https://github.com/facebookresearch/MHR",
+      "licencia": "Apache-2.0",
+      "licenciaUrl": "https://www.apache.org/licenses/LICENSE-2.0",
+      "atribucion": "obligatoria",
+      "usadoEn": "Variedad corporal de la gente de todos los escenarios",
+      "modificaciones": "No se incluye ningún archivo: solo proporciones medidas en 1.200 cuerpos generados"
+    },
+    {
       "autor": "Poly Haven y sus autores",
       "recurso": "asphalt_02, concrete_wall_008, container_side, corrugated_iron_02, metal_grate_rusty, metal_plate, brown_planks_09, forest_leaves_02",
       "enlace": "https://polyhaven.com",
@@ -169,7 +179,7 @@
       "licenciaUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
       "atribucion": "voluntaria",
       "usadoEn": "Esqueleto y animaciones de todos los personajes",
-      "modificaciones": "Clips reunidos en anim_teseo.glb y en cada personaje"
+      "modificaciones": "Clips reunidos en anim_teseo.glb, anim_vida.glb y en cada personaje"
     },
     {
       "autor": "Quaternius",
@@ -179,7 +189,7 @@
       "licenciaUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
       "atribucion": "voluntaria",
       "usadoEn": "Esqueleto y animaciones de todos los personajes",
-      "modificaciones": "Clips reunidos en anim_teseo.glb y en cada personaje"
+      "modificaciones": "Clips reunidos en anim_teseo.glb, anim_vida.glb y en cada personaje"
     },
     {
       "autor": "Quaternius",
