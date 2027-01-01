@@ -58,7 +58,7 @@ button:focus-visible{outline:3px solid #6fd3ff;outline-offset:2px}
 <audio id="mus" src="audio/senda_game_zone.mp3" loop preload="none"></audio>
 <script src="registro.js"></script><script src="colision.js"></script><script src="camino.js"></script><script src="salto.js"></script><script src="percepcion.js"></script>
 <script src="carga.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="perfiles.js"></script><script src="etalonaje.js"></script><script src="nobles.js"></script><script src="accidentes.js"></script><script src="ruinas_arte.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="perfiles.js"></script><script src="etalonaje.js"></script><script src="mojado.js"></script><script src="nobles.js"></script><script src="accidentes.js"></script><script src="ruinas_arte.js"></script>
 <script>
 {
 // ===== base (como la finca) =====
@@ -471,7 +471,7 @@ addEventListener('load',()=>{ if(!window.SENDA_PROPS){ cochesSencillos(); return
   const bol=[]; for(let k=0;k<10;k++){ const a=k/10*Math.PI*2+0.3; if(k%3===2) continue; bol.push([62+Math.cos(a)*10.6,0,44+Math.sin(a)*10.6,a,1,k%4===0?0.5:0]); } /* alguno torcido */
   Promise.all([P.instancias('ciudad','calle_2carriles',calles,scene),P.instancias('ciudad','linea_discontinua',lineas,scene),P.instancias('ciudad','paso_cebra',cebras.map(c=>c.concat([0,0,[0.6,0.6,0.56]])),scene),P.instancias('ciudad','tapa_alcantarilla',tapas,scene),P.instancias('ciudad','sumidero',sumi,scene),P.instancias('ciudad','bolardo',bol,scene)])
     .then(rs=>{ if(rs[0]&&rs[0].length){ AVP.visible=CAP.visible=false; } if(!ARTE) return; /* un siglo sin mantenimiento: firme agrietado, aceras con musgo y pintura saltada */
-      const vie=(ms,o)=>(ms||[]).forEach(m=>{ m.material=m.material.clone(); Object.assign(m.material.userData,o(m.material.name||'')); ARTE.desgaste(m.material); }); vie(rs[0],n=>/decal/i.test(n)?{pintura:0.44,musgo:-0.05}:/asphalt/i.test(n)?{grietas:1,musgo:-0.02}:{grietas:0.55,musgo:0.03}); vie(rs[1],()=>({pintura:0.5,musgo:-0.05})); vie(rs[2],()=>({pintura:0.46,musgo:-0.05})); }).catch(()=>{});
+      const vie=(ms,o)=>(ms||[]).forEach(m=>{ m.material=m.material.clone(); Object.assign(m.material.userData,o(m.material.name||'')); ARTE.desgaste(m.material); if(window.SENDA_MOJADO&&/asphalt/i.test(m.material.name||'')) SENDA_MOJADO.suelo(m.material,{charcos:0.34,escala:0.11,cuanto:()=>RAIN4.visible?1:0}); /* la noche de lluvia del capítulo 4 */ }); vie(rs[0],n=>/decal/i.test(n)?{pintura:0.44,musgo:-0.05}:/asphalt/i.test(n)?{grietas:1,musgo:-0.02}:{grietas:0.55,musgo:0.03}); vie(rs[1],()=>({pintura:0.5,musgo:-0.05})); vie(rs[2],()=>({pintura:0.46,musgo:-0.05})); }).catch(()=>{});
   /* fachadas a la avenida (Downtown City MegaKit, CC0): módulos de 2 m pegados a los muros de hormigón, sucios; en la torre caída faltan a trozos */
   { const F={}, put=(n,x,y,z,sy)=>(F[n]=F[n]||[]).push([x,y,z,0,[1,sy||1.067,1],0,0,[0.9,0.87,0.82]]); SEED=91;
     for(let x=37;x<52;x+=2) put(x===45?'puerta_metal':(x%4===1?'escaparate_verde':'cristalera'),x,0,30.4); for(let x=37;x<52;x+=2) put('cornisa_metal',x,3.0,30.4,0.4); /* la tienda: escaparates */

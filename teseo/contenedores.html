@@ -59,9 +59,9 @@ button:focus-visible{outline:3px solid #6fd3ff;outline-offset:2px}
 <audio id="mus" src="audio/senda_game_zone.mp3" loop preload="none"></audio>
 <script src="registro.js"></script><script src="colision.js"></script><script src="materiales.js"></script><script src="salto.js"></script><script src="sentarse.js"></script><script src="percepcion.js"></script>
 <script src="carga.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="perfiles.js"></script><script src="etalonaje.js"></script><script src="viento.js"></script><script src="puestos.js"></script><script src="enseres.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="perfiles.js"></script><script src="etalonaje.js"></script><script src="viento.js"></script><script src="mojado.js"></script><script src="puestos.js"></script><script src="enseres.js"></script>
 <script src="luces.js"></script><script src="nobles.js"></script><script src="arrabales.js"></script><script src="barrio.js"></script><script src="fachadas.js"></script>
-<script src="vida.js"></script><script src="poblacion.js"></script><script src="charlas.js"></script>
+<script src="criaturas.js"></script><script src="reglas/robots.js"></script><script src="robots.js"></script><script src="niebla.js"></script><script src="vida.js"></script><script src="poblacion.js"></script><script src="charlas.js"></script>
 <script>
 {
 // ===== base =====
@@ -140,7 +140,7 @@ vneon('BAR','#ffb648',33.6,27.4,6.5,0); { const nb=NEON[NEON.length-1]; (functio
 // charcos (DLC Oasis: «un caramelo de neón reflejado en un charco»): casi espejo, reflejan la luz por imagen de estetica.js
 { const pm=new THREE.MeshStandardMaterial({color:0x101015,metalness:0,roughness:0.16,opacity:0.78,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}); pm.userData.envK=0.3; pm.envMapIntensity=0.3; /* gris de asfalto encharcado, no negro: un charco oscuro bajo la farola se leía como un agujero */ { const cv=document.createElement('canvas'); cv.width=cv.height=64; const g=cv.getContext('2d'), rg=g.createRadialGradient(32,32,8,32,32,32); rg.addColorStop(0,'#fff'); rg.addColorStop(0.6,'#bbb'); rg.addColorStop(1,'#000'); g.fillStyle=rg; g.fillRect(0,0,64,64); pm.alphaMap=new THREE.CanvasTexture(cv); pm.transparent=true; pm.depthWrite=false; } /* borde difuminado: un circulo de borde duro se lee como un objeto */ /* asfalto mojado, no espejo: si no, el charco brilla como un bulto */ SEED=97;
   const charco=(x,z,a,b,y)=>{ const g=new THREE.CircleGeometry(1,18), v=g.attributes.position, f=[0.7+rnd()*0.5,0.7+rnd()*0.5,rnd()*6]; for(let i=1;i<v.count;i++){ const t=Math.atan2(v.getY(i),v.getX(i)), r=(f[0]+Math.sin(t*3+f[2])*0.18+Math.sin(t*5+f[2]*2)*0.1*f[1]); v.setXY(i,Math.cos(t)*r,Math.sin(t)*r); } /* contorno irregular: no una elipse */ const m=new THREE.Mesh(g,pm); m.rotation.x=-Math.PI/2; m.rotation.z=rnd()*3; m.scale.set(a,b,1); m.position.set(x,y,z); grp.add(m); };
-  for(let i=0;i<16;i++) charco(8+rnd()*89,31+rnd()*6,0.6+rnd()*1.6,0.4+rnd()*0.9,0.028);
+  /* los de la avenida los hace el propio asfalto (mojado.js) */
   [[31,44,0.8,1.6],[36,56,1.4,0.9],[44,70,1.8,1.0],[58,60,1.2,0.8],[64,72,1.0,1.4]].forEach(([x,z,a,b])=>charco(x,z,a,b,0.035)); }
 // derrame de color de los neones sobre la calle mojada (dos luces, no una por cartel)
 [[8,29.5,0xff5ab4],[90,29.5,0x7dff9a]].forEach(([x,z,c])=>{ const l=new THREE.PointLight(c,1.1,12,1.8); l.position.set(x,4,z); grp.add(l); });
@@ -153,6 +153,9 @@ const LAMPS=[], CONOS=[]; [[18,27.6],[52,40.4],[74,27.6],[92,40.4]].forEach(([x,
 { const PU=SENDA_PUESTOS(THREE); [[58,40.2,0xc86a2a,'fruta'],[63,40.2,0x2a6a8a,'piezas'],[84,27.8,0xc89a2a,'especias'],[88.5,27.8,0x8a2a3a,'telas']].forEach(([x,z,c,tipo])=>{ const n=z>34?1:-1; obst.push([x-1.8,z-0.5,x+1.8,z+0.5]);
   PU.puesto({x,z,ry:n>0?Math.PI:0,ancho:3.5,fondo:0.85,color:c,tipo,alto:2.42,vuelo:2.1,toldoZ:0.35}); [-1.7,1.7].forEach(dx=>{ add(C(0.03,0.03,2.55,6),M.metal,x+dx,1.27,z+n*0.62); add(C(0.03,0.03,2.2,6),M.metal,x+dx,1.1,z-n*1.3); }); /* mostrador, género y toldo: puestos.js */
   const b=add(new THREE.SphereGeometry(0.06,8,6),bm(0xffd9a0),x,2.0,z-n*0.4); b.material.toneMapped=false; }); PU.montar(grp); }
+// locales abiertos a la calle (D36, referencias de Oasis): dos cocinas y el taller que anunciaba el neón. Los arma puestos.js; aquí solo se colocan
+const LOC=[]; { const PU=SENDA_PUESTOS(THREE); [['cocina',38.65,4.4],['taller',67.0,4.0],['cocina',72.3,2.8]].forEach(([tipo,x,ancho],i)=>{ const l=PU.local({tipo,x,z:27.9,y:0.15,ancho,fondo:1.8,alto:2.95}); l.tipo=tipo; l.id='lo'+i; LOC.push(l); obst.push(l.obst);
+  const k=new THREE.PointLight(0xffb870,1.5,8.5,1.7); k.position.set(x-0.1,2.15,28.75); grp.add(k); }); PU.montar(grp); window.__LOC=LOC; }
 /* Noodles 88: el puesto que gusta a todo el barrio (barrio.js). Va antes de CALLE para que la gente lo rodee */
 const visto=(d,x,z)=>{ const c=cam.position; return !UNDER&&Math.abs(c.x-x)<d&&Math.abs(c.z-z)<d&&c.y<30; }, FID=SENDA_BARRIO.fideos({grp,x:8,z:28.0,y:0.15,vista:visto}); FID.obst.forEach(o=>obst.push(o));
 const HOVER=[0,1,2].map(i=>{ const g=new THREE.Group(); dyn.add(g); const q=(ge,m,x,y,z)=>{ const k=new THREE.Mesh(ge,m); k.position.set(x,y,z); g.add(k); return k; };
@@ -213,7 +216,7 @@ const RUNES=[[16.4,29.4],[38,38.6],[46,29.4],[53,38.6],[78,29.4]].map( /* lejos 
   const lid=new THREE.Mesh(B(1.85,0.08,1.15),cm(0x1a3a2a)); lid.position.y=1.24; g.add(lid); const gl=new THREE.Mesh(new THREE.RingGeometry(0.1,0.2,6),new THREE.MeshBasicMaterial({color:0xffb648,transparent:true,opacity:0})); gl.position.set(0,1.3,0); gl.rotation.x=-Math.PI/2; g.add(gl);
   obst.push([x-0.95,z-0.6,x+0.95,z+0.6]); return {x,z,g,lid,gl,set:false,boom:false,lv:null}; });
 // cajas de embalaje abandonadas y bolsas
-{ const PU=SENDA_PUESTOS(THREE); SEED=37; for(let i=0;i<14;i++){ const x=4+rnd()*92, z=rnd()<0.5?27.8+rnd()*1:39.2+rnd()*1.2; if(RUNES.some(r=>Math.abs(r.x-x)<2.5)||Math.abs(x-27)<2||Math.abs(x-31)<3.5||Math.abs(x-49.7)<1.5) continue; const a=rnd()*2; if(z>35&&x>21&&x<25.6) continue; /* la puerta de la comisaría, libre */ PU.bulto(x,0.15,z,0.7,0.48,0.55,a,i%3===0); if(i%2) PU.bulto(x+0.04,0.63,z-0.03,0.46,0.34,0.4,a+0.5); } PU.montar(grp); } /* bultos de los comercios en la acera */
+{ const PU=SENDA_PUESTOS(THREE); SEED=37; for(let i=0;i<14;i++){ const x=4+rnd()*92, z=rnd()<0.5?27.8+rnd()*1:39.2+rnd()*1.2; if(RUNES.some(r=>Math.abs(r.x-x)<2.5)||Math.abs(x-27)<2||Math.abs(x-31)<3.5||Math.abs(x-49.7)<1.5) continue; const a=rnd()*2; if(z<34&&LOC.some(l=>x>l.obst[0]-0.5&&x<l.obst[2]+0.5)) continue; if(z>35&&x>21&&x<25.6) continue; /* la puerta de la comisaría, libre */ PU.bulto(x,0.15,z,0.7,0.48,0.55,a,i%3===0); if(i%2) PU.bulto(x+0.04,0.63,z-0.03,0.46,0.34,0.4,a+0.5); } PU.montar(grp); } /* bultos de los comercios en la acera */
 // ===== el callejón amplio y el patio de contenedores apilados (cap. 9) =====
 let CONT; /* contenedor: la usa también el control corporativo */ const YARD={x0:28,z0:48,x1:72,z1:78};
 { box(28,41,34,48,0,0.03,cm(0x2a2830)); box(26,41,28,78,0,10,M.wall,true); /* acera norte x 34–72: edificio con soportales (columnas, techo a 4,6 m, tiendas al fondo) y torre encima; la pasarela de x=45 llega a su puerta */
@@ -455,8 +458,9 @@ BARV.persona({body:0x5a4a3a,skin:0xc8a080,hair:0x2a2a2a,coat:0x3a3430},{en:'b1',
 // con las explosiones salen corriendo hacia el portal que les aleja (vida.js)
 const CALLE=(()=>{ const P=[], O=obst.filter(([a,b,c,d])=>d>26&&b<48.5&&c>-1&&a<101); /* hasta el fondo de los soportales: el colmado y su puerta */
   [[58,40.2,1],[63,40.2,1],[84,27.8,-1],[88.5,27.8,-1]].forEach(([x,z,n],i)=>{ P.push({id:'v'+i,rol:'puestero',x,z:z+n*0.8,ry:n>0?0:Math.PI,efecto:{social:0.3},dur:[120,240]}); [-0.8,0.8].forEach((dx,k)=>P.push({id:'c'+i+k,tipo:'puesto',x:x+dx,z:z-n*1.25,ry:n>0?Math.PI:0,efecto:{social:0.7,inq:0.6},dur:[8,20],vecino:['v'+i]})); });
+  LOC.forEach(l=>{ l.trabaja.forEach(([x,z,ry],k)=>P.push({id:l.id+'t'+k,rol:'puestero',x,z,ry,efecto:{social:0.3},dur:[120,240]})); l.compra.forEach(([x,z,ry],k)=>P.push({id:l.id+'c'+k,tipo:'puesto',x,z,ry,efecto:{social:0.7,inq:0.7,sed:0.3},dur:[14,36],vecino:[l.id+'t0']})); });
   P.push(...FID.pois,...[[22.4,1],[24.6,1],[20.6,0]].map(([z,k],i)=>({id:'gr'+i,rol:'grafitero',x:k?62.72:63.3,z,ry:Math.PI/2,pinta:!!k,dur:k?[50,90]:[12,24]})));
-  [14.6,12.4,40,44,68,76,92].forEach((x,i)=>P.push({id:'es'+i,tipo:'escaparate',x,z:28.65,ry:0,efecto:{inq:0.8,social:0.1},dur:[5,14]}));
+  [14.6,12.4,40,44,68,76,92].filter(x=>!LOC.some(l=>x>l.obst[0]-0.3&&x<l.obst[2]+0.3)).forEach((x,i)=>P.push({id:'es'+i,tipo:'escaparate',x,z:28.65,ry:0,efecto:{inq:0.8,social:0.1},dur:[5,14]}));
   [10,20,50,70,80,94].forEach((x,i)=>P.push({id:'en'+i,tipo:'escaparate',x,z:39.4,ry:Math.PI,efecto:{inq:0.8,social:0.1},dur:[5,14]}));
   [[11.3,27.7],[42,27.7],[70,27.7],[14,40.4],[86,40.4],[31,42.5]].forEach(([x,z],i)=>P.push({id:'s'+i,tipo:'salir',x,z,ry:0,efecto:{inq:0.5,sed:0.3}}));
   const N=[]; for(let x=3;x<=97;x+=6) [29.4,34,38.7].forEach(z=>N.push([x,z]));
@@ -467,6 +471,7 @@ const CALLE=(()=>{ const P=[], O=obst.filter(([a,b,c,d])=>d>26&&b<48.5&&c>-1&&a<
       {id:'ecol',tipo:'escaparate',x:K.a+0.9,z:43.45,ry:Math.PI,efecto:{inq:0.9,social:0.1},dur:[5,12]}); } }
   return VIDA.mundo({lugar:'mercado',par:dyn,obst:O,pois:P,nodos:N,maxArista:9,lejos:55,jugador:()=>({x:px,z:pz}),vista:()=>window.__peliCam?cam.position:{x:px,z:pz},sueloEn:ACERA}); })(); window.__CALLE=CALLE;
 [[0x5a4a3a,0xc8a080,0x2a2a2a],[0x3a5a5a,0x8a6040,0x1a1a1a],[0x6a3a5a,0xe0c0a8,0x6a3a20],[0x4a4a2a,0xd8b494,0xa0a0a0]].forEach(([b,k,h],i)=>CALLE.persona({body:b,skin:k,hair:h,coat:i%2?0x2a2a30:null},{rol:'puestero',fija:true,en:'v'+i,turno:{casa:i<2?'s4':'s2',trabajo:[300,480],libre:[120,200]},...CIV(4+i,{oficio:'puestero'})}));
+LOC.forEach((l,i)=>l.trabaja.slice(0,i<2?2:1).forEach((t,k)=>CALLE.persona({body:0x5a4a3a,skin:0xc8a080,hair:0x1a1a1a},{rol:'puestero',fija:true,solo:true,en:l.id+'t'+k,...CIV(30+i*2+k,{oficio:l.tipo==='taller'?'tecnico':'puestero'}),gestos:['Interact','Interact','Interact',null],id:'oasis.'+l.id+'#'+k}))); /* cocinan y reparan: no se les ve parados */
 // tenderos del colmado: dos turnos que se relevan; cuando no queda ninguno dentro, el cartel de la puerta dice CERRADO
 CALLE.persona({body:0x6a2a22,skin:0xc89a70,hair:0x1a1a1a},{rol:'puestero',fija:true,solo:true,en:'v4',...CIV(9,{oficio:'puestero'}),id:'oasis.fideos#0'}); /* el del 88 */
 [[0x2a3a5a,0xb88a60,0x3a1a4a],[0x5a2a4a,0xe0c0a8,0x1a1a1a]].forEach(([b,k,h],i)=>CALLE.persona({body:b,skin:k,hair:h},{rol:'grafitero',fija:true,en:'gr'+i,...CIV(21+i,{oficio:'civil',edad:'joven',sin:['mochila','bandolera']}),oficio:'grafitero',id:'oasis.mural#'+i}));
@@ -498,13 +503,18 @@ const AGENTS=[0,1,2,3].map(i=>{ const g=person(0,0,0,{body:0x1a2a4a,skin:0xc8a89
 // lluvia
 const rainN=2200, rainG=new THREE.BufferGeometry(), rp=new Float32Array(rainN*6); for(let i=0;i<rainN;i++){ const x=Math.random()*50-25, y=Math.random()*22, z=Math.random()*50-25; rp.set([x,y,z,x+0.04,y-0.55,z],i*6); }
 rainG.setAttribute('position',new THREE.BufferAttribute(rp,3)); const rainM=new THREE.LineSegments(rainG,new THREE.LineBasicMaterial({color:0xa8b0d8,transparent:true,opacity:0.35})); scene.add(rainM);
-// asfalto mojado: el reflejo de cada luz es una franja alargada que va del pie de la luz hacia quien mira (no un brillo uniforme)
-const REFL=[]; { const cv=document.createElement('canvas'); cv.width=32; cv.height=128; const g=cv.getContext('2d'); for(let y=0;y<128;y++){ const v=y/127, a=Math.pow(Math.sin(Math.PI*Math.min(1,(1-v)*1.25)),1.6)*0.9;
-    for(let x=0;x<32;x++){ const u=Math.abs(x-15.5)/16, k=a*Math.pow(Math.max(0,1-u*u*1.1),2.2)*(0.7+0.3*Math.random()); g.fillStyle=`rgba(255,255,255,${k.toFixed(3)})`; g.fillRect(x,y,1,1); } }
-  const tr=new THREE.CanvasTexture(cv); const fr=(x,z,c,w,len,k)=>{ const geo=new THREE.PlaneGeometry(w,len); geo.rotateX(-Math.PI/2); geo.translate(0,0,len/2);
-    const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:tr,color:new THREE.Color(c).multiplyScalar(k),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false})); const gr=new THREE.Group(); gr.position.set(x,0.031,z); gr.add(m); grp.add(gr); REFL.push({g:gr,x,z}); };
-  [[18,27.6],[52,40.4],[74,27.6],[92,40.4]].forEach(([x,z])=>fr(x,z+(z<34?0.5:-0.5),0xffe8c8,1.1,7,0.55));
-  [[8,27.2,0xff5ab4],[42,27.2,0x7dff9a],[70,27.2,0xffd25a],[90,27.2,0x7dff9a],[14,40.8,0xff5ab4],[86,40.8,0x5fe0ff],[33.6,27.6,0xffb648],[64.6,27.6,0x5fe0ff],[26.5,41.2,0xff7ad0]].forEach(([x,z,c])=>fr(x,z,c,1.6,9,0.4)); }
+// asfalto mojado (mojado.js): charcos en el propio suelo y el reflejo roto de farolas, neones y locales, todo en una llamada. Al cesar la lluvia se seca
+const COLN=new THREE.Color(), CALIDO=new THREE.Color(0xb07a4a), MOJA={y:0.02,charcos:0.42,escala:0.13,cuanto:()=>rainM.visible||UNDER||inBar()?1:0.35}, REFL=[]; let MOJ=null; SENDA_MOJADO.suelo(M.wet,MOJA);
+[[18,28.1],[52,39.9],[74,28.1],[92,39.9]].forEach(([x,z])=>REFL.push([x,z,5.9,0xffdcb0,1.3,1.1]));
+[[8,27.2,9.6,0xff5ab4],[42,27.2,9,0x7dff9a],[70,27.2,13,0xffd25a],[90,27.2,10,0x7dff9a],[14,40.8,9,0xff5ab4],[86,40.8,9,0x5fe0ff],[33.6,27.6,6.5,0xffb648],[64.6,27.6,7,0x5fe0ff],[26.5,41.2,8,0xff7ad0]].forEach(([x,z,h,c])=>REFL.push([x,z,h,c,2.2,0.8]));
+LOC.forEach(l=>{ l.lamparas.forEach(([x,y,z])=>REFL.push([x,z,y,0xffb060,0.7,0.9])); l.tubos.slice(1).forEach(([x,y,z])=>REFL.push([x,z,y,0xdcecff,1.5,0.5])); }); MOJ=SENDA_MOJADO.luces(grp,REFL,MOJA);
+// bancos bajos de niebla entre las torres: dan profundidad a la avenida sin tapar lo cercano
+SENDA_NIEBLA.poner(grp,[[6,30],[21,36.5],[33,31],[50,36],[60,31.5],[78,35.5],[88,31],[97,35]].map(([x,z],i)=>[x,0.02,z,11+i%3*2,1.5+i%2*0.7,0.3]),{color:()=>COLN.copy(scene.fog.color).lerp(CALIDO,0.1).multiplyScalar(1.7),opacidad:()=>UNDER||inBar()?0:rainM.visible?1:0.6,cerca:5});
+// droides de la calle: reparto, limpieza y el que está abierto en el banco del taller. Modelos del manual (CAP07), los mismos de los pecios
+const DRO=[]; if(window.SENDA_ROBOTS&&SENDA_ROBOTS.ronda){ const libre=(x,z)=>Math.hypot(px-x,pz-z)>0.95&&!CALLE.gente.some(p=>p.g.visible&&Math.hypot(p.g.position.x-x,p.g.position.z-z)<0.6);
+  [[{modelo:'droideum_db1',semilla:21,pct:1},[[37,30.6,9],[30,31.2],[19,31.4],[12.5,30.7,8],[19,31.8],[30,31.6]],0.62],[{modelo:'soporte_tecnico',semilla:34,pct:1},[[66.6,30.3,14],[75,31],[83,30.9,7],[80,36.8],[60,37.2,8],[61,32.5]],0.8],[{modelo:'bot_basico',semilla:55,pct:1},[[46,37.1,5],[56,37.1,4],[66,36.9,6],[56,36.7]],0.5]]
+    .forEach(([p,r,v])=>DRO.push(SENDA_ROBOTS.ronda(dyn,p,{ruta:r,vel:v,suelo:ACERA,libre})));
+  LOC.filter(l=>l.banco).forEach(l=>{ const b=SENDA_ROBOTS.malla({modelo:'bot_basico',semilla:8,pct:0.5},'sentado'); b.position.set(l.banco.x,l.banco.y,l.banco.z); b.rotation.y=l.banco.ry+Math.PI*0.9; grp.add(b); }); } window.__DRO=DRO;
 // la lluvia también cae al suelo: anillos que se abren y se apagan alrededor de quien mira (en la calle y las aceras, no bajo techo)
 const SPN=110, SPL=new THREE.InstancedMesh(new THREE.RingGeometry(0.03,0.038,14).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}),SPN), SPD=[];
 { const c=new THREE.Color(0,0,0); for(let i=0;i<SPN;i++){ SPD.push({x:0,z:0,t:Math.random()}); SPL.setColorAt(i,c); } SPL.frustumCulled=false; scene.add(SPL); }
@@ -585,7 +595,7 @@ bamb.addEventListener('click',()=>{ audioInit(); const on=bamb.getAttribute('ari
 vol.addEventListener('input',()=>{ audioInit(); if(master) master.gain.value=+vol.value; try{ localStorage.setItem('teseoVol',vol.value); }catch(e){} });
 const inBar=()=>px>BAR.x0&&px<BAR.x1&&pz>BAR.z0&&pz<BAR.z1;
 const SIGUE={noche:['dia','De día'],dia:['anochecer','Al anochecer'],anochecer:['noche','De noche']}; let LIBRE=false; /* LIBRE: la hora la eligió el reloj de la partida o el botón, no un capítulo */
-function setHora(h){ HORA=h; const H=HORAS[h], fa=H.far!=null?H.far:1; LAMPS.forEach(l=>l.intensity=1.4*fa); CONOS.forEach(m=>m.opacity=0.07*fa); REFL.forEach(r=>r.g.children[0].material.opacity=0.35+0.65*fa); skyM.map=ctex(16,256,(g,w,hh)=>{ const gr=g.createLinearGradient(0,0,0,hh); gr.addColorStop(0,H.cielo[2]); gr.addColorStop(0.55,H.cielo[1]); gr.addColorStop(0.82,H.cielo[0]); gr.addColorStop(1,H.cielo[0]); g.fillStyle=gr; g.fillRect(0,0,w,hh); }); skyM.needsUpdate=true;
+function setHora(h){ HORA=h; const H=HORAS[h], fa=H.far!=null?H.far:1; LAMPS.forEach(l=>l.intensity=1.4*fa); CONOS.forEach(m=>m.opacity=0.07*fa); skyM.map=ctex(16,256,(g,w,hh)=>{ const gr=g.createLinearGradient(0,0,0,hh); gr.addColorStop(0,H.cielo[2]); gr.addColorStop(0.55,H.cielo[1]); gr.addColorStop(0.82,H.cielo[0]); gr.addColorStop(1,H.cielo[0]); g.fillStyle=gr; g.fillRect(0,0,w,hh); }); skyM.needsUpdate=true;
   skyDome.visible=!UNDER; scene.fog.color.set(H.fog); scene.fog.density=H.dens; scene.background.set(H.fog); hemi.color.set(H.hemi[0]); hemi.intensity=H.hemi[1]; sky.color.set(H.sol[0]); sky.intensity=H.sol[1];
   if(window.SENDA_FACHADAS) SENDA_FACHADAS.hora(H.win); const b=document.getElementById('bhora'); if(b){ b.textContent=SIGUE[h][1]; b.setAttribute('aria-label','Cambiar la hora: '+SIGUE[h][1].toLowerCase()); } }
 { const seg=document.createElement('div'); seg.className='seg'; const b=document.createElement('button'); b.type='button'; b.id='bhora'; seg.appendChild(b); document.getElementById('tog').appendChild(seg); b.addEventListener('click',()=>{ LIBRE=true; setHora(SIGUE[HORA][0]); }); }
@@ -657,7 +667,7 @@ function ui(){ const z=zoneAt(px,pz), name=z?z[0]:'Oasis'; if(name!==lastZ){ las
     else if(ST===7){ txt='🧭 Subir al camión: viajes'; act=()=>go('viajes.html'); }
   }
   if(!act&&!UNDER&&!ROOFED){ const P=PASAS.find(q=>PLAT?PLAT===q.plat&&pz<q.plat.z0+1.2:Math.abs(px-q.x)<1.3&&pz<28.9); if(P){ txt=PLAT?'🛗 Bajar en el ascensor':'🛗 Subir a la pasarela'; act=()=>{ if(PLAT){ PLAT=null; pz=28.2; } else { PLAT=P.plat; px=P.x; pz=P.plat.z0+0.7; } window.SFX&&SFX('beep'); }; } }
-  if(!act&&!UNDER&&!ROOFED&&!PLAT&&window.SENDA_TIENDA){ const t=TIENDAS.find(t=>Math.hypot(px-t.x,pz-t.z)<t.r); if(t){ txt='🛒 '+t.txt; act=()=>SENDA_TIENDA.abrir(t.id); } } /* los locales: se puede entrar a comprar */
+  if(!act&&!UNDER&&!ROOFED&&!PLAT&&window.SENDA_TIENDA){ const t=TIENDAS.find(t=>Math.hypot(px-t.x,pz-t.z)<t.r); if(t){ txt='🛒 '+t.txt; act=()=>SENDA_TIENDA.abrir(t.id,t.como); } } /* los locales: se puede entrar a comprar */
   if(!act&&!UNDER&&!ROOFED&&!PLAT&&px>66.6&&px<73.4&&pz>38.2&&pz<41.2){ txt='🚌 Coger el aerobús'; act=()=>parada(); } /* la parada: menú de destinos de Oasis */
   ladAct=act; lad.style.display=act?'block':'none'; if(act) lad.textContent=txt; }
 /* paradas del aerobús: los destinos de Oasis del registro único (registro.js); los episodios con #tramo no son paradas */
@@ -678,7 +688,9 @@ addEventListener('load',()=>{ if(!window.SENDA_TIENDA) return; const curar=()=>{
   const pieza=()=>{ if(EP!==2||!UNDER||ST!==1) return false; const p=PARTS.find(p=>!p.taken); if(!p) return false; p.taken=true; p.m.visible=false; LUISU.visible=true; if(PARTS.every(q=>q.taken)) ST=2; setObj();
     say('Luis revisa tu lote, gruñe y lo da por bueno: «No es lo que pedía, pero servirá. Una pieza menos que buscar entre… esto.»'); return 'Tus componentes sustituyen '+p.n+' (un lote por pieza).'; };
   SENDA_TIENDA.alUsar('componentes_basicos',pieza); SENDA_TIENDA.alUsar('componentes_funcionales',pieza); }); /* tienda.js se carga después */
-const TIENDAS=[{id:'noodles',x:8,z:28.4,r:2.2,txt:'Comer en Noodles'},{id:'farmacia',x:42,z:28.4,r:2.2,txt:'Entrar en la farmacia'},{id:'24h',x:20.6,z:45.1,r:1.8,txt:'Comprar en el mostrador del 24 H'},{id:'repuestos',x:92.6,z:45.1,r:1.8,txt:'Comprar en el mostrador de Repuestos'},{id:'bar',x:23,z:17.9,r:1.3,txt:'Pedir algo en la barra'}];
+const TIENDAS=[{id:'noodles',x:8,z:28.4,r:2.2,txt:'Comer en Noodles'},{id:'farmacia',x:42,z:28.4,r:2.2,txt:'Entrar en la farmacia'},{id:'24h',x:20.6,z:45.1,r:1.8,txt:'Comprar en el mostrador del 24 H'},{id:'repuestos',x:92.6,z:45.1,r:1.8,txt:'Comprar en el mostrador de Repuestos'},{id:'bar',x:23,z:17.9,r:1.3,txt:'Pedir algo en la barra'},
+  /* los locales abiertos venden lo de siempre, a los precios de tiendas.json: no hay catálogo aparte */
+  ...LOC.map((l,i)=>({id:l.tipo==='taller'?'repuestos':'noodles',x:(l.obst[0]+l.obst[2])/2-(i?0:0.5),z:29.35,r:1.35,txt:l.tipo==='taller'?'Comprar piezas en el taller':'Pedir en la cocina',como:l.tipo==='taller'?{nombre:'Taller de la avenida',lema:'Piezas de segunda mano y algún droide abierto en el banco.'}:{nombre:'Cocina de la calle',lema:'Lo que haya en la olla. Se come de pie.'}}))];
 // ===== bucle =====
 function resize(){ const w=innerWidth, h=innerHeight; ren.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); } addEventListener('resize',resize); resize();
 let last=performance.now(), t0=0, stepT=0, mapT=0, flT=0;
@@ -694,7 +706,7 @@ function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt; i
   if(f||s){ const fx=-Math.sin(yaw), fz=-Math.cos(yaw), rx=Math.cos(yaw), rz=-Math.sin(yaw); tryMove((fx*f+rx*s)*sp,(fz*f+rz*s)*sp); stepT+=sp; if(stepT>0.8){ stepT=0; window.SFX&&SFX('step'); } }
   if(!window.__peliCam) { const s=!UNDER&&!ROOFED&&!PLAT?ACERA(px,pz):0; pasoY+=(s-pasoY)*Math.min(1,dt*12); } /* sube y baja el bordillo como los peatones */ if(!window.__peliCam) cam.position.set(px,(ROOFED?ROOF.y:PLAT?PLAT.y:0)+pasoY+1.62+(window.SENDA_SALTO?SENDA_SALTO.paso(dt,true):0)+(tired?Math.sin(t0*1.3)*0.03:0),pz); { if(!window.__peliCam) cam.rotation.set(pitch,yaw,0); if(window.SENDA_SENTARSE) SENDA_SENTARSE.camara(cam,[px,ROOFED?ROOF.y:PLAT?PLAT.y:0,pz],yaw,pitch,!UNDER); }
   // lluvia (no dentro del bar ni bajo tierra)
-  const CP=cam.position, dentro=window.__peliCam&&(CP.x>BAR.x0&&CP.x<BAR.x1&&CP.z>BAR.z0&&CP.z<BAR.z1&&CP.y<3.6||enLocal(CP.x,CP.z)), wet=!UNDER&&!dentro&&!inBar()&&!(!PLAT&&enLocal(px,pz))&&!(!PLAT&&px>34&&px<72&&pz>41&&pz<44); /* bajo los soportales no llueve */ rainM.visible=wet; REFL.forEach(r=>{ r.g.rotation.y=Math.atan2(px-r.x,pz-r.z); }); salpicar(dt,wet&&!ROOFED&&!PLAT); if(wet){ rainM.position.set(px,ROOFED?ROOF.y:PLAT?PLAT.y:0,pz); const a=rainG.attributes.position.array; for(let i=0;i<rainN;i++){ let y=a[i*6+1]-dt*18; if(y<0) y+=22; a[i*6+1]=y; a[i*6+4]=y-0.55; } rainG.attributes.position.needsUpdate=true; }
+  const CP=cam.position, dentro=window.__peliCam&&(CP.x>BAR.x0&&CP.x<BAR.x1&&CP.z>BAR.z0&&CP.z<BAR.z1&&CP.y<3.6||enLocal(CP.x,CP.z)), wet=!UNDER&&!dentro&&!inBar()&&!(!PLAT&&enLocal(px,pz))&&!(!PLAT&&px>34&&px<72&&pz>41&&pz<44); /* bajo los soportales no llueve */ rainM.visible=wet; if(!UNDER) DRO.forEach(d=>d.tic(dt)); salpicar(dt,wet&&!ROOFED&&!PLAT); if(wet){ rainM.position.set(px,ROOFED?ROOF.y:PLAT?PLAT.y:0,pz); const a=rainG.attributes.position.array; for(let i=0;i<rainN;i++){ let y=a[i*6+1]-dt*18; if(y<0) y+=22; a[i*6+1]=y; a[i*6+4]=y-0.55; } rainG.attributes.position.needsUpdate=true; }
   // neones que parpadean, nevera, foco del patio
   if(TALLERC) TALLERC.visible=cam.position.x>200; /* está a 300 m: desde la avenida no se ve, pero se dibujaba */
   if((flT+=dt)>0.08){ flT=0; NEON.forEach((n,i)=>{ n.visible=Math.random()>(i===3?0.25:0.03); }); FLICKR.forEach(m=>m.visible=Math.sin(t0*5)>0); YLIGHTS[0].intensity=Math.random()<0.15?0.2:1.3; if(window.__FUEGO){ __FUEGO.intensity=1.1+Math.random()*0.6; (window.__LLAMAS||[]).forEach(c=>{ c.scale.set(0.7+Math.random()*0.5,0.6+Math.random()*0.9,0.7+Math.random()*0.5); c.position.y=0.95+c.scale.y*0.12; }); } }
@@ -721,7 +733,7 @@ function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; t0+=dt; i
 // figura GLB opcional de Kais (si no está o no carga, se queda la sencilla)
 // objetos del catálogo QS (oasis.glb): cajas apiladas que tapan los huecos entre fachadas y bidones junto a los puestos y el control
 addEventListener('load',()=>{ if(!window.SENDA_PROPS) return; const put=(n,x,y,z,ry)=>SENDA_PROPS.poner('oasis',n,x,y+ACERA(x,z),z,ry,{par:grp,solido:y<0.1?obst:null}); /* y: sobre lo que pisa (calzada o acera) */
-  [['caja_lona_larga',19,0,27.55,0],['caja',18.95,0.95,27.6,0.1],['caja_larga',37.6,0,27.55,0],['caja_lona',37.9,0.9,27.6,-0.1],['caja_lona_larga',81,0,27.55,0],['bidon_cerrado',80.6,0.95,27.6,0],
+  [['caja_lona_larga',19,0,27.55,0],['caja',18.95,0.95,27.6,0.1],['caja_larga',47.1,0,27.55,0],['caja_lona',47.4,0.9,27.6,-0.1],['caja_lona_larga',81,0,27.55,0],['bidon_cerrado',80.6,0.95,27.6,0],
    ['bidon',60.6,0,40.7,0.4],['bidon_abierto',86.4,0,27.45,0],['bidon',91,0,27.5,-0.3],['caja',2.6,0,29.0,0.2],['bidon',2.5,0,30.4,0],['caja_lona',97.3,0,39.2,-0.2],['bidon_cerrado',97.4,0,38.4,0],['caja_municion',97.3,0.94,39.2,0.5]].forEach(a=>put(...a)); });
 addEventListener('load',()=>{ if(!window.SENDA_MODELO) return; SENDA_MODELO.poner('modelos/kais.glb',[KAIS],{altura:1.38,paneles:true,ojos:false,anim:'idle'}); SENDA_MODELO.poner('modelos/kais.glb',[KAISF],{altura:1.38,paneles:true,ojos:true,anim:'idle'});
   /* los personajes con nombre y los agentes llevan su modelo, el mismo de las escenas; la figura de piezas queda solo si el archivo falla */
@@ -746,7 +758,7 @@ SENDA_BARRIO.tejados({grp,L:TOWERS.filter(t=>t[4]<89).map(t=>t.slice(0,5)).conca
 SENDA_BARRIO.aparcamiento({grp,x0:34.6,x1:49.6,z0:70.6,z1:75.2,paso:3}); obst.push([34.1,70.5,34.4,70.8]);
 addEventListener('load',()=>{ if(!window.SENDA_PROPS) return; [['deportivo',39.1,73.1,0.03],['taxi',45.1,72.9,Math.PI-0.02]].forEach(([n,x,z,ry])=>SENDA_PROPS.poner('vehiculos',n,x,0,z,ry,{par:grp})); });
 obst.push([38.1,70.9,40.1,75.2],[44.1,70.8,46.1,75.1]);
-window.SENDA={reparto:{MIGUEL,ILLU,ISTHAR,LUIS,NAD2,KAISF,VAN,GUARD,MIGV,AGENTS},estetica:()=>({
+window.SENDA={particulas:()=>({vapor:[...LOC.flatMap(l=>l.vapor.slice(0,2)),[19,0.1,30.3],[63,0.1,37.7],[81,0.1,30.3]],chispas:LOC.flatMap(l=>l.chispas)}),reparto:{MIGUEL,ILLU,ISTHAR,LUIS,NAD2,KAISF,VAN,GUARD,MIGV,AGENTS},estetica:()=>({
   // Oasis (DLC Oasis §12–13): neón difuminado por niebla y lluvia fina; niveles bajos con niebla, humedad y generadores
   cielo:{malla:skyDome,luz:()=>sky,hemi:()=>hemi,estado:()=>{ const H=HORAS[HORA], d=sky.position.clone().normalize(); return {clave:HORA,momento:HORA,lluvia:rainM.visible,arriba:H.cielo[2],medio:H.cielo[1],horizonte:H.cielo[0],niebla:H.fog,nubes:H.nubes,luzNubes:H.luzN,estrellas:H.est,luna:H.luna?[d.x,d.y,d.z]:null}; }},
   luzSombras:{luz:()=>sky,radio:34}, /* la luna (o el sol bajo del anochecer) proyecta sombras de verdad */
@@ -1093,6 +1105,9 @@ SENDA_FACHADAS.interiores(HUECOS,dyn,HORAS[HORA].win);
       const haz=new THREE.Mesh(new THREE.CylinderGeometry(1.3,0.25,2.6,24,1,true),new THREE.MeshBasicMaterial({color:new THREE.Color(col),transparent:true,opacity:0.07,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false})); haz.position.y=-1.45; G.add(haz);
       const base=new THREE.Mesh(new THREE.CylinderGeometry(0.35,0.45,0.2,16),M.dark); base.position.y=-2.8; G.add(base); HOLO.push({G,mt,k:i*1.9}); });
     (function holo(){ requestAnimationFrame(holo); const t=performance.now()/1000; HOLO.forEach(h=>{ h.G.rotation.y=t*0.5+h.k; const f=Math.sin(t*23+h.k*7)>0.96?0.35:1; h.mt.opacity=(0.7+0.15*Math.sin(t*3+h.k))*f; h.G.children[0].position.y=h.G.children[1].position.y=Math.sin(t*1.3+h.k)*0.08; }); })();
+    // quien se asoma a la barandilla y quien charla arriba: al lado contrario del que pasa
+    if(window.SENDA_MODELO&&window.SENDA_POBLACION) PASAS.forEach((P,i)=>{ const sd=i%2?-1:1, pon=(z,x,ry,k,anim)=>{ const g=new THREE.Group(); dyn.add(g); g.position.set(x,P.plat.y,z); g.rotation.y=ry; SENDA_POBLACION.vestir(g,'oasis.pasarelas',k,'calle',{anim}).then(ok=>{ if(!ok) g.visible=false; }); };
+      pon(33+i*1.7,P.x+sd*0.72,-sd*Math.PI/2,10+i,'Idle_Rail_Loop'); if(i!==1){ pon(36.2,P.x+sd*0.75,Math.PI*0.96,20+i,'Idle_Talking_Loop'); pon(37.15,P.x+sd*0.7,-0.1,30+i,'Idle_FoldArms_Loop'); } });
     // peatones en las pasarelas: van y vienen de una torre a otra
     if(window.SENDA_MODELO) PASAS.forEach((P,i)=>{ const g=new THREE.Group(); dyn.add(g); g.position.set(P.x+(i%2?0.45:-0.45),P.plat.y,30); if(!window.SENDA_POBLACION) return;
       SENDA_POBLACION.vestir(g,'oasis.pasarelas',i,'calle',{anim:'walk'}).then(ok=>{ if(!ok){ g.visible=false; return; } let d=1, z=28+i*3;
@@ -1109,7 +1124,7 @@ SENDA_FACHADAS.interiores(HUECOS,dyn,HORAS[HORA].win);
 <script src="props.js"></script><script>if(window.SENDA_PROPS) SENDA_PROPS.compacto=true;</script>
 <script src="reglas/personal.js"></script><script src="tienda.js"></script><script src="portador.js"></script>
 <script src="horizonte.js"></script><script src="estetica.js"></script><script src="sectores.js"></script>
-<script src="perf.js"></script>
+<script src="particulas.js"></script><script src="perf.js"></script>
 <script src="movil.js"></script>
 <script src="multi.js"></script>
 <script src="vineta.js"></script>

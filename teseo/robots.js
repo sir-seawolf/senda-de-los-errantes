@@ -1,5 +1,5 @@
 /* robots.js — bots y droides parados: su modelo y los que hay tirados en un escenario (VEH-04, D36). Interno, no es contrato. Pide THREE y criaturas.js, de donde salen el taller de piezas y los materiales.
-   SENDA_ROBOTS.malla(pieza) → grupo fijo, apoyado en y=0, en la postura en que quedó (una llamada de dibujo) · vivo(pieza) → {g, tic(dt), mira(x,z), libera()} el que ya funciona · abrir(id) · accion() · lista
+   SENDA_ROBOTS.malla(pieza) → grupo fijo, apoyado en y=0, en la postura en que quedó (una llamada de dibujo) · vivo(pieza) → {g, tic(dt), anda(v,dt), mira(x,z), libera()} el que ya funciona · ronda(padre,pieza,{ruta,vel,suelo,libre}) → el mismo, con trabajo en la calle · abrir(id) · accion() · lista
    Aspecto propio, a partir de CAP07: el Bot Básico es una herramienta con patas; el DB-1, «pequeño, no supera 1 m»; el de soporte lleva los brazos de herramientas y la mochila. No se usan los cuerpos de Argos y Achates: son personajes. Otro modelo = otra entrada en FORMA.
    Los abandonados: la página los sitúa en SENDA.pista.robots [{id,x,z,r}]; qué es cada uno lo dice reglas/mundo.js (ROBOTS) con la semilla. Se coge una vez; después es una pieza más de bultos.js. */
 (function(){
@@ -32,9 +32,16 @@
   const comoQuedo=p=>p.pct>=1&&p.sabido==null?'pie':['sentado','caido','bruces'][(p.semilla||1)%3];
   const malla=(p,pose)=>hace(p,true,pose||comoQuedo(p)).G;
   /** Uno que ya funciona: de pie, respira poco y mira alrededor. mira(x,z): atiende a quien se acerca. */
-  function vivo(p){ const r=hace(p,false,'pie'), G=r.G, l=G.userData.malla; l.geometry.computeBoundingBox(); const y0=-l.geometry.boundingBox.min.y; G.children.forEach(c=>{ if(c.isBone) c.position.y+=y0; }); let t=(p.semilla||1)%40, ob=0, a=0, v=null; const w=new K.Vector3();
-    return {g:G,mira(x,z){ v=x==null?null:[x,z]; },tic(dt){ t+=dt; if(v){ w.set(v[0],0,v[1]); G.worldToLocal(w); ob=Math.max(-1.1,Math.min(1.1,Math.atan2(-w.x,-w.z))); } else ob=Math.sin(Math.floor(t/3.4)*2.1)*.75; a+=(ob-a)*Math.min(1,dt*3.5); r.cu.rotation.y=a; r.cu.rotation.x=-.04*Math.sin(t*.9); r.to.rotation.y=a*.22; r.br[0]&&(r.br[0].rotation.x=.06+Math.sin(t*.8)*.05); r.br[2]&&(r.br[2].rotation.x=.03-Math.sin(t*.8)*.05); },libera(){ G.parent&&G.parent.remove(G); G.traverse(o=>o.geometry&&o.geometry.dispose()); }}; }
-  window.SENDA_ROBOTS={malla,vivo,lista:[],FORMA:Object.keys(FORMA),accion:()=>null};
+  function vivo(p){ const r=hace(p,false,'pie'), G=r.G, l=G.userData.malla; l.geometry.computeBoundingBox(); const y0=-l.geometry.boundingBox.min.y; G.children.forEach(c=>{ if(c.isBone) c.position.y+=y0; }); const yc=r.ca.position.y; let fa=0, vm=0, t=(p.semilla||1)%40, ob=0, a=0, v=null; const w=new K.Vector3();
+    return {g:G,mira(x,z){ v=x==null?null:[x,z]; },tic(dt){ t+=dt; if(v){ w.set(v[0],0,v[1]); G.worldToLocal(w); ob=Math.max(-1.1,Math.min(1.1,Math.atan2(-w.x,-w.z))); } else ob=Math.sin(Math.floor(t/3.4)*2.1)*.75; a+=(ob-a)*Math.min(1,dt*3.5); r.cu.rotation.y=a; r.cu.rotation.x=-.04*Math.sin(t*.9); r.to.rotation.y=a*.22; r.br[0]&&(r.br[0].rotation.x=.06+Math.sin(t*.8)*.05); r.br[2]&&(r.br[2].rotation.x=.03-Math.sin(t*.8)*.05); },
+      /** v en m/s: mueve las patas a ese paso (0 = parado) */
+      anda(v,dt){ vm+=(v-vm)*Math.min(1,dt*6); const k=r.y/.47, a=Math.min(1,vm/.35)*.44; fa+=dt*vm*Math.PI*2/(.74*k); [0,1].forEach(i=>{ const f=fa+i*Math.PI, s=Math.sin(f); r.pi[i*2].rotation.x=s*a; r.pi[i*2+1].rotation.x=-Math.max(0,Math.cos(f))*a*1.5; if(r.br[i*2]) r.br[i*2].rotation.x-=s*a*.7; }); r.ca.position.y=yc-(1-Math.cos(a))*.43*k*Math.abs(Math.sin(fa)); r.ca.rotation.z=Math.sin(fa)*a*.09; },
+      libera(){ G.parent&&G.parent.remove(G); G.traverse(o=>o.geometry&&o.geometry.dispose()); }}; }
+  /** Uno con trabajo: recorre una ruta cerrada, se para donde tiene algo que hacer y cede el paso. o: {ruta:[[x,z,espera s]…], vel, suelo:(x,z)=>y, libre:(x,z)=>¿puede pisar ahí?} → lo de vivo(); tic(dt) lo mueve */
+  function ronda(par,p,o){ const b=vivo(p), R=o.ruta, tic=b.tic; let i=0, e=(R[0][2]||0)*((p.semilla%7)/7), gi=0; const g=b.g; g.position.set(R[0][0],o.suelo?o.suelo(R[0][0],R[0][1]):0,R[0][1]); par.add(g);
+    b.tic=dt=>{ tic(dt); let v=0; if(e>0) e-=dt; else { const q=R[(i+1)%R.length], dx=q[0]-g.position.x, dz=q[1]-g.position.z, d=Math.hypot(dx,dz); if(d<.06){ i=(i+1)%R.length; e=q[2]||0; } else { const ob=Math.atan2(-dx,-dz); let df=Math.atan2(Math.sin(ob-g.rotation.y),Math.cos(ob-g.rotation.y)); gi=Math.max(-2.2*dt,Math.min(2.2*dt,df)); g.rotation.y+=gi; if(Math.abs(df)<.5){ const nx=dx/d, nz=dz/d; if(!o.libre||o.libre(g.position.x+nx*.55,g.position.z+nz*.55)){ v=o.vel||.6; const s=Math.min(d,v*dt); g.position.x+=nx*s; g.position.z+=nz*s; } } } }
+      const y=o.suelo?o.suelo(g.position.x,g.position.z):0; g.position.y+=(y-g.position.y)*Math.min(1,dt*9); b.anda(v,dt); }; return b; }
+  window.SENDA_ROBOTS={malla,vivo,ronda,lista:[],FORMA:Object.keys(FORMA),accion:()=>null};
 
   /* ===== los que hay tirados en el escenario ===== */
   const W=window.SENDA_VISITAS, H=window.SENDA_HALLAZGOS, D=window.SENDA_BANCO, P=window.SENDA&&SENDA.pista; if(!W||!W.robot||!H||!D||!P||!P.robots) return;
