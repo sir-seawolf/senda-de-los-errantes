@@ -19,6 +19,7 @@
     /* Precio de componentes sueltos: los de teseo/tiendas.json, provisionales. El manual no los publica. Los raros no se venden */
     PRECIO: { basico: 50, funcional: 250 },
     /* Demanda de piezas de vehículo en un mismo sitio (D35): absorbe 8 al mes; cada una de más se paga un 10 % menos */
+    PARTE: 10,           // % de lo que se vende de un pecio que se lleva quien dio la pista. El manual dice «un porcentaje justo»
     MERCADO: { mes: 8, baja: 0.9, minutosMes: 43200 } };
   var FAMILIAS = ['mecanismo', 'electronica', 'circuito', 'propulsion'];
   /* Oficio de la nave según de dónde viene, y con qué cascos del catálogo (CAP05 §3) puede hacerse. Datos: otro oficio es otra línea */
@@ -73,8 +74,21 @@
     r = azar(M, id); if (r() >= (/^Escasez/.test(o.suministros.nombre) ? PRESENTACION.PECIO_ESCASEZ : PRESENTACION.PECIO[v.nave.oficio])) { M.hallado[id] = { nada: true }; return null; }
     var q, i = 0; do q = VH.pecio(r, { nt: o.nt, semilla: id, procedencia: 'desguace', lugar: v.lugar }); while (v.nave.carga && VH.peso(q) > v.nave.carga * 1000 && ++i < 12); if (i === 12) { M.hallado[id] = { nada: true }; return null; } q.origen = v.origen; q.mundo = id; M.hallado[id] = { id: id, vehiculo: q, precio: VH.precioDesguace(q), vendedor: 'desguace' }; return M.hallado[id]; }
   /** Un vehículo abandonado en un sitio fijo de un lugar. o: {nt, mod, niveles, propulsiones}; mod, el de §10 (−2, pecio antiguo). El mismo mundo da siempre el mismo. */
-  function hallazgo(M, lugar, sitio, o) { var id = 'hallazgo:' + lugar + '/' + sitio; o = o || {}; return fija(M, id, function () { var r = azar(M, id), q, i = 0, sirve = function (v) { var S = v.sistemas; return S.casco.pct > 0 && Object.keys(VH.BASE).filter(function (k) { return S[k].pct > 0.25; }).length >= 2; };   // recuperable: con casco y dos sistemas aprovechables; si no, se repite con la misma semilla
-    do q = VH.pecio(r, { nt: o.nt, mod: o.mod, niveles: o.niveles, propulsiones: o.propulsiones, semilla: id, procedencia: 'desguace', lugar: lugar }); while (!sirve(q) && ++i < 80); q.origen = lugar; q.mundo = id; return { id: id, vehiculo: q }; }); }
+  function hallazgo(M, lugar, sitio, o) { var id = 'hallazgo:' + lugar + '/' + sitio; o = o || {}; return fija(M, id, function () { var r = azar(M, id), mod = Array.isArray(o.mod) ? elige(r, o.mod) : o.mod, q, i = 0, sirve = function (v) { var S = v.sistemas; return S.casco.pct > 0 && Object.keys(VH.BASE).filter(function (k) { return S[k].pct > 0.25; }).length >= 2; };   // recuperable: con casco y dos sistemas aprovechables; si no, se repite con la misma semilla
+    do q = VH.pecio(r, { nt: o.nt, mod: mod, niveles: o.niveles, propulsiones: o.propulsiones, semilla: id, procedencia: 'desguace', lugar: lugar }); while (!sirve(q) && ++i < 80); q.origen = lugar; q.mundo = id; if (mod > 0) q.reciente = true; return { id: id, vehiculo: q }; }); }
+  /* Sitios con un vehículo abandonado. El escenario pone dónde está y cómo ha quedado; aquí, qué puede ser. mod de §10: −2 pecio antiguo, +1 reciente. Otro lugar es otra línea */
+  var PECIOS = [
+    { lugar: 'ruinas', id: 'camino-1', donde: 'junto al camino viejo, en la curva del fondo', sabido: true, mod: -2, niveles: [1, 2], propulsiones: ['terrestre'] },
+    { lugar: 'ruinas', id: 'camino-2', donde: 'al este del camino viejo, entre los árboles, antes de volver a la calle', mod: [-2, 1], niveles: [1, 2], propulsiones: ['terrestre', 'aerodeslizador'], nt: 6 },
+    { lugar: 'ruinas', id: 'camino-3', donde: 'pasado el fondo del camino viejo, fuera de la pista, hacia el este', mod: [-2, 1], niveles: [1], propulsiones: ['terrestre', 'aerodeslizador', 'av'], nt: 6 } ];
+  function pecioDe(lugar, sitio) { return PECIOS.filter(function (p) { return p.lugar === lugar && p.id === sitio; })[0] || null; }
+  /** Pecios que siguen ahí y de los que nadie ha hablado todavía. Los `sabido` los cuenta cualquiera; los demás, quien vive de ello. */
+  function sinPista(M, lugar, comun) { return PECIOS.filter(function (p) { var id = 'hallazgo:' + p.lugar + '/' + p.id; return p.lugar === lugar && !!p.sabido === !!comun && !M.cambios[id] && !(M.pistas || {})[id]; }); }
+  /** Apunta la pista y fija el pecio. parte: % de lo que se venda de él. */
+  function pista(M, p, de, parte, minuto) { var h = hallazgo(M, p.lugar, p.id, p), P = M.pistas || (M.pistas = {}); if (P[h.id] || M.cambios[h.id]) return null; P[h.id] = { de: de, parte: parte || 0, minuto: minuto }; return h; }
+  function pistas(M, lugar) { return Object.keys(M.pistas || {}).filter(function (k) { return k.indexOf('hallazgo:' + lugar + '/') === 0; }); }
+  /** Lo que se debe a quien dio la pista, de 0 a 1, por algo que salió de ese pecio. */
+  function parte(M, procedencia) { var p = (M.pistas || {})[procedencia]; return p ? p.parte / 100 : 0; }
   /** Se coge una vez. Devuelve el vehículo para VEHICULOS.adquirir, o null si ya no está. */
   function tomarHallazgo(M, id, minuto) { var h = M.hallado[id]; if (!h || !h.vehiculo || M.cambios[id]) return null; M.cambios[id] = { en: 'jugador', minuto: minuto }; return h.vehiculo; }
   /** Lo que pide hoy: menos a ciegas que si ya se ha mirado bien (D35). */
@@ -125,5 +139,5 @@
   /** Diagnóstico del autor: de qué tabla salió cada cosa. Nunca en pantalla de juego. */
   function explica(M, v) { return { semilla: M.semilla, version: v.version, origen: M.hallado['lugar:' + v.origen], asunto: v.asunto, motivo: v.asunto && v.asunto.motivo ? TB.aventuras.motivacion[v.asunto.motivo] : null, nave: v.nave }; }
 
-  return { VERSION: VERSION, PRESENTACION: PRESENTACION, OFICIOS: OFICIOS, crear: crear, cargar: cargar, asentamiento: asentamiento, visita: visita, esperar: esperar, pasar: pasar, ponerAlDia: ponerAlDia, azar: azar, vender: vender, oferta: oferta, pecio: pecio, hallazgo: hallazgo, tomarHallazgo: tomarHallazgo, pecioLibre: pecioLibre, comprarPecio: comprarPecio, usadasLibres: usadasLibres, comprarUsada: comprarUsada, donde: donde, comprar: comprar, gastar: gastar, aceptar: aceptar, entregar: entregar, estadoAsunto: estadoAsunto, publico: publico, explica: explica, suceso: suceso, demanda: demanda, anotaVenta: anotaVenta, lleno: lleno, precioPecio: precioPecio };
+  return { VERSION: VERSION, PRESENTACION: PRESENTACION, OFICIOS: OFICIOS, crear: crear, cargar: cargar, asentamiento: asentamiento, visita: visita, esperar: esperar, pasar: pasar, ponerAlDia: ponerAlDia, azar: azar, vender: vender, oferta: oferta, pecio: pecio, hallazgo: hallazgo, tomarHallazgo: tomarHallazgo, pecioLibre: pecioLibre, comprarPecio: comprarPecio, usadasLibres: usadasLibres, comprarUsada: comprarUsada, donde: donde, comprar: comprar, gastar: gastar, aceptar: aceptar, entregar: entregar, estadoAsunto: estadoAsunto, publico: publico, explica: explica, suceso: suceso, demanda: demanda, anotaVenta: anotaVenta, lleno: lleno, precioPecio: precioPecio, PECIOS: PECIOS, pecioDe: pecioDe, sinPista: sinPista, pista: pista, pistas: pistas, parte: parte };
 });

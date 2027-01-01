@@ -10,7 +10,8 @@
   const SITIOS=[{id:'pila_proa',n:'pila de cajas de proa',x:19.4,z:2.0},{id:'pila_popa',n:'pila de cajas del portón',x:19.4,z:5.0},{id:'herramientas',n:'caja de herramientas del banco',x:28.1,z:1.4}], BANCO={x:22.0,z:6.3};
   const NOM={inservible:'chatarra inservible',basico:'componente básico',funcional:'componente funcional',raro:'componente raro'}, QUE={basico:['tornillería y cable','muelles y arandelas','plástico técnico'],funcional:['módulo de disparo','célula de carga','regulador'],raro:['pieza de los Antiguos']}, corto=p=>p.nombre+' ('+NOM[p.clase].replace('componente ','')+')';
   /* quien trabaja es el Hacedor: valores de combate/fichas/hacedor.json (Mecánica 63, Armería 53) y su base de Tecnológicas (48), leída de la misma hoja */
-  const FICHA={nombre:'El Hacedor',mecanica:63,armeria:53,tecnologica:48}, HAB={mecanica:'Mecánica',armeria:'Armería',tecnologica:'Tecnológica',herrero_runico:'Herrero Rúnico'};
+  /* Percepción 64: supuesta en su ficha, por confirmar */
+  const FICHA={nombre:'El Hacedor',mecanica:63,armeria:53,tecnologica:48,percepcion:64}, HAB={mecanica:'Mecánica',armeria:'Armería',tecnologica:'Tecnológica',herrero_runico:'Herrero Rúnico'};
   /* lo que hay en el banco. El bláster lleva la fila «Reparar arma rota» (CAP04d §7); los otros dos, la cuenta general: 1 éxito por cada 10 % de daño y 1 PDE por hora. d: malla, posición en el banco */
   const OBJ=[
     {id:'banco_blaster',n:'bláster',N:'Bláster',tipo:'arma',trabajo:'arma_rota',familia:'arma',familias:['arma'],calidad:'estandar',municion:20,pde:3,total:8,vol:1,ve:'Un bláster con la tapa quitada y el testigo en rojo. Aprietas el gatillo y no pasa nada.',diag:'El percutor no recibe carga: hay un muelle partido y un contacto quemado. Con un componente básico y una hora de banco, vuelve a funcionar.',prueba:'Disparo de prueba a baja potencia contra la placa: la carga sube, el testigo se queda en verde. Funciona.',son:['shot',{v:0.35}]},
