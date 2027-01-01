@@ -24,10 +24,11 @@
   else raiz.SENDA_COMBATE = fabrica(raiz);
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (G) {
   'use strict';
-  var VERSION = '1.8.0';
+  var VERSION = '1.9.0'; // 1.9.0: fases y zonas del bestiario, corroer, sujetar, sorpresa y perder el interés
   // Dónde está este archivo: de ahí se carga camera-controls (vendor/), también si la página está en otra carpeta.
   var AQUI = (typeof document !== 'undefined' && document.currentScript && document.currentScript.src) || '';
   var AGACHADO = { alto: 0.6, apoyo: 10 }, MEDIKIT_ALCANCE = 2, REUBICAR = 5; // agacharse y reubicarse entre asaltos: propuestas de Miguel (no están en el manual)
+  var RODEO = [0, 0.45, -0.45, 0.9, -0.9, 1.35, -1.35, 1.75, -1.75];
   var R = G.SENDA_REGLAS || null;
   function usarReglas(r) { R = r; }
   function reglas() { if (!R) throw new Error('SENDA_COMBATE: falta SENDA_REGLAS (carga reglas/reglas.js antes)'); return R; }
@@ -49,16 +50,33 @@
   var NOMBRE_COB = ['sin cobertura', 'cobertura parcial', 'cobertura sólida', 'cobertura total'];
   var NIVELES = ['sano', 'herido', 'tullido', 'muerto'];
 
+  function nombreZona(c, loc) { var k = zonaPropia(c.pv, loc); return k && k.indexOf('pata') === 0 ? 'una pata' : k === 'torso' ? 'el cuerpo' : c.ficha.sinMiembros ? 'el amasijo' : NOMBRE_LOC[loc]; }
   function localizacion(tirada) { return LOC[tirada % 10]; }
 
   // ---- PV: tres niveles de capacidad PV base (CAP03) ----
-  function crearPV(base) { if (!(base > 0)) throw new Error('SENDA_COMBATE: PV base no válido'); return { base: base, danio: 0 }; }
-  function nivelPV(pv) { return NIVELES[Math.min(3, Math.floor(pv.danio / pv.base))]; }
-  function restoPV(pv) { var n = nivelPV(pv); return n === 'muerto' ? 0 : pv.base - (pv.danio % pv.base); }
-  function textoPV(pv) { var n = nivelPV(pv); return n === 'muerto' ? 'Muerto' : (n[0].toUpperCase() + n.slice(1)) + ' ' + restoPV(pv) + '/' + pv.base; }
+  /* Además de los tres niveles, dos formas propias del bestiario (CAP07), para quien las declare en su ficha:
+     fases: [{n:'Herida',pv:40},{n:'Quebrada',pv:10}] → una sola reserva, sin penalizadores ni desbordamiento (Sabandija del Pecio).
+     zonas: {pv:10,patas:4,inmoviliza:2} → cada parte con los suyos; el daño no pasa de una a otra (Araña del Pecio). Perder la cabeza o el torso la mata. */
+  function crearPV(base, o) {
+    if (o && o.fases) return { base: o.fases[0].pv, danio: 0, fases: o.fases, tope: o.fases.reduce(function (s, f) { return s + f.pv; }, 0) };
+    if (o && o.zonas) { var z = { cabeza: 0, torso: 0 }; for (var i = 1; i <= o.zonas.patas; i++) z['pata_' + i] = 0; return { base: o.zonas.pv, danio: 0, zonas: z, inmoviliza: o.zonas.inmoviliza, tope: o.zonas.pv * (2 + o.zonas.patas) }; }
+    if (!(base > 0)) throw new Error('SENDA_COMBATE: PV base no válido'); return { base: base, danio: 0 }; }
+  function topePV(pv) { return pv.tope || pv.base * 3; }
+  function rotas(pv) { return pv.zonas ? Object.keys(pv.zonas).filter(function (k) { return pv.zonas[k] >= pv.base; }) : []; }
+  function patasRotas(pv) { return rotas(pv).filter(function (k) { return k.indexOf('pata') === 0; }).length; }
+  var PATA = { brazo_d: 1, brazo_i: 2, pierna_d: 3, pierna_i: 4 };
+  function zonaPropia(pv, loc) { if (!pv.zonas) return null; var z = ZONA[loc] || 'torso'; return z === 'cabeza' || z === 'torso' ? z : 'pata_' + PATA[loc]; }
+  function nivelPV(pv) { if (pv.tope) return pv.danio >= pv.tope || rotas(pv).some(function (k) { return k === 'cabeza' || k === 'torso'; }) ? 'muerto' : 'sano'; return NIVELES[Math.min(3, Math.floor(pv.danio / pv.base))]; }
+  function restoPV(pv) { var n = nivelPV(pv); return n === 'muerto' ? 0 : pv.tope ? pv.tope - pv.danio : pv.base - (pv.danio % pv.base); }
+  function textoPV(pv) { var n = nivelPV(pv);
+    if (pv.fases && n !== 'muerto') { var d = pv.danio, f = pv.fases.filter(function (x) { if (d < x.pv) return true; d -= x.pv; return false; })[0]; return f.n + ' ' + (f.pv - d) + '/' + f.pv; }
+    if (pv.zonas && n !== 'muerto') { var q = patasRotas(pv), t = Object.keys(pv.zonas).length - 2; return (q >= pv.inmoviliza ? 'Inmovilizada' : pv.danio ? 'Tocada' : 'Entera') + ' · cabeza ' + (pv.base - pv.zonas.cabeza) + ' · torso ' + (pv.base - pv.zonas.torso) + ' · patas ' + (t - q) + '/' + t; }
+    return n === 'muerto' ? 'Muerto' : (n[0].toUpperCase() + n.slice(1)) + ' ' + restoPV(pv) + '/' + pv.base; }
   /** Aplica el daño final de UN impacto. opciones.suelo: no baja de 1 PV (personajes con canon). */
   function aplicarDanio(pv, danio, loc, opciones) {
     var o = opciones || {}, zona = ZONA[loc] || 'torso', antes = nivelPV(pv);
+    if (pv.tope) { var k = zonaPropia(pv, loc), cabe = k ? pv.base - pv.zonas[k] : pv.tope - pv.danio, entra = Math.min(cabe, Math.max(0, danio)), rompe = !!k && entra > 0 && entra >= cabe; if (k) pv.zonas[k] += entra; pv.danio += entra; var fin = nivelPV(pv);
+      return { antes: antes, despues: fin, desborda: false, mortal: false, inutiliza: rompe && fin !== 'muerto', zona: k, suelo: false, muerto: fin === 'muerto' }; }
     var umbral = zona === 'torso' ? pv.base * 2 : pv.base, desborda = danio > 0 && danio >= umbral;
     var mortal = desborda && (zona === 'cabeza' || zona === 'torso');
     var nuevo = pv.danio + Math.max(0, danio), tope = pv.base * 3, suelo = false;
@@ -246,6 +264,7 @@
   function decidir(ctx) {
     var yo = ctx.yo, st = ctx.estado, p = perfilCompleto(yo.perfil), arma = yo.armas[yo.armaActiva];
     var nivel = nivelPV(yo.pv);
+    if (p.armasNaturales) { var nd = yo.armas.findIndex(function (a) { return a.tipo === 'distancia' && !a.rota && a.balas > 0; }); if (nd >= 0) { arma = yo.armas[nd]; arma._i = nd; } } // no empuña nada: usa la que convenga
     if (p.ilumina && st.principal) { var obj = ctx.enemigos.filter(function (e) { return e.cob.lineaDeTiro; }).sort(function (a, b) { return a.distJugador - b.distJugador; })[0]; return obj ? { tipo: 'iluminar', blanco: obj.c } : { tipo: 'fin' }; }
     if (p.noAtaca) return { tipo: 'fin' };
     if (yo.ficha.esquivar != null && p.evadirSiGraveHerida && nivel === 'tullido' && st.principal && !yo.evasivo && !yo.fijo) {
@@ -264,14 +283,14 @@
     if (arma && arma.encasquillada === 'grave' && st.principal) return { tipo: 'desencasquillar' };
     function blancoDisparo() {
       if (!st.principal || !arma || arma.tipo !== 'distancia' || arma.rota || arma.encasquillada || arma.balas <= 0) return null;
-      var ops = ctx.enemigos.filter(function (e) { return e.cob.lineaDeTiro && e.dist <= (arma.alcance || 60); });
+      var ops = ctx.enemigos.filter(function (e) { return e.cob.lineaDeTiro && e.dist <= (arma.alcance || 60) && !(arma.inmoviliza && (e.c.inmovil > 0 || e.dist < 2)); });
       if (!ops.length) return null;
       var prot = (p.protege || []);
       ops.sort(function (a, b) { return peso(a) - peso(b); });
-      function peso(e) { var w = (e.c.pv.base * 3 - e.c.pv.danio) + e.dist * 0.3; if ((p.prefiere || []).indexOf(e.c.id) >= 0) w -= 30; if (prot.length && e.amenazaA && prot.indexOf(e.amenazaA) >= 0) w -= 40; return w; }
+      function peso(e) { var w = (topePV(e.c.pv) - e.c.pv.danio) + e.dist * 0.3; if ((p.prefiere || []).indexOf(e.c.id) >= 0) w -= 30; if (prot.length && e.amenazaA && prot.indexOf(e.amenazaA) >= 0) w -= 40; return w; }
       var mods = arma.modos || ['tiro'], modo = mods.indexOf('rafaga') >= 0 && arma.balas >= 3 ? 'rafaga' : mods.indexOf('tiro') >= 0 ? 'tiro' : null;
       if (!modo) return null; // el fusil no tiene tiro a tiro (CAP04d): con menos de 3 balas, recarga
-      return { tipo: 'atacar', blanco: ops[0].c, modo: modo };
+      return p.armasNaturales ? { tipo: 'atacar', blanco: ops[0].c, modo: modo, arma: arma._i } : { tipo: 'atacar', blanco: ops[0].c, modo: modo };
     }
     function blancoCC() {
       if (!st.principal) return null; var cc = yo.armas.findIndex(function (a) { return a.tipo === 'cc' && !a.rota; }); if (cc < 0) return null;
@@ -283,7 +302,7 @@
     if (st.principal && arma && arma.tipo === 'distancia' && !arma.rota && (arma.balas <= 0 || ((arma.modos || ['tiro']).indexOf('tiro') < 0 && arma.balas < 3)) && arma.reservas > 0) return { tipo: 'recargar' };
     if (!p.noAvanza && !yo.fijo && st.mov > 0.5 && ctx.enemigos.length) {
       var cerca = ctx.enemigos.slice().sort(function (a, b) { return a.dist - b.dist; })[0], quiero = p.distancia ? p.distancia[1] : 12;
-      if (p.cuerpoACuerpo) quiero = 1.2;
+      if (p.cuerpoACuerpo) quiero = p.cerca || 1.2;
       if (cerca.dist > quiero + 0.5 || !cerca.cob.lineaDeTiro) return { tipo: 'avanzar', hacia: cerca.c, hasta: quiero };
     }
     return { tipo: 'fin' };
@@ -306,7 +325,7 @@
   function combatiente(def) {
     var f = def.ficha, c = {
       id: def.id || f.id, nombre: def.nombre || f.nombre, corto: def.corto || f.corto || f.nombre, bando: def.bando, jugador: !!def.jugador, local: def.local !== false, canon: !!def.canon,
-      ficha: f, perfil: def.perfil || {}, obj: def.obj || null, pv: crearPV(f.pvBase), armaActiva: 0, activo: def.activo !== false, muerto: false,
+      ficha: f, perfil: def.perfil || {}, obj: def.obj || null, pv: crearPV(f.pvBase, f), corroido: {}, inmovil: 0, sorpresa: def.sorpresa || 0, armaActiva: 0, activo: def.activo !== false, muerto: false,
       evasivo: 0, iluminado: 0, saltar: 0, posicionado: false, fijo: !!def.fijo, implanteCd: 0, esquivaTotal: false, municionGastada: 0, color: def.color
     };
     c.armas = (f.armas || []).map(function (a) { var b = clonar(a); if (b.tipo === 'distancia') { b.balas = b.balas != null ? b.balas : (b.cargador || 0); b.reservas = b.reservas != null ? b.reservas : 0; } return b; });
@@ -314,6 +333,16 @@
     c.cargaTramo = tramoCarga(f);
     return c;
   }
+  /** Blindaje que le queda a alguien, zona por zona, después de lo que le han corroído en este combate. */
+  function blindajeDe(c) { var b = c.ficha.blindaje || 0, o = {}; ['cabeza', 'torso', 'brazos', 'piernas'].forEach(function (z) { o[z] = Math.max(0, (typeof b === 'number' ? b : b[z] || 0) - (c.corroido[z] || 0)); }); return o; }
+  function sinMetal(c) { var b = blindajeDe(c); return c.ficha.blindajeMaterial === 'no_metal' || !(b.cabeza + b.torso + b.brazos + b.piernas); }
+  function atrapado(c) { return c.inmovil > 0 || !!(c.pv.zonas && patasRotas(c.pv) >= c.pv.inmoviliza); }
+  /** Armas naturales con efecto propio (CAP07). inmoviliza: no hace daño, sujeta. corroe: come Blindaje de la zona alcanzada, 1 por éxito (en lo que no es metal, 1 cada 2). Devuelve la frase, o null. */
+  function efectoArma(arma, bl, r) {
+    if (!r.impacto) return null;
+    if (arma.inmoviliza) { bl.inmovil = Math.max(bl.inmovil, r.netos); return bl.corto + ' queda sin poder moverse ' + r.netos + (r.netos === 1 ? ' asalto' : ' asaltos'); }
+    if (arma.corroe) { var z = ZONA[r.localizacion], hay = blindajeDe(bl)[z], n = Math.min(hay, Math.floor(r.netos / (bl.ficha.blindajeMaterial === 'no_metal' ? 2 : 1))); if (n > 0) { bl.corroido[z] = (bl.corroido[z] || 0) + n; return 'el óxido se come ' + n + ' de Blindaje (' + z + ': ' + (hay - n) + ')'; } }
+    return null; }
   function habilidadArma(c, arma) { return (arma.pct != null ? arma.pct : ((c.ficha.habilidades || {})[arma.habilidad] || 0)) + (arma.tipo === 'cc' ? penCarga(c, 'Sin Armas') : 0); }
 
   // ---- Carga y registro de caídos: reglamento común (SENDA_REGLAS + SENDA_EQUIPO de reglas/catalogoEquipo.js) ----
@@ -369,7 +398,7 @@
       var f = Math.max(0, 1 - 0.15 / Math.max(0.15, d)), q = { x: o.x + (h.x - o.x) * f, y: o.y + (h.y - o.y) * f, z: o.z + (h.z - o.z) * f }; if (d < 0.3 || !tapa(cajas, o, q)) { (c.huecos = c.huecos || {})[h.id] = true; emitir('hueco', { id: c.id, hueco: h.id }); } }); }
     function cob(a, b) { return cobertura(cajas, ojo(a), pos(b), altoDe(b), cajas.some(function (k) { return k.abre || k.rota; }) ? sabeDe(a) : null); }
     // Piezas que quedan en un caído (el botín sale de su ficha la primera vez que alguien lo mira).
-    function restoRegistro(b) { if (!b.registro) b.registro = EQ() ? EQ().botinDe(fichaBotin(b)).map(function (p, i) { p.idx = i; p.fallos = []; return p; }) : []; return b.registro; }
+    function restoRegistro(b) { if (!b.registro) b.registro = EQ() && !b.ficha.criatura ? EQ().botinDe(fichaBotin(b)).map(function (p, i) { p.idx = i; p.fallos = []; return p; }) : []; return b.registro; }
     // Una tirada de Alerta como mucho; cada pieza se compara con su modificador (planRegistro / resolverRegistro, como en el QS).
     function registrar(c, b, modo) {
       var plan = Rg.planRegistro(restoRegistro(b), modo), tir = null;
@@ -432,14 +461,14 @@
       var sit = [];
       if (tipo === 'distancia' && bl.evasivo) sit.push({ origen: 'movimiento evasivo', valor: bl.evasivo });
       if (bl.iluminado && at.jugador) sit.push({ origen: 'Becky lo ilumina', valor: 10 });
-      sit = sit.concat(sitAgachado(at, bl, tipo));
+      sit = sit.concat(sitAgachado(at, bl, tipo)); if (at.sorpresa && ronda === 1) sit.push({ origen: 'sorpresa', valor: at.sorpresa });
       var modo = tipo === 'distancia' ? (o.modo || 'tiro') : null, cad = modo ? CADENCIA[modo] : null;
       if (cad && arma.balas < cad.balas) { modo = 'tiro'; cad = CADENCIA.tiro; }
       var apunt = null;
       if (o.apuntado) { var tc = (at.ficha.habilidades || {}).distancia_media >= 75 && arma.habilidad === 'distancia_media'; apunt = { loc: o.apuntado, bono: tc ? 2 : 1 }; }
       var def = 0, defTxt = '';
       if (tipo === 'cc' && bl.esquivaTotal) { var te = Rg.tirar({ habilidad: bl.ficha.esquivar || 0, herida: herida(bl), fijos: fijosDe(bl, 'atletica'), rng: rng }); defTxt = bl.corto + ' esquiva: ' + te.tiradaTexto + (te.exito ? ' ✓' : ' ✗'); if (te.exito) def = 99; }
-      bl.ultimoAtacante = at; var r = resolverAtaque({ habilidad: habilidadArma(at, arma), situacionales: sit, fijos: fijosDe(at, 'combate'), herida: herida(at), rng: rng, tipo: tipo, danio: arma.danio, pen: arma.pen || 0, blindaje: bl.ficha.blindaje || 0, cobertura: cb.blindajeEn || cb.blindaje || 0, cadencia: modo || 'tiro', apuntado: apunt, exitosDefensa: def, tirada: o.tirada });
+      bl.ultimoAtacante = at; var r = resolverAtaque({ habilidad: habilidadArma(at, arma), situacionales: sit, fijos: fijosDe(at, 'combate'), herida: herida(at), rng: rng, tipo: tipo, danio: arma.danio, pen: arma.pen || 0, blindaje: arma.ignoraBlindaje ? 0 : blindajeDe(bl), cobertura: cb.blindajeEn || cb.blindaje || 0, cadencia: modo || 'tiro', apuntado: apunt, exitosDefensa: def, tirada: o.tirada });
       if (cb.abertura && r.localizacion) { var kl = MISMA[r.localizacion] || r.localizacion, tr = cb.abertura.abiertas[kl]; r.porHueco = !!tr; if (tr) r.trayecto = tr; cb = { blindaje: cb.blindajeEn(kl), pieza: tr ? null : cb.frenaEn(kl), nombre: tr ? 'pasa por el hueco' : 'da en ' + ((cb.frenaEn(kl) || {}).nombre || 'la cobertura') + ', no en el hueco' }; }
       if (cad) { arma.balas -= cad.balas; at.municionGastada += cad.balas; }
       var pa = pos(at), pb = pos(bl);
@@ -455,15 +484,16 @@
         else if (r.pifia.id === 'rotura') { if (arma.rara) at.saltar = 1; else arma.rota = true; }
       } else if (!r.exito) txt += ' · falla';
       else if (!r.impacto) txt += ' · ' + r.exitos + (r.exitos === 1 ? ' éxito' : ' éxitos') + ', el Blindaje ' + r.blindajeEfectivo + ' (' + cb.nombre + ') lo para';
-      var golpe = null;
-      if (r.impacto) {
+      var golpe = null, efecto = efectoArma(arma, bl, r); if (arma.inmoviliza && r.impacto) { r.danio = 0; r.sujeta = true; }
+      if (r.impacto && r.sujeta) { txt += ' · ' + efecto; if (E.sujeta) E.sujeta(bl, r); }
+      else if (r.impacto) {
         golpe = aplicarDanio(bl.pv, r.danio, r.localizacion, { suelo: bl.canon && op.canon && op.canon.suelo !== false });
-        if (r.porHueco) txt += ' · por el hueco'; txt += ' · ' + r.netos + ' netos × ' + r.danioBase + ' = ' + r.danio + ' en ' + NOMBRE_LOC[r.localizacion] + ' → ' + textoPV(bl.pv);
-        if (golpe.inutiliza && !golpe.muerto) txt += ' (desborda: miembro inutilizado)';
+        if (r.porHueco) txt += ' · por el hueco'; txt += ' · ' + r.netos + ' netos × ' + r.danioBase + ' = ' + r.danio + ' en ' + nombreZona(bl, r.localizacion) + ' → ' + textoPV(bl.pv);
+        if (golpe.inutiliza && !golpe.muerto) txt += golpe.zona ? ' (destruida)' : ' (desborda: miembro inutilizado)'; if (efecto) txt += ' · ' + efecto;
         if (E.herido) E.herido(bl, r, golpe);
       }
       log(txt, r.impacto ? 'impacto' : 'fallo'); if (cede) log(cede, 'narra');
-      if (interfaz) interfaz.flotar(pb, r.impacto ? '−' + r.danio : r.pifia ? 'pifia' : r.exito ? 'para' : 'falla', r.impacto ? 'impacto' : 'fallo', r.tiradaTexto);
+      if (interfaz) interfaz.flotar(pb, r.sujeta ? 'sujeto' : r.impacto ? '−' + r.danio : r.pifia ? 'pifia' : r.exito ? 'para' : 'falla', r.impacto ? 'impacto' : 'fallo', r.tiradaTexto);
       emitir('ataque', { de: at.id, a: bl.id, resultado: r, golpe: golpe });
       if (golpe && golpe.muerto) { log(bl.nombre + ' cae.', 'muerte'); api.derribar(bl); emitir('baja', { id: bl.id }); }
       else if (golpe && golpe.suelo) await cubridme(bl, at);
@@ -528,7 +558,7 @@
 
     // ---- turno de la IA ----
     async function turnoIA(c) {
-      var st = { principal: true, menor: true, mov: c.fijo ? 0 : (c.ficha.movimiento || 15) };
+      var st = { principal: true, menor: true, mov: c.fijo || atrapado(c) ? 0 : (c.ficha.movimiento || 15) }; if (!c.casa) c.casa = pos(c);
       for (var paso = 0; paso < 5 && !fin; paso++) {
         percibeHuecos(c); var riv = rivales(c), me = pos(c), jug = todos.find(function (o) { return o.jugador; });
         var enem = riv.map(function (r) { var pr = pos(r), am = null, md = 1e9; vivos(c.bando).forEach(function (al) { var dd = d2(pos(al), pr); if (dd < md) { md = dd; am = al.id; } }); return { c: r, dist: d2(me, pr), cob: cob(c, r), amenazaA: am, distJugador: jug ? d2(pos(jug), pr) : 0 }; });
@@ -540,7 +570,8 @@
         if (d.tipo === 'mover') { var m = await moverA(c, d.destino, false, d.motivo === 'cobertura' ? 'cobertura' : 'andar'); st.mov -= m; c.posicionado = true; continue; }
         if (d.tipo === 'avanzar') {
           var pa = pos(c), pb = pos(d.hacia), dd = d2(pa, pb), quiero = Math.min(st.mov, Math.max(0, dd - d.hasta)), dest = null;
-          for (var f = quiero; f > 0.4; f -= 0.5) { var q = { x: pa.x + (pb.x - pa.x) / dd * f, z: pa.z + (pb.z - pa.z) / dd * f }; if (caminoLibre(pa, q)) { dest = q; break; } }
+          // de frente si se puede; si hay algo en medio, rodeando por el lado que menos se aparte
+          for (var rb = 0; rb < RODEO.length && !dest; rb++) for (var f = rb ? Math.min(st.mov, Math.max(2.5, quiero * 0.6)) : quiero, cr = Math.cos(RODEO[rb]), sr = Math.sin(RODEO[rb]), ux = (pb.x - pa.x) / dd, uz = (pb.z - pa.z) / dd; f > (rb ? 1.4 : 0.4); f -= 0.5) { var q = { x: pa.x + (ux * cr - uz * sr) * f, z: pa.z + (ux * sr + uz * cr) * f }; if (caminoLibre(pa, q) && !(c.perfil.territorio && d2(c.casa, q) > c.perfil.territorio)) { dest = q; break; } }
           if (!dest) break; st.mov -= await moverA(c, dest, false, 'andar'); continue;
         }
         if (d.tipo === 'evasivo') { var ev = evasivo((c.ficha.esquivar || 0) + penCarga(c, 'Esquivar'), herida(c), rng, fijosDe(c, 'atletica')); c.evasivo = ev.penalizador; st.principal = false; log(c.corto + ' se mueve de forma imprevisible (Esquivar ' + ev.tirada.tiradaTexto + '): ' + (ev.penalizador ? ev.penalizador + ' a quien le dispare' : 'sin efecto'), 'mov'); if (d.destino) await moverA(c, d.destino, false, 'huir'); break; }
@@ -563,7 +594,7 @@
     function turnoJugador(c, a) {
       return new Promise(function (res) {
         var p = pos(c);
-        turnoJ = { c: c, a: a, ronda: ronda, principal: true, menor: true, presupuesto: (c.ficha.movimiento || 15) * (c.agachado ? 0.5 : 1), movido: 0, ult: p, correr: false, apuntando: false, res: res };
+        turnoJ = { c: c, a: a, ronda: ronda, principal: true, menor: true, presupuesto: c.inmovil > 0 ? 0 : (c.ficha.movimiento || 15) * (c.agachado ? 0.5 : 1), movido: 0, ult: p, correr: false, apuntando: false, res: res };
         // 1.5.0: PJ de otro jugador (partida compartida). Decide en su navegador; aquí solo se aplica lo que elige.
         if (!c.local) {
           if (!op.turnoRemoto) { autopiloto(c).then(terminarTurnoJugador); return; }
@@ -581,7 +612,7 @@
     /** Entre asaltos (propuesta de Miguel): hasta REUBICAR m de WASD sin gastar acciones; «Listo» para seguir. */
     function reubicar(c) {
       return new Promise(function (res) { if (E.enfocar) E.enfocar(c);
-        turnoJ = { c: c, a: { valor: '—' }, ronda: ronda, principal: false, menor: false, presupuesto: REUBICAR * (c.agachado ? 0.5 : 1), movido: 0, ult: pos(c), correr: false, reubica: true, res: res };
+        turnoJ = { c: c, a: { valor: '—' }, ronda: ronda, principal: false, menor: false, presupuesto: c.inmovil > 0 ? 0 : REUBICAR * (c.agachado ? 0.5 : 1), movido: 0, ult: pos(c), correr: false, reubica: true, res: res };
         if (E.bloquearJugador) E.bloquearJugador(false); log('Entre asaltos: puedes reubicarte ' + REUBICAR + ' m.', 'mov'); interfaz.menu(turnoJ, opcionesJugador(c)); });
     }
     function terminarTurnoJugador() { var t = turnoJ; if (!t) return; turnoJ = null; if (t.c.local) { if (E.bloquearJugador) E.bloquearJugador(true); if (interfaz) interfaz.cerrarMenu(); } emitir('finTurno', { id: t.c.id }); t.res(); }
@@ -608,8 +639,8 @@
       o.push({ id: 'atacar', texto: arma && arma.tipo === 'cc' ? 'Golpear (' + arma.nombre + ')' : 'Disparar (' + (arma ? arma.nombre : '—') + ')', ok: t.principal && !t.correr && (arma && (arma.tipo === 'cc' ? !arma.rota : dispara)) });
       o.push({ id: 'apuntar', texto: 'Apuntar (acción completa, sin moverte)', ok: t.principal && !t.correr && t.movido < 0.05 && dispara && !!arma.mira });
       if (E.seccion && arma && arma.tipo === 'distancia') o.push({ id: 'cobertura', texto: 'Disparar a una cobertura', nota: 'Prueba experimental: la desgastas hasta abrir un hueco. No hiere a quien está detrás.', ok: t.principal && !t.correr && dispara });
-      o.push({ id: 'correr', texto: 'Correr (×2, sin atacar)', ok: t.principal && !t.correr });
-      o.push({ id: 'evasivo', texto: 'Movimiento evasivo (Esquivar)', ok: t.principal && !t.correr });
+      o.push({ id: 'correr', texto: 'Correr (×2, sin atacar)', nota: c.inmovil > 0 ? 'No puedes moverte: ' + c.inmovil + (c.inmovil === 1 ? ' asalto.' : ' asaltos.') : undefined, ok: t.principal && !t.correr && !c.inmovil });
+      o.push({ id: 'evasivo', texto: 'Movimiento evasivo (Esquivar)', ok: t.principal && !t.correr && !c.inmovil });
       o.push({ id: 'esquiva', texto: 'Esquiva total (cuerpo a cuerpo)', ok: t.principal && !t.correr });
       if (arma && arma.encasquillada) o.push({ id: 'desencasquillar', texto: 'Desencasquillar (' + (arma.encasquillada === 'grave' ? 'acción' : 'acción menor') + ')', ok: arma.encasquillada === 'grave' ? t.principal : t.menor });
       if (arma && arma.tipo === 'distancia' && !arma.rota && arma.balas < arma.cargador && arma.reservas > 0) o.push({ id: 'recargar', texto: 'Recargar (' + arma.reservas + ' cargadores)', ok: t.principal });
@@ -641,7 +672,7 @@
         var dist = d2(pos(c), pos(b)), cb = arma.tipo === 'cc' ? { lineaDeTiro: dist <= (arma.alcance || 1.8) + 0.2, blindaje: 0, nombre: 'cuerpo a cuerpo', visibilidad: 'ninguna' } : cob(c, b);
         var sit = []; if (arma.tipo === 'distancia' && b.evasivo) sit.push({ origen: 'evasivo', valor: b.evasivo }); if (b.iluminado) sit.push({ origen: 'Becky', valor: 10 }); sit = sit.concat(sitAgachado(c, b, arma.tipo));
         var h = Rg.habilidadEfectiva({ habilidad: habilidadArma(c, arma), situacionales: sit, fijos: fijosDe(c, 'combate'), herida: herida(c) });
-        var bz = typeof b.ficha.blindaje === 'number' ? b.ficha.blindaje : (b.ficha.blindaje || {}).torso || 0;
+        var bz = blindajeDe(b).torso;
         var alcance = arma.tipo === 'cc' ? (arma.alcance || 1.8) + 0.2 : (arma.alcance || 60);
         var ok = cb.lineaDeTiro && dist <= alcance;
         return { c: b, dist: dist, cob: cb, efectiva: h.efectiva, desglose: h.desglose, sit: sit, blindajeTorso: bz, necesita: exitosNecesarios(bz + (cb.blindaje || 0), arma.pen, arma.tipo === 'cc' ? 'tiro' : modo), ok: ok, motivo: !cb.lineaDeTiro ? (arma.tipo === 'cc' ? 'fuera de alcance' : 'sin línea de tiro') : dist > alcance ? 'fuera de alcance' : '' };
@@ -667,7 +698,7 @@
         var im = (c.ficha.implantes || []).find(function (x) { return 'implante:' + x.id === id; }); t.menor = false; c.implanteCd = im.recarga || 3;
         var i = cola.indexOf(t.a); cola.splice(i + 1, 0, { c: c, valor: t.a.valor, extra: true, jugador: true }); decir(im.texto || (im.nombre + ': ganas una actuación más ahora mismo.'));
         if (E.implante) E.implante(c, im);
-      } else if (id === 'agacharse') { agachar(c, !c.agachado); t.menor = false; var rest = t.presupuesto - t.movido; t.presupuesto = t.movido + (c.agachado ? rest / 2 : Math.min(rest * 2, (c.ficha.movimiento || 15) - t.movido)); log(c.agachado ? 'Te agachas.' : 'Te levantas.', 'mov'); }
+      } else if (id === 'agacharse') { agachar(c, !c.agachado); t.menor = false; var rest = t.presupuesto - t.movido; t.presupuesto = c.inmovil > 0 ? t.movido : t.movido + (c.agachado ? rest / 2 : Math.min(rest * 2, (c.ficha.movimiento || 15) - t.movido)); log(c.agachado ? 'Te agachas.' : 'Te levantas.', 'mov'); }
       else if (id === 'medikit' || id.indexOf('medikit:') === 0) {
         var bm = id === 'medikit' ? c : api.buscar(id.slice(8)); if (!bm) return; var n = medikitCura(bm); curar(bm.pv, n); c.ficha.objetos.medikit--; if (E.usa) E.usa(c, 'medikit'); t.principal = false; t.menor = false; t.presupuesto = t.movido;
         if (E.curar) E.curar(c, bm, n); if (interfaz) interfaz.flotar(pos(bm), '+' + n, 'cura');
@@ -694,7 +725,7 @@
       var L = todos.filter(function (c) { return c.sangre && c.activo && !c.muerto; });
       for (var i = 0; i < L.length && !fin; i++) { var c = L[i], F = PE().CANON.FARMACOS, antes = c.sangre.bajon;
         PE().pasar(c.sangre, ronda).forEach(function (k) { log('Se acaba ' + F[k].nombre + ': ' + c.corto + ' vuelve a notar sus heridas' + (c.sangre.bajon < antes ? ' y llega el bajón (' + c.sangre.bajon + ' a todo)' : '') + '.', 'narra'); });
-        if (c.sangre.cae && !c.sangre.on.matadolor) { c.sangre.cae = false; if (c.pv.danio >= c.pv.base * 3 - 1) await cubridme(c, c.ultimoAtacante); } } }
+        if (c.sangre.cae && !c.sangre.on.matadolor) { c.sangre.cae = false; if (c.pv.danio >= topePV(c.pv) - 1) await cubridme(c, c.ultimoAtacante); } } }
     async function bucle() {
       vivos().forEach(tirarIni);
       emitir('inicio', { iniciativas: todos.map(function (c) { return { id: c.id, d100: c.iniR.d100, total: c.iniR.total, actuaciones: c.iniR.actuaciones }; }) });
@@ -718,16 +749,18 @@
           if (c.jugador) await turnoJugador(c, a); else { if (E.anim) E.anim(c, 'apuntar'); var propio = op.turnoPropio ? await op.turnoPropio(api, c, a) : false; if (!propio && !fin) await turnoIA(c); await esperar(0.3); if (E.soltar) E.soltar(c); }
           if (await comprobarFin()) break;
         }
-        actual = null;
+        actual = null; if (!fin) { pierdenInteres(); if (await comprobarFin()) break; todos.forEach(function (c) { if (c.inmovil > 0 && !--c.inmovil && c.activo) log(c.corto + ' puede volver a moverse.', 'mov'); }); }
         if (op.alFinRonda && !fin) await op.alFinRonda(ronda, api);
         if (!fin && op.reubicar !== false && interfaz && !op.auto) { var jr = todos.find(function (c) { return c.jugador && c.local && c.activo && !c.muerto; }); if (jr) await reubicar(jr); }
         if (op.maxRondas && ronda >= op.maxRondas) terminar('limite');
       }
     }
+    /** Quien no pelea por pelear (perfil.suelta: metros a los que pierde a su presa; perfil.soloMetal: se va si ya no queda metal) deja el combate vivo y sin botín. */
+    function pierdenInteres() { vivos().forEach(function (c) { var p = c.perfil || {}, R = rivales(c); if (!(p.suelta || p.soloMetal) || !R.length) return; var lejos = p.suelta && R.every(function (r) { return d2(pos(r), pos(c)) > p.suelta; }), nada = p.soloMetal && R.every(sinMetal); if (!lejos && !nada) return; c.ido = true; log(c.nombre + (nada ? ': ya no queda metal que comer. Se va.' : ' deja de seguirte.'), 'mov'); api.retirar(c, nada ? 'sin metal' : 'lejos'); if (E.pierde) E.pierde(c); }); }
     async function comprobarFin() {
       if (fin) return true;
       if (objetivo && objetivo.progreso >= objetivo.meta) { var f = op.alObjetivo; op.alObjetivo = null; if (f) await f(api); if (!fin) terminar('objetivo'); return true; }
-      if (op.finSinEnemigos && !vivos().some(function (c) { return c.bando === 'enemigo'; })) { terminar('victoria'); return true; }
+      if (op.finSinEnemigos && !vivos().some(function (c) { return c.bando === 'enemigo'; })) { terminar(todos.some(function (c) { return c.ido; }) && !todos.some(function (c) { return c.bando === 'enemigo' && c.muerto; }) ? 'alejado' : 'victoria'); return true; }
       var js = todos.filter(function (c) { return c.jugador; }); if (js.length && js.every(function (c) { return c.muerto; })) { terminar('derrota'); return true; }
       return false;
     }
@@ -737,7 +770,7 @@
       todos.forEach(function (c) { heridas[c.id] = textoPV(c.pv); });
       var mun = todos.filter(function (c) { return c.bando === (j ? j.bando : 'pj'); }).reduce(function (s, c) { return s + (c.jugador ? c.municionGastada : 0); }, 0);
       // Las heridas se curan al acabar el combate (decisión de Miguel): no se guarda PV en la partida.
-      todos.forEach(function (c) { if (!c.muerto) c.pv.danio = 0; });
+      todos.forEach(function (c) { if (!c.muerto) { c.pv.danio = 0; if (c.pv.zonas) Object.keys(c.pv.zonas).forEach(function (k) { c.pv.zonas[k] = 0; }); } });
       // botin: lo que cada uno se ha llevado (para el inventario común de quien recibe el resultado); cuerpos: lo que sigue en el suelo.
       var botin = {}, cuerpos = {};
       todos.forEach(function (c) { if (c.botin && c.botin.length) botin[c.id] = c.botin.slice(); if ((c.muerto || !c.activo) && c.registro && c.registro.length) cuerpos[c.id] = c.registro.slice(); });
@@ -1096,7 +1129,7 @@
 
   return {
     VERSION: VERSION, usarReglas: usarReglas,
-    nucleo: { huidaDiagonal: huidaDiagonal, LOCALIZACIONES: LOCALIZACIONES, ZONA: ZONA, NOMBRE_LOC: NOMBRE_LOC, CADENCIA: CADENCIA, COBERTURA: COBERTURA, localizacion: localizacion, crearPV: crearPV, nivelPV: nivelPV, restoPV: restoPV, textoPV: textoPV, aplicarDanio: aplicarDanio, curar: curar, exitosDe: exitosDe, efectoPifia: efectoPifia, resolverAtaque: resolverAtaque, exitosNecesarios: exitosNecesarios, ordenar: ordenar, evasivo: evasivo, decidir: decidir, perfilCompleto: perfilCompleto, combatiente: combatiente },
+    nucleo: { huidaDiagonal: huidaDiagonal, LOCALIZACIONES: LOCALIZACIONES, ZONA: ZONA, NOMBRE_LOC: NOMBRE_LOC, CADENCIA: CADENCIA, COBERTURA: COBERTURA, localizacion: localizacion, crearPV: crearPV, topePV: topePV, blindajeDe: blindajeDe, efectoArma: efectoArma, atrapado: atrapado, nivelPV: nivelPV, restoPV: restoPV, textoPV: textoPV, aplicarDanio: aplicarDanio, curar: curar, exitosDe: exitosDe, efectoPifia: efectoPifia, resolverAtaque: resolverAtaque, exitosNecesarios: exitosNecesarios, ordenar: ordenar, evasivo: evasivo, decidir: decidir, perfilCompleto: perfilCompleto, combatiente: combatiente },
     espacio: { caja: caja, cortaCaja: cortaCaja, tapa: tapa, cobertura: cobertura, primera: primera, canon: canon, marcarCajas: marcarCajas, generarPuestos: generarPuestos },
     escena: { CLIP: CLIP, animador: animador, camara: camaraSigue },
     iniciar: iniciar

@@ -1,0 +1,57 @@
+{
+  "id": "sabandija_pecio",
+  "nombre": "Sabandija del Pecio",
+  "corto": "Sabandija",
+  "criatura": "sabandija_pecio",
+  "fuente": "CAP07, Sabandija del Pecio",
+  "leyenda": {
+    "Manual": "CAP07, bestiario",
+    "Manual (formula)": "CAP02: Iniciativa y Alerta se calculan con los atributos de la ficha",
+    "Inventado": "dato que ninguna fuente da y el combate necesita; revisar"
+  },
+  "fases": [
+    {
+      "n": "Herida",
+      "pv": 40
+    },
+    {
+      "n": "Quebrada",
+      "pv": 10
+    }
+  ],
+  "FUE": 40,
+  "iniciativa": 30,
+  "alerta": 30,
+  "movimiento": 15,
+  "alto": 0.95,
+  "habilidades": {
+    "antena": 50
+  },
+  "blindaje": {
+    "cabeza": 5,
+    "torso": 5,
+    "brazos": 5,
+    "piernas": 5
+  },
+  "armas": [
+    {
+      "id": "antena_oxido",
+      "nombre": "Antena de Óxido",
+      "tipo": "cc",
+      "habilidad": "antena",
+      "danio": 7,
+      "pen": 0,
+      "alcance": 2,
+      "ignoraBlindaje": true,
+      "corroe": true
+    }
+  ],
+  "origen": {
+    "fases": "Manual: 40 en Herida y 10 en Quebrada, sin penalizadores",
+    "armas.antena_oxido.danio": "Manual: 7. El DLC del Mundo Chatarra dice 3: decide Miguel",
+    "armas.antena_oxido.corroe": "Manual: 1 de Blindaje por éxito, 2 éxitos si no es metal. Se aplica a la zona alcanzada y hasta que acaba el combate",
+    "iniciativa": "Manual (formula): (A30+P30)/2",
+    "esquivar": "No la da ninguna fuente: no esquiva",
+    "alto": "Inventado"
+  }
+}

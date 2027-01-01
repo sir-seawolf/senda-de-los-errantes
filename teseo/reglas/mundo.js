@@ -19,6 +19,7 @@
     /* Precio de componentes sueltos: los de teseo/tiendas.json, provisionales. El manual no los publica. Los raros no se venden */
     PRECIO: { basico: 50, funcional: 250 },
     /* Demanda de piezas de vehículo en un mismo sitio (D35): absorbe 8 al mes; cada una de más se paga un 10 % menos */
+    AMENAZA: ['arana_pecio', 'sabandija_pecio', 'mimic_chatarra', null], // qué ronda un pecio, a partes iguales. El manual no da tabla
     PARTE: 10,           // % de lo que se vende de un pecio que se lleva quien dio la pista. El manual dice «un porcentaje justo»
     MERCADO: { mes: 8, baja: 0.9, minutosMes: 43200 } };
   var FAMILIAS = ['mecanismo', 'electronica', 'circuito', 'propulsion'];
@@ -89,6 +90,9 @@
   function pistas(M, lugar) { return Object.keys(M.pistas || {}).filter(function (k) { return k.indexOf('hallazgo:' + lugar + '/') === 0; }); }
   /** Lo que se debe a quien dio la pista, de 0 a 1, por algo que salió de ese pecio. */
   function parte(M, procedencia) { var p = (M.pistas || {})[procedencia]; return p ? p.parte / 100 : 0; }
+  /** Qué ronda ese pecio: se fija la primera vez que se mira y no vuelve. Lo que le pase se apunta en cambios: {fin:'muerta'} o {vista:true}. */
+  function amenaza(M, lugar, sitio) { var id = 'amenaza:' + lugar + '/' + sitio; fija(M, id, function () { var r = azar(M, id); return { id: id, tipo: elige(r, PRESENTACION.AMENAZA), semilla: entre(r, 1, 99999), giro: +(r() * 6.283).toFixed(3) }; }); return Object.assign({ estado: M.cambios[id] || null }, M.hallado[id]); }
+  function anotaAmenaza(M, id, que) { return M.cambios[id] = Object.assign({}, M.cambios[id], que); }
   /** Se coge una vez. Devuelve el vehículo para VEHICULOS.adquirir, o null si ya no está. */
   function tomarHallazgo(M, id, minuto) { var h = M.hallado[id]; if (!h || !h.vehiculo || M.cambios[id]) return null; M.cambios[id] = { en: 'jugador', minuto: minuto }; return h.vehiculo; }
   /** Lo que pide hoy: menos a ciegas que si ya se ha mirado bien (D35). */
@@ -139,5 +143,5 @@
   /** Diagnóstico del autor: de qué tabla salió cada cosa. Nunca en pantalla de juego. */
   function explica(M, v) { return { semilla: M.semilla, version: v.version, origen: M.hallado['lugar:' + v.origen], asunto: v.asunto, motivo: v.asunto && v.asunto.motivo ? TB.aventuras.motivacion[v.asunto.motivo] : null, nave: v.nave }; }
 
-  return { VERSION: VERSION, PRESENTACION: PRESENTACION, OFICIOS: OFICIOS, crear: crear, cargar: cargar, asentamiento: asentamiento, visita: visita, esperar: esperar, pasar: pasar, ponerAlDia: ponerAlDia, azar: azar, vender: vender, oferta: oferta, pecio: pecio, hallazgo: hallazgo, tomarHallazgo: tomarHallazgo, pecioLibre: pecioLibre, comprarPecio: comprarPecio, usadasLibres: usadasLibres, comprarUsada: comprarUsada, donde: donde, comprar: comprar, gastar: gastar, aceptar: aceptar, entregar: entregar, estadoAsunto: estadoAsunto, publico: publico, explica: explica, suceso: suceso, demanda: demanda, anotaVenta: anotaVenta, lleno: lleno, precioPecio: precioPecio, PECIOS: PECIOS, pecioDe: pecioDe, sinPista: sinPista, pista: pista, pistas: pistas, parte: parte };
+  return { VERSION: VERSION, PRESENTACION: PRESENTACION, OFICIOS: OFICIOS, crear: crear, cargar: cargar, asentamiento: asentamiento, visita: visita, esperar: esperar, pasar: pasar, ponerAlDia: ponerAlDia, azar: azar, vender: vender, oferta: oferta, pecio: pecio, hallazgo: hallazgo, tomarHallazgo: tomarHallazgo, pecioLibre: pecioLibre, amenaza: amenaza, anotaAmenaza: anotaAmenaza, comprarPecio: comprarPecio, usadasLibres: usadasLibres, comprarUsada: comprarUsada, donde: donde, comprar: comprar, gastar: gastar, aceptar: aceptar, entregar: entregar, estadoAsunto: estadoAsunto, publico: publico, explica: explica, suceso: suceso, demanda: demanda, anotaVenta: anotaVenta, lleno: lleno, precioPecio: precioPecio, PECIOS: PECIOS, pecioDe: pecioDe, sinPista: sinPista, pista: pista, pistas: pistas, parte: parte };
 });

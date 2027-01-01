@@ -1,0 +1,10 @@
+{
+  "id": "mimic_chatarra",
+  "base": "aggressive",
+  "armasNaturales": true,
+  "cuerpoACuerpo": true,
+  "territorio": 2,
+  "suelta": 5,
+  "fuente": "DLC_Tesela_MundoChatarra",
+  "nota": "Animal o máquina sin dueño: no busca cobertura ni empuña nada. Defiende su sitio: no pasa de un par de metros"
+}

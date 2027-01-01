@@ -1,0 +1,11 @@
+{
+  "id": "sabandija_pecio",
+  "base": "aggressive",
+  "armasNaturales": true,
+  "cuerpoACuerpo": true,
+  "cerca": 1.9,
+  "soloMetal": true,
+  "suelta": 18,
+  "fuente": "DLC_Tesela_MundoChatarra",
+  "nota": "Animal o máquina sin dueño: no busca cobertura ni empuña nada. Busca metal, no presas: se va si la pierde de vista o si ya no queda. Los metros son inventados"
+}

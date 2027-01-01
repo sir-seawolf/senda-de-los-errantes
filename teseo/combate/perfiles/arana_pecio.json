@@ -1,0 +1,11 @@
+{
+  "id": "arana_pecio",
+  "base": "aggressive",
+  "armasNaturales": true,
+  "cuerpoACuerpo": true,
+  "cerca": 1.9,
+  "priorizarDisparoSobreCC": true,
+  "suelta": 25,
+  "fuente": "CAP07",
+  "nota": "Animal o máquina sin dueño: no busca cobertura ni empuña nada. Sujeta de lejos y luego muerde. Los metros a los que se rinde son inventados"
+}

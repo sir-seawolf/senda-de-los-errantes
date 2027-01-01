@@ -1,0 +1,69 @@
+{
+  "id": "arana_pecio",
+  "nombre": "Araña del Pecio",
+  "corto": "Araña",
+  "criatura": "arana_pecio",
+  "fuente": "CAP07, Araña del Pecio",
+  "leyenda": {
+    "Manual": "CAP07, bestiario",
+    "Manual (formula)": "CAP02: Iniciativa y Alerta se calculan con los atributos de la ficha",
+    "Inventado": "dato que ninguna fuente da y el combate necesita; revisar"
+  },
+  "zonas": {
+    "pv": 10,
+    "patas": 4,
+    "inmoviliza": 2
+  },
+  "FUE": 30,
+  "iniciativa": 35,
+  "esquivar": 60,
+  "alerta": 30,
+  "movimiento": 15,
+  "alto": 1.2,
+  "habilidades": {
+    "mandibulas": 45,
+    "telarana": 80
+  },
+  "blindaje": {
+    "cabeza": 4,
+    "torso": 4,
+    "brazos": 4,
+    "piernas": 4
+  },
+  "armas": [
+    {
+      "id": "telarana",
+      "nombre": "Telaraña",
+      "tipo": "distancia",
+      "habilidad": "telarana",
+      "danio": 1,
+      "pen": 0,
+      "alcance": 12,
+      "modos": [
+        "tiro"
+      ],
+      "cargador": 99,
+      "reservas": 0,
+      "inmoviliza": true
+    },
+    {
+      "id": "mandibulas",
+      "nombre": "Mandíbulas",
+      "tipo": "cc",
+      "habilidad": "mandibulas",
+      "danio": 5,
+      "pen": 0,
+      "alcance": 2
+    }
+  ],
+  "origen": {
+    "zonas": "Manual: 10 PV en cada una de seis zonas; con dos patas destruidas queda inmovilizada. Que muera al perder la cabeza o el torso es lectura a prueba",
+    "iniciativa": "Manual (formula): (A40+P30)/2",
+    "esquivar": "Manual",
+    "alerta": "Inventado: P30 sin más",
+    "movimiento": "Manual: el de cualquiera (CAP03)",
+    "armas.telarana.danio": "Lectura a prueba. Manual: «inmoviliza sin daño. Duración = daño»; la ficha no da el daño de la telaraña ni la unidad: aquí, un asalto por éxito neto",
+    "armas.telarana.alcance": "Inventado",
+    "alto": "Inventado"
+  }
+}
